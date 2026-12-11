@@ -27,8 +27,8 @@ function progressReportOls(ys: number[]): number {
   return den ? numr / den : 0;
 }
 
-describe('ملاک تسلط پراپ (۸۰٪ در دو جلسهٔ پیاپی)', () => {
-  it('سری خالی → بدون تسلط، دنبالهٔ صفر، sinceAt تهی', () => {
+describe('ملاک تسلط پراپ (۸۰٪ در دو جلسه پیاپی)', () => {
+  it('سری خالی → بدون تسلط، دنباله صفر، sinceAt تهی', () => {
     const m = masteryOf([]);
     expect(m.achieved).toBe(false);
     expect(m.streak).toBe(0);
@@ -36,7 +36,7 @@ describe('ملاک تسلط پراپ (۸۰٪ در دو جلسهٔ پیاپی)', 
     expect(m.threshold).toBe(80);
   });
 
-  it('تک‌پراپِ ۸۵ → دنبالهٔ ۱ ولی تسلط تأیید نمی‌شود (دو جلسه لازم است)', () => {
+  it('تک‌پراپِ ۸۵ → دنباله ۱ ولی تسلط تأیید نمی‌شود (دو جلسه لازم است)', () => {
     const m = masteryOf(seriesOf([85]));
     expect(m.streak).toBe(1);
     expect(m.achieved).toBe(false);
@@ -59,14 +59,14 @@ describe('ملاک تسلط پراپ (۸۰٪ در دو جلسهٔ پیاپی)', 
     expect(m.sinceAt).toBe(s[1].takenAt);
   });
 
-  it('غیرپیاپی: ۸۰، ۷۰، ۸۰ → دنبالهٔ انتهایی فقط ۱ است و تسلط تأیید نمی‌شود', () => {
+  it('غیرپیاپی: ۸۰، ۷۰، ۸۰ → دنباله انتهایی فقط ۱ است و تسلط تأیید نمی‌شود', () => {
     const m = masteryOf(seriesOf([80, 70, 80]));
     expect(m.streak).toBe(1);
     expect(m.achieved).toBe(false);
     expect(m.sinceAt).toBeNull();
   });
 
-  it('۸۲ سپس ۷۰ → دنبالهٔ انتهایی صفر است (دنباله از آخر سری می‌شمارد، نه بیشترین دنبالهٔ تاریخی)', () => {
+  it('۸۲ سپس ۷۰ → دنباله انتهایی صفر است (دنباله از آخر سری می‌شمارد، نه بیشترین دنباله تاریخی)', () => {
     const m = masteryOf(seriesOf([82, 70]));
     expect(m.streak).toBe(0);
     expect(m.achieved).toBe(false);
@@ -94,7 +94,7 @@ describe('ملاک تسلط پراپ (۸۰٪ در دو جلسهٔ پیاپی)', 
     expect(m.achieved).toBe(false);
   });
 
-  it('ثابت‌های دکترین: ملاک پیش‌فرض ۸۰ و دو جلسهٔ پیاپی', () => {
+  it('ثابت‌های دکترین: ملاک پیش‌فرض ۸۰ و دو جلسه پیاپی', () => {
     expect(PATH_PROBE_DEFAULT_THRESHOLD).toBe(80);
     expect(PATH_PROBE_MASTERY_STREAK).toBe(2);
   });
@@ -128,7 +128,7 @@ describe('داوری روند نسبی به دامنه', () => {
     expect(probeVerdictOf(0, 100, 1).key).toBe('insufficient');
   });
 
-  it('همان شیب با دامنهٔ بزرگ‌تر داوریِ ملایم‌تر می‌گیرد (نسبی‌بودن)', () => {
+  it('همان شیب با دامنه بزرگ‌تر داوریِ ملایم‌تر می‌گیرد (نسبی‌بودن)', () => {
     const narrow = probeVerdictOf(1, 10, 4);
     const wide = probeVerdictOf(1, 100, 4);
     expect(narrow.key).toBe('improving');
@@ -165,7 +165,7 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
     expect(ev.mastery.achieved).toBe(false);
   });
 
-  it('سری خالی → دادهٔ کافی نیست، بدون آخرین مقدار', () => {
+  it('سری خالی → داده کافی نیست، بدون آخرین مقدار', () => {
     const ev = evaluateProbeSeries([]);
     expect(ev.count).toBe(0);
     expect(ev.latestValue).toBeNull();
@@ -183,19 +183,19 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
 
 import { fourPointRuleOf, stallJudgementOf, goalLineOf, GOAL_LINE_WINDOW_WEEKS } from '../progress';
 
-describe('قاعدهٔ ۴-نقطه (چهار دادهٔ آخر از ۶–۸ دادهٔ نخست)', () => {
+describe('قاعده ۴-نقطه (چهار داده آخر از ۶–۸ داده نخست)', () => {
   it('کمتر از شش داده → ناکافی', () => {
     expect(fourPointRuleOf(seriesOf([10, 11, 12, 13, 14, 15]).slice(0, 5)).key).toBe('insufficient');
   });
 
-  it('صعود: سه یا چهار نقطهٔ آخر بالای میانهٔ نیمهٔ اول پنجره', () => {
+  it('صعود: سه یا چهار نقطه آخر بالای میانه نیمه اول پنجره', () => {
     const rising = fourPointRuleOf(seriesOf([40, 41, 40, 41, 55, 56, 57, 58]));
     expect(rising.key).toBe('rising');
     expect(rising.window).toBe(8);
     expect(rising.above).toBe(4);
   });
 
-  it('نزول: سه یا چهار نقطهٔ آخر پایین میانهٔ نیمهٔ اول', () => {
+  it('نزول: سه یا چهار نقطه آخر پایین میانه نیمه اول', () => {
     const falling = fourPointRuleOf(seriesOf([60, 61, 60, 62, 45, 44, 43, 42]));
     expect(falling.key).toBe('falling');
   });
@@ -206,7 +206,7 @@ describe('قاعدهٔ ۴-نقطه (چهار دادهٔ آخر از ۶–۸ دا
     expect(mid.above).toBe(2);
   });
 
-  it('پنجره در سری بلند روی ۸ دادهٔ نخست می‌ماند (نه کل سری)', () => {
+  it('پنجره در سری بلند روی ۸ داده نخست می‌ماند (نه کل سری)', () => {
     const long = fourPointRuleOf(seriesOf([40, 40, 40, 40, 40, 40, 40, 40, 90, 90, 90, 90]));
     expect(long.window).toBe(8);
     expect(long.key).toBe('indeterminate');
@@ -214,7 +214,7 @@ describe('قاعدهٔ ۴-نقطه (چهار دادهٔ آخر از ۶–۸ دا
 });
 
 describe('داوری سکون و خط هدف', () => {
-  it('سکون: شیب صفر + ۴-نقطه نامعین → پیشنهاد افزایش دوز با سه‌گانهٔ کامل', () => {
+  it('سکون: شیب صفر + ۴-نقطه نامعین → پیشنهاد افزایش دوز با سه‌گانه کامل', () => {
     const evalr = evaluateProbeSeries(seriesOf([50, 50, 50, 50, 50, 50, 50, 50]));
     expect(evalr.monitor.fourPoint.key).toBe('indeterminate');
     expect(evalr.verdict.key).toBe('plateau');

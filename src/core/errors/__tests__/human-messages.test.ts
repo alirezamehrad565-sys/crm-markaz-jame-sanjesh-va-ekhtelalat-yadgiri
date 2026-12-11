@@ -45,7 +45,7 @@ describe('پیام‌های انسانی — پوشش کامل انواع خطا
     expect(hint).toContain('استثنا');
   });
 
-  it('جای‌خالی‌های قالب‌ها فقط از مجموعهٔ متغیرهای شناخته‌شده‌اند (بدون غلط تایپی)', () => {
+  it('جای‌خالی‌های قالب‌ها فقط از مجموعه متغیرهای شناخته‌شده‌اند (بدون غلط تایپی)', () => {
     for (const kind of KINDS) {
       for (const field of FIELDS) {
         const matches = HUMAN_MESSAGES[kind][field].match(/\{(\w+)\}/g) ?? [];
@@ -71,7 +71,7 @@ describe('humanizeError — جانشینی متغیرها', () => {
 
   it('{chunk} و {total} در central_deploy_chunk_failed با هم جانشین می‌شوند', () => {
     const msg = humanizeError('central_deploy_chunk_failed', { chunk: 5, total: 8 });
-    expect(msg.title).toContain('قطعهٔ 5 از 8');
+    expect(msg.title).toContain('قطعه 5 از 8');
     expect(msg.title).not.toContain('{chunk}');
     expect(msg.title).not.toContain('{total}');
   });
@@ -81,7 +81,7 @@ describe('humanizeError — جانشینی متغیرها', () => {
     expect(humanizeError('sync_network')).toBe(HUMAN_MESSAGES.sync_network);
   });
 
-  it('متغیرِ غایب: جای‌خالی دست‌نخورده می‌ماند (نه حذف، نه رشتهٔ تهی)', () => {
+  it('متغیرِ غایب: جای‌خالی دست‌نخورده می‌ماند (نه حذف، نه رشته تهی)', () => {
     expect(humanizeError('disk_low', {}).hint).toContain('{free_mb}');
   });
 

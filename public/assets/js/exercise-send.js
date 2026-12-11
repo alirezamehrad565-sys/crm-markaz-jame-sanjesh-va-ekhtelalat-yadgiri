@@ -185,7 +185,7 @@ export async function renderExercisesTab(box, { student, onChanged }) {
     { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap', marginBottom: 'var(--sp-3)' } },
     el('div', {},
       el('div', { class: 'card__title' }, 'تمرین‌های خانه'),
-      el('div', { class: 'cell-sub' }, 'هر ارسال یک «بستهٔ تکلیف» است — وضعیت هر تمرین و بازگشت خانواده اینجا دیده می‌شود.')
+      el('div', { class: 'cell-sub' }, 'هر ارسال یک «بسته تکلیف» است — وضعیت هر تمرین و بازگشت خانواده اینجا دیده می‌شود.')
     ),
     sendBtn
   );
@@ -196,7 +196,7 @@ export async function renderExercisesTab(box, { student, onChanged }) {
       emptyState({
         iconName: 'file',
         title: 'هنوز تمرینی ارسال نشده',
-        hint: 'با «ارسال تمرین با بله»، کاربرگ یا بستهٔ آماده را با یک کلیک برای خانواده بفرستید.'
+        hint: 'با «ارسال تمرین با بله»، کاربرگ یا بسته آماده را با یک کلیک برای خانواده بفرستید.'
       })
     );
     return;
@@ -221,7 +221,7 @@ export async function renderExercisesTab(box, { student, onChanged }) {
           rows: 4,
           maxlength: 1000,
           required: true,
-          hint: 'حداقل ۲ نویسه، سقف ۱۰۰۰ — بعد از ثبت در بلهٔ خانواده هم می‌رود و در تایم‌لاین پرونده می‌نشیند'
+          hint: 'حداقل ۲ نویسه، سقف ۱۰۰۰ — بعد از ثبت در بله خانواده هم می‌رود و در تایم‌لاین پرونده می‌نشیند'
         }
       ],
       submitLabel: item.status === 'corrected' ? 'به‌روزرسانی بازخورد' : 'ثبت بازخورد',

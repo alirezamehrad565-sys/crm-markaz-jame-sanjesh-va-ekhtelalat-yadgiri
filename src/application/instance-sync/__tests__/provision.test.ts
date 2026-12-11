@@ -201,7 +201,7 @@ async function runProvision(opts: ProvisionOpts = {}): Promise<{ result: Provisi
 }
 
 
-describe('زنجیرهٔ کامل ساخت (fetchImpl ماک)', () => {
+describe('زنجیره کامل ساخت (fetchImpl ماک)', () => {
   it('ترتیب دقیق فراخوانی‌ها — CF API فقط روی api.cloudflare.com و ورکر تازه روی workers.dev', async () => {
     const { result, fake } = await runProvision();
     expect(result.ok).toBe(true);
@@ -286,7 +286,7 @@ describe('زنجیرهٔ کامل ساخت (fetchImpl ماک)', () => {
 
 
 describe('D1 موجود با همین نام', () => {
-  it('بدون فراخوانی ساخت؛ binding DB با شناسهٔ دیتابیس موجود بسته می‌شود', async () => {
+  it('بدون فراخوانی ساخت؛ binding DB با شناسه دیتابیس موجود بسته می‌شود', async () => {
     const { result, fake } = await runProvision({ fakeOpts: { existingD1: true } });
     expect(result.ok).toBe(true);
     expect(fake.calls.filter((c) => c.method === 'POST' && c.url.endsWith('/d1/database')).length).toBe(0);
@@ -335,7 +335,7 @@ describe('نام ورکر — نرمال‌سازی و خطای فارسی', () 
 describe('قطعه‌بندی اسکیما (chunkSchemaSql)', () => {
   const encoder = new TextEncoder();
 
-  it('مرز «;» — دستور تهی/فقط-قطعه‌کننده قطعهٔ خالی نمی‌سازد', () => {
+  it('مرز «;» — دستور تهی/فقط-قطعه‌کننده قطعه خالی نمی‌سازد', () => {
     const chunks = chunkSchemaSql('CREATE TABLE a (id TEXT);\n\n ; \nCREATE TABLE b (id TEXT);');
     expect(chunks.length).toBe(1);
     expect(chunks[0]).toContain('CREATE TABLE a');
@@ -409,12 +409,12 @@ describe('redaction — هیچ secret/توکنی در steps یا log', () => {
     expect(blob).not.toContain(TOKEN);
   });
 
-  it('شکست گام اسکیما — پیام شمارهٔ قطعه دارد ولی محتوای قطعه (SQL) ندارد', async () => {
+  it('شکست گام اسکیما — پیام شماره قطعه دارد ولی محتوای قطعه (SQL) ندارد', async () => {
     const { result } = await runProvision({ fakeOpts: { failMatch: '/query' } });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.step).toBe('schema');
-      expect(result.message).toContain('قطعهٔ 1 از 1');
+      expect(result.message).toContain('قطعه 1 از 1');
       expect(result.message).not.toContain('CREATE TABLE');
     }
   });
@@ -451,7 +451,7 @@ describe('شکست‌های گام‌های اول', () => {
     }
   });
 
-  it('انقضای بودجهٔ سلامت (۳۰ ثانیه) — state هرگز فراخوانی نمی‌شود', async () => {
+  it('انقضای بودجه سلامت (۳۰ ثانیه) — state هرگز فراخوانی نمی‌شود', async () => {
     const { result, fake } = await runProvision({ now: makeFastClock(), fakeOpts: { failMatch: '/healthz', failStatus: 500 } });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -592,7 +592,7 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
     if (!result.ok) {
       expect(result.step).toBe('web');
       expect(result.kind).toBe('worker_error');
-      expect(result.message).toContain('صفحهٔ وب');
+      expect(result.message).toContain('صفحه وب');
     }
     expect(fake.calls.some((c) => c.url === `${WORKER_URL}/`)).toBe(true);
   });
@@ -658,12 +658,12 @@ async function mountEnv(extra: Record<string, unknown> = {}): Promise<{ A: TestA
 }
 
 describe('مسیرهای provision در desktop-routes', () => {
-  it('binding غایب (workerd/تولید وب) → ۵۰۱ با پیام فارسی «فقط در نسخهٔ دسکتاپ»', async () => {
+  it('binding غایب (workerd/تولید وب) → ۵۰۱ با پیام فارسی «فقط در نسخه دسکتاپ»', async () => {
     const { api } = await mountEnv({ CENTER_DESKTOP_ENGINE: '1' });
     const res = await api.post('/api/instance-sync/provision', { token: TOKEN, name: 'clinic' });
     expect(res.status).toBe(501);
     expect((res.body as { error: string }).error).toBe('CLOUD_PROVISION_UNAVAILABLE');
-    expect((res.body as { message: string }).message).toContain('نسخهٔ دسکتاپ');
+    expect((res.body as { message: string }).message).toContain('نسخه دسکتاپ');
   });
 
   it('binding غایب ولی دارایی‌ها هم null → باز هم ۵۰۱؛ بدون هیچ فراخوانی شبکه', async () => {
@@ -723,7 +723,7 @@ describe('مسیرهای provision در desktop-routes', () => {
     expect((await secretary.post('/api/instance-sync/provision/verify', { token: TOKEN })).status).toBe(403);
   });
 
-  it('بدنهٔ نامعتبر → ۴۰۰ VALIDATION_ERROR روی هر دو مسیر', async () => {
+  it('بدنه نامعتبر → ۴۰۰ VALIDATION_ERROR روی هر دو مسیر', async () => {
     const { api } = await mountEnv({});
     const noBody = await api.post('/api/instance-sync/provision', { name: 'clinic' });
     expect(noBody.status).toBe(400);
@@ -739,7 +739,7 @@ describe('مسیرهای provision در desktop-routes', () => {
 
 
 describe('کشف استقرار ابری موجود (discoverCloudDeployment)', () => {
-  it('مسیر موفق — گروه‌بندی دامنه‌ها بر پایهٔ ورکر + فهرست D1؛ توکن در پاسخ/لاگ نمی‌آید', async () => {
+  it('مسیر موفق — گروه‌بندی دامنه‌ها بر پایه ورکر + فهرست D1؛ توکن در پاسخ/لاگ نمی‌آید', async () => {
     const fake = makeCfFake();
     const logs: string[] = [];
     const result: DiscoverResult = await discoverCloudDeployment({

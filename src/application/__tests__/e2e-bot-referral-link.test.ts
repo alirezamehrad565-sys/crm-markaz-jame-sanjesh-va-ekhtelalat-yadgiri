@@ -27,7 +27,7 @@ async function bot(A: ReturnType<typeof createTestApp>, raw: Update): Promise<Bo
 
 const tx = (t: string, chatId: number): Update => ({ update_id: 1, message: { chat: { id: chatId }, text: t } });
 
-describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط لینک (۱.۲۷.۳۶)', () => {
+describe('معرفی دانش‌آموز — دکمه اول بات، فقط لینک (۱.۲۷.۳۶)', () => {
   let A: ReturnType<typeof createTestApp>;
   beforeAll(async () => {
     A = createTestApp();
@@ -40,7 +40,7 @@ describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط �
     expect(res.keyboard?.length).toBeGreaterThan(1);
   });
 
-  it('مهمان: دکمهٔ متنی «معرفی دانش‌آموز» → پیام لینک فرم وب (بدون فلو دکمه‌ای)', async () => {
+  it('مهمان: دکمه متنی «معرفی دانش‌آموز» → پیام لینک فرم وب (بدون فلو دکمه‌ای)', async () => {
     const res = await bot(A, tx('معرفی دانش‌آموز', 7602));
     expect(res.handled).toBe(true);
     expect(res.reply).toContain('/public/referral');
@@ -49,7 +49,7 @@ describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط �
     expect(res.keyboard?.[0]).toEqual(['معرفی دانش‌آموز']);
   });
 
-  it('دستور /referral هم همان پیام لینک را می‌دهد؛ واریانت چسبیدهٔ ZWNJ هم پارس می‌شود', async () => {
+  it('دستور /referral هم همان پیام لینک را می‌دهد؛ واریانت چسبیده ZWNJ هم پارس می‌شود', async () => {
     const cmd = await bot(A, tx('/referral', 7603));
     expect(cmd.reply).toContain('/public/referral');
     const glued = await bot(A, tx('معرفی دانشآموز', 7603));
@@ -65,7 +65,7 @@ describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط �
     expect(stateRows.n).toBe(0);
   });
 
-  it('نقش پایه: خانوادهٔ متصل و معلمِ کلاس — «معرفی دانش‌آموز» ردیف اول', async () => {
+  it('نقش پایه: خانواده متصل و معلمِ کلاس — «معرفی دانش‌آموز» ردیف اول', async () => {
     const { asRole, createStudent } = await import('../../test/harness');
     const manager = await asRole(A, 'manager');
     const s = await createStudent(manager, { guardian_phone: '09125550444' });

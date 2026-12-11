@@ -5,22 +5,22 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('موج A — هر عمل یک خانهٔ ثابت', () => {
+describe('موج A — هر عمل یک خانه ثابت', () => {
   const view = read('public/assets/js/views/student-profile.js');
 
-  it('ثبت رویداد از خانه‌های خودش — برگهٔ جلسه + ردیف اقدام کارت وضعیت (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
+  it('ثبت رویداد از خانه‌های خودش — برگه جلسه + ردیف اقدام کارت وضعیت (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
     expect((view.match(/openCaseEventForm\(/g) ?? []).length).toBe(5);
     expect(view).not.toContain('buildStationPanel');
-    expect(view).not.toContain("el('div', { class: 'card__title' }, 'تاریخچهٔ پرونده'),\n        canCreateCaseEvents()");
+    expect(view).not.toContain("el('div', { class: 'card__title' }, 'تاریخچه پرونده'),\n        canCreateCaseEvents()");
     expect(view).not.toContain("'نوبت‌ها و حضور'),\n          canReport");
   });
 
-  it('گزارش به معلم یک خانهٔ ثابت دارد — ردیف اقدام کارت وضعیت (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
+  it('گزارش به معلم یک خانه ثابت دارد — ردیف اقدام کارت وضعیت (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
     expect((view.match(/icon\('bot', 15\), 'گزارش معلم'/g) ?? []).length).toBe(1);
     expect(view).toContain('onclick: () => openTeacherReportModal(student)');
   });
 
-  it('صدور گزارش قطعی خانهٔ ثابتش ردیف اقدام کارت وضعیت است (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
+  it('صدور گزارش قطعی خانه ثابتش ردیف اقدام کارت وضعیت است (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
     expect((view.match(/openSnapshotBuilder\(/g) ?? []).length).toBe(3);
     expect(view).toContain("icon('file', 15), 'گزارش قطعی'");
     expect(view).toContain("'بازگشت به فهرست'");
@@ -31,7 +31,7 @@ describe('موج A — هر عمل یک خانهٔ ثابت', () => {
     expect(view).toContain("el('div', { class: 'profile-head__actions' },");
   });
 
-  it('چیپ جلسه‌های بی‌گزارش کنار اقدام بعدی — از منبع واحد با برگهٔ جلسه', () => {
+  it('چیپ جلسه‌های بی‌گزارش کنار اقدام بعدی — از منبع واحد با برگه جلسه', () => {
     expect(view).toContain('missingReportAppts()');
     expect(view).toContain('const missingReports = missingReportAppts();');
     expect(existsSync(join(ROOT, 'public/assets/js/profile/station-state.js'))).toBe(false);
@@ -45,7 +45,7 @@ describe('موج A — هر عمل یک خانهٔ ثابت', () => {
     expect(view).toContain("render: (a) => canReport && a.status === 'scheduled'");
   });
 
-  it('گراف بوت دست‌نخورده — منطق تازهٔ حضور در چانک پرونده است نه app.js', () => {
+  it('گراف بوت دست‌نخورده — منطق تازه حضور در چانک پرونده است نه app.js', () => {
     expect(read('public/assets/js/app.js')).not.toContain('openAttendanceModal');
     expect(read('public/assets/js/app.js')).not.toContain('missingReportAppts');
   });

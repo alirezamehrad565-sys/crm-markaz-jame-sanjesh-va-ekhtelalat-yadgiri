@@ -1,7 +1,7 @@
 /**
  * ورکر مرکزی مستقل «markaz-central» — ساخته‌شده از منبع با scripts/build-central-bundle.mjs
  * هشدار این فایل را دستی ویرایش نکنید — تغییرها را در src/ بدهید و باندل را بازسازی کنید.
- * نصب: پوستهٔ دسکتاپ (cf_deploy.rs) این ماژول را با توکن کلادفلر کاربر deploy می‌کند.
+ * نصب: پوسته دسکتاپ (cf_deploy.rs) این ماژول را با توکن کلادفلر کاربر deploy می‌کند.
  */
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -22806,7 +22806,7 @@ var AssessmentBlockCreateSchema = external_exports.object({
   ...AssessmentBlockBaseShape,
   therapist_ids: external_exports.array(UuidSchema).max(30).default([])
 }).refine((v) => v.end_minute > v.start_minute, {
-  message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
+  message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
   path: ["end_minute"]
 });
 var AssessmentBlockPatchSchema = external_exports.object({
@@ -22818,7 +22818,7 @@ var AssessmentBlockPatchSchema = external_exports.object({
   version: external_exports.number().int().positive()
 }).refine(
   (v) => v.start_minute === void 0 || v.end_minute === void 0 || v.end_minute > v.start_minute,
-  { message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F", path: ["end_minute"] }
+  { message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F", path: ["end_minute"] }
 );
 var UpdateAppointmentSchema = external_exports.object({
   note: external_exports.string().max(2e3).nullish(),
@@ -23049,7 +23049,7 @@ var UpdateSettingsSchema = external_exports.object({
   notify_waitlist: external_exports.boolean().optional(),
   clinic_phone: external_exports.string().max(30, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0645\u0627\u0633 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional(),
   bot_username: external_exports.string().max(65, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").regex(/^@?[A-Za-z0-9_]*$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u0648 \u062E\u0637 \u0632\u06CC\u0631 \u0627\u0633\u062A").optional(),
-  bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647\u0654 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
+  bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
   notify_batch_hour: external_exports.number().int().min(0, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").max(23, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").optional(),
   screening_targets: external_exports.array(
     external_exports.object({
@@ -23068,14 +23068,14 @@ var UpdateSettingsSchema = external_exports.object({
       }
       if (hasFrom && hasTo) {
         if (v.month !== null && v.month !== void 0) {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0628\u0627\u0632\u0647\u0654 \u0633\u0641\u0627\u0631\u0634\u06CC \u0628\u0627 \xAB\u0645\u0627\u0647\xBB \u062C\u0645\u0639\u200C\u0634\u062F\u0646\u06CC \u0646\u06CC\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F" });
+          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0628\u0627\u0632\u0647 \u0633\u0641\u0627\u0631\u0634\u06CC \u0628\u0627 \xAB\u0645\u0627\u0647\xBB \u062C\u0645\u0639\u200C\u0634\u062F\u0646\u06CC \u0646\u06CC\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F" });
         }
         if (v.from > v.to) {
           ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u062A\u0627\u0631\u06CC\u062E \u0634\u0631\u0648\u0639 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0628\u0639\u062F \u0627\u0632 \u062A\u0627\u0631\u06CC\u062E \u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0634\u062F" });
         }
         const fy = Number(v.from.slice(0, 4));
         if (!Number.isInteger(fy) || fy < 1900 || fy > 2100) {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0633\u0627\u0644 \u0628\u0627\u0632\u0647\u0654 \u0633\u0641\u0627\u0631\u0634\u06CC \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647\u0654 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" });
+          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0633\u0627\u0644 \u0628\u0627\u0632\u0647 \u0633\u0641\u0627\u0631\u0634\u06CC \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" });
         }
       }
     })
@@ -23329,7 +23329,7 @@ var FollowUpStatusSchema = external_exports.enum(FOLLOWUP_STATUSES);
 var FollowUpEntityTypeSchema = external_exports.enum(FOLLOWUP_ENTITY_TYPES);
 var NewFollowUpSchema = external_exports.object({
   entity_type: FollowUpEntityTypeSchema,
-  entity_id: external_exports.string().min(1, "\u0634\u0646\u0627\u0633\u0647\u0654 \u0645\u0648\u062C\u0648\u062F\u06CC\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(64),
+  entity_id: external_exports.string().min(1, "\u0634\u0646\u0627\u0633\u0647 \u0645\u0648\u062C\u0648\u062F\u06CC\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(64),
   student_id: UuidSchema.nullable().optional(),
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(FOLLOWUP_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 ${FOLLOWUP_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   assignee_id: UuidSchema,
@@ -23339,7 +23339,7 @@ var UpdateFollowUpSchema = external_exports.object({
   status: FollowUpStatusSchema.optional(),
   assignee_id: UuidSchema.optional(),
   due_at: IsoDateTimeSchema.nullable().optional(),
-  result: external_exports.string().trim().max(500, "\u0646\u062A\u06CC\u062C\u0647\u0654 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  result: external_exports.string().trim().max(500, "\u0646\u062A\u06CC\u062C\u0647 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 }).refine(
   (v) => v.status !== void 0 || v.assignee_id !== void 0 || v.due_at !== void 0 || v.result !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9\u06CC \u0627\u0632 \u0648\u0636\u0639\u06CC\u062A/\u0645\u0633\u0626\u0648\u0644/\u0645\u0647\u0644\u062A/\u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0627\u0631\u0633\u0627\u0644 \u0634\u0648\u062F" }
@@ -23421,7 +23421,7 @@ var ExerciseBaseShape = {
   materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
 };
 var NewExerciseSchema = external_exports.object({
   ...ExerciseBaseShape,
@@ -23483,7 +23483,7 @@ var CreateExerciseBatchSchema = external_exports.object({
   exercise_ids: external_exports.array(UuidSchema).max(MAX_EXERCISE_BATCH_ITEMS, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_BATCH_ITEMS} \u062A\u0645\u0631\u06CC\u0646 \u062F\u0631 \u0647\u0631 \u0627\u0631\u0633\u0627\u0644`).optional().default([]),
   note: external_exports.string().trim().max(EXERCISE_BATCH_NOTE_MAX, `\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_BATCH_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional()
 }).refine((v) => Boolean(v.package_id) || v.exercise_ids.length > 0, {
-  message: "\u06CC\u0627 \u0628\u0633\u062A\u0647\u0654 \u0622\u0645\u0627\u062F\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062A\u0645\u0631\u06CC\u0646"
+  message: "\u06CC\u0627 \u0628\u0633\u062A\u0647 \u0622\u0645\u0627\u062F\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062A\u0645\u0631\u06CC\u0646"
 });
 var SCREENING_NAME_MAX = 80;
 var SCREENING_TAGS_MAX = 12;
@@ -23492,7 +23492,7 @@ var SCREENING_READINESS_MAX = 34;
 var SCREENING_NOTE_MAX = 500;
 var ScreeningTagSchema = external_exports.string().trim().min(1, "\u0628\u0631\u0686\u0633\u0628 \u062E\u0627\u0644\u06CC \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A").max(60, "\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A");
 var ScreeningBirthDateSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
-var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
+var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
 var ScreeningNoteSchema = external_exports.string().trim().max(SCREENING_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullish();
 var ScreeningBaseShape = {
   name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
@@ -23525,11 +23525,11 @@ var ScreeningQuerySchema = external_exports.object({
   tag: external_exports.string().trim().max(800).optional()
 });
 var IqEvaluationCreateSchema = external_exports.object({
-  result_option: external_exports.number().int("\u06AF\u0632\u06CC\u0646\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(1, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F").max(7, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F"),
+  result_option: external_exports.number().int("\u06AF\u0632\u06CC\u0646\u0647 \u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(1, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F").max(7, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F"),
   autism_referral: external_exports.boolean().optional().default(false),
-  leiter_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u0644\u06CC\u200C\u062A\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
-  wechsler_verbal_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u0648\u06A9\u0633\u0644\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
-  goodenough_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u06AF\u0648\u062F\u06CC\u0646\u0627\u0641 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  leiter_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u0644\u06CC\u200C\u062A\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  wechsler_verbal_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u0648\u06A9\u0633\u0644\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  goodenough_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u06AF\u0648\u062F\u06CC\u0646\u0627\u0641 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
   clinical_observations: external_exports.string().max(2e3, "\u0645\u0634\u0627\u0647\u062F\u0627\u062A \u0628\u0627\u0644\u06CC\u0646\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 });
 var ReferralChildSchema = external_exports.object({
@@ -23589,11 +23589,11 @@ var FormBlockSchema = external_exports.object({
       label: external_exports.string().trim().min(1, "\u0628\u0631\u0686\u0633\u0628 \u06AF\u0632\u06CC\u0646\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(100)
     })
   ).max(12, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2 \u06AF\u0632\u06CC\u0646\u0647").optional(),
-  note: external_exports.string().trim().max(2e3, "\u0645\u062A\u0646 \u0635\u0641\u062D\u0647\u0654 \u0622\u06AF\u0627\u0647\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  note: external_exports.string().trim().max(2e3, "\u0645\u062A\u0646 \u0635\u0641\u062D\u0647 \u0622\u06AF\u0627\u0647\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 }).refine((b) => b.kind === "select" || b.kind === "multi" ? (b.options?.length ?? 0) >= 2 : true, {
   message: "\u0628\u0631\u0627\u06CC \u0628\u0644\u0648\u06A9 \u0627\u0646\u062A\u062E\u0627\u0628\u060C \u062D\u062F\u0627\u0642\u0644 \u062F\u0648 \u06AF\u0632\u06CC\u0646\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
 }).refine((b) => b.kind === "note" ? Boolean(b.note && b.note.trim().length >= 4) : true, {
-  message: "\u0628\u0631\u0627\u06CC \u0635\u0641\u062D\u0647\u0654 \u0622\u06AF\u0627\u0647\u06CC\u060C \u0645\u062A\u0646 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
+  message: "\u0628\u0631\u0627\u06CC \u0635\u0641\u062D\u0647 \u0622\u06AF\u0627\u0647\u06CC\u060C \u0645\u062A\u0646 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
 });
 var FormUpsertSchema = external_exports.object({
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0645 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(120, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0645 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
@@ -23919,7 +23919,7 @@ function authMiddleware() {
       const payload2 = await verifySessionJwt(sessionToken, await resolveSessionSecret(env));
       if (payload2) {
         if (!payload2.sid) {
-          throw new AuthError("\u062A\u0648\u06A9\u0646 \u0641\u0627\u0642\u062F \u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0634\u0633\u062A \u0627\u0633\u062A \u2014 \u0648\u0631\u0648\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
+          throw new AuthError("\u062A\u0648\u06A9\u0646 \u0641\u0627\u0642\u062F \u0634\u0646\u0627\u0633\u0647 \u0646\u0634\u0633\u062A \u0627\u0633\u062A \u2014 \u0648\u0631\u0648\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
         }
         const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
         const session = await db.prepare("SELECT revoked_at, expires_at, staff_id FROM auth_sessions WHERE sid = ?").bind(payload2.sid).first();
@@ -24645,7 +24645,7 @@ function createNodeSyncApp(deps) {
       return c.json(
         {
           error: "NODE_DOMAIN_FORBIDDEN",
-          message: "\u062F\u0627\u0645\u0646\u0647\u0654 \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F pull \u0627\u0633\u062A",
+          message: "\u062F\u0627\u0645\u0646\u0647 \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F pull \u0627\u0633\u062A",
           details: { domains: unknownDomains }
         },
         403
@@ -24684,7 +24684,7 @@ function createNodeSyncApp(deps) {
       return c.json(
         {
           error: "NODE_DOMAIN_FORBIDDEN",
-          message: "\u062F\u0627\u0645\u0646\u0647\u0654 \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F reconcile \u0627\u0633\u062A",
+          message: "\u062F\u0627\u0645\u0646\u0647 \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F reconcile \u0627\u0633\u062A",
           details: { domains: unknownDomains }
         },
         400
@@ -24715,7 +24715,7 @@ function createNodeSyncApp(deps) {
     await bumpQuotaUsage(db, "push", now());
     const contentLength = Number.parseInt(c.req.header("content-length") ?? "0", 10) || 0;
     if (contentLength > NODE_PUSH_BODY_MAX_BYTES) {
-      return c.json({ error: "NODE_BODY_TOO_LARGE", message: "\u062D\u062C\u0645 \u0628\u062F\u0646\u0647\u0654 push \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" }, 400);
+      return c.json({ error: "NODE_BODY_TOO_LARGE", message: "\u062D\u062C\u0645 \u0628\u062F\u0646\u0647 push \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" }, 400);
     }
     await stampNodePushAttempt(db, node2.node_code, at);
     const raw2 = NodePushRawBodySchema.parse(await c.req.json());
@@ -24725,7 +24725,7 @@ function createNodeSyncApp(deps) {
       return c.json(
         {
           error: "NODE_DOMAIN_FORBIDDEN",
-          message: "\u062F\u0627\u0645\u0646\u0647\u0654 \u0627\u0631\u0633\u0627\u0644\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F push \u0627\u0633\u062A \u2014 \u062F\u0627\u062F\u0647\u0654 \u0628\u0627\u0644\u06CC\u0646\u06CC \u0647\u0631\u06AF\u0632 \u0627\u0632 \u0645\u06CC\u0632 \u062E\u0627\u0631\u062C \u0646\u0645\u06CC\u200C\u0634\u0648\u062F",
+          message: "\u062F\u0627\u0645\u0646\u0647 \u0627\u0631\u0633\u0627\u0644\u06CC \u0628\u06CC\u0631\u0648\u0646 \u0641\u0647\u0631\u0633\u062A \u0633\u0641\u06CC\u062F push \u0627\u0633\u062A \u2014 \u062F\u0627\u062F\u0647 \u0628\u0627\u0644\u06CC\u0646\u06CC \u0647\u0631\u06AF\u0632 \u0627\u0632 \u0645\u06CC\u0632 \u062E\u0627\u0631\u062C \u0646\u0645\u06CC\u200C\u0634\u0648\u062F",
           details: { domains: unknownDomains }
         },
         403
@@ -24993,7 +24993,7 @@ var CONFLICT_PAYLOAD_MAX_BYTES = 64 * 1024;
 var DEVICE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$/;
 var nowIso = /* @__PURE__ */ __name(() => (/* @__PURE__ */ new Date()).toISOString(), "nowIso");
 function assertSafeIdent(name) {
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0628\u0631\u0627\u06CC SQL: ${name}`);
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`\u0634\u0646\u0627\u0633\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0628\u0631\u0627\u06CC SQL: ${name}`);
   return name;
 }
 __name(assertSafeIdent, "assertSafeIdent");
@@ -25353,7 +25353,7 @@ var TombstoneSchema = external_exports.object({
   device_id: external_exports.string().max(64).nullish()
 });
 var PushSchema = external_exports.object({
-  device_id: external_exports.string().min(4).max(64).regex(DEVICE_ID_PATTERN, "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0645\u0648\u0646\u0647 (device_id) \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A"),
+  device_id: external_exports.string().min(4).max(64).regex(DEVICE_ID_PATTERN, "\u0634\u0646\u0627\u0633\u0647 \u0646\u0645\u0648\u0646\u0647 (device_id) \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A"),
   tables: external_exports.record(
     external_exports.string().min(1).max(64),
     external_exports.object({
@@ -25408,7 +25408,7 @@ function createInstanceSyncApp(deps) {
     if (deviceId === null) return authFailed(c);
     const parsed = PullSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: "VALIDATION", message: "\u0628\u062F\u0646\u0647\u0654 pull \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", issues: parsed.error.issues }, 400);
+      return c.json({ error: "VALIDATION", message: "\u0628\u062F\u0646\u0647 pull \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", issues: parsed.error.issues }, 400);
     }
     const since = parsed.data.since ?? {};
     const result = await pull(db, since);
@@ -25419,7 +25419,7 @@ function createInstanceSyncApp(deps) {
     if (deviceId === null) return authFailed(c);
     const parsed = PushSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: "VALIDATION", message: "\u0628\u062F\u0646\u0647\u0654 push \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", issues: parsed.error.issues }, 400);
+      return c.json({ error: "VALIDATION", message: "\u0628\u062F\u0646\u0647 push \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", issues: parsed.error.issues }, 400);
     }
     const body = parsed.data;
     if (body.device_id !== deviceId) {

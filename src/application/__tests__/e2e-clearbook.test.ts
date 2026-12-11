@@ -95,7 +95,7 @@ describe('کلر بوک مرکز — تقویم اجرایی', () => {
     manager = await asRole(A, 'manager');
   });
 
-  it('ایجاد فاز با بازهٔ نامعتبر رد می‌شود (تا قبل از از)', async () => {
+  it('ایجاد فاز با بازه نامعتبر رد می‌شود (تا قبل از از)', async () => {
     const bad = await manager.post('/api/clearbook/plans', {
       title: 'فاز وارونه',
       from_date: ABAN_30_1404,
@@ -234,7 +234,7 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     expect(entry.tags.sort()).toEqual(['جلسه', 'سنجش بدو ورود']);
   });
 
-  it('فیلتر بازهٔ زمانی + برچسب + جستجو + فاز', async () => {
+  it('فیلتر بازه زمانی + برچسب + جستجو + فاز', async () => {
     await makeEntry('کارگاه آموزش آموزگاران', { event_date: ABAN_30_1404, tags: ['کارگاه'], plan_id: null });
     await makeEntry('بازدید مهدکودک', { event_date: FARVARDIN_1_1405, tags: ['بازدید'] });
 

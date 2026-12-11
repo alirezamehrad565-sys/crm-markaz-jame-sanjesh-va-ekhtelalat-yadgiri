@@ -1,6 +1,6 @@
-// موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها به‌مثابهٔ محصول نهایی (دستور کارفرما): «حذف نوشتهٔ اجرای آزمایشی؛ مکانیک‌های ستاره/بازخورد برای این بازی حذف بشه؛ رندر به اندازهٔ یک صفحهٔ موبایل بی‌اسکرول عمودی».
-// برگهٔ پیش‌نمایش: پاراگراف «اجرای آزمایشی...» سراسر حذف شد. شاخه‌های کودک/پیش‌نمایش برای kind=scan شرطی شدند:
-// بدون سبد ستاره (#play-basket)، بدون قهرمان چشمک‌زن، بدون نقشهٔ ستاره‌دار پایان (مسیر مراحل امروز) و بدون ستاره‌های کارت پایان — دیگر بانک‌ها همهٔ پوسته را دارند.
+// موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها به‌مثابه محصول نهایی (دستور کارفرما): «حذف نوشته اجرای آزمایشی؛ مکانیک‌های ستاره/بازخورد برای این بازی حذف بشه؛ رندر به اندازه یک صفحه موبایل بی‌اسکرول عمودی».
+// برگه پیش‌نمایش: پاراگراف «اجرای آزمایشی...» سراسر حذف شد. شاخه‌های کودک/پیش‌نمایش برای kind=scan شرطی شدند:
+// بدون سبد ستاره (#play-basket)، بدون قهرمان چشمک‌زن، بدون نقشه ستاره‌دار پایان (مسیر مراحل امروز) و بدون ستاره‌های کارت پایان — دیگر بانک‌ها همه پوسته را دارند.
 import { APP_VERSION } from '@core/version';
 import { safeJsonEmbed } from '@core/shared/csp';
 import { GAME_KIND_IDS } from './registry';
@@ -58,7 +58,7 @@ function stageDotsHtml(index: number, total: number): string {
         : 'play-dots__dot play-dots__dot--todo';
     return `<span class="${cls}"></span>`;
   }).join('');
-  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">مرحلهٔ ${faNum(cur)} از ${faNum(Math.trunc(total))}</span>`;
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">مرحله ${faNum(cur)} از ${faNum(Math.trunc(total))}</span>`;
 }
 
 const MAP_STAR_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
@@ -87,7 +87,7 @@ function page(model: PublicStateView, token: string, body: string): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>${esc(model.missionTitle || 'جلسهٔ بازی')}</title>
+<title>${esc(model.missionTitle || 'جلسه بازی')}</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #F5F0E5; color: #153E50; font-family: 'Vazirmatn Play', 'Vazirmatn', Tahoma, sans-serif;
@@ -132,12 +132,12 @@ function page(model: PublicStateView, token: string, body: string): string {
 }
 
 export function renderGamesPage(model: PublicStateView, token: string): string {
-  const head = `<span class="pill">${esc(model.packageTitle || 'جلسهٔ درمانی')}</span>
-    <h1>${esc(model.missionTitle || 'جلسهٔ بازی')}</h1>`;
+  const head = `<span class="pill">${esc(model.packageTitle || 'جلسه درمانی')}</span>
+    <h1>${esc(model.missionTitle || 'جلسه بازی')}</h1>`;
 
   if (model.state === 'expired' || model.state === 'revoked') {
     return page(model, token, `<div class="card"><h1>این پیوند فعال نیست</h1>
-      <p class="muted">اعتبار این پیوند به پایان رسیده یا باطل شده است. برای جلسهٔ بعد، پیام تازه دریافت می‌کنید.</p></div>`);
+      <p class="muted">اعتبار این پیوند به پایان رسیده یا باطل شده است. برای جلسه بعد، پیام تازه دریافت می‌کنید.</p></div>`);
   }
 
   if (model.state === 'parent_pre') {
@@ -148,7 +148,7 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
       ${kindFig(model.playGame)}
       <p class="muted">${esc(beforeFa)}</p>
       <p class="muted">گوشی را به کودک بدهید و کنارش بمانید.</p>
-      <button id="btn-start" type="button">آمادهٔ شروع هستیم</button></div>`);
+      <button id="btn-start" type="button">آماده شروع هستیم</button></div>`);
   }
 
   if (model.state === 'child_active') {
@@ -183,15 +183,15 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   if (model.state === 'child_done') {
     const r = model.playStageResult;
     const STAR_PATH_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
-    // موج ۱.۲۷.۱۶۷ — کارت پایان scan بدون ستاره و بدون نقشهٔ مراحل؛ همان پوستهٔ آرام با عنوان و جملهٔ فردا.
+    // موج ۱.۲۷.۱۶۷ — کارت پایان scan بدون ستاره و بدون نقشه مراحل؛ همان پوسته آرام با عنوان و جمله فردا.
     const isScan = (model.playGame ?? '') === 'scan';
     const stageCard = r ? `<div class="stage-done play-endcard">
-      <div class="stage-done__badge play-endcard__title">مرحلهٔ ${faNum(r.index)} — ${esc(r.title_fa)}</div>
+      <div class="stage-done__badge play-endcard__title">مرحله ${faNum(r.index)} — ${esc(r.title_fa)}</div>
       ${isScan ? '' : `<div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} ستاره از ${faNum(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? ' star--lit' : ''}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join('')}
       </div>`}
       <p class="muted${r.passed ? ' play-endcard__note--ok' : ''}">${r.passed ? 'این مرحله را کامل کردی!' : 'تمرین خوبی بود؛ دوباره بهش می‌رسیم.'}</p>
-      ${r.passed && r.next_title_fa ? `<p class="muted">مرحلهٔ بعدی: ${esc(r.next_title_fa)} — فردا منتظرت است.</p>` : ''}
+      ${r.passed && r.next_title_fa ? `<p class="muted">مرحله بعدی: ${esc(r.next_title_fa)} — فردا منتظرت است.</p>` : ''}
       ${isScan ? '' : stageMapHtml(r.index, r.passed)}
     </div>` : '';
     return page(model, token, `<div class="card"><h1>امروز تمام شد!</h1>${stageCard}
@@ -202,7 +202,7 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
 
   if (model.state === 'parent_gate') {
     return page(model, token, `<div class="card"><h1>تأیید والد</h1>
-      <p class="muted">برای بازکردن بازخورد، دکمه را تأیید کنید (نسخهٔ کامل: نگه‌داشتن ۲ ثانیه).</p>
+      <p class="muted">برای بازکردن بازخورد، دکمه را تأیید کنید (نسخه کامل: نگه‌داشتن ۲ ثانیه).</p>
       <button id="btn-gate-solve" type="button">تأیید</button></div>`);
   }
 
@@ -211,9 +211,9 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
     const pp = model.parentPost;
     const postHtml = pp
       ? `<p class="muted">این هفته ${faNum(pp.sessions_week)} جلسه بازی آغاز شده است.</p>
-         <p class="muted">امروز ${faNum(pp.attempts_today)} پاسخ ثبت شد؛ همهٔ قدم‌های کودک با همین لینک ادامه پیدا می‌کند.</p>
+         <p class="muted">امروز ${faNum(pp.attempts_today)} پاسخ ثبت شد؛ همه قدم‌های کودک با همین لینک ادامه پیدا می‌کند.</p>
          <p class="muted">${esc(pp.tomorrow_fa)}</p>`
-      : `<p class="muted">جلسهٔ امروز ثبت شد؛ سپاس از همراهی شما.</p>`;
+      : `<p class="muted">جلسه امروز ثبت شد؛ سپاس از همراهی شما.</p>`;
     return page(model, token, `<div class="card">${head}
       ${postHtml}
       <button id="btn-confirm1" type="button">تأیید انجام شد (${esc(conf)})</button>

@@ -54,7 +54,7 @@ export const TIMELINE_PHASE_META = {
   screening: { label: 'غربال و ورود', icon: 'clock' },
   assessment: { label: 'ارزیابی', icon: 'clip' },
   plan: { label: 'طرح درمان', icon: 'target' },
-  treatment: { label: 'دورهٔ درمان', icon: 'calendar' },
+  treatment: { label: 'دوره درمان', icon: 'calendar' },
   review: { label: 'بازسنجی و تصمیم', icon: 'refresh' }
 };
 const chapterLabelOf = (ch) => {
@@ -75,7 +75,7 @@ function chapterHeader(ch) {
   if (s.followupsCreated > 0) bits.push(`${fa(s.followupsCreated)} پیگیری جدید`);
   if (s.caseEvents > 0) bits.push(`${fa(s.caseEvents)} رویداد`);
   const otherMilestones = Math.max(0, (s.milestones ?? 0) - (s.committeeDecisions ?? 0));
-  if (otherMilestones > 0) bits.push(`${fa(otherMilestones)} نقطهٔ کلیدی`);
+  if (otherMilestones > 0) bits.push(`${fa(otherMilestones)} نقطه کلیدی`);
   const scores = ch.trend?.scores ?? [];
   const bars = scores.length > 1
     ? el('span', { style: { display: 'inline-flex', alignItems: 'flex-end', gap: '2px', height: '14px' } },
@@ -93,7 +93,7 @@ function chapterHeader(ch) {
   );
 }
 
-/* عنوان بازی نتایج قدیمی — قرارداد §۶ موج: اول نقشهٔ میراث، سپس ARCADE_GAMES، وگرنه خود اسلاگ.
+/* عنوان بازی نتایج قدیمی — قرارداد §۶ موج: اول نقشه میراث، سپس ARCADE_GAMES، وگرنه خود اسلاگ.
    export برای آزمون رفتاری (الگوی گیت بهداشت: «توابع را export و رفتاری بیازمایید»). */
 export function arcadeGameTitleOf(slug) {
   const clean = typeof slug === 'string' ? slug.trim() : '';
@@ -113,7 +113,7 @@ function arcadeDateFa(row) {
 }
 
 /* خط نتیجه از تابع خالص مشترک arcade-lines.js می‌آید — این نما فقط تاریخ را پیشوند می‌کند
-   و «ناتمام» را با همان واژهٔ مشترک می‌چسباند؛ خلاصهٔ جلسه همان قطعه‌ها را با عنوان کارت می‌چیند. */
+   و «ناتمام» را با همان واژه مشترک می‌چسباند؛ خلاصه جلسه همان قطعه‌ها را با عنوان کارت می‌چیند. */
 export function arcadeRowLineFa(row, gameTitle) {
   const date = arcadeDateFa(row);
   const line = arcadeLineOf(row?.end_state, row?.metrics_json);
@@ -230,7 +230,7 @@ export async function renderStudentProfile(container, ctx) {
   }
   function openAttendanceModal(a) {
     const { close } = openModal({
-      title: `ثبت حضور — جلسهٔ ${formatJalaliDateTime(a.startAt)}`,
+      title: `ثبت حضور — جلسه ${formatJalaliDateTime(a.startAt)}`,
       body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
         [['present', 'حاضر'], ['late', 'حضور با تأخیر'], ['absent', 'غایب'], ['cancelled', 'لغو جلسه']].map(([st, lbl]) =>
           el('button', {
@@ -272,7 +272,7 @@ export async function renderStudentProfile(container, ctx) {
         : null,
       circle('users', 'معلم‌های پرونده — افزودن و حذف', () =>
         openTeacherManager(student, { onChanged: () => rerenderTabIf(['info']) })),
-      circle('school', 'تاریخچهٔ تحصیلی', () =>
+      circle('school', 'تاریخچه تحصیلی', () =>
         openEducationHistory(student)),
       canManageCase
         ? circle('trash', 'حذف کامل پرونده', () =>
@@ -315,14 +315,14 @@ export async function renderStudentProfile(container, ctx) {
                 }, icon('edit', 13), 'مسیر')
               : null,
             auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0
-              ? el('span', { class: 'badge badge--primary', title: 'مرحلهٔ جاری پرونده — از فصل‌بندی تاریخچه' },
-                  `مرحلهٔ جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
+              ? el('span', { class: 'badge badge--primary', title: 'مرحله جاری پرونده — از فصل‌بندی تاریخچه' },
+                  `مرحله جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
               : null,
             student.ownerName
               ? el('span', { class: 'badge badge--accent', title: 'مسئول پرونده — سپردن رسمی پرونده به درمانگر' }, `مسئول: ${student.ownerName}`)
               : null,
             student.specialNeedType
-              ? el('span', { class: `badge badge--${student.specialNeedSeverity === 'severe' ? 'error' : 'warning'}`, title: 'نیاز ویژهٔ شناسایی‌شده' },
+              ? el('span', { class: `badge badge--${student.specialNeedSeverity === 'severe' ? 'error' : 'warning'}`, title: 'نیاز ویژه شناسایی‌شده' },
                   SPECIAL_NEED_TYPE_LABELS[student.specialNeedType] ?? student.specialNeedType)
               : null,
             el('span', { class: 'cell-sub' }, `مدرسه: ${schoolName(student.schoolId) ?? '—'}${student.className ? ` — ${student.className}` : ''}`)
@@ -348,9 +348,9 @@ export async function renderStudentProfile(container, ctx) {
             missingReportAppts().length > 0
               ? el('button', {
                   class: 'chip', type: 'button',
-                  title: 'ثبت گزارش برای قدیمی‌ترین جلسهٔ بی‌گزارش',
+                  title: 'ثبت گزارش برای قدیمی‌ترین جلسه بی‌گزارش',
                   onclick: () => { const m = missingReportAppts()[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
-                }, icon('file', 13), `${fa(missingReportAppts().length)} جلسهٔ بی‌گزارش`)
+                }, icon('file', 13), `${fa(missingReportAppts().length)} جلسه بی‌گزارش`)
               : null)
         : null,
       identity
@@ -427,8 +427,8 @@ export async function renderStudentProfile(container, ctx) {
           style: { marginTop: 'var(--sp-4)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap' }
         },
           el('div', {},
-            el('div', { class: 'card__title', style: { fontSize: '14px', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } }, icon('school', 16), 'تاریخچهٔ تحصیلی'),
-            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'سابقهٔ سال‌به‌سال: کجا درس خوانده، سطح هر سال و توضیحات')
+            el('div', { class: 'card__title', style: { fontSize: '14px', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } }, icon('school', 16), 'تاریخچه تحصیلی'),
+            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'سابقه سال‌به‌سال: کجا درس خوانده، سطح هر سال و توضیحات')
           ),
           el('button', {
             class: 'btn btn--soft btn--sm',
@@ -532,12 +532,12 @@ export async function renderStudentProfile(container, ctx) {
         el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'بازی‌های تعاملی')),
         el('div', { class: 'card__body' },
           el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
-            'لینک‌های خانه، نشست‌ها و نتایج بازی‌ها — ارسال بازی از حالت جلسهٔ ماژول بازی‌های تعاملی انجام می‌شود.'),
+            'لینک‌های خانه، نشست‌ها و نتایج بازی‌ها — ارسال بازی از حالت جلسه ماژول بازی‌های تعاملی انجام می‌شود.'),
           arcadeBox,
           recBox,
           progressBox,
           effortBox,
-          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی سابقهٔ این پرونده'),
+          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی سابقه این پرونده'),
           gamesBox))));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
@@ -546,8 +546,8 @@ export async function renderStudentProfile(container, ctx) {
     renderGamesTabContent(gamesBox);
   }
 
-  /* سه کارت تحلیلی/انگیزشی تازهٔ موج ۱۹ و موج اتصال بازی‌ها به پرونده (بند الف-۱ سند توصیه‌گر
-     + §۱۰ لایهٔ انگیزشی سند نقد کاپیتان‌لاگ) — واکشی با ایمپورت پویا تا باندل پروفایل سنگین نشود.
+  /* سه کارت تحلیلی/انگیزشی تازه موج ۱۹ و موج اتصال بازی‌ها به پرونده (بند الف-۱ سند توصیه‌گر
+     + §۱۰ لایه انگیزشی سند نقد کاپیتان‌لاگ) — واکشی با ایمپورت پویا تا باندل پروفایل سنگین نشود.
      خطای ایمپورت/اجرای هر سه کارت مستقل رندر می‌شود. */
   function renderProgressCards(recBox, progressBox, effortBox) {
     recBox.replaceChildren(skeletonState('list', 2));
@@ -785,22 +785,22 @@ export async function renderStudentProfile(container, ctx) {
     if (missingReports.length > 0) {
       strip.push(el('button', {
         class: 'chip', type: 'button',
-        title: 'ثبت گزارش برای قدیمی‌ترین جلسهٔ بی‌گزارش',
+        title: 'ثبت گزارش برای قدیمی‌ترین جلسه بی‌گزارش',
         onclick: () => openCaseEventForm({ student, appointmentId: missingReports[0].appointmentId, onSaved: onCaseEventSaved })
-      }, icon('file', 13), `${fa(missingReports.length)} جلسهٔ گذشتهٔ بی‌گزارش`));
+      }, icon('file', 13), `${fa(missingReports.length)} جلسه گذشته بی‌گزارش`));
     }
     const continueRow = lastAppt
       ? el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-          el('span', { class: 'cell-sub' }, `ادامه از جلسهٔ قبل — ${formatJalaliDateTime(lastAppt.startAt)}:`),
+          el('span', { class: 'cell-sub' }, `ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}:`),
           lastEvs.length > 0
-            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openCaseEventDetail(lastEvs[0], { onChanged: onCaseEventSaved }) }, icon('eye', 13), `رویداد جلسهٔ قبل${lastEvs.length > 1 ? ` (${fa(lastEvs.length)})` : ''}`)
+            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openCaseEventDetail(lastEvs[0], { onChanged: onCaseEventSaved }) }, icon('eye', 13), `رویداد جلسه قبل${lastEvs.length > 1 ? ` (${fa(lastEvs.length)})` : ''}`)
             : el('span', { class: 'cell-sub' }, 'بدون رویداد ثبت‌شده'))
       : null;
     return el('div', { class: 'card', style: { border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', marginBottom: 'var(--sp-4)' } },
-      el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: '14px' } }, icon('calendar', 15), upcoming ? 'برگهٔ جلسهٔ پیش رو' : 'برگهٔ جلسه'),
+      el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: '14px' } }, icon('calendar', 15), upcoming ? 'برگه جلسه پیش رو' : 'برگه جلسه'),
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' } },
         upcoming
-          ? el('div', { class: 'cell-sub' }, `جلسهٔ بعدی: ${formatJalaliDateTime(upcoming.startAt)}${upcoming.staffName ? ` — ${upcoming.staffName}` : ''}`)
+          ? el('div', { class: 'cell-sub' }, `جلسه بعدی: ${formatJalaliDateTime(upcoming.startAt)}${upcoming.staffName ? ` — ${upcoming.staffName}` : ''}`)
           : null,
         continueRow,
         strip.length > 0
@@ -817,9 +817,9 @@ export async function renderStudentProfile(container, ctx) {
     root.replaceChildren(
       el('div', { class: 'print-doc' },
         el('div', { class: 'print-doc__head' },
-          el('div', { class: 'print-doc__title' }, 'گزارش قطعی دورهٔ مداخله'),
-          el('div', {}, `${student.firstName} ${student.lastName} — کد ملی: ${fa(student.nationalId ?? '—')}${student.grade ? ` — پایهٔ ${gradeLabel(student.grade)}` : ''}`),
-          el('div', {}, `شمارهٔ گزارش: ${fa(rec.reportNo)} — تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
+          el('div', { class: 'print-doc__title' }, 'گزارش قطعی دوره مداخله'),
+          el('div', {}, `${student.firstName} ${student.lastName} — کد ملی: ${fa(student.nationalId ?? '—')}${student.grade ? ` — پایه ${gradeLabel(student.grade)}` : ''}`),
+          el('div', {}, `شماره گزارش: ${fa(rec.reportNo)} — تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
           el('div', {}, audienceLabel)
         ),
         contentNode.cloneNode(true)
@@ -851,13 +851,13 @@ export async function renderStudentProfile(container, ctx) {
     }
     paintVariant();
     openModal({
-      title: `گزارش قطعی — شمارهٔ ${fa(rec.reportNo)}`,
+      title: `گزارش قطعی — شماره ${fa(rec.reportNo)}`,
       body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
           rec.createdAt ? el('span', { class: 'cell-sub' }, `تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}`) : null,
           rec.signedName ? el('span', { class: 'cell-sub' }, `امضا: ${rec.signedName}${rec.signedRole ? ` — ${rec.signedRole}` : ''}`) : null,
           rec.hashVerified === true
-            ? el('span', { class: 'badge badge--success', title: `محتوای سند مو‌به‌مو با لحظهٔ صدور یکی است — کد کنترل: ${rec.contentHash}` }, 'اصالت سند: تأیید')
+            ? el('span', { class: 'badge badge--success', title: `محتوای سند مو‌به‌مو با لحظه صدور یکی است — کد کنترل: ${rec.contentHash}` }, 'اصالت سند: تأیید')
             : el('span', { class: 'badge badge--error', title: `کد کنترل ثبت‌شده: ${rec.contentHash}` }, 'اصالت سند: هم‌خوان نیست'),
           el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => printSnapshot(rec, variant, content) }, icon('printer', 14), 'چاپ A4')
         ),
@@ -880,7 +880,7 @@ export async function renderStudentProfile(container, ctx) {
         title: 'پیش‌نیاز گزارش: مسیر مداخله',
         body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
           el('p', { style: { margin: 0, lineHeight: '1.9' } },
-            'گزارش قطعی، «گزارش دورهٔ مداخله»ی این پرونده است: جمع‌بندی جلسات، کارت‌ها و سنجش‌های یک مسیر. این پرونده هنوز مسیری ندارد — اول در حالت «کار» داستان پرونده مسیر را بسازید و تأیید کنید؛ بعد همین دکمه گزارش را با شماره و تاریخ قطعی صادر می‌کند.'),
+            'گزارش قطعی، «گزارش دوره مداخله»ی این پرونده است: جمع‌بندی جلسات، کارت‌ها و سنجش‌های یک مسیر. این پرونده هنوز مسیری ندارد — اول در حالت «کار» داستان پرونده مسیر را بسازید و تأیید کنید؛ بعد همین دکمه گزارش را با شماره و تاریخ قطعی صادر می‌کند.'),
           el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
             el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => { close(); location.hash = `#/students/${id}?tab=story&mode=work`; } }, icon('brain', 14), 'رفتن به حالت کار داستان'),
             el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => close() }, 'بعداً')
@@ -896,14 +896,14 @@ export async function renderStudentProfile(container, ctx) {
         el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', alignItems: 'center' } },
           p.templateTitle ? el('span', { class: 'cell-sub' }, p.templateTitle) : null,
           el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
-          el('span', { class: 'cell-sub' }, `${fa(p.sessions?.length ?? 0)} جلسهٔ ثبت‌شده در این مسیر`))),
+          el('span', { class: 'cell-sub' }, `${fa(p.sessions?.length ?? 0)} جلسه ثبت‌شده در این مسیر`))),
       el('button', {
         class: 'btn btn--primary btn--sm', type: 'button',
         onclick: (ev) => lockBtn(ev.currentTarget, async () => {
           try {
             const res = await api.post(`/api/students/${id}/report-snapshots`, { path_id: p.id });
             const rec = res.data;
-            toast(`گزارش شمارهٔ ${fa(rec.reportNo)} صادر و قطعی شد — ردپایش در «گزارش‌های خروجی» تاریخچه است`, 'success');
+            toast(`گزارش شماره ${fa(rec.reportNo)} صادر و قطعی شد — ردپایش در «گزارش‌های خروجی» تاریخچه است`, 'success');
             close();
             if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'comms']); }
             openSnapshotModal(rec.id);
@@ -914,10 +914,10 @@ export async function renderStudentProfile(container, ctx) {
       }, icon('file', 14), 'صدور گزارش قطعی')
     ));
     const { close } = openModal({
-      title: 'صدور گزارش قطعی — گزارش دورهٔ مداخله',
+      title: 'صدور گزارش قطعی — گزارش دوره مداخله',
       body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
         el('p', { class: 'cell-sub', style: { margin: 0 } },
-          'این گزارش همان لحظه شماره می‌گیرد (شمارهٔ سالانهٔ مرکز)، ثبت قطعی می‌شود و نام صادرکننده کنارش می‌ماند. بعداً هرچه در پرونده عوض شود، این گزارش همان می‌ماند که روز صدور بود. ردپایش هم در تاریخچه، فیلتر «گزارش‌های خروجی» می‌ماند.'),
+          'این گزارش همان لحظه شماره می‌گیرد (شماره سالانه مرکز)، ثبت قطعی می‌شود و نام صادرکننده کنارش می‌ماند. بعداً هرچه در پرونده عوض شود، این گزارش همان می‌ماند که روز صدور بود. ردپایش هم در تاریخچه، فیلتر «گزارش‌های خروجی» می‌ماند.'),
         rows
       )
     });
@@ -956,7 +956,7 @@ export async function renderStudentProfile(container, ctx) {
         { class: 'sline-wrap', style: { marginBottom: 'var(--sp-4)' } },
         el(
           'div',
-          { class: 'sline', role: 'group', 'aria-label': 'خط جلسات دورهٔ درمان' },
+          { class: 'sline', role: 'group', 'aria-label': 'خط جلسات دوره درمان' },
           ...ordered.map((a) => {
             const st = stateOf(a);
             const evs = eventsOfAppt(a.appointmentId);
@@ -979,7 +979,7 @@ export async function renderStudentProfile(container, ctx) {
             );
           })
         ),
-        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, `${fa(reported)} از ${fa(appointments.length)} جلسهٔ این دوره گزارش دارد — هر گره را لمس کنید تا گزارش یا حضور همان جلسه باز شود`)
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, `${fa(reported)} از ${fa(appointments.length)} جلسه این دوره گزارش دارد — هر گره را لمس کنید تا گزارش یا حضور همان جلسه باز شود`)
       );
     };
 
@@ -1057,7 +1057,7 @@ export async function renderStudentProfile(container, ctx) {
       el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'گزارش‌های ارسالی')),
       el('div', { class: 'card__body' },
         el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
-          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در «همهٔ ثبت‌های تاریخچه» (رویدادهای پیام) قابل مشاهده است. دکمهٔ ارسال تازه در هدر پرونده است.')
+          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در «همه ثبت‌های تاریخچه» (رویدادهای پیام) قابل مشاهده است. دکمه ارسال تازه در هدر پرونده است.')
       )
     );
 
@@ -1129,7 +1129,7 @@ function timelinePaint(state, list, moreBtn, renderItem) {
   function paint() {
     if (state.events.length === 0) {
       list.replaceChildren(
-        emptyState({ iconName: 'clock', title: 'رویدادی ثبت نشده', hint: 'با ثبت نوبت، گزارش جلسه، ارزیابی یا پیگیری، تاریخچهٔ پرونده اینجا ساخته می‌شود.' })
+        emptyState({ iconName: 'clock', title: 'رویدادی ثبت نشده', hint: 'با ثبت نوبت، گزارش جلسه، ارزیابی یا پیگیری، تاریخچه پرونده اینجا ساخته می‌شود.' })
       );
     } else {
       const queueMode = state.filter === 'followups';
@@ -1174,7 +1174,7 @@ function renderTimelineTab(env, box) {
   const searchInput = el('input', {
     class: 'input', type: 'search',
     placeholder: 'جست‌وجو در تاریخچه (عنوان، توضیح، ثبت‌کننده)…',
-    'aria-label': 'جست‌وجو در تاریخچهٔ پرونده',
+    'aria-label': 'جست‌وجو در تاریخچه پرونده',
     style: { marginBottom: 'var(--sp-2)', maxWidth: '420px' },
     oninput: (e) => {
       clearTimeout(searchTimer);
@@ -1204,7 +1204,7 @@ function renderTimelineTab(env, box) {
     const chs = state.chapters ?? [];
     if (chs.length < 2) { rail.replaceChildren(); rail.style.display = 'none'; return; }
     rail.replaceChildren(
-      el('button', { class: `chip${state.range ? '' : ' is-active'}`, onclick: () => setRange(null) }, 'همهٔ دوره‌ها'),
+      el('button', { class: `chip${state.range ? '' : ' is-active'}`, onclick: () => setRange(null) }, 'همه دوره‌ها'),
       ...chs.map((ch) => el('button', {
         class: `chip${state.range?.from === ch.from ? ' is-active' : ''}`,
         title: `${chapterLabel(ch)} — از ${formatJalaliNumeric(String(ch.from).slice(0, 10))}`,
@@ -1272,7 +1272,7 @@ function renderTimelineTab(env, box) {
 
   box.replaceChildren(el('div', { class: 'card' },
     el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, 'تاریخچهٔ پرونده')
+      el('div', { class: 'card__title' }, 'تاریخچه پرونده')
     ),
     el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)
   ));
@@ -1311,7 +1311,7 @@ function timelineItem(env, e) {
   },
     el('div', { class: 'tl-item__head' },
       el('span', { class: 'tl-item__title' }, e.title),
-      e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده', 'aria-label': 'لحظهٔ کلیدی' }, icon('star', 13)) : null,
+      e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظه کلیدی تاریخچه پرونده', 'aria-label': 'لحظه کلیدی' }, icon('star', 13)) : null,
       isNewEvent(e) ? el('span', { class: 'badge badge--primary' }, 'جدید') : null,
       el('span', { class: 'tl-item__time' }, formatJalaliDateTime(e.at))
     ),
@@ -1398,7 +1398,7 @@ function renderSnapshotBody(content, rec, variant) {
           kv('قالب', sec.pathway?.templateTitle),
           kv('جلسات برگزار', `${fa(s.sessionsDone ?? 0)} از ${fa(s.sessionsTotal ?? 0)}${s.sessionsSkipped ? ` — ${fa(s.sessionsSkipped)} اجرا نشده` : ''}`),
           kv('کارت‌های انجام‌شده', `${fa(s.cardsDone ?? 0)} از ${fa(s.cardsTotal ?? 0)}${s.cardsDonePct != null ? ` (${fa(s.cardsDonePct)}٪)` : ''}`),
-          kv('بازهٔ نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
+          kv('بازه نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
           kv('تسلط آخرین سنجش', m.masteryPct != null ? `${pctOf(m.masteryPct)}${m.masteryAchieved ? ' — به هدف رسیده' : ''}` : null),
           kv('شیب به‌ازای جلسه', m.slopePerSession != null ? fa(m.slopePerSession) : null),
           kv('پایبندی دوز', m.doseAdherencePct != null ? pctOf(m.doseAdherencePct) : null),
@@ -1525,7 +1525,7 @@ function buildSpecialNeedBlock(student, canManage, container, ctx) {
               : null
           )
         ]
-      : [el('span', { class: 'cell-sub' }, 'نیاز ویژه‌ای ثبت نشده است. ثبت نیاز ویژه دادهٔ بالینی است و فقط منشی/مدیر انجام می‌دهد؛ در گرید «نیازهای ویژه» و وضعیت همکاری مدرسه شمارش می‌شود.')]
+      : [el('span', { class: 'cell-sub' }, 'نیاز ویژه‌ای ثبت نشده است. ثبت نیاز ویژه داده بالینی است و فقط منشی/مدیر انجام می‌دهد؛ در گرید «نیازهای ویژه» و وضعیت همکاری مدرسه شمارش می‌شود.')]
   );
 
   const editBtn = canManage
@@ -1600,7 +1600,7 @@ function renderTeachersCard(student, container, ctx) {
                 onclick: async () => {
                   const ok = await confirmModal({
                     title: 'حذف معلم',
-                    message: `«${t.name}» از فهرست معلم‌های این پرونده حذف شود؟ لینک‌های صادرشدهٔ قبلی معتبر می‌مانند؛ فقط گره‌زدن پاسخ‌های بعدی به نام او برداشته می‌شود.`,
+                    message: `«${t.name}» از فهرست معلم‌های این پرونده حذف شود؟ لینک‌های صادرشده قبلی معتبر می‌مانند؛ فقط گره‌زدن پاسخ‌های بعدی به نام او برداشته می‌شود.`,
                     confirmLabel: 'حذف معلم',
                     danger: true
                   });
@@ -1628,7 +1628,7 @@ function renderTeachersCard(student, container, ctx) {
     el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-2)', flexWrap: 'wrap', marginBottom: 'var(--sp-2)' } },
       el('div', {},
         el('div', { class: 'card__title', style: { fontSize: '14px', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } }, icon('users', 16), 'معلم'),
-        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'پاسخ فرم جامع معلم با نام او روی پرونده می‌نشیند — دورهٔ ابتدایی یک معلمِ کلاس دارد')
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'پاسخ فرم جامع معلم با نام او روی پرونده می‌نشیند — دوره ابتدایی یک معلمِ کلاس دارد')
       )
     ),
     listWrap
@@ -1707,7 +1707,7 @@ async function buildTeacherMessageCard(student) {
     type: 'family',
     name: student.guardianName || 'خانواده (ولیّ)',
     phone: normalizePhoneValue(student.guardianPhone) || null,
-    sub: [relationLabel(student.guardianRelation), student.guardianName ? 'خانواده' : null].filter(Boolean).join(' — ') || 'خانوادهٔ دانش‌آموز'
+    sub: [relationLabel(student.guardianRelation), student.guardianName ? 'خانواده' : null].filter(Boolean).join(' — ') || 'خانواده دانش‌آموز'
   });
 
   if (recipients.length === 0) {
@@ -1772,7 +1772,7 @@ async function buildTeacherMessageCard(student) {
     if (text.length < 2) { e.preventDefault(); toast('متن پیام را بنویسید', 'warning'); textarea.focus(); return; }
     if (!r?.phone || r.phone.length < 7) {
       e.preventDefault();
-      toast(`شمارهٔ «${r?.name ?? 'این گیرنده'}» ثبت نشده — پیامک در دسترس نیست`, 'warning');
+      toast(`شماره «${r?.name ?? 'این گیرنده'}» ثبت نشده — پیامک در دسترس نیست`, 'warning');
       return;
     }
     smsLink.href = `sms:${r.phone}?&body=${encodeURIComponent(text)}`;
@@ -1781,10 +1781,10 @@ async function buildTeacherMessageCard(student) {
   const describeChannel = () => {
     const r = currentRecipient();
     if (r?.type === 'family') {
-      return 'پیام دلخواه شما به خانواده می‌رسد: «بله» به گفتگوهایی که با «لینک اتصال خانواده» وصل شده‌اند و «پیامک» از اپ پیامک گوشی شما با شمارهٔ ولیّ.';
+      return 'پیام دلخواه شما به خانواده می‌رسد: «بله» به گفتگوهایی که با «لینک اتصال خانواده» وصل شده‌اند و «پیامک» از اپ پیامک گوشی شما با شماره ولیّ.';
     }
     return hasClass
-      ? 'پیام دلخواه شما به معلم می‌رسد: «بله» از طریق بات اتصالیافتهٔ کلاس و «پیامک» از اپ پیامک گوشی شما.'
+      ? 'پیام دلخواه شما به معلم می‌رسد: «بله» از طریق بات اتصالیافته کلاس و «پیامک» از اپ پیامک گوشی شما.'
       : 'این دانش‌آموز هنوز کلاسی ندارد — «ارسال به بله» برای معلم فعال نمی‌شود؛ ابتدا در «ویرایش اطلاعات» کلاس مدرسه را انتخاب کنید.';
   };
   const channelHint = el('p', { class: 'cell-sub', style: { margin: 0 } }, describeChannel());
@@ -1866,7 +1866,7 @@ export function pickActiveLinkCode(links) {
 function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvite, noCodeHint }) {
   const phoneInput = el('input', {
     class: 'input', type: 'tel', dir: 'ltr', maxlength: 20,
-    placeholder: phonePlaceholder ?? 'شمارهٔ همراه…',
+    placeholder: phonePlaceholder ?? 'شماره همراه…',
     style: { maxWidth: '220px' }
   });
 
@@ -1892,7 +1892,7 @@ function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvi
     if (!inv?.text) { e.preventDefault(); toast(noCodeHint ?? 'اول لینک اتصال را بسازید', 'warning'); return; }
     if (!phone || phone.length < 7) {
       e.preventDefault();
-      toast('شمارهٔ گیرنده را وارد کنید', 'warning');
+      toast('شماره گیرنده را وارد کنید', 'warning');
       if (!storedPhone) phoneInput.focus();
       return;
     }
@@ -1902,7 +1902,7 @@ function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvi
   function refresh() {
     const inv = getInvite();
     phoneRow.replaceChildren(
-      el('span', { class: 'field__label', style: { margin: 0 } }, 'شمارهٔ گیرنده:'),
+      el('span', { class: 'field__label', style: { margin: 0 } }, 'شماره گیرنده:'),
       storedPhone ? el('b', { dir: 'ltr' }, fa(storedPhone)) : phoneInput
     );
     if (!inv?.text) {
@@ -2014,9 +2014,9 @@ async function buildFamilyInviteCard(student, { canManage }) {
         'لینک احراز خودکار بات بله — ولیّ با کلیک روی لینک به بات متصل می‌شود و اعلان نوبت‌ها و گزارش‌ها را می‌گیرد. لینک چندبارمصرف است و منقضی نمی‌شود.'),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'لینک‌های اتصال خانواده'), listBox),
       el('div', { class: 'field' },
-        el('label', { class: 'field__label' }, 'برگهٔ پیشرفت خانواده'),
+        el('label', { class: 'field__label' }, 'برگه پیشرفت خانواده'),
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-          el('span', { class: 'cell-sub', style: { flex: '1', minWidth: '200px', margin: 0 } }, 'صفحهٔ «از فرضیه تا نتیجه»: مسیرهای مداخله، جلسات و روند پراپ — با پیوند امضاشده بدون لاگین باز می‌شود و فقط همین دانش‌آموز را نشان می‌دهد.'),
+          el('span', { class: 'cell-sub', style: { flex: '1', minWidth: '200px', margin: 0 } }, 'صفحه «از فرضیه تا نتیجه»: مسیرهای مداخله، جلسات و روند پراپ — با پیوند امضاشده بدون لاگین باز می‌شود و فقط همین دانش‌آموز را نشان می‌دهد.'),
           canManage ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openProgressSheetModal(student, { familyCode: pickActiveLinkCode(links), botUsername }) }, icon('file', 14), 'ساخت پیوند برگه') : null)),
       smsSection.root
     )
@@ -2047,9 +2047,9 @@ async function openProgressSheetModal(student, { familyCode = null, botUsername 
         el('a', { class: 'btn btn--soft btn--sm', href: buildBotLink(botUsername, familyCode), target: '_blank', rel: 'noopener' }, icon('bot', 14), 'باز کردن بله'))
     : null;
   openModal({
-    title: 'برگهٔ پیشرفت خانواده',
+    title: 'برگه پیشرفت خانواده',
     body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-      el('p', { class: 'cell-sub', style: { margin: 0 } }, `این پیوند برگهٔ پیشرفت ${student.firstName} را بدون لاگین باز می‌کند${expires ? ` — تا ${expires} معتبر است` : ''}؛ فقط برای خانوادهٔ همین دانش‌آموز بفرستید.`),
+      el('p', { class: 'cell-sub', style: { margin: 0 } }, `این پیوند برگه پیشرفت ${student.firstName} را بدون لاگین باز می‌کند${expires ? ` — تا ${expires} معتبر است` : ''}؛ فقط برای خانواده همین دانش‌آموز بفرستید.`),
       el('div', { style: { display: 'flex', gap: 'var(--sp-2)' } }, input, copyBtn),
       botRow)
   });
@@ -2129,7 +2129,7 @@ async function buildTeacherInviteCard(student, { canManage }) {
     el('div', { class: 'card__body', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
       el('p', { class: 'cell-sub', style: { margin: 0 } },
         student.teacherName
-          ? `اتصال بات معلم کلاس «${student.className ?? ''}» — معلم: ${student.teacherName}. با کلیک روی لینک، بات معلم باز و اتصال خودکار انجام می‌گیرد؛ اعلان مراجعهٔ دانش‌آموزان کلاس و برنامهٔ روز/هفته می‌گیرد.`
+          ? `اتصال بات معلم کلاس «${student.className ?? ''}» — معلم: ${student.teacherName}. با کلیک روی لینک، بات معلم باز و اتصال خودکار انجام می‌گیرد؛ اعلان مراجعه دانش‌آموزان کلاس و برنامه روز/هفته می‌گیرد.`
           : `اتصال بات معلم کلاس «${student.className ?? ''}» — با کلیک روی لینک، بات معلم باز و اتصال خودکار انجام می‌گیرد.`),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'کدهای اتصال معلم'), listBox),
       smsSection.root

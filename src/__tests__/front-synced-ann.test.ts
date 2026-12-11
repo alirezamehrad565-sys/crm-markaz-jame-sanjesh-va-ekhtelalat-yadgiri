@@ -25,7 +25,7 @@ describe('گیت فرانت rust-f15 — بنر اطلاعیه‌های سینک
     expect(service).toContain('LIMIT ?');
   });
 
-  it('استایل نشان سینک — هم‌خانوادهٔ accent بنرها', () => {
+  it('استایل نشان سینک — هم‌خانواده accent بنرها', () => {
     expect(css).toContain('.ann-banner__src');
     expect(css).toContain('var(--accent-soft)');
     expect(css).toContain('var(--fs-xs)');

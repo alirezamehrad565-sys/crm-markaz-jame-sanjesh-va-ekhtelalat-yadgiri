@@ -19,7 +19,7 @@ function svgTitle(text) {
   return t;
 }
 
-const INDEX_FA = { VCI: 'درک کلامی', PRI: 'استدلال ادراکی', WMI: 'حافظهٔ فعال', PSI: 'سرعت پردازش', FSIQ: 'مقیاس کامل', GAI: 'هوشبهر عملی بدون سرعت' };
+const INDEX_FA = { VCI: 'درک کلامی', PRI: 'استدلال ادراکی', WMI: 'حافظه فعال', PSI: 'سرعت پردازش', FSIQ: 'مقیاس کامل', GAI: 'هوشبهر عملی بدون سرعت' };
 
 const INDEX_COLOR = {
   VCI: 'var(--info)',
@@ -123,7 +123,7 @@ function panelIndicesSVG(data) {
     const cy = 38 + i * P1.rowH;
     const color = INDEX_COLOR[r.key] ?? 'var(--text-2)';
     const g = svg('g');
-    g.appendChild(svgTitle(`${INDEX_FA[r.key] ?? r.key} — نمرهٔ استاندارد ${fa(r.value)}`));
+    g.appendChild(svgTitle(`${INDEX_FA[r.key] ?? r.key} — نمره استاندارد ${fa(r.value)}`));
     g.appendChild(svg('text', { x: 10, y: cy + 5.5, 'text-anchor': 'start', 'font-size': '22', 'font-weight': '700', fill: 'var(--text-1)' }, r.key));
     const cx = p1X(r.value);
     g.appendChild(svg('circle', {
@@ -197,7 +197,7 @@ function panelSubtestsSVG(data) {
     const cx = p2X(i);
     const cy = p2Y(sub.scaled);
     const g = svg('g');
-    g.appendChild(svgTitle(`${sub.fa} (${sub.code}) — نمرهٔ مقیاس ${fa(sub.scaled)}${sub.supplemental ? ' · جانشین' : ''}`));
+    g.appendChild(svgTitle(`${sub.fa} (${sub.code}) — نمره مقیاس ${fa(sub.scaled)}${sub.supplemental ? ' · جانشین' : ''}`));
     g.appendChild(svg('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: '13', fill: 'transparent' }));
     g.appendChild(svg('circle', {
       cx: cx.toFixed(1), cy: cy.toFixed(1), r: '5.5',
@@ -232,7 +232,7 @@ export function wechslerProfileChart(view) {
   const idxSvg = panelIndicesSVG(data);
   if (idxSvg) {
     panels.push(el('div', {},
-      panelTitle('activity', 'شاخص‌های شناختی — نمرهٔ استاندارد ۴۰ تا ۱۶۰'),
+      panelTitle('activity', 'شاخص‌های شناختی — نمره استاندارد ۴۰ تا ۱۶۰'),
       idxSvg,
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
         'باند روشن: باند میانگین ۸۵–۱۱۵ · خط عمودی خاکستری: میانگین ۱۰۰ · خط قرمز: مرز ۸۵')));
@@ -243,11 +243,11 @@ export function wechslerProfileChart(view) {
     const legend = el('div', { class: 'clx-chips', style: { marginTop: '6px', fontSize: 'var(--fs-2xs)', gap: '10px', flexWrap: 'wrap' } },
       ...SUBTEST_GROUPS.map((g) => legendChip(INDEX_COLOR[g.key], `${INDEX_FA[g.key]} (${g.key})`)));
     panels.push(el('div', {},
-      panelTitle('checklist', 'پروفایل خرده‌آزمون‌ها — نمرهٔ مقیاس ۱ تا ۱۹'),
+      panelTitle('checklist', 'پروفایل خرده‌آزمون‌ها — نمره مقیاس ۱ تا ۱۹'),
       subSvg,
       legend,
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
-        'باند روشن: باند میانگین ۷–۱۳ · نقطهٔ توخالی: خرده‌آزمون جانشین',
+        'باند روشن: باند میانگین ۷–۱۳ · نقطه توخالی: خرده‌آزمون جانشین',
         data.personalSubMean !== null ? ' · خط‌چین قرمز: میانگین فرد خرده‌آزمون‌های همین دانش‌آموز' : '')));
   }
 

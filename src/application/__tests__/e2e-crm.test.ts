@@ -197,7 +197,7 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
     expect(details).toContain('national_id');
   });
 
-  it('ناظر: همهٔ GETها باز، هر متد نوشتنی ۴۰۳ + audit', async () => {
+  it('ناظر: همه GETها باز، هر متد نوشتنی ۴۰۳ + audit', async () => {
     const create = await manager.post('/api/staff', {
       full_name: 'ناظر اداره ',
       phone: '09127770044',

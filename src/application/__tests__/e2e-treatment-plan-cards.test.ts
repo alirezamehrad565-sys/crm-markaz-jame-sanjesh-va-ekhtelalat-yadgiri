@@ -39,7 +39,7 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
+describe('طرح درمان: نویسنده کارت‌محور', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
@@ -60,12 +60,12 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const res = await ali.post('/api/pathway-templates', {
       key: 'tpl--reading',
       title: 'طرح درمان خواندن — هشت جلسه',
-      description: 'چرخهٔ کامل آگاهی واجی تا روان‌خوانی',
+      description: 'چرخه کامل آگاهی واجی تا روان‌خوانی',
       protocol: 'learning',
       target_key: 'dyslexia',
       sessions: [
         {
-          title: 'جلسهٔ ۱ — خط‌مایهٔ آگاهی واجی',
+          title: 'جلسه ۱ — خط‌مایه آگاهی واجی',
           plan: 'آشنایی کودک با تفکیک آواهای اول واژه',
           criterion: 'حذف درست آوای اول در ۸۰٪ ایتم‌های پراپ',
           items: [
@@ -75,7 +75,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
           ]
         },
         {
-          title: 'جلسهٔ ۲ — ادغام',
+          title: 'جلسه ۲ — ادغام',
           plan: 'تثبیت تفکیک آواها با بازی',
           items: [{ type: 'game', text: 'بازی کارت‌های هم‌خانواده' }]
         }
@@ -98,7 +98,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
       key: 'tpl--badlink',
       title: 'طرح با لینک شکسته',
       sessions: [
-        { title: 'جلسهٔ بی‌لینک سالم', items: [{ type: 'exercise', text: 'کارت یتیم', link_id: '99999999-9999-4999-8999-999999999999' }] }
+        { title: 'جلسه بی‌لینک سالم', items: [{ type: 'exercise', text: 'کارت یتیم', link_id: '99999999-9999-4999-8999-999999999999' }] }
       ]
     });
     expect(res.status).toBe(400);
@@ -155,7 +155,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const studentId = (await createStudent(ali)).id;
     const created = await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl--reading', target_key: 'dyslexia' });
     const path = dataOf<PathBody>(created);
-    const add = await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ ۳ — روان‌خوانی', criterion: '۹۰ واژه در دقیقه' });
+    const add = await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه ۳ — روان‌خوانی', criterion: '۹۰ واژه در دقیقه' });
     expect(add.status).toBe(201);
     const ids = [path.sessions[1].id, path.sessions[0].id, dataOf<SessionBody>(add).id];
 
@@ -172,7 +172,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     expect(sessions[0].title).toContain('ادغام');
   });
 
-  it('کارت‌های قبلی تیم — دیکشانده با شمارندهٔ استفاده؛ منشی ۴۰۳', async () => {
+  it('کارت‌های قبلی تیم — دیکشانده با شمارنده استفاده؛ منشی ۴۰۳', async () => {
     expect((await sec.get('/api/clinical-cards')).status).toBe(403);
     const res = await ali.get('/api/clinical-cards');
     expect(res.status).toBe(200);

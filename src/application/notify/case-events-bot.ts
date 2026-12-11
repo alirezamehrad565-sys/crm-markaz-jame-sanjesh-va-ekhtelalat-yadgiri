@@ -66,7 +66,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
   const now = deps.now ?? (() => new Date());
 
   const STALE: TlBotReply = {
-    text: '⏳ این منو قدیمی است — دکمهٔ «چک‌لیست‌های من» را دوباره بزنید.',
+    text: '⏳ این منو قدیمی است — دکمه «چک‌لیست‌های من» را دوباره بزنید.',
     buttons: [[{ text: 'چک‌لیست‌های من', callbackData: 'clf_list' }]]
   };
 
@@ -300,7 +300,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     const allowed = await caseEvents.assertFamilyChat(st.studentId, chatId);
     if (!allowed) {
       await clearState(chatId);
-      return { text: 'اتصال این چت به پروندهٔ دانش‌آموز از بین رفته است.', buttons: null };
+      return { text: 'اتصال این چت به پرونده دانش‌آموز از بین رفته است.', buttons: null };
     }
 
     let event: CaseEventRecord;

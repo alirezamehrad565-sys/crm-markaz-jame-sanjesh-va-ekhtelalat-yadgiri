@@ -71,7 +71,7 @@ describe('computeSuspicion — برش‌ها و تازگی (testing-007 — ۱.�
     expect(computeSuspicion([{ ...fresh, status: 'pending' }] as unknown as EventsArg, null, freshIso).signals).toHaveLength(0);
   });
 
-  it('isFresh — مرز دقیق پنجرهٔ ۱۲×۳۰ روز + قالب بدون T', () => {
+  it('isFresh — مرز دقیق پنجره ۱۲×۳۰ روز + قالب بدون T', () => {
     expect(isFresh('2026-05-27T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);
     expect(isFresh('2025-11-24T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(false);
     expect(isFresh('2026-06-01 10:00:00', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);

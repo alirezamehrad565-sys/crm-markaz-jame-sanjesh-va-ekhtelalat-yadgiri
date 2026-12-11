@@ -171,7 +171,7 @@ const modulesOut = sorted.map((mod) => {
 });
 const actual = {
   version: 1,
-  generator: 'scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطهٔ واحد کشف مسیرها (architecture-004 گزینهٔ الف)',
+  generator: 'scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)',
   summary: { totalEndpoints: total, byMethod, byLayer },
   modules: modulesOut
 };

@@ -20,14 +20,14 @@ const REMOVED = [
 
 const LIVE = ['grid-day', 'grid-cell', 'grid-inner', 'att-seg__btn', 'exb-pillar__count', 'wd-appt', 'grid-appt'];
 
-describe('گیت bloat-005 — حذف ۵۵ کلاس مردهٔ views.css (۱.۲۷.۸۳)', () => {
-  it('هیچ قاعدهٔ مستقلی با انتخابگر کلاس‌های حذف‌شده در views.css نیست', () => {
+describe('گیت bloat-005 — حذف ۵۵ کلاس مرده views.css (۱.۲۷.۸۳)', () => {
+  it('هیچ قاعده مستقلی با انتخابگر کلاس‌های حذف‌شده در views.css نیست', () => {
     const offenders: string[] = [];
     for (const name of REMOVED) {
       const re = new RegExp(`^\\.${name}\\s*[,\\{]`, 'm');
       if (re.test(views)) offenders.push(name);
     }
-    expect(offenders, `قاعدهٔ مستقل این کلاس‌ها باید حذف شده باشد: ${offenders.join(', ')}`).toEqual([]);
+    expect(offenders, `قاعده مستقل این کلاس‌ها باید حذف شده باشد: ${offenders.join(', ')}`).toEqual([]);
   });
 
   it('این نام‌ها در منابع کلاینت (JS) صفر ارجاع‌اند — CSS بی‌مصرف بازنگردد', () => {
@@ -45,12 +45,12 @@ describe('گیت bloat-005 — حذف ۵۵ کلاس مردهٔ views.css (۱.۲�
     expect(used, `کلاس حذف‌شده دوباره در JS مصرف شده: ${used.join(', ')}`).toEqual([]);
   });
 
-  it('کلاس‌های زندهٔ همسایه سرِ جایشان‌اند — حذف اشتباه رخ نداده', () => {
+  it('کلاس‌های زنده همسایه سرِ جایشان‌اند — حذف اشتباه رخ نداده', () => {
     const missing = LIVE.filter((n) => !views.includes(n));
     expect(missing, `کلاس زنده باید در views.css باشد: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('سه قاعدهٔ زندهٔ grid روز/سلول — بازگردانی‌شده در تصحیح bloat-005', () => {
+  it('سه قاعده زنده grid روز/سلول — بازگردانی‌شده در تصحیح bloat-005', () => {
     expect(views).toMatch(/^\.grid-day \{[\s\S]*?border-inline-end/m);
     expect(views).toMatch(/^\.grid-cell \{[\s\S]*?border-bottom/m);
     expect(views).toMatch(/^\.grid-day:hover \.grid-cell:hover \{/m);

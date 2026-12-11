@@ -254,7 +254,7 @@ eng.append((
           try {
             walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
           } catch {}
-          pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
+          pushHumanEventDb(walDb, 'راه‌اندازی دوباره سامانه از پنل', 'engine');
           drainQueueToLog(walDb, eventsLogPath);
           console.log('[engine] ری‌استارت کامل شد — /health سبز است');
           return;
@@ -263,7 +263,7 @@ eng.append((
           if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود');
+      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخله نگهبان بیرونی (Rust) خارج می‌شود');
       try { writeAuditRow(walDb, 'system.respawn_failed', 'system', 'engine', { reason }); } catch {}
       process.exit(1);
     } finally {
@@ -281,7 +281,7 @@ eng.append((
           try {
             walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
           } catch {}
-          pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
+          pushHumanEventDb(walDb, 'راه‌اندازی دوباره سامانه از پنل', 'engine');
           drainQueueToLog(walDb, eventsLogPath);
           console.log('[engine] ری‌استارت کامل شد — /health سبز است');
           return;
@@ -290,7 +290,7 @@ eng.append((
           if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود');
+      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخله نگهبان بیرونی (Rust) خارج می‌شود');
       try { writeAuditRow(walDb, 'system.respawn_failed', 'system', 'engine', { reason }); } catch {}
       process.exit(1);
     } finally {
@@ -326,7 +326,7 @@ eng.append((
           try {
             walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
           } catch {}
-          pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
+          pushHumanEventDb(walDb, 'راه‌اندازی دوباره سامانه از پنل', 'engine');
           drainQueueToLog(walDb, eventsLogPath);
           console.log('[engine] ری‌استارت کامل شد — /health سبز است');
           return;
@@ -335,7 +335,7 @@ eng.append((
           if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود');
+      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخله نگهبان بیرونی (Rust) خارج می‌شود');
       try { writeAuditRow(walDb, 'system.respawn_failed', 'system', 'engine', { reason }); } catch {}
       process.exit(1);
     } finally {
@@ -526,8 +526,8 @@ bloat = [
 
 FONT = 'src/__tests__/front-font-floor.test.ts'
 font = [(
-"""    'display: grid; place-items: center; font-size: 11px; font-weight: 700;': 'help-toc__n — رقم شمارهٔ فهرست در دایرهٔ ۲۰px',
-    'display: grid; place-items: center; font-size: 11.5px; font-weight: 700;': 'help-points__n — رقم شماره در دایرهٔ ۲۲px',
+"""    'display: grid; place-items: center; font-size: 11px; font-weight: 700;': 'help-toc__n — رقم شماره فهرست در دایره ۲۰px',
+    'display: grid; place-items: center; font-size: 11.5px; font-weight: 700;': 'help-points__n — رقم شماره در دایره ۲۲px',
 """, "", 1)]
 
 apply(SVC, svc)

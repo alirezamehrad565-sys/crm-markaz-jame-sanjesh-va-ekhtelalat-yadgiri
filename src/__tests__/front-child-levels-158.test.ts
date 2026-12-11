@@ -1,11 +1,11 @@
 /*
   آزمون موج ۱.۲۷.۱۵۸ — بافت سن پل، CL-1 (پین سطح شروع وندور) و CL-2 (سقف مؤثر آزمود)
-  الگوی front-*-logic: همهٔ ادعاها رفتاری‌اند و از توابع خالص صادرشده می‌آیند —
+  الگوی front-*-logic: همه ادعاها رفتاری‌اند و از توابع خالص صادرشده می‌آیند —
     - session-child-plan.js: capMinutesOf / childAgeUrlOf / childAgeOfUrl (هم‌منبع نشست و اجراگر خانواده)
     - session-mode.js: frameSrcFor با سن + activityMinutesOf (بانک مدت)
     - sd-fa-ui.js بخش ۵: pinStartLevelOf / pinnedStartLevelOf با شیم module.exports (الگوی sd-fa-results)
     - fam-runner.js: ثابت‌های کارت مکث آرامِ کودک
-  نقشهٔ پین هم‌بیت با سند نقد (docs/games/design/CHILD-LEVELS-CRITIQUE.fa.md §۳/§۴/§۵) آزموده می‌شود.
+  نقشه پین هم‌بیت با سند نقد (docs/games/design/CHILD-LEVELS-CRITIQUE.fa.md §۳/§۴/§۵) آزموده می‌شود.
   صفر پین سورس تازه — گیت ratchet دست‌نخورده می‌ماند.
 */
 import { readFileSync } from 'node:fs';
@@ -44,15 +44,15 @@ const PIN_MAP = moduleShim.exports.PIN_START_LEVELS;
 
 const FA_LEVEL = (n: number): string => (n === 1 ? '۱' : '۲');
 
-describe('CL-1 — نقشهٔ پین سطح شروع (sd-fa-ui.js بخش ۵) هم‌بیت با سند نقد', () => {
-  /* موج ۱.۲۷.۱۶۷ — ردیف تازهٔ binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پلهٔ مخصوص بچه ۴-۵ ساله») */
+describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم‌بیت با سند نقد', () => {
+  /* موج ۱.۲۷.۱۶۷ — ردیف تازه binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پله مخصوص بچه ۴-۵ ساله») */
   const EXPECTED_MAP: Record<string, number> = {
     digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1
   };
 
-  it('نقشهٔ صادرشده عین ۱۴ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
+  it('نقشه صادرشده عین ۱۴ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
     expect(PIN_MAP).toEqual(EXPECTED_MAP);
     expect(Object.keys(PIN_MAP).length).toBe(14);
   });
@@ -155,7 +155,7 @@ describe('CL-2 — سقف مدت نرم capMinutesOf (تقسیم اسلات §۷
     expect(capOf(8, [6, 10], 'other')).toBeNull();
   });
 
-  it('بانک نامعلوم (پاکت خانواده): همان تقسیم اسلات ۹ دقیقه؛ بازهٔ خراب هم به سهم می‌رسد', () => {
+  it('بانک نامعلوم (پاکت خانواده): همان تقسیم اسلات ۹ دقیقه؛ بازه خراب هم به سهم می‌رسد', () => {
     expect(capOf(6, null, 'main')).toBe(9);
     expect(capOf(6, [], 'main')).toBe(9);
     expect(capOf(6, [0, 0], 'main')).toBe(9);
@@ -165,14 +165,14 @@ describe('CL-2 — سقف مدت نرم capMinutesOf (تقسیم اسلات §۷
   });
 });
 
-describe('بافت سن پل — ساز URL و خوانندهٔ سن (childAgeUrlOf/childAgeOfUrl)', () => {
+describe('بافت سن پل — ساز URL و خواننده سن (childAgeUrlOf/childAgeOfUrl)', () => {
   it('افزودنیِ خالص: age صحیح فقط به مسیرهای بازی (arcade و /play/sd/) می‌نشیند', () => {
     expect(ageUrlOf('/arcade/sd-digits-fa/?bridge=t&ai=0', 7)).toBe('/arcade/sd-digits-fa/?bridge=t&ai=0&age=7');
     expect(ageUrlOf('/arcade/alertness-fa/', 6)).toBe('/arcade/alertness-fa/?age=6');
     expect(ageUrlOf('/play/sd/?ex=digits&locale=fa', 6)).toBe('/play/sd/?ex=digits&locale=fa&age=6');
   });
 
-  it('مسیرهای غیربازی و قاب بستهٔ /m/ دست‌نخورده می‌مانند', () => {
+  it('مسیرهای غیربازی و قاب بسته /m/ دست‌نخورده می‌مانند', () => {
     expect(ageUrlOf('/m/tok1', 7)).toBe('/m/tok1');
     expect(ageUrlOf('/dashboard', 7)).toBe('/dashboard');
   });
@@ -217,7 +217,7 @@ describe('نشست درون‌اپ — قاب با سن (frameSrcFor + activityM
       .toBe('/arcade/vigilance-fa/?bridge=t&ai=0&embed=1&theme=dark');
   });
 
-  it('قاب بستهٔ /m/<token> حتی با سن دست‌نخورده می‌ماند و مسیر play/sd سن می‌گیرد', () => {
+  it('قاب بسته /m/<token> حتی با سن دست‌نخورده می‌ماند و مسیر play/sd سن می‌گیرد', () => {
     expect(frameSrc([{ url: '/m/tok2' }], 'tok2', 0, 7)).toBe('/m/tok2');
     expect(frameSrc(undefined, 'tok2', 0, 7)).toBe('/m/tok2');
     expect(frameSrc([{ url: '/play/sd/?ex=span&locale=fa' }], '', 0, 7))
@@ -255,7 +255,7 @@ describe('اجراگر خانواده — کارت مکث آرامِ سقف (CL-
   });
 });
 
-describe('sd-fa-boot.js — رفتار بافت سن پل (شیم مرورگر با حافظهٔ موکت)', () => {
+describe('sd-fa-boot.js — رفتار بافت سن پل (شیم مرورگر با حافظه موکت)', () => {
   function storage(seed: Array<[string, string]> = []) {
     const m = new Map(seed);
     return {
@@ -282,7 +282,7 @@ describe('sd-fa-boot.js — رفتار بافت سن پل (شیم مرورگر �
     expect(JSON.parse(ls.getItem('synapse-dojo/v1') as string).data.levels.digits).toBe(4);
   });
 
-  it('نبودِ age یا مقدار نامعتبر → نشانهٔ کهنه پاک می‌شود (پین به بازدید بی‌سن نچسبد)', () => {
+  it('نبودِ age یا مقدار نامعتبر → نشانه کهنه پاک می‌شود (پین به بازدید بی‌سن نچسبد)', () => {
     const stale = JSON.stringify({ age: 6, at: 1 });
     for (const href of [
       'https://clinic.test/play/sd/?ex=digits',
@@ -315,7 +315,7 @@ describe('sd-redirect.js — عبور پارامتر age به مقصد SPA (شی
     expect(withoutAge).not.toContain('age=');
   });
 
-  it('شناسهٔ نامعتبر: هیچ پرشی نمی‌زند و پیام فارسی جایگزین می‌شود', () => {
+  it('شناسه نامعتبر: هیچ پرشی نمی‌زند و پیام فارسی جایگزین می‌شود', () => {
     expect(runRedirect('?bridge=tok&age=6', 'bad!id')).toBeNull();
   });
 });

@@ -10,13 +10,13 @@ const VALID = {
 };
 
 describe('فاز ۳ — NewFollowUpSchema', () => {
-  it('بدنهٔ کامل معتبر — title می‌تراشد', () => {
+  it('بدنه کامل معتبر — title می‌تراشد', () => {
     const parsed = NewFollowUpSchema.parse({ ...VALID, title: '  عنوان با فاصله  ' });
     expect(parsed.title).toBe('عنوان با فاصله');
     expect(parsed.entity_type).toBe('appointment');
   });
 
-  it('entity_type خارج از enum — رد می‌شود (توسعهٔ آینده فقط از constants، نه ورودی آزاد)', () => {
+  it('entity_type خارج از enum — رد می‌شود (توسعه آینده فقط از constants، نه ورودی آزاد)', () => {
     expect(() => NewFollowUpSchema.parse({ ...VALID, entity_type: 'todo' })).toThrow();
   });
 
@@ -43,7 +43,7 @@ describe('فاز ۳ — NewFollowUpSchema', () => {
 });
 
 describe('فاز ۳ — UpdateFollowUpSchema', () => {
-  it('بدنهٔ خالی رد می‌شود — حداقل یکی از وضعیت/مسئول/مهلت لازم است', () => {
+  it('بدنه خالی رد می‌شود — حداقل یکی از وضعیت/مسئول/مهلت لازم است', () => {
     expect(() => UpdateFollowUpSchema.parse({})).toThrow();
   });
 

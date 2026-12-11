@@ -9,7 +9,7 @@ const todayYmd = (): string => {
   return t.toISOString().slice(0, 10);
 };
 
-describe('نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (۱.۲۷.۳۳)', () => {
+describe('نتیجه ارزیابی تخصصی «اظهارنظر و پیشنهاد» (۱.۲۷.۳۳)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
@@ -25,7 +25,7 @@ describe('نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشن�
     entryId = data<{ id: string }>(res).id;
   });
 
-  it('ثبت کامل نتیجه — گزینهٔ ۳ + اتیسم + لی‌تر اعشاری + مشاهدات عیناً', async () => {
+  it('ثبت کامل نتیجه — گزینه ۳ + اتیسم + لی‌تر اعشاری + مشاهدات عیناً', async () => {
     const res = await mgr.post(`/api/screening/${entryId}/iq-evaluation`, {
       result_option: 3,
       autism_referral: true,
@@ -57,7 +57,7 @@ describe('نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشن�
     expect(e!.iqHandledAt).not.toBeNull();
   });
 
-  it('GET نتیجه برای بارگذاری ویرایش — همهٔ مقادیر ذخیره‌شده برمی‌گردد', async () => {
+  it('GET نتیجه برای بارگذاری ویرایش — همه مقادیر ذخیره‌شده برمی‌گردد', async () => {
     const res = await mgr.get(`/api/screening/${entryId}/iq-evaluation`);
     expect(res.status).toBe(200);
     const d = data<{ resultOption: number; autismReferral: boolean }>(res);
@@ -81,7 +81,7 @@ describe('نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشن�
     expect(d.wechslerVerbalScore).toBe(88);
   });
 
-  it('بدون انتخاب گزینه → ۴۰۰؛ گزینهٔ ۸ → ۴۰۰؛ نمرهٔ غیرعددی → ۴۰۰', async () => {
+  it('بدون انتخاب گزینه → ۴۰۰؛ گزینه ۸ → ۴۰۰؛ نمره غیرعددی → ۴۰۰', async () => {
     const noOption = await mgr.post(`/api/screening/${entryId}/iq-evaluation`, { autism_referral: false });
     expect(noOption.status).toBe(400);
     const overRange = await mgr.post(`/api/screening/${entryId}/iq-evaluation`, { result_option: 8 });

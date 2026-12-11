@@ -43,7 +43,7 @@ describe('نمره‌دهی صدف‌های جادویی (corsi — G8)', () => 
     expect(s.rtValid).toBe(true);
   });
 
-  it('ترتیب جابه‌جا = نادرست؛ دنبالهٔ ناقص = نادرست؛ بی‌لمس = اُمیشن', () => {
+  it('ترتیب جابه‌جا = نادرست؛ دنباله ناقص = نادرست؛ بی‌لمس = اُمیشن', () => {
     const swapped = scoreAttempt(corsiItem, MISSION_C, { order: [1, 7, 4] }, 1600);
     expect(swapped.correct).toBe(false);
     expect(swapped.spanLen).toBeUndefined();
@@ -65,7 +65,7 @@ describe('نمره‌دهی صدف‌های جادویی (corsi — G8)', () => 
     expect(fast.rtValid).toBe(false);
   });
 
-  it('کلید پاسخ هرگز به نمای کلاینت نمی‌رود — اما دنبالهٔ نمایش (محرک) می‌رود', () => {
+  it('کلید پاسخ هرگز به نمای کلاینت نمی‌رود — اما دنباله نمایش (محرک) می‌رود', () => {
     const viewC = toItemView(corsiItem);
     expect(viewC.stim).toHaveProperty('seq');
     expect((viewC as unknown as Record<string, unknown>).correct).toBeUndefined();
@@ -91,18 +91,18 @@ describe('نمره‌دهی حباب‌های عدد (span — G8)', () => {
     expect(empty.omission).toBe(true);
   });
 
-  it('کف RT بازهٔ عدد صفر است — ورود صفحه‌کلیدی زمان واکنش نیست', () => {
+  it('کف RT بازه عدد صفر است — ورود صفحه‌کلیدی زمان واکنش نیست', () => {
     const s = scoreAttempt(spanItem, MISSION_S, { digits: [4, 7, 2] }, 4200);
     expect(s.rtValid).toBe(true);
   });
 
-  it('answer_display — دنبالهٔ درست به شکل CSV (فقط بازخورد تمرین)', () => {
+  it('answer_display — دنباله درست به شکل CSV (فقط بازخورد تمرین)', () => {
     expect(answerDisplayOf(spanItem)).toBe('4,7,2');
   });
 });
 
-describe('فرمول span_max — قاعدهٔ دامنهٔ صفر (G8)', () => {
-  it('بلندترین دنبالهٔ کاملِ درست؛ پاسخ نادرست هرگز به فرمول نمی‌رسد', () => {
+describe('فرمول span_max — قاعده دامنه صفر (G8)', () => {
+  it('بلندترین دنباله کاملِ درست؛ پاسخ نادرست هرگز به فرمول نمی‌رسد', () => {
     const rows: ScoredAttempt[] = [
       { itemId: 'a', phase: 'probe', correct: true, rtMs: 900, rtValid: true, spanLen: 2 },
       { itemId: 'b', phase: 'probe', correct: false, rtMs: 900, rtValid: true, spanLen: 5 },
@@ -113,7 +113,7 @@ describe('فرمول span_max — قاعدهٔ دامنهٔ صفر (G8)', () => 
     expect(computeMetricValue('span_max', rows)).toBe(4);
   });
 
-  it('جلسهٔ بدون هیچ دنبالهٔ درست = null — نه صفرِ ساختگی', () => {
+  it('جلسه بدون هیچ دنباله درست = null — نه صفرِ ساختگی', () => {
     expect(spanMaxOf([])).toBeNull();
     expect(spanMaxOf([{ itemId: 'a', phase: 'probe', correct: false, rtMs: null, rtValid: true, spanLen: 3 }])).toBeNull();
     expect(computeMetricValue('span_max', [])).toBeNull();
@@ -134,11 +134,11 @@ describe('فرمول span_max — قاعدهٔ دامنهٔ صفر (G8)', () => 
   });
 });
 
-describe('اهرم مرحله‌ها — پیش‌ماندهٔ بانک authored با معافیت پروب (G8)', () => {
+describe('اهرم مرحله‌ها — پیش‌مانده بانک authored با معافیت پروب (G8)', () => {
   const trainSeq = (len: number) => ({ phase: 'train', stim: { seq: Array.from({ length: len }, (_, i) => i * 2) } });
   const probeSeq = (len: number) => ({ phase: 'probe', stim: { seq: Array.from({ length: len }, (_, i) => i * 2) } });
 
-  it('صدف‌های جادویی — سقف طول دنباله فقط برای تمرین؛ پروب در همهٔ مراحل', () => {
+  it('صدف‌های جادویی — سقف طول دنباله فقط برای تمرین؛ پروب در همه مراحل', () => {
     expect(corsiItemInStage(trainSeq(2), 's1')).toBe(true);
     expect(corsiItemInStage(trainSeq(3), 's1')).toBe(false);
     expect(corsiItemInStage(trainSeq(3), 's2')).toBe(true);
@@ -152,7 +152,7 @@ describe('اهرم مرحله‌ها — پیش‌ماندهٔ بانک authored
     expect(corsiItemInStage(probeSeq(5), 's2')).toBe(true);
   });
 
-  it('حباب‌های عدد — سقف شمار عددها فقط برای تمرین؛ پروب در همهٔ مراحل', () => {
+  it('حباب‌های عدد — سقف شمار عددها فقط برای تمرین؛ پروب در همه مراحل', () => {
     expect(spanItemInStage(trainSeq(3), 's1')).toBe(true);
     expect(spanItemInStage(trainSeq(4), 's1')).toBe(false);
     expect(spanItemInStage(trainSeq(5), 's3')).toBe(true);
@@ -166,7 +166,7 @@ describe('اهرم مرحله‌ها — پیش‌ماندهٔ بانک authored
 });
 
 describe('ملاک گذار و هویت نوع‌ها (G8)', () => {
-  it('گذار بر دقت — ۶۵/۷۸/۸۸ برای هر دو بازی حافظهٔ دنباله‌ای', () => {
+  it('گذار بر دقت — ۶۵/۷۸/۸۸ برای هر دو بازی حافظه دنباله‌ای', () => {
     const pass = stageOutcomeFor('corsi', { pct: { correct_go: null, correct_nogo: null, accuracy: 66 } });
     expect(pass.passed).toBe(true);
     expect(pass.stars).toBe(1);
@@ -184,7 +184,7 @@ describe('ملاک گذار و هویت نوع‌ها (G8)', () => {
     expect(gameKindOf('unknown-kind')).toBe('gonogo');
   });
 
-  it('نسخهٔ قواعد مرحله‌ها ۱.۹.۲ شد — نردبان شش‌مرحله‌ای (s6 فقط گونوگو/خط عددی/شولته) بامپ گرفت', () => {
+  it('نسخه قواعد مرحله‌ها ۱.۹.۲ شد — نردبان شش‌مرحله‌ای (s6 فقط گونوگو/خط عددی/شولته) بامپ گرفت', () => {
     expect(STAGE_RULES_VERSION).toBe('1.9.2');
   });
 });

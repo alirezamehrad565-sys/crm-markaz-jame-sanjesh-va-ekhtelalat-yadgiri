@@ -29,12 +29,12 @@ const LEVEL_PLAIN = {
 };
 
 const PLAN_TOOL_PLAIN = {
-  'ce-snap-iv-p-v1': 'پرسش‌نامهٔ توجه و بی‌قراری (خانواده)',
-  'ce-snap-iv-t-v1': 'پرسش‌نامهٔ توجه و بی‌قراری (معلم)',
-  'ce-sdq-p-v1': 'پرسش‌نامهٔ رفتار و حال کودک (خانواده)',
-  'ce-sdq-t-v1': 'پرسش‌نامهٔ رفتار و حال کودک (معلم)',
-  'ce-scared-p-v1': 'پرسش‌نامهٔ نگرانی و ترس‌ها',
-  'ce-dcdq-v1': 'پرسش‌نامهٔ هماهنگی حرکتی',
+  'ce-snap-iv-p-v1': 'پرسش‌نامه توجه و بی‌قراری (خانواده)',
+  'ce-snap-iv-t-v1': 'پرسش‌نامه توجه و بی‌قراری (معلم)',
+  'ce-sdq-p-v1': 'پرسش‌نامه رفتار و حال کودک (خانواده)',
+  'ce-sdq-t-v1': 'پرسش‌نامه رفتار و حال کودک (معلم)',
+  'ce-scared-p-v1': 'پرسش‌نامه نگرانی و ترس‌ها',
+  'ce-dcdq-v1': 'پرسش‌نامه هماهنگی حرکتی',
   'ce-sld-read-v1': 'چک‌لیست مهارت خواندن',
   'ce-sld-wri-v1': 'چک‌لیست نوشتن و املا',
   'ce-sld-calc-v1': 'چک‌لیست ریاضی',
@@ -44,14 +44,14 @@ const PLAN_TOOL_PLAIN = {
   'ce-probe-read-v1': 'آزمون کوتاه روان‌خوانی',
   'ce-probe-write-v1': 'آزمون کوتاه نوشتن',
   'ce-probe-calc-v1': 'آزمون کوتاه حساب',
-  'ce-id-adapt-v1': 'پرسش‌نامهٔ مهارت‌های روزمره و سازگاری',
-  'ce-anamnesis-v3': 'شرح‌حال جلسهٔ نخست'
+  'ce-id-adapt-v1': 'پرسش‌نامه مهارت‌های روزمره و سازگاری',
+  'ce-anamnesis-v3': 'شرح‌حال جلسه نخست'
 };
 
 const HOME_TIPS = [
-  'تمرین‌ها را کوتاه و سرحال نگه دارید — هر روز در یک ساعت مشخص، بهتر از یک جلسهٔ طولانی است.',
+  'تمرین‌ها را کوتاه و سرحال نگه دارید — هر روز در یک ساعت مشخص، بهتر از یک جلسه طولانی است.',
   'دستورها را کوتاه و قدم‌به‌قدم بدهید؛ یک دستور در هر بار و همراه تماس چشمی.',
-  'خواب کافی و برنامهٔ ثابت روزانه تأثیر مستقیمی بر توجه و حال کودک دارد.',
+  'خواب کافی و برنامه ثابت روزانه تأثیر مستقیمی بر توجه و حال کودک دارد.',
   'تلاش او را تشویق کنید، نه فقط نتیجه را — «خوشحالم که ادامه دادی».',
   'با معلم کلاس در تماس بمانید و پیشرفت‌های کوچک را دوطرفه خبر دهید.'
 ];
@@ -76,7 +76,7 @@ export function buildFeedbackSheet({ student, formulation, plan, todayLabel = '�
     .filter((c) => c.level === 'پایین' && CONSTRUCT_STRENGTHS[c.key])
     .map((c) => ({ text: CONSTRUCT_STRENGTHS[c.key] }));
   if (strengthItems.length === 0) {
-    strengthItems.push({ text: 'بر اساس اطلاعات فعلی، نقطهٔ قوت خاصی ثبت نشده است؛ با ادامهٔ جلسات نقاط قوت او را با هم تقویت می‌کنیم.', muted: true });
+    strengthItems.push({ text: 'بر اساس اطلاعات فعلی، نقطه قوت خاصی ثبت نشده است؛ با ادامه جلسات نقاط قوت او را با هم تقویت می‌کنیم.', muted: true });
   }
 
   const findingItems = constructs
@@ -97,15 +97,15 @@ export function buildFeedbackSheet({ student, formulation, plan, todayLabel = '�
       return { text: reason ? `${PLAN_TOOL_PLAIN[it.toolKey]} — ${reason}` : PLAN_TOOL_PLAIN[it.toolKey] };
     });
   if (coreItems.length === 0) {
-    coreItems.push({ text: 'برنامهٔ دقیق گام‌های بعدی در جلسهٔ بعد با شما مطرح می‌شود.', muted: true });
+    coreItems.push({ text: 'برنامه دقیق گام‌های بعدی در جلسه بعد با شما مطرح می‌شود.', muted: true });
   }
 
   return {
     center: 'مرکز جامع سنجش و آموزش',
-    title: 'برگهٔ بازخورد خانواده',
+    title: 'برگه بازخورد خانواده',
     studentName: studentNameOf(student),
     dateLabel: todayLabel || '—',
-    intro: 'این برگه خلاصه‌ای ساده از ارزیابی کودک شماست؛ برای اطلاع و همراهی خانواده. تصمیم‌های تخصصی در جلسهٔ حضوری با شما بررسی می‌شود.',
+    intro: 'این برگه خلاصه‌ای ساده از ارزیابی کودک شماست؛ برای اطلاع و همراهی خانواده. تصمیم‌های تخصصی در جلسه حضوری با شما بررسی می‌شود.',
     sections: [
       { key: 'strengths', title: '۱) نقاط قوت کودک', items: strengthItems },
       { key: 'findings', title: '۲) آنچه در ارزیابی دیده شد', items: findingItems },
@@ -180,7 +180,7 @@ ${sheet.sections.map((s) => `<h2>${esc(s.title)}</h2><ul>${s.items.map((it) => `
 </div></body></html>`;
   const win = window.open('', '_blank', 'width=760,height=860');
   if (!win) {
-    toast('پنجرهٔ چاپ باز نشد — مسدودکنندهٔ پاپ‌آپ را بررسی کنید');
+    toast('پنجره چاپ باز نشد — مسدودکننده پاپ‌آپ را بررسی کنید');
     return;
   }
   win.document.open();
@@ -228,7 +228,7 @@ export function openFeedbackSheetModal({ student, formulation, plan, todayLabel 
     actions: [
       (close) => el('button', {
         class: 'btn btn--soft',
-        onclick: () => copyText(feedbackSheetTextOf(sheet), 'برگهٔ بازخورد کپی شد')
+        onclick: () => copyText(feedbackSheetTextOf(sheet), 'برگه بازخورد کپی شد')
       }, icon('copy', 15), 'کپی متن'),
       (close) => el('button', {
         class: 'btn btn--primary',

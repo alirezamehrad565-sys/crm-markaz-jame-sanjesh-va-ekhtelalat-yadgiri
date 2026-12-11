@@ -21,7 +21,7 @@ const row = (over: Partial<StageHistoryRow>): StageHistoryRow =>
 const waveStim = (cols: number, rows: number) => ({ stim: { cols, rows, signature: 2, tiles: [] } });
 
 describe('آستانه‌های گذار اسکن — وضعیت proposed تا پیلوت مرکز', () => {
-  it('نتیجهٔ مرحله از دقت موج‌ها — سه‌ستاره/دوستاره/یک‌ستاره/عدم‌گذار', () => {
+  it('نتیجه مرحله از دقت موج‌ها — سه‌ستاره/دوستاره/یک‌ستاره/عدم‌گذار', () => {
     expect(stageOutcomeScan(90).stars).toBe(3);
     expect(stageOutcomeScan(80).stars).toBe(2);
     expect(stageOutcomeScan(70).stars).toBe(1);
@@ -39,7 +39,7 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
     expect(stageOutcomeFor('numline', summaryScan).stars).toBe(3);
   });
 
-  it('بامپ نسخهٔ قواعد — ۱.۹.۲ با نردبان شش‌مرحله‌ای (s6 فقط برای گونوگو/خط عددی/شولته در باند ۷–۱۲)', () => {
+  it('بامپ نسخه قواعد — ۱.۹.۲ با نردبان شش‌مرحله‌ای (s6 فقط برای گونوگو/خط عددی/شولته در باند ۷–۱۲)', () => {
     expect(STAGE_RULES_VERSION).toBe('1.9.2');
   });
 
@@ -48,9 +48,9 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
   });
 });
 
-describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = اندازهٔ موج', () => {
-  // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی (دستور کارفرما «تعداد کارت‌ها زیاد بشه، مراحل پیشرفته‌تر بشن»):
-  // پنجرهٔ مرحله‌ای از سقف تجمعی به نردبان بازه‌ای [کف..سقف] تبدیل شد — موج‌های سبک با بالا رفتن مرحله کنار می‌روند و مرحله‌ها متراکم‌تر می‌شوند.
+describe('پیش‌مانده موج در مرحله — اهرم سختی = اندازه موج', () => {
+  // موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها محصول نهایی (دستور کارفرما «تعداد کارت‌ها زیاد بشه، مراحل پیشرفته‌تر بشن»):
+  // پنجره مرحله‌ای از سقف تجمعی به نردبان بازه‌ای [کف..سقف] تبدیل شد — موج‌های سبک با بالا رفتن مرحله کنار می‌روند و مرحله‌ها متراکم‌تر می‌شوند.
   it('نردبان بازه‌ای تراکم — کف و سقف خانه‌های هر مرحله (s۵ = دست کامل d2)', () => {
     expect(SCAN_STAGE_TILE_RANGE).toEqual({ s1: [6, 12], s2: [9, 15], s3: [12, 24], s4: [15, 30], s5: null });
   });
@@ -59,7 +59,7 @@ describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = �
     expect(SCAN_STAGE_MAX_TILES).toEqual({ s1: 12, s2: 15, s3: 24, s4: 30, s5: null });
   });
 
-  it('موج‌ها با بازهٔ خود در مرحله می‌مانند — زیر کف یا بالای سقف حذف، درون بازه حاضر', () => {
+  it('موج‌ها با بازه خود در مرحله می‌مانند — زیر کف یا بالای سقف حذف، درون بازه حاضر', () => {
     expect(scanItemInStage(waveStim(3, 2), 's1')).toBe(true);
     expect(scanItemInStage(waveStim(3, 2), 's2')).toBe(false);
     expect(scanItemInStage(waveStim(3, 3), 's1')).toBe(true);
@@ -76,7 +76,7 @@ describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = �
     expect(scanItemInStage(waveStim(5, 3), 's5')).toBe(true);
   });
 
-  it('بی‌مرحله/موج ناسالم — سازگاری: بی‌مرحله همهٔ موج‌ها؛ موج ناسالم هیچ‌جا', () => {
+  it('بی‌مرحله/موج ناسالم — سازگاری: بی‌مرحله همه موج‌ها؛ موج ناسالم هیچ‌جا', () => {
     expect(scanItemInStage(waveStim(3, 2), null)).toBe(true);
     expect(scanItemInStage(waveStim(3, 2), 'unknown-stage')).toBe(true);
     expect(scanItemInStage({ stim: {} }, 's1')).toBe(false);
@@ -85,9 +85,9 @@ describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = �
 });
 
 describe('عنوان‌های مرحله‌ها — روایت عدی، گفتار آرام', () => {
-  it('پنج مرحلهٔ اسکن با عنوان‌های صحنهٔ دشمن', () => {
+  it('پنج مرحله اسکن با عنوان‌های صحنه دشمن', () => {
     const titles = [1, 2, 3, 4, 5].map((i) => stageByIndex('7-12', i, 'scan')?.title_fa);
-    expect(titles).toEqual(['کاوش شب اول', 'گشت دوم', 'رگبار سوم', 'حملهٔ بزرگ', 'دفاع قهرمان‌ها']);
+    expect(titles).toEqual(['کاوش شب اول', 'گشت دوم', 'رگبار سوم', 'حمله بزرگ', 'دفاع قهرمان‌ها']);
     expect(stageById('7-12', 's1', 'scan')?.goal_fa).toContain('آهسته');
     expect(stageById('4-6', 's3', 'scan')?.title_fa).toBe('رگبار سوم');
   });
@@ -100,7 +100,7 @@ describe('عنوان‌های مرحله‌ها — روایت عدی، گفتا
   });
 });
 
-describe('پیشرفت مسیر اسکن — گذار فقط از جلسهٔ معتبر', () => {
+describe('پیشرفت مسیر اسکن — گذار فقط از جلسه معتبر', () => {
   it('گذار و بهترین ستاره — همان قرارداد مسیرهای دیگر', () => {
     const progress = stageProgressOfKind('scan', [
       row({ stage_id: 's1', accuracy: 90 }),
@@ -115,7 +115,7 @@ describe('پیشرفت مسیر اسکن — گذار فقط از جلسهٔ م�
     expect(progress.stars_total).toBe(5);
   });
 
-  it('مرحلهٔ فعال کودک — بالاترین قفل‌گشایی‌شده با عنوان اسکن', () => {
+  it('مرحله فعال کودک — بالاترین قفل‌گشایی‌شده با عنوان اسکن', () => {
     const progress = stageProgressOfKind('scan', [row({ stage_id: 's1', accuracy: 66 })]);
     expect(progress.unlocked_index).toBe(2);
     const stage = currentStageOf(progress, '7-12', 'scan');

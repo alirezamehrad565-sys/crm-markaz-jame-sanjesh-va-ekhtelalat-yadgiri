@@ -85,7 +85,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
     'معرفی دانش‌آموز به مرکز\n\n' +
     'اگر درباره یادگیری، گفتار، توجه یا رفتار یک کودک نگرانی دارید، با فرم کوتاهی که پایین گذاشتیم، ' +
     'توی چند دقیقه معرفیش کنید — آموزگاران ما بررسی می‌کنن و با شما تماس می‌گیرن. ' +
-    'از همکاری و صبوری شما متشکریم؛ همهٔ خدمات مرکز رایگان و زیر نظر اداره آموزش و پرورش استثنایی است.\n\n' +
+    'از همکاری و صبوری شما متشکریم؛ همه خدمات مرکز رایگان و زیر نظر اداره آموزش و پرورش استثنایی است.\n\n' +
     'فرم معرفی دانش‌آموز:\n' + refWebLink;
 
   return {
@@ -1075,7 +1075,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       }
       if (!owner) {
         return {
-          text: renderTemplate('bot_public_files', { clinicName, mode: 'guest' }) + `\n\nمرور تمرین‌ها و کارت‌های آمادهٔ مرکز:\n${actWebLink}`,
+          text: renderTemplate('bot_public_files', { clinicName, mode: 'guest' }) + `\n\nمرور تمرین‌ها و کارت‌های آماده مرکز:\n${actWebLink}`,
           buttons: null
         };
       }

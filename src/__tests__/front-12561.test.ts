@@ -19,7 +19,7 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
     expect(view).toMatch(/فقط از دسترسی مدیر فعال است/);
   });
 
-  test('② تابلوی اجرایی: هشدار استثنا + شش کارت RAG با آستانهٔ پژوهش‌محور و دلتا', () => {
+  test('② تابلوی اجرایی: هشدار استثنا + شش کارت RAG با آستانه پژوهش‌محور و دلتا', () => {
     expect(view).toMatch(/نرخ پاسخ پایین است/);
     expect(view).toMatch(/RESP_GOAL = 0\.4/);
     expect(view).toMatch(/SAT_OK = 75/);
@@ -31,12 +31,12 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
     expect(view).toMatch(/kpi\('نرخ پاسخ خانواده‌ها', cur\.response_rate/);
     expect(view).toMatch(/kpi\('نظرسنجی‌های در جریان', ins\.pending_open \+ ins\.pending_expired/);
     expect(view).toMatch(/deltaLine\(cur, ins\.previous, 'center_avg'/);
-    expect(view).toMatch(/نسبت به دورهٔ قبل/);
+    expect(view).toMatch(/نسبت به دوره قبل/);
     expect(view).toMatch(/ins\.pending_expired > 0/);
     expect(view).toMatch(/ins\.notes_negative_count > 0/);
   });
 
-  test('③ روند برشی + خط هدف + مقایسهٔ دو فرم + کارنامهٔ درمانگران', () => {
+  test('③ روند برشی + خط هدف + مقایسه دو فرم + کارنامه درمانگران', () => {
     expect(view).toMatch(/lineChart\(\{ points, yMax: 100, height: 170, valueFormatter: \(v\) => `\$\{fa\(Math\.round\(v\)\)\}٪`, threshold: \{ value: SAT_OK, label: `هدف \$\{pct\(SAT_OK\)\}` \} \}\)/);
     expect(view).toMatch(/trendChart\('رضایت از مرکز', 'center_avg'\)/);
     expect(view).toMatch(/trendChart\('رضایت از درمانگر', 'therapist_avg'\)/);
@@ -45,7 +45,7 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
     expect(view).toMatch(/نرخ پاسخ — حین درمان/);
     expect(view).toMatch(/رضایت مرکز — پایان دوره/);
     expect(view).toMatch(/رضایت مرکز — حین درمان/);
-    expect(view).toMatch(/کارنامهٔ درمانگران/);
+    expect(view).toMatch(/کارنامه درمانگران/);
     expect(view).toMatch(/درمانگر مورد ارزیابی/);
     expect(view).toMatch(/بدون درمانگر مشخص \(ثبت‌کننده\)/);
     expect(view).toMatch(/dayChip\(7, '۷ روز'\)/);
@@ -61,7 +61,7 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
     expect(view).toMatch(/n\.themes\.includes\(vstate\.theme\)/);
   });
 
-  test('⑤ منبع دادهٔ تازه: insights فقط-مدیر + عملیات نظرسنجی دست‌نخورده', () => {
+  test('⑤ منبع داده تازه: insights فقط-مدیر + عملیات نظرسنجی دست‌نخورده', () => {
     expect(view).toMatch(/\/api\/case-events\/surveys\/insights\?days=\$\{local\.days\}/);
     expect(view).toMatch(/\/api\/case-events\/surveys/);
     expect(app).toMatch(/\{ hash: '#\/family-surveys', label: 'نظرسنجی خانواده‌ها', icon: 'heart', group: 'مرکز', roles: \['manager'\] \}/);
@@ -72,6 +72,6 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
   });
 
   test('⑥ پین نسخه: ۱.۲۵.۶۱', () => {
-    expect(version).toMatch(/APP_VERSION = '1.28.5'/);
+    expect(version).toMatch(/APP_VERSION = '1.28.6'/);
   });
 });

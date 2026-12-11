@@ -1,6 +1,6 @@
 # ROADMAP — gonogo
 
-منبع پورت (کپی اول): موج کپی ۱ — شاخهٔ sandbox/copy-games-waves (کامیت 255df0c، بانک پژوهشی)
+منبع پورت (کپی اول): موج کپی ۱ — شاخه sandbox/copy-games-waves (کامیت 255df0c، بانک پژوهشی)
 
 موج‌ها:
 - [ ] موج ۰: retire قدیمی‌ها (ارجاع: docs/games/retire-0145.md)

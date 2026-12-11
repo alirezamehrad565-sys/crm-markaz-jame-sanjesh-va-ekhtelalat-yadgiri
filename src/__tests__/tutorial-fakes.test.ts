@@ -46,7 +46,7 @@ describe('tutorial-fakes — عنصر و سند مینیمال', () => {
     expect(calls).toEqual([1, 2]);
   });
 
-  it('keydown سطح سند به همهٔ شنونده‌ها می‌رسد و removeEventListener می‌شمارَدش را کم می‌کند', () => {
+  it('keydown سطح سند به همه شنونده‌ها می‌رسد و removeEventListener می‌شمارَدش را کم می‌کند', () => {
     const doc = new FakeDocument([]);
     const seen: string[] = [];
     const l1 = (ev?: unknown) => seen.push(`l1:${(ev as { key: string }).key}`);

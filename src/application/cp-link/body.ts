@@ -16,13 +16,13 @@ export class CpBodyTooLargeError extends Error {
 }
 
 /**
- * گارد P2 (موج ۲): JSON.parse بدون try/catch روی بدنهٔ ناسازگار SyntaxError خام می‌سازد
+ * گارد P2 (موج ۲): JSON.parse بدون try/catch روی بدنه ناسازگار SyntaxError خام می‌سازد
  * که در مصرف‌کننده‌ها به ۵۰۰ یا کرش کار cron می‌رسد. خطا به AppError قراردادی API
  * (کد VALIDATION_ERROR، وضعیت ۴۰۰، پیام فارسی) نگاشت می‌شود تا هر error-handler موجود
- * آن را هم‌قرارداد با بقیهٔ API پاسخ دهد و مصرف‌کننده‌ها بتوانند با instanceof تفکیک کنند.
+ * آن را هم‌قرارداد با بقیه API پاسخ دهد و مصرف‌کننده‌ها بتوانند با instanceof تفکیک کنند.
  */
 export class CpJsonParseError extends AppError {
-  constructor(message = 'بدنهٔ JSON معتبر نیست — تجزیهٔ پاسخ ناموفق بود') {
+  constructor(message = 'بدنه JSON معتبر نیست — تجزیه پاسخ ناموفق بود') {
     super('VALIDATION_ERROR', 400, message);
     this.name = 'CpJsonParseError';
   }

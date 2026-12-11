@@ -182,7 +182,7 @@ export const TIMELINE_PHASE_LABELS_FA: Record<TimelinePhase, string> = {
   screening: 'غربال و ورود',
   assessment: 'ارزیابی',
   plan: 'طرح درمان',
-  treatment: 'دورهٔ درمان',
+  treatment: 'دوره درمان',
   review: 'بازسنجی و تصمیم'
 };
 

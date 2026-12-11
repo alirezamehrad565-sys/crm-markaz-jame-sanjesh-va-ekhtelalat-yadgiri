@@ -11,7 +11,7 @@ const D1 = '2025-07-10T09:00:00Z';
 const D2 = '2025-07-17T09:00:00Z';
 const D3 = '2025-08-01T09:00:00Z';
 
-/* نقطهٔ سری — ProgressSeriesPoint: { at, duration_ms, end_state, score_raw, level_index, metrics } */
+/* نقطه سری — ProgressSeriesPoint: { at, duration_ms, end_state, score_raw, level_index, metrics } */
 const point = (at: string, metrics: Any = {}, o: Any = {}) => ({
   at,
   duration_ms: o.duration_ms ?? 180000,
@@ -61,7 +61,7 @@ const BOUNDARY = 'این کارنامه برای انگیزه است؛ گزار�
 const IMPROVED = '؛ روندش رو به بهبود است';
 
 describe('faNumOf — ارقام فارسی جای ارقام لاتین', () => {
-  it('عدد صحیح، رشتهٔ رقم‌دار، اعشار و ورودی تهی', () => {
+  it('عدد صحیح، رشته رقم‌دار، اعشار و ورودی تهی', () => {
     expect(faNumOf(0)).toBe('۰');
     expect(faNumOf(12)).toBe('۱۲');
     expect(faNumOf(42)).toBe('۴۲');
@@ -74,7 +74,7 @@ describe('faNumOf — ارقام فارسی جای ارقام لاتین', () =>
 });
 
 describe('effortSummaryFa — حالت بی‌سابقه', () => {
-  it('اجرای صفر: تک‌جملهٔ خوش‌آمد، بدون خط مرزی، بی‌اعتنا به پرچم‌ها', () => {
+  it('اجرای صفر: تک‌جمله خوش‌آمد، بدون خط مرزی، بی‌اعتنا به پرچم‌ها', () => {
     const r = report(0, [], { flags: [{ kind: 'no_history', message_fa: 'هنوز نتیجه‌ای برای این پرونده ثبت نشده است' }] });
     const out = effortSummaryFa(r);
     expect(out.hasData).toBe(false);
@@ -92,11 +92,11 @@ describe('effortSummaryFa — حالت بی‌سابقه', () => {
   });
 });
 
-describe('effortSummaryFa — جملهٔ آغازین و تک‌بازی بدون سری', () => {
-  it('خط آغازین با شمار خود گزارش و خط بازی با عنوان خام اسلاگ (بی‌پله، بی‌جملهٔ بهبود)', () => {
+describe('effortSummaryFa — جمله آغازین و تک‌بازی بدون سری', () => {
+  it('خط آغازین با شمار خود گزارش و خط بازی با عنوان خام اسلاگ (بی‌پله، بی‌جمله بهبود)', () => {
     const out = effortSummaryFa(report(3, [game('sd-memoria-fa', 3, [], null)]));
     expect(out.hasData).toBe(true);
-    expect(out.lines[0]).toBe('در ۱۲ هفتهٔ اخیر، ۳ جلسهٔ تمرین با حدود ۳۰ دقیقه انجام شد.');
+    expect(out.lines[0]).toBe('در ۱۲ هفته اخیر، ۳ جلسه تمرین با حدود ۳۰ دقیقه انجام شد.');
     expect(out.lines[1]).toBe('sd-memoria-fa — ۳ جلسه');
     expect(out.lines.length).toBe(3);
     expect(out.lines[2]).toBe(BOUNDARY);
@@ -104,7 +104,7 @@ describe('effortSummaryFa — جملهٔ آغازین و تک‌بازی بدو�
 
   it('هفته و دقیقه از خود گزارش خوانده می‌شود، نه از پیش‌فرض', () => {
     const out = effortSummaryFa(report(3, [game('sd-memoria-fa', 3, [], null)], { weeks: 8, minutes: 45 }));
-    expect(out.lines[0]).toBe('در ۸ هفتهٔ اخیر، ۳ جلسهٔ تمرین با حدود ۴۵ دقیقه انجام شد.');
+    expect(out.lines[0]).toBe('در ۸ هفته اخیر، ۳ جلسه تمرین با حدود ۴۵ دقیقه انجام شد.');
   });
 });
 
@@ -128,8 +128,8 @@ describe('effortSummaryFa — چندبازی: ترتیب بیشترین‌جلس
   });
 });
 
-describe('effortSummaryFa — جملهٔ بهبود خودبا-خود', () => {
-  it('جهت lower: آخرین اجرای کودک کمتر از اولین اجرای خودش → جملهٔ بهبود', () => {
+describe('effortSummaryFa — جمله بهبود خودبا-خود', () => {
+  it('جهت lower: آخرین اجرای کودک کمتر از اولین اجرای خودش → جمله بهبود', () => {
     const g = game('alertness-fa', 2, [
       point(D1, { srt_median_ms: 900 }),
       point(D2, { srt_median_ms: 820 })
@@ -137,7 +137,7 @@ describe('effortSummaryFa — جملهٔ بهبود خودبا-خود', () => {
     expect(effortSummaryFa(report(2, [g])).lines[1]).toBe(`alertness-fa — ۲ جلسه${IMPROVED}`);
   });
 
-  it('جهت lower: آخرین اجرا بیشتر از اولین → هیچ جمله‌ای نمی‌آید؛ کارت هرگز واژهٔ افت نمی‌گوید', () => {
+  it('جهت lower: آخرین اجرا بیشتر از اولین → هیچ جمله‌ای نمی‌آید؛ کارت هرگز واژه افت نمی‌گوید', () => {
     const g = game('alertness-fa', 2, [
       point(D1, { srt_median_ms: 820 }),
       point(D2, { srt_median_ms: 900 })
@@ -145,7 +145,7 @@ describe('effortSummaryFa — جملهٔ بهبود خودبا-خود', () => {
     expect(effortSummaryFa(report(2, [g])).lines[1]).toBe('alertness-fa — ۲ جلسه');
   });
 
-  it('جهت higher: آخرین اجرا بیشتر از اولین → جملهٔ بهبود', () => {
+  it('جهت higher: آخرین اجرا بیشتر از اولین → جمله بهبود', () => {
     const g = game('spatial-nback-fa', 3, [
       point(D1, { nb_accuracy: 0.62 }),
       point(D2, { nb_accuracy: 0.7 }),
@@ -172,31 +172,31 @@ describe('effortSummaryFa — جملهٔ بهبود خودبا-خود', () => {
   });
 });
 
-describe('effortSummaryFa — پلهٔ فعلی بازی', () => {
-  it('آخرین نقطهٔ سری با level_index → پسوند « (پلهٔ n)»', () => {
+describe('effortSummaryFa — پله فعلی بازی', () => {
+  it('آخرین نقطه سری با level_index → پسوند « (پله n)»', () => {
     const g = game('sd-digits-fa', 2, [
       point(D1, {}, { level_index: 2 }),
       point(D2, {}, { level_index: 4 })
     ], null);
-    expect(effortSummaryFa(report(2, [g])).lines[1]).toBe('sd-digits-fa — ۲ جلسه (پلهٔ ۴)');
+    expect(effortSummaryFa(report(2, [g])).lines[1]).toBe('sd-digits-fa — ۲ جلسه (پله ۴)');
   });
 
-  it('پله فقط از آخرین نقطه خوانده می‌شود؛ پلهٔ پیشین پنهان می‌ماند و پلهٔ صفر هم نشان داده می‌شود', () => {
+  it('پله فقط از آخرین نقطه خوانده می‌شود؛ پله پیشین پنهان می‌ماند و پله صفر هم نشان داده می‌شود', () => {
     const g = game('sd-digits-fa', 2, [
       point(D1, {}, { level_index: 3 }),
       point(D2, {}, { level_index: null })
     ], null);
     expect(effortSummaryFa(report(2, [g])).lines[1]).toBe('sd-digits-fa — ۲ جلسه');
     const g0 = game('sd-digits-fa', 1, [point(D1, {}, { level_index: 0 })], null);
-    expect(effortSummaryFa(report(1, [g0])).lines[1]).toBe('sd-digits-fa — ۱ جلسه (پلهٔ ۰)');
+    expect(effortSummaryFa(report(1, [g0])).lines[1]).toBe('sd-digits-fa — ۱ جلسه (پله ۰)');
   });
 
-  it('ترتیب پسوندها: پله پیش از جملهٔ بهبود می‌آید', () => {
+  it('ترتیب پسوندها: پله پیش از جمله بهبود می‌آید', () => {
     const g = game('alertness-fa', 2, [
       point(D1, { srt_median_ms: 900 }, { level_index: 1 }),
       point(D2, { srt_median_ms: 820 }, { level_index: 2 })
     ], { ...LOWER, value_last: 820, value_best: 820 });
-    expect(effortSummaryFa(report(2, [g])).lines[1]).toBe(`alertness-fa — ۲ جلسه (پلهٔ ۲)${IMPROVED}`);
+    expect(effortSummaryFa(report(2, [g])).lines[1]).toBe(`alertness-fa — ۲ جلسه (پله ۲)${IMPROVED}`);
   });
 });
 
@@ -207,7 +207,7 @@ describe('effortSummaryFa — خط مرزی و مرز لحن', () => {
     expect(out.lines[out.lines.length - 1]).toBe(BOUNDARY);
   });
 
-  it('بدون واژهٔ شکست/رتبه/عقب‌ماندگی و بی‌اعتنا به پرچم‌های پنل درمانگر', () => {
+  it('بدون واژه شکست/رتبه/عقب‌ماندگی و بی‌اعتنا به پرچم‌های پنل درمانگر', () => {
     const g = game('alertness-fa', 2, [point(D1, { srt_median_ms: 900 }), point(D2, { srt_median_ms: 820 })], { ...LOWER });
     const r = report(9, [g], {
       flags: [
@@ -234,22 +234,22 @@ describe('effortSummaryFa — جای‌گزینی عنوان با titleOf', () =
   });
 });
 
-/* ---------- فیکسچر کاتالوگ — هم‌شکل ARCADE_GAMES/LEGACY_ARCADE_TITLES صادرهٔ rehacom.js ---------- */
+/* ---------- فیکسچر کاتالوگ — هم‌شکل ARCADE_GAMES/LEGACY_ARCADE_TITLES صادره rehacom.js ---------- */
 
 const CATALOG: Any = {
   LEGACY_ARCADE_TITLES: { '2048-fa': 'عددخانه (بازنشسته)' },
   ARCADE_GAMES: [
     { slug: 'alertness-fa', titleFa: 'چراغ واکنش' },
-    { slug: 'spatial-nback-fa', titleFa: 'حافظهٔ مکان' },
+    { slug: 'spatial-nback-fa', titleFa: 'حافظه مکان' },
     { slug: 'sd-memoria-fa', titleFa: 'جفت‌یابی حافظه' }
   ]
 };
 
-describe('titleResolverOf — حل‌گر خالص عنوان (همان قاعدهٔ progress-panel.js)', () => {
+describe('titleResolverOf — حل‌گر خالص عنوان (همان قاعده progress-panel.js)', () => {
   it('اسلاگ شناخته‌شده → titleFa فارسی از ARCADE_GAMES فیکسچر', () => {
     const titleOf = titleResolverOf(CATALOG);
     expect(titleOf('alertness-fa')).toBe('چراغ واکنش');
-    expect(titleOf('spatial-nback-fa')).toBe('حافظهٔ مکان');
+    expect(titleOf('spatial-nback-fa')).toBe('حافظه مکان');
     expect(titleOf('sd-memoria-fa')).toBe('جفت‌یابی حافظه');
   });
 
@@ -274,13 +274,13 @@ describe('titleResolverOf — حل‌گر خالص عنوان (همان قاعد
     expect(titleOf(42 as any)).toBe('—');
   });
 
-  it('کاتالوگ در دسترس نیست (null یا {}) → اسلاگ شناخته‌شده هم خام می‌ماند — قاعدهٔ fallback', () => {
+  it('کاتالوگ در دسترس نیست (null یا {}) → اسلاگ شناخته‌شده هم خام می‌ماند — قاعده fallback', () => {
     expect(titleResolverOf(null)('alertness-fa')).toBe('alertness-fa');
     expect(titleResolverOf({} as Any)('spatial-nback-fa')).toBe('spatial-nback-fa');
     expect(titleResolverOf(null)('')).toBe('—');
   });
 
-  it('اسلاگ با فاصلهٔ اضافه trim می‌شود و به عنوان فارسی می‌رسد', () => {
+  it('اسلاگ با فاصله اضافه trim می‌شود و به عنوان فارسی می‌رسد', () => {
     const titleOf = titleResolverOf(CATALOG);
     expect(titleOf('  alertness-fa  ')).toBe('چراغ واکنش');
   });
@@ -293,7 +293,7 @@ describe('effortSummaryFa — خروجی titleResolverOf روی خط کارت م
       point(D2, { nb_accuracy: 0.78 })
     ], { ...HIGHER });
     const out = effortSummaryFa(report(3, [g]), { titleOf: titleResolverOf(CATALOG) });
-    expect(out.lines[1]).toBe(`حافظهٔ مکان — ۳ جلسه${IMPROVED}`);
+    expect(out.lines[1]).toBe(`حافظه مکان — ۳ جلسه${IMPROVED}`);
     expect(out.lines.join(' ')).not.toContain('spatial-nback-fa');
   });
 
@@ -306,7 +306,7 @@ describe('effortSummaryFa — خروجی titleResolverOf روی خط کارت م
 });
 
 /* ---------- هارنس مینی‌DOM — عین front-progress-panel.test.ts (بدون jsdom؛ محیط vitest همان node است) ----------
-   کلاس مرزی را رندرکننده می‌نشاند نه متن‌ساز، پس سنجهٔ آن فقط با آزمون رفتاری DOM ممکن است؛
+   کلاس مرزی را رندرکننده می‌نشاند نه متن‌ساز، پس سنجه آن فقط با آزمون رفتاری DOM ممکن است؛
    پین سورس همان قاعده در front-progress-panel.test.ts (مونتاژ سه‌کارت) جای دارد. */
 
 class FakeText {
@@ -424,7 +424,7 @@ beforeAll(() => {
   (globalThis as any).sessionStorage = storageStub();
 });
 
-/* واکشی بر شبه‌شبکه — گزارش در هر آزمون تنظیم می‌شود؛ شناسهٔ کودک هر آزمون یکتاست تا کش SWR
+/* واکشی بر شبه‌شبکه — گزارش در هر آزمون تنظیم می‌شود؛ شناسه کودک هر آزمون یکتاست تا کش SWR
    در api.js میان دو شاخه تداخل نکند */
 const stub = { report: null as any };
 let fetchCalls: string[] = [];
@@ -446,10 +446,10 @@ const all = (root: FakeNode, cls: string) => [root, ...root.descendants()].filte
 const one = (root: FakeNode, cls: string) => all(root, cls)[0] ?? null;
 const textOf = (n: any): string => (n instanceof FakeText ? n.textContent : n.children.map(textOf).join(''));
 
-/* ---------- رفتاری: renderEffortCard — قلم مرزی روی آخرین خطِ شاخهٔ داده ---------- */
+/* ---------- رفتاری: renderEffortCard — قلم مرزی روی آخرین خطِ شاخه داده ---------- */
 
 describe('renderEffortCard — کلاس مرزی را رندرکننده می‌نشاند (هارنس مینی‌DOM عین front-progress-panel.test.ts)', () => {
-  it('شاخهٔ داده: خط مرزی هم gmk-effort__line و هم gmk-effort__line--boundary می‌گیرد؛ خط‌های پیش از آن فقط پایه‌اند', async () => {
+  it('شاخه داده: خط مرزی هم gmk-effort__line و هم gmk-effort__line--boundary می‌گیرد؛ خط‌های پیش از آن فقط پایه‌اند', async () => {
     stub.report = report(3, [game('sd-memoria-fa', 3, [], null)]);
     const box = boxOf();
     await renderEffortCard(box, 'ch-dom-data');
@@ -463,7 +463,7 @@ describe('renderEffortCard — کلاس مرزی را رندرکننده می‌
     expect(fetchCalls.join(' ')).toContain('/api/games/children/ch-dom-data/progress?weeks=12');
   });
 
-  it('شاخهٔ بی‌سابقه: تک‌خط خالی بدون کلاس مرزی — قلم مرزی فقط در شاخهٔ داده معنا دارد', async () => {
+  it('شاخه بی‌سابقه: تک‌خط خالی بدون کلاس مرزی — قلم مرزی فقط در شاخه داده معنا دارد', async () => {
     stub.report = report(0, []);
     const box = boxOf();
     await renderEffortCard(box, 'ch-dom-empty');

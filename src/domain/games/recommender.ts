@@ -1,15 +1,15 @@
 /* توصیه‌گر بازی (موج ۱۹، قرارداد §۴) — خالص و نسخه‌دار؛ بدون وابستگی اجرایی به rehacom.js
  * (باندل سرور rehacom.js را import نمی‌کند؛ هم‌ارزی با آزمون پاریتی بسته می‌شود).
  *
- * قواعد امتیاز (عین §۴؛ ضعف اجرایی از موج بازخورد درمانگر با مقایسهٔ روند خودِ کودک):
+ * قواعد امتیاز (عین §۴؛ ضعف اجرایی از موج بازخورد درمانگر با مقایسه روند خودِ کودک):
  *  · نیاز حوزه‌ای: گروه‌های دارای هدفِ پرونده (student_focus_links → FOCUS_GROUP_MAP) +۲
- *  · ضعف اجرایی: با ≥۲ اجرای ثبت‌شدهٔ یک سنجه، مقایسه با روند خودِ کودک (جهت‌دار) —
- *    تازه‌ترین مقدار بدتر از نخستین اجرا +۳؛ سنجهٔ بی‌تاریخچهٔ کافی (کمتر از دو اجرا) با
- *    باند مرجع METRIC_NORM — گروهِ با میانگین زیر ۵۰ +۳؛ گروهِ هرگز تمرین‌نشده (وقتی سابقهٔ اجرا هست) +۲
+ *  · ضعف اجرایی: با ≥۲ اجرای ثبت‌شده یک سنجه، مقایسه با روند خودِ کودک (جهت‌دار) —
+ *    تازه‌ترین مقدار بدتر از نخستین اجرا +۳؛ سنجه بی‌تاریخچه کافی (کمتر از دو اجرا) با
+ *    باند مرجع METRIC_NORM — گروهِ با میانگین زیر ۵۰ +۳؛ گروهِ هرگز تمرین‌نشده (وقتی سابقه اجرا هست) +۲
  *  · تازگی: بازی‌های دو اجرای آخر حذف؛ بازیِ هرگز-اجرا‌شده +۱؛ در امتیاز برابر،
  *    کمترین تازگی مطلق (قدیمی‌ترین آخرین اجرا؛ هرگز-اجرا = بی‌نهایت قدیمی) اولویت دارد
- *  · تناسب سنی: بازی‌های قدیمی خارج از بازهٔ سنی حذف؛ sd همیشه سازگار
- *  · شواهد: درجهٔ ۱ (A) +۱  ·  نسخهٔ فعال درمانگر روی همان ref +۲
+ *  · تناسب سنی: بازی‌های قدیمی خارج از بازه سنی حذف؛ sd همیشه سازگار
+ *  · شواهد: درجه ۱ (A) +۱  ·  نسخه فعال درمانگر روی همان ref +۲
  */
 
 import { primaryMetricOf, SLUG_GROUP, type ProgressRow } from './progress';
@@ -34,12 +34,12 @@ export const GROUP_TITLES_FA: Record<string, string> = {
 
 /* نگاشت کلیدهای هدف شناختی پرونده (درخت focus در src/domain/exercise-bank/focus.ts) → گروه REHACOM.
  * نگاشت جزئی است — کلید بدون نگاشت خنثی می‌ماند. انتخاب‌ها:
- *  · خانوادهٔ توجه/بازداری (ef_inhibition هم) → attention — هم‌الگوی REHACOM_GROUP_BY_GOAL در rehacom.js
+ *  · خانواده توجه/بازداری (ef_inhibition هم) → attention — هم‌الگوی REHACOM_GROUP_BY_GOAL در rehacom.js
  *  · برنامه‌ریزی، سازماندهی، انعطاف، استدلال → executive (کدز گروه: Planning · Trail Making · Logical Reasoning · Inhibition)
- *  · خانوادهٔ حافظه (کاری/کوتاه‌مدت/دیداری/شنیداری/ترتیبی/تثبیت) → memory
+ *  · خانواده حافظه (کاری/کوتاه‌مدت/دیداری/شنیداری/ترتیبی/تثبیت) → memory
  *  · روابط/چرخش/مسیریابی فضایی و ادراک دیداری → spatial؛ ادراک دیداری-حرکتی و تمیزی خط → visualmotor
- *  · آگاهی واجی، خواندن/نوشتن/املا، درک و بیان، کار ترتیبیِ PASS (پایهٔ صدا-واژه) → reading
- *  · حس عدد، حقایق حساب، مسئلهٔ کلامی → numeric؛ نام‌بردن سریع/سرعت پردازش → speed
+ *  · آگاهی واجی، خواندن/نوشتن/املا، درک و بیان، کار ترتیبیِ PASS (پایه صدا-واژه) → reading
+ *  · حس عدد، حقایق حساب، مسئله کلامی → numeric؛ نام‌بردن سریع/سرعت پردازش → speed
  */
 export const FOCUS_GROUP_MAP: Record<string, string> = {
   attention: 'attention',
@@ -97,7 +97,7 @@ export const FOCUS_GROUP_MAP: Record<string, string> = {
   lang_ran: 'speed'
 };
 
-/** عنوان فارسی فقط کلیدهای نگاشت‌شده — برای جملهٔ «هدف پرونده: …». */
+/** عنوان فارسی فقط کلیدهای نگاشت‌شده — برای جمله «هدف پرونده: …». */
 export const FOCUS_TITLES_FA: Record<string, string> = {
   attention: 'توجه',
   attention_sustained: 'توجه پایدار',
@@ -117,11 +117,11 @@ export const FOCUS_TITLES_FA: Record<string, string> = {
   reason_verbal: 'استدلال کلامی',
   reason_problem: 'حل مسئله',
   memory: 'حافظه',
-  memory_working: 'حافظهٔ کاری',
+  memory_working: 'حافظه کاری',
   memory_shortterm: 'نگهداری کوتاه',
-  memory_visual: 'حافظهٔ دیداری',
-  memory_auditory: 'حافظهٔ شنیداری',
-  memory_sequence: 'حافظهٔ ترتیبی',
+  memory_visual: 'حافظه دیداری',
+  memory_auditory: 'حافظه شنیداری',
+  memory_sequence: 'حافظه ترتیبی',
   memory_longterm: 'تثبیت و یادماندن',
   proc_successive: 'کار ترتیبی',
   spatial: 'دیداری-فضایی',
@@ -147,8 +147,8 @@ export const FOCUS_TITLES_FA: Record<string, string> = {
   fluency_auto: 'روان شدن',
   math: 'حساب',
   number_sense: 'حس عدد',
-  calc_facts: 'حقایق پایهٔ حساب',
-  word_problems: 'مسئلهٔ کلامی',
+  calc_facts: 'حقایق پایه حساب',
+  word_problems: 'مسئله کلامی',
   fluency: 'سرعت و روانی',
   speed_processing: 'سرعت پردازش',
   lang_ran: 'نام‌بردن سریع'
@@ -157,11 +157,11 @@ export const FOCUS_TITLES_FA: Record<string, string> = {
 export interface RecoCatalogEntry {
   ref: string;
   group: string;
-  /** درجهٔ شواهد فقط برای ۴۰ تمرین sd (۱=A پایهٔ آزمون استاندارد / ۲=B پارادایم شناخته‌شده / ۳=C بازی الهام‌گرفته).
-   *  هشت بازی قدیمی tier خودشان «گام نردبان توجه» است نه درجهٔ شواهد → null تا با شواهد اشتباه نشود. */
+  /** درجه شواهد فقط برای ۴۰ تمرین sd (۱=A پایه آزمون استاندارد / ۲=B پارادایم شناخته‌شده / ۳=C بازی الهام‌گرفته).
+   *  هشت بازی قدیمی tier خودشان «گام نردبان توجه» است نه درجه شواهد → null تا با شواهد اشتباه نشود. */
   tier: 1 | 2 | 3 | null;
   ages: { min: number; max: number } | null;
-  /** نمایندهٔ مدت = کف بازهٔ minutes در rehacom.js (برای سنجش «کوتاه بودن» گرم‌کردن/خاتمه). */
+  /** نماینده مدت = کف بازه minutes در rehacom.js (برای سنجش «کوتاه بودن» گرم‌کردن/خاتمه). */
   minutes: number;
 }
 
@@ -216,21 +216,21 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-rhythm-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
   { ref: 'sd-swipePattern-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
   { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجه شواهد) */
   { ref: 'schulte-table-fa', group: 'attention', tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
   { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
      موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
   { ref: 'baby-animal-fa', group: 'memory', tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
   { ref: 'frog-memory-fa', group: 'memory', tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
   { ref: 'counting-boxes-fa', group: 'numeric', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: 'challenge-10-seconds-fa', group: 'general', tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
 ];
 
-/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند
- * (§۴-۹ بساط بازار فقط حذف؛ §۵-۲ تکلیف دوگانه → ضربهٔ دوطرفه؛ §۵-۶ تندخوانی → شکار واژه).
- * جانشین‌ها جایگزین کدشده نیستند — هم‌گروهِ همان قاعدهٔ امتیازدهی طبیعتاً جای آن‌ها می‌نشینند
+/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پله کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند
+ * (§۴-۹ بساط بازار فقط حذف؛ §۵-۲ تکلیف دوگانه → ضربه دوطرفه؛ §۵-۶ تندخوانی → شکار واژه).
+ * جانشین‌ها جایگزین کدشده نیستند — هم‌گروهِ همان قاعده امتیازدهی طبیعتاً جای آن‌ها می‌نشینند
  * (tapSeq/fluency خودشان در همین کاتالوگ رتبه می‌گیرند). برای ۸+ هیچ چیز عوض نمی‌شود.
  * این فهرست با UNSUITABLE_UNDER8 در rehacom.js هم‌ارز است — آزمون پاریتی می‌بندد. */
 export const CHILD_LAYOUT_MAX_AGE = 7;
@@ -241,10 +241,10 @@ export function isChildLayoutAge(ageYears: number | null): boolean {
   return Number.isInteger(ageYears) && (ageYears as number) <= CHILD_LAYOUT_MAX_AGE;
 }
 
-/* باند مرجع نرمال‌سازی سنجهٔ اصلی به ۰-۱ — فقط برای سنجه‌های با کمتر از دو اجرای ثبت‌شده
+/* باند مرجع نرمال‌سازی سنجه اصلی به ۰-۱ — فقط برای سنجه‌های با کمتر از دو اجرای ثبت‌شده
  * (بدون روند خودِ کودک) مبنای «ضعف نسبی» می‌ماند.
- * این بازه‌ها معیار بالینی نیستند — مرجع نسبیِ ثابت برای مقایسهٔ درون‌گروهی‌اند
- * (کف/سقف از schema پل نتایج: srt ۸۰..۳۰۰۰، tr تا ۲۰۰، score_raw تا ۳M — اینجا بازهٔ متعارف کودک). */
+ * این بازه‌ها معیار بالینی نیستند — مرجع نسبیِ ثابت برای مقایسه درون‌گروهی‌اند
+ * (کف/سقف از schema پل نتایج: srt ۸۰..۳۰۰۰، tr تا ۲۰۰، score_raw تا ۳M — اینجا بازه متعارف کودک). */
 const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower' | 'higher' }> = {
   srt_median_ms: { min: 200, max: 2000, direction: 'lower' },
   vg_inhib_rate: { min: 0, max: 1, direction: 'higher' },
@@ -257,11 +257,11 @@ const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower'
 };
 
 const WEAKNESS_THRESHOLD_01 = 0.5;
-/* حداقل اجرای ثبت‌شدهٔ یک سنجه تا مقایسه با روند خودِ کودک جای باند مرجع را بگیرد (بازخورد درمانگر). */
+/* حداقل اجرای ثبت‌شده یک سنجه تا مقایسه با روند خودِ کودک جای باند مرجع را بگیرد (بازخورد درمانگر). */
 const OWN_HISTORY_MIN_RUNS = 2;
 
-/* دستور جلسهٔ باندی پرونده‌های بی‌سابقه = نخستین ردیف‌های PATHWAY_SUGGEST (rehacom.js) تا ظرفیت
- * اسلات‌ها (۱/۲/۱): گرم‌کردن + دو اصلی + خاتمه، با حفظ ردیف‌های kind برای نقشهٔ بند الف-۲-۲ سند A3.
+/* دستور جلسه باندی پرونده‌های بی‌سابقه = نخستین ردیف‌های PATHWAY_SUGGEST (rehacom.js) تا ظرفیت
+ * اسلات‌ها (۱/۲/۱): گرم‌کردن + دو اصلی + خاتمه، با حفظ ردیف‌های kind برای نقشه بند الف-۲-۲ سند A3.
  * آزمون پاریتی این جدول‌ها را با PATHWAY_SUGGEST می‌بندد — اینجا هاردکد است چون باندل سرور
  * نباید rehacom.js را import کند. */
 export const BAND_RECIPE: Record<string, Array<{ slot: 'warmup' | 'main' | 'closing'; ref: string; type: 'arcade' | 'kind' }>> = {
@@ -291,7 +291,7 @@ export const BAND_RECIPE: Record<string, Array<{ slot: 'warmup' | 'main' | 'clos
   ]
 };
 
-const BAND_RECIPE_REASON_FA = 'بر پایهٔ باند سنی';
+const BAND_RECIPE_REASON_FA = 'بر پایه باند سنی';
 const BAND_FALLBACK_REASON_FA = 'هم‌باند پیشنهادی';
 const RECENCY_REASON_FA = 'دیرهنگام‌ترین حوزه';
 
@@ -324,7 +324,7 @@ export interface RecommendationSet {
   version: string;
 }
 
-/** بستهٔ کامل endpoint توصیه‌گر (service دو کلید child_id/generated_at را می‌افزاید). */
+/** بسته کامل endpoint توصیه‌گر (service دو کلید child_id/generated_at را می‌افزاید). */
 export interface ChildRecommendationPayload extends RecommendationSet {
   child_id: string;
   generated_at: string;
@@ -364,7 +364,7 @@ function metricsOf(row: ProgressRow): Record<string, unknown> {
 
 function tsOf(iso: unknown): number {
   if (typeof iso !== 'string' || iso === '') return 0;
-  // بدون منطقهٔ زمانی (قالب datetime('now') اسکیولایت) → UTC، متعین در هر منطقه‌ای.
+  // بدون منطقه زمانی (قالب datetime('now') اسکیولایت) → UTC، متعین در هر منطقه‌ای.
   if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(iso)) {
     const t = Date.parse(`${iso.replace(' ', 'T')}Z`);
     return Number.isFinite(t) ? t : 0;
@@ -404,8 +404,8 @@ export function reasonOf(item: Scored): string {
   if (item.focusTitle) return `هدف پرونده: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
     const title = GROUP_TITLES_FA[item.group] ?? item.group;
-    if (item.ownTrend) return `نسبت به روند خودش، ${title} افت نشان می‌دهد — بر پایهٔ ${faNum(item.weaknessRuns)} اجرا`;
-    return `ضعف نسبی در ${title} بر پایهٔ ${faNum(item.weaknessRuns)} اجرا`;
+    if (item.ownTrend) return `نسبت به روند خودش، ${title} افت نشان می‌دهد — بر پایه ${faNum(item.weaknessRuns)} اجرا`;
+    return `ضعف نسبی در ${title} بر پایه ${faNum(item.weaknessRuns)} اجرا`;
   }
   if (item.recency) return RECENCY_REASON_FA;
   return BAND_FALLBACK_REASON_FA;
@@ -454,7 +454,7 @@ export function focusTitlesOf(focusKeys: string[]): Map<string, string> {
   return map;
 }
 
-/** آمار تجمعی از اجراهای مرتب زمانی — پشتوانهٔ حکم ضعف و تازگی. */
+/** آمار تجمعی از اجراهای مرتب زمانی — پشتوانه حکم ضعف و تازگی. */
 type GroupStat = { runs: number; normSum: number; normCount: number; lastTs: number | null };
 type MetricRun = { direction: 'lower' | 'higher'; values: number[]; normSum: number; normCount: number };
 
@@ -467,7 +467,7 @@ function collectRunStats(sortedFacts: RunFacts[]): {
   const groupStats = new Map<string, GroupStat>();
   const slugRuns = new Map<string, number>();
   const slugLastTs = new Map<string, number>();
-  // مقایسه با روند خودِ کودک — مقادیر سنجهٔ اصلی هر (گروه، کلید سنجه) به ترتیب صعودی زمان
+  // مقایسه با روند خودِ کودک — مقادیر سنجه اصلی هر (گروه، کلید سنجه) به ترتیب صعودی زمان
   const metricRuns = new Map<string, Map<string, MetricRun>>();
   for (const f of sortedFacts) {
     const g = groupStats.get(f.group) ?? { runs: 0, normSum: 0, normCount: 0, lastTs: null as number | null };
@@ -500,10 +500,10 @@ function weaknessVerdictOf(
   groupStats: Map<string, GroupStat>,
   metricRuns: Map<string, Map<string, MetricRun>>
 ): { weakGroups: Map<string, number>; ownTrendWeakGroups: Set<string> } {
-  const weakGroups = new Map<string, number>(); // group → شمار اجرای مبنای جملهٔ ضعف
+  const weakGroups = new Map<string, number>(); // group → شمار اجرای مبنای جمله ضعف
   const ownTrendWeakGroups = new Set<string>();
   for (const [g, st] of groupStats) {
-    // سنجهٔ با ≥۲ اجرای ثبت‌شده فقط با روند خودِ کودک سنجیده می‌شود: تازه‌ترین بدتر از نخستین = ضعف (جهت‌دار).
+    // سنجه با ≥۲ اجرای ثبت‌شده فقط با روند خودِ کودک سنجیده می‌شود: تازه‌ترین بدتر از نخستین = ضعف (جهت‌دار).
     let ownWeak = false;
     let hasOwnHistory = false;
     let bandSum = 0;
@@ -536,7 +536,7 @@ function weaknessVerdictOf(
 export function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, string>): RunContext {
   const { groupStats, slugRuns, slugLastTs, metricRuns } = collectRunStats(sortedFacts);
   const { weakGroups, ownTrendWeakGroups } = weaknessVerdictOf(groupStats, metricRuns);
-  // گروه‌های هرگز تمرین‌نشده فقط وقتی سابقهٔ اجرا هست +۲ می‌گیرند (در بی‌داده، نیاز حوزه‌ای حاکم است).
+  // گروه‌های هرگز تمرین‌نشده فقط وقتی سابقه اجرا هست +۲ می‌گیرند (در بی‌داده، نیاز حوزه‌ای حاکم است).
   const neverTrainedGroups = new Set<string>();
   if (sortedFacts.length > 0) {
     for (const entry of RECO_CATALOG) {
@@ -622,7 +622,7 @@ function buildRecipe(ranked: Scored[], ctx: RunContext, ageYears: number | null)
   const usedRefs = new Set<string>();
   const recipe: RecipeItem[] = [];
 
-  // گرم‌کردن: چراغ واکنش اگر سن ۴-۱۵ سازگار، وگرنه واکنش سادهٔ باشگاه.
+  // گرم‌کردن: چراغ واکنش اگر سن ۴-۱۵ سازگار، وگرنه واکنش ساده باشگاه.
   const warmupRef = ageFits(RECO_CATALOG[0].ages, ageYears) ? 'alertness-fa' : 'sd-reaction-fa';
   const warmupGroup = SLUG_GROUP[warmupRef] ?? 'general';
   recipe.push(recipeItemOf('warmup', warmupRef, fixedReasonOf(ctx, warmupGroup)));
@@ -683,7 +683,7 @@ export function recommendGames(input: RecommendationInput): RecommendationSet {
     version: RECOMMENDER_VERSION
   });
 
-  // حالت بی‌داده: صفر اجرا و صفر هدف → دستور جلسهٔ باندی PATHWAY_SUGGEST.
+  // حالت بی‌داده: صفر اجرا و صفر هدف → دستور جلسه باندی PATHWAY_SUGGEST.
   if (rows.length === 0 && focusKeys.length === 0) {
     const recipe = (BAND_RECIPE[band ?? 'all'] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA }));
     return set(recipe, []);

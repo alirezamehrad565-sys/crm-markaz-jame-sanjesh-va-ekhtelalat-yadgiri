@@ -31,7 +31,7 @@ const RECENT_CASES_SQL = `
     SELECT 'session' AS kind, st.id AS student_id,
            trim(st.first_name || ' ' || st.last_name) AS display_name,
            replace(a.start_at, ' ', 'T') AS last_at,
-           CASE WHEN a.start_at >= ? THEN 'جلسهٔ امروز — پیش‌رو' ELSE 'جلسهٔ درمان' END AS brief
+           CASE WHEN a.start_at >= ? THEN 'جلسه امروز — پیش‌رو' ELSE 'جلسه درمان' END AS brief
       FROM appointments a
       JOIN appointment_students asn ON asn.appointment_id = a.id
       JOIN students st ON st.id = asn.student_id
@@ -69,7 +69,7 @@ const RECENT_CASES_SQL = `
     SELECT 'plan' AS kind, st.id AS student_id,
            trim(st.first_name || ' ' || st.last_name) AS display_name,
            replace(ps.updated_at, ' ', 'T') AS last_at,
-           'به‌روزرسانی جلسهٔ طرح درمان' AS brief
+           'به‌روزرسانی جلسه طرح درمان' AS brief
       FROM pathway_sessions ps
       JOIN intervention_paths ip ON ip.id = ps.pathway_id AND ip.deleted_at IS NULL
       JOIN students st ON st.id = ip.student_id

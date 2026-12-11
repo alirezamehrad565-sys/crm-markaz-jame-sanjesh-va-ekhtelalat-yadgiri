@@ -52,16 +52,16 @@ describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', (
     expect(res.status).toBe(201);
   }
 
-  it('پراپ ۸تایی روند رو به سکون + جلسهٔ انجام‌شده با وفاداری → گزارش سه پرسش را عددی پاسخ می‌دهد', async () => {
+  it('پراپ ۸تایی روند رو به سکون + جلسه انجام‌شده با وفاداری → گزارش سه پرسش را عددی پاسخ می‌دهد', async () => {
     for (const v of [40, 40, 41, 40, 40, 41, 40, 40]) await addProbe(v, 0);
 
-    const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۱ — آشنایی' }));
+    const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسه ۱ — آشنایی' }));
     await ali.patch(`/api/clinical-paths/${pathId}/sessions/${ses.id}`, {
       status: 'done',
       outcome: 'آشنایی با حروف هدف انجام شد',
       fidelity: { protocol: true, homework: true, parent: true }
     });
-    await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۲ — تمرین رمزگشایی' });
+    await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسه ۲ — تمرین رمزگشایی' });
 
     const rep = dataOf<ReportBody>(await ali.get(`/api/clinical-paths/${pathId}/report`));
     const m = rep.monitoring;

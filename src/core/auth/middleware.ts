@@ -80,7 +80,7 @@ export function authMiddleware(): MiddlewareHandler<Env> {
       const payload = await verifySessionJwt(sessionToken, await resolveSessionSecret(env));
       if (payload) {
         if (!payload.sid) {
-          throw new AuthError('توکن فاقد شناسهٔ نشست است — ورود دوباره لازم است');
+          throw new AuthError('توکن فاقد شناسه نشست است — ورود دوباره لازم است');
         }
         const nowIso = new Date().toISOString();
         const session = await db

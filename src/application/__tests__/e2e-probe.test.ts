@@ -50,15 +50,15 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
 
     expect(ev.payload?.text_grade).toEqual({ value: 'سوم', label: 'متن استفاده‌شده (پایه)' });
     expect(ev.payload?.wcpm.value).toBe('۴۵');
-    expect(ev.payload?.chip_metric_1.label).toBe('واژهٔ درست در دقیقه');
+    expect(ev.payload?.chip_metric_1.label).toBe('واژه درست در دقیقه');
     expect(ev.payload?.chip_metric_1.value).toContain('۴۵');
     expect(ev.payload?.chip_metric_1.value).toContain('۱۰۷');
-    expect(ev.payload?.chip_metric_2.label).toBe('رمزگشایی واژهٔ بی‌معنی');
+    expect(ev.payload?.chip_metric_2.label).toBe('رمزگشایی واژه بی‌معنی');
     expect(ev.payload?.chip_band).toEqual({ value: 'پایین‌تر از انتظار پایه', label: 'باند' });
     expect(ev.payload?.norm_fa.value).toContain('هنجار داخلی مرکز');
     expect(ev.payload?.norm_fa.value).toContain('۱۰۷');
     expect(ev.payload?.norm_fa.label).toBe('انتظار پایه (هنجار داخلی مرکز)');
-    expect(ev.payload?.fa_summary.value).toContain('آزمون خواندن: ۴۲٪ انتظار پایهٔ سوم');
+    expect(ev.payload?.fa_summary.value).toContain('آزمون خواندن: ۴۲٪ انتظار پایه سوم');
 
     expect(ev.summary).toContain('امتیاز: ۴۲ از ۱۰۰');
     expect(ev.summary).toContain('پایین‌تر از انتظار پایه');
@@ -88,7 +88,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(ev.analysis?.flags).toBeUndefined();
   });
 
-  it('نوشتن — قاعدهٔ ترکیبی: نرخ خطای بالا → «پایین‌تر از انتظار پایه» با پرچم روانی', async () => {
+  it('نوشتن — قاعده ترکیبی: نرخ خطای بالا → «پایین‌تر از انتظار پایه» با پرچم روانی', async () => {
     const res = await probe('write', { dict_grade: 'سوم', dict_words: 20, err_phonetic: 5, err_visual: 2, err_rule: 1, alpha15s: 30, handwriting_note: 'خط ناپایدار' });
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
@@ -101,7 +101,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(ev.payload?.fa_summary.value).toContain('دقت املایی ۶۰٪');
   });
 
-  it('نوشتن — لبهٔ مرزی: نرخ خطا دقیقاً ۱۰٪ با روانی ۸۹٪ → «مرزی»', async () => {
+  it('نوشتن — لبه مرزی: نرخ خطا دقیقاً ۱۰٪ با روانی ۸۹٪ → «مرزی»', async () => {
     const res = await probe('write', { dict_grade: 'سوم', dict_words: 20, err_phonetic: 2, alpha15s: 40 });
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
@@ -109,7 +109,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(ev.analysis?.flags).toBeUndefined();
   });
 
-  it('حساب — تشدید مستند: مقایسهٔ مقدار ≥۶ → «پایین‌تر از انتظار پایه» حتی با درصد پایهٔ قابل قبول', async () => {
+  it('حساب — تشدید مستند: مقایسه مقدار ≥۶ → «پایین‌تر از انتظار پایه» حتی با درصد پایه قابل قبول', async () => {
     const res = await probe('calc', { calc_grade: 'سوم', digits2min: 30, compare_errors: 6, number_line_pct: 12, word_problem_support: 'متوسط' });
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
@@ -126,15 +126,15 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(ev.analysis?.flags).toBeUndefined();
   });
 
-  it('حوزهٔ نامعتبر → ۴۰۰ فارسی و بدون رکورد', async () => {
+  it('حوزه نامعتبر → ۴۰۰ فارسی و بدون رکورد', async () => {
     const before = probeCount(A);
     const res = await probe('spelling', { text_grade: 'سوم', wcpm: 50, pseudo_correct: 10 });
     expect(res.status).toBe(400);
-    expect((res.body as { message?: string }).message).toContain('حوزهٔ آزمون نامعتبر است');
+    expect((res.body as { message?: string }).message).toContain('حوزه آزمون نامعتبر است');
     expect(probeCount(A)).toBe(before);
   });
 
-  it('فیلد الزامیِ جا / خارج از قلم‌رو / پایهٔ نامعتبر → ۴۰۰ فارسی', async () => {
+  it('فیلد الزامیِ جا / خارج از قلم‌رو / پایه نامعتبر → ۴۰۰ فارسی', async () => {
     const before = probeCount(A);
     const missing = await probe('read', { text_grade: 'سوم', wcpm: 50 });
     expect(missing.status).toBe(400);

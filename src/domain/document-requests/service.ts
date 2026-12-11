@@ -205,7 +205,7 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
         ? (['family'] as DocRecipient[])
         : parseDocRecipients(input.recipients);
       if (!recipients) {
-        throw new ValidationError('گیرندهٔ درخواست نامعتبر است — «خانواده» و/یا «معلم» را انتخاب کنید');
+        throw new ValidationError('گیرنده درخواست نامعتبر است — «خانواده» و/یا «معلم» را انتخاب کنید');
       }
       const customNote = normalizeDocNote(input.customNote);
       const dueHint = normalizeDocNote(input.dueHint, 60);
@@ -215,10 +215,10 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
       const familyChats = wantFamily ? await familyChatsOf(studentId) : [];
       const teacherChats = wantTeacher ? await teacherChatsOf(studentId) : [];
       if (wantFamily && familyChats.length === 0) {
-        throw new ValidationError('هیچ گفتگوی بله‌ای به پروندهٔ این دانش‌آموز متصل نیست — ابتدا از کارت «یادآوری و اعلان‌ها» لینک اتصال خانواده را بسازید');
+        throw new ValidationError('هیچ گفتگوی بله‌ای به پرونده این دانش‌آموز متصل نیست — ابتدا از کارت «یادآوری و اعلان‌ها» لینک اتصال خانواده را بسازید');
       }
       if (wantTeacher && teacherChats.length === 0) {
-        throw new ValidationError('چت معلمِ کلاس این دانش‌آموز در بله متصل نیست — درخواست ارسال نشد؛ گیرندهٔ «معلم» را بردارید یا اتصال چت کلاس را بسازید');
+        throw new ValidationError('چت معلمِ کلاس این دانش‌آموز در بله متصل نیست — درخواست ارسال نشد؛ گیرنده «معلم» را بردارید یا اتصال چت کلاس را بسازید');
       }
       const chats = [...new Set([...familyChats, ...teacherChats])];
 

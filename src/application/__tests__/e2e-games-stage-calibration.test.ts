@@ -23,7 +23,7 @@ const RESPONSE_OK = {
 
 function trainingBody() {
   return {
-    package_id: 'r8bl-train', version: '1.0.0', title_fa: 'بستهٔ تمرین زنجیرهٔ R8-BL', evidence_level: 'B',
+    package_id: 'r8bl-train', version: '1.0.0', title_fa: 'بسته تمرین زنجیره R8-BL', evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 6, min_weeks: 5 },
     body: {
       package_id: 'r8bl-train', goals: ['inhibition'],
@@ -31,7 +31,7 @@ function trainingBody() {
       tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
       missions: [{
         id: 'gonogo_r8bl', game: 'gonogo', goal: 'inhibition', metric: 'accuracy_gonogo',
-        title: 'ستاره‌چین زنجیرهٔ سه‌نشستی',
+        title: 'ستاره‌چین زنجیره سه‌نشستی',
         probe: { items: 3, feedback: false, position: 'end' },
         mastery: { threshold: 85, sessions: 2 },
         items: [
@@ -53,7 +53,7 @@ function assessmentBody() {
   const items = (t.body.missions[0].items as Array<Record<string, unknown>>).map((it) => ({ ...it, phase: 'probe' }));
   return {
     ...t,
-    package_id: 'r8bl-assess', version: '1.0.0', title_fa: 'بستهٔ ارزیابی زنجیرهٔ R8-BL',
+    package_id: 'r8bl-assess', version: '1.0.0', title_fa: 'بسته ارزیابی زنجیره R8-BL',
     body: {
       ...t.body,
       package_id: 'r8bl-assess',
@@ -64,7 +64,7 @@ function assessmentBody() {
   };
 }
 
-/* پاس کامل: همهٔ گوها لمس، نوگوها رها — عبور از آستانهٔ گو/نوگو */
+/* پاس کامل: همه گوها لمس، نوگوها رها — عبور از آستانه گو/نوگو */
 async function playAllCorrect(anon: Api, token: string): Promise<void> {
   const nx = dataOf<{ item: { id: string } | null; progress: { done: number; total: number } }>(await anon.get(`/api/m/${token}/next-item`));
   for (let i = 0; i < nx.progress.total; i++) {
@@ -79,7 +79,7 @@ async function playAllCorrect(anon: Api, token: string): Promise<void> {
   }
 }
 
-/* مردودِ معتبر: همهٔ آیتم‌ها لمس می‌شوند — نوگوهای لمس‌شده نرخ نوگو را صفر می‌کند؛ نشست کامل می‌ماند (valid) */
+/* مردودِ معتبر: همه آیتم‌ها لمس می‌شوند — نوگوهای لمس‌شده نرخ نوگو را صفر می‌کند؛ نشست کامل می‌ماند (valid) */
 async function playAllTouched(anon: Api, token: string): Promise<void> {
   const nx = dataOf<{ item: { id: string } | null; progress: { done: number; total: number } }>(await anon.get(`/api/m/${token}/next-item`));
   for (let i = 0; i < nx.progress.total; i++) {
@@ -94,7 +94,7 @@ async function playAllTouched(anon: Api, token: string): Promise<void> {
   }
 }
 
-describe('زنجیرهٔ سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یابی در تمرین با سقف مردود=۲ و کاهش خودکار، سنجش ارزیابی روی پلهٔ ثابتِ رکورد', () => {
+describe('زنجیره سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یابی در تمرین با سقف مردود=۲ و کاهش خودکار، سنجش ارزیابی روی پله ثابتِ رکورد', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -118,7 +118,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یا
 
     await mgr.post('/api/games/packages', trainingBody());
     await mgr.post('/api/games/packages/r8bl-train/1.0.0/publish', {});
-    await mgr.post('/api/games/goals', { id: 'inh_r8bl', title_fa: 'بازداری پاسخ (زنجیرهٔ R8-BL)', package_id: 'r8bl-train', metric_id: 'accuracy_gonogo' });
+    await mgr.post('/api/games/goals', { id: 'inh_r8bl', title_fa: 'بازداری پاسخ (زنجیره R8-BL)', package_id: 'r8bl-train', metric_id: 'accuracy_gonogo' });
     trainRx = dataOf<{ id: string }>(await mgr.post('/api/games/prescriptions', {
       child_id: kid, package_id: 'r8bl-train', package_version: '1.0.0', goal_id: 'inh_r8bl'
     })).id;
@@ -187,7 +187,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یا
     expect(st.playStage?.id).toBe('s2');
   });
 
-  it('ارزیابی روی پلهٔ ثابتِ رکورد (s1) می‌نشیند — بی‌هیچ نشانهٔ پله در state و صفحه (C1 پابرجا)', async () => {
+  it('ارزیابی روی پله ثابتِ رکورد (s1) می‌نشیند — بی‌هیچ نشانه پله در state و صفحه (C1 پابرجا)', async () => {
     await anon.post(`/api/m/${assessLink.token}/start`, {});
     const st = dataOf<StateBody>(await anon.get(`/api/m/${assessLink.token}/state`));
     expect(st.playStage).toBeUndefined();
@@ -236,8 +236,8 @@ describe('زنجیرهٔ سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یا
     const htmlRes = await A.app.request(`/api/games/children/${kid}/report?format=html`, auth, A.env as never);
     expect(htmlRes.status).toBe(200);
     const html = await htmlRes.text();
-    expect(html).toContain('<th>پلهٔ کالیبراسیون</th>');
-    expect(html).toContain(`${cal.title_fa} · پلهٔ ۱`);
+    expect(html).toContain('<th>پله کالیبراسیون</th>');
+    expect(html).toContain(`${cal.title_fa} · پله ۱`);
 
     const jsonRes = await mgr.get(`/api/games/children/${kid}/report`);
     const data = (jsonRes.body as { data: { sessions: Array<{ computed: { summary: Record<string, unknown> | null } | null }> } }).data;
@@ -247,7 +247,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL (۱.۲۷.۱۷۸): پله‌یا
   });
 });
 
-describe('قفل پلهٔ اجرا و ثبت روی منبع واحد — گذر فعالیت ۱ پلهٔ فعالیت ۲ را جابه‌جا نمی‌کند', () => {
+describe('قفل پله اجرا و ثبت روی منبع واحد — گذر فعالیت ۱ پله فعالیت ۲ را جابه‌جا نمی‌کند', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -259,7 +259,7 @@ describe('قفل پلهٔ اجرا و ثبت روی منبع واحد — گذر
     const mission = base.body.missions[0];
     return {
       ...base,
-      package_id: 'r8bl-two', version: '1.0.0', title_fa: 'بستهٔ دو-فعالیتی هم‌نوع',
+      package_id: 'r8bl-two', version: '1.0.0', title_fa: 'بسته دو-فعالیتی هم‌نوع',
       body: { ...base.body, package_id: 'r8bl-two', missions: [{ ...mission, id: 'gonogo_a', title: 'فعالیت یک' }, { ...mission, id: 'gonogo_b', title: 'فعالیت دو' }] }
     };
   }
@@ -291,7 +291,7 @@ describe('قفل پلهٔ اجرا و ثبت روی منبع واحد — گذر
     expect(tokens).toHaveLength(2);
   });
 
-  it('هر دو نشست در لحظهٔ صدور گروه روی s1 منجمد می‌شوند', () => {
+  it('هر دو نشست در لحظه صدور گروه روی s1 منجمد می‌شوند', () => {
     const rows = A.sql
       .prepare(`SELECT stage_id, state FROM game_sessions WHERE session_group_id IS NOT NULL ORDER BY activity_index`)
       .all() as Array<{ stage_id: string; state: string }>;
@@ -301,7 +301,7 @@ describe('قفل پلهٔ اجرا و ثبت روی منبع واحد — گذر
     expect(rows[1].state).toBe('parent_pre');
   });
 
-  it('پس از گذر فعالیت ۱، پلهٔ نمایش فعالیت ۲ همان s1 می‌ماند و با آیتم‌ها و رکورد هم‌پله بسته می‌شود', async () => {
+  it('پس از گذر فعالیت ۱، پله نمایش فعالیت ۲ همان s1 می‌ماند و با آیتم‌ها و رکورد هم‌پله بسته می‌شود', async () => {
     await anon.post(`/api/m/${tokens[0]}/start`, {});
     await playAllCorrect(anon, tokens[0]);
     const fin1 = dataOf<{ state: { state: string } }>(await anon.post(`/api/m/${tokens[0]}/finish`, {}));

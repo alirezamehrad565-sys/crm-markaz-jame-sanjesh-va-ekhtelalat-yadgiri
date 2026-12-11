@@ -139,7 +139,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
     if (!row) throw new NotFoundError('همکار گیرنده');
     if (!row.active) throw new NotFoundError('همکار گیرنده');
     if (row.role !== 'manager' && row.role !== 'secretary') {
-      throw new ValidationError('گیرندهٔ کار داخلی فقط مدیر یا منشی است — درمانگر در این چرخه نیست');
+      throw new ValidationError('گیرنده کار داخلی فقط مدیر یا منشی است — درمانگر در این چرخه نیست');
     }
   }
 
@@ -219,7 +219,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
         const row = await loadActiveRow(tx, id);
 
         if (row.assigner_id !== actor.staffId) {
-          throw new ForbiddenError('ویرایش کار فقط توسط ثبت‌کنندهٔ آن مجاز است');
+          throw new ForbiddenError('ویرایش کار فقط توسط ثبت‌کننده آن مجاز است');
         }
 
         const changes: Record<string, { from: unknown; to: unknown }> = {};
@@ -366,7 +366,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
     },
 
     async toggleChecklistItem(id: string, index: number, done: boolean, actor: AuthContext): Promise<Todo> {
-      if (!Number.isInteger(index) || index < 0) throw new ValidationError('شمارهٔ مورد چک‌لیست نامعتبر است');
+      if (!Number.isInteger(index) || index < 0) throw new ValidationError('شماره مورد چک‌لیست نامعتبر است');
       await db.transaction(async (tx) => {
         const row = await loadActiveRow(tx, id);
         if (row.assigner_id !== actor.staffId && row.assignee_id !== actor.staffId) {

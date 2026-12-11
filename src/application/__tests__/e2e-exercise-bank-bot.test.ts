@@ -65,7 +65,7 @@ function multipartBody(files: { name: string; mime: string; bytes: Buffer }[]): 
   return { body: Buffer.concat(parts), contentType: `multipart/form-data; boundary=${b}` };
 }
 
-describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها با یک کلیک (؛ جریان تکلیف  حذف شده)', () => {
+describe('بات: بانک تمرین — ارسال همه فایل‌ها با یک کلیک (؛ جریان تکلیف  حذف شده)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let exerciseId = '';
@@ -135,10 +135,10 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     expect(teacher.reply).toContain('کارت‌های آماده');
   });
 
-  it('ریشهٔ بانک تمرین برای درمانگر → دکمه‌های مسیر', async () => {
+  it('ریشه بانک تمرین برای درمانگر → دکمه‌های مسیر', async () => {
     const res = await bot(A, tx('بانک تمرین', CHAT_ALI));
     expect(res.handled).toBe(true);
-    expect(res.reply).toContain('کارت‌های آمادهٔ مرکز');
+    expect(res.reply).toContain('کارت‌های آماده مرکز');
     expect(res.buttons).not.toBeNull();
     const flat = res.buttons!.flat();
     expect(flat.some((b) => b.callbackData === 'exb:lst:a:0:1')).toBe(true);
@@ -174,7 +174,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     expect([200, 201]).toContain(up.status);
   }
 
-  it('همهٔ تمرین‌ها → یک کلیک روی تمرین → ارسال همهٔ فایل‌ها + جزئیات در دسترس ()', async () => {
+  it('همه تمرین‌ها → یک کلیک روی تمرین → ارسال همه فایل‌ها + جزئیات در دسترس ()', async () => {
     await refreshList(11);
     const idx = exbIdxOf(exerciseTitle);
     const sent = await bot(A, cb(`exb:get:${idx}`, CHAT_ALI, 12));
@@ -192,7 +192,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     expect(detail.buttons!.flat().some((b) => b.callbackData.startsWith('exb:file:'))).toBe(true);
   });
 
-  it('تمرین چندفایلی → یک کلیک → همهٔ فایل‌های پیوست یکجا ارسال می‌شود', async () => {
+  it('تمرین چندفایلی → یک کلیک → همه فایل‌های پیوست یکجا ارسال می‌شود', async () => {
     const created = await manager.post('/api/exercises', {
       title: 'تمرین چندفایلی م۲۰۰',
       description: 'دو کاربرگ پیوست.',
@@ -215,7 +215,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     expect(sentFiles.slice(before).map((f) => f.filename).sort()).toEqual(['karbarg-1.pdf', 'karbarg-2.pdf']);
   });
 
-  it('ارسال ناقص → شمارندهٔ «X از Y فایل» + راهنمای دریافت جداگانه از جزئیات', async () => {
+  it('ارسال ناقص → شمارنده «X از Y فایل» + راهنمای دریافت جداگانه از جزئیات', async () => {
     const created = await manager.post('/api/exercises', {
       title: 'تمرین ارسال ناقص م۲۰۰',
       format: 'worksheet',

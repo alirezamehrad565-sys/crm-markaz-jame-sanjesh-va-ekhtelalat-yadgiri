@@ -1,7 +1,7 @@
 /*
-  progress-panel.js — دو کارت تحلیلی پرونده (موج ۱۹): «پیشنهاد بازی بر پایهٔ پرونده» (recBox)
+  progress-panel.js — دو کارت تحلیلی پرونده (موج ۱۹): «پیشنهاد بازی بر پایه پرونده» (recBox)
   و «گزارش پیشرفت تمرین‌ها» (progressBox). واکشی دو endpoint قرارداد §۴ موج؛ بلوک‌های پنل
-  به ترتیب §۲ سند طراحی: جمله‌های روند → دوز → پرچم‌ها → کارت هر بازی → پیشنهاد برای جلسهٔ بعد.
+  به ترتیب §۲ سند طراحی: جمله‌های روند → دوز → پرچم‌ها → کارت هر بازی → پیشنهاد برای جلسه بعد.
   متن‌ساز خالص در progress-lines.js است؛ این ماژول فقط DOM و واکشی.
 */
 
@@ -12,13 +12,13 @@ import { trendVerdict, sparkPoints, doseLineFa, progressSummaryFa, formatPrimary
          verdictFaOf, metricLabelFa, primaryValueOf, valueSpanFa,
          KIND_RECIPE_TITLES } from './progress-lines.js';
 
-/* بازصادرهٔ کارت سوم پروفایل — student-profile.js هر سه کارت تحلیلی/انگیزشی را با یک ایمپورت پویای
+/* بازصادره کارت سوم پروفایل — student-profile.js هر سه کارت تحلیلی/انگیزشی را با یک ایمپورت پویای
    همین ماژول می‌چیند (نقش «ورودی پنل بازی‌های پرونده»)؛ renderEffortCard فقط در child-motivation.js
-   تعریف می‌شود و اینجا بازصادره می‌شود تا زنجیرهٔ promise پروفایل نصف نماند (اصلاح موج ۱۵۹).
-   گزینهٔ غیرچرخه‌ای: child-motivation.js به این ماژول هیچ اشاره‌ای ندارد (فقط api/ui و rehacom پویا)
-   → یال یک‌سویه progress-panel → child-motivation، بدون چرخهٔ ایمپورت؛ سیم‌کشی سه‌کارت پروفایل
+   تعریف می‌شود و اینجا بازصادره می‌شود تا زنجیره promise پروفایل نصف نماند (اصلاح موج ۱۵۹).
+   گزینه غیرچرخه‌ای: child-motivation.js به این ماژول هیچ اشاره‌ای ندارد (فقط api/ui و rehacom پویا)
+   → یال یک‌سویه progress-panel → child-motivation، بدون چرخه ایمپورت؛ سیم‌کشی سه‌کارت پروفایل
    دست‌نخورده می‌ماند و هر سه کارت خطای مستقل خود را دارند. جای خط: در سرِ فایل کنار ایمپورت‌ها تا
-   سطح صادرهٔ ماژول (ورودی پروفایل) بی‌درنگ دیده شود. */
+   سطح صادره ماژول (ورودی پروفایل) بی‌درنگ دیده شود. */
 export { renderEffortCard } from './child-motivation.js';
 
 const PROGRESS_WEEKS = 12;
@@ -26,18 +26,18 @@ const SESSION_DRAFT_KEY = 'gmk_session_draft';
 const REC_CACHE_TTL = 15000;
 const REC_DISCLAIMER = 'پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.';
 
-/* برچسب اسلات‌ها از ROLE_LABELS صادرهٔ rehacom.js می‌آید؛ این کپی فقط fallback قطعیِ
+/* برچسب اسلات‌ها از ROLE_LABELS صادره rehacom.js می‌آید؛ این کپی فقط fallback قطعیِ
    نبودِ کاتالوگ است — واژه‌ها عین منبع‌اند (بند الف-۲-۱ سند توصیه‌گر). */
 const ROLE_LABELS_FALLBACK = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closing: 'خاتمه‌کننده' };
 const SLOT_RANK_FALLBACK = { warmup: 0, main: 1, closing: 2 };
 
-/* برچسب باندهای سنی قرارداد §۴ موج — کپی محلی برای پرهیز از چرخهٔ ایمپورت (بند الف-۳-۳).
-   واژهٔ «سال» انتهایی AGE_BANDS در چیپ نمی‌آید — رشتهٔ قطعی پین‌شده: «۸ ساله — باند ۷ تا ۱۲». */
+/* برچسب باندهای سنی قرارداد §۴ موج — کپی محلی برای پرهیز از چرخه ایمپورت (بند الف-۳-۳).
+   واژه «سال» انتهایی AGE_BANDS در چیپ نمی‌آید — رشته قطعی پین‌شده: «۸ ساله — باند ۷ تا ۱۲». */
 const AGE_BAND_LABELS = {
   band4_6: '۴ تا ۶',
   band7_12: '۷ تا ۱۲',
   band13_15: '۱۳+ — روی نردبان ۷ تا ۱۲',
-  all: 'همهٔ سن‌ها'
+  all: 'همه سن‌ها'
 };
 
 const REC_SLOT_LABELS = { warmup: 'گرم‌کردن', main: 'اصلی', closing: 'خاتمه' };
@@ -84,9 +84,9 @@ function slotRankOf(R, slot) {
   return R?.ROLE_RANK?.[slot] ?? SLOT_RANK_FALLBACK[slot] ?? 9;
 }
 
-/* حل عنوان آیتم دستور جلسه — تک‌قاعدهٔ بند الف-۲-۲ سند توصیه‌گر */
+/* حل عنوان آیتم دستور جلسه — تک‌قاعده بند الف-۲-۲ سند توصیه‌گر */
 function recipeTitleOf(item, titleOf) {
-  if (item?.type === 'kind') return KIND_RECIPE_TITLES[item?.ref] ?? 'فعالیت بستهٔ هم‌نقش';
+  if (item?.type === 'kind') return KIND_RECIPE_TITLES[item?.ref] ?? 'فعالیت بسته هم‌نقش';
   return titleOf(item?.ref);
 }
 
@@ -117,7 +117,7 @@ export async function renderRecommendationCard(box, childId) {
     'aria-labelledby': 'gmk-pr-rec-title'
   },
     el('div', { class: 'gmk-pr-card__head' },
-      el('div', { class: 'gmk-pr-card__title', id: 'gmk-pr-rec-title' }, icon('sparkles', 16), 'پیشنهاد تمرین بر پایهٔ پرونده'),
+      el('div', { class: 'gmk-pr-card__title', id: 'gmk-pr-rec-title' }, icon('sparkles', 16), 'پیشنهاد تمرین بر پایه پرونده'),
       agechip,
       bulkMount),
     bodyEl);
@@ -144,11 +144,11 @@ export async function renderRecommendationCard(box, childId) {
   if (recipe.length >= 2) {
     bulkMount.replaceChildren(el('button', {
       class: 'btn btn--primary btn--sm', type: 'button',
-      'aria-label': 'چیدن همهٔ پیشنهادها در جلسهٔ درمانی',
+      'aria-label': 'چیدن همه پیشنهادها در جلسه درمانی',
       onclick: (e) => lockBtn(e.currentTarget, () => writeDraft(recipe
         .map(({ slot, type, ref }) => ({ slot, type, ref }))
         .sort((a, b) => slotRankOf(R, a.slot) - slotRankOf(R, b.slot))))
-    }, icon('send', 14), 'چیدن همهٔ پیشنهاد در جلسه'));
+    }, icon('send', 14), 'چیدن همه پیشنهاد در جلسه'));
   }
 
   if (recipe.length === 0) {
@@ -156,7 +156,7 @@ export async function renderRecommendationCard(box, childId) {
       emptyState({
         iconName: 'sparkles',
         title: 'پیشنهادی برای این پرونده ساخته نشده است',
-        hint: 'پس از نخستین جلسهٔ تمرین، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.'
+        hint: 'پس از نخستین جلسه تمرین، دستور جلسه پیشنهادی همین‌جا ظاهر می‌شود.'
       }),
       disclaimerEl(rec));
     return;
@@ -168,10 +168,10 @@ export async function renderRecommendationCard(box, childId) {
 
   bodyEl.replaceChildren(
     el('div', { class: 'gmk-pr-recipe' },
-      el('p', { class: 'gmk-pr-recipe__cap' }, 'دستور جلسهٔ پیشنهادی'),
+      el('p', { class: 'gmk-pr-recipe__cap' }, 'دستور جلسه پیشنهادی'),
       el('ol', { class: 'gmk-pr-recipe__list', 'aria-label': 'آیتم‌های دستور جلسه' },
         ...recipe.map((item) => recipeItemEl(item, R, titleOf)))),
-    ...(zeroData ? [el('div', { class: 'gmk-pr-note' }, 'پرونده هنوز سابقهٔ تمرین ندارد؛ پیشنهادها بر پایهٔ باند سنی چیده شده‌اند.')] : []),
+    ...(zeroData ? [el('div', { class: 'gmk-pr-note' }, 'پرونده هنوز سابقه تمرین ندارد؛ پیشنهادها بر پایه باند سنی چیده شده‌اند.')] : []),
     ...(practice.length > 0 ? [practiceBlockOf(practice, R, titleOf)] : []),
     disclaimerEl(rec));
 }
@@ -248,7 +248,7 @@ export async function renderProgressPanel(box, childId, opts = {}) {
   const bodyEl = el('div', { class: 'card__body gmk-pr__body' });
   const headEl = el('div', { class: 'card__head' },
     el('div', { class: 'card__title' }, 'گزارش پیشرفت'),
-    runs > 0 ? el('span', { class: 'gmk-fact' }, `${fa(meta.weeks)} هفتهٔ اخیر`) : null,
+    runs > 0 ? el('span', { class: 'gmk-fact' }, `${fa(meta.weeks)} هفته اخیر`) : null,
     runs > 0 ? el('button', {
       class: 'btn btn--soft btn--sm gmk-pr__print', type: 'button',
       'aria-label': 'چاپ گزارش پیشرفت',
@@ -257,7 +257,7 @@ export async function renderProgressPanel(box, childId, opts = {}) {
   const section = el('section', { class: 'card gmk-pr', role: 'region', 'aria-label': 'گزارش پیشرفت تمرین‌ها' }, headEl, bodyEl);
   box.replaceChildren(section);
 
-  /* حالت بی‌سابقه: فقط سرکارت + جملهٔ خالی؛ قاب توصیه‌گر همچنان فعال (§۴ سند طراحی) */
+  /* حالت بی‌سابقه: فقط سرکارت + جمله خالی؛ قاب توصیه‌گر همچنان فعال (§۴ سند طراحی) */
   if (!(runs > 0)) {
     bodyEl.replaceChildren(
       el('div', { class: 'gmk-pr__trend', 'aria-live': 'polite' },
@@ -320,13 +320,13 @@ function gameCardsOf(report, titleOf) {
 }
 
 /* چیپ روند — طبق §۲.۴ سند طراحی از سه اجرای معتبر بیشتر اظهار می‌شود (دو اجرا یا کمتر → بدون چیپ؛
-   جملهٔ روند همان دامنه با پسوند «بر پایهٔ دو اجرا» در بلوک ۱ می‌آید) */
+   جمله روند همان دامنه با پسوند «بر پایه دو اجرا» در بلوک ۱ می‌آید) */
 /* خط «قدم بعدی» — یک خط برای هر بازی، مشتق از حکم چیپ روند؛ بدون تفسیر بالینی */
 function nextStepFaOf(verdict) {
-  if (!verdict?.kind) return 'نخستین اجرا — خط پایهٔ خودش ساخته می‌شود';
-  if (verdict.kind === 'up') return 'ادامهٔ همین ریتم تمرین';
-  if (verdict.kind === 'down') return 'تکرار کوتاه‌تر با راهنمایی درمانگر در جلسهٔ بعد';
-  return 'تمرین در همین سطح با پلهٔ آسان‌تر برای شروع';
+  if (!verdict?.kind) return 'نخستین اجرا — خط پایه خودش ساخته می‌شود';
+  if (verdict.kind === 'up') return 'ادامه همین ریتم تمرین';
+  if (verdict.kind === 'down') return 'تکرار کوتاه‌تر با راهنمایی درمانگر در جلسه بعد';
+  return 'تمرین در همین سطح با پله آسان‌تر برای شروع';
 }
 
 function gameCardFa(game, titleOf) {
@@ -364,7 +364,7 @@ const round1 = (n) => Math.round(n * 10) / 10;
 const sparkXOf = (x) => 118 - (x / 100) * 116;
 const sparkYOf = (y) => 25 - (y / 100) * 20;
 
-/* اسپارک‌لاین — مشخصهٔ قطعی §۲.۴.۲: viewBox 120×28، زمان راست‌به‌چپ، نقطهٔ پایان چپ‌ترین */
+/* اسپارک‌لاین — مشخصه قطعی §۲.۴.۲: viewBox 120×28، زمان راست‌به‌چپ، نقطه پایان چپ‌ترین */
 function sparkElOf(title, key, validRuns, verdict) {
   if (!key || validRuns.length === 0) return null;
   const pts = sparkPoints(validRuns, { key });
@@ -429,13 +429,13 @@ function runsTableOf(title, key, series) {
     el('tbody', {}, ...rows));
 }
 
-/* قاب «پیشنهاد برای جلسهٔ بعد» — §۵ سند طراحی؛ نقاش بلوک fetch نمی‌کند */
+/* قاب «پیشنهاد برای جلسه بعد» — §۵ سند طراحی؛ نقاش بلوک fetch نمی‌کند */
 export function renderRecBlock(slot, rec, ctx) {
   const recipe = Array.isArray(rec?.session_recipe) ? rec.session_recipe : [];
   if (recipe.length === 0) { slot.replaceChildren(); return; }
   const titleOf = ctx?.gameTitleOf ?? ((s) => String(s ?? '—'));
   slot.replaceChildren(
-    el('div', { class: 'gmk-pr-rec__head' }, icon('target', 15), el('b', {}, 'پیشنهاد برای جلسهٔ بعد')),
+    el('div', { class: 'gmk-pr-rec__head' }, icon('target', 15), el('b', {}, 'پیشنهاد برای جلسه بعد')),
     el('ul', { class: 'gmk-pr-rec__list' },
       ...recipe.map((item) => el('li', { class: 'gmk-pr-rec__item' },
         el('span', { class: 'gmk-pr-rec__slot' }, REC_SLOT_LABELS[item?.slot] ?? String(item?.slot ?? '—')),
@@ -460,7 +460,7 @@ function sortRecipeOf(recipe, ctx) {
 function recSlotEl(rec, R, titleOf, childId) {
   const slot = el('div', { class: 'gmk-pr__rec', 'data-slot': 'recommender' });
   if (rec.status === 'rejected') {
-    slot.replaceChildren(el('p', { class: 'cell-sub' }, 'پیشنهاد برای جلسهٔ بعد این بار در دسترس نیست.'));
+    slot.replaceChildren(el('p', { class: 'cell-sub' }, 'پیشنهاد برای جلسه بعد این بار در دسترس نیست.'));
     return slot;
   }
   const data = rec.value?.data ?? rec.value ?? null;
@@ -480,7 +480,7 @@ export function printProgressPanel(sourceBody, meta) {
     el('div', { class: 'print-doc' },
       el('div', { class: 'print-doc__head' },
         el('div', { class: 'print-doc__title' }, 'گزارش پیشرفت'),
-        el('div', {}, `${meta.childName ? meta.childName + ' — ' : ''}بازهٔ ${fa(meta.weeks)} هفتهٔ اخیر — تا ${meta.generatedAt ? formatJalaliNumeric(tehranYmdOfIso(meta.generatedAt)) : '—'}`)),
+        el('div', {}, `${meta.childName ? meta.childName + ' — ' : ''}بازه ${fa(meta.weeks)} هفته اخیر — تا ${meta.generatedAt ? formatJalaliNumeric(tehranYmdOfIso(meta.generatedAt)) : '—'}`)),
       clone));
   document.body.classList.add('gmk-pr-print');
   const cleanup = () => { root.replaceChildren(); document.body.classList.remove('gmk-pr-print'); window.removeEventListener('afterprint', cleanup); };

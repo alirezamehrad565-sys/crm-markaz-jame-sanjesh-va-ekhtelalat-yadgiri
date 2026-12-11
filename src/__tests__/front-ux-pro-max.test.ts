@@ -22,7 +22,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(m![0]).toMatch(/-webkit-tap-highlight-color\s*:\s*transparent/);
   });
 
-  test('لمس: ورودی‌ها کف 16px — نه فقط زیر 640px، بلکه همهٔ pointer:coarse (زوم iOS)', () => {
+  test('لمس: ورودی‌ها کف 16px — نه فقط زیر 640px، بلکه همه pointer:coarse (زوم iOS)', () => {
     expect(components).not.toMatch(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.input[^}]*font-size/);
     const coarse = components.match(/@media\s*\(pointer:\s*coarse\)\s*\{[^@]*\.input,\s*\.select,\s*\.textarea\s*\{\s*font-size:\s*16px/);
     expect(coarse).toBeTruthy();
@@ -30,8 +30,8 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
 
   test('لمس: کنترل‌های فونت‌ریز scoped (sess-note/ot-skill) هم 16px روی لمس', () => {
     /* موج یکدست‌سازی کارت‌ها انتهای views.css را با بلوک‌های gmk-sd/gplayer بزرگ کرد و
-       پنجرهٔ دم ±18000 رانَد از قواعد لمسی بیرون گذاشت؛ گیت رفتاری است (وجود قاعده با مقدار
-       معین)، نه مکانی — پس جست‌وجوی تمام‌فایل جایگزین پنجرهٔ دم شد */
+       پنجره دم ±18000 رانَد از قواعد لمسی بیرون گذاشت؛ گیت رفتاری است (وجود قاعده با مقدار
+       معین)، نه مکانی — پس جست‌وجوی تمام‌فایل جایگزین پنجره دم شد */
     expect(views).toMatch(/\.sess-note__actions \.select[^}]*font-size:\s*16px/);
     expect(views).toMatch(/\.ot-skill__prompt \.select[^}]*font-size:\s*16px/);
   });
@@ -51,8 +51,8 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(after).toMatch(/height:\s*100dvh/);
   });
 
-  test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخهٔ سایدبار)', () => {
-    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.28.5'/);
+  test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخه سایدبار)', () => {
+    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.28.6'/);
   });
 
   test('۱.۱۹.۰ — روز کاری: جریان پیوسته (هیچ اکشنی کل نما را re-render نمی‌کند)', () => {
@@ -288,7 +288,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\n\s*\.data-zone \{ transition: none; \}/);
   });
 
-  test('۱.۲۵.۰۴ — طرح درمان: ذخیره/غیرفعال‌سازی فقط ناحیهٔ فهرست را تازه می‌کند', () => {
+  test('۱.۲۵.۰۴ — طرح درمان: ذخیره/غیرفعال‌سازی فقط ناحیه فهرست را تازه می‌کند', () => {
     const tp = readFileSync(join(__dirname, '../../public/assets/js/views/treatment-plans.js'), 'utf8');
     expect(tp).not.toMatch(/refresh = \(\) => renderTreatmentPlans\(container\)/);
     expect(tp).toMatch(/function refresh\(\) \{ load\(\); \}/);
@@ -326,7 +326,7 @@ describe('گیت ۱.۲۵.۱۰ — گزارش‌ها / صندوق اعلان‌ه
     expect(ch).not.toMatch(/points\.length <= 16 \|\|/);
   });
 
-  test('صندوق اعلان‌ها: «تلاش دوبارهٔ همه» در سربرگ بخش ناموفق‌هاست نه پایین صفحه؛ ردیف‌ها کلاس‌دار و بی‌متای خالی', () => {
+  test('صندوق اعلان‌ها: «تلاش دوباره همه» در سربرگ بخش ناموفق‌هاست نه پایین صفحه؛ ردیف‌ها کلاس‌دار و بی‌متای خالی', () => {
     const ob = js('views/outbox.js');
     expect(ob).toMatch(/marginInlineStart: 'auto' \}, onclick: \(e\) => lockBtn\(e\.currentTarget, retryAll\)/);
     expect(ob).toMatch(/makeSection\('failed', 'ناموفق‌ها', 'پس از ۵ تلاش متوقف شده‌اند — علت در خطای ردیف\.', retryAllBtn\)/);
@@ -344,9 +344,9 @@ describe('گیت ۱.۲۵.۱۰ — گزارش‌ها / صندوق اعلان‌ه
     expect((tp.match(/tpl-session__move/g) ?? []).length).toBe(2);
     expect(tp).toMatch(/insertBefore\(block, p\); renumber\(\)/);
     expect(tp).toMatch(/insertBefore\(n, block\); renumber\(\)/);
-    expect(tp).not.toMatch(/جلسه‌ها را با دستگیرهٔ ⠿ جابه‌جا کنید/);
+    expect(tp).not.toMatch(/جلسه‌ها را با دستگیره ⠿ جابه‌جا کنید/);
     expect(tp).not.toMatch(/هر جلسه: هدف \+ معیار تسلط \+ کارت‌ها/);
-    expect(tp).not.toMatch(/شالودهٔ مداخلهٔ دانش‌آموز است/);
+    expect(tp).not.toMatch(/شالوده مداخله دانش‌آموز است/);
     const css = readFileSync(join(__dirname, '../../public/assets/css/views.css'), 'utf8');
     expect(css).toMatch(/\.tpl-card__actions \.btn \{ width: 100%; \}/);
   });

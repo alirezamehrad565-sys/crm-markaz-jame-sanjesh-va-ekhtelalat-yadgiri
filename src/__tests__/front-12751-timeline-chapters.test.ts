@@ -11,7 +11,7 @@ describe('قرارداد فصل‌های روایت — سرور', () => {
   const routes = read('src/application/student-timeline/routes.ts');
   const types = read('src/application/student-timeline/types.ts');
 
-  it('periodizeTimeline خالص با قاعدهٔ شکاف ۲۱ روزه و برچسب فارسی فازها — بدون فاز «پراکنده»', () => {
+  it('periodizeTimeline خالص با قاعده شکاف ۲۱ روزه و برچسب فارسی فازها — بدون فاز «پراکنده»', () => {
     expect(pure).toContain('export function periodizeTimeline');
     expect(pure).toContain('export const TREATMENT_GAP_DAYS = 21');
     expect(pure).not.toContain('scattered');
@@ -40,20 +40,20 @@ describe('قرارداد فصل‌های روایت — سرور', () => {
 describe('قرارداد فصل‌های روایت — کلاینت', () => {
   const view = read('public/assets/js/views/student-profile.js');
 
-  it('ریل فصل‌ها با نمای بازهٔ from/to (پارامتر موجود سرور)', () => {
+  it('ریل فصل‌ها با نمای بازه from/to (پارامتر موجود سرور)', () => {
     expect(view).toContain('function paintRail()');
-    expect(view).toContain("'همهٔ دوره‌ها'");
+    expect(view).toContain("'همه دوره‌ها'");
     expect(view).toContain('query.from = state.range.from');
   });
 
-  it('سرصفهٔ آمار-و-نقل هر فصل در جریان رویدادها (هم در append)', () => {
+  it('سرصفه آمار-و-نقل هر فصل در جریان رویدادها (هم در append)', () => {
     expect(view).toContain('function chapterHeader(');
     expect(view).toContain('state.lastChapterId');
     expect(view).toContain("el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)");
   });
 
-  it('ستارهٔ لحظهٔ کلیدی روی رویدادهای milestone', () => {
-    expect(view).toContain("e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده'");
+  it('ستاره لحظه کلیدی روی رویدادهای milestone', () => {
+    expect(view).toContain("e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظه کلیدی تاریخچه پرونده'");
   });
 
   it('بدون import تازه در app.js — گراف بوت دست‌نخورده', () => {

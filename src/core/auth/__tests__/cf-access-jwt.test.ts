@@ -52,7 +52,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('verifyAccessToken — شاخهٔ Cf-Access-Jwt-Assertion (testing-001)', () => {
+describe('verifyAccessToken — شاخه Cf-Access-Jwt-Assertion (testing-001)', () => {
   it('توکن RS256 معتبر با JWKS ساختگی → payload برمی‌گردد', async () => {
     const { verifyAccessToken } = await loadFresh();
     const key = await makeKey('k1');

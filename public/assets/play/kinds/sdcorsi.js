@@ -1,6 +1,6 @@
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-// پل سمت والد — corsi با پوستهٔ Synapse-Dojo (موج R2) · قرارداد: docs/games/sd-map/PROTOCOL-V2.md
+// پل سمت والد — corsi با پوسته Synapse-Dojo (موج R2) · قرارداد: docs/games/sd-map/PROTOCOL-V2.md
 // فعال‌سازی فقط با ?pres=sd · موتور session.js و API دست‌نخورده؛ کلید فقط سرور؛ هر آیتم یک تلاش.
 // شبکه فقط ۳×۳ row-major با نگاشت identity (ریسک ۴ R2)؛ چشمک توالی‌وار مثل native.
 
@@ -136,7 +136,7 @@ export function corsiBeginRecall(stage, spanLen) {
   if (!stage) return false;
   const frame = stage.querySelector('iframe.sd-frame');
   if (!frame || !state.ready || !state.seq) {
-    // آماده نبود: حذف iframe و ادامهٔ کامل native — هیچ چیزی از تجربه نمی‌سوزد
+    // آماده نبود: حذف iframe و ادامه کامل native — هیچ چیزی از تجربه نمی‌سوزد
     if (frame) frame.remove();
     state.armed = false;
     return false;
@@ -150,7 +150,7 @@ export function corsiBeginRecall(stage, spanLen) {
   return true;
 }
 
-// بازخورد train (ترتیب درست) باید روی ناحیهٔ native دیده شود — iframe کنار می‌رود
+// بازخورد train (ترتیب درست) باید روی ناحیه native دیده شود — iframe کنار می‌رود
 export function corsiClear(stage) {
   const frame = stage && stage.querySelector ? stage.querySelector('iframe.sd-frame') : null;
   if (frame) frame.remove();

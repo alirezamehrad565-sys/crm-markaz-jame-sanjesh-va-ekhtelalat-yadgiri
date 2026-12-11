@@ -2,10 +2,10 @@
 /*
   qa-browser-wave176-verdicts.mjs — بازبینی مرورگری موج «حکم کامل بازی‌ها»
   حکم‌های کارفرمای ۲۰۲۶-۱۲-۱۰ روی بازی‌های باقی‌مانده:
-  ۱) بازنشستگی‌ها — صفحهٔ حذف‌شده‌ها ۴۰۴ است
-  ۲) وسط صفحه — حافظهٔ مکان و جفت‌یابی بچه‌جانوران در ۳۹۰×۸۴۴ در میانهٔ viewport
-  ۳) دنبال‌رو — پردهٔ چرخش در پرتره، لکهٔ بزرگ، نردبان نُه‌مرحله‌ای (مربع/مثلث)، بورد بزرگ در افقی
-  ۴) شمارش مکعب‌ها — زمان مشاهدهٔ بلندتر در نردبان
+  ۱) بازنشستگی‌ها — صفحه حذف‌شده‌ها ۴۰۴ است
+  ۲) وسط صفحه — حافظه مکان و جفت‌یابی بچه‌جانوران در ۳۹۰×۸۴۴ در میانه viewport
+  ۳) دنبال‌رو — پرده چرخش در پرتره، لکه بزرگ، نردبان نُه‌مرحله‌ای (مربع/مثلث)، بورد بزرگ در افقی
+  ۴) شمارش مکعب‌ها — زمان مشاهده بلندتر در نردبان
   ۵) وندور — حالت آرام سیاست مرکز + سطح ۱ حساب سریع + نام «پژواک مکان» + حذف
      صفحه‌کلیدهای کشیدن دوطرفه + بنر درشت ضربدری + وکتور ماشین/کامیون یک نگاه
   ۶) صفر خطای کنسول واقعی (۴۰۴های عمدی حذف و مسیرهای api/stats وندور روی سرور ایستا مستثنا)
@@ -80,7 +80,7 @@ try {
     await page.close();
   }
 
-  /* ---------- ۲) وسط صفحه: حافظهٔ مکان ---------- */
+  /* ---------- ۲) وسط صفحه: حافظه مکان ---------- */
   {
     const page = await newPage(390, 844);
     await page.goto(`${BASE}/arcade/spatial-nback-fa/`);
@@ -88,10 +88,10 @@ try {
     const vp = { cx: 195, cy: 422 };
     const panel = await centerOf(page, '#panel-intro');
     mark(panel && Math.abs(panel.cx - vp.cx) <= 8 && Math.abs(panel.cy - vp.cy) <= 60,
-      'حافظهٔ مکان: پردهٔ آغاز در میانهٔ viewport',
+      'حافظه مکان: پرده آغاز در میانه viewport',
       panel ? `dx=${panel.cx - vp.cx} dy=${panel.cy - vp.cy}` : 'panel not found');
     const overflowW = await page.evaluate(() => document.scrollingElement.scrollWidth);
-    mark(overflowW <= 390, 'حافظهٔ مکان: صفر بیرون‌زدگی افقی', `scrollWidth=${overflowW}`);
+    mark(overflowW <= 390, 'حافظه مکان: صفر بیرون‌زدگی افقی', `scrollWidth=${overflowW}`);
     await page.close();
   }
 
@@ -103,12 +103,12 @@ try {
     const vp = { cx: 195, cy: 422 };
     const panel = await centerOf(page, '.ba-panel');
     mark(panel && Math.abs(panel.cx - vp.cx) <= 8 && Math.abs(panel.cy - vp.cy) <= 70,
-      'جفت‌یابی: کارت بازی در میانهٔ viewport',
+      'جفت‌یابی: کارت بازی در میانه viewport',
       panel ? `dx=${panel.cx - vp.cx} dy=${panel.cy - vp.cy}` : 'panel not found');
     await page.close();
   }
 
-  /* ---------- ۳) دنبال‌رو: پردهٔ چرخش + لکه بزرگ + نردبان ---------- */
+  /* ---------- ۳) دنبال‌رو: پرده چرخش + لکه بزرگ + نردبان ---------- */
   {
     const page = await newPage(390, 844);
     await page.goto(`${BASE}/arcade/pursuit-rotor-fa/`);
@@ -117,7 +117,7 @@ try {
       const v = document.querySelector('.rotate-veil');
       return { present: !!v, hiddenAttr: v ? v.hidden : null, cssShown: v ? getComputedStyle(v).display : null };
     });
-    mark(veil.present && veil.cssShown !== 'none', 'دنبال‌رو: پردهٔ چرخش در پرتره نمایان است', JSON.stringify(veil));
+    mark(veil.present && veil.cssShown !== 'none', 'دنبال‌رو: پرده چرخش در پرتره نمایان است', JSON.stringify(veil));
     const core = await page.evaluate(() => {
       const P = window.PursuitRotor;
       return {
@@ -131,7 +131,7 @@ try {
     });
     mark(core.levels === 9 && core.kinds.includes('square') && core.kinds.includes('triangle'),
       'دنبال‌رو: نردبان نُه‌مرحله‌ای با مربع و مثلث', core.kinds);
-    mark(core.dot === 30 && core.pad === 46, 'دنبال‌رو: لکه و پردهٔ هدف بزرگ‌تر', `dot=${core.dot} pad=${core.pad}`);
+    mark(core.dot === 30 && core.pad === 46, 'دنبال‌رو: لکه و پرده هدف بزرگ‌تر', `dot=${core.dot} pad=${core.pad}`);
     await page.evaluate(() => {
       const btn = document.querySelector('#btn-start');
       if (btn) btn.click();
@@ -159,7 +159,7 @@ try {
       return { hasCore: !!C, levels: C && C.LEVELS ? C.LEVELS.map((l) => l.observeMs.join('-')).join(',') : null };
     });
     mark(core.hasCore && /1200-1500/.test(core.levels || '') && /900-1100/.test(core.levels || ''),
-      'شمارش مکعب‌ها: زمان مشاهدهٔ بلندتر', core.levels || 'core missing');
+      'شمارش مکعب‌ها: زمان مشاهده بلندتر', core.levels || 'core missing');
     await page.close();
   }
 
@@ -178,7 +178,7 @@ try {
     mark(profile.relaxed === true, 'وندور: حالت آرام سیاست مرکز روشن است', JSON.stringify(profile));
     mark(profile.math === 1, 'وندور: سطح حساب سریع پین ۱ است', `math=${profile.math}`);
     const echoName = await page.evaluate(() => document.body.textContent.includes('پژواک مکان'));
-    mark(echoName, 'وندور: نام تازهٔ «پژواک مکان» در رابط است');
+    mark(echoName, 'وندور: نام تازه «پژواک مکان» در رابط است');
     await page.close();
   }
 

@@ -121,7 +121,7 @@ describe('بودجه و مالی — RBAC (فقط مدیر)', () => {
     expect((await new Api(A).get('/api/finance/summary')).status).toBe(401);
   });
 
-  it('منشی و درمانگر روی همهٔ مسیرها ممنوع‌اند (۴۰۳)', async () => {
+  it('منشی و درمانگر روی همه مسیرها ممنوع‌اند (۴۰۳)', async () => {
     for (const api of [secretary, therapist]) {
       expect((await api.get('/api/finance/summary')).status).toBe(403);
       expect((await api.get('/api/finance/budgets')).status).toBe(403);
@@ -157,7 +157,7 @@ describe('بودجه و مالی — RBAC (فقط مدیر)', () => {
     }
   });
 
-  it('مدیر اجازهٔ کامل دارد', async () => {
+  it('مدیر اجازه کامل دارد', async () => {
     expect((await manager.get('/api/finance/summary')).status).toBe(200);
     expect((await manager.get('/api/finance/budgets')).status).toBe(200);
     expect((await manager.get('/api/finance/invoices')).status).toBe(200);
@@ -225,7 +225,7 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     ).toBe(201);
   });
 
-  it('خلاصهٔ بدون فیلتر بازه — کل بودجه + کل کمک‌ها و فاکتورها', async () => {
+  it('خلاصه بدون فیلتر بازه — کل بودجه + کل کمک‌ها و فاکتورها', async () => {
     const res = await manager.get('/api/finance/summary');
     expect(res.status).toBe(200);
     const s = dataOf<SummaryView>(res);
@@ -235,7 +235,7 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     expect(s.balance).toBe(10_000_000 + 2_500_000 - 4_500_000);
   });
 
-  it('خلاصهٔ با فیلتر بازه — بودجه بی‌تأثیر از تاریخ می‌ماند', async () => {
+  it('خلاصه با فیلتر بازه — بودجه بی‌تأثیر از تاریخ می‌ماند', async () => {
     const res = await manager.get(`/api/finance/summary?from=${M1_1404}&to=${M10_1404}`);
     expect(res.status).toBe(200);
     const s = dataOf<SummaryView>(res);
@@ -294,7 +294,7 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     expect(row.deleted_at).not.toBeNull();
   });
 
-  it('جستجوی فاکتور و بازهٔ فهرست', async () => {
+  it('جستجوی فاکتور و بازه فهرست', async () => {
     const byQ = dataOf<InvoiceView[]>(await manager.get('/api/finance/invoices?q=ملزومات'));
     expect(byQ).toHaveLength(1);
     expect(byQ[0].title).toBe('ملزومات اداری');
@@ -355,7 +355,7 @@ describe('بودجه و مالی — پیوست اسکن فاکتور', () => {
     ).toBe(403);
   });
 
-  it('جایگزینی پیوست — فایل قبلی از ObjectStore حذف و فقط نسخهٔ جدید می‌ماند', async () => {
+  it('جایگزینی پیوست — فایل قبلی از ObjectStore حذف و فقط نسخه جدید می‌ماند', async () => {
     const before = dataOf<InvoiceView[]>(await manager.get('/api/finance/invoices'));
     const oldAtt = before.find((i) => i.id === invoiceId)!.attachment!;
     const oldKey = `finance/invoices/${invoiceId}/${oldAtt.id}`;
@@ -437,7 +437,7 @@ describe('بودجه و مالی — کمک‌ها و بودجه‌ها (CRUD + 
     expect(filtered.some((d) => d.id === donationId)).toBe(true);
   });
 
-  it('لغو اتصال دانش‌آموز با student_id: null — بدون بازنویسی بقیهٔ فیلدها', async () => {
+  it('لغو اتصال دانش‌آموز با student_id: null — بدون بازنویسی بقیه فیلدها', async () => {
     const patched = await manager.patch(`/api/finance/donations/${donationId}`, { student_id: null });
     expect(patched.status).toBe(200);
     const rec = dataOf<DonationView>(patched);

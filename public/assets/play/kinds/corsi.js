@@ -4,7 +4,7 @@ import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 import * as sdc from './sdcorsi.js';
 
-// پوستهٔ SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+// پوسته SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
 const USE_SD = (() => {
   try {
     return new URLSearchParams(location.search).get('pres') === 'sd';
@@ -152,7 +152,7 @@ export const intro = {
 const CORSI_PRACTICE = {
   step1: 'دو صدف روشن شدند؛ حالا تو همین دو تا را لمس کن.',
   step2: 'حالا دنباله یکی‌یکی چشمک می‌زند؛ به ترتیب لمسش کن.',
-  success: 'آفرین! حافظهٔ خلیج داری.',
+  success: 'آفرین! حافظه خلیج داری.',
   retry: 'دوباره نگاه کن؛ اول صدفِ اول، بعد صدفِ دوم.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ عجله‌ای نیست.',
   practiceDone: 'تمرین تمام شد! حالا خلیج واقعی صدف‌ها باز می‌شود.'

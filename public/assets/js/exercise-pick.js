@@ -115,7 +115,7 @@ export function openExercisePicker({ onPick } = {}) {
   function treeBtnLabel() {
     const n = state.focus.length + state.disorders.length + state.grades.length;
     treeSummary.textContent = n === 0
-      ? 'همهٔ کارت‌ها — فیلتر طبقه‌بندی'
+      ? 'همه کارت‌ها — فیلتر طبقه‌بندی'
       : `فیلتر فعال — ${fa(state.focus.length)} هدف و ${fa(state.disorders.length + state.grades.length)} برچسب`;
   }
 
@@ -151,7 +151,7 @@ export function openExercisePicker({ onPick } = {}) {
       focusSel: pickFocusSel,
       tagSel: pickTagSel,
       maxFocus: Infinity,
-      summaryHint: 'فیلتر پیکر با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید؛ انتخاب خانواده یعنی همهٔ برچسب‌های عضو',
+      summaryHint: 'فیلتر پیکر با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید؛ انتخاب خانواده یعنی همه برچسب‌های عضو',
       onChange: () => {
         state.focus = [...pickFocusSel];
         state.disorders = [...pickTagSel].filter((k) => taxKeyPillar.get(k) === 'disorder');

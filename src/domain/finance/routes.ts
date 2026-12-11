@@ -102,7 +102,7 @@ const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function optYmd(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  if (!YMD_RE.test(raw)) throw new ValidationError('بازهٔ تاریخ نامعتبر است');
+  if (!YMD_RE.test(raw)) throw new ValidationError('بازه تاریخ نامعتبر است');
   return raw;
 }
 

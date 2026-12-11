@@ -24,7 +24,7 @@ describe('دسترسی درمانگر — لینک دعوت خانواده و م
     ).id;
   });
 
-  it('درمانگر برای خانوادهٔ دانش‌آموز لینک اتصال می‌سازد (کد ۶ نویسه‌ای)', async () => {
+  it('درمانگر برای خانواده دانش‌آموز لینک اتصال می‌سازد (کد ۶ نویسه‌ای)', async () => {
     const res = await therapist.post('/api/notifications/links', { student_id: STUDENT_ID });
     expect(res.status).toBe(201);
     const link = dataOf<{ id: string; code: string; deepLink: string | null }>(res);

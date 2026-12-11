@@ -35,7 +35,7 @@ const TombstoneSchema = z.object({
 });
 
 const PushSchema = z.object({
-  device_id: z.string().min(4).max(64).regex(DEVICE_ID_PATTERN, 'شناسهٔ نمونه (device_id) نامعتبر است'),
+  device_id: z.string().min(4).max(64).regex(DEVICE_ID_PATTERN, 'شناسه نمونه (device_id) نامعتبر است'),
   tables: z.record(
     z.string().min(1).max(64),
     z.object({
@@ -101,7 +101,7 @@ export function createInstanceSyncApp(deps: InstanceSyncDeps) {
     if (deviceId === null) return authFailed(c);
     const parsed = PullSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION', message: 'بدنهٔ pull نامعتبر است', issues: parsed.error.issues }, 400);
+      return c.json({ error: 'VALIDATION', message: 'بدنه pull نامعتبر است', issues: parsed.error.issues }, 400);
     }
     const since = (parsed.data.since ?? {}) as PullSince;
     const result = await pull(db, since);
@@ -113,7 +113,7 @@ export function createInstanceSyncApp(deps: InstanceSyncDeps) {
     if (deviceId === null) return authFailed(c);
     const parsed = PushSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION', message: 'بدنهٔ push نامعتبر است', issues: parsed.error.issues }, 400);
+      return c.json({ error: 'VALIDATION', message: 'بدنه push نامعتبر است', issues: parsed.error.issues }, 400);
     }
     const body = parsed.data;
     if (body.device_id !== deviceId) {

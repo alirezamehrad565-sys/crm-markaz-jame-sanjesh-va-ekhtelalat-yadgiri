@@ -22,9 +22,9 @@ for (const s of slugs) {
 const lic = await page.request.get(`${BASE}/arcade/vigilance-fa/LICENSE.txt`);
 add('LICENSE.txt نگهبان روی پروداکشن', lic.status() === 200 && (await lic.text()).includes('SART'));
 
-// ۲) خودبازی واقعی چراغ واکنش (دو دور کامل تا پردهٔ پایان)
+// ۲) خودبازی واقعی چراغ واکنش (دو دور کامل تا پرده پایان)
 const res = await page.goto(`${BASE}/arcade/alertness-fa/`, { waitUntil: 'load' });
-add('بارگذاری صفحهٔ چراغ واکنش', res?.status() === 200);
+add('بارگذاری صفحه چراغ واکنش', res?.status() === 200);
 await page.locator('#btn-start').click();
 for (let round = 1; round <= 2; round += 1) {
   for (let i = 0; i < 12; i += 1) {
@@ -38,9 +38,9 @@ for (let round = 1; round <= 2; round += 1) {
   }
 }
 await page.locator('#screen-finish').waitFor({ state: 'visible', timeout: 10_000 });
-add('پردهٔ پایان پس از دو دور واقعی', true);
+add('پرده پایان پس از دو دور واقعی', true);
 const stars = await page.locator('#screen-finish .play-star.is-filled').count();
-add('ستاره‌های نمایشی پردهٔ پایان', stars >= 0 && stars <= 3, `ستاره‌های پُر: ${stars}`);
+add('ستاره‌های نمایشی پرده پایان', stars >= 0 && stars <= 3, `ستاره‌های پُر: ${stars}`);
 
 // ۳) ایستایی پل در حالت مستقل: صفر تماس arcade و صف معلق خالی
 add('صفر تماس /api/arcade در دور مستقل', arcadeCalls.length === 0, arcadeCalls.join(' | ').slice(0, 160));

@@ -1832,7 +1832,7 @@ function makeWebAssetsReader(publicDir) {
         if (e.name.startsWith(".")) continue;
         const abs = path2.resolve(dir, e.name);
         if (!underBase(abs)) {
-          refused = "مسیری بیرون از پوشهٔ public دیده شد";
+          refused = "مسیری بیرون از پوشه public دیده شد";
           return;
         }
         if (e.isDirectory()) {
@@ -1997,7 +1997,7 @@ async function startAdapterEngine(opts2) {
   }
   for (const url of bootUrlsOf(host, port)) log?.(`نشانی سرویس اصلی: ${url}`);
   if (host === "0.0.0.0" || host === "::") {
-    log?.("اگر از موبایل/دستگاه دیگر باز نشد: در فایروال ویندوز برای Node (یا پورت 8787) اجازهٔ ورودی بدهید");
+    log?.("اگر از موبایل/دستگاه دیگر باز نشد: در فایروال ویندوز برای Node (یا پورت 8787) اجازه ورودی بدهید");
   }
   return {
     close: async () => {
@@ -2235,7 +2235,7 @@ function ensureDbIntegrityOrRestore(dbPath, dataDir, opts2 = {}) {
   }
   const corruptSnap = snapshotCorruptFile(dbPath);
   log(`پایگاه داده بررسی یکپارچگی را نگذراند (${firstError})`);
-  log(corruptSnap ? `نسخهٔ آسیب‌دیده به «${basename(corruptSnap)}» کپی شد — هیچ داده‌ای حذف نشد` : "کپی نشانهٔ فایل آسیب‌دیده ممکن نشد");
+  log(corruptSnap ? `نسخه آسیب‌دیده به «${basename(corruptSnap)}» کپی شد — هیچ داده‌ای حذف نشد` : "کپی نشانه فایل آسیب‌دیده ممکن نشد");
   const snap = newestVerifiedSnapshot(backupsDirOf(dataDir));
   if (!snap) {
     fatal("[engine] هیچ پشتیبان تأییدشده‌ای موجود نیست — بوت متوقف شد؛ لطفاً با پشتیبانی تماس بگیرید");
@@ -2514,7 +2514,7 @@ async function assertDiskFree(dataDir) {
   if (freeBytes >= MIN_FREE_BYTES) return;
   const freeMb = Math.floor(freeBytes / (1024 * 1024));
   console.error(`[engine] فضای دیسک کم است: فقط ${faNum3(freeMb)} مگابایت آزاد — دست‌کم ۲۰۰ مگابایت آزاد کنید`);
-  console.error(`[engine] پوشهٔ داده: ${dataDir}`);
+  console.error(`[engine] پوشه داده: ${dataDir}`);
   process.exit(1);
 }
 function openDbAndAssertIntegrity(dbPath) {
@@ -2701,14 +2701,14 @@ async function runEngine(opts2) {
   if (isAdapter) {
     await startAdapter();
     console.log(`[engine] موتور درون‌پروسه‌ای بالا آمد — اپ: ${base} | بازی‌ها: ${gamesBase} | داده: ${opts2.dataDir}`);
-    if (lanList.length) console.log(`[engine] دسترسی از شبکهٔ مودم/LAN: ${lanList.join(" | ")} — همان پورت اپ؛ ورود با حساب لازم است`);
+    if (lanList.length) console.log(`[engine] دسترسی از شبکه مودم/LAN: ${lanList.join(" | ")} — همان پورت اپ؛ ورود با حساب لازم است`);
   } else {
     bin = findWorkerdBinary();
     logFd = openSync2(workerdLogPath, "a");
     child = spawnChild();
     attachChildHandlers();
     console.log(`[engine] workerd بالا آمد — اپ: ${base} | بازی‌ها: ${gamesBase} | داده: ${opts2.dataDir}`);
-    if (lanList.length) console.log(`[engine] دسترسی از شبکهٔ مودم/LAN: ${lanList.join(" | ")} — همان پورت اپ؛ ورود با حساب لازم است`);
+    if (lanList.length) console.log(`[engine] دسترسی از شبکه مودم/LAN: ${lanList.join(" | ")} — همان پورت اپ؛ ورود با حساب لازم است`);
   }
   let nightlyCheckpoint = null;
   const shutdown = (signal) => {
@@ -2759,7 +2759,7 @@ async function runEngine(opts2) {
             walDb.prepare("DELETE FROM settings WHERE key = ?").run(RESTART_MARKER_KEY);
           } catch {
           }
-          pushHumanEventDb(walDb, "راه‌اندازی دوبارهٔ سامانه از پنل", "engine");
+          pushHumanEventDb(walDb, "راه‌اندازی دوباره سامانه از پنل", "engine");
           drainQueueToLog(walDb, eventsLogPath);
           console.log("[engine] ری‌استارت کامل شد — /health سبز است");
           return;
@@ -2768,7 +2768,7 @@ async function runEngine(opts2) {
           if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      console.error("[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود");
+      console.error("[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخله نگهبان بیرونی (Rust) خارج می‌شود");
       try {
         writeAuditRow(walDb, "system.respawn_failed", "system", "engine", { reason });
       } catch {
@@ -2833,7 +2833,7 @@ async function runEngine(opts2) {
     try {
       const row = walDb.prepare("SELECT value FROM settings WHERE key = ?").get(RESTART_MARKER_KEY);
       if (row) {
-        pushHumanEventDb(walDb, "راه‌اندازی دوبارهٔ سامانه از پنل", "engine");
+        pushHumanEventDb(walDb, "راه‌اندازی دوباره سامانه از پنل", "engine");
         try {
           writeAuditRow(walDb, "system.restart", "system", "engine", { via: "panel" });
         } catch {
@@ -2882,13 +2882,13 @@ async function runEngine(opts2) {
         let decision = nextAction(gamesHistory, now, now);
         if (decision.kind === "reset_window") {
           gamesHistory = [];
-          console.log("[engine] پنجرهٔ ۱۰ دقیقه‌ای نگهبان بازی‌ها گذشت — شمارش تلاش‌ها از صفر");
+          console.log("[engine] پنجره ۱۰ دقیقه‌ای نگهبان بازی‌ها گذشت — شمارش تلاش‌ها از صفر");
           decision = nextAction(gamesHistory, now, now);
         }
         if (decision.kind === "give_up") {
           gamesGiveUp = true;
-          console.error("[engine] نگهبان بازی‌ها تسلیم شد — ۳ تلاش در پنجرهٔ ۱۰ دقیقه بی‌نتیجه بود؛ بخش اداری سالم مانده و بازی‌ها تا تلاش دوباره از پنل در دسترس نیست");
-          pushHumanEventDb(walDb, "ورکر بازی‌ها پس از ۳ تلاش بالا نیامد — بقیهٔ سامانه سالم است؛ با پشتیبانی تماس بگیرید", "engine");
+          console.error("[engine] نگهبان بازی‌ها تسلیم شد — ۳ تلاش در پنجره ۱۰ دقیقه بی‌نتیجه بود؛ بخش اداری سالم مانده و بازی‌ها تا تلاش دوباره از پنل در دسترس نیست");
+          pushHumanEventDb(walDb, "ورکر بازی‌ها پس از ۳ تلاش بالا نیامد — بقیه سامانه سالم است؛ با پشتیبانی تماس بگیرید", "engine");
           try {
             writeAuditRow(walDb, "system.games_worker_down", "system", "games", { attempts: gamesHistory.length });
           } catch {
@@ -2919,7 +2919,7 @@ async function runEngine(opts2) {
   nightlyCheckpoint = setInterval(() => {
     checkpointWal(walDb, "شبانه");
     const snap = takeSnapshot(dbPath, opts2.dataDir);
-    if (snap.ok) pushHumanEventDb(walDb, "پشتیبان شبانهٔ پایگاه گرفته شد", "engine");
+    if (snap.ok) pushHumanEventDb(walDb, "پشتیبان شبانه پایگاه گرفته شد", "engine");
     rotateFileIfNeeded(workerdLogPath);
     drainQueueToLog(walDb, eventsLogPath);
   }, NIGHTLY_CHECKPOINT_MS);

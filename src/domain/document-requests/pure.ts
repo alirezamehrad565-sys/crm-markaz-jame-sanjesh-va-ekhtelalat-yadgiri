@@ -2,11 +2,11 @@ import { ALLOWED_EXERCISE_FILE_MIME_TYPES, MAX_EXERCISE_FILE_BYTES } from '@core
 import type { DocMediaKind, DocRecipient, DocTagKey } from './types';
 
 export const DOC_TAG_PRESET_LABELS: Record<DocTagKey, string> = {
-  narrative: 'نمونهٔ روایی',
-  dictation: 'نمونهٔ املا',
-  exam: 'برگهٔ امتحان',
+  narrative: 'نمونه روایی',
+  dictation: 'نمونه املا',
+  exam: 'برگه امتحان',
   report_card: 'کارنامه',
-  homework: 'نمونهٔ تکلیف',
+  homework: 'نمونه تکلیف',
   other: 'سایر مدارک'
 };
 

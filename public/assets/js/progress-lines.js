@@ -1,7 +1,7 @@
 /*
   progress-lines.js — متن‌ساز خالص «گزارش پیشرفت» (موج ۱۹)
   مصرف‌کننده: views/progress-panel.js. آستانه‌های روند قرارداد §۵ موج ۱۹ هستند — تغییر نکنید.
-  قرارداد حکم: 'up' همیشه «بهبود» است (در سنجهٔ lower، کاهش عدد یعنی up) — جهت در خودِ تابع حل می‌شود.
+  قرارداد حکم: 'up' همیشه «بهبود» است (در سنجه lower، کاهش عدد یعنی up) — جهت در خودِ تابع حل می‌شود.
   خالص: بدون DOM، بدون fetch، بدون ایمپورت rehacom (نام‌گذاری دامنه با پارامتر ctx می‌آید).
   الگوی گارد Node عین arcade-lines.js.
 */
@@ -11,19 +11,19 @@ import { fa, formatJalaliNumeric, tehranYmdOfIso } from './format.js';
 export const TREND_THRESHOLDS = { relPct: 0.05, msAbs: 25, numericAbs: 0.5 };
 
 export const METRIC_LABELS = {
-  srt_median_ms: 'میانهٔ زمان واکنش (RT)', vg_inhib_rate: 'نرخ مهار پاسخ نادرست', ssrt_ms: 'زمان ایست پاسخ (SSRT)',
-  nb_accuracy: 'دقت ان‌بک', tr_wrong_taps: 'خطای لمس نادرست مسیر', pr_on_target_mean: 'میانهٔ ماندن روی هدف', score_raw: 'امتیاز تمرین',
+  srt_median_ms: 'میانه زمان واکنش (RT)', vg_inhib_rate: 'نرخ مهار پاسخ نادرست', ssrt_ms: 'زمان ایست پاسخ (SSRT)',
+  nb_accuracy: 'دقت ان‌بک', tr_wrong_taps: 'خطای لمس نادرست مسیر', pr_on_target_mean: 'میانه ماندن روی هدف', score_raw: 'امتیاز تمرین',
   pb_accuracy: 'دقت پیش‌گویی مسیر', tt_accuracy: 'دقت رساندن قطار', sd_level: 'سطح تمرین باشگاه'
 };
 const METRIC_UNIT_WORDS = { tr_wrong_taps: 'لمس', score_raw: 'امتیاز' };
 
-/* نقشهٔ عنوان فعالیت‌های نوع kind در دستور جلسه (طرح کارت توصیه‌گر — بند الف-۲-۲ سند توصیه‌گر) */
+/* نقشه عنوان فعالیت‌های نوع kind در دستور جلسه (طرح کارت توصیه‌گر — بند الف-۲-۲ سند توصیه‌گر) */
 export const KIND_RECIPE_TITLES = {
   gonogo: 'برو / نرو', scan: 'جست‌وجوی توجه', stroop: 'تداخل رنگ-واژه (استروپ)', flanker: 'حذف مزاحم (فلانکر)',
-  nback: 'حافظهٔ کاری توالی (ان‌بک)', corsi: 'بلوک‌های مکان (کورسی)', span: 'فراخنای ارقام'
+  nback: 'حافظه کاری توالی (ان‌بک)', corsi: 'بلوک‌های مکان (کورسی)', span: 'فراخنای ارقام'
 };
 
-/* نوع واحد از پسوند کلید — قاعدهٔ بسته روی کلیدهای §۴ موج */
+/* نوع واحد از پسوند کلید — قاعده بسته روی کلیدهای §۴ موج */
 export function metricUnitOf(key) {
   const k = String(key ?? '');
   if (/_ms$/.test(k)) return 'ms';
@@ -32,7 +32,7 @@ export function metricUnitOf(key) {
 }
 
 /* برچسب سنجه — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
-export function metricLabelFa(key) { return METRIC_LABELS[key] ?? 'سنجهٔ جانبی'; }
+export function metricLabelFa(key) { return METRIC_LABELS[key] ?? 'سنجه جانبی'; }
 
 const faInt = (n) => fa(Math.round(n));
 
@@ -49,7 +49,7 @@ export function formatPrimaryFa(key, value) {
   return word ? `${faInt(value)} ${word}` : `مقدار ${faInt(value)}`;
 }
 
-/* مقدار سنجهٔ یک اجرا — فقط عدد متناهی معتبر؛ metrics می‌تواند شیء باشد.
+/* مقدار سنجه یک اجرا — فقط عدد متناهی معتبر؛ metrics می‌تواند شیء باشد.
    کلید score_raw (۴۰ تمرین باشگاه) در metrics نمی‌آید و از score_raw سطح ردیف
    (قرارداد progress.ts سرور) خوانده می‌شود. */
 export function primaryValueOf(run, key) {
@@ -76,7 +76,7 @@ export function valueSpanFa(key, value, isLast = false) {
   return faInt(value);
 }
 
-/* حکم روند — خروجی {kind:'up'|'down'|'flat'|null, deltaFa}؛ <۲ نقطهٔ معتبر → kind:null */
+/* حکم روند — خروجی {kind:'up'|'down'|'flat'|null, deltaFa}؛ <۲ نقطه معتبر → kind:null */
 export function trendVerdict(series, primary) {
   const key = primary?.key;
   const runs = validRunsOf(series, key);
@@ -132,13 +132,13 @@ export function doseLineFa(report) {
   const avgRaw = t.runs_per_week_avg ?? 0;
   const avgText = Number.isInteger(avgRaw) ? fa(avgRaw) : fa(avgRaw.toFixed(1).replace('.', '٫'));
   const head = t.minutes_total > 0
-    ? `دوز: ${fa(t.minutes_total)} دقیقهٔ تمرین در ${fa(weeks)} هفتهٔ اخیر`
-    : `دوز: ${fa(t.runs)} اجرا در ${fa(weeks)} هفتهٔ اخیر`;
+    ? `دوز: ${fa(t.minutes_total)} دقیقه تمرین در ${fa(weeks)} هفته اخیر`
+    : `دوز: ${fa(t.runs)} اجرا در ${fa(weeks)} هفته اخیر`;
   const last = t.last_run_at ? formatJalaliNumeric(tehranYmdOfIso(t.last_run_at)) : '—';
   return `${head} · میانگین ${avgText} اجرا در هفته · آخرین اجرا ${last}`;
 }
 
-/* اندازهٔ نسبی دلتا برای مرتب‌سازی جمله‌ها (فقط ترتیب؛ نمایش داده نمی‌شود) */
+/* اندازه نسبی دلتا برای مرتب‌سازی جمله‌ها (فقط ترتیب؛ نمایش داده نمی‌شود) */
 function relDeltaOf(key, first, last) {
   const unit = metricUnitOf(key);
   const floor = unit === 'pct' ? 0.01 : 1;
@@ -146,7 +146,7 @@ function relDeltaOf(key, first, last) {
 }
 
 /* جمله‌های روند — §۲.۱ و §۴ سند طراحی؛ خروجی حداکثر ۳ جمله.
-   ctx.scopeTitleOf(game) → نام دامنهٔ جمله (گروه یا عنوان بازی) — پیش‌فرض عنوان بازی.
+   ctx.scopeTitleOf(game) → نام دامنه جمله (گروه یا عنوان بازی) — پیش‌فرض عنوان بازی.
    ctx.gameTitleOf(slug) / ctx.slugGroupOf(slug) / ctx.groupTitleOf(gid) → نام‌گذاری گروهی:
    اگر در یک گروه فقط یک بازی روند دارد، عنوان گروه می‌آید؛ وگرنه عنوان بازی. */
 export function progressSummaryFa(report, ctx = {}) {
@@ -198,7 +198,7 @@ export function progressSummaryFa(report, ctx = {}) {
       : (improved
         ? `روند بهبود دیده می‌شود: ${label} از ${a} به ${b} کاهش یافته است.`
         : `افت دیده می‌شود: ${label} از ${a} به ${b} افزایش یافته است.`);
-    const suffix = row.count === 2 ? ' (بر پایهٔ دو اجرا)' : '';
+    const suffix = row.count === 2 ? ' (بر پایه دو اجرا)' : '';
     return `در ${scopeOf(row)} ${body}${suffix}`;
   };
   const ups = rows.filter((r) => r.verdict.kind === 'up').sort((a, b) => b.rel - a.rel);

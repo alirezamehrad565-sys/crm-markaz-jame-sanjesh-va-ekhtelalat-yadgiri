@@ -13,7 +13,7 @@ const PROMPT_ORD = { verbal: 1, gestural: 2, partial_physical: 3, full_physical:
 
 const FX_PROMPT_ORD = { 'بدون راهنما': 0, 'راهنمای کلامی': 1, 'ژستی / الگودهی': 2, 'لمسی جزئی': 3, 'راهنمای فیزیکی کامل': 4 };
 
-const FX_LABELS = { att_sus: 'توجه پایدار', att_sel: 'توجه انتخابی', wm: 'حافظهٔ کاری', inh: 'بازداری', flex: 'انعطاف ذهنی', ps: 'حل مسئله' };
+const FX_LABELS = { att_sus: 'توجه پایدار', att_sel: 'توجه انتخابی', wm: 'حافظه کاری', inh: 'بازداری', flex: 'انعطاف ذهنی', ps: 'حل مسئله' };
 const FX_DIR = { att_sus: 1, att_sel: -1, wm: 1, inh: -1, flex: 1, ps: 1 };
 const FX_RANGE = { att_sus: 15, att_sel: 20, wm: 9, inh: 10, flex: 4, ps: 12 };
 const FX_UNIT = { att_sus: 'دقیقه', att_sel: 'خطا', wm: 'رقم', inh: 'خطا', flex: 'کمک', ps: 'تکه' };
@@ -49,11 +49,11 @@ function olsSlope(ys) {
 }
 
 function trendVerdict(slope) {
-  if (slope >= 5) return { label: 'بهبود روشن', cls: 'badge--success', good: 1, text: 'نمرهٔ ترکیبی تسلط به‌طور متوسط در هر جلسه رشد محسوس دارد.' };
-  if (slope >= 2) return { label: 'بهبود تدریجی', cls: 'badge--success', good: 1, text: 'نمرهٔ ترکیبی تسلط روند صعودی آرام اما پیوسته دارد.' };
-  if (slope > -2) return { label: 'تقریباً پایدار', cls: 'badge--neutral', good: 0, text: 'نمرهٔ ترکیبی تسلط در این بازه تغییر معنادار نمایشی نداشته است.' };
-  if (slope > -5) return { label: 'افت خفیف', cls: 'badge--warning', good: -1, text: 'نمرهٔ ترکیبی تسلط افت خفیف نشان می‌دهد — بازبینی دشواری تکالیف و انگیزش توصیه می‌شود.' };
-  return { label: 'افت روشن', cls: 'badge--error', good: -1, text: 'نمرهٔ ترکیبی تسلط روند نزولی آشکار دارد — بازنگری برنامهٔ مداخله لازم است.' };
+  if (slope >= 5) return { label: 'بهبود روشن', cls: 'badge--success', good: 1, text: 'نمره ترکیبی تسلط به‌طور متوسط در هر جلسه رشد محسوس دارد.' };
+  if (slope >= 2) return { label: 'بهبود تدریجی', cls: 'badge--success', good: 1, text: 'نمره ترکیبی تسلط روند صعودی آرام اما پیوسته دارد.' };
+  if (slope > -2) return { label: 'تقریباً پایدار', cls: 'badge--neutral', good: 0, text: 'نمره ترکیبی تسلط در این بازه تغییر معنادار نمایشی نداشته است.' };
+  if (slope > -5) return { label: 'افت خفیف', cls: 'badge--warning', good: -1, text: 'نمره ترکیبی تسلط افت خفیف نشان می‌دهد — بازبینی دشواری تکالیف و انگیزش توصیه می‌شود.' };
+  return { label: 'افت روشن', cls: 'badge--error', good: -1, text: 'نمره ترکیبی تسلط روند نزولی آشکار دارد — بازنگری برنامه مداخله لازم است.' };
 }
 
 function promptVerdict(slope) {
@@ -123,7 +123,7 @@ export async function renderProgressReport(container, ctx) {
   try {
     student = (await api.get(`/api/students/${id}`)).data;
   } catch (err) {
-    container.replaceChildren(emptyState({ iconName: 'alert', title: 'دانش‌آموز پیدا نشد', hint: err?.message ?? 'از پروندهٔ دانش‌آموز دوباره وارد شوید.' }));
+    container.replaceChildren(emptyState({ iconName: 'alert', title: 'دانش‌آموز پیدا نشد', hint: err?.message ?? 'از پرونده دانش‌آموز دوباره وارد شوید.' }));
     return;
   }
 
@@ -177,7 +177,7 @@ export async function renderProgressReport(container, ctx) {
       icon('chevR', 14), 'بازگشت به پروفایل'),
     el('span', { class: 'spacer' }),
     el('button', { class: 'btn btn--primary btn--sm', onclick: () => window.print() },
-      icon('printer', 15), 'چاپ / ذخیرهٔ PDF')
+      icon('printer', 15), 'چاپ / ذخیره PDF')
   ));
 
   const pathwayPicker = buildPathwayPicker(id, pathsRes ?? []);
@@ -190,7 +190,7 @@ export async function renderProgressReport(container, ctx) {
     el('span', { class: 'pr-meta__label' }, label),
     el('span', { class: 'pr-meta__value' }, value ?? '—'));
   sheetParts.push(el('div', { class: 'pr-head' },
-    el('div', { class: 'pr-head__brand' }, icon('clipboard', 13), 'سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'),
+    el('div', { class: 'pr-head__brand' }, icon('clipboard', 13), 'سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'),
     el('h1', { class: 'pr-head__title' }, 'گزارش پیشرفت توانبخشی — مبتنی بر چک‌لیست مهارتی'),
     el('div', { class: 'pr-meta' },
       metaItem('دانش‌آموز', `${student.firstName ?? ''} ${student.lastName ?? ''}`.trim() || '—'),
@@ -199,7 +199,7 @@ export async function renderProgressReport(container, ctx) {
       metaItem('مسیر پرونده', student.pathway ? (student.pathway === 'rehab' ? 'توانبخشی' : 'اختلال یادگیری') : null),
       metaItem('پروتکل فعال', protocolKey ? (PROTOCOL_LABELS[protocolKey] ?? protocolKey) : null),
       metaItem('فاز مسیر', phaseLabel),
-      metaItem('بازهٔ جلسات', sessionRange),
+      metaItem('بازه جلسات', sessionRange),
       metaItem('تاریخ گزارش', formatJalaliNumeric(tehranTodayYmd()))
     )
   ));
@@ -208,7 +208,7 @@ export async function renderProgressReport(container, ctx) {
     el('div', { class: 'pr-kpi__num' }, fa(numv)),
     el('div', { class: 'pr-kpi__label' }, label));
   sheetParts.push(el('div', { class: 'pr-kpis' },
-    kpi(summary.sessions ?? 0, 'جلسهٔ ثبت‌شده'),
+    kpi(summary.sessions ?? 0, 'جلسه ثبت‌شده'),
     kpi(summary.confirmedMastered ?? 0, 'تسلط تأییدشده (دوجلسه‌ای)'),
     kpi((totals?.masteredPending ?? 0) > 0 ? totals.masteredPending : 0, 'بلد — در انتظار تأیید'),
     kpi(summary.withHelp ?? totals?.withHelp ?? 0, 'در حال تمرین با کمک'),
@@ -233,9 +233,9 @@ export async function renderProgressReport(container, ctx) {
       ? [
           deferredChart(() => lineChart({ points: scorePoints, yMin: 0, yMax: 100 }), { reserveH: 190 }),
           el('div', { class: 'cell-sub' },
-            `نمرهٔ ترکیبی از ${fa(Math.round(firstScore))}٪ در جلسهٔ اول به ${fa(Math.round(lastScore))}٪ در آخرین جلسه رسیده است — ${tv.text}`),
+            `نمره ترکیبی از ${fa(Math.round(firstScore))}٪ در جلسه اول به ${fa(Math.round(lastScore))}٪ در آخرین جلسه رسیده است — ${tv.text}`),
           el('div', { class: 'pr-note' },
-            `نمرهٔ جلسه = (بلد×۱ + با‌کمک×۰٫۵) ÷ مهارت‌های ارزیابی‌شدهٔ همان جلسه؛ شیب روند با رگرسیون خطی کمینه‌مربع‌ها: ${slope >= 0 ? '+' : '−'}${fa(Math.abs(Math.round(slope * 10) / 10))} نمره در هر جلسه. تسلط فقط با قاعدهٔ دوجلسه‌ای («بلد» در دو جلسهٔ متوالی) تأیید می‌شود.`)
+            `نمره جلسه = (بلد×۱ + با‌کمک×۰٫۵) ÷ مهارت‌های ارزیابی‌شده همان جلسه؛ شیب روند با رگرسیون خطی کمینه‌مربع‌ها: ${slope >= 0 ? '+' : '−'}${fa(Math.abs(Math.round(slope * 10) / 10))} نمره در هر جلسه. تسلط فقط با قاعده دوجلسه‌ای («بلد» در دو جلسه متوالی) تأیید می‌شود.`)
         ]
       : emptyState({
           iconName: 'trendingUp',
@@ -272,8 +272,8 @@ export async function renderProgressReport(container, ctx) {
         ]
       : emptyState({
           iconName: 'compass',
-          title: 'دادهٔ سطح راهنما کافی نیست',
-          hint: 'این منحنی پس از حداقل دو جلسهٔ دارای مهارت «با کمک» (با ثبت سطح راهنما) رسم می‌شود.'
+          title: 'داده سطح راهنما کافی نیست',
+          hint: 'این منحنی پس از حداقل دو جلسه دارای مهارت «با کمک» (با ثبت سطح راهنما) رسم می‌شود.'
         })
   }));
 
@@ -320,7 +320,7 @@ function buildChecklistCard(profile) {
       sk.masteryConfirmed
         ? el('span', { class: 'badge badge--success' }, 'تأییدشده')
         : sk.status === 'mastered'
-          ? el('span', { class: 'badge badge--warning' }, 'در انتظار جلسهٔ دوم')
+          ? el('span', { class: 'badge badge--warning' }, 'در انتظار جلسه دوم')
           : '—'),
     el('td', { class: 'is-num', dataset: { label: COLS[4] } }, sk.promptLevel ? (OT_PROMPT_LEVELS[sk.promptLevel] ?? sk.promptLevel) : '—'));
 
@@ -331,7 +331,7 @@ function buildChecklistCard(profile) {
         el('span', { class: 'cell-sub' }, `${fa(d.mastered)} بلدِ تأییدشده · ${fa(d.masteredPending)} در انتظار تأیید · ${fa(d.withHelp)} با کمک · ${fa(d.notYet)} هنوز نه`),
         el('span', { class: 'pr-domain__chev', 'aria-hidden': 'true' }, icon('chevD', 14))),
       markScrollable(el('div', { class: 'pr-scroll' },
-        el('table', { class: 'pr-table', 'aria-label': `مهارت‌های حیطهٔ ${d.title}` },
+        el('table', { class: 'pr-table', 'aria-label': `مهارت‌های حیطه ${d.title}` },
           thead(),
           el('tbody', null, ...d.skills.map(skillRow)))))));
 
@@ -343,7 +343,7 @@ function buildChecklistCard(profile) {
     body: [
       ...domainBlocks,
       el('div', { class: 'pr-note' },
-        'وضعیت‌ها از آخرین ثبت هر مهارت در جلسات کاردرمانی ذهنی استخراج شده است. «تسلط دوجلسه‌ای» یعنی «بلد است» در دو جلسهٔ متوالی — طبق قاعدهٔ داوری دوجلسه‌ای سامانه؛ سطح راهنما فقط برای وضعیت «با کمک» معنا دارد.')
+        'وضعیت‌ها از آخرین ثبت هر مهارت در جلسات کاردرمانی ذهنی استخراج شده است. «تسلط دوجلسه‌ای» یعنی «بلد است» در دو جلسه متوالی — طبق قاعده داوری دوجلسه‌ای سامانه؛ سطح راهنما فقط برای وضعیت «با کمک» معنا دارد.')
     ]
   });
 }
@@ -351,12 +351,12 @@ function buildChecklistCard(profile) {
 function buildBaselineCard({ fxFirst, fxLast, hasRetest, rehabCount = 0 }) {
   if (!fxLast) {
     return card({
-      title: 'خط پایهٔ عملکردی ↔ بازسنجی — شش حیطهٔ شناختی',
+      title: 'خط پایه عملکردی ↔ بازسنجی — شش حیطه شناختی',
       icon: 'brain',
       body: emptyState({
         iconName: 'brain',
-        title: 'خط پایهٔ عملکردی ثبت نشده است',
-        hint: 'شش تکلیف کوتاه خط پایه (≈۲۰ دقیقه) در جلسهٔ اول مسیر ثبت می‌شود؛ مقایسهٔ قبل/بعد و RCI از همین ثبت ساخته می‌شود.'
+        title: 'خط پایه عملکردی ثبت نشده است',
+        hint: 'شش تکلیف کوتاه خط پایه (≈۲۰ دقیقه) در جلسه اول مسیر ثبت می‌شود؛ مقایسه قبل/بعد و RCI از همین ثبت ساخته می‌شود.'
       })
     });
   }
@@ -417,11 +417,11 @@ function buildBaselineCard({ fxFirst, fxLast, hasRetest, rehabCount = 0 }) {
   ));
 
   const noteText = hasRetest
-    ? `مقایسهٔ ${fa(rehabCount)} ثبت خط پایهٔ عملکردی. RCI = تغییر جهت‌آگاه ÷ SE_diff؛ SE از دامنهٔ مقیاس (دامنه ÷ √۱۲) تخمین زده شده و پایایی بازآزمایی r=${fa(0.8)} فرض شده است — تخمین محافظه‌کارانه تا هنگام هنجارش ابزار؛ |RCI| ≥ ۱٫۹۶ یعنی تغییر معنادار در سطح ۰٫۰۵. تفسیر همیشه در کنار تغییر باند و سطح راهنما انجام شود.`
-    : 'بازسنجی همان شش تکلیف در ۸ تا ۱۲ جلسهٔ مداخله ثبت شود تا ستون مقایسه و شاخص RCI فعال شود — بدون خط پایه، «بهبود» قابل استناد نیست (طرح تک‌آزمودنی A→B).';
+    ? `مقایسه ${fa(rehabCount)} ثبت خط پایه عملکردی. RCI = تغییر جهت‌آگاه ÷ SE_diff؛ SE از دامنه مقیاس (دامنه ÷ √۱۲) تخمین زده شده و پایایی بازآزمایی r=${fa(0.8)} فرض شده است — تخمین محافظه‌کارانه تا هنگام هنجارش ابزار؛ |RCI| ≥ ۱٫۹۶ یعنی تغییر معنادار در سطح ۰٫۰۵. تفسیر همیشه در کنار تغییر باند و سطح راهنما انجام شود.`
+    : 'بازسنجی همان شش تکلیف در ۸ تا ۱۲ جلسه مداخله ثبت شود تا ستون مقایسه و شاخص RCI فعال شود — بدون خط پایه، «بهبود» قابل استناد نیست (طرح تک‌آزمودنی A→B).';
 
   return card({
-    title: 'خط پایهٔ عملکردی ↔ بازسنجی — شش حیطهٔ شناختی',
+    title: 'خط پایه عملکردی ↔ بازسنجی — شش حیطه شناختی',
     icon: 'brain',
     body: [
       el('div', { class: 'pr-scroll' },
@@ -470,10 +470,10 @@ function buildGoalsCard({ profile, needsEvent, fxLast }) {
     bodyStyle: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' },
     body: [
       goals ? el('div', null,
-        el('div', { class: 'cell-sub' }, el('strong', null, 'اهداف ثبت‌شدهٔ دوره (توسط درمانگر):')),
+        el('div', { class: 'cell-sub' }, el('strong', null, 'اهداف ثبت‌شده دوره (توسط درمانگر):')),
         el('div', { style: { whiteSpace: 'pre-wrap', fontSize: 'var(--fs-sm)' } }, goals)) : null,
       plan ? el('div', null,
-        el('div', { class: 'cell-sub' }, el('strong', null, 'برنامهٔ جلسات ثبت‌شده:')),
+        el('div', { class: 'cell-sub' }, el('strong', null, 'برنامه جلسات ثبت‌شده:')),
         el('div', { style: { whiteSpace: 'pre-wrap', fontSize: 'var(--fs-sm)' } }, plan)) : null,
       withHelpSkills.length
         ? el('div', null,
@@ -484,10 +484,10 @@ function buildGoalsCard({ profile, needsEvent, fxLast }) {
         : el('div', { class: 'cell-sub' }, 'مهارتی در وضعیت «با کمک» نیست — اهداف بعدی از مهارت‌های «هنوز نه» یا بازسنجی خط پایه انتخاب شود.'),
       priorityDomains.length
         ? el('div', { class: 'cell-sub' },
-            icon('brain', 12), el('strong', null, ' اولویت‌های خط پایهٔ عملکردی: '), priorityDomains.join(' · '))
+            icon('brain', 12), el('strong', null, ' اولویت‌های خط پایه عملکردی: '), priorityDomains.join(' · '))
         : null,
       el('div', { class: 'pr-note' },
-        'پیشنهاد خودکار سامانه صرفاً از دادهٔ ثبت‌شده ساخته می‌شود و جای تصمیم بالینی درمانگر را نمی‌گیرد؛ برای دورهٔ بعد، بازسنجی شش حیطه و تازه‌سازی اهداف SMART توصیه می‌شود.')
+        'پیشنهاد خودکار سامانه صرفاً از داده ثبت‌شده ساخته می‌شود و جای تصمیم بالینی درمانگر را نمی‌گیرد؛ برای دوره بعد، بازسنجی شش حیطه و تازه‌سازی اهداف SMART توصیه می‌شود.')
     ]
   });
 }
@@ -502,7 +502,7 @@ const PATHWAY_SESSION_BADGE = {
 function buildPathwayPicker(studentId, paths) {
   if (!paths.length) return null;
   return card({
-    title: 'گزارش دورهٔ مداخله — طرح درمان',
+    title: 'گزارش دوره مداخله — طرح درمان',
     icon: 'target',
     badge: el('span', { class: 'badge badge--neutral' }, `${fa(paths.length)} طرح`),
     class: 'pr-path-picker print-hide',
@@ -515,7 +515,7 @@ function buildPathwayPicker(studentId, paths) {
           el('span', { class: 'cell-sub' }, `${fa((p.sessions ?? []).filter((s) => s.status === 'done').length)} از ${fa((p.sessions ?? []).length)} جلسه انجام شده`)),
         el('button', {
           class: 'btn btn--soft btn--sm',
-          title: 'گزارش چاپی دورهٔ مداخله این طرح — تجمیع جلسات، کارت‌ها و نتیجه‌ها',
+          title: 'گزارش چاپی دوره مداخله این طرح — تجمیع جلسات، کارت‌ها و نتیجه‌ها',
           onclick: () => { location.hash = `#/students/${studentId}/progress-report?pathway=${p.id}`; }
         }, icon('printer', 13), 'گزارش دوره'))))
   });
@@ -550,7 +550,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     { key: 'school', label: 'مدرسه' }
   ];
   const variantHost = el('div', { class: 'pr-variants' });
-  const chipHost = el('span', { class: 'pr-period', role: 'group', 'aria-label': 'نسخهٔ گزارش' });
+  const chipHost = el('span', { class: 'pr-period', role: 'group', 'aria-label': 'نسخه گزارش' });
   const audienceChip = (a) => el('button', {
     class: `btn btn--sm ${audience === a.key ? 'btn--primary' : 'btn--ghost'}`,
     type: 'button',
@@ -600,12 +600,12 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     const v = audience === 'family' ? report.parent : report.school;
     if (!v?.headline) { window.print(); return; }
     const w = window.open('', '_blank', 'width=900,height=1000');
-    if (!w) { toast('پنجرهٔ چاپ باز نشد — مسدودکنندهٔ پاپ‌آپ را خاموش کنید', 'warning'); return; }
+    if (!w) { toast('پنجره چاپ باز نشد — مسدودکننده پاپ‌آپ را خاموش کنید', 'warning'); return; }
     const esc = escapeHtml;
     const body = audience === 'family'
       ? `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)} · هدف: ${esc(pathway.targetTitle)} · بازه: ${esc(periodLabel)}</p>${v.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<h2>پیشنهادهای خانه</h2><ul>${v.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
       : `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)} · برنامه: ${esc(pathway.targetTitle)} · بازه: ${esc(periodLabel)}</p><h2>عملکرد کلاس</h2><ul>${v.performance.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><h2>توصیه‌های اجرایی</h2><ul>${v.actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`;
-    w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${esc(v.headline)}</title><style>@page{size:A4;margin:18mm}body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;color:#1c1c1c;max-width:174mm;margin:0 auto}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px}p{margin:8px 0;text-align:justify}ul{padding-inline-start:22px}li{margin:6px 0;text-align:justify}.meta{color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:10px}.brand{font-size:11px;color:#777;margin-top:26px;border-top:1px solid #ddd;padding-top:8px}</style></head><body>${body}<div class="brand">سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — ${esc(formatJalaliNumeric(today))}</div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${esc(v.headline)}</title><style>@page{size:A4;margin:18mm}body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;color:#1c1c1c;max-width:174mm;margin:0 auto}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px}p{margin:8px 0;text-align:justify}ul{padding-inline-start:22px}li{margin:6px 0;text-align:justify}.meta{color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:10px}.brand{font-size:11px;color:#777;margin-top:26px;border-top:1px solid #ddd;padding-top:8px}</style></head><body>${body}<div class="brand">سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — ${esc(formatJalaliNumeric(today))}</div></body></html>`);
     w.document.close();
     w.focus();
     setTimeout(() => w.print(), 300);
@@ -628,7 +628,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     el('span', { class: 'spacer' }),
     chipHost,
     el('button', { class: 'btn btn--primary btn--sm', onclick: printVariant },
-      icon('printer', 15), 'چاپ / ذخیرهٔ PDF')
+      icon('printer', 15), 'چاپ / ذخیره PDF')
   ));
 
   const periodLabel = period.from || period.to
@@ -637,14 +637,14 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
       ? `${formatJalaliNumeric(tehranYmdOf(summary.doneDateFirst))} تا ${formatJalaliNumeric(tehranYmdOf(summary.doneDateLast))}`
       : 'کل دوره — هنوز جلسه‌ای انجام نشده';
   parts.push(el('div', { class: 'pr-head' },
-    el('div', { class: 'pr-head__brand' }, icon('clipboard', 13), 'سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'),
-    el('h1', { class: 'pr-head__title' }, 'گزارش دورهٔ مداخله — طرح درمان'),
+    el('div', { class: 'pr-head__brand' }, icon('clipboard', 13), 'سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'),
+    el('h1', { class: 'pr-head__title' }, 'گزارش دوره مداخله — طرح درمان'),
     el('div', { class: 'pr-meta' },
       prMetaItem('دانش‌آموز', pathway.studentName),
       prMetaItem('هدف مداخله', pathway.targetTitle),
       prMetaItem('وضعیت مسیر', PATH_STATUS_LABEL[pathway.status] ?? pathway.status),
       prMetaItem('طرح درمان', pathway.templateTitle ?? 'دستی درمانگر'),
-      prMetaItem('بازهٔ گزارش', periodLabel),
+      prMetaItem('بازه گزارش', periodLabel),
       prMetaItem('تاریخ گزارش', formatJalaliNumeric(today))
     )
   ));
@@ -654,9 +654,9 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     el('div', { class: 'pr-kpi__num' }, numv),
     el('div', { class: 'pr-kpi__label' }, label));
   parts.push(el('div', { class: 'pr-kpis' },
-    kpi(fa(summary.sessionsDone), 'جلسهٔ انجام‌شده'),
+    kpi(fa(summary.sessionsDone), 'جلسه انجام‌شده'),
     kpi(fa(summary.sessionsPlanned), 'در برنامه — اجرا نشده'),
-    kpi(fa(summary.sessionsSkipped), 'جلسهٔ رد‌شده'),
+    kpi(fa(summary.sessionsSkipped), 'جلسه رد‌شده'),
     kpi(summary.outcomeCoverage != null ? `${fa(Math.round(summary.outcomeCoverage * 100))}٪` : '—', 'پوشش نتیجه‌نویسی جلسات'),
     kpi(summary.cardsTotal ? `${fa(summary.cardsDone)}/${fa(summary.cardsTotal)}` : '—', 'کارت انجام‌شده از برنامه'),
     kpi(summary.probeCardsPlanned ? `${fa(summary.probeCardsDone)}/${fa(summary.probeCardsPlanned)}` : '—', 'سنجش پیشروی (پراپ)')
@@ -666,10 +666,10 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     const m = report.monitoring;
     const TREND_FA = {
       improving: 'بهبود روشن', gradual: 'بهبود تدریجی', plateau: 'تقریباً پایدار',
-      insufficient: 'دادهٔ کافی نیست', slight_decline: 'افت خفیف', regressed: 'افت روشن'
+      insufficient: 'داده کافی نیست', slight_decline: 'افت خفیف', regressed: 'افت روشن'
     };
-    const FOUR_FA = { rising: 'صعود', falling: 'نزول', indeterminate: 'نامعین', insufficient: 'دادهٔ کافی نیست' };
-    const DEC_FA = { continue: 'ادامهٔ همین برنامه', dose: 'افزایش دوز', change: 'تغییر روش', none: 'تسلط برقرار — کاهش پایش' };
+    const FOUR_FA = { rising: 'صعود', falling: 'نزول', indeterminate: 'نامعین', insufficient: 'داده کافی نیست' };
+    const DEC_FA = { continue: 'ادامه همین برنامه', dose: 'افزایش دوز', change: 'تغییر روش', none: 'تسلط برقرار — کاهش پایش' };
     const answer = (q, value, hint) => el('div', { class: 'monitor-answer' },
       el('b', {}, q),
       el('div', {}, value),
@@ -681,16 +681,16 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
           : m.masteryAchieved
             ? `بله — ملاک برقرار است (${m.masteryPct != null ? `${fa(m.masteryPct)}٪ ملاک` : ''})`
             : m.masteryPct != null ? `هنوز نه — ${fa(m.masteryPct)}٪ ملاک` : '—',
-        m.metric ? `سنجهٔ «${m.metric}» با ${m.points != null ? fa(m.points) : fa(0)} داده` : null),
+        m.metric ? `سنجه «${m.metric}» با ${m.points != null ? fa(m.points) : fa(0)} داده` : null),
       answer('روند؟',
         m.trendKey ? (TREND_FA[m.trendKey] ?? m.trendKey) + (m.slopePerSession != null ? ` — شیب ${fa(m.slopePerSession)} در هر پراپ` : '') : '—',
-        m.fourPointKey ? `قاعدهٔ ۴-نقطه: ${FOUR_FA[m.fourPointKey] ?? m.fourPointKey}` : null),
+        m.fourPointKey ? `قاعده ۴-نقطه: ${FOUR_FA[m.fourPointKey] ?? m.fourPointKey}` : null),
       answer('تصمیم پیشنهادی؟',
         m.decisionLabel ? (DEC_FA[m.decision] ?? m.decisionLabel) : '—',
         m.decision === 'dose' ? 'پیش از تغییر روش، تعداد/تناوب جلسه و تمرین خانگی بیشتر شود' : null),
       answer('دوز و وفاداری؟',
         `دوز: ${fa(m.doseDone ?? 0)}/${fa(m.dosePlanned ?? 0)} جلسه${m.doseAdherencePct != null ? ` (${fa(m.doseAdherencePct)}٪)` : ''} · وفاداری: ${m.fidelityPct != null ? `${fa(m.fidelityPct)}٪` : 'ثبت نشده'}`,
-        'دوز بر مبنای جلسات برنامه‌ریزی‌شده — وفاداری از چک‌لیست سه‌گانهٔ جلسات انجام‌شده')
+        'دوز بر مبنای جلسات برنامه‌ریزی‌شده — وفاداری از چک‌لیست سه‌گانه جلسات انجام‌شده')
     ));
   }
 
@@ -712,8 +712,8 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
         ]
       : emptyState({
           iconName: 'trendingUp',
-          title: 'دادهٔ کافی برای رسم روند نیست',
-          hint: 'این نمودار پس از حداقل دو جلسهٔ انجام‌شدهٔ دارای کارت رسم می‌شود.'
+          title: 'داده کافی برای رسم روند نیست',
+          hint: 'این نمودار پس از حداقل دو جلسه انجام‌شده دارای کارت رسم می‌شود.'
         })
   }));
 
@@ -733,7 +733,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
 
   parts.push(el('div', { class: 'pr-foot' },
     el('span', {}, `تولید خودکار از سامانه — تاریخ گزارش: ${formatJalaliNumeric(today)}`),
-    el('span', {}, 'گزارش دورهٔ طرح درمان — مبنای گفت‌وگوی جلسهٔ بازنگری و بازسنجی.')
+    el('span', {}, 'گزارش دوره طرح درمان — مبنای گفت‌وگوی جلسه بازنگری و بازسنجی.')
   ));
 
   const root = el('div', { class: 'pr-sheet' }, ...parts);
@@ -775,17 +775,17 @@ function buildPathwaySessionsCard(sessions, period) {
               el('th', {}, 'معیار تسلط'),
               el('th', {}, 'وضعیت'),
               el('th', {}, 'تاریخ انجام'),
-              el('th', {}, 'نتیجهٔ جلسه'),
+              el('th', {}, 'نتیجه جلسه'),
               el('th', {}, 'کارت‌های جلسه'))),
             el('tbody', null, ...rows)),
           el('div', { class: 'pr-note' },
             period.from || period.to
-              ? 'در گزارش دوره‌ای فقط جلسات انجام‌شدهٔ همین بازه می‌آیند — جلسات برنامه‌ریزی‌شده و رد‌شده در گزارش «کل دوره» دیده می‌شوند.'
-              : 'وضعیت و نتیجهٔ هر جلسه از ثبت درمانگر در پنل «برنامهٔ جلسه به جلسه» پرونده می‌آید؛ علامت ✓ یعنی کارت در جلسه انجام شده است.'))
+              ? 'در گزارش دوره‌ای فقط جلسات انجام‌شده همین بازه می‌آیند — جلسات برنامه‌ریزی‌شده و رد‌شده در گزارش «کل دوره» دیده می‌شوند.'
+              : 'وضعیت و نتیجه هر جلسه از ثبت درمانگر در پنل «برنامه جلسه به جلسه» پرونده می‌آید؛ علامت ✓ یعنی کارت در جلسه انجام شده است.'))
       : emptyState({
           iconName: 'clipboard',
           title: 'در این بازه جلسه‌ای ثبت نشده است',
-          hint: 'بازهٔ «کل دوره» را انتخاب کنید یا پس از ثبت جلسات، گزارش را دوباره باز کنید.'
+          hint: 'بازه «کل دوره» را انتخاب کنید یا پس از ثبت جلسات، گزارش را دوباره باز کنید.'
         })
   });
 }

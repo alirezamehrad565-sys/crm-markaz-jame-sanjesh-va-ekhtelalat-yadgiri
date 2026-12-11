@@ -30,14 +30,14 @@ describe('گیت طلایی بانک numline — موج s6 (0148_numline_bank_s6
     expect(a).not.toContain('Math.random');
   });
 
-  it('سربرگ مایگریشن 0148 است نه 0149 و نه شمارهٔ دیگری', () => {
+  it('سربرگ مایگریشن 0148 است نه 0149 و نه شماره دیگری', () => {
     const sql = buildNumlineSeedSql();
     expect(sql.startsWith('-- 0148')).toBe(true);
     expect(sql).not.toContain('-- 0149');
     expect(sql).toContain('0148_numline_bank_s6.sql');
   });
 
-  it('نسخهٔ 1.1.0 فقط یک ردیف بسته — بدون DELETE و بدون retire و بدون drop', () => {
+  it('نسخه 1.1.0 فقط یک ردیف بسته — بدون DELETE و بدون retire و بدون drop', () => {
     const sql = buildNumlineSeedSql();
     expect(sql).toContain('INSERT OR REPLACE INTO game_packages');
     expect(sql).not.toMatch(/delete/i);
@@ -46,17 +46,17 @@ describe('گیت طلایی بانک numline — موج s6 (0148_numline_bank_s6
     expect([...sql.matchAll(ROW_RE)]).toHaveLength(1);
   });
 
-  it('ردیف game_packages رشتهٔ SQL با NUMLINE_BANK برابر است (round-trip esc/JSON.parse)', () => {
+  it('ردیف game_packages رشته SQL با NUMLINE_BANK برابر است (round-trip esc/JSON.parse)', () => {
     const m = [...buildNumlineSeedSql().matchAll(ROW_RE)][0];
     expect(m).toBeDefined();
     expect(JSON.parse(unescape(m![3]))).toEqual(NUMLINE_BANK.dose);
     expect(JSON.parse(unescape(m![4]))).toEqual(NUMLINE_BANK.body);
   });
 
-  it('شناسنامهٔ بسته: numline1@1.1.0 — title/dose/goals/mastery/tone/parent_copy و مأموریت numline_v1', () => {
+  it('شناسنامه بسته: numline1@1.1.0 — title/dose/goals/mastery/tone/parent_copy و مأموریت numline_v1', () => {
     expect(NUMLINE_BANK.package_id).toBe('numline1');
     expect(NUMLINE_BANK.version).toBe('1.1.0');
-    expect(NUMLINE_BANK.title_fa).toBe('حس عدد — جادهٔ عددها');
+    expect(NUMLINE_BANK.title_fa).toBe('حس عدد — جاده عددها');
     expect(NUMLINE_BANK.status).toBe('published');
     expect(NUMLINE_BANK.evidence_level).toBe('B');
     expect(NUMLINE_BANK.dose).toEqual({ days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 });
@@ -73,7 +73,7 @@ describe('گیت طلایی بانک numline — موج s6 (0148_numline_bank_s6
     expect(missionOf(NUMLINE_BANK).goal).toBe('numline');
     expect(missionOf(NUMLINE_BANK).metric).toBe('pct_error_numline');
     expect(missionOf(NUMLINE_BANK).metrics).toEqual(['pct_error_numline', 'accuracy_numline']);
-    expect(missionOf(NUMLINE_BANK).title).toBe('جادهٔ عددها');
+    expect(missionOf(NUMLINE_BANK).title).toBe('جاده عددها');
   });
 
   it('شمارش بانک کامل — ۴۲ آیتم: هر باند a تا d شش آموزش + دو پروب و باند e هشت آموزش + دو پروب', () => {
@@ -106,7 +106,7 @@ describe('گیت طلایی بانک numline — موج s6 (0148_numline_bank_s6
     }
   });
 
-  it('باند e — گسترهٔ [0,1000] و tolerance ۴۰ با شناسه‌های te1..te8 و pe1 و pe2', () => {
+  it('باند e — گستره [0,1000] و tolerance ۴۰ با شناسه‌های te1..te8 و pe1 و pe2', () => {
     const e = bandItems(itemsOf(NUMLINE_BANK), 'e');
     expect(e.map((it) => it.id).sort()).toEqual(
       ['pe1', 'pe2', 'te1', 'te2', 'te3', 'te4', 'te5', 'te6', 'te7', 'te8'].sort()

@@ -5,14 +5,14 @@
 
 ## مالکیت داده
 
-- تنها نویسندهٔ جدول `todos` همین ماژول است (migration `0017_todos.sql` — additive).
+- تنها نویسنده جدول `todos` همین ماژول است (migration `0017_todos.sql` — additive).
 - badge (urgent/overdue/attention) کاملاً computed است — هیچ ستون denormalized.
-- حذف فقط نرم (`deleted_at`)؛ رکورد حذف‌شده در همهٔ خواندن‌ها و UPDATEها 404 است.
+- حذف فقط نرم (`deleted_at`)؛ رکورد حذف‌شده در همه خواندن‌ها و UPDATEها 404 است.
 
 ## قواعد نقش (§9)
 
 - کل ماژول (حتی خواندن) فقط `manager`/`secretary` — درمانگر 403.
-- گیرندهٔ کار باید همکار مقابل باشد: self-task → 400، گیرندهٔ therapist → 400، ناموجود → 404.
+- گیرنده کار باید همکار مقابل باشد: self-task → 400، گیرنده therapist → 400، ناموجود → 404.
 - ویرایش inline و حذف نرم: فقط ثبت‌کننده (`assigner`).
 - تکمیل (`complete`): فقط مسئول انجام (`assignee`)؛ `pending→done` یک‌طرفه (تکرار → 409).
 
@@ -33,7 +33,7 @@
 
 ## اعلان (§9.5/§22)
 
-`todo_assigned` — تنها رویداد اعلان‌ساز این ماژول. الگوی M5: چت‌های متصل بلهٔ مسئول
+`todo_assigned` — تنها رویداد اعلان‌ساز این ماژول. الگوی M5: چت‌های متصل بله مسئول
 (`staff_bot_links`) مقصد هستند؛ اگر توکن بله تنظیم نشده باشد پیام روی کانال internal
 صف می‌شود تا در dev گم نشود؛ بدون هیچ لینکی رکورد بی‌مصرف ساخته نمی‌شود.
 dedup: `todo-assigned:{todoId}:{assigneeId}` — تخصیص دوباره به همان شخص اعلان تکراری
@@ -43,7 +43,7 @@ dedup: `todo-assigned:{todoId}:{assigneeId}` — تخصیص دوباره به ه
 ## Audit (هم‌تراکنش)
 
 `todo.created` · `todo.updated` (شامل حذف نرم) · `todo.completed` — title در audit مجاز
-است (دادهٔ PII نیست؛ هم‌ارز followup)؛ متن note در audit نمی‌آید.
+است (داده PII نیست؛ هم‌ارز followup)؛ متن note در audit نمی‌آید.
 
 ## تست‌ها
 

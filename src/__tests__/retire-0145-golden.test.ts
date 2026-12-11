@@ -29,7 +29,7 @@ const DDL = `CREATE TABLE game_packages (
   PRIMARY KEY (id, version)
 );`;
 
-/** عکس واقعی D1 تولیدی در لحظهٔ ممیزی — ردیف‌ها عیناً از AUDIT_ROWS مولد می‌آیند */
+/** عکس واقعی D1 تولیدی در لحظه ممیزی — ردیف‌ها عیناً از AUDIT_ROWS مولد می‌آیند */
 const SEED_ROWS: Array<[string, string, string]> = AUDIT_ROWS.map(
   (r) => [r.id, r.version, r.status] as [string, string, string],
 );
@@ -89,7 +89,7 @@ describe('گیت طلایی موج ۰ retire — 0145_retire_old_packages.sql �
     expect(executable).not.toMatch(/\bREPLACE\b/i);
   });
 
-  it('نشانه‌گذاری هدف — فقط نسخهٔ جاافتادهٔ stroop1@1.0.0 قطع می‌شود؛ هر ۸ ردیف نگه‌داشتن لمس نمی‌شوند', () => {
+  it('نشانه‌گذاری هدف — فقط نسخه جاافتاده stroop1@1.0.0 قطع می‌شود؛ هر ۸ ردیف نگه‌داشتن لمس نمی‌شوند', () => {
     expect(RETIRE_TARGETS.map((t) => `${t.id}@${t.version}`)).toEqual(['stroop1@1.0.0']);
     expect(KEEP_ROWS.map((r) => `${r.id}@${r.version}`).sort()).toEqual(
       [
@@ -122,7 +122,7 @@ describe('گیت طلایی موج ۰ retire — 0145_retire_old_packages.sql �
     db.exec(readFileSync(MIGRATION, 'utf8'));
 
     expect(statusOf(db, 'stroop1', '1.0.0')).toBe('retired');
-    // نسخهٔ منتشرِ فعلی هر kind دست‌نخورده:
+    // نسخه منتشرِ فعلی هر kind دست‌نخورده:
     expect(statusOf(db, 'stroop1', '1.1.0')).toBe('published');
     for (const r of KEEP_ROWS) {
       expect(statusOf(db, r.id, r.version)).toBe('published');

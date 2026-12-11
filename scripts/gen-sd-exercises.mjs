@@ -56,9 +56,9 @@ function svgOf(icon) {
   return body ? svgOpen + body + '</svg>' : null;
 }
 
-/* ---------- ۴) سرچهٔ حوزه‌ها (از ترجمهٔ خود اپ) ---------- */
+/* ---------- ۴) سرچه حوزه‌ها (از ترجمه خود اپ) ---------- */
 const DOMAIN_FA = {
-  speed: 'سرعت', attention: 'توجه', executive: 'کنترل', wm: 'حافظهٔ کاری',
+  speed: 'سرعت', attention: 'توجه', executive: 'کنترل', wm: 'حافظه کاری',
   memory: 'حافظه', spatial: 'فضایی', reasoning: 'استدلال', language: 'حساب و خواندن',
   coordination: 'هماهنگی'
 };
@@ -68,7 +68,7 @@ const DOMAIN_HUE = {
 };
 /* یادداشت hue همان‌طور که در خروجی تولیدشده می‌نشیند (تک‌منبعی با rehacom: حافظه d9، هماهنگی d9) */
 const DOMAIN_HUE_NOTE = {
-  coordination: 'هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازهٔ d9'
+  coordination: 'هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازه d9'
 };
 const DOMAIN_ORDER = ['speed', 'attention', 'wm', 'memory', 'executive', 'spatial', 'reasoning', 'language', 'coordination'];
 
@@ -76,8 +76,8 @@ const DOMAIN_ORDER = ['speed', 'attention', 'wm', 'memory', 'executive', 'spatia
    منبع طبقه‌بندی: اسلاگ‌های SEO خود وندور که نام پارادایم علمی هر تمرین را نگه می‌دارند
    (حسابرسی docs/games/sd-fa-audit.md §۱) + ادبیات کلاسیک هر پارادایم
    (سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md).
-   group = شناسهٔ گروه REHACOM_GROUPS سایت مرکز؛ tier = درجهٔ شواهد علمی:
-   A «پایهٔ آزمون استاندارد» / B «پارادایم شناخته‌شده» / C «بازی الهام‌گرفته». */
+   group = شناسه گروه REHACOM_GROUPS سایت مرکز؛ tier = درجه شواهد علمی:
+   A «پایه آزمون استاندارد» / B «پارادایم شناخته‌شده» / C «بازی الهام‌گرفته». */
 const CENTER_CLASS = {
   glance:       { group: 'speed',       tier: 'A', ref: 'UFOV — Ball & Owsley 1993 · ACTIVE' },
   reaction:     { group: 'speed',       tier: 'A', ref: 'زمان واکنش ساده — Donders 1868' },
@@ -94,12 +94,12 @@ const CENTER_CLASS = {
   sorting:      { group: 'executive',   tier: 'A', ref: 'WCST — Grant & Berg 1948' },
   echo:         { group: 'memory',      tier: 'A', ref: 'ن‌پشت دوتایی — Jaeggi 2008' },
   grid:         { group: 'memory',      tier: 'A', ref: 'بلوک‌های کورسی — Corsi 1972' },
-  digits:       { group: 'memory',      tier: 'A', ref: 'فراخنای جاری — به‌روزرسانی حافظهٔ کاری' },
+  digits:       { group: 'memory',      tier: 'A', ref: 'فراخنای جاری — به‌روزرسانی حافظه کاری' },
   span:         { group: 'memory',      tier: 'A', ref: 'فراخنای ارقام — Wechsler (WAIS)' },
-  vault:        { group: 'memory',      tier: 'B', ref: 'حافظهٔ کلامی واژه‌محور — RAVLT‌گونه' },
+  vault:        { group: 'memory',      tier: 'B', ref: 'حافظه کلامی واژه‌محور — RAVLT‌گونه' },
   pairs:        { group: 'memory',      tier: 'A', ref: 'جفت‌انجام — Paired Associates' },
-  stories:      { group: 'memory',      tier: 'B', ref: 'حافظهٔ روایی — RBMT' },
-  memoria:      { group: 'memory',      tier: 'B', ref: 'شناخت دیداری — حافظهٔ کارت' },
+  stories:      { group: 'memory',      tier: 'B', ref: 'حافظه روایی — RBMT' },
+  memoria:      { group: 'memory',      tier: 'B', ref: 'شناخت دیداری — حافظه کارت' },
   rotate:       { group: 'spatial',     tier: 'A', ref: 'چرخش ذهنی — Shepard & Metzler 1971' },
   matrix:       { group: 'spatial',     tier: 'B', ref: 'فراخنای فضایی — کورسی‌گونه' },
   nonogram:     { group: 'spatial',     tier: 'C', ref: 'نونوگرام — استدلال فضایی‌عددی' },
@@ -110,7 +110,7 @@ const CENTER_CLASS = {
   game2048:     { group: 'numeric',     tier: 'C', ref: 'برنامه‌ریزی عددی — 2048' },
   resources:    { group: 'executive',   tier: 'B', ref: 'برنامه‌ریزی عملی — بودجه‌بندی' },
   anagrams:     { group: 'reading',     tier: 'B', ref: 'واژه‌سازی — روانی کلامی' },
-  dots:         { group: 'numeric',     tier: 'B', ref: 'حاسهٔ تقریبی — ANS (تخمین تعداد)' },
+  dots:         { group: 'numeric',     tier: 'B', ref: 'حاسه تقریبی — ANS (تخمین تعداد)' },
   fluency:      { group: 'reading',     tier: 'A', ref: 'روانی کلامی — phonemic/semantic' },
   math:         { group: 'numeric',     tier: 'A', ref: 'حساب ذهنی — بازیابی واقعیت حساب' },
   reading:      { group: 'reading',     tier: 'B', ref: 'سرعت خواندن — واژگانی' },
@@ -118,7 +118,7 @@ const CENTER_CLASS = {
   dualTask:     { group: 'visualmotor', tier: 'B', ref: 'دوکارگی دوسویه — موتور-موتور' },
   rhythm:       { group: 'visualmotor', tier: 'C', ref: 'هم‌زمان‌سازی ریتمی دوسویه' },
   swipePattern: { group: 'visualmotor', tier: 'C', ref: 'کنترل موتور دوسویه' },
-  tapSeq:       { group: 'visualmotor', tier: 'C', ref: 'توالی ضربهٔ دوسویه — دیادیکوکینزی' }
+  tapSeq:       { group: 'visualmotor', tier: 'C', ref: 'توالی ضربه دوسویه — دیادیکوکینزی' }
 };
 
 /* ---------- ۵) مونتاژ و نوشتن ---------- */
@@ -151,7 +151,7 @@ if (missing.length) {
 
 let out = `/*
   sd-exercises.js — داده و بردارِ «باشگاه ذهن» برای بانک بازی‌ها (/games)
-  تولیدشدهٔ scripts/gen-sd-exercises.mjs از منبع وندور (40 تمرین + اطلس sd-fa-ui.js).
+  تولیدشده scripts/gen-sd-exercises.mjs از منبع وندور (40 تمرین + اطلس sd-fa-ui.js).
   صفر تغییر در خود بازی‌ها؛ این فایل فقط لانچرِ درون‌سایتی است.
   نمادهای محتوایی بازی‌ها (استخر جفت‌ها/حافظه) داخل اپ ایموجی وندور می‌مانند — تصمیم مستند.
 */

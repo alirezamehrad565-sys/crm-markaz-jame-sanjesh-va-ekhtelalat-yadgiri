@@ -23,7 +23,7 @@ import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclus
 export const PROBES: ProbeDef[] = [
   { toolKey: 'ce-probe-read-v1', valueField: 'wcpm', gradeField: 'text_grade', norm: WCPM_NORM_50TH, fa: 'پروب روانی‌خواندن' },
   { toolKey: 'ce-probe-write-v1', valueField: 'alpha15s', gradeField: 'dict_grade', norm: ALPHA_15S_NORM, fa: 'پروب روانی‌نوشتن' },
-  { toolKey: 'ce-probe-calc-v1', valueField: 'digits2min', gradeField: 'calc_grade', norm: DIGITS_2MIN_NORM, fa: 'پروب سلیقۀ حساب' }
+  { toolKey: 'ce-probe-calc-v1', valueField: 'digits2min', gradeField: 'calc_grade', norm: DIGITS_2MIN_NORM, fa: 'پروب سلیقه حساب' }
 ];
 
 function probeDefOf(toolKey: string): ProbeDef | undefined {
@@ -52,11 +52,11 @@ const ANAMNESIS_V3_SIGNAL_SPEC: { fieldKey: string; sigKey: string; domain: Sign
   { fieldKey: 'attention_concern', sigKey: 'anam.attention', domain: 'attention', faHead: 'توجه و تمرکز', valueOf: level4Of },
   { fieldKey: 'hyper_concern', sigKey: 'anam.hyper', domain: 'attention', faHead: 'بی‌قراری و تکانش', valueOf: level4Of },
   { fieldKey: 'exam_anxiety', sigKey: 'anam.exam_anxiety', domain: 'emotional', faHead: 'اضطراب امتحان', valueOf: level4Of },
-  { fieldKey: 'morning_somatic', sigKey: 'anam.morning_somatic', domain: 'emotional', faHead: 'نشانهٔ جسمانی صبحگاهی', valueOf: (l) => ({ 'نه': 0, 'گاهی': 0.5, 'بیشتر روزها — بدون علت پزشکی': 1 }[l] ?? null) },
+  { fieldKey: 'morning_somatic', sigKey: 'anam.morning_somatic', domain: 'emotional', faHead: 'نشانه جسمانی صبحگاهی', valueOf: (l) => ({ 'نه': 0, 'گاهی': 0.5, 'بیشتر روزها — بدون علت پزشکی': 1 }[l] ?? null) },
   { fieldKey: 'crisis_event', sigKey: 'anam.crisis_event', domain: 'emotional', faHead: 'رویداد بحرانی اخیر', valueOf: (l) => ({ 'نه': 0, 'بله — برای خود کودک': 1, 'بله — برای خانواده': 0.75, 'نمی‌خواهم بگویم': 0.5 }[l] ?? null) },
   { fieldKey: 'sensory_concern', sigKey: 'anam.sensory', domain: 'motor', faHead: 'حساسیت حسی', valueOf: level4Of },
   { fieldKey: 'home_language', sigKey: 'anam.home_language', domain: 'language', faHead: 'زبان گفت‌وگوی خانه', valueOf: (l) => ({ 'فارسی': 0, 'دوزبانه': 0.5, 'غیرفارسی': 1 }[l] ?? null) },
-  { fieldKey: 'decline_scope', sigKey: 'anam.decline_scope', domain: 'academic', faHead: 'دامنهٔ افت تحصیلی', valueOf: (l) => ({ 'افت محسوسی ندارم': 0, 'فقط یکی دو درس مشخص': 0.33, 'بیشترِ درس‌ها افت کرده‌اند': 0.67, 'همهٔ درس‌ها با هم افت کرده‌اند': 1 }[l] ?? null) },
+  { fieldKey: 'decline_scope', sigKey: 'anam.decline_scope', domain: 'academic', faHead: 'دامنه افت تحصیلی', valueOf: (l) => ({ 'افت محسوسی ندارم': 0, 'فقط یکی دو درس مشخص': 0.33, 'بیشترِ درس‌ها افت کرده‌اند': 0.67, 'همه درس‌ها با هم افت کرده‌اند': 1 }[l] ?? null) },
   { fieldKey: 'absence_level', sigKey: 'anam.absence', domain: 'academic', faHead: 'غیبت از مدرسه', valueOf: (l) => ({ 'ندارد': 0, 'کمتر از یک ماه': 0.33, 'یک تا سه ماه': 0.67, 'بیش از سه ماه': 1 }[l] ?? null) },
   { fieldKey: 'school_change', sigKey: 'anam.school_change', domain: 'academic', faHead: 'تغییر مدرسه (سه سال اخیر)', valueOf: (l) => ({ 'هیچ': 0, 'یک بار': 0.33, 'دو بار': 0.67, 'سه بار یا بیشتر': 1 }[l] ?? null) }
 ];
@@ -86,7 +86,7 @@ interface SldProcessingSpec {
   mechanism: string;
 }
 
-const SLD_FA_OF: Record<string, string> = { vci: 'درک کلامی', pri: 'استدلال ادراکی', wmi: 'حافظهٔ فعال', psi: 'سرعت پردازش' };
+const SLD_FA_OF: Record<string, string> = { vci: 'درک کلامی', pri: 'استدلال ادراکی', wmi: 'حافظه فعال', psi: 'سرعت پردازش' };
 
 const SLD_PROCESSING: Record<string, SldProcessingSpec> = {
   dyslexia: {
@@ -105,7 +105,7 @@ const SLD_PROCESSING: Record<string, SldProcessingSpec> = {
     related: ['wmi', 'pri', 'psi'],
     contrast: ['vci'],
     faHead: 'حساب',
-    mechanism: 'فشار بر حافظهٔ کاری عددی، استدلال دیداری-منطقی و خودکارسازی'
+    mechanism: 'فشار بر حافظه کاری عددی، استدلال دیداری-منطقی و خودکارسازی'
   }
 };
 
@@ -244,7 +244,7 @@ function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): 
   const text = payloadText(event, ANAMNESIS_TEXT_FIELDS);
   if (!text) return false;
   if (targetKey === 'slow_learner') {
-    return text.includes('افت') && (text.includes('همه') || text.includes('همۀ'));
+    return text.includes('افت') && (text.includes('همه') || text.includes('همه'));
   }
   if (targetKey === 'anxiety') {
     return text.includes('صبح') && ['دل‌درد', 'دل درد', 'تهوع', 'شکم', 'استفراغ', 'سردرد'].some((w) => text.includes(w));
@@ -395,17 +395,17 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const exclusionHits = collectExclusions({ anamV3: latest.get(ANAMNESIS_V3_KEY), fsiq: wFacts.fsiq, adaptLow: adapt === 'low' });
   const idPathActive = wFacts.fsiq !== null && wFacts.fsiq <= ID_PATH_MAX_FSIQ && adapt === 'low';
   if (idPathActive) {
-    referralFlags.push('خط قرمز — مسیر ناتوانی هوشی: هوش‌بهر کل ۷۰ یا کمتر همراه انطباق روزمرهٔ «پایین» است؛ پرونده برای ارجاع تخصصی (روان‌پزشک/مدیر پرونده) علامت خورد — پلن چک‌لیست رفتاری پیشنهاد نمی‌شود.');
-    nextActionsSet.add('مسیر ناتوانی هوشی (ID) فعال شده است — «ارجاع» به متخصص تخصصی پیش از هر پلن آموزشی؛ فرضیهٔ دیرآموزی تقویت نمی‌شود.');
+    referralFlags.push('خط قرمز — مسیر ناتوانی هوشی: هوش‌بهر کل ۷۰ یا کمتر همراه انطباق روزمره «پایین» است؛ پرونده برای ارجاع تخصصی (روان‌پزشک/مدیر پرونده) علامت خورد — پلن چک‌لیست رفتاری پیشنهاد نمی‌شود.');
+    nextActionsSet.add('مسیر ناتوانی هوشی (ID) فعال شده است — «ارجاع» به متخصص تخصصی پیش از هر پلن آموزشی؛ فرضیه دیرآموزی تقویت نمی‌شود.');
   }
   if (!idPathActive && wFacts.band === 'LOW_BORDER' && wFacts.indexScatter !== null && wFacts.indexScatter < SCATTER_UNIFORM_MAX) {
     nextActionsSet.add('نیم‌رخ هوشی در «مرز پایین» با شاخص‌های یکنواخت است — بدون برچسب تشخیصی، پایش دوره‌ای (شش‌ماهه) پیشنهاد می‌شود.');
   }
   if (!idPathActive && wFacts.fsiq !== null && wFacts.fsiq >= 71 && wFacts.fsiq <= 75 && adapt === 'low') {
-    referralFlags.push('هوش‌بهر کل ۷۱–۷۵ همراه انطباق روزمرهٔ «پایین» است — با احتساب خطای استاندارد اندازه‌گیری وکسلر (SEM حدود ۳ نمره)، ناتوانی هوشی رد نمی‌شود؛ ارزیابی تخصصی انطباق و مشورت ارجاع لازم است.');
+    referralFlags.push('هوش‌بهر کل ۷۱–۷۵ همراه انطباق روزمره «پایین» است — با احتساب خطای استاندارد اندازه‌گیری وکسلر (SEM حدود ۳ نمره)، ناتوانی هوشی رد نمی‌شود؛ ارزیابی تخصصی انطباق و مشورت ارجاع لازم است.');
   }
   if (wFacts.fsiq !== null && wFacts.fsiq <= ID_PATH_MAX_FSIQ && adapt === 'unknown' && wEvent) {
-    nextActionsSet.add('هوش‌بهر کل ۷۰ یا کمتر است ولی سنجهٔ انطباق روزمره ثبت نشده — تفکیک مسیر ناتوانی هوشی از دیرآموزی به ثبت آن وابسته است (فرم جامع خانواده).');
+    nextActionsSet.add('هوش‌بهر کل ۷۰ یا کمتر است ولی سنجه انطباق روزمره ثبت نشده — تفکیک مسیر ناتوانی هوشی از دیرآموزی به ثبت آن وابسته است (فرم جامع خانواده).');
   }
   const convergenceMap = new Map<string, { positive: ConvergenceSource[]; data: ConvergenceSource[] }>();
 
@@ -494,7 +494,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       if (!idPathActive && wFacts.fsiq !== null && wFacts.fsiq >= FSIQ_BAND_BIF.min && wFacts.fsiq <= FSIQ_BAND_BIF.max && (adapt === 'normal' || adapt === 'unknown')) {
         cands.push({
           weight: 1,
-          fa: `هوش‌بهر کل ${faNum(wFacts.fsiq)} در بازهٔ مرزی/دیرآموزی (۷۰–۸۴) است و انطباق روزمره عادی یا ثبت‌نشده است — شاهد دیرآموزی (BIF).`
+          fa: `هوش‌بهر کل ${faNum(wFacts.fsiq)} در بازه مرزی/دیرآموزی (۷۰–۸۴) است و انطباق روزمره عادی یا ثبت‌نشده است — شاهد دیرآموزی (BIF).`
         });
       }
       if (!idPathActive) {
@@ -515,7 +515,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         const intact = sldSpec.contrast.filter((k) => isIntactContrast(wFacts, k));
         const contrastFa = intact.map((k) => SLD_FA_OF[k]).join(' و ');
         const bifNote = wFacts.fsiq >= FSIQ_BAND_BIF.min && wFacts.fsiq <= FSIQ_BAND_BIF.max
-          ? ' (هوش‌بهر کل در بازهٔ مرزی است — تعبیر با احتیاط و در کنار شواهد دیرآموزی)'
+          ? ' (هوش‌بهر کل در بازه مرزی است — تعبیر با احتیاط و در کنار شواهد دیرآموزی)'
           : '';
         addFa(intact.length
           ? `در نیم‌رخ وکسلر، ${weakFa} پایین‌تر از حد انتظار است و ${contrastFa} حفظ شده است — الگوی هم‌گرا با دشواری ${sldSpec.faHead} (رویکرد پردازش اطلاعات: ${sldSpec.mechanism})؛ شاهد پشتیبان ملاک‌های تحصیلی.${bifNote}`
@@ -546,7 +546,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     if (ruleSet.targetKey === 'odd') {
       const full = fullCriteriaCount('odd', perTool);
       if (full >= ODD_MIN_FULL_CRITERIA) {
-        evidenceFa.push(`${full} ملاک A نافرمانی با نمرهٔ کامل گزارش شده است (حداقل لازم: ${ODD_MIN_FULL_CRITERIA}).`);
+        evidenceFa.push(`${full} ملاک A نافرمانی با نمره کامل گزارش شده است (حداقل لازم: ${ODD_MIN_FULL_CRITERIA}).`);
         score += 1;
       }
     }
@@ -635,11 +635,11 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
 
   const sch = latest.get('ce-scared-p-v1')?.analysis?.subscaleScores?.find((s) => s.id === 'sch');
   if (sch && sch.score >= SCARED_SCHOOL_CUTOFF) {
-    nextActionsSet.add('اجتناب از مدرسه در SCARED گزارش شده — با معلم و خانواده دربارهٔ موقعیت مدرسه صحبت کنید.');
+    nextActionsSet.add('اجتناب از مدرسه در SCARED گزارش شده — با معلم و خانواده درباره موقعیت مدرسه صحبت کنید.');
   }
 
   if (ranked.length === 0) {
-    nextActionsSet.add('هنوز دادهٔ کافی برای فرضیه نیست — SDQ (والد/معلم) و شرح حال ساخت‌یافته را کامل کنید.');
+    nextActionsSet.add('هنوز داده کافی برای فرضیه نیست — SDQ (والد/معلم) و شرح حال ساخت‌یافته را کامل کنید.');
   }
 
   const convergence: ConvergenceItem[] = [];

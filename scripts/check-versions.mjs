@@ -50,4 +50,4 @@ if (bad > 0) {
   console.error(`✗ گیت نسخه‌ها: ${bad} ناهم‌مهر — بامپ با scripts/bump-version.mjs <نسخه> انجام شود`);
   process.exit(1);
 }
-console.log(`✓ گیت نسخه‌ها سبز شد — همهٔ مهرها @${APP_VERSION}`);
+console.log(`✓ گیت نسخه‌ها سبز شد — همه مهرها @${APP_VERSION}`);

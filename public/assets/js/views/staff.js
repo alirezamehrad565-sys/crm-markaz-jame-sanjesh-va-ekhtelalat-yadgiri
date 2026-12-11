@@ -79,7 +79,7 @@ export async function renderStaff(container) {
           el('button', {
             class: 'btn btn--danger btn--sm', title: 'حذف کامل — فقط اگر هیچ سابقه‌ای نداشته باشد', 'aria-label': 'حذف کامل — فقط اگر هیچ سابقه‌ای نداشته باشد',
             onclick: async (e) => lockBtn(e.currentTarget, async () => {
-              if (!(await confirmModal({ title: 'حذف کامل همکار', message: `«${s.fullName}» به‌کلی پاک می‌شود و دیگر وارد نمی‌شود — برای ثبت‌های اشتباه یا تکراری. اگر نوبت/سابقهٔ کاری دارد حذف ممکن نیست (از «غیرفعال‌سازی» استفاده کنید). برگشت ندارد.`, confirmLabel: 'حذف کن', danger: true }))) return;
+              if (!(await confirmModal({ title: 'حذف کامل همکار', message: `«${s.fullName}» به‌کلی پاک می‌شود و دیگر وارد نمی‌شود — برای ثبت‌های اشتباه یا تکراری. اگر نوبت/سابقه کاری دارد حذف ممکن نیست (از «غیرفعال‌سازی» استفاده کنید). برگشت ندارد.`, confirmLabel: 'حذف کن', danger: true }))) return;
               try {
                 await api.del(`/api/staff/${s.id}`);
                 toast('همکار حذف شد', 'success');
@@ -172,7 +172,7 @@ export async function renderStaff(container) {
     quietSync: refreshRows
   };
 
-  const countBadge = el('span', { class: 'badge badge--neutral', title: 'شمار نتیجهٔ فیلتر فعلی' });
+  const countBadge = el('span', { class: 'badge badge--neutral', title: 'شمار نتیجه فیلتر فعلی' });
 
   const toolbar = el(
     'div',
@@ -197,7 +197,7 @@ export async function renderStaff(container) {
     el('div', { class: 'card card__body--flush card--table' }, table),
     el('div', { class: 'page-head', style: { marginTop: 'var(--sp-5)' } },
       el('div', { class: 'page-head__title' }, icon('trophy', 18), ' تابلوی پیشرفت درمانگران'),
-      el('span', { class: 'cell-sub' }, 'امتیاز سراسری از فعالیت واقعی و محتوای تولیدشده — محاسبهٔ زنده')),
+      el('span', { class: 'cell-sub' }, 'امتیاز سراسری از فعالیت واقعی و محتوای تولیدشده — محاسبه زنده')),
     boardMount
   );
   renderProgressBoardCard(boardMount);

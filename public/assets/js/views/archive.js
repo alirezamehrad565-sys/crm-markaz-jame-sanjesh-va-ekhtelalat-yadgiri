@@ -90,23 +90,23 @@ export async function renderArchive(container) {
       render: (s) => el('div', { class: 'cell-actions' },
         el('button', { class: 'btn btn--ghost btn--sm', title: 'پروفایل', 'aria-label': 'پروفایل', onclick: () => { location.hash = `#/students/${s.id}`; } }, icon('user', 15)),
         el('button', {
-          class: 'btn btn--ghost btn--sm', title: 'تاریخچهٔ تحصیلی', 'aria-label': 'تاریخچهٔ تحصیلی',
+          class: 'btn btn--ghost btn--sm', title: 'تاریخچه تحصیلی', 'aria-label': 'تاریخچه تحصیلی',
           onclick: () => openEducationHistory(s)
         }, icon('school', 15)),
         ...(isSupervisor ? [] : [
         el('button', { class: 'btn btn--ghost btn--sm', title: 'برچسب‌ها', 'aria-label': 'برچسب‌ها', onclick: () => openRowTagEditor(s, ctl) }, icon('tag', 15)),
         el('button', { class: 'btn btn--ghost btn--sm', title: 'ویرایش', 'aria-label': 'ویرایش', onclick: () => openArchiveStudentForm({ student: s, onSaved: ({ student }) => ctl.patch(student) }) }, icon('edit', 15)),
         el('button', {
-          class: 'btn btn--soft btn--sm', title: 'بازگشت به چرخهٔ مرکز',
+          class: 'btn btn--soft btn--sm', title: 'بازگشت به چرخه مرکز',
           onclick: async (e) => lockBtn(e.currentTarget, async () => {
             if (!(await confirmModal({
-              title: 'بازگشت به چرخهٔ مرکز',
+              title: 'بازگشت به چرخه مرکز',
               message: `«${s.firstName} ${s.lastName}» از آرشیو به «دانش‌آموزان» فعال منتقل می‌شود و در لیست دانش‌آموزهای مسئول پرونده‌اش دیده می‌شود.`,
               confirmLabel: 'فعال کن'
             }))) return;
             try {
               await api.post(`/api/students/${s.id}/activate`);
-              toast('به چرخهٔ مرکز بازگشت — در «دانش‌آموزان» دیده می‌شود', 'success');
+              toast('به چرخه مرکز بازگشت — در «دانش‌آموزان» دیده می‌شود', 'success');
               ctl.remove(s.id);
             } catch (err) { toastError(err); }
           })
@@ -114,7 +114,7 @@ export async function renderArchive(container) {
         el('button', {
           class: 'btn btn--danger btn--sm', title: 'حذف کامل پرونده — فقط اگر هیچ سابقه‌ای نداشته باشد', 'aria-label': 'حذف کامل پرونده — فقط اگر هیچ سابقه‌ای نداشته باشد',
           onclick: async (e) => lockBtn(e.currentTarget, async () => {
-            if (!(await confirmModal({ title: 'حذف کامل پرونده', message: `پروندهٔ «${s.firstName} ${s.lastName}» به‌کلی از آرشیو پاک می‌شود — فقط برای ثبت‌های اشتباه. اگر سابقهٔ جلسه/پیگیری دارد حذف ممکن نیست (پیام سرور راهنمایی می‌کند). برگشت ندارد.`, confirmLabel: 'حذف کن', danger: true }))) return;
+            if (!(await confirmModal({ title: 'حذف کامل پرونده', message: `پرونده «${s.firstName} ${s.lastName}» به‌کلی از آرشیو پاک می‌شود — فقط برای ثبت‌های اشتباه. اگر سابقه جلسه/پیگیری دارد حذف ممکن نیست (پیام سرور راهنمایی می‌کند). برگشت ندارد.`, confirmLabel: 'حذف کن', danger: true }))) return;
             try {
               await api.del(`/api/students/${s.id}`);
               toast('پرونده حذف شد', 'success');
@@ -163,7 +163,7 @@ export async function renderArchive(container) {
         title: hasFilter ? 'نتیجه‌ای در آرشیو پیدا نشد' : 'آرشیو خالی است',
         hint: hasFilter
           ? 'جستجو یا فیلتر را تغییر دهید.'
-          : 'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند و هر زمان خواستید همان‌جا به چرخه برگردانید.',
+          : 'پرونده دانش‌آموزان نیاز ویژه شهر — پرونده‌های خارج‌شده از چرخه مرکز این‌جا نگه داشته می‌شوند و هر زمان خواستید همان‌جا به چرخه برگردانید.',
         actionLabel: hasFilter || isSupervisor ? undefined : 'دانش‌آموز جدید در آرشیو',
         onAction: hasFilter || isSupervisor ? undefined : openNewArchiveStudent
       })));
@@ -322,7 +322,7 @@ export async function renderArchive(container) {
       el('div', { class: 'page-head__title' }, 'آرشیو'),
       el('span', { class: 'badge badge--neutral' }, metaBar),
       el('p', { class: 'page-head__desc' },
-        'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند؛ هر زمان خواستید، همان‌جا به چرخه برگردانید.')
+        'پرونده دانش‌آموزان نیاز ویژه شهر — پرونده‌های خارج‌شده از چرخه مرکز این‌جا نگه داشته می‌شوند؛ هر زمان خواستید، همان‌جا به چرخه برگردانید.')
     ),
     toolbar,
     el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone)

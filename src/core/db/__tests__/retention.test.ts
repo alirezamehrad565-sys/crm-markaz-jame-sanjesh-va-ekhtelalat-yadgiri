@@ -28,7 +28,7 @@ function freshDb(): MockD1 {
   return new MockD1(store);
 }
 
-describe('نگه‌داری شبانهٔ سیستم (data-002/004 — ۱.۲۷.۸۳)', () => {
+describe('نگه‌داری شبانه سیستم (data-002/004 — ۱.۲۷.۸۳)', () => {
   it('pruneRowsOlderThan — فقط ردیف‌های کهنه‌تر از cutoff', async () => {
     const db = dbLike(freshDb());
     expect(await pruneRowsOlderThan(db, 'node_push_events', 'received_at', '2026-06-01 00:00:00')).toBe(1);
@@ -40,7 +40,7 @@ describe('نگه‌داری شبانهٔ سیستم (data-002/004 — ۱.۲۷.۸
     await expect(pruneRowsOlderThan(db, 'node_push_events; DROP TABLE x', 'received_at', '2026-01-01')).rejects.toThrow(/نامعتبر/);
   });
 
-  it('pruneOrphanExerciseChunks — فقط یتیمِ تمرین می‌بُرد؛ زنده و دامنهٔ دیگر سالم', async () => {
+  it('pruneOrphanExerciseChunks — فقط یتیمِ تمرین می‌بُرد؛ زنده و دامنه دیگر سالم', async () => {
     const d1 = freshDb();
     const db = dbLike(d1);
     expect(await pruneOrphanExerciseChunks(db)).toBe(1);

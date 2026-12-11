@@ -346,7 +346,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     return fail(
       'accounts',
       'account_mismatch',
-      'حساب انتخاب‌شده در فهرست حساب‌هایی که این توکن به آن‌ها دسترسی دارد نیست — شناسهٔ حساب را از گام وارسی دوباره بگیرید'
+      'حساب انتخاب‌شده در فهرست حساب‌هایی که این توکن به آن‌ها دسترسی دارد نیست — شناسه حساب را از گام وارسی دوباره بگیرید'
     );
   }
   if (!accountId) {
@@ -363,7 +363,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       return fail(
         'accounts',
         'multi_account',
-        'این توکن به بیش از یک حساب کلادفلر دسترسی دارد — نخست گام وارسی را بزنید و شناسهٔ حساب (accountId) را انتخاب کنید'
+        'این توکن به بیش از یک حساب کلادفلر دسترسی دارد — نخست گام وارسی را بزنید و شناسه حساب (accountId) را انتخاب کنید'
       );
     }
     accountId = accounts[0].id;
@@ -396,7 +396,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     const created = outcome.body.result as Record<string, unknown> | undefined;
     if (!created || typeof created.uuid !== 'string') {
       record('d1', t0, false);
-      return fail('d1', 'cf_api', `پاسخ ساخت پایگاه D1 «${d1Name}» شناسهٔ دیتابیس نداشت`);
+      return fail('d1', 'cf_api', `پاسخ ساخت پایگاه D1 «${d1Name}» شناسه دیتابیس نداشت`);
     }
     d1Id = created.uuid;
   }
@@ -415,8 +415,8 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       body: JSON.stringify({ sql: chunks[i] })
     });
     if (outcome.kind !== 'ok') {
-      const prefix = `اعمال اسکیما در قطعهٔ ${i + 1} از ${chunks.length} ناموفق بود`;
-      record('schema', t0, false, `قطعهٔ ${i + 1}/${chunks.length}`);
+      const prefix = `اعمال اسکیما در قطعه ${i + 1} از ${chunks.length} ناموفق بود`;
+      record('schema', t0, false, `قطعه ${i + 1}/${chunks.length}`);
       return fail(
         'schema',
         outcome.kind === 'network' ? 'network' : 'cf_api',
@@ -493,18 +493,18 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
 
   t0 = now();
   outcome = await callCf(doFetch, `/accounts/${accountId}/workers/subdomain`, { headers: authHeaders(deps.token) });
-  if (outcome.kind !== 'ok') return failFromOutcome('subdomain', t0, 'زیردامنهٔ workers.dev حساب گرفته نشد', outcome);
+  if (outcome.kind !== 'ok') return failFromOutcome('subdomain', t0, 'زیردامنه workers.dev حساب گرفته نشد', outcome);
   const subdomain = (outcome.body.result as Record<string, unknown> | undefined)?.subdomain;
   if (typeof subdomain !== 'string' || !subdomain) {
     record('subdomain', t0, false);
-    return fail('subdomain', 'cf_api', 'پاسخ زیردامنهٔ workers.dev نامعتبر بود — فعال‌سازی workers.dev در حساب کلادفلر لازم است');
+    return fail('subdomain', 'cf_api', 'پاسخ زیردامنه workers.dev نامعتبر بود — فعال‌سازی workers.dev در حساب کلادفلر لازم است');
   }
   outcome = await callCf(doFetch, `/accounts/${accountId}/workers/scripts/${workerName}/subdomain`, {
     method: 'POST',
     headers: authHeaders(deps.token),
     body: JSON.stringify({ enabled: true, previews_disabled: true })
   });
-  if (outcome.kind !== 'ok') return failFromOutcome('subdomain', t0, 'فعال‌سازی دامنهٔ ورکر ناموفق بود', outcome);
+  if (outcome.kind !== 'ok') return failFromOutcome('subdomain', t0, 'فعال‌سازی دامنه ورکر ناموفق بود', outcome);
   const workerUrl = `https://${workerName}.${subdomain}.workers.dev`;
   record('subdomain', t0, true, workerUrl);
 
@@ -559,7 +559,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     return fail(
       'state',
       'schema_mismatch',
-      `نسخهٔ اسکیما روی ابر (${applied} مایگریشن) با باندل نصب (${expected} مایگریشن) هم‌خوان نیست — نصب دسکتاپ را به‌روزرسانی کنید`
+      `نسخه اسکیما روی ابر (${applied} مایگریشن) با باندل نصب (${expected} مایگریشن) هم‌خوان نیست — نصب دسکتاپ را به‌روزرسانی کنید`
     );
   }
   record('state', t0, true, applied === null ? 'شمارش مایگریشن ابر نامعلوم — پاسخ سبز' : `${applied} مایگریشن`);
@@ -575,7 +575,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       });
     } catch {
       record('web', t0, false);
-      return fail('web', 'network', 'ورکر تازه پاسخ صفحهٔ وب نداد — نشانی ورکر را بررسی کنید');
+      return fail('web', 'network', 'ورکر تازه پاسخ صفحه وب نداد — نشانی ورکر را بررسی کنید');
     }
     const html = (await webRes.text().catch(() => '')).toLowerCase();
     if (!webRes.ok || !(html.includes('<!doctype html') || html.includes('<html'))) {
@@ -583,7 +583,7 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       return fail(
         'web',
         'worker_error',
-        `صفحهٔ وب روی ورکر بالا نیامد (HTTP ${webRes.status}) — دارایی‌های وب آپلود شده اما GET / پاسخ HTML نداد؛ چند لحظه بعد در مرورگر بررسی کنید (${workerUrl})`
+        `صفحه وب روی ورکر بالا نیامد (HTTP ${webRes.status}) — دارایی‌های وب آپلود شده اما GET / پاسخ HTML نداد؛ چند لحظه بعد در مرورگر بررسی کنید (${workerUrl})`
       );
     }
     record('web', t0, true, 'وب فعال — index.html سرو شد');
@@ -717,7 +717,7 @@ export async function discoverCloudDeployment(deps: DiscoverDeps): Promise<Disco
         byService.set(service, urls);
       }
       for (const [name, urls] of byService) workers.push({ name, account_id: account.id, urls: urls.sort() });
-      deps.log?.(`حساب «${account.name || account.id}»: ${byService.size} ورکر با دامنهٔ عمومی`);
+      deps.log?.(`حساب «${account.name || account.id}»: ${byService.size} ورکر با دامنه عمومی`);
     } else {
       deps.log?.(`دامنه‌های حساب «${account.name || account.id}» خوانده نشد — بخش ورکرها خالی می‌ماند`);
     }

@@ -124,7 +124,7 @@ function reportRow(rec) {
       [rec.staff_name, formatJalaliNumeric((rec.created_at ?? '').slice(0, 10))].filter(Boolean).map((t, i) => (i ? ` · ${t}` : t))
     ),
     rec.status === 'open' && rec.forward_error && !replied
-      ? el('p', { class: 'field__hint', style: { margin: 0, color: 'var(--error)' } }, `خطای ارسال — تلاش دورهٔ بعد: ${rec.forward_error}`)
+      ? el('p', { class: 'field__hint', style: { margin: 0, color: 'var(--error)' } }, `خطای ارسال — تلاش دوره بعد: ${rec.forward_error}`)
       : null
   );
 }
@@ -248,7 +248,7 @@ export async function renderBugReport(container) {
       'div',
       { class: 'page-head' },
       el('h2', { class: 'page-head__title' }, 'گزارش به پشتیبانی'),
-      el('p', { class: 'page-head__desc' }, 'مشکل را تیک بزنید و بفرستید — گزارش خودکار با صفحه، نام شما و نسخهٔ سامانه به پشتیبانی شبکه می‌رسد و پاسخش همین‌جا می‌نشیند.')
+      el('p', { class: 'page-head__desc' }, 'مشکل را تیک بزنید و بفرستید — گزارش خودکار با صفحه، نام شما و نسخه سامانه به پشتیبانی شبکه می‌رسد و پاسخش همین‌جا می‌نشیند.')
     ),
     el(
       'div',

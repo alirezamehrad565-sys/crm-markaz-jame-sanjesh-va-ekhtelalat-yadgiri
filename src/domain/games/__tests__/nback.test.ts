@@ -94,7 +94,7 @@ describe('نمره‌دهی دوگزینه‌ای ن‌پشت (۱.۲۵.۴۰)', (
     expect(empty.omission).toBe(true);
   });
 
-  it('کف ۲۰۰ms و گزینهٔ کج — ناسالم امن', () => {
+  it('کف ۲۰۰ms و گزینه کج — ناسالم امن', () => {
     expect(scoreAttempt(matchItem, MISSION, { option: 0 }, 120).rtValid).toBe(false);
     expect(scoreAttempt(matchItem, MISSION, { option: 0 }, 900).rtValid).toBe(true);
     expect(scoreAttempt(matchItem, MISSION, { option: 5 }, 900).correct).toBe(false);
@@ -245,7 +245,7 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(stageOutcomeFor('nback', nbSummary(88, 100)).stars).toBe(3);
   });
 
-  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2؛ باند ۴–۶ s5w همان n=2 با ISI پهن؛ باند ۷–۱۲ s5 پلهٔ سه-عقب (P2-2)', () => {
+  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2؛ باند ۴–۶ s5w همان n=2 با ISI پهن؛ باند ۷–۱۲ s5 پله سه-عقب (P2-2)', () => {
     const young = GAME_KINDS.nback.stageList('4-6');
     const old = GAME_KINDS.nback.stageList('7-12');
     expect(young.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5w']);
@@ -276,7 +276,7 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(itemInStageFor('nback', { stim: { n: 2 } }, 's5w')).toBe(true);
   });
 
-  it('پنجرهٔ مرجع مرحله‌ای — s2 پایهٔ پروتکل و پلهٔ منفی ۲۰۰ در هر دو باند؛ باند ۴–۶ همیشه پنجرهٔ پهن‌تر', () => {
+  it('پنجره مرجع مرحله‌ای — s2 پایه پروتکل و پله منفی ۲۰۰ در هر دو باند؛ باند ۴–۶ همیشه پنجره پهن‌تر', () => {
     const win46: Record<string, number | undefined> = {};
     const win712: Record<string, number | undefined> = {};
     for (const band of ['4-6', '7-12'] as const) {
@@ -296,7 +296,7 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(NBACK_STAGE_LEVELS.s2).toBe(1);
   });
 
-  it('پلهٔ سه-عقب فقط در باند ۷–۱۲ واقعی است — باند ۴–۶ هرگز به n=3 نمی‌رسد و سقفش ISI پهن است (P2-2، هم‌سقف با آرکید)', () => {
+  it('پله سه-عقب فقط در باند ۷–۱۲ واقعی است — باند ۴–۶ هرگز به n=3 نمی‌رسد و سقفش ISI پهن است (P2-2، هم‌سقف با آرکید)', () => {
     const s5712 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5');
     expect(s5712).toBeDefined();
     expect(NBACK_STAGE_LEVELS.s5).toBe(3);
@@ -343,7 +343,7 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
 });
 
 
-describe('فرمول‌های درصدی ن‌پشت با دامنهٔ صفر (۱.۲۵.۴۰)', () => {
+describe('فرمول‌های درصدی ن‌پشت با دامنه صفر (۱.۲۵.۴۰)', () => {
   const rows: ScoredAttempt[] = [
     scoreAttempt(matchItem, MISSION, { option: 0 }, 900),
     scoreAttempt(matchItem, MISSION, { option: 1 }, 1000),
@@ -415,7 +415,7 @@ describe('پروتکل ن‌پشت دو باند (۱.۲۵.۴۰)', () => {
 });
 
 
-describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () => {
+describe('خلاصه جلسه ن‌پشت و شواهد (۱.۲۵.۴۰)', () => {
   const rows: ScoredAttempt[] = [
     scoreAttempt(matchItem, MISSION, { option: 0 }, 800),
     scoreAttempt(matchItem, MISSION, { option: 0 }, 1000),
@@ -425,7 +425,7 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 600)
   ];
 
-  it('جمع‌ها و چهار درصد و میانهٔ RT همسان‌های درست', () => {
+  it('جمع‌ها و چهار درصد و میانه RT همسان‌های درست', () => {
     const s = summarizeAttempts(rows, [], 24);
     expect(s.nback).not.toBeNull();
     expect(s.nback!.trials).toBe(6);
@@ -438,7 +438,7 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     expect(s.nback!.median_rt_match_ms).toBe(1000);
   });
 
-  it('بدون آیتم ن‌پشت = null؛ دامنهٔ ناقص در zero_denominator صادقانه ثبت می‌شود', () => {
+  it('بدون آیتم ن‌پشت = null؛ دامنه ناقص در zero_denominator صادقانه ثبت می‌شود', () => {
     expect(summarizeAttempts([], [], 24).nback).toBeNull();
     const foreign: ScoredAttempt = { itemId: 'x', phase: 'probe', correct: true, rtMs: 500, rtValid: true };
     expect(summarizeAttempts([foreign], [], 24).nback).toBeNull();
@@ -452,7 +452,7 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     expect(nonmatchOnly.zero_denominator).toContain('nback: همسان=۰ — match/miss درصدشان تعریف‌نشده');
   });
 
-  it('نشانهٔ بی‌پاسخی پنجره برای ن‌پشت تعریف می‌شود — از پرچم timed_choice رجیستری', () => {
+  it('نشانه بی‌پاسخی پنجره برای ن‌پشت تعریف می‌شود — از پرچم timed_choice رجیستری', () => {
     const withOmission = [
       scoreAttempt(matchItem, MISSION, { option: 0 }, 800),
       scoreAttempt(matchItem, MISSION, { option: null, timed_out: true }, null),
@@ -520,7 +520,7 @@ describe('گیت تسلط دومرحله‌ای ن‌پشت — دقت «و» ن
     expect(stageOutcomeFor('nback', { pct: sBelow.pct, nback: { match_pct: sBelow.nback!.match_pct } }).passed).toBe(false);
   });
 
-  it('جلسهٔ بدون بخش nback (کلید غایب) امن رد می‌شود — گیت به سمت شکست محافظه‌کار است', () => {
+  it('جلسه بدون بخش nback (کلید غایب) امن رد می‌شود — گیت به سمت شکست محافظه‌کار است', () => {
     expect(stageOutcomeFor('nback', { pct: pctOf(90) }).passed).toBe(false);
     expect(stageOutcomeFor('nback', { pct: pctOf(90), nback: null }).passed).toBe(false);
     expect(stageOutcomeFor('nback', { pct: pctOf(90), nback: { match_pct: null } }).passed).toBe(false);

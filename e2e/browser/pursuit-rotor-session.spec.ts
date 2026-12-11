@@ -251,7 +251,7 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     diag.detach();
   });
 
-  test('دور درون‌جلسهٔ دنبال‌رو — پل نتیجه: iframe با bridge و ai، مسیر پیوند + دو دور واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
+  test('دور درون‌جلسه دنبال‌رو — پل نتیجه: iframe با bridge و ai، مسیر پیوند + دو دور واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(300_000);
     await clearPursuitStorage(page);
 
@@ -396,7 +396,7 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     expect(prText, 'خط دنبال‌رو هیچ رقم لاتین ندارد').not.toMatch(/[0-9]/);
 
     expect(diag.arcadePosts, 'دقیقاً دو POST arcade در کل دور (هر دو بازی)').toHaveLength(2);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ دنبال‌رو');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسه دنبال‌رو');
     diag.detach();
   });
 });

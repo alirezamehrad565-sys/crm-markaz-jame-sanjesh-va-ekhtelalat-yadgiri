@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // رانر موازی گیت‌های محلی — موج ۱.۲۷.۱۶۵
-// هدف: کوتاه‌کردن دیوار زمانی گیت موج؛ گیت‌های مستقل هم‌زمان اجرا می‌شوند و خلاصهٔ زمانی چاپ می‌شود.
+// هدف: کوتاه‌کردن دیوار زمانی گیت موج؛ گیت‌های مستقل هم‌زمان اجرا می‌شوند و خلاصه زمانی چاپ می‌شود.
 // کاربرد:
-//   npm run gates:parallel                     (همهٔ گیت‌های پیش‌فرض)
+//   npm run gates:parallel                     (همه گیت‌های پیش‌فرض)
 //   npm run gates:parallel -- --skip vitest    (همه به‌جز آزمون کامل)
 //   npm run gates:parallel -- --only vitest,qa-games
 //   npm run gates:parallel -- --list
@@ -12,7 +12,7 @@ import os from 'node:os';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
-// ترتیب = طولانی‌ترین اول (LPT) تا دو هستهٔ ماشین اشباع بماند
+// ترتیب = طولانی‌ترین اول (LPT) تا دو هسته ماشین اشباع بماند
 const GATES = [
   { name: 'vitest', cmd: 'npx', args: ['vitest', 'run', '--reporter=dot'], heavy: true },
   { name: 'qa-games', cmd: 'npm', args: ['run', 'qa:games', '--', '--skip-vitest'] },

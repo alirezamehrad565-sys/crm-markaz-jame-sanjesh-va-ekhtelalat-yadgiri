@@ -40,14 +40,14 @@ describe('گیت تداخل روی بانک بازموزان‌شده 0164 (G5/D
       birth_date: new Date(Date.now() - 8 * 365.2425 * 24 * 3600 * 1000).toISOString().slice(0, 10)
     })).id;
 
-    /* ردیف‌های game_metrics در تولید از seedهای پایهٔ ۱٫۰٫۰ می‌آیند (خارج از مایگریشن‌ها) —
+    /* ردیف‌های game_metrics در تولید از seedهای پایه ۱٫۰٫۰ می‌آیند (خارج از مایگریشن‌ها) —
        عین همان ردیف‌ها برای گیت هدف/انتشار این محیط آزمون بذر می‌شوند. */
     A.sql.exec(`
       INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES
         ('accuracy_flanker', 'دقت دنبال‌کردن نگاه گرگِ وسط', 'percent', 1, 'auto', 'accuracy'),
-        ('median_rt_flanker', 'میانهٔ زمان پاسخ به گرگِ وسط', 'ms', 0, 'auto', 'median_rt'),
+        ('median_rt_flanker', 'میانه زمان پاسخ به گرگِ وسط', 'ms', 0, 'auto', 'median_rt'),
         ('accuracy_stroop', 'دقت لمس رنگ جوهر', 'percent', 1, 'auto', 'accuracy'),
-        ('median_rt_stroop', 'میانهٔ زمان نخستین لمس', 'ms', 0, 'auto', 'median_rt');
+        ('median_rt_stroop', 'میانه زمان نخستین لمس', 'ms', 0, 'auto', 'median_rt');
     `);
 
     for (const g of [
@@ -121,21 +121,21 @@ describe('گیت تداخل روی بانک بازموزان‌شده 0164 (G5/D
     return metrics.find((m) => m.metric_id === id)?.value ?? null;
   };
 
-  it('فلنکر — نشست کامل بانک تازه flanker1@1.2.0: تداخل معتبر می‌شود (۱۲ هم‌خوانِ سنجش‌پذیر) و بدون برچسب نمونهٔ کم', async () => {
+  it('فلنکر — نشست کامل بانک تازه flanker1@1.2.0: تداخل معتبر می‌شود (۱۲ هم‌خوانِ سنجش‌پذیر) و بدون برچسب نمونه کم', async () => {
     const s = await fullSession(newFlankerRx, 'flanker_v1', correctMapOf(FLANKER_INTERFERENCE_BANK as unknown as AnyBank), 'w179fn', 0);
     expect(s.validity).toBe('valid');
     expect(metricValue(s.activity, 'flanker_interference_congruent_n')).toBe(12);
     expect(metricValue(s.activity, 'flanker_interference_ms')).not.toBeNull();
     expect(metricValue(s.activity, 'flanker_congruent_acc_pct')).toBe(100);
-    expect(s.line).toContain('هزینهٔ تداخل');
-    expect(s.line).not.toContain('نامعتبر — نمونهٔ کم');
+    expect(s.line).toContain('هزینه تداخل');
+    expect(s.line).not.toContain('نامعتبر — نمونه کم');
   });
 
-  it('فلنکر — نشست کامل بانک قدیم flanker1@1.1.0 همچنان صادقانه «نامعتبر — نمونهٔ کم» می‌گیرد (۶ هم‌خوان)', async () => {
+  it('فلنکر — نشست کامل بانک قدیم flanker1@1.1.0 همچنان صادقانه «نامعتبر — نمونه کم» می‌گیرد (۶ هم‌خوان)', async () => {
     const s = await fullSession(oldFlankerRx, 'flanker_v1', correctMapOf(FLANKER_DURATION_BANK as unknown as AnyBank), 'w179fo', 1);
     expect(s.validity).toBe('valid');
     expect(metricValue(s.activity, 'flanker_interference_congruent_n')).toBe(6);
-    expect(s.line).toContain('هزینهٔ تداخل: نامعتبر — نمونهٔ کم');
+    expect(s.line).toContain('هزینه تداخل: نامعتبر — نمونه کم');
     expect(s.line).toContain('۶ هم‌خوانِ سنجش‌پذیر');
   });
 
@@ -144,19 +144,19 @@ describe('گیت تداخل روی بانک بازموزان‌شده 0164 (G5/D
     expect(s.validity).toBe('valid');
     expect(metricValue(s.activity, 'stroop_interference_congruent_n')).toBe(12);
     expect(metricValue(s.activity, 'stroop_interference_ms')).not.toBeNull();
-    expect(s.line).toContain('هزینهٔ تداخل');
-    expect(s.line).not.toContain('نامعتبر — نمونهٔ کم');
+    expect(s.line).toContain('هزینه تداخل');
+    expect(s.line).not.toContain('نامعتبر — نمونه کم');
   });
 
-  it('استروپ — نشست کامل بانک قدیم stroop1@1.2.0 همچنان «نامعتبر — نمونهٔ کم» با ۳ هم‌خوان', async () => {
+  it('استروپ — نشست کامل بانک قدیم stroop1@1.2.0 همچنان «نامعتبر — نمونه کم» با ۳ هم‌خوان', async () => {
     const s = await fullSession(oldStroopRx, 'stroop_v1', correctMapOf(STROOP_DURATION_BANK as unknown as AnyBank), 'w179so', 3);
     expect(s.validity).toBe('valid');
     expect(metricValue(s.activity, 'stroop_interference_congruent_n')).toBe(3);
-    expect(s.line).toContain('هزینهٔ تداخل: نامعتبر — نمونهٔ کم');
+    expect(s.line).toContain('هزینه تداخل: نامعتبر — نمونه کم');
     expect(s.line).toContain('۳ هم‌خوانِ سنجش‌پذیر');
   });
 
-  it('سازگاری رکوردهای قدیمی — چهار نسخهٔ بانک هر دو بازی منتشر می‌مانند و تجویزهای قفل‌برنسخه معتبرند', () => {
+  it('سازگاری رکوردهای قدیمی — چهار نسخه بانک هر دو بازی منتشر می‌مانند و تجویزهای قفل‌برنسخه معتبرند', () => {
     const rows = A.sql.prepare(
       `SELECT id, version, status FROM game_packages WHERE id IN ('flanker1','stroop1') ORDER BY id, version`
     ).all() as Array<{ id: string; version: string; status: string }>;

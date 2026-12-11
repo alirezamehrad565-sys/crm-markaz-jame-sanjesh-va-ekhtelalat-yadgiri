@@ -239,7 +239,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       deps.doc,
       'p',
       'cloud-text',
-      'این نسخهٔ میزِ سامانه است و کامل آفلاین کار می‌کند. اتصال به ابر فقط برای «اعلان‌ها، کتابخانهٔ شبکه، بسته‌های بازی و گزارش تجمیعی» است — هیچ دادهٔ بالینی از میز به ابر نمی‌رود.'
+      'این نسخه میزِ سامانه است و کامل آفلاین کار می‌کند. اتصال به ابر فقط برای «اعلان‌ها، کتابخانه شبکه، بسته‌های بازی و گزارش تجمیعی» است — هیچ داده بالینی از میز به ابر نمی‌رود.'
     )
   );
   landing.appendChild(
@@ -263,7 +263,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     })
   );
   landing.appendChild(buildReportBlock(deps.doc, [
-    'گزارش از نسخهٔ میز — ' + APP_VERSION,
+    'گزارش از نسخه میز — ' + APP_VERSION,
     'باز شدن خودکار از ویزار راه‌اندازی نخست',
     'پیام شما:'
   ]));
@@ -309,7 +309,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       deps.doc,
       'p',
       'cloud-text cloud-retry-hint',
-      'اجرای دوباره بی‌خطر است — گام‌های انجام‌شدهٔ استقرار (از جمله مایگریشن‌های اعمال‌شده) شناسایی و رد می‌شوند و از همان قطعهٔ ناتمام ادامه می‌یابد.'
+      'اجرای دوباره بی‌خطر است — گام‌های انجام‌شده استقرار (از جمله مایگریشن‌های اعمال‌شده) شناسایی و رد می‌شوند و از همان قطعه ناتمام ادامه می‌یابد.'
     )
   );
   deployRetryBox.style.display = 'none';
@@ -326,15 +326,15 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       deps.doc,
       'p',
       'cloud-text',
-      'با توکن کلادفلر خودتان، سرور مرکزی سینک روی حساب خودتان ساخته می‌شود: پایگاه D1 با اسکیمای کامل، ورکر «markaz-central» با رمز اختصاصی و دامنهٔ workers.dev. توکن فقط به api.cloudflare.com می‌رود.'
+      'با توکن کلادفلر خودتان، سرور مرکزی سینک روی حساب خودتان ساخته می‌شود: پایگاه D1 با اسکیمای کامل، ورکر «markaz-central» با رمز اختصاصی و دامنه workers.dev. توکن فقط به api.cloudflare.com می‌رود.'
     )
   );
   deploy.appendChild(csEl(deps.doc, 'label', 'cloud-label', 'توکن API کلادفلر'));
   deploy.appendChild(deployTokenInput);
-  deploy.appendChild(csEl(deps.doc, 'label', 'cloud-label', 'شناسهٔ حساب (اگر چند حساب دارید)'));
+  deploy.appendChild(csEl(deps.doc, 'label', 'cloud-label', 'شناسه حساب (اگر چند حساب دارید)'));
   deploy.appendChild(refs.inputs.cf_account);
   deploy.appendChild(
-    csButton(deps.doc, 'صفحهٔ توکن‌های کلادفلر', 'cloud-btn cloud-btn-secondary', () => {
+    csButton(deps.doc, 'صفحه توکن‌های کلادفلر', 'cloud-btn cloud-btn-secondary', () => {
       try {
         const g = globalThis as { open?: (url: string) => unknown };
         g.open?.(CF_TOKEN_GUIDE_URL);
@@ -423,7 +423,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     const token = sessionToken();
     const origin = engineOrigin();
     if (!token || !origin) {
-      staffList.textContent = '(فهرست کارکنان فقط داخل نسخهٔ میز و پس از ورود در دسترس است)';
+      staffList.textContent = '(فهرست کارکنان فقط داخل نسخه میز و پس از ورود در دسترس است)';
       return { ok: true, message: 'فهرست در این محیط نمایش داده نمی‌شود' };
     }
     const r = await softFetch(deps.fetchImpl, `${origin}/api/staff`, {
@@ -501,7 +501,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       const accountId = (accountIdArg ?? refs.inputs.cf_account.value ?? '').trim();
       const res = desktopInvoke('cloudflare_deploy', { token, account_id: accountId || null });
       if (!res) {
-        return { ok: false, message: 'این گام فقط داخل نسخهٔ میز کار می‌کند (فرمان پوسته در دسترس نیست).' };
+        return { ok: false, message: 'این گام فقط داخل نسخه میز کار می‌کند (فرمان پوسته در دسترس نیست).' };
       }
       let out: DeployResult | null = null;
       try {
@@ -573,7 +573,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     async addStaff(fullName, username, role, password) {
       const token = sessionToken();
       const origin = engineOrigin();
-      if (!token || !origin) return { ok: false, message: 'افزودن کارمند فقط داخل نسخهٔ میز و پس از ورود ممکن است.' };
+      if (!token || !origin) return { ok: false, message: 'افزودن کارمند فقط داخل نسخه میز و پس از ورود ممکن است.' };
       const r = role.trim().toLowerCase();
       if (!(ALLOWED_ROLES as readonly string[]).includes(r)) {
         return { ok: false, message: 'نقش باید یکی از: manager | secretary | therapist | supervisor باشد.' };

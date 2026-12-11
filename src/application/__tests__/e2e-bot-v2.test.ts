@@ -44,7 +44,7 @@ const CHAT_NONE = 7699;
 const MANAGER_NID = '3672818690';
 const ALI_NID = '3149953598'.length === 10 ? '3149953598' : '3149977797';
 
-describe('بات نقش‌محور نسخهٔ ۲', () => {
+describe('بات نقش‌محور نسخه ۲', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
   let studentId = '';
@@ -72,7 +72,7 @@ describe('بات نقش‌محور نسخهٔ ۲', () => {
     expect(res.keyboard).toEqual([['معرفی دانش‌آموز'], ['معرفی مرکز', 'خدمات مرکز'], ['راه‌های ارتباطی', 'احراز هویت'], ['فایل‌های آموزشی'], ['تمرین‌ها و کارت‌ها']]);
   });
 
-  it('دکمهٔ «خدمات مرکز» مهمان → چهار خدمت؛ «احراز هویت» → دو مسیر + قفل اتصال دوم', async () => {
+  it('دکمه «خدمات مرکز» مهمان → چهار خدمت؛ «احراز هویت» → دو مسیر + قفل اتصال دوم', async () => {
     const services = await bot(A, tx('خدمات مرکز', CHAT_NONE));
     expect(services.handled).toBe(true);
     expect(services.reply).toContain('سنجش و غربالگری');
@@ -129,7 +129,7 @@ describe('بات نقش‌محور نسخهٔ ۲', () => {
     expect(sec.reply).toContain('راهنمای اختلال‌ها');
     const item = await bot(A, cb(sec.buttons![0][0].callbackData, CHAT_TEACHER, 41));
     expect(item.reply).toContain('نارساخوانی');
-    expect(item.reply?.includes('/downloads/') || item.reply?.includes('نسخهٔ چاپی')).toBe(true);
+    expect(item.reply?.includes('/downloads/') || item.reply?.includes('نسخه چاپی')).toBe(true);
   });
 
   it('آگاهی‌ها برای مهمان هم باز است (محتوای عمومی)', async () => {
@@ -140,9 +140,9 @@ describe('بات نقش‌محور نسخهٔ ۲', () => {
     expect(sec.reply).toContain('دفاتر آموزشی');
   });
 
-  it('مدیر «بانک تمرین» دارد؛ «دانش‌آموزان فعال» دیگر دکمهٔ بات نیست ()', async () => {
+  it('مدیر «بانک تمرین» دارد؛ «دانش‌آموزان فعال» دیگر دکمه بات نیست ()', async () => {
     const mgrRoot = await bot(A, tx('بانک تمرین', CHAT_MGR));
-    expect(mgrRoot.reply).toContain('کارت‌های آمادهٔ مرکز');
+    expect(mgrRoot.reply).toContain('کارت‌های آماده مرکز');
     const mgrList = await bot(A, tx('دانش‌آموزان فعال', CHAT_MGR));
     expect(mgrList.handled).toBe(false);
   });

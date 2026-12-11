@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave158-flow.mjs — اثبات مرورگری موج «ریورک فیلتر، سرچ گزارش و پلهٔ کودک» (دور ۲ از ۳)
+  qa-browser-wave158-flow.mjs — اثبات مرورگری موج «ریورک فیلتر، سرچ گزارش و پله کودک» (دور ۲ از ۳)
   بازخورد کارفرما: «اون فیلتر تمرین بالای صفحه رو ریورک کن» + «جای سرچ دانش اموز به لبه ی کارت چسبیده»
   + «سرعت تمرین ها زمانشون مراحل همه باید مناسب کودک ۶ تا 11سال باشه» (CL-1 پین سطح شروع با بافت سن پل).
   چهار سناریو در عرض موبایل ۳۶۰px:
     ۱) کارت فیلتر واحد کاتالوگ: سه ردیف مرتب، صفر بیرون‌زدگی افقی، شمارش دیدنی، چیپ‌های سنی داخل کارت.
-    ۲) تب گزارش: فیلد سرچ دانش‌آموز با پدینگ واقعی از لبهٔ کارت (card__body) — نه چسبیده.
+    ۲) تب گزارش: فیلد سرچ دانش‌آموز با پدینگ واقعی از لبه کارت (card__body) — نه چسبیده.
     ۳) پین سطح شروع کودک (CL-1): پروفایل وندور با سن ≤۷ در /play/sd/game.html?ex=…&age=… پین می‌شود
-       (span→۱، digits→۲) و با سن ۱۰ (خارج باند پین) دست نمی‌خورد؛ نشانهٔ سن در فضای‌نام خودمان.
+       (span→۱، digits→۲) و با سن ۱۰ (خارج باند پین) دست نمی‌خورد؛ نشانه سن در فضای‌نام خودمان.
     ۴) اجراگر خانواده: پاکت با age=6 → پس از «شروع»، قاب بازی با همان سن باز می‌شود (بافت سن پل).
   شل‌های فقط-QA (بدون دست‌زدن به مخزن): نگاشت بوت مُهر به مانیفست dist، re-export ماژول مبدأ games.js،
   واقعی‌سازی games-console با جایگزینی فقط import بستگی qrcode-generator.
@@ -28,7 +28,7 @@ const bootFile = (() => {
   catch { return readdirSync(distDir).find((f) => /^boot\.[A-Z0-9]+\.js$/.test(f)); }
 })();
 
-/* بستهٔ بذر بانک برای مک API — یک بستهٔ بانک + یک arcade + چند sd برای کارت‌های واقعی */
+/* بسته بذر بانک برای مک API — یک بسته بانک + یک arcade + چند sd برای کارت‌های واقعی */
 const QA_PKG = {
   id: 'qa-pkg-1', version: '1.0.0', status: 'published', titleFa: 'تمرین آزمایشی بانک',
   body: { goals: [], durationMin: [3, 6], roles: ['main'] }
@@ -154,8 +154,8 @@ try {
   });
   mark(!!inset, 'تب گزارش با فیلد سرچ رندر شد', inset ? `L=${inset.left} R=${inset.right}` : 'کارت سرچ یافت نشد');
   if (inset) {
-    mark(inset.left >= 8 && inset.right >= 8, 'سرچ دانش‌آموز به لبهٔ کارت چسبیده نیست (card__body با پدینگ)', `inset L=${inset.left} R=${inset.right}`);
-    mark(inset.cardBody, 'بدنهٔ کارت با کلاس استاندارد card__body', `cardBody=${inset.cardBody}`);
+    mark(inset.left >= 8 && inset.right >= 8, 'سرچ دانش‌آموز به لبه کارت چسبیده نیست (card__body با پدینگ)', `inset L=${inset.left} R=${inset.right}`);
+    mark(inset.cardBody, 'بدنه کارت با کلاس استاندارد card__body', `cardBody=${inset.cardBody}`);
   }
   await ctx1.close();
 
@@ -215,5 +215,5 @@ try {
   server.kill('SIGKILL');
 }
 console.log(results.join('\n'));
-console.log(ok ? `\nنتیجه: همهٔ سناریوهای موج ۱۵۸ سبز (${results.filter((r) => r.startsWith('PASS')).length} PASS)` : '\nنتیجه: FAIL — بالا را ببین');
+console.log(ok ? `\nنتیجه: همه سناریوهای موج ۱۵۸ سبز (${results.filter((r) => r.startsWith('PASS')).length} PASS)` : '\nنتیجه: FAIL — بالا را ببین');
 process.exit(ok ? 0 : 1);

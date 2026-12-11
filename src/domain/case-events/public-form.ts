@@ -82,9 +82,9 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
   let counter = 0;
   const total = model.sections.reduce((sum, s) => sum + s.items.filter((f) => f.kind !== 'longtext').length, 0);
   const isTeacherForm = model.audience === 'teacher' || !!model.teacherLabel;
-  const headTitle = isTeacherForm ? 'پرسش‌نامهٔ دانش‌آموز شما — فرم معلم' : 'پرسش‌نامهٔ فرزند شما';
+  const headTitle = isTeacherForm ? 'پرسش‌نامه دانش‌آموز شما — فرم معلم' : 'پرسش‌نامه فرزند شما';
   const headSub = model.studentName
-    ? (isTeacherForm ? `دربارهٔ دانش‌آموز: ${model.studentName}` : `دربارهٔ ${model.studentName}`)
+    ? (isTeacherForm ? `درباره دانش‌آموز: ${model.studentName}` : `درباره ${model.studentName}`)
     : '';
   const sections = model.sections.map((sec) => {
     const items = sec.items.map((f) => {
@@ -132,11 +132,11 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  /* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شدهٔ خودی (بدون URL بیرونی) — پیش‌تر فقط «اعلام» می‌شد و
+  /* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شده خودی (بدون URL بیرونی) — پیش‌تر فقط «اعلام» می‌شد و
      در عمل Tahoma رندر می‌شد؛ حالا با فایل متغیر خودی واقعاً لود می‌شود */
   @font-face { font-family: Vazirmatn; src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
                font-weight: 100 900; font-style: normal; font-display: swap; }
-  /* ۱.۲۷.۴۲ — عمودی‌چین‌شدن مرحله در صفحهٔ بلند (خواست کارفرما: «فرم دقیقاً وسط صفحه») —
+  /* ۱.۲۷.۴۲ — عمودی‌چین‌شدن مرحله در صفحه بلند (خواست کارفرما: «فرم دقیقاً وسط صفحه») —
      safe center در محتوای بلندتر از صفحه به start برمی‌گردد؛ بدون برشِ بالا */
   body { margin: 0; color: #12384f;
          font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; line-height: 1.8;
@@ -176,7 +176,7 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
   .opt { display: inline-flex; align-items: center; gap: 5px; background: #F7F3EA;
          border: 1px solid #E5DCCB; border-radius: 10px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
   .opt--wide { width: 100%; align-items: flex-start; }
-  /* ۱.۲۷.۴۰ — گزینهٔ انتخاب‌شده با گرادینت ملایم */
+  /* ۱.۲۷.۴۰ — گزینه انتخاب‌شده با گرادینت ملایم */
   .opt:has(input:checked) { background: linear-gradient(135deg,#D9EDF7,#E7E4FA); border-color: #229ED9; }
   .item--free .q { font-size: 14px; }
   textarea.free { width: 100%; border: 1px solid #E5DCCB; border-radius: 10px; padding: 10px 12px;
@@ -184,7 +184,7 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
   textarea.free:focus { outline: 2px solid #229ED9; outline-offset: -1px; }
   .focus { background: #FFF7E0; border: 1px solid #E8D48B; color: #6B5416; border-radius: 12px;
            padding: 11px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.9; }
-  /* ۱.۲۷.۴۰ — دکمهٔ ارسال گرادینتی هم‌زبان با فرم معرفی */
+  /* ۱.۲۷.۴۰ — دکمه ارسال گرادینتی هم‌زبان با فرم معرفی */
   .btn { display: block; width: 100%; border: 0; color: #fff;
          background: linear-gradient(135deg,#1c5d80 0%,#229ED9 100%);
          border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;

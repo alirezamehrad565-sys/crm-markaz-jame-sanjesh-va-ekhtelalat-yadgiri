@@ -2,7 +2,7 @@
 import { serverStateView, degradedReasonView, serverPortsView, unixJalaliView, unixAgeView, serverDiagnosticsText, copyTextToClipboard, unwrapEngineStatus, installServerStatusFeed, subscribeServerStatus, lastServerStatus, engineInvoke, resetServerStatusFeedForTests, serverAddressView, engineAppVersionGapView, engineGapShortView, makeServerCardPaint } from '../../public/assets/js/views/health-panel.js';
 
 describe('serverStateView — نگاشت حالت FSM موتور به برچسب/رنگ', () => {
-  it('هفت حالت شناخته‌شدهٔ قرارداد → برچسب فارسی و کلاس رنگ درست', () => {
+  it('هفت حالت شناخته‌شده قرارداد → برچسب فارسی و کلاس رنگ درست', () => {
     expect(serverStateView('Ready')).toMatchObject({ badge: 'badge--success', dot: 'dot--success', label: 'سرور محلی در حال اجرا' });
     expect(serverStateView('Degraded', 'games_unhealthy')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'سرور محلی ناتمام — بخش بازی‌ها ناسالم است' });
     expect(serverStateView('Failed')).toMatchObject({ badge: 'badge--error', dot: 'dot--error', label: 'سرور بالا نیامد' });
@@ -32,7 +32,7 @@ describe('serverStateView — نگاشت حالت FSM موتور به برچسب
 });
 
 describe('degradedReasonView — نگاشت دلیل ناتمامی موتور به فارسی', () => {
-  it('دلیل شناخته‌شدهٔ قرارداد → فارسی؛ ناشناخته/غایب → «دلیل نامشخص»', () => {
+  it('دلیل شناخته‌شده قرارداد → فارسی؛ ناشناخته/غایب → «دلیل نامشخص»', () => {
     expect(degradedReasonView('games_unhealthy')).toBe('بخش بازی‌ها ناسالم است');
     expect(degradedReasonView('other_reason')).toBe('دلیل نامشخص');
     expect(degradedReasonView(undefined)).toBe('دلیل نامشخص');
@@ -66,7 +66,7 @@ describe('unixJalaliView/unixAgeView — نگاشت مُهرهای unix پاکت
     expect(unixJalaliView(undefined)).toBe('—');
   });
 
-  it('سن آخرین رویداد خوانا؛ مُهر آیندهٔ عجیب → «—»', () => {
+  it('سن آخرین رویداد خوانا؛ مُهر آینده عجیب → «—»', () => {
     expect(unixAgeView(1730000123 - 30, NOW)).toBe('لحظه‌ها پیش');
     expect(unixAgeView(1730000123 - 1800, NOW)).toBe('۳۰ دقیقه پیش');
     expect(unixAgeView(1730000123 - 3660, NOW)).toBe('۱ ساعت پیش');
@@ -78,7 +78,7 @@ describe('unixJalaliView/unixAgeView — نگاشت مُهرهای unix پاکت
   });
 });
 
-describe('serverDiagnosticsText — رشتهٔ «کپی اطلاعات عیب‌یابی»', () => {
+describe('serverDiagnosticsText — رشته «کپی اطلاعات عیب‌یابی»', () => {
   it('پاکت کامل → نسخه + وضعیت FSM + دلیل + پورت‌ها (لاتین برای گزارش) + آخرین رویداد', () => {
     const text = serverDiagnosticsText({
       state: 'Ready',
@@ -90,7 +90,7 @@ describe('serverDiagnosticsText — رشتهٔ «کپی اطلاعات عیب‌
       appVersion: '1.27.6'
     });
     expect(text).toContain('اطلاعات عیب‌یابی — سرور محلی مرکز جامع');
-    expect(text).toContain('نسخهٔ اپ: 1.27.6');
+    expect(text).toContain('نسخه اپ: 1.27.6');
     expect(text).toContain('وضعیت FSM: Ready — سرور محلی در حال اجرا');
     expect(text).toContain('دلیل ناتمامی: —');
     expect(text).toContain('پورت‌ها: اصلی 8787 · بازی‌ها 8788');
@@ -103,7 +103,7 @@ describe('serverDiagnosticsText — رشتهٔ «کپی اطلاعات عیب‌
     expect(text).toContain('دلیل ناتمامی: بخش بازی‌ها ناسالم است');
     const empty = serverDiagnosticsText(null);
     expect(empty).toContain('وضعیت FSM: نامشخص');
-    expect(empty).toContain('نسخهٔ اپ: —');
+    expect(empty).toContain('نسخه اپ: —');
     expect(empty).toContain('پورت‌ها: اصلی — · بازی‌ها —');
     expect(serverDiagnosticsText('junk')).toContain('وضعیت FSM: نامشخص');
     expect(serverDiagnosticsText(undefined)).toBe(serverDiagnosticsText(null));
@@ -128,7 +128,7 @@ describe('copyTextToClipboard — گارد کامل بی‌DOM', () => {
   });
 });
 
-describe('engineInvoke — فرمان پوستهٔ میز با گارد', () => {
+describe('engineInvoke — فرمان پوسته میز با گارد', () => {
   it('بدون کانال __TAURI__ (مرورگر/آزمون) → {ok:false, reason:"no-tauri-channel"}', async () => {
     await expect(engineInvoke('engine_restart')).resolves.toMatchObject({ ok: false, reason: 'no-tauri-channel' });
     await expect(engineInvoke('open_data_dir')).resolves.toMatchObject({ ok: false, reason: 'no-tauri-channel' });
@@ -136,7 +136,7 @@ describe('engineInvoke — فرمان پوستهٔ میز با گارد', () => 
 });
 
 
-describe('installServerStatusFeed — بیرون پوستهٔ دسکتاپ no-op بی‌کرش', () => {
+describe('installServerStatusFeed — بیرون پوسته دسکتاپ no-op بی‌کرش', () => {
   it('بدون کانال __TAURI__ → نصب نمی‌شود؛ فراخوانی دوباره هم بی‌خطر است', () => {
     resetServerStatusFeedForTests();
     expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined();
@@ -240,12 +240,12 @@ describe('serverAddressView — آدرس سرور محلی برای کارت (خ
   });
 });
 
-describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای موتور محلی/برنامهٔ نمایش (خودتوضیحی موتور کهنه)', () => {
-  it('موتور قدیمی‌تر از برنامه → gap با متن دو جمله‌ای و هر دو نسخه (مقایسهٔ عددی نقطه‌ای — نه رشته‌ای)', () => {
+describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای موتور محلی/برنامه نمایش (خودتوضیحی موتور کهنه)', () => {
+  it('موتور قدیمی‌تر از برنامه → gap با متن دو جمله‌ای و هر دو نسخه (مقایسه عددی نقطه‌ای — نه رشته‌ای)', () => {
     const gap = engineAppVersionGapView('1.27.4', '1.27.11');
     expect(gap).not.toBeNull();
     expect(gap).toMatchObject({ engineVersion: '1.27.4', appVersion: '1.27.11' });
-    expect(gap.text).toContain('موتور محلی (1.27.4) قدیمی‌تر از برنامهٔ نمایش (1.27.11) است');
+    expect(gap.text).toContain('موتور محلی (1.27.4) قدیمی‌تر از برنامه نمایش (1.27.11) است');
     expect(gap.text).toContain('آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود');
     expect(gap.text).toContain('فایل اشغال است');
     expect(engineAppVersionGapView('1.26.9', '1.27.11')).toMatchObject({ engineVersion: '1.26.9' });
@@ -267,7 +267,7 @@ describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای مو
     expect(engineAppVersionGapView('١.٢٧.٤', '1.27.11')).toMatchObject({ engineVersion: '1.27.4' });
   });
 
-  it('هر نسخهٔ نامعلوم/خراب → null بی‌کرش؛ engineGapShortView متن کوتاه تا پیش از «؛» می‌دهد', () => {
+  it('هر نسخه نامعلوم/خراب → null بی‌کرش؛ engineGapShortView متن کوتاه تا پیش از «؛» می‌دهد', () => {
     expect(engineAppVersionGapView(null, '1.27.11')).toBeNull();
     expect(engineAppVersionGapView('1.27.4', null)).toBeNull();
     expect(engineAppVersionGapView(undefined, undefined)).toBeNull();
@@ -276,7 +276,7 @@ describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای مو
     expect(engineAppVersionGapView('1.27.4', {} as unknown as string)).toBeNull();
     const gap = engineAppVersionGapView('1.27.4', '1.27.11');
     const short = engineGapShortView(gap);
-    expect(short).toBe('موتور محلی (1.27.4) قدیمی‌تر از برنامهٔ نمایش (1.27.11) است — آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود');
+    expect(short).toBe('موتور محلی (1.27.4) قدیمی‌تر از برنامه نمایش (1.27.11) است — آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود');
     expect(short).not.toContain('؛');
     expect(engineGapShortView(null)).toBeNull();
     expect(engineGapShortView({ text: '' })).toBeNull();
@@ -360,7 +360,7 @@ function findButton(root: FakeNode, label: string): FakeNode | null {
   return allNodes(root).find((n) => n.tagName === 'BUTTON' && textOf(n).includes(label)) ?? null;
 }
 
-describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محلی» با بدنهٔ جدا از DOM (اشکال گزارش‌شدهٔ کارفرما)', () => {
+describe('makeServerCardPaint — پرِ اولیه کارت «سرور محلی» با بدنه جدا از DOM (اشکال گزارش‌شده کارفرما)', () => {
   const makeCtx = () => ({
     engineRestartAction: async () => {},
     openDataDirAction: async () => {},
@@ -377,12 +377,12 @@ describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محل
       paint(null, true);
       expect(body.children.length).toBeGreaterThan(0);
       const t = textOf(body);
-      expect(t).toContain('وضعیت هنوز از پوستهٔ برنامه نرسیده');
+      expect(t).toContain('وضعیت هنوز از پوسته برنامه نرسیده');
       expect(t).toContain('وضعیت نامشخص');
       expect(t).toContain('آدرس محلی');
       expect(t).toContain('http://127.0.0.1:۸۷۸۷');
       expect(t).toContain('پورت پیش‌فرض — پس از رسیدن وضعیت پوسته، آدرس دقیق می‌شود');
-      for (const label of ['راه‌اندازی دوباره', 'بازکردن پوشهٔ داده', 'کپی اطلاعات عیب‌یابی']) {
+      for (const label of ['راه‌اندازی دوباره', 'بازکردن پوشه داده', 'کپی اطلاعات عیب‌یابی']) {
         expect(findButton(body, label)).not.toBeNull();
       }
       expect(findButton(body, 'کپی آدرس')).not.toBeNull();
@@ -390,7 +390,7 @@ describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محل
     } finally { restore(); }
   });
 
-  it('گارد فقط برای emitهای feed است: emit با بدنهٔ جدا → اشتراک کهنه بسته و بدنه دست‌نخورده؛ با بدنهٔ وصل → پُر می‌شود', () => {
+  it('گارد فقط برای emitهای feed است: emit با بدنه جدا → اشتراک کهنه بسته و بدنه دست‌نخورده؛ با بدنه وصل → پُر می‌شود', () => {
     const restore = installFakeDom();
     try {
       const body = new FakeNode('div');
@@ -409,7 +409,7 @@ describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محل
       const t = textOf(body);
       expect(t).toContain('سرور محلی روشن است');
       expect(t).toContain('http://127.0.0.1:۸۹۰۱');
-      expect(t).not.toContain('وضعیت هنوز از پوستهٔ برنامه نرسیده');
+      expect(t).not.toContain('وضعیت هنوز از پوسته برنامه نرسیده');
       expect(t).not.toContain('پورت پیش‌فرض');
     } finally { restore(); }
   });

@@ -6,12 +6,12 @@ describe('weekStartOfYmd (شنبه‌محور)', () => {
     expect(weekStartOfYmd('2026-10-03')).toBe('2026-10-03');
   });
 
-  it('W2: وسط هفته به شنبهٔ همان هفته برمی‌گردد', () => {
+  it('W2: وسط هفته به شنبه همان هفته برمی‌گردد', () => {
     expect(weekStartOfYmd('2026-10-05')).toBe('2026-10-03');
     expect(weekStartOfYmd('2026-10-09')).toBe('2026-10-03');
   });
 
-  it('W3: یکشنبه به شنبهٔ قبل برمی‌گردد (هفته شنبه شروع می‌شود)', () => {
+  it('W3: یکشنبه به شنبه قبل برمی‌گردد (هفته شنبه شروع می‌شود)', () => {
     expect(weekStartOfYmd('2026-10-04')).toBe('2026-10-03');
   });
 });
@@ -19,13 +19,13 @@ describe('weekStartOfYmd (شنبه‌محور)', () => {
 describe('buildWeeklyTrend', () => {
   const base = '2026-10-03';
 
-  it('W4: هفتهٔ خالی صفر می‌دهد — بدون پرش هفته', () => {
+  it('W4: هفته خالی صفر می‌دهد — بدون پرش هفته', () => {
     const weeks = buildWeeklyTrend([], [], base, '2026-10-16');
     expect(weeks).toHaveLength(2);
     expect(weeks[0]).toEqual({ weekStart: base, sessions: 0, completed: 0, cancelled: 0, attendanceRate: null });
   });
 
-  it('W5: نوبت‌ها به هفتهٔ درست می‌روند — لغوشده جزو sessions نیست', () => {
+  it('W5: نوبت‌ها به هفته درست می‌روند — لغوشده جزو sessions نیست', () => {
     const appts = [
       { startAt: '2026-10-03T06:00:00.000Z', status: 'scheduled' },
       { startAt: '2026-10-04T06:00:00.000Z', status: 'scheduled' },
@@ -39,7 +39,7 @@ describe('buildWeeklyTrend', () => {
     expect(weeks[0].cancelled).toBe(1);
   });
 
-  it('W5b: «جلسات تکمیل‌شده» بر پایهٔ حضور — همهٔ دانش‌آموزان حاضر/تأخیر = تکمیل؛ غایب یا درانتظار = نه', () => {
+  it('W5b: «جلسات تکمیل‌شده» بر پایه حضور — همه دانش‌آموزان حاضر/تأخیر = تکمیل؛ غایب یا درانتظار = نه', () => {
     const appts = [
       { startAt: '2026-10-03T06:00:00.000Z', status: 'scheduled' },
       { startAt: '2026-10-04T06:00:00.000Z', status: 'scheduled' },

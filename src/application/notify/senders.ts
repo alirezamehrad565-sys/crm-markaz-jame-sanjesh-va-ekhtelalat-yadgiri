@@ -73,7 +73,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
       );
       const targets = [...new Set([...linkRows.map((r) => r.chat_id), ...prefRows.map((r) => r.chat_id)])];
       if (targets.length === 0) {
-        throw new ConflictError('خانوادهٔ این دانش‌آموز هنوز بات را متصل نکرده است — ابتدا در تب ارتباطات «لینک اتصال خانواده» بسازید و به آنها بدهید');
+        throw new ConflictError('خانواده این دانش‌آموز هنوز بات را متصل نکرده است — ابتدا در تب ارتباطات «لینک اتصال خانواده» بسازید و به آنها بدهید');
       }
 
       const clinicName = await deps.settings.getClinicName();

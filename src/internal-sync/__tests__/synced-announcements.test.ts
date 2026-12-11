@@ -31,7 +31,7 @@ describe('/api/internal/sync/announcements — فهرست نمایشی (rust-f15
       const api = new Api(A).withToken(managerToken);
       const ing = await api.post('/api/internal/sync/ingest', {
         items: [
-          item('a-old', { title: 'جلسهٔ اولیا', body: 'شنبه ساعت ۱۰', published_at: '2026-11-10T08:00:00Z' }),
+          item('a-old', { title: 'جلسه اولیا', body: 'شنبه ساعت ۱۰', published_at: '2026-11-10T08:00:00Z' }),
           item('a-new', { title: 'تعطیلی مرکز', body: 'چهارشنبه', published_at: '2026-11-18T09:00:00Z' }),
           item('a-nodate', { title: 'بدون تاریخ انتشار' })
         ]
@@ -57,7 +57,7 @@ describe('/api/internal/sync/announcements — فهرست نمایشی (rust-f15
       expect(rows.some((r) => r.id === 'a-empty')).toBe(false);
     });
 
-    it('هر نقش کارمندی دسترسی دارد (نمایشی — بدون دادهٔ بالینی)', async () => {
+    it('هر نقش کارمندی دسترسی دارد (نمایشی — بدون داده بالینی)', async () => {
       const api = new Api(A).withToken(therapistToken);
       const res = await api.get('/api/internal/sync/announcements');
       expect(res.status).toBe(200);

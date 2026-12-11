@@ -38,7 +38,7 @@ function referenceRun() {
   return { scored, evidence };
 }
 
-describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمونهٔ طلایی)', () => {
+describe('خلاصه جلسه — مجموع‌ها و درصدها (نمونه طلایی)', () => {
   const { scored, evidence } = referenceRun();
   const s = summarizeAttempts(scored, evidence, 8);
 
@@ -52,7 +52,7 @@ describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمون�
     expect(s.totals.omission).toBe(2);
   });
 
-  it('درصدهای نسبی طبق دفترچهٔ وظیفه §۵', () => {
+  it('درصدهای نسبی طبق دفترچه وظیفه §۵', () => {
     expect(s.pct.correct_go).toBe(80);
     expect(s.pct.correct_nogo).toBe(83.33);
     expect(s.pct.commission).toBe(16.67);
@@ -60,7 +60,7 @@ describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمون�
     expect(s.pct.accuracy).toBe(81.25);
   });
 
-  it('RT: میانه/میانگین/SD/دامنه/تعداد — CV با ۸ دادهٔ درست حاضر است', () => {
+  it('RT: میانه/میانگین/SD/دامنه/تعداد — CV با ۸ داده درست حاضر است', () => {
     expect(s.rt.median).toBe(575);
     expect(s.rt.mean).toBe(575);
     expect(s.rt.min).toBe(400);
@@ -91,7 +91,7 @@ describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمون�
   });
 });
 
-describe('قاعدهٔ دامنهٔ صفر — صادقانه null، نه صفرِ ساختگی', () => {
+describe('قاعده دامنه صفر — صادقانه null، نه صفرِ ساختگی', () => {
   it('بدون نوگو: commission% و correct_nogo% تهی + ردیابی دلیل', () => {
     const items = [{ id: 'g1', phase: 'probe', type: 'touch_report', correct_touch: true }] as MissionItem[];
     const mm = missionOf(items);
@@ -115,7 +115,7 @@ describe('قاعدهٔ دامنهٔ صفر — صادقانه null، نه صفر
     expect(s.zero_denominator.some((x) => x.includes('go=0'))).toBe(true);
   });
 
-  it('CV با دادهٔ کم (۴ RT) صادقانه null است', () => {
+  it('CV با داده کم (۴ RT) صادقانه null است', () => {
     const items = referenceItems();
     const mm = missionOf(items);
     const scored = [500, 520, 480, 510].map((rt, i) => scoreAttempt(mm.items[i], mm, { touched: true }, rt));
@@ -125,7 +125,7 @@ describe('قاعدهٔ دامنهٔ صفر — صادقانه null، نه صفر
     expect(s.rt.sd).not.toBeNull();
   });
 
-  it('جلسهٔ تهی: همه‌چیز تهی، نه صفر — بدون خطا', () => {
+  it('جلسه تهی: همه‌چیز تهی، نه صفر — بدون خطا', () => {
     const s = summarizeAttempts([], [], 24);
     expect(s.totals.total).toBe(0);
     expect(s.pct.accuracy).toBeNull();
@@ -135,7 +135,7 @@ describe('قاعدهٔ دامنهٔ صفر — صادقانه null، نه صفر
   });
 });
 
-describe('گارد عنصر تهی در آرایهٔ شواهد (P3-1 موج ۲)', () => {
+describe('گارد عنصر تهی در آرایه شواهد (P3-1 موج ۲)', () => {
   it('null/undefined/غیرشیء در شواهد: بدون TypeError — سالم‌ها جمع می‌شوند و پرچم ثبت می‌شود', () => {
     const items = referenceItems();
     const mm = missionOf(items);
@@ -152,7 +152,7 @@ describe('گارد عنصر تهی در آرایهٔ شواهد (P3-1 موج ۲)
     expect(s.zero_denominator.some((x) => x.includes('4 عنصر تهی'))).toBe(true);
   });
 
-  it('نمونهٔ حداقلی بازتولید موج ۲ ([null]): بدون کرش و با جمع صفر — نه NaN', () => {
+  it('نمونه حداقلی بازتولید موج ۲ ([null]): بدون کرش و با جمع صفر — نه NaN', () => {
     expect(() => summarizeAttempts([], [null as unknown as AttemptEvidence], 24)).not.toThrow();
     const s = summarizeAttempts([], [null as unknown as AttemptEvidence], 24);
     expect(s.totals.total).toBe(0);

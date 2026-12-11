@@ -105,7 +105,7 @@ function annRow(a, refresh) {
 
   const groupConfirm = async (target) => confirmModal({
     title: 'ارسال گروهی با بات',
-    message: target === 'staff' ? 'اعلان برای همهٔ همکاران فعال ارسال می‌شود. ادامه می‌دهید؟' : 'اعلان برای همهٔ خانواده‌های متصل ارسال می‌شود. ادامه می‌دهید؟',
+    message: target === 'staff' ? 'اعلان برای همه همکاران فعال ارسال می‌شود. ادامه می‌دهید؟' : 'اعلان برای همه خانواده‌های متصل ارسال می‌شود. ادامه می‌دهید؟',
     confirmLabel: 'ارسال'
   });
   sendStaff.addEventListener('click', async () => {

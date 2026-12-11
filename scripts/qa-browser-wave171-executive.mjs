@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave171-executive.mjs — اثبات مرورگری دستهٔ «حل مسئله و انعطاف» (موج ۱.۲۷.۱۷۱)
+  qa-browser-wave171-executive.mjs — اثبات مرورگری دسته «حل مسئله و انعطاف» (موج ۱.۲۷.۱۷۱)
   پذیرش‌ها:
-    ۱) بانک «مسیر پیوند» در ۳۷۵×۶۶۷ و ۳۷۵×۳۹۰ — صحنهٔ داخل دید، اسکرول صفر، صفر خطای کنسول واقعی،
+    ۱) بانک «مسیر پیوند» در ۳۷۵×۶۶۷ و ۳۷۵×۳۹۰ — صحنه داخل دید، اسکرول صفر، صفر خطای کنسول واقعی،
        rtl، صفر ارقام لاتین، صفر ایموجی خام.
-    ۲) ستاره‌قفل رفع شد: با خطا پنل «مسیر کامل شد» یک طلایی + دو خالیِ واقعی (fill محاسبه‌شدهٔ
-       ستارهٔ خالی none و خط muted) — بازخورد ۱/۲/۳ ستاره بالاخره به چشم می‌رسد (ممیزی F1).
-    ۳) قاب کوتاه لنداسکیپ: بورد calc(100dvh-110px)≈۲۸۰px، نقطهٔ ۵۲px ثابت فشرده، پنل شناور داخل
+    ۲) ستاره‌قفل رفع شد: با خطا پنل «مسیر کامل شد» یک طلایی + دو خالیِ واقعی (fill محاسبه‌شده
+       ستاره خالی none و خط muted) — بازخورد ۱/۲/۳ ستاره بالاخره به چشم می‌رسد (ممیزی F1).
+    ۳) قاب کوتاه لنداسکیپ: بورد calc(100dvh-110px)≈۲۸۰px، نقطه ۵۲px ثابت فشرده، پنل شناور داخل
        دید، دور کامل تمیز سه‌ستاره (ممیزی F2 + گارانتی بی‌همپوشانی).
     ۴) پنج تمرین وندور (path/switch/sorting/towers/resources): ریدایرکت با ex= درست، متن معرفی بی
-       ایموجی خام (اطلس)، صحنهٔ شروع داخل دید، صفر خطای کنسول واقعی، rtl، اثبات نگاشت FD.
+       ایموجی خام (اطلس)، صحنه شروع داخل دید، صفر خطای کنسول واقعی، rtl، اثبات نگاشت FD.
     ۵) پچ‌های بایتی موج ۱۷۱ به‌رفتاری: مسیر اعداد در دور تمرینی حروف فارسی «ابپتثج…» را رندر می‌کند
-       (نه A..M) و کارت نتیجهٔ دسته‌بندی واحد «ثانیه» دارد (باندل‌سنجی)؛ نمادهای محتوایی
+       (نه A..M) و کارت نتیجه دسته‌بندی واحد «ثانیه» دارد (باندل‌سنجی)؛ نمادهای محتوایی
        (●★▲■ دسته‌بندی، کالاهای بساط بازار) دست‌نخورده‌اند.
   اجرا: node scripts/qa-browser-wave171-executive.mjs
 */
@@ -58,8 +58,8 @@ try {
       txt: (document.body.innerText || '')
     }));
     mark(base.rtl, 'مسیر پیوند ۶۶۷ — dir=rtl', String(base.rtl));
-    mark(errors.length === 0, 'مسیر پیوند ۶۶۷ — صفر خطای کنسول واقعی (پردهٔ شروع)', errors.join(' | ') || 'clean');
-    mark((base.txt.match(/[0-9]/g) || []).length === 0, 'مسیر پیوند ۶۶۷ — صفر ارقام لاتین در پردهٔ شروع', `latin=${(base.txt.match(/[0-9]/g) || []).length}`);
+    mark(errors.length === 0, 'مسیر پیوند ۶۶۷ — صفر خطای کنسول واقعی (پرده شروع)', errors.join(' | ') || 'clean');
+    mark((base.txt.match(/[0-9]/g) || []).length === 0, 'مسیر پیوند ۶۶۷ — صفر ارقام لاتین در پرده شروع', `latin=${(base.txt.match(/[0-9]/g) || []).length}`);
     mark((base.txt.match(/[\u{1F300}-\u{1FAFF}]/gu) || []).length === 0, 'مسیر پیوند ۶۶۷ — صفر ایموجی خام', 'clean');
     await page.locator('#trail-start').first().click();
     await page.waitForTimeout(600);
@@ -101,9 +101,9 @@ try {
     });
     mark(done.ok === true, 'مسیر پیوند ۶۶۷ — دور کامل سطح ۱ با دو خطای عمدی', JSON.stringify(done));
     mark(stars && !stars.hidden, 'مسیر پیوند ۶۶۷ — پنل «مسیر کامل شد» باز شد', `hidden=${stars ? stars.hidden : 'no-panel'}`);
-    mark(stars && stars.gold === 1, 'مسیر پیوند ۶۶۷ — یک ستارهٔ طلایی برای دورِ باخطا (قاعدهٔ ۱/۲/۳ ستاره)', `gold=${stars ? stars.gold : '?'}`);
-    mark(stars && stars.emptyTrueNone === 2, 'مسیر پیوند ۶۶۷ — دو ستارهٔ خالی واقعاً خالی (رفع ستاره‌قفل F1)', `emptyNone=${stars ? stars.emptyTrueNone : '?'}`);
-    mark(stars && stars.emptyStrokeMuted === 2, 'مسیر پیوند ۶۶۷ — خط ستارهٔ خالی muted است نه طلایی', `muted=${stars ? stars.emptyStrokeMuted : '?'}`);
+    mark(stars && stars.gold === 1, 'مسیر پیوند ۶۶۷ — یک ستاره طلایی برای دورِ باخطا (قاعده ۱/۲/۳ ستاره)', `gold=${stars ? stars.gold : '?'}`);
+    mark(stars && stars.emptyTrueNone === 2, 'مسیر پیوند ۶۶۷ — دو ستاره خالی واقعاً خالی (رفع ستاره‌قفل F1)', `emptyNone=${stars ? stars.emptyTrueNone : '?'}`);
+    mark(stars && stars.emptyStrokeMuted === 2, 'مسیر پیوند ۶۶۷ — خط ستاره خالی muted است نه طلایی', `muted=${stars ? stars.emptyStrokeMuted : '?'}`);
     mark(stars && stars.panelInView, 'مسیر پیوند ۶۶۷ — پنل شناور داخل دید در پرتره', `panel=${stars ? stars.panelBox : '?'}`);
     mark(errors.length === 0, 'مسیر پیوند ۶۶۷ — صفر خطای کنسول واقعی در جریان بازی', errors.join(' | ') || 'clean');
     await page.close();
@@ -157,16 +157,16 @@ try {
         scroll: Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       };
     });
-    mark(run.ok && run.dotSize === 52, 'مسیر پیوند ۳۹۰ — نقطهٔ فشردهٔ ۵۲px در قاب کوتاه (ثابت SHORT)', `dotSize=${run.dotSize}`);
+    mark(run.ok && run.dotSize === 52, 'مسیر پیوند ۳۹۰ — نقطه فشرده ۵۲px در قاب کوتاه (ثابت SHORT)', `dotSize=${run.dotSize}`);
     mark(run.ok, 'مسیر پیوند ۳۹۰ — دور کامل تمیز (بی‌خطا بی‌مکث)', JSON.stringify(run));
-    mark(stars390 && stars390.gold === 3 && stars390.none === 0, 'مسیر پیوند ۳۹۰ — سه ستارهٔ طلایی برای دور تمیز', `gold=${stars390 ? stars390.gold : '?'} none=${stars390 ? stars390.none : '?'}`);
+    mark(stars390 && stars390.gold === 3 && stars390.none === 0, 'مسیر پیوند ۳۹۰ — سه ستاره طلایی برای دور تمیز', `gold=${stars390 ? stars390.gold : '?'} none=${stars390 ? stars390.none : '?'}`);
     mark(stars390 && stars390.panelInView, 'مسیر پیوند ۳۹۰ — پنل شناور داخل دید در لنداسکیپ', `scroll=${stars390 ? stars390.scroll : '?'}`);
     mark(stars390 && stars390.scroll <= 24, 'مسیر پیوند ۳۹۰ — با پنل باز اسکرول ≤۲۴', `scroll=${stars390 ? stars390.scroll : '?'}`);
     mark(errors.length === 0, 'مسیر پیوند ۳۹۰ — صفر خطای کنسول واقعی در قاب کوتاه', errors.join(' | ') || 'clean');
     await page.close();
   }
 
-  /* ---------- بخش ۳: پنج تمرین وندور دستهٔ حل مسئله ---------- */
+  /* ---------- بخش ۳: پنج تمرین وندور دسته حل مسئله ---------- */
   {
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, locale: 'fa' });
     const errors = [];
@@ -176,9 +176,9 @@ try {
 
     const bundle = fs.readFileSync(ROOT + '/public/play/sd/assets/exercises-C_E8AF3k.js', 'utf8');
     const uiJs = fs.readFileSync(ROOT + '/public/play/sd/assets/sd-fa-ui.js', 'utf8');
-    mark(bundle.includes('score:(r[0]+r[1]+r[2])/3') && !bundle.includes('score:(r[0]+r[1])/3'), 'پچ ۱ — سقف نمرهٔ مسیر اعداد: میانگین سه صفحهٔ کامل', 'score/3-of-3');
+    mark(bundle.includes('score:(r[0]+r[1]+r[2])/3') && !bundle.includes('score:(r[0]+r[1])/3'), 'پچ ۱ — سقف نمره مسیر اعداد: میانگین سه صفحه کامل', 'score/3-of-3');
     mark(bundle.includes('ابپتثجچحخدذرز') && !bundle.includes('ABCDEFGHIJKLM'), 'پچ ۲ — محرک یکی‌درمیان: الفبای فارسی سیزده‌حرفی', 'ابپتثج…');
-    mark(bundle.includes('} · ${se} ثانیه`') && !bundle.includes('} · ${se} s`'), 'پچ ۳ — کارت نتیجهٔ دسته‌بندی: واحد «ثانیه»', 'ثانیه');
+    mark(bundle.includes('} · ${se} ثانیه`') && !bundle.includes('} · ${se} s`'), 'پچ ۳ — کارت نتیجه دسته‌بندی: واحد «ثانیه»', 'ثانیه');
     mark(uiJs.includes("'\\u{1F389}':"), 'اطلس — مدخل وکتور 🎉 (U+1F389) افزوده شد', 'ICONS.1F389');
 
     const EXS = [
@@ -211,12 +211,12 @@ try {
           rtl: document.documentElement.dir === 'rtl'
         };
       });
-      mark(intro.rtl, `${ex.name} — dir=rtl روی صفحهٔ وندور`, String(intro.rtl));
+      mark(intro.rtl, `${ex.name} — dir=rtl روی صفحه وندور`, String(intro.rtl));
       mark(errors.length === 0, `${ex.name} — صفر خطای کنسول واقعی (متن معرفی)`, errors.join(' | ') || 'clean');
       mark(intro.emoji === '', `${ex.name} — صفر ایموجی خام در متن معرفی (نمادهای محتوای تمرین عمداً بیرون ردیف معرفی‌اند)`, intro.emoji || 'clean');
       mark(intro.fdMap, `${ex.name} — نگاشت FD: کدپوینت «5» با گلیف «۵» یکی`, String(intro.fdMap));
 
-      /* شروع تمرین و صحنهٔ تعاملی داخل دید — وندور پیش از صحنه شمارش معکوس ~۳ثانیه‌ای دارد */
+      /* شروع تمرین و صحنه تعاملی داخل دید — وندور پیش از صحنه شمارش معکوس ~۳ثانیه‌ای دارد */
       errors.length = 0;
       const clicked = await page.evaluate(() => {
         const btn = [...document.querySelectorAll('button')].find((b) => /^(شروع|شروع بازی|بزن بریم|ادامه)/.test((b.textContent || '').trim()));
@@ -240,12 +240,12 @@ try {
           scroll: Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
         };
       }, ex.scene);
-      mark(Boolean(clicked) && ready && scene && scene.inView && scene.scroll <= 40, `${ex.name} — صحنهٔ تعاملی داخل دید در ۳۷۵px`, `btn=${clicked || '-'} scene=${scene ? scene.box + ' scroll=' + scene.scroll : 'no'}`);
+      mark(Boolean(clicked) && ready && scene && scene.inView && scene.scroll <= 40, `${ex.name} — صحنه تعاملی داخل دید در ۳۷۵px`, `btn=${clicked || '-'} scene=${scene ? scene.box + ' scroll=' + scene.scroll : 'no'}`);
       mark(errors.length === 0, `${ex.name} — صفر خطای کنسول واقعی (صحنه)`, errors.join(' | ') || 'clean');
     }
 
-    /* پچ ۲ به‌رفتاری: «مسیر اعداد» از سطح ۴ یک‌درمیان است — دو صفحهٔ اول تمیز و
-       سریع بازی می‌شود تا سطح ۴ برسد؛ صفحهٔ سوم باید حروف فارسی (ابپتثج…) رندر کند،
+    /* پچ ۲ به‌رفتاری: «مسیر اعداد» از سطح ۴ یک‌درمیان است — دو صفحه اول تمیز و
+       سریع بازی می‌شود تا سطح ۴ برسد؛ صفحه سوم باید حروف فارسی (ابپتثج…) رندر کند،
        نه A..M. برچسب ارقام نودها کدپوینت لاتین است (FD بصری فارسی می‌رندر کند). */
     errors.length = 0;
     await page.goto(`${BASE}/play/sd/?ex=path`, { waitUntil: 'load', timeout: 20000 });
@@ -297,8 +297,8 @@ try {
         latinDigits: [...new Set(joined.match(/[0-9]/g) || [])]
       };
     });
-    mark(pathFlow.ok && pathFlow.page3Labels.length >= 16, 'مسیر اعداد — سه صفحهٔ نردبان تا سطح ۴ بازی شد', `page3=${pathFlow.page3Labels ? pathFlow.page3Labels.length : 0}`);
-    mark(pathFlow.ok && pathFlow.letters.length >= 6 && pathFlow.latinLetters.length === 0, 'پچ ۲ رفتاری — صفحهٔ سطح ۴ حرف فارسی (ا ب پ…) رندر می‌کند نه لاتین', `letters=${(pathFlow.letters || []).join('')} latinL=${(pathFlow.latinLetters || []).join('')}`);
+    mark(pathFlow.ok && pathFlow.page3Labels.length >= 16, 'مسیر اعداد — سه صفحه نردبان تا سطح ۴ بازی شد', `page3=${pathFlow.page3Labels ? pathFlow.page3Labels.length : 0}`);
+    mark(pathFlow.ok && pathFlow.letters.length >= 6 && pathFlow.latinLetters.length === 0, 'پچ ۲ رفتاری — صفحه سطح ۴ حرف فارسی (ا ب پ…) رندر می‌کند نه لاتین', `letters=${(pathFlow.letters || []).join('')} latinL=${(pathFlow.latinLetters || []).join('')}`);
     mark(errors.length === 0, 'مسیر اعداد — صفر خطای کنسول واقعی در جریان بازی', errors.join(' | ') || 'clean');
 
     /* نمادهای محتوایی دست‌نخورده: دسته‌بندی ●★▲■ و کالاهای بساط بازار */

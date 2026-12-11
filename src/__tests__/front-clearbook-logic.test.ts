@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // @ts-ignore
 import { STATUS_LABELS, jalaliPartsOf, ymdOfJalali, schoolYearOf, schoolYearBounds, schoolYearLabel, monthKeyOf, monthLabelOf, dateLabelOf, rangeLabel, monthSpanBetween } from '../../public/assets/js/views/clearbook.js';
 
-describe('منطق خالص تقویم شمسی دفترچهٔ شفاف (clearbook.js — behavioral)', () => {
+describe('منطق خالص تقویم شمسی دفترچه شفاف (clearbook.js — behavioral)', () => {
   it('گرد رفت جلالی↔گرگوری روی چند تاریخ مرزی', () => {
     for (const ymd of ['2026-11-25', '2025-03-21', '2024-02-29', '2025-09-23', '2026-09-22', '2025-12-22']) {
       expect(ymdOfJalali(jalaliPartsOf(ymd))).toBe(ymd);

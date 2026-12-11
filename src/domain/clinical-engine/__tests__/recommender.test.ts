@@ -118,8 +118,8 @@ function uniformEngine(fsiq: number, scatter = 2): Record<string, unknown> {
 
 const TOOL = PLAN_TOOL_KEYS;
 
-describe('قاعدهٔ ۰ — باتری پایهٔ غربال عمومی (همیشه‌برقرار)', () => {
-  it('پروندهٔ خالی → فقط SDQ والد + معلم با اولویت core و پلن تکی + پانویس خط قرمز', () => {
+describe('قاعده ۰ — باتری پایه غربال عمومی (همیشه‌برقرار)', () => {
+  it('پرونده خالی → فقط SDQ والد + معلم با اولویت core و پلن تکی + پانویس خط قرمز', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([]));
     expect(plan.items.map((i) => i.toolKey)).toEqual([TOOL.sdqP, TOOL.sdqT]);
     expect(plan.items.every((i) => i.priority === 'core' && i.reasonFa.length > 10 && i.hypothesisKeys.length >= 1)).toBe(true);
@@ -134,8 +134,8 @@ describe('قاعدهٔ ۰ — باتری پایهٔ غربال عمومی (هم�
   });
 });
 
-describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطباقی از ID (§۳.۱)', () => {
-  it('FSIQ ۷۸ یکنواخت بدون انطباق → سه پروب + سنجهٔ انطباق + باتری رفتاری (SDQ والد/معلم) + شرح‌حال v3؛ بدون چک‌لیست ملاکی (بدون فرم جامع)', () => {
+describe('قاعده ۵ — پلن دیرآموز (BIF) + تفکیک انطباقی از ID (§۳.۱)', () => {
+  it('FSIQ ۷۸ یکنواخت بدون انطباق → سه پروب + سنجه انطباق + باتری رفتاری (SDQ والد/معلم) + شرح‌حال v3؛ بدون چک‌لیست ملاکی (بدون فرم جامع)', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(78))]));
     const keys = plan.items.map((i) => i.toolKey);
     expect(keys).toEqual(expect.arrayContaining([TOOL.probeRead, TOOL.probeWrite, TOOL.probeCalc, TOOL.idAdapt, TOOL.anamnesisV3, TOOL.sdqP, TOOL.sdqT]));
@@ -152,10 +152,10 @@ describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطب�
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.anamnesisV3);
   });
 
-  it('هم‌بودی یادگیری (سیگنال v3) → چک‌لیست ملاکی همان حوزه core (فقط با نشانهٔ هم‌بودی)', () => {
+  it('هم‌بودی یادگیری (سیگنال v3) → چک‌لیست ملاکی همان حوزه core (فقط با نشانه هم‌بودی)', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(uniformEngine(78)),
-      anamV3({ sld_read_concern: 'زیاد — نگران‌کننده', decline_scope: 'همهٔ درس‌ها با هم افت کرده‌اند' })
+      anamV3({ sld_read_concern: 'زیاد — نگران‌کننده', decline_scope: 'همه درس‌ها با هم افت کرده‌اند' })
     ]));
     const read = plan.items.find((i) => i.toolKey === TOOL.sldRead);
     expect(read?.priority).toBe('core');
@@ -185,7 +185,7 @@ describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطب�
     expect(plan.basis).toContain('ناتوانی هوشی');
   });
 
-  it('FSIQ ۶۵ + انطباق ثبت‌نشده → سنجهٔ انطباق روزمره برای تفکیک؛ مسیر ID مهر نمی‌شود ()', () => {
+  it('FSIQ ۶۵ + انطباق ثبت‌نشده → سنجه انطباق روزمره برای تفکیک؛ مسیر ID مهر نمی‌شود ()', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(65))]));
     expect(plan.items.map((i) => i.toolKey)).toEqual([TOOL.idAdapt, TOOL.sdqP, TOOL.sdqT]);
     expect(plan.items[0].reasonFa).toContain('تفکیک');
@@ -208,8 +208,8 @@ describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطب�
   });
 });
 
-describe('قاعدهٔ مرزی — ۸۵–۸۹ یکنواخت (LOW_BORDER)', () => {
-  it('FSIQ ۸۷ یکنواخت → فقط باتری پایه؛ بدون پروب/چک‌لیست سنگین + توصیهٔ پایش «مرز پایین»', () => {
+describe('قاعده مرزی — ۸۵–۸۹ یکنواخت (LOW_BORDER)', () => {
+  it('FSIQ ۸۷ یکنواخت → فقط باتری پایه؛ بدون پروب/چک‌لیست سنگین + توصیه پایش «مرز پایین»', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(87))]));
     const keys = plan.items.map((i) => i.toolKey);
     expect(keys).toEqual([TOOL.sdqP, TOOL.sdqT]);
@@ -220,7 +220,7 @@ describe('قاعدهٔ مرزی — ۸۵–۸۹ یکنواخت (LOW_BORDER)', ()
 });
 
 describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از مسیر دیرآموز)', () => {
-  it('قاعدهٔ ۱ — گپ توجه دو-شاخصی (WMI ≥۱۰ و PSI ≥۵ زیر توان) → SNAP والد+معلم core و SDQ معلم', () => {
+  it('قاعده ۱ — گپ توجه دو-شاخصی (WMI ≥۱۰ و PSI ≥۵ زیر توان) → SNAP والد+معلم core و SDQ معلم', () => {
     const engine = wechslerEngine({ fsiq: 100, vci: 110, pri: 108, wmi: 97, psi: 102, subs: { DS: 6 }, scatter: 11 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     const snapP = plan.items.find((i) => i.toolKey === TOOL.snapP);
@@ -232,13 +232,13 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.basis).toContain('توجه');
   });
 
-  it('قاعدهٔ ۱ — گپ تک‌شاخصی (فقط WMI ≥۱۰) کافی نیست (دو شاخص جدا در سند)', () => {
+  it('قاعده ۱ — گپ تک‌شاخصی (فقط WMI ≥۱۰) کافی نیست (دو شاخص جدا در سند)', () => {
     const engine = wechslerEngine({ fsiq: 100, vci: 108, pri: 106, wmi: 94, psi: 104, scatter: 10 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.snapP);
   });
 
-  it('قاعدهٔ ۲ — گپ + الگوی ACID بدون شکایت مشخص → چک‌لیست خواندن (حوزهٔ کلاسیک) + پروب خواندن core', () => {
+  it('قاعده ۲ — گپ + الگوی ACID بدون شکایت مشخص → چک‌لیست خواندن (حوزه کلاسیک) + پروب خواندن core', () => {
     const engine = wechslerEngine({ fsiq: 90, vci: 100, pri: 100, wmi: 88, psi: 88, subs: { AR: 6, CD: 6, IN: 6, DS: 6 }, scatter: 12 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     const read = plan.items.find((i) => i.toolKey === TOOL.sldRead);
@@ -249,7 +249,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.items.find((i) => i.toolKey === TOOL.sldCalc)?.priority).toBe('optional');
   });
 
-  it('قاعدهٔ ۲ — حوزهٔ شکایت از سیگنال شرح‌حال v3 (نوشتن) → چک‌لیست+پروب نوشتن core', () => {
+  it('قاعده ۲ — حوزه شکایت از سیگنال شرح‌حال v3 (نوشتن) → چک‌لیست+پروب نوشتن core', () => {
     const engine = wechslerEngine({ fsiq: 90, vci: 108, pri: 104, wmi: 94, psi: 96, subs: { CD: 6 }, scatter: 10 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(engine),
@@ -260,21 +260,21 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.probeRead);
   });
 
-  it('قاعدهٔ ۳ — VCI ≤۸۵ با واژگان ضعیف → چک‌لیست زبان core + پروب خواندن recommended', () => {
+  it('قاعده ۳ — VCI ≤۸۵ با واژگان ضعیف → چک‌لیست زبان core + پروب خواندن recommended', () => {
     const engine = wechslerEngine({ fsiq: 88, vci: 82, pri: 96, wmi: 94, psi: 96, subs: { VO: 6 }, scatter: 14 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.speech)?.priority).toBe('core');
     expect(plan.items.find((i) => i.toolKey === TOOL.probeRead)?.priority).toBe('recommended');
   });
 
-  it('قاعدهٔ ۴ — WMI ≤۸۵ با فراخنای ارقام ضعیف → چک‌لیست زبان + یادآوری ارجاع شنوایی‌شناسی', () => {
+  it('قاعده ۴ — WMI ≤۸۵ با فراخنای ارقام ضعیف → چک‌لیست زبان + یادآوری ارجاع شنوایی‌شناسی', () => {
     const engine = wechslerEngine({ fsiq: 90, vci: 96, pri: 94, wmi: 82, psi: 92, subs: { DS: 6, LN: 5 }, scatter: 12 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.speech)?.priority).toBe('core');
     expect(plan.basis).toContain('شنوایی‌شناسی');
   });
 
-  it('قاعدهٔ ۷ — NVLD (شکاف کلامی/غیرکلامی ≥۱۰) → حساب core + DCDQ core + اتیسم optional', () => {
+  it('قاعده ۷ — NVLD (شکاف کلامی/غیرکلامی ≥۱۰) → حساب core + DCDQ core + اتیسم optional', () => {
     const engine = wechslerEngine({ fsiq: 100, vci: 110, pri: 95, wmi: 98, psi: 95, subs: { CD: 9, SS: 11 }, scatter: 15 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.sldCalc)?.priority).toBe('core');
@@ -282,7 +282,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.items.find((i) => i.toolKey === TOOL.asd)?.priority).toBe('optional');
   });
 
-  it('قاعدهٔ ۸ — الگوی وکسلری + نشانهٔ اجتماعی شرح‌حال → اتیسم core؛ بدون نشانه → optional', () => {
+  it('قاعده ۸ — الگوی وکسلری + نشانه اجتماعی شرح‌حال → اتیسم core؛ بدون نشانه → optional', () => {
     const engine = wechslerEngine({ fsiq: 88, vci: 88, pri: 86, wmi: 84, psi: 92, subs: { CD: 6, SS: 9 }, scatter: 8 });
     const withSocial = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(engine),
@@ -293,7 +293,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(withoutSocial.items.find((i) => i.toolKey === TOOL.asd)?.priority).toBe('optional');
   });
 
-  it('قاعدهٔ ۹ — شاخص ضعیف + رخداد بحرانی v3 → SCARED core + SDQ معلم؛ بدون خط قرمز', () => {
+  it('قاعده ۹ — شاخص ضعیف + رخداد بحرانی v3 → SCARED core + SDQ معلم؛ بدون خط قرمز', () => {
     const engine = wechslerEngine({ fsiq: 92, vci: 100, pri: 98, wmi: 94, psi: 84, scatter: 16 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(engine),
@@ -303,7 +303,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.referralFa).toBeNull();
   });
 
-  it('قاعدهٔ ۹ — رخداد بحرانی با نیم‌رخ سالم → SCARED فقط recommended', () => {
+  it('قاعده ۹ — رخداد بحرانی با نیم‌رخ سالم → SCARED فقط recommended', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(uniformEngine(100, 6)),
       anamV3({ crisis_event: 'بله — برای خانواده' })
@@ -311,17 +311,17 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.items.find((i) => i.toolKey === TOOL.scared)?.priority).toBe('recommended');
   });
 
-  it('قاعدهٔ ۱۰ — PSI منفردِ پایین‌ترین + سابقهٔ آسیب در شرح‌حال → خط قرمز ارجاع پزشکی + SDQ', () => {
+  it('قاعده ۱۰ — PSI منفردِ پایین‌ترین + سابقه آسیب در شرح‌حال → خط قرمز ارجاع پزشکی + SDQ', () => {
     const engine = wechslerEngine({ fsiq: 95, vci: 105, pri: 100, wmi: 95, psi: 78, scatter: 27 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(engine),
-      anamV2({ medical: 'سابقهٔ تصادف و بستری در سال گذشته' })
+      anamV2({ medical: 'سابقه تصادف و بستری در سال گذشته' })
     ]));
     expect(plan.referralFa).toContain('پزشکی');
     expect(plan.items.find((i) => i.toolKey === TOOL.sdqT)).toBeDefined();
   });
 
-  it('قاعدهٔ ۱۱ — دواستثنایی: شاخص ≥۱۲۰ + ضعف اجرایی + پراکندگی ≥۲۰ → بستهٔ SLD حوزهٔ ضعف + استعداد', () => {
+  it('قاعده ۱۱ — دواستثنایی: شاخص ≥۱۲۰ + ضعف اجرایی + پراکندگی ≥۲۰ → بسته SLD حوزه ضعف + استعداد', () => {
     const engine = wechslerEngine({ fsiq: 110, vci: 125, pri: 122, wmi: 88, psi: 95, scatter: 33 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     const sld = plan.items.find((i) => i.toolKey === TOOL.sldRead);
@@ -329,19 +329,19 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(sld?.reasonFa).toContain('استعداد');
   });
 
-  it('قاعدهٔ ۱۲ — FSIQ ≥۹۰ با ضعف گام ۵ (WMI) → چک‌لیست توجه recommended (توصیهٔ حوزه‌ای)', () => {
+  it('قاعده ۱۲ — FSIQ ≥۹۰ با ضعف گام ۵ (WMI) → چک‌لیست توجه recommended (توصیه حوزه‌ای)', () => {
     const engine = wechslerEngine({ fsiq: 100, vci: 100, pri: 102, wmi: 95, psi: 100, scatter: 7, step5Weak: ['WMI'] });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.snapP)?.priority).toBe('recommended');
   });
 
-  it('قاعدهٔ ۱۳ — نیم‌رخ هم‌نواز متوسط → فقط باتری پایهٔ سبک + یادداشت پایان زودهنگام', () => {
+  it('قاعده ۱۳ — نیم‌رخ هم‌نواز متوسط → فقط باتری پایه سبک + یادداشت پایان زودهنگام', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(100, 10))]));
     expect(plan.items.map((i) => i.toolKey)).toEqual([TOOL.sdqP, TOOL.sdqT]);
     expect(plan.basis).toContain('هم‌نواز');
   });
 
-  it('قاعدهٔ ۱۴ — پراکندگی شدید ≥۲۳ بدون الگو → پرچم اعتبار اجرا، نه چک‌لیست', () => {
+  it('قاعده ۱۴ — پراکندگی شدید ≥۲۳ بدون الگو → پرچم اعتبار اجرا، نه چک‌لیست', () => {
     const engine = wechslerEngine({ fsiq: 97, vci: 100, pri: 86, wmi: 95, psi: 100, scatter: 25 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.map((i) => i.toolKey)).toEqual([TOOL.sdqP, TOOL.sdqT]);
@@ -389,7 +389,7 @@ describe('قرارداد خروجی — پایداری و پاکیزگی', () =>
     expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeWrite);
   });
 
-  it('قلمرو ابزار — همهٔ آیتم‌ها از باتری رسمی‌اند (بدون کلید خیالی)', () => {
+  it('قلمرو ابزار — همه آیتم‌ها از باتری رسمی‌اند (بدون کلید خیالی)', () => {
     const known = new Set<string>([
       TOOL.snapP, TOOL.snapT, TOOL.sdqP, TOOL.sdqT, TOOL.scared, TOOL.dcdq,
       TOOL.sldRead, TOOL.sldWri, TOOL.sldCalc, TOOL.asd, TOOL.speech, TOOL.odd,

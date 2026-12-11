@@ -10,7 +10,7 @@ describe('فاز ۴ — ماتریس ترنزیشن وضعیت', () => {
     expect(canTransition('pending', 'done')).toBe(true);
   });
 
-  it('غیرمجاز: پرش pending→pending و پایان‌حالت بستهٔ done', () => {
+  it('غیرمجاز: پرش pending→pending و پایان‌حالت بسته done', () => {
     expect(canTransition('pending', 'pending')).toBe(false);
     for (const to of TODO_STATUSES) {
       expect(canTransition('done', to)).toBe(false);

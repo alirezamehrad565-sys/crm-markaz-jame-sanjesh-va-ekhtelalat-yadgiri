@@ -11,7 +11,7 @@ const playJs = read(join(PLAY, 'play.js'));
 const pageSrc = read(join(__dirname, '../domain/games/page.ts'));
 const serviceSrc = read(join(__dirname, '../domain/games/service.ts'));
 
-describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگوی گونوگو)', () => {
+describe('گیت G3 — تمرین تعاملی همه نوع‌ها (الگوی گونوگو)', () => {
   it('هر شش نوع‌بازی تمرین تعاملی و کارت INTRO دارند — قرارداد ماژول نوع کامل شد', () => {
     for (const k of KINDS) {
       const src = kindSrc(k);
@@ -24,7 +24,7 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
   it('تمرین تعاملی: چهار نوع تا موفقیت می‌چرخند و سه نوع سقف ۳ تلاش دارند — خواب یدکی در همه cancel می‌شود', () => {
     for (const k of ['numline', 'scan', 'stroop', 'flanker'] as const) {
       const src = kindSrc(k);
-      expect(src, `${k}: حلقهٔ تکرار تا موفقیت`).toMatch(/for\s*\(\s*;\s*;\s*\)/);
+      expect(src, `${k}: حلقه تکرار تا موفقیت`).toMatch(/for\s*\(\s*;\s*;\s*\)/);
       expect(src, `${k}: خواب مکث‌پذیر در تمرین`).toContain('sleeper.sleep(');
       expect(src, `${k}: cancel خواب یدکی`).toContain('sleeper.cancel()');
       expect(src, `${k}: بازخورد آرام تکرار`).toMatch(/retry|Retry/);
@@ -32,7 +32,7 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
     for (const k of ['gonogo', 'nback'] as const) {
       const src = kindSrc(k);
       expect(src, `${k}: سقف تلاش تمرین`).toMatch(/while \(\w*[mM]isses < PRACTICE_MAX_TRIES\)/);
-      expect(src, `${k}: بدون حلقهٔ بی‌پایان`).not.toMatch(/for\s*\(\s*;\s*;\s*\)/);
+      expect(src, `${k}: بدون حلقه بی‌پایان`).not.toMatch(/for\s*\(\s*;\s*;\s*\)/);
       expect(src, `${k}: گذر محترمانه پس از سقف — بدون پیام شکست`).toContain('اشکالی نداره، بریم ادامه بدیم');
       expect(src, `${k}: خواب مکث‌پذیر در تمرین`).toContain('sleeper.sleep(');
       expect(src, `${k}: cancel خواب یدکی`).toContain('sleeper.cancel()');
@@ -58,7 +58,7 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
     expect(kindSrc('scan')).toContain('spyIdxs = [0, 2]');
     expect(kindSrc('flanker')).toContain("['R', 'L', 'R']");
     for (const k of ['numline', 'scan', 'stroop', 'flanker']) {
-      expect(kindSrc(k), `${k}: صحنهٔ تمرین`).toContain("sceneMarkup('teach'");
+      expect(kindSrc(k), `${k}: صحنه تمرین`).toContain("sceneMarkup('teach'");
       expect(kindSrc(k), `${k}: قهرمان نوع‌محور`).toContain(`kindHero('${k}')`);
     }
   });
@@ -84,7 +84,7 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
   });
 });
 
-describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) و مرز ارزیابی', () => {
+describe('گیت G3 — کارت INTRO (نام/قانون/دکمه بزرگ) و مرز ارزیابی', () => {
   it('موتور جلسه INTRO را فقط در تمرین می‌سازد — ارزیابی عیناً دستورالعمل ثابت کوتاه قبلی', () => {
     const assessBranch = sessionJs.split('if (isAssessment) {')[1]?.split('} else if (intro) {')[0] ?? '';
     expect(assessBranch).toContain('به دستورالعمل گوش کن');
@@ -101,7 +101,7 @@ describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) �
     expect(sessionJs).toContain("card('سلام!', 'برای شروع، صفحه را لمس کن')");
   });
 
-  it('ادامه از INTRO فقط با دکمهٔ بزرگ — بدون شنوندهٔ لمس سراسری روی صفحه', () => {
+  it('ادامه از INTRO فقط با دکمه بزرگ — بدون شنونده لمس سراسری روی صفحه', () => {
     expect(sessionJs).toContain('function bigButtonContinue');
     expect(sessionJs).toContain("querySelector('.play-btn--intro')");
     const css = read(join(PLAY, 'play.css'));
@@ -112,8 +112,8 @@ describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) �
   });
 });
 
-describe('گیت G3 — U7 خداحافظی نرم جلسهٔ ناتمام + «چند قدم مانده»', () => {
-  it('فرادادهٔ ادامهٔ نرم از سرور می‌آید و فقط با حداقل یک پاسخ فعال می‌شود', () => {
+describe('گیت G3 — U7 خداحافظی نرم جلسه ناتمام + «چند قدم مانده»', () => {
+  it('فراداده ادامه نرم از سرور می‌آید و فقط با حداقل یک پاسخ فعال می‌شود', () => {
     expect(pageSrc).toContain('data-resume=');
     expect(playJs).toContain('dataset.resume');
     expect(sessionJs).toMatch(/stageMeta, resume, onNetworkFail|resume,\s*onNetworkFail/);
@@ -130,20 +130,20 @@ describe('گیت G3 — U7 خداحافظی نرم جلسهٔ ناتمام + «�
     }
   });
 
-  it('نشانهٔ «چند قدم مانده» در جریان جلسه یک‌بار و فقط تمرین است — پیل آرام جای نوار خام', () => {
+  it('نشانه «چند قدم مانده» در جریان جلسه یک‌بار و فقط تمرین است — پیل آرام جای نوار خام', () => {
     expect(sessionJs).toContain('stepsLeftShown');
     expect(sessionJs).toContain('قدم مانده');
     expect(sessionJs.match(/!isAssessment && !stepsLeftShown/g)?.length).toBe(1);
   });
 
-  it('پنل آرام شبکه خداحافظی نرم جلسهٔ ناتمام را دارد — ادامه از قدمِ همین‌جا', () => {
+  it('پنل آرام شبکه خداحافظی نرم جلسه ناتمام را دارد — ادامه از قدمِ همین‌جا', () => {
     expect(playJs).toContain('مأموریت همین‌جا برایت مونده است');
     expect(playJs).toContain('از همین قدم ادامه پیدا می‌کند');
   });
 });
 
 describe('گیت G3 — U8 پس‌گفت والد با محتوای واقعی', () => {
-  it('parent_post دیگر جای‌گذار نیست — خلاصهٔ هفته/امروز + جملهٔ فردا از بستهٔ نسخه‌دار', () => {
+  it('parent_post دیگر جای‌گذار نیست — خلاصه هفته/امروز + جمله فردا از بسته نسخه‌دار', () => {
     expect(pageSrc).not.toContain('بازخورد توصیفی این‌جا نمایش داده می‌شود');
     expect(pageSrc).toContain('model.parentPost');
     expect(pageSrc).toContain('sessions_week');

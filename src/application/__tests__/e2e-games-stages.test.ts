@@ -17,7 +17,7 @@ function todayYmd(): string {
 
 function trainingBody() {
   return {
-    package_id: 'stage-train', version: '1.0.0', title_fa: 'بستهٔ مرحله‌دار تمرین', evidence_level: 'B',
+    package_id: 'stage-train', version: '1.0.0', title_fa: 'بسته مرحله‌دار تمرین', evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 6, min_weeks: 5 },
     body: {
       package_id: 'stage-train', goals: ['inhibition'],
@@ -47,7 +47,7 @@ function assessmentBody() {
   const items = (t.body.missions[0].items as Array<Record<string, unknown>>).map((it) => ({ ...it, phase: 'probe' }));
   return {
     ...t,
-    package_id: 'stage-assess', version: '1.0.0', title_fa: 'بستهٔ ارزیابی ثابت',
+    package_id: 'stage-assess', version: '1.0.0', title_fa: 'بسته ارزیابی ثابت',
     body: {
       ...t.body,
       package_id: 'stage-assess',
@@ -110,7 +110,7 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     assessLink = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(mA).id}/link`, {}));
   });
 
-  it('شروع تمرین: مرحلهٔ ۱ «گرم‌کردن» با فرادادهٔ کامل و ویژگی data-stage در صفحه', async () => {
+  it('شروع تمرین: مرحله ۱ «گرم‌کردن» با فراداده کامل و ویژگی data-stage در صفحه', async () => {
     await anon.post(`/api/m/${trainLink.token}/start`, {});
     const st = dataOf<StateBody>(await anon.get(`/api/m/${trainLink.token}/state`));
     expect(st.playStage).toBeDefined();
@@ -147,10 +147,10 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(html).not.toContain('مجموع ستاره‌های تو');
     expect(html).toContain('star--lit');
     expect(html).toContain('این مرحله را کامل کردی!');
-    expect(html).toContain('مرحلهٔ بعدی: تمرین');
+    expect(html).toContain('مرحله بعدی: تمرین');
   });
 
-  it('گذار: جلسهٔ بعدی مأموریت تازه روی مرحلهٔ ۲ می‌نشیند', async () => {
+  it('گذار: جلسه بعدی مأموریت تازه روی مرحله ۲ می‌نشیند', async () => {
     const m2 = await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'gonogo_stage', scheduled_for: todayYmd() });
     const link2 = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m2).id}/link`, {}));
     await anon.post(`/api/m/${link2.token}/start`, {});
@@ -161,7 +161,7 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(st.playStage!.best_stars).toBe(0);
   });
 
-  it('جلسهٔ ناقص گذار نمی‌سازد — ستاره فقط از جلسهٔ معتبر', async () => {
+  it('جلسه ناقص گذار نمی‌سازد — ستاره فقط از جلسه معتبر', async () => {
     const m3 = await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'gonogo_stage', scheduled_for: todayYmd() });
     const link3 = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m3).id}/link`, {}));
     await anon.post(`/api/m/${link3.token}/start`, {});

@@ -1,7 +1,7 @@
 /**
  * بک‌اند مستقل ماژول بازی‌های درمانی (Hono + D1) — ساخته‌شده از منبع با scripts/build-worker-games.mjs
  * هشدار این فایل را دستی ویرایش نکنید — تغییرها را در src/games-worker.ts و src/application/games-standalone بدهید و باندل را بازسازی کنید.
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
+ * سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
  */
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.5";
+var APP_VERSION = "1.28.6";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -22813,7 +22813,7 @@ var AssessmentBlockCreateSchema = external_exports.object({
   ...AssessmentBlockBaseShape,
   therapist_ids: external_exports.array(UuidSchema).max(30).default([])
 }).refine((v) => v.end_minute > v.start_minute, {
-  message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
+  message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
   path: ["end_minute"]
 });
 var AssessmentBlockPatchSchema = external_exports.object({
@@ -22825,7 +22825,7 @@ var AssessmentBlockPatchSchema = external_exports.object({
   version: external_exports.number().int().positive()
 }).refine(
   (v) => v.start_minute === void 0 || v.end_minute === void 0 || v.end_minute > v.start_minute,
-  { message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F", path: ["end_minute"] }
+  { message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F", path: ["end_minute"] }
 );
 var UpdateAppointmentSchema = external_exports.object({
   note: external_exports.string().max(2e3).nullish(),
@@ -23056,7 +23056,7 @@ var UpdateSettingsSchema = external_exports.object({
   notify_waitlist: external_exports.boolean().optional(),
   clinic_phone: external_exports.string().max(30, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0645\u0627\u0633 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional(),
   bot_username: external_exports.string().max(65, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").regex(/^@?[A-Za-z0-9_]*$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u0648 \u062E\u0637 \u0632\u06CC\u0631 \u0627\u0633\u062A").optional(),
-  bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647\u0654 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
+  bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
   notify_batch_hour: external_exports.number().int().min(0, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").max(23, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").optional(),
   screening_targets: external_exports.array(
     external_exports.object({
@@ -23075,14 +23075,14 @@ var UpdateSettingsSchema = external_exports.object({
       }
       if (hasFrom && hasTo) {
         if (v.month !== null && v.month !== void 0) {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0628\u0627\u0632\u0647\u0654 \u0633\u0641\u0627\u0631\u0634\u06CC \u0628\u0627 \xAB\u0645\u0627\u0647\xBB \u062C\u0645\u0639\u200C\u0634\u062F\u0646\u06CC \u0646\u06CC\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F" });
+          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0628\u0627\u0632\u0647 \u0633\u0641\u0627\u0631\u0634\u06CC \u0628\u0627 \xAB\u0645\u0627\u0647\xBB \u062C\u0645\u0639\u200C\u0634\u062F\u0646\u06CC \u0646\u06CC\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F" });
         }
         if (v.from > v.to) {
           ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u062A\u0627\u0631\u06CC\u062E \u0634\u0631\u0648\u0639 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0628\u0639\u062F \u0627\u0632 \u062A\u0627\u0631\u06CC\u062E \u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0634\u062F" });
         }
         const fy = Number(v.from.slice(0, 4));
         if (!Number.isInteger(fy) || fy < 1900 || fy > 2100) {
-          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0633\u0627\u0644 \u0628\u0627\u0632\u0647\u0654 \u0633\u0641\u0627\u0631\u0634\u06CC \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647\u0654 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" });
+          ctx.addIssue({ code: external_exports.ZodIssueCode.custom, message: "\u0633\u0627\u0644 \u0628\u0627\u0632\u0647 \u0633\u0641\u0627\u0631\u0634\u06CC \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" });
         }
       }
     })
@@ -23336,7 +23336,7 @@ var FollowUpStatusSchema = external_exports.enum(FOLLOWUP_STATUSES);
 var FollowUpEntityTypeSchema = external_exports.enum(FOLLOWUP_ENTITY_TYPES);
 var NewFollowUpSchema = external_exports.object({
   entity_type: FollowUpEntityTypeSchema,
-  entity_id: external_exports.string().min(1, "\u0634\u0646\u0627\u0633\u0647\u0654 \u0645\u0648\u062C\u0648\u062F\u06CC\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(64),
+  entity_id: external_exports.string().min(1, "\u0634\u0646\u0627\u0633\u0647 \u0645\u0648\u062C\u0648\u062F\u06CC\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(64),
   student_id: UuidSchema.nullable().optional(),
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(FOLLOWUP_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 ${FOLLOWUP_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   assignee_id: UuidSchema,
@@ -23346,7 +23346,7 @@ var UpdateFollowUpSchema = external_exports.object({
   status: FollowUpStatusSchema.optional(),
   assignee_id: UuidSchema.optional(),
   due_at: IsoDateTimeSchema.nullable().optional(),
-  result: external_exports.string().trim().max(500, "\u0646\u062A\u06CC\u062C\u0647\u0654 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  result: external_exports.string().trim().max(500, "\u0646\u062A\u06CC\u062C\u0647 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 }).refine(
   (v) => v.status !== void 0 || v.assignee_id !== void 0 || v.due_at !== void 0 || v.result !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9\u06CC \u0627\u0632 \u0648\u0636\u0639\u06CC\u062A/\u0645\u0633\u0626\u0648\u0644/\u0645\u0647\u0644\u062A/\u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0627\u0631\u0633\u0627\u0644 \u0634\u0648\u062F" }
@@ -23428,7 +23428,7 @@ var ExerciseBaseShape = {
   materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
 };
 var NewExerciseSchema = external_exports.object({
   ...ExerciseBaseShape,
@@ -23490,7 +23490,7 @@ var CreateExerciseBatchSchema = external_exports.object({
   exercise_ids: external_exports.array(UuidSchema).max(MAX_EXERCISE_BATCH_ITEMS, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_BATCH_ITEMS} \u062A\u0645\u0631\u06CC\u0646 \u062F\u0631 \u0647\u0631 \u0627\u0631\u0633\u0627\u0644`).optional().default([]),
   note: external_exports.string().trim().max(EXERCISE_BATCH_NOTE_MAX, `\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_BATCH_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional()
 }).refine((v) => Boolean(v.package_id) || v.exercise_ids.length > 0, {
-  message: "\u06CC\u0627 \u0628\u0633\u062A\u0647\u0654 \u0622\u0645\u0627\u062F\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062A\u0645\u0631\u06CC\u0646"
+  message: "\u06CC\u0627 \u0628\u0633\u062A\u0647 \u0622\u0645\u0627\u062F\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062A\u0645\u0631\u06CC\u0646"
 });
 var SCREENING_NAME_MAX = 80;
 var SCREENING_TAGS_MAX = 12;
@@ -23499,7 +23499,7 @@ var SCREENING_READINESS_MAX = 34;
 var SCREENING_NOTE_MAX = 500;
 var ScreeningTagSchema = external_exports.string().trim().min(1, "\u0628\u0631\u0686\u0633\u0628 \u062E\u0627\u0644\u06CC \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A").max(60, "\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A");
 var ScreeningBirthDateSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
-var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
+var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
 var ScreeningNoteSchema = external_exports.string().trim().max(SCREENING_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullish();
 var ScreeningBaseShape = {
   name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
@@ -23532,11 +23532,11 @@ var ScreeningQuerySchema = external_exports.object({
   tag: external_exports.string().trim().max(800).optional()
 });
 var IqEvaluationCreateSchema = external_exports.object({
-  result_option: external_exports.number().int("\u06AF\u0632\u06CC\u0646\u0647\u0654 \u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(1, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F").max(7, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F"),
+  result_option: external_exports.number().int("\u06AF\u0632\u06CC\u0646\u0647 \u0646\u062A\u06CC\u062C\u0647 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(1, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F").max(7, "\u06CC\u06A9\u06CC \u0627\u0632 \u06AF\u0632\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u06F1 \u062A\u0627 \u06F7 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F"),
   autism_referral: external_exports.boolean().optional().default(false),
-  leiter_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u0644\u06CC\u200C\u062A\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
-  wechsler_verbal_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u0648\u06A9\u0633\u0644\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
-  goodenough_score: external_exports.number().finite("\u0646\u0645\u0631\u0647\u0654 \u06AF\u0648\u062F\u06CC\u0646\u0627\u0641 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  leiter_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u0644\u06CC\u200C\u062A\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  wechsler_verbal_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u0648\u06A9\u0633\u0644\u0631 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
+  goodenough_score: external_exports.number().finite("\u0646\u0645\u0631\u0647 \u06AF\u0648\u062F\u06CC\u0646\u0627\u0641 \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F").nullish(),
   clinical_observations: external_exports.string().max(2e3, "\u0645\u0634\u0627\u0647\u062F\u0627\u062A \u0628\u0627\u0644\u06CC\u0646\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 });
 var ReferralChildSchema = external_exports.object({
@@ -23596,11 +23596,11 @@ var FormBlockSchema = external_exports.object({
       label: external_exports.string().trim().min(1, "\u0628\u0631\u0686\u0633\u0628 \u06AF\u0632\u06CC\u0646\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(100)
     })
   ).max(12, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2 \u06AF\u0632\u06CC\u0646\u0647").optional(),
-  note: external_exports.string().trim().max(2e3, "\u0645\u062A\u0646 \u0635\u0641\u062D\u0647\u0654 \u0622\u06AF\u0627\u0647\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  note: external_exports.string().trim().max(2e3, "\u0645\u062A\u0646 \u0635\u0641\u062D\u0647 \u0622\u06AF\u0627\u0647\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
 }).refine((b) => b.kind === "select" || b.kind === "multi" ? (b.options?.length ?? 0) >= 2 : true, {
   message: "\u0628\u0631\u0627\u06CC \u0628\u0644\u0648\u06A9 \u0627\u0646\u062A\u062E\u0627\u0628\u060C \u062D\u062F\u0627\u0642\u0644 \u062F\u0648 \u06AF\u0632\u06CC\u0646\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
 }).refine((b) => b.kind === "note" ? Boolean(b.note && b.note.trim().length >= 4) : true, {
-  message: "\u0628\u0631\u0627\u06CC \u0635\u0641\u062D\u0647\u0654 \u0622\u06AF\u0627\u0647\u06CC\u060C \u0645\u062A\u0646 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
+  message: "\u0628\u0631\u0627\u06CC \u0635\u0641\u062D\u0647 \u0622\u06AF\u0627\u0647\u06CC\u060C \u0645\u062A\u0646 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A"
 });
 var FormUpsertSchema = external_exports.object({
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0645 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(120, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0645 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
@@ -24005,7 +24005,7 @@ function authMiddleware() {
       const payload2 = await verifySessionJwt(sessionToken, await resolveSessionSecret(env));
       if (payload2) {
         if (!payload2.sid) {
-          throw new AuthError("\u062A\u0648\u06A9\u0646 \u0641\u0627\u0642\u062F \u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0634\u0633\u062A \u0627\u0633\u062A \u2014 \u0648\u0631\u0648\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
+          throw new AuthError("\u062A\u0648\u06A9\u0646 \u0641\u0627\u0642\u062F \u0634\u0646\u0627\u0633\u0647 \u0646\u0634\u0633\u062A \u0627\u0633\u062A \u2014 \u0648\u0631\u0648\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
         }
         const nowIso = (/* @__PURE__ */ new Date()).toISOString();
         const session = await db.prepare("SELECT revoked_at, expires_at, staff_id FROM auth_sessions WHERE sid = ?").bind(payload2.sid).first();
@@ -24203,11 +24203,11 @@ __name(inPlaceholders, "inPlaceholders");
 var SESSION_ARCADE_GAMES = [
   { slug: "alertness-fa", titleFa: "\u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634" },
   { slug: "vigilance-fa", titleFa: "\u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647" },
-  { slug: "spatial-nback-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646" },
+  { slug: "spatial-nback-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646" },
   { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
   /* موج ۱.۲۷.۱۴۵ — «آینه‌های پنهان»؛ پورت وفادار open-pinball-recall (ISC) با منطق خالص
-     pinball-core.js؛ حافظهٔ کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
+     pinball-core.js؛ حافظه کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: "pinball-recall-fa", titleFa: "\u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646" },
   /* موج ۱.۲۷.۱۴۷ — «قطار افکار»؛ پورت وفادار Train of Thoughts (MNaguib2611) با منطق خالص
      train-core.js؛ توجه تقسیم‌شده با هدایت هم‌زمان چند قطار به ایستگاه هم‌رنگ؛
@@ -24227,12 +24227,12 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-radar-fa", titleFa: "\u0631\u0627\u062F\u0627\u0631" },
   { slug: "sd-digits-fa", titleFa: "\u0631\u0642\u0645\u200C\u0647\u0627\u06CC \u0622\u062E\u0631" },
   { slug: "sd-echo-fa", titleFa: "\u067E\u0698\u0648\u0627\u06A9 \u0645\u06A9\u0627\u0646" },
-  { slug: "sd-grid-fa", titleFa: "\u0634\u0628\u06A9\u0647\u0654 \u0646\u0648\u0631" },
+  { slug: "sd-grid-fa", titleFa: "\u0634\u0628\u06A9\u0647 \u0646\u0648\u0631" },
   { slug: "sd-span-fa", titleFa: "\u0641\u0631\u0627\u062E\u0646\u0627\u06CC \u0627\u0631\u0642\u0627\u0645" },
   { slug: "sd-memoria-fa", titleFa: "\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u062D\u0627\u0641\u0638\u0647" },
   { slug: "sd-pairs-fa", titleFa: "\u062C\u0641\u062A\u200C\u0647\u0627" },
-  { slug: "sd-stories-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062F\u0627\u0633\u062A\u0627\u0646" },
-  { slug: "sd-vault-fa", titleFa: "\u06AF\u0646\u062C\u06CC\u0646\u0647\u0654 \u0648\u0627\u0698\u0647\u200C\u0647\u0627" },
+  { slug: "sd-stories-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647 \u062F\u0627\u0633\u062A\u0627\u0646" },
+  { slug: "sd-vault-fa", titleFa: "\u06AF\u0646\u062C\u06CC\u0646\u0647 \u0648\u0627\u0698\u0647\u200C\u0647\u0627" },
   { slug: "sd-clash-fa", titleFa: "\u062A\u062F\u0627\u062E\u0644 \u0631\u0646\u06AF\u200C\u0647\u0627" },
   { slug: "sd-sorting-fa", titleFa: "\u062F\u0633\u062A\u0647\u200C\u0628\u0646\u062F\u06CC \u06A9\u0627\u0631\u062A\u200C\u0647\u0627" },
   { slug: "sd-switch-fa", titleFa: "\u062A\u063A\u06CC\u06CC\u0631 \u0642\u0627\u0646\u0648\u0646" },
@@ -24250,21 +24250,21 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-math-fa", titleFa: "\u062D\u0633\u0627\u0628 \u0633\u0631\u06CC\u0639" },
   { slug: "sd-reading-fa", titleFa: "\u062A\u0646\u062F\u062E\u0648\u0627\u0646\u06CC" },
   { slug: "sd-crossMove-fa", titleFa: "\u062D\u0631\u06A9\u0627\u062A \u0636\u0631\u0628\u062F\u0631\u06CC" },
-  { slug: "sd-dualTask-fa", titleFa: "\u062A\u06A9\u0644\u06CC\u0641 \u062F\u0648\u06AF\u0627\u0646\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  { slug: "sd-dualTask-fa", titleFa: "\u062A\u06A9\u0644\u06CC\u0641 \u062F\u0648\u06AF\u0627\u0646\u0647 \u062F\u0648\u0637\u0631\u0641\u0647" },
   { slug: "sd-rhythm-fa", titleFa: "\u0631\u06CC\u062A\u0645 \u062F\u0648\u0637\u0631\u0641\u0647" },
   { slug: "sd-swipePattern-fa", titleFa: "\u06A9\u0634\u06CC\u062F\u0646 \u062F\u0648\u0637\u0631\u0641\u0647" },
-  { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" },
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
-     جدول شولته ۵×۵ و شولتهٔ چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
+     جدول شولته ۵×۵ و شولته چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: "schulte-table-fa", titleFa: "\u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647" },
-  { slug: "rotating-schulte-fa", titleFa: "\u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646" },
-  /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانهٔ §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
+  { slug: "rotating-schulte-fa", titleFa: "\u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646" },
+  /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانه §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
      (AGPL-3.0) با پورت مشاهده‌محور بدون کپی سورس: جفت‌یابی کارت، ردگیری ماهی، پرش قورباغه،
-     و تصمیم دوگانهٔ مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
+     و تصمیم دوگانه مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
   /* موج ۱.۲۷.۱۷۶ — ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ جفت‌یابی بچه‌جانوران و پرش قورباغه پابرجایند */
   { slug: "baby-animal-fa", titleFa: "\u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0686\u0647\u200C\u062C\u0627\u0646\u0648\u0631\u0627\u0646" },
   { slug: "frog-memory-fa", titleFa: "\u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647" },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی کتابخانه */
   { slug: "counting-boxes-fa", titleFa: "\u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627" },
   { slug: "challenge-10-seconds-fa", titleFa: "\u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647" }
 ];
@@ -24283,13 +24283,13 @@ var PRIMARY_METRIC = {
   "pursuit-rotor-fa": { key: "pr_on_target_mean", direction: "higher" },
   "pinball-recall-fa": { key: "pb_accuracy", direction: "higher" },
   "train-of-thoughts-fa": { key: "tt_accuracy", direction: "higher" },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   "baby-animal-fa": { key: "bm_moves", direction: "lower" },
   "frog-memory-fa": { key: "fg_top_level", direction: "higher" },
-  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجه اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
   "schulte-table-fa": { key: "score_raw", direction: "higher" },
   "rotating-schulte-fa": { key: "score_raw", direction: "higher" },
-  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی */
   "counting-boxes-fa": { key: "cb_correct", direction: "higher" },
   "challenge-10-seconds-fa": { key: "c10_error_ms", direction: "lower" }
 };
@@ -24344,13 +24344,13 @@ var SLUG_GROUP = {
   "sd-rhythm-fa": "visualmotor",
   "sd-swipePattern-fa": "visualmotor",
   "sd-tapSeq-fa": "visualmotor",
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه */
   "schulte-table-fa": "attention",
   "rotating-schulte-fa": "attention",
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   "baby-animal-fa": "memory",
   "frog-memory-fa": "memory",
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی */
   "counting-boxes-fa": "numeric",
   "challenge-10-seconds-fa": "general"
 };
@@ -24610,11 +24610,11 @@ var FOCUS_TITLES_FA = {
   reason_verbal: "\u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u06A9\u0644\u0627\u0645\u06CC",
   reason_problem: "\u062D\u0644 \u0645\u0633\u0626\u0644\u0647",
   memory: "\u062D\u0627\u0641\u0638\u0647",
-  memory_working: "\u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC",
+  memory_working: "\u062D\u0627\u0641\u0638\u0647 \u06A9\u0627\u0631\u06CC",
   memory_shortterm: "\u0646\u06AF\u0647\u062F\u0627\u0631\u06CC \u06A9\u0648\u062A\u0627\u0647",
-  memory_visual: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062F\u06CC\u062F\u0627\u0631\u06CC",
-  memory_auditory: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0634\u0646\u06CC\u062F\u0627\u0631\u06CC",
-  memory_sequence: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062A\u0631\u062A\u06CC\u0628\u06CC",
+  memory_visual: "\u062D\u0627\u0641\u0638\u0647 \u062F\u06CC\u062F\u0627\u0631\u06CC",
+  memory_auditory: "\u062D\u0627\u0641\u0638\u0647 \u0634\u0646\u06CC\u062F\u0627\u0631\u06CC",
+  memory_sequence: "\u062D\u0627\u0641\u0638\u0647 \u062A\u0631\u062A\u06CC\u0628\u06CC",
   memory_longterm: "\u062A\u062B\u0628\u06CC\u062A \u0648 \u06CC\u0627\u062F\u0645\u0627\u0646\u062F\u0646",
   proc_successive: "\u06A9\u0627\u0631 \u062A\u0631\u062A\u06CC\u0628\u06CC",
   spatial: "\u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC",
@@ -24640,8 +24640,8 @@ var FOCUS_TITLES_FA = {
   fluency_auto: "\u0631\u0648\u0627\u0646 \u0634\u062F\u0646",
   math: "\u062D\u0633\u0627\u0628",
   number_sense: "\u062D\u0633 \u0639\u062F\u062F",
-  calc_facts: "\u062D\u0642\u0627\u06CC\u0642 \u067E\u0627\u06CC\u0647\u0654 \u062D\u0633\u0627\u0628",
-  word_problems: "\u0645\u0633\u0626\u0644\u0647\u0654 \u06A9\u0644\u0627\u0645\u06CC",
+  calc_facts: "\u062D\u0642\u0627\u06CC\u0642 \u067E\u0627\u06CC\u0647 \u062D\u0633\u0627\u0628",
+  word_problems: "\u0645\u0633\u0626\u0644\u0647 \u06A9\u0644\u0627\u0645\u06CC",
   fluency: "\u0633\u0631\u0639\u062A \u0648 \u0631\u0648\u0627\u0646\u06CC",
   speed_processing: "\u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634",
   lang_ran: "\u0646\u0627\u0645\u200C\u0628\u0631\u062F\u0646 \u0633\u0631\u06CC\u0639"
@@ -24694,14 +24694,14 @@ var RECO_CATALOG = [
   { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
   { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
   { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجه شواهد) */
   { ref: "schulte-table-fa", group: "attention", tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
   { ref: "rotating-schulte-fa", group: "attention", tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
      موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
   { ref: "baby-animal-fa", group: "memory", tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
   { ref: "frog-memory-fa", group: "memory", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
   { ref: "counting-boxes-fa", group: "numeric", tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: "challenge-10-seconds-fa", group: "general", tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
 ];
@@ -24749,7 +24749,7 @@ var BAND_RECIPE = {
     { slot: "closing", ref: "pursuit-rotor-fa", type: "arcade" }
   ]
 };
-var BAND_RECIPE_REASON_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
+var BAND_RECIPE_REASON_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
 var BAND_FALLBACK_REASON_FA = "\u0647\u0645\u200C\u0628\u0627\u0646\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC";
 var RECENCY_REASON_FA = "\u062F\u06CC\u0631\u0647\u0646\u06AF\u0627\u0645\u200C\u062A\u0631\u06CC\u0646 \u062D\u0648\u0632\u0647";
 var FA_DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
@@ -24799,8 +24799,8 @@ function reasonOf(item) {
   if (item.focusTitle) return `\u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
     const title = GROUP_TITLES_FA[item.group] ?? item.group;
-    if (item.ownTrend) return `\u0646\u0633\u0628\u062A \u0628\u0647 \u0631\u0648\u0646\u062F \u062E\u0648\u062F\u0634\u060C ${title} \u0627\u0641\u062A \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F \u2014 \u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
-    return `\u0636\u0639\u0641 \u0646\u0633\u0628\u06CC \u062F\u0631 ${title} \u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
+    if (item.ownTrend) return `\u0646\u0633\u0628\u062A \u0628\u0647 \u0631\u0648\u0646\u062F \u062E\u0648\u062F\u0634\u060C ${title} \u0627\u0641\u062A \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F \u2014 \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
+    return `\u0636\u0639\u0641 \u0646\u0633\u0628\u06CC \u062F\u0631 ${title} \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
   }
   if (item.recency) return RECENCY_REASON_FA;
   return BAND_FALLBACK_REASON_FA;
@@ -25082,8 +25082,8 @@ var ATTENTION_ORDER = {
   "sd-switch-fa": 4,
   "sd-dualTask-fa": 5
 };
-var STAGE_REASON_FA = "\u067E\u06CC\u0648\u0633\u062A\u06AF\u06CC \u067E\u0644\u0647 \u2014 \u0627\u062F\u0627\u0645\u0647 \u0627\u0632 \u067E\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647";
-var FALLBACK_NOTE_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
+var STAGE_REASON_FA = "\u067E\u06CC\u0648\u0633\u062A\u06AF\u06CC \u067E\u0644\u0647 \u2014 \u0627\u062F\u0627\u0645\u0647 \u0627\u0632 \u067E\u0644\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647";
+var FALLBACK_NOTE_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
 var STAGE_ID_RE = /^s[1-6]$/;
 function ageFits2(ages, ageYears) {
   if (!ages || ageYears === null || !Number.isFinite(ageYears)) return true;
@@ -25355,12 +25355,12 @@ var P = /* @__PURE__ */ __name((value, rationale, status = "proposed") => ({
 var GONOGO_STAGE_RULE = {
   shape: "go_nogo",
   pass: {
-    go_pct: P(70, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u06AF\u0648\u0650 \u062F\u0631\u0633\u062A \u2265\u06F7\u06F0\u066A \u2014 \u0628\u0627\u0644\u0627\u06CC \u0646\u0631\u062E \u062D\u062F\u0633 \u062F\u0631 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06F7\u06F5\u066A \u06AF\u0648\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 \u06F1.\u06F2\u06F5.\u06F2\u06F2"),
-    nogo_pct: P(60, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2265\u06F6\u06F0\u066A \u2014 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC\u0646 \u062C\u0632\u0621 \u0627\u0633\u062A\u061B \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0626\u06CC\u0646\u200C\u062A\u0631 \u0627\u0632 \u06AF\u0648 \u0639\u0645\u062F\u06CC \u0627\u0633\u062A")
+    go_pct: P(70, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u06AF\u0648\u0650 \u062F\u0631\u0633\u062A \u2265\u06F7\u06F0\u066A \u2014 \u0628\u0627\u0644\u0627\u06CC \u0646\u0631\u062E \u062D\u062F\u0633 \u062F\u0631 \u062F\u0646\u0628\u0627\u0644\u0647 \u06F7\u06F5\u066A \u06AF\u0648\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 \u06F1.\u06F2\u06F5.\u06F2\u06F2"),
+    nogo_pct: P(60, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2265\u06F6\u06F0\u066A \u2014 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC\u0646 \u062C\u0632\u0621 \u0627\u0633\u062A\u061B \u0622\u0633\u062A\u0627\u0646\u0647 \u067E\u0627\u0626\u06CC\u0646\u200C\u062A\u0631 \u0627\u0632 \u06AF\u0648 \u0639\u0645\u062F\u06CC \u0627\u0633\u062A")
   },
   star2: {
-    go_pct: P(80, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0641\u0627\u0635\u0644\u0647\u0654 \u0645\u062D\u0633\u0648\u0633 \u0627\u0632 \u06AF\u0630\u0627\u0631 \u062A\u0627 \u06A9\u0648\u062F\u06A9 \u067E\u06CC\u0634\u0631\u0641\u062A \u0631\u0627 \u062D\u0633 \u06A9\u0646\u062F"),
-    nogo_pct: P(75, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2014 \u0647\u0645\u200C\u06AF\u0627\u0645 \u0628\u0627 \u067E\u0644\u0647\u0654 \u06AF\u0648")
+    go_pct: P(80, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0641\u0627\u0635\u0644\u0647 \u0645\u062D\u0633\u0648\u0633 \u0627\u0632 \u06AF\u0630\u0627\u0631 \u062A\u0627 \u06A9\u0648\u062F\u06A9 \u067E\u06CC\u0634\u0631\u0641\u062A \u0631\u0627 \u062D\u0633 \u06A9\u0646\u062F"),
+    nogo_pct: P(75, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2014 \u0647\u0645\u200C\u06AF\u0627\u0645 \u0628\u0627 \u067E\u0644\u0647 \u06AF\u0648")
   },
   star3: {
     go_pct: P(90, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u0627\u062C\u0631\u0627\u06CC \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062E\u0637\u0627\u061B \u0633\u0642\u0641 \u0633\u0628\u062F \u0633\u062A\u0627\u0631\u0647"),
@@ -25370,20 +25370,20 @@ var GONOGO_STAGE_RULE = {
 var ACCURACY_STAGE_RULE = {
   shape: "accuracy",
   pass: P(65, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u062F\u0642\u062A \u2265\u06F6\u06F5\u066A \u2014 \u0628\u0627\u0644\u0627\u06CC \u0634\u0627\u0646\u0633 \u062D\u062F\u0633 \u0628\u0627\u0646\u06A9 \u0641\u0639\u0644\u06CC\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 \u06F1.\u06F2\u06F5.\u06F2\u06F8"),
-  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0641\u0627\u0635\u0644\u0647\u0654 \u0645\u062D\u0633\u0648\u0633 \u0627\u0632 \u06AF\u0630\u0627\u0631\u061B \u067E\u0644\u0647\u0654 \u0627\u0646\u06AF\u06CC\u0632\u0634\u06CC \u0645\u06CC\u0627\u0646\u06CC"),
-  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0642\u062A \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062E\u0637\u0627\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647\u0654 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
+  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0641\u0627\u0635\u0644\u0647 \u0645\u062D\u0633\u0648\u0633 \u0627\u0632 \u06AF\u0630\u0627\u0631\u061B \u067E\u0644\u0647 \u0627\u0646\u06AF\u06CC\u0632\u0634\u06CC \u0645\u06CC\u0627\u0646\u06CC"),
+  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0642\u062A \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062E\u0637\u0627\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
 };
 var NBACK_THRESHOLDS = {
   shape: "accuracy",
   pass: P(65, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u062F\u0642\u062A \u062F\u0648\u06AF\u0632\u06CC\u0646\u0647\u200C\u0627\u06CC \u2265\u06F6\u06F5\u066A \u2014 \u0628\u0627\u0644\u0627\u06CC \u0634\u0627\u0646\u0633 \u062D\u062F\u0633 \u06F5\u06F0\u066A \u062F\u0648\u062F\u0648\u06CC\u06CC\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 \u06F1.\u06F2\u06F5.\u06F4\u06F0"),
-  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0647\u0645\u200C\u067E\u0644\u0647\u0654 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u06CC \u062F\u06CC\u06AF\u0631 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0628\u06CC\u0646\u200C\u0628\u0627\u0632\u06CC \u06AF\u0648\u0644\u200C\u0632\u0646\u0646\u062F\u0647 \u0646\u0634\u0648\u062F"),
-  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0642\u062A \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062E\u0637\u0627\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647\u0654 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
+  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0647\u0645\u200C\u067E\u0644\u0647 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u06CC \u062F\u06CC\u06AF\u0631 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0628\u06CC\u0646\u200C\u0628\u0627\u0632\u06CC \u06AF\u0648\u0644\u200C\u0632\u0646\u0646\u062F\u0647 \u0646\u0634\u0648\u062F"),
+  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0642\u062A \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062E\u0637\u0627\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
 };
 var SEQ_MEMORY_THRESHOLDS = {
   shape: "accuracy",
-  pass: P(65, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u2265\u06F6\u06F5\u066A \u2014 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647\u0654 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 G8"),
-  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0647\u0645\u200C\u067E\u0644\u0647\u0654 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u06CC \u062F\u06CC\u06AF\u0631 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0628\u06CC\u0646\u200C\u0628\u0627\u0632\u06CC \u06AF\u0648\u0644\u200C\u0632\u0646\u0646\u062F\u0647 \u0646\u0634\u0648\u062F"),
-  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0646\u0628\u0627\u0644\u0647 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0647\u0645\u06CC\u0634\u0647 \u06A9\u0627\u0645\u0644\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647\u0654 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
+  pass: P(65, "\u06AF\u0630\u0627\u0631 \u0628\u0627 \u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 \u2265\u06F6\u06F5\u066A \u2014 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u061B \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u06A9\u0627\u0631\u0634\u0646\u0627\u0633 G8"),
+  star2: P(78, "\u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u2014 \u0647\u0645\u200C\u067E\u0644\u0647 \u062F\u0642\u062A\u200C\u0645\u062D\u0648\u0631\u0647\u0627\u06CC \u062F\u06CC\u06AF\u0631 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0628\u06CC\u0646\u200C\u0628\u0627\u0632\u06CC \u06AF\u0648\u0644\u200C\u0632\u0646\u0646\u062F\u0647 \u0646\u0634\u0648\u062F"),
+  star3: P(88, "\u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u2014 \u062F\u0646\u0628\u0627\u0644\u0647 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0647\u0645\u06CC\u0634\u0647 \u06A9\u0627\u0645\u0644\u061B \u0627\u0631\u062A\u0642\u0627\u06CC \u0622\u0646 \u0628\u0627 \u062F\u0627\u062F\u0647 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632")
 };
 var GONOGO_STAGES_4_6 = [
   {
@@ -25482,7 +25482,7 @@ var NUMLINE_STAGES = [
   {
     id: "s1",
     index: 1,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u06A9\u0648\u0686\u06A9",
+    title_fa: "\u062C\u0627\u062F\u0647 \u06A9\u0648\u0686\u06A9",
     goal_fa: "\u0639\u062F\u062F\u0647\u0627\u06CC \u06F0 \u062A\u0627 \u06F1\u06F0\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
     overrides: {}
@@ -25490,7 +25490,7 @@ var NUMLINE_STAGES = [
   {
     id: "s2",
     index: 2,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0634\u0647\u0631",
+    title_fa: "\u062C\u0627\u062F\u0647 \u0634\u0647\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u062A\u0627 \u06F2\u06F0 \u0627\u062F\u0627\u0645\u0647 \u062F\u0627\u0631\u062F\u061B \u0647\u0645\u0627\u0646\u200C\u0637\u0648\u0631 \u06A9\u0647 \u06CC\u0627\u062F \u06AF\u0631\u0641\u062A\u06CC.",
     difficulty: 2,
     overrides: {}
@@ -25498,7 +25498,7 @@ var NUMLINE_STAGES = [
   {
     id: "s3",
     index: 3,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0628\u0644\u0646\u062F",
+    title_fa: "\u062C\u0627\u062F\u0647 \u0628\u0644\u0646\u062F",
     goal_fa: "\u062C\u0627\u062F\u0647 \u062A\u0627 \u06F5\u06F0 \u0645\u06CC\u200C\u0631\u0633\u062F\u061B \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0627\u0633\u062A.",
     difficulty: 3,
     overrides: {}
@@ -25506,7 +25506,7 @@ var NUMLINE_STAGES = [
   {
     id: "s4",
     index: 4,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0628\u0632\u0631\u06AF",
+    title_fa: "\u062C\u0627\u062F\u0647 \u0628\u0632\u0631\u06AF",
     goal_fa: "\u062C\u0627\u062F\u0647 \u062A\u0627 \u06F1\u06F0\u06F0! \u062A\u0648 \u062E\u06CC\u0644\u06CC \u0631\u0627\u0647 \u0631\u0641\u062A\u0647\u200C\u0627\u06CC.",
     difficulty: 4,
     overrides: {}
@@ -25514,15 +25514,15 @@ var NUMLINE_STAGES = [
   {
     id: "s5",
     index: 5,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0642\u0647\u0631\u0645\u0627\u0646\u200C\u0647\u0627",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062C\u0627\u062F\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
+    title_fa: "\u062C\u0627\u062F\u0647 \u0642\u0647\u0631\u0645\u0627\u0646\u200C\u0647\u0627",
+    goal_fa: "\u0647\u0645\u0647 \u062C\u0627\u062F\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
     difficulty: 5,
     overrides: {}
   },
   {
     id: "s6",
     index: 6,
-    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0647\u0632\u0627\u0631\u0647\u0627",
+    title_fa: "\u062C\u0627\u062F\u0647 \u0647\u0632\u0627\u0631\u0647\u0627",
     goal_fa: "\u062C\u0627\u062F\u0647 \u062A\u0627 \u06F1\u06F0\u06F0\u06F0 \u0645\u06CC\u200C\u0631\u0633\u062F\u061B \u0639\u062F\u062F\u0647\u0627\u06CC \u0628\u0632\u0631\u06AF \u0647\u0645 \u062F\u0648\u0633\u062A \u062A\u0648 \u0647\u0633\u062A\u0646\u062F.",
     difficulty: 6,
     overrides: {}
@@ -25556,8 +25556,8 @@ var SWARM_STAGES = [
   {
     id: "s4",
     index: 4,
-    title_fa: "\u062D\u0645\u0644\u0647\u0654 \u0628\u0632\u0631\u06AF",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627\u06CC \u06F2 \u0622\u0646\u062A\u0646 \u0631\u0627 \u0628\u06AF\u06CC\u0631\u061B \u0647\u0645\u200C\u0646\u0648\u0639\u200C\u0647\u0627 \u0631\u0627 \u062F\u0633\u062A \u0646\u0632\u0646.",
+    title_fa: "\u062D\u0645\u0644\u0647 \u0628\u0632\u0631\u06AF",
+    goal_fa: "\u0647\u0645\u0647 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627\u06CC \u06F2 \u0622\u0646\u062A\u0646 \u0631\u0627 \u0628\u06AF\u06CC\u0631\u061B \u0647\u0645\u200C\u0646\u0648\u0639\u200C\u0647\u0627 \u0631\u0627 \u062F\u0633\u062A \u0646\u0632\u0646.",
     difficulty: 4,
     overrides: {}
   },
@@ -25565,7 +25565,7 @@ var SWARM_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u062F\u0641\u0627\u0639 \u0642\u0647\u0631\u0645\u0627\u0646\u200C\u0647\u0627",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u0645\u0648\u062C\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0646\u06AF\u0647\u0628\u0627\u0646 \u0633\u06CC\u0627\u0631\u0647\u200C\u0627\u06CC!",
+    goal_fa: "\u0647\u0645\u0647 \u0645\u0648\u062C\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0646\u06AF\u0647\u0628\u0627\u0646 \u0633\u06CC\u0627\u0631\u0647\u200C\u0627\u06CC!",
     difficulty: 5,
     overrides: {}
   }
@@ -25590,7 +25590,7 @@ var STROOP_STAGES = [
   {
     id: "s3",
     index: 3,
-    title_fa: "\u062D\u0642\u0647\u0654 \u062A\u0645\u0627\u0645\u200C\u0639\u06CC\u0627\u0631",
+    title_fa: "\u062D\u0642\u0647 \u062A\u0645\u0627\u0645\u200C\u0639\u06CC\u0627\u0631",
     goal_fa: "\u0648\u0627\u0698\u0647\u200C\u0647\u0627 \u0647\u0645\u06CC\u0634\u0647 \u062F\u0631\u0648\u063A \u0645\u06CC\u200C\u06AF\u0648\u06CC\u0646\u062F\u061B \u0631\u0646\u06AF\u0650 \u0648\u0627\u0642\u0639\u06CC \u0631\u0627 \u0628\u06AF\u06CC\u0631.",
     difficulty: 3,
     overrides: {}
@@ -25598,7 +25598,7 @@ var STROOP_STAGES = [
   {
     id: "s4",
     index: 4,
-    title_fa: "\u062A\u0644\u0647\u0654 \u0645\u0639\u0646\u06CC \u0648\u0627\u0698\u0647",
+    title_fa: "\u062A\u0644\u0647 \u0645\u0639\u0646\u06CC \u0648\u0627\u0698\u0647",
     goal_fa: "\u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0627\u0633\u062A\u061B \u0645\u0639\u0646\u06CC \u0648\u0627\u0698\u0647 \u0641\u0631\u06CC\u0628\u062A \u0646\u0645\u06CC\u200C\u062F\u0647\u062F.",
     difficulty: 4,
     overrides: {}
@@ -25607,7 +25607,7 @@ var STROOP_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0631\u0646\u06AF\u200C\u0647\u0627",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062D\u0642\u0647\u200C\u0647\u0627\u06CC \u063A\u0627\u0631 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
+    goal_fa: "\u0647\u0645\u0647 \u062D\u0642\u0647\u200C\u0647\u0627\u06CC \u063A\u0627\u0631 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
     difficulty: 5,
     overrides: {}
   }
@@ -25616,8 +25616,8 @@ var FLANKER_STAGES = [
   {
     id: "s1",
     index: 1,
-    title_fa: "\u06AF\u0644\u0647\u0654 \u0622\u0631\u0627\u0645",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u06AF\u0631\u06AF\u200C\u0647\u0627 \u06CC\u06A9\u200C\u0633\u0648 \u0646\u06AF\u0627\u0647 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
+    title_fa: "\u06AF\u0644\u0647 \u0622\u0631\u0627\u0645",
+    goal_fa: "\u0647\u0645\u0647 \u06AF\u0631\u06AF\u200C\u0647\u0627 \u06CC\u06A9\u200C\u0633\u0648 \u0646\u06AF\u0627\u0647 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
     overrides: {}
   },
@@ -25640,7 +25640,7 @@ var FLANKER_STAGES = [
   {
     id: "s4",
     index: 4,
-    title_fa: "\u06AF\u0644\u0647\u0654 \u0641\u0631\u06CC\u0628\u06A9\u0627\u0631",
+    title_fa: "\u06AF\u0644\u0647 \u0641\u0631\u06CC\u0628\u06A9\u0627\u0631",
     goal_fa: "\u0647\u0645\u0647 \u0628\u0647 \u06CC\u06A9\u200C\u0633\u0648 \u0646\u06AF\u0627\u0647 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F \u062C\u0632 \u06AF\u0631\u06AF\u0650 \u0648\u0627\u0642\u0639\u06CC\u061B \u062D\u0648\u0627\u0633\u062A \u06A9\u0646\u0627\u0631 \u0646\u0631\u0647.",
     difficulty: 4,
     overrides: {}
@@ -25649,7 +25649,7 @@ var FLANKER_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u062F\u0634\u062A",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062F\u0634\u062A\u06CC!",
+    goal_fa: "\u0647\u0645\u0647 \u06AF\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062F\u0634\u062A\u06CC!",
     difficulty: 5,
     overrides: {}
   }
@@ -25796,7 +25796,7 @@ var CORSI_STAGES = [
   {
     id: "s1",
     index: 1,
-    title_fa: "\u062F\u0641\u062A\u0631\u0686\u0647\u0654 \u0635\u062F\u0641",
+    title_fa: "\u062F\u0641\u062A\u0631\u0686\u0647 \u0635\u062F\u0641",
     goal_fa: "\u062F\u0648 \u0635\u062F\u0641 \u0631\u0648\u0634\u0646 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F\u061B \u0628\u0647 \u0647\u0645\u0627\u0646 \u062A\u0631\u062A\u06CC\u0628 \u0644\u0645\u0633 \u06A9\u0646.",
     difficulty: 1,
     overrides: {}
@@ -25829,7 +25829,7 @@ var CORSI_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u062E\u0644\u06CC\u062C",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u062D\u0627\u0641\u0638\u0647\u0654 \u062E\u0644\u06CC\u062C\u06CC!",
+    goal_fa: "\u0647\u0645\u0647 \u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u062D\u0627\u0641\u0638\u0647 \u062E\u0644\u06CC\u062C\u06CC!",
     difficulty: 5,
     overrides: {}
   }
@@ -25854,7 +25854,7 @@ var SPAN_STAGES = [
   {
     id: "s3",
     index: 3,
-    title_fa: "\u0628\u0627\u0632\u0647\u0654 \u067E\u0646\u062C",
+    title_fa: "\u0628\u0627\u0632\u0647 \u067E\u0646\u062C",
     goal_fa: "\u062D\u0627\u0644\u0627 \u067E\u0646\u062C \u0639\u062F\u062F \u067E\u0634\u062A \u0647\u0645\u061B \u062F\u0631 \u0630\u0647\u0646\u062A \u062A\u06A9\u0631\u0627\u0631\u0634\u0627\u0646 \u06A9\u0646.",
     difficulty: 3,
     overrides: {}
@@ -25862,7 +25862,7 @@ var SPAN_STAGES = [
   {
     id: "s4",
     index: 4,
-    title_fa: "\u0628\u0627\u0632\u0647\u0654 \u0634\u0634",
+    title_fa: "\u0628\u0627\u0632\u0647 \u0634\u0634",
     goal_fa: "\u0634\u0634 \u062D\u0628\u0627\u0628 \u067E\u0634\u062A \u0633\u0631 \u0647\u0645\u061B \u062A\u0648 \u062E\u06CC\u0644\u06CC \u0631\u0627\u0647 \u0631\u0641\u062A\u0647\u200C\u0627\u06CC.",
     difficulty: 4,
     overrides: {}
@@ -25871,7 +25871,7 @@ var SPAN_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0641\u0627\u0646\u0648\u0633",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u062D\u0627\u0641\u0638\u0647\u0654 \u0639\u062F\u062F\u06CC!",
+    goal_fa: "\u0647\u0645\u0647 \u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u062D\u0627\u0641\u0638\u0647 \u0639\u062F\u062F\u06CC!",
     difficulty: 5,
     overrides: {}
   }
@@ -25927,7 +25927,7 @@ var SIMON_STAGES = [
     id: "s5",
     index: 5,
     title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0647\u0645\u200C\u0646\u0648\u0627",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u0622\u0648\u0627\u0632\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0647\u0645\u200C\u0635\u062F\u0627\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!",
+    goal_fa: "\u0647\u0645\u0647 \u0622\u0648\u0627\u0632\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0647\u0645\u200C\u0635\u062F\u0627\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!",
     difficulty: 5,
     overrides: {}
   }
@@ -25976,7 +25976,7 @@ var MATHFACTS_STAGES = [
   { id: "s2", index: 2, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u062F\u0648\u0645", goal_fa: "\u0639\u062F\u062F\u0647\u0627 \u06A9\u0645\u06CC \u0628\u0632\u0631\u06AF\u200C\u062A\u0631 \u0634\u062F\u0646\u062F\u061B \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647.", difficulty: 2, overrides: {} },
   { id: "s3", index: 3, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u062F\u0648\u0631", goal_fa: "\u062A\u0627 \u06F2\u06F0 \u0645\u06CC\u200C\u0631\u0648\u06CC\u0645\u061B \u062F\u0631 \u0630\u0647\u0646\u062A \u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646.", difficulty: 3, overrides: {} },
   { id: "s4", index: 4, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u0636\u0631\u0628", goal_fa: "\u062C\u062F\u0648\u0644 \u062F\u0648\u0633\u062A\u200C\u062F\u0627\u0634\u062A\u0646\u06CC \u06F2 \u062A\u0627 \u06F5 \u0647\u0645 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F.", difficulty: 4, overrides: {} },
-  { id: "s5", index: 5, title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0642\u0637\u0627\u0631", goal_fa: "\u0647\u0645\u0647\u0654 \u0627\u06CC\u0633\u062A\u06AF\u0627\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0645\u0627\u0634\u06CC\u0646\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!", difficulty: 5, overrides: {} }
+  { id: "s5", index: 5, title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0642\u0637\u0627\u0631", goal_fa: "\u0647\u0645\u0647 \u0627\u06CC\u0633\u062A\u06AF\u0627\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0645\u0627\u0634\u06CC\u0646\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!", difficulty: 5, overrides: {} }
 ];
 function flankerIncongruentCountOf(item) {
   const s = item.stim ?? {};
@@ -26068,8 +26068,8 @@ var GAME_KINDS = {
     }, "itemInStage"),
     engine_metrics: [
       { id: "stroop_congruent_acc_pct", title_fa: "\u062F\u0642\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0627\u0633\u062A\u0631\u0648\u067E (\u0648\u0627\u0698\u0647 \u0648 \u062C\u0648\u0647\u0631 \u06CC\u06A9\u06CC)", unit: "percent", higher_is_better: true, source: "auto", formula: "congruent_acc" },
-      { id: "stroop_incongruent_acc_pct", title_fa: "\u062F\u0642\u062A \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0627\u0633\u062A\u0631\u0648\u067E (\u062D\u0642\u0647\u0654 \u062C\u0648\u0647\u0631)", unit: "percent", higher_is_better: true, source: "auto", formula: "incongruent_acc" },
-      { id: "stroop_interference_ms", title_fa: "\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 \u0627\u0633\u062A\u0631\u0648\u067E (\u0645\u06CC\u0627\u0646\u0647\u0654 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u2212 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0647\u0645\u200C\u062E\u0648\u0627\u0646)", unit: "ms", higher_is_better: false, source: "auto", formula: "interference_ms" }
+      { id: "stroop_incongruent_acc_pct", title_fa: "\u062F\u0642\u062A \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0627\u0633\u062A\u0631\u0648\u067E (\u062D\u0642\u0647 \u062C\u0648\u0647\u0631)", unit: "percent", higher_is_better: true, source: "auto", formula: "incongruent_acc" },
+      { id: "stroop_interference_ms", title_fa: "\u0647\u0632\u06CC\u0646\u0647 \u062A\u062F\u0627\u062E\u0644 \u0627\u0633\u062A\u0631\u0648\u067E (\u0645\u06CC\u0627\u0646\u0647 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u2212 \u0645\u06CC\u0627\u0646\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646)", unit: "ms", higher_is_better: false, source: "auto", formula: "interference_ms" }
     ]
   },
   flanker: {
@@ -26090,9 +26090,9 @@ var GAME_KINDS = {
       return decoys === 0 || decoys <= max;
     }, "itemInStage"),
     engine_metrics: [
-      { id: "flanker_congruent_acc_pct", title_fa: "\u062F\u0642\u062A \u06AF\u0644\u0647\u0654 \u0647\u0645\u200C\u0633\u0648 (\u0628\u062F\u0648\u0646 \u0641\u0631\u06CC\u0628)", unit: "percent", higher_is_better: true, source: "auto", formula: "congruent_acc" },
-      { id: "flanker_incongruent_acc_pct", title_fa: "\u062F\u0642\u062A \u06AF\u0644\u0647\u0654 \u0641\u0631\u06CC\u0628\u06A9\u0627\u0631 (\u0641\u0644\u0627\u0646\u06A9\u0631 \u0645\u062E\u0627\u0644\u0641)", unit: "percent", higher_is_better: true, source: "auto", formula: "incongruent_acc" },
-      { id: "flanker_interference_ms", title_fa: "\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631 (\u0645\u06CC\u0627\u0646\u0647\u0654 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u2212 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0647\u0645\u200C\u062E\u0648\u0627\u0646)", unit: "ms", higher_is_better: false, source: "auto", formula: "interference_ms" }
+      { id: "flanker_congruent_acc_pct", title_fa: "\u062F\u0642\u062A \u06AF\u0644\u0647 \u0647\u0645\u200C\u0633\u0648 (\u0628\u062F\u0648\u0646 \u0641\u0631\u06CC\u0628)", unit: "percent", higher_is_better: true, source: "auto", formula: "congruent_acc" },
+      { id: "flanker_incongruent_acc_pct", title_fa: "\u062F\u0642\u062A \u06AF\u0644\u0647 \u0641\u0631\u06CC\u0628\u06A9\u0627\u0631 (\u0641\u0644\u0627\u0646\u06A9\u0631 \u0645\u062E\u0627\u0644\u0641)", unit: "percent", higher_is_better: true, source: "auto", formula: "incongruent_acc" },
+      { id: "flanker_interference_ms", title_fa: "\u0647\u0632\u06CC\u0646\u0647 \u062A\u062F\u0627\u062E\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631 (\u0645\u06CC\u0627\u0646\u0647 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u2212 \u0645\u06CC\u0627\u0646\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646)", unit: "ms", higher_is_better: false, source: "auto", formula: "interference_ms" }
     ]
   },
   nback: {
@@ -26124,7 +26124,7 @@ var GAME_KINDS = {
       return len > 0 && len <= max;
     }, "itemInStage"),
     engine_metrics: [
-      { id: "corsi_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0635\u062F\u0641 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
+      { id: "corsi_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647 \u0635\u062F\u0641 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647 \u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
   },
   span: {
@@ -26142,7 +26142,7 @@ var GAME_KINDS = {
       return len > 0 && len <= max;
     }, "itemInStage"),
     engine_metrics: [
-      { id: "digitspan_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0639\u062F\u062F \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
+      { id: "digitspan_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647 \u0639\u062F\u062F \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647 \u0639\u062F\u062F\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
   },
   simon: {
@@ -26160,7 +26160,7 @@ var GAME_KINDS = {
       return len > 0 && len <= max;
     }, "itemInStage"),
     engine_metrics: [
-      { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
+      { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
   },
   numcompare: {
@@ -26211,45 +26211,45 @@ function bandForAge(age) {
 __name(bandForAge, "bandForAge");
 var TRAINING_PARAMS = {
   "4-6": {
-    response_window_go_ms: PARAM(2e3, "\u06A9\u0648\u062F\u06A9 \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u067E\u0631\u062F\u0627\u0632\u0634 \u0648 \u062A\u0635\u0645\u06CC\u0645 \u06A9\u0646\u062F\u062A\u0631 \u062F\u0627\u0631\u062F\u061B \u067E\u0646\u062C\u0631\u0647\u0654 \u0645\u062A\u0639\u0627\u0631\u0641 \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u06A9\u0648\u062F\u06A9\u200C\u0645\u062D\u0648\u0631 \u0628\u0644\u0646\u062F\u062A\u0631 \u0627\u0646\u062A\u062E\u0627\u0628 \u0634\u062F \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "pilot"),
-    response_window_nogo_ms: PARAM(2e3, "\u0647\u0645\u200C\u0637\u0648\u0644 \u06AF\u0648 \u0628\u0631\u0627\u06CC \u062E\u0648\u0627\u0646\u0627\u06CC\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646 \u062F\u0631 \u0627\u06CC\u0646 \u0633\u0646", "proposed"),
+    response_window_go_ms: PARAM(2e3, "\u06A9\u0648\u062F\u06A9 \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u067E\u0631\u062F\u0627\u0632\u0634 \u0648 \u062A\u0635\u0645\u06CC\u0645 \u06A9\u0646\u062F\u062A\u0631 \u062F\u0627\u0631\u062F\u061B \u067E\u0646\u062C\u0631\u0647 \u0645\u062A\u0639\u0627\u0631\u0641 \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u06A9\u0648\u062F\u06A9\u200C\u0645\u062D\u0648\u0631 \u0628\u0644\u0646\u062F\u062A\u0631 \u0627\u0646\u062A\u062E\u0627\u0628 \u0634\u062F \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "pilot"),
+    response_window_nogo_ms: PARAM(2e3, "\u0647\u0645\u200C\u0637\u0648\u0644 \u06AF\u0648 \u0628\u0631\u0627\u06CC \u062E\u0648\u0627\u0646\u0627\u06CC\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647 \u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646 \u062F\u0631 \u0627\u06CC\u0646 \u0633\u0646", "proposed"),
     isi_min_ms: PARAM(1e3, "ISI \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0627\u0632 \u0627\u06CC\u0646 \u062F\u0631 \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u0646\u0631\u062E \u0627\u064F\u0645\u06CC\u0634\u0646 \u062A\u0635\u0627\u062F\u0641\u06CC \u0645\u06CC\u200C\u0633\u0627\u0632\u062F\u061B \u062D\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0645\u062D\u0627\u0641\u0638\u0647\u200C\u06A9\u0627\u0631\u0627\u0646\u0647", "proposed"),
-    isi_max_ms: PARAM(1500, "\u0628\u0627\u0632\u0647\u0654 \u06F1\u2013\u06F1\u066B\u06F5 \u062B\u0627\u0646\u06CC\u0647 \u0633\u0646\u062F \u0645\u062D\u062A\u0648\u0627 \u0628\u0633\u062A\u0647\u0654 \u06F3 \u2014 \u062D\u0641\u0638 \u0634\u062F", "pilot"),
-    fixation_ms: PARAM(400, "\u0645\u06A9\u062B \u062E\u0646\u062B\u06CC \u06A9\u0648\u062A\u0627\u0647 \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0645\u0627\u06CC\u0634 \u2014 \u062C\u062F\u0627\u06A9\u0646\u0646\u062F\u0647\u0654 ISI \u0627\u0632 \u0644\u062D\u0638\u0647\u0654 \u0645\u062D\u0631\u06A9\u061B \u0628\u062F\u0648\u0646 \u0641\u0644\u0627\u0634 \u0648 \u0634\u0645\u0627\u0631\u0634 (\xA7\u06F9)", "proposed"),
+    isi_max_ms: PARAM(1500, "\u0628\u0627\u0632\u0647 \u06F1\u2013\u06F1\u066B\u06F5 \u062B\u0627\u0646\u06CC\u0647 \u0633\u0646\u062F \u0645\u062D\u062A\u0648\u0627 \u0628\u0633\u062A\u0647 \u06F3 \u2014 \u062D\u0641\u0638 \u0634\u062F", "pilot"),
+    fixation_ms: PARAM(400, "\u0645\u06A9\u062B \u062E\u0646\u062B\u06CC \u06A9\u0648\u062A\u0627\u0647 \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0645\u0627\u06CC\u0634 \u2014 \u062C\u062F\u0627\u06A9\u0646\u0646\u062F\u0647 ISI \u0627\u0632 \u0644\u062D\u0638\u0647 \u0645\u062D\u0631\u06A9\u061B \u0628\u062F\u0648\u0646 \u0641\u0644\u0627\u0634 \u0648 \u0634\u0645\u0627\u0631\u0634 (\xA7\u06F9)", "proposed"),
     go_ratio: PARAM(0.75, "\u0646\u0633\u0628\u062A \u0645\u062A\u0639\u0627\u0631\u0641 \u06AF\u0648/\u0646\u0648\u06AF\u0648 ~\u06F3:\u06F1 \u062F\u0631 \u0627\u062F\u0628\u06CC\u0627\u062A \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u06A9\u0648\u062F\u06A9\u0627\u0646\u061B \u0646\u0633\u0628\u062A \u0628\u0627\u0644\u0627\u062A\u0631 \u0628\u0631\u0627\u06CC \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u062A\u0627 \u0645\u0647\u0627\u0631 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062E\u0633\u062A\u0647\u200C\u06A9\u0646\u0646\u062F\u0647 \u0646\u0634\u0648\u062F", "pilot"),
     max_consecutive_same: PARAM(3, "\u0628\u06CC\u0634 \u0627\u0632 \u0633\u0647 \u067E\u06CC\u0627\u067E\u06CC\u060C \u0631\u06CC\u062A\u0645 \u0642\u0627\u0628\u0644 \u062D\u0641\u0638\u200C\u06A9\u0631\u062F\u0646 \u0645\u06CC\u200C\u0633\u0627\u0632\u062F (\u062D\u0641\u0638\u200C\u06A9\u0631\u062F\u0646 \u0628\u0647\u200C\u062C\u0627\u06CC \u0628\u0627\u0632\u062F\u0627\u0631\u06CC)", "proposed"),
-    block_size: PARAM(20, "\u0628\u0627\u0632\u0647\u0654 \u062A\u0648\u062C\u0647 \u0641\u0639\u0627\u0644 \u06F4\u2013\u06F6 \u0633\u0627\u0644\u061B \u0628\u0644\u0648\u06A9 \u06F2\u06F0 \u062A\u0627\u06CC\u06CC \u0628\u0627 \u0627\u0633\u062A\u0631\u0627\u062D\u062A\u060C \u062E\u0633\u062A\u06AF\u06CC \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u0631\u0627 \u0645\u06CC\u200C\u0634\u06A9\u0646\u062F", "pilot"),
+    block_size: PARAM(20, "\u0628\u0627\u0632\u0647 \u062A\u0648\u062C\u0647 \u0641\u0639\u0627\u0644 \u06F4\u2013\u06F6 \u0633\u0627\u0644\u061B \u0628\u0644\u0648\u06A9 \u06F2\u06F0 \u062A\u0627\u06CC\u06CC \u0628\u0627 \u0627\u0633\u062A\u0631\u0627\u062D\u062A\u060C \u062E\u0633\u062A\u06AF\u06CC \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u0631\u0627 \u0645\u06CC\u200C\u0634\u06A9\u0646\u062F", "pilot"),
     break_min_ms: PARAM(4e3, "\u0627\u0633\u062A\u0631\u0627\u062D\u062A \u06A9\u0648\u062A\u0627\u0647 \u0644\u0645\u0633\u200C\u0645\u062D\u0648\u0631\u061B \u06A9\u0627\u0641\u06CC \u0628\u0631\u0627\u06CC \u062A\u0646\u0638\u06CC\u0645\u060C \u06A9\u0648\u062A\u0627\u0647 \u0628\u0631\u0627\u06CC \u062D\u0641\u0638 \u062C\u0631\u06CC\u0627\u0646", "proposed"),
-    assessment_blocks: PARAM(2, "\u062D\u0627\u0644\u062A \u062A\u0645\u0631\u06CC\u0646 \u062F\u0648 \u0628\u0644\u0648\u06A9 \u06A9\u0648\u062A\u0627\u0647 \u2014 \u062A\u062C\u0631\u0628\u0647\u0654 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0627\u0632 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "proposed"),
+    assessment_blocks: PARAM(2, "\u062D\u0627\u0644\u062A \u062A\u0645\u0631\u06CC\u0646 \u062F\u0648 \u0628\u0644\u0648\u06A9 \u06A9\u0648\u062A\u0627\u0647 \u2014 \u062A\u062C\u0631\u0628\u0647 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0627\u0632 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC", "proposed"),
     stimulus_scale_vmin: PARAM(38, "\u0645\u062D\u0631\u06A9 \u062F\u0631\u0634\u062A \u0628\u0631\u0627\u06CC \u06F4\u2013\u06F6 \u0633\u0627\u0644\u061B \u06F3\u06F8\u066A \u0642\u0637\u0631 \u06A9\u0648\u0686\u06A9 \u0648\u06CC\u0648\u067E\u0648\u0631\u062A \u2014 \u067E\u0627\u0633\u062E \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u0645\u06CC\u062F\u0627\u0646\u06CC \xAB\u0622\u06CC\u06A9\u0648\u0646 \u0628\u0632\u0631\u06AF\xBB \u0628\u0627 \u0645\u0642\u06CC\u0627\u0633 \u0633\u0646\u200C\u0645\u062D\u0648\u0631 \u0646\u0647 \u0639\u062F\u062F \u062B\u0627\u0628\u062A", "pilot"),
-    feedback_ms: PARAM(2400, "\u062D\u0628\u0627\u0628 \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u062C\u0627\u06CC \u062A\u0648\u0636\u06CC\u062D \u0642\u0627\u0639\u062F\u0647\u0654 \u0628\u0627\u0632\u06CC \u0627\u0632 \u0645\u0631\u0627\u0642\u0628 \u0628\u0647 \u06A9\u0648\u062F\u06A9 \u0627\u0633\u062A \u2014 \u06F2\u06F4\u06F0\u06F0ms \u0641\u0631\u0635\u062A \u062D\u0631\u0641\u200C\u0632\u062F\u0646\u0650 \u0622\u0631\u0627\u0645 \u0645\u0627\u062F\u0631\u061B \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "proposed"),
+    feedback_ms: PARAM(2400, "\u062D\u0628\u0627\u0628 \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u062C\u0627\u06CC \u062A\u0648\u0636\u06CC\u062D \u0642\u0627\u0639\u062F\u0647 \u0628\u0627\u0632\u06CC \u0627\u0632 \u0645\u0631\u0627\u0642\u0628 \u0628\u0647 \u06A9\u0648\u062F\u06A9 \u0627\u0633\u062A \u2014 \u06F2\u06F4\u06F0\u06F0ms \u0641\u0631\u0635\u062A \u062D\u0631\u0641\u200C\u0632\u062F\u0646\u0650 \u0622\u0631\u0627\u0645 \u0645\u0627\u062F\u0631\u061B \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "proposed"),
     preview_step_ms: PARAM(2200, "\u0647\u0631 \u06AF\u0627\u0645 \u0622\u0645\u0648\u0632\u0634 \u062F\u0648\u0636\u0627\u0646\u06CC\u0647\u200C\u0627\u06CC \u062A\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u0627\u06CC\u0646 \u0631\u0648\u06CC \u0635\u0641\u062D\u0647 \u0646\u0645\u06CC\u200C\u0645\u0627\u0646\u062F", "proposed")
   },
   "7-12": {
-    response_window_go_ms: PARAM(1500, "\u067E\u0646\u062C\u0631\u0647\u0654 \u0645\u062A\u0639\u0627\u0631\u0641 \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u0632\u06CC\u0631 \u06A9\u0641 \u06F1\u06F5\u06F0ms \u062C\u062F\u0627\u06AF\u0627\u0646\u0647 \u0641\u06CC\u0644\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F (\xA7\u06F8)", "pilot"),
+    response_window_go_ms: PARAM(1500, "\u067E\u0646\u062C\u0631\u0647 \u0645\u062A\u0639\u0627\u0631\u0641 \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u0632\u06CC\u0631 \u06A9\u0641 \u06F1\u06F5\u06F0ms \u062C\u062F\u0627\u06AF\u0627\u0646\u0647 \u0641\u06CC\u0644\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F (\xA7\u06F8)", "pilot"),
     response_window_nogo_ms: PARAM(1500, "\u0647\u0645\u200C\u0637\u0648\u0644 \u06AF\u0648 \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631\u06CC \u0628\u06CC\u0646\u200C\u0633\u0646\u06CC", "proposed"),
     isi_min_ms: PARAM(800, "ISI \u06A9\u0645\u06CC \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0628\u0631\u0627\u06CC \u0633\u0646\u06CC\u0646 \u0628\u0627\u0644\u0627\u062A\u0631\u061B \u0641\u0634\u0627\u0631 \u0633\u0631\u0639\u062A \u0645\u062A\u0639\u0627\u062F\u0644", "proposed"),
-    isi_max_ms: PARAM(1200, "\u0628\u0627\u0632\u0647\u0654 \u06F0\u066B\u06F8\u2013\u06F1\u066B\u06F2 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
+    isi_max_ms: PARAM(1200, "\u0628\u0627\u0632\u0647 \u06F0\u066B\u06F8\u2013\u06F1\u066B\u06F2 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
     fixation_ms: PARAM(400, "\u0645\u06A9\u062B \u062E\u0646\u062B\u06CC \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0645\u0627\u06CC\u0634 \u2014 \u0647\u0645\u200C\u0637\u0648\u0644 \u062F\u0648 \u0628\u0627\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631\u06CC", "proposed"),
-    go_ratio: PARAM(0.75, "\u0646\u0633\u0628\u062A ~\u06F3:\u06F1 \u0645\u062A\u0639\u0627\u0631\u0641\u061B \u0628\u0627 \u0646\u0633\u062E\u0647\u0654 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062B\u0627\u0628\u062A \u0645\u06CC\u200C\u0645\u0627\u0646\u062F", "pilot"),
+    go_ratio: PARAM(0.75, "\u0646\u0633\u0628\u062A ~\u06F3:\u06F1 \u0645\u062A\u0639\u0627\u0631\u0641\u061B \u0628\u0627 \u0646\u0633\u062E\u0647 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062B\u0627\u0628\u062A \u0645\u06CC\u200C\u0645\u0627\u0646\u062F", "pilot"),
     max_consecutive_same: PARAM(3, "\u0647\u0645\u0627\u0646 \u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u06F4\u2013\u06F6 \u0633\u0627\u0644", "proposed"),
-    block_size: PARAM(24, "\u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u0628\u0627\u0632\u0647\u0654 \u062A\u0648\u062C\u0647 \u0628\u0644\u0646\u062F\u062A\u0631 \u2014 \u0628\u0644\u0648\u06A9 \u06F2\u06F4 \u062A\u0627\u06CC\u06CC", "proposed"),
+    block_size: PARAM(24, "\u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u0628\u0627\u0632\u0647 \u062A\u0648\u062C\u0647 \u0628\u0644\u0646\u062F\u062A\u0631 \u2014 \u0628\u0644\u0648\u06A9 \u06F2\u06F4 \u062A\u0627\u06CC\u06CC", "proposed"),
     break_min_ms: PARAM(3500, "\u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0644\u0645\u0633\u200C\u0645\u062D\u0648\u0631", "proposed"),
-    assessment_blocks: PARAM(3, "\u067E\u0631\u0648\u062A\u06A9\u0644 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u0633\u0647 \u0628\u0644\u0648\u06A9 (~\u06F7\u06F2 \u0622\u0632\u0645\u0648\u0646) \u2014 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0628\u0644\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u06CC\u0627\u0646\u0647 \u0648 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u067E\u0627\u06CC\u062F\u0627\u0631", "proposed"),
+    assessment_blocks: PARAM(3, "\u067E\u0631\u0648\u062A\u06A9\u0644 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u0633\u0647 \u0628\u0644\u0648\u06A9 (~\u06F7\u06F2 \u0622\u0632\u0645\u0648\u0646) \u2014 \u062F\u0646\u0628\u0627\u0644\u0647 \u0628\u0644\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u06CC\u0627\u0646\u0647 \u0648 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u067E\u0627\u06CC\u062F\u0627\u0631", "proposed"),
     stimulus_scale_vmin: PARAM(30, "\u0645\u062D\u0631\u06A9 \u06A9\u0648\u0686\u06A9\u200C\u062A\u0631 \u0628\u0631\u0627\u06CC \u0633\u0646\u06CC\u0646 \u0628\u0627\u0644\u0627\u062A\u0631 \u2014 \u0628\u0627\u0632\u0637\u0631\u0627\u062D\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \xAB\u0622\u06CC\u06A9\u0648\u0646\u200C\u0647\u0627 \u0628\u0632\u0631\u06AF \u0627\u0633\u062A\xBB \u0628\u0627 \u067E\u0627\u0631\u0627\u0645\u062A\u0631 \u0633\u0646\u200C\u0645\u062D\u0648\u0631", "pilot"),
-    feedback_ms: PARAM(2e3, "\u062D\u0628\u0627\u0628 \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u062C\u0627\u06CC \u062A\u0648\u0636\u06CC\u062D \u0642\u0627\u0639\u062F\u0647\u0654 \u0628\u0627\u0632\u06CC \u0627\u0632 \u0645\u0631\u0627\u0642\u0628 \u0628\u0647 \u06A9\u0648\u062F\u06A9 \u0627\u0633\u062A \u2014 \u06F2\u06F0\u06F0\u06F0ms \u0641\u0631\u0635\u062A \u062D\u0631\u0641\u200C\u0632\u062F\u0646\u0650 \u0622\u0631\u0627\u0645 \u0645\u0627\u062F\u0631 \u062F\u0631 \u0627\u06CC\u0646 \u0633\u0646\u061B \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "proposed"),
+    feedback_ms: PARAM(2e3, "\u062D\u0628\u0627\u0628 \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u062C\u0627\u06CC \u062A\u0648\u0636\u06CC\u062D \u0642\u0627\u0639\u062F\u0647 \u0628\u0627\u0632\u06CC \u0627\u0632 \u0645\u0631\u0627\u0642\u0628 \u0628\u0647 \u06A9\u0648\u062F\u06A9 \u0627\u0633\u062A \u2014 \u06F2\u06F0\u06F0\u06F0ms \u0641\u0631\u0635\u062A \u062D\u0631\u0641\u200C\u0632\u062F\u0646\u0650 \u0622\u0631\u0627\u0645 \u0645\u0627\u062F\u0631 \u062F\u0631 \u0627\u06CC\u0646 \u0633\u0646\u061B \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u062A\u0623\u06CC\u06CC\u062F \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F", "proposed"),
     preview_step_ms: PARAM(2e3, "\u06AF\u0627\u0645 \u0622\u0645\u0648\u0632\u0634 \u062F\u0648\u0636\u0627\u0646\u06CC\u0647\u200C\u0627\u06CC", "proposed")
   }
 };
 var ASSESSMENT_PARAMS = {
   "4-6": {
     ...TRAINING_PARAMS["4-6"],
-    response_window_go_ms: PARAM(2e3, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC: \u067E\u0646\u062C\u0631\u0647\u0654 \u062B\u0627\u0628\u062A \u0647\u0645\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F\u061B \u062A\u063A\u06CC\u06CC\u0631\u0634 \u06CC\u0639\u0646\u06CC \u067E\u0631\u0648\u062A\u06A9\u0644 \u062C\u062F\u06CC\u062F \u0648 \u0628\u0627\u0645\u067E \u0646\u0633\u062E\u0647", "pilot"),
+    response_window_go_ms: PARAM(2e3, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC: \u067E\u0646\u062C\u0631\u0647 \u062B\u0627\u0628\u062A \u0647\u0645\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062A\u0627 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0631\u0648\u0646\u062F\u061B \u062A\u063A\u06CC\u06CC\u0631\u0634 \u06CC\u0639\u0646\u06CC \u067E\u0631\u0648\u062A\u06A9\u0644 \u062C\u062F\u06CC\u062F \u0648 \u0628\u0627\u0645\u067E \u0646\u0633\u062E\u0647", "pilot"),
     assessment_blocks: PARAM(2, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u06F4\u2013\u06F6 \u0633\u0627\u0644: \u062F\u0648 \u0628\u0644\u0648\u06A9 \u06F2\u06F0 \u062A\u0627\u06CC\u06CC = \u06F4\u06F0 \u0622\u0632\u0645\u0648\u0646 \u2014 \u0628\u0644\u0646\u062F\u062A\u0631 \u0627\u0632 \u0638\u0631\u0641\u06CC\u062A \u062A\u0648\u062C\u0647 \u0627\u06CC\u0646 \u0633\u0646 \u0646\u06CC\u0633\u062A", "proposed")
   },
   "7-12": {
     ...TRAINING_PARAMS["7-12"],
-    response_window_go_ms: PARAM(1500, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC: \u067E\u0646\u062C\u0631\u0647\u0654 \u062B\u0627\u0628\u062A\u061B \u0633\u0627\u0632\u06AF\u0627\u0631\u06CC \u062F\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0645\u0646\u0648\u0639 \u0627\u0633\u062A (C1)", "pilot"),
+    response_window_go_ms: PARAM(1500, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC: \u067E\u0646\u062C\u0631\u0647 \u062B\u0627\u0628\u062A\u061B \u0633\u0627\u0632\u06AF\u0627\u0631\u06CC \u062F\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u0645\u0646\u0648\u0639 \u0627\u0633\u062A (C1)", "pilot"),
     assessment_blocks: PARAM(3, "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u06F7\u2013\u06F1\u06F2 \u0633\u0627\u0644: \u0633\u0647 \u0628\u0644\u0648\u06A9 \u06F2\u06F4 \u062A\u0627\u06CC\u06CC = \u06F7\u06F2 \u0622\u0632\u0645\u0648\u0646 \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F", "proposed")
   }
 };
@@ -26302,21 +26302,21 @@ var NBACK_PARAM_KEYS = [
 var NBACK_PARAMS = {
   "4-6": {
     isi_min_ms: PARAM(2200, "ISI \u0628\u0644\u0646\u062F\u062A\u0631 \u0628\u0631\u0627\u06CC \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u2014 \u0628\u0627\u0631 \u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A n \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631 \u062F\u0631 \u0627\u06CC\u0646 \u0633\u0646 \u0628\u06CC\u0634\u062A\u0631 \u0627\u0633\u062A\u061B \u062D\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0645\u062D\u0627\u0641\u0638\u0647\u200C\u06A9\u0627\u0631\u0627\u0646\u0647", "proposed"),
-    isi_max_ms: PARAM(2800, "\u0628\u0627\u0632\u0647\u0654 \u06F2\u066B\u06F2\u2013\u06F2\u066B\u06F8 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
+    isi_max_ms: PARAM(2800, "\u0628\u0627\u0632\u0647 \u06F2\u066B\u06F2\u2013\u06F2\u066B\u06F8 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
     fixation_ms: PARAM(400, "\u0645\u06A9\u062B \u062E\u0646\u062B\u06CC \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0645\u0627\u06CC\u0634 \u2014 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0628\u0627 \u062F\u06CC\u06AF\u0631 \u0646\u0648\u0639\u200C\u0628\u0627\u0632\u06CC\u200C\u0647\u0627", "proposed"),
-    block_size: PARAM(30, "\u062C\u0631\u06CC\u0627\u0646 \u0628\u06CC\u200C\u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0628\u0644\u0648\u06A9\u06CC \u06F3\u06F0\u062A\u0627\u06CC\u06CC \u2014 \u0627\u0646\u0633\u062C\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 n-back \u0627\u0632 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u062F\u0631\u0648\u0646\u200C\u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0627\u06CC \u0645\u06CC\u200C\u0634\u06A9\u0646\u062F", "proposed"),
+    block_size: PARAM(30, "\u062C\u0631\u06CC\u0627\u0646 \u0628\u06CC\u200C\u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0628\u0644\u0648\u06A9\u06CC \u06F3\u06F0\u062A\u0627\u06CC\u06CC \u2014 \u0627\u0646\u0633\u062C\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u0647 n-back \u0627\u0632 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u062F\u0631\u0648\u0646\u200C\u062F\u0646\u0628\u0627\u0644\u0647\u200C\u0627\u06CC \u0645\u06CC\u200C\u0634\u06A9\u0646\u062F", "proposed"),
     match_ratio: PARAM(0.3, "\u0646\u0633\u0628\u062A \u0645\u062A\u0639\u0627\u0631\u0641 \u0647\u0645\u0633\u0627\u0646 \u062F\u0631 n-back ~\u06F3\u06F0\u066A \u2014 \u0628\u0627\u0644\u0627\u06CC \u062D\u062F\u0633 \u0648 \u0632\u06CC\u0631 \u0633\u0642\u0641 \u062A\u06A9\u0631\u0627\u0631 \u0642\u0627\u0628\u0644 \u062D\u0641\u0638\u200C\u06A9\u0631\u062F\u0646", "proposed"),
     max_consecutive_match: PARAM(2, "\u0628\u06CC\u0634 \u0627\u0632 \u062F\u0648 \u0647\u0645\u0633\u0627\u0646\u0650 \u067E\u06CC\u0627\u067E\u06CC\u060C \u067E\u0627\u0633\u062E \u0628\u0647 \u0642\u0627\u0639\u062F\u0647 \u0631\u0627 \u0628\u0647 \u062D\u0641\u0638 \u06A9\u0648\u062A\u0627\u0647\u200C\u0645\u062F\u062A \u062A\u0628\u062F\u06CC\u0644 \u0645\u06CC\u200C\u06A9\u0646\u062F", "proposed"),
-    response_window_ms: PARAM(3800, "\u067E\u0646\u062C\u0631\u0647\u0654 \u0645\u0631\u062C\u0639 \u067E\u0627\u0633\u062E \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u2014 \u06A9\u0648\u062F\u06A9 \u0628\u0627\u06CC\u062F \u062D\u06A9\u0645 \xAB\u0647\u0645\u0627\u0646 \u0627\u0633\u062A/\u0641\u0631\u0642 \u062F\u0627\u0631\u062F\xBB \u0631\u0627 \u0628\u06CC\u200C\u0641\u0634\u0627\u0631 \u0628\u062F\u0647\u062F\u061B \u0639\u0645\u0644\u06CC\u0627\u062A\u06CC \u0631\u0648\u06CC stim.window_ms \u0622\u06CC\u062A\u0645", "proposed")
+    response_window_ms: PARAM(3800, "\u067E\u0646\u062C\u0631\u0647 \u0645\u0631\u062C\u0639 \u067E\u0627\u0633\u062E \u06F4\u2013\u06F6 \u0633\u0627\u0644 \u2014 \u06A9\u0648\u062F\u06A9 \u0628\u0627\u06CC\u062F \u062D\u06A9\u0645 \xAB\u0647\u0645\u0627\u0646 \u0627\u0633\u062A/\u0641\u0631\u0642 \u062F\u0627\u0631\u062F\xBB \u0631\u0627 \u0628\u06CC\u200C\u0641\u0634\u0627\u0631 \u0628\u062F\u0647\u062F\u061B \u0639\u0645\u0644\u06CC\u0627\u062A\u06CC \u0631\u0648\u06CC stim.window_ms \u0622\u06CC\u062A\u0645", "proposed")
   },
   "7-12": {
-    isi_min_ms: PARAM(1800, "ISI \u06A9\u0645\u06CC \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0628\u0631\u0627\u06CC \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u0641\u0634\u0627\u0631 \u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC \u0645\u062A\u0639\u0627\u062F\u0644", "proposed"),
-    isi_max_ms: PARAM(2400, "\u0628\u0627\u0632\u0647\u0654 \u06F1\u066B\u06F8\u2013\u06F2\u066B\u06F4 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
+    isi_min_ms: PARAM(1800, "ISI \u06A9\u0645\u06CC \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0628\u0631\u0627\u06CC \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u0641\u0634\u0627\u0631 \u062D\u0627\u0641\u0638\u0647 \u06A9\u0627\u0631\u06CC \u0645\u062A\u0639\u0627\u062F\u0644", "proposed"),
+    isi_max_ms: PARAM(2400, "\u0628\u0627\u0632\u0647 \u06F1\u066B\u06F8\u2013\u06F2\u066B\u06F4 \u062B\u0627\u0646\u06CC\u0647 \u2014 \u062A\u0646\u0648\u0639 \u0628\u0631\u0627\u06CC \u06AF\u0633\u0633\u062A\u0646 \u0627\u0646\u062A\u0638\u0627\u0631 \u0632\u0645\u0627\u0646\u06CC \u062B\u0627\u0628\u062A", "proposed"),
     fixation_ms: PARAM(400, "\u0645\u06A9\u062B \u062E\u0646\u062B\u06CC \u067E\u06CC\u0634 \u0627\u0632 \u0646\u0645\u0627\u06CC\u0634 \u2014 \u0647\u0645\u200C\u0637\u0648\u0644 \u062F\u0648 \u0628\u0627\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631\u06CC", "proposed"),
     block_size: PARAM(30, "\u062C\u0631\u06CC\u0627\u0646 \u0628\u06CC\u200C\u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0628\u0644\u0648\u06A9\u06CC \u06F3\u06F0\u062A\u0627\u06CC\u06CC \u2014 \u0647\u0645\u200C\u0634\u06A9\u0644 \u062F\u0648 \u0628\u0627\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647", "proposed"),
-    match_ratio: PARAM(0.3, "\u0646\u0633\u0628\u062A \u0645\u062A\u0639\u0627\u0631\u0641 \u0647\u0645\u0633\u0627\u0646 ~\u06F3\u06F0\u066A \u2014 \u0628\u0627 \u0646\u0633\u062E\u0647\u0654 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062B\u0627\u0628\u062A \u0645\u06CC\u200C\u0645\u0627\u0646\u062F", "proposed"),
+    match_ratio: PARAM(0.3, "\u0646\u0633\u0628\u062A \u0645\u062A\u0639\u0627\u0631\u0641 \u0647\u0645\u0633\u0627\u0646 ~\u06F3\u06F0\u066A \u2014 \u0628\u0627 \u0646\u0633\u062E\u0647 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062B\u0627\u0628\u062A \u0645\u06CC\u200C\u0645\u0627\u0646\u062F", "proposed"),
     max_consecutive_match: PARAM(2, "\u0647\u0645\u0627\u0646 \u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u06F4\u2013\u06F6 \u0633\u0627\u0644", "proposed"),
-    response_window_ms: PARAM(3400, "\u067E\u0646\u062C\u0631\u0647\u0654 \u0645\u0631\u062C\u0639 \u067E\u0627\u0633\u062E \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u06A9\u0645\u06CC \u062A\u0646\u06AF\u200C\u062A\u0631 \u0627\u0632 \u06F4\u2013\u06F6 \u0633\u0627\u0644\u061B \u0639\u0645\u0644\u06CC\u0627\u062A\u06CC \u0631\u0648\u06CC stim.window_ms \u0622\u06CC\u062A\u0645", "proposed")
+    response_window_ms: PARAM(3400, "\u067E\u0646\u062C\u0631\u0647 \u0645\u0631\u062C\u0639 \u067E\u0627\u0633\u062E \u0633\u0646\u06CC\u0646 \u0645\u062F\u0631\u0633\u0647 \u2014 \u06A9\u0645\u06CC \u062A\u0646\u06AF\u200C\u062A\u0631 \u0627\u0632 \u06F4\u2013\u06F6 \u0633\u0627\u0644\u061B \u0639\u0645\u0644\u06CC\u0627\u062A\u06CC \u0631\u0648\u06CC stim.window_ms \u0622\u06CC\u062A\u0645", "proposed")
   }
 };
 function nbackParamsOf(band) {
@@ -26357,7 +26357,7 @@ var FORBIDDEN_TEXT_PATTERNS = [
   "\u0627\u0634\u062A\u0628\u0627\u0647 \u06A9\u0631\u062F\u06CC",
   "\u0628\u0627\u06CC\u062F \u0628\u06CC\u0634\u062A\u0631 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC",
   "\u0628\u0647\u062A\u0631 \u0627\u0632 \u062F\u06CC\u06AF\u0631\u0627\u0646",
-  "\u0631\u062A\u0628\u0647\u0654",
+  "\u0631\u062A\u0628\u0647",
   "\u0631\u062A\u0628\u0647 \u062F\u0631",
   "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0628\u0631\u062A\u0631",
   "\u062A\u0646\u0628\u0644",
@@ -26466,7 +26466,7 @@ function numlineFeedbackOf(item, correct, response) {
   return NUMLINE_FB_NEAR;
 }
 __name(numlineFeedbackOf, "numlineFeedbackOf");
-var SCAN_FB_ALL = "\u0647\u0645\u0647\u0654 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627 \u0631\u0627 \u06AF\u0631\u0641\u062A\u06CC! \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0628\u0648\u062F.";
+var SCAN_FB_ALL = "\u0647\u0645\u0647 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627 \u0631\u0627 \u06AF\u0631\u0641\u062A\u06CC! \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0628\u0648\u062F.";
 function scanMissedCsv(item, response) {
   if (item.type !== "scan" || !Array.isArray(item.correct)) return null;
   const rawHits = (response ?? {}) === Object(response) ? response.hits : null;
@@ -26480,7 +26480,7 @@ function lintTexts(obj, path = "parent_copy") {
   const walk = /* @__PURE__ */ __name((v, p) => {
     if (typeof v === "string") {
       for (const w of FORBIDDEN_TEXT_PATTERNS) {
-        if (v.includes(w)) violations.push(`${p}: \u0648\u0627\u0698\u0647\u0654 \u0645\u0645\u0646\u0648\u0639 \xAB${w}\xBB`);
+        if (v.includes(w)) violations.push(`${p}: \u0648\u0627\u0698\u0647 \u0645\u0645\u0646\u0648\u0639 \xAB${w}\xBB`);
       }
     } else if (Array.isArray(v)) {
       v.forEach((x, i) => walk(x, `${p}[${i}]`));
@@ -26923,11 +26923,11 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
   }
   for (const m of body.missions ?? []) {
     if (!ctx.metricIds.has(m.metric)) {
-      errors.push({ rule: "metric", message: `\u0633\u0646\u062C\u0647\u0654 \xAB${m.metric}\xBB \u062F\u0631 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u062A\u0639\u0631\u06CC\u0641 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A` });
+      errors.push({ rule: "metric", message: `\u0633\u0646\u062C\u0647 \xAB${m.metric}\xBB \u062F\u0631 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u062A\u0639\u0631\u06CC\u0641 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A` });
     }
     const th = m.mastery?.threshold !== void 0 ? m.mastery.threshold : body.mastery?.threshold;
     if (th === null || th === void 0 || !Number.isFinite(Number(th))) {
-      errors.push({ rule: "threshold", message: `\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062A\u0633\u0644\u0637 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u062A\u0647\u06CC \u0627\u0633\u062A \u2014 \u0628\u0627\u0644\u06CC\u0646\u06CC\u200C\u0633\u0627\u0632 \u0628\u0627\u06CC\u062F \u067E\u06CC\u0634 \u0627\u0632 \u0627\u0646\u062A\u0634\u0627\u0631 \u062A\u0639\u06CC\u06CC\u0646 \u06A9\u0646\u062F` });
+      errors.push({ rule: "threshold", message: `\u0622\u0633\u062A\u0627\u0646\u0647 \u062A\u0633\u0644\u0637 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u062A\u0647\u06CC \u0627\u0633\u062A \u2014 \u0628\u0627\u0644\u06CC\u0646\u06CC\u200C\u0633\u0627\u0632 \u0628\u0627\u06CC\u062F \u067E\u06CC\u0634 \u0627\u0632 \u0627\u0646\u062A\u0634\u0627\u0631 \u062A\u0639\u06CC\u06CC\u0646 \u06A9\u0646\u062F` });
     }
     if (!Array.isArray(m.items) || m.items.length === 0) {
       errors.push({ rule: "items", message: `\u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0622\u06CC\u062A\u0645 \u0646\u062F\u0627\u0631\u062F` });
@@ -26939,11 +26939,11 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
     errors.push({ rule: "evidence", message: "\u0628\u0631\u0686\u0633\u0628 \u0634\u0648\u0627\u0647\u062F A/B/C \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" });
   }
   if (!(dose.days_per_week > 0) || !(dose.minutes > 0) || !(dose.max_missions_per_day > 0) || !(dose.min_weeks > 0)) {
-    errors.push({ rule: "dose", message: "\u062F\u0648\u0632 \u0646\u0627\u0642\u0635 \u0627\u0633\u062A: \u062A\u0646\u0627\u0648\u0628\u060C \u0645\u062F\u062A\u060C \u0633\u0642\u0641 \u0631\u0648\u0632\u0627\u0646\u0647 \u0648 \u062F\u0648\u0631\u0647\u0654 \u062D\u062F\u0627\u0642\u0644\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" });
+    errors.push({ rule: "dose", message: "\u062F\u0648\u0632 \u0646\u0627\u0642\u0635 \u0627\u0633\u062A: \u062A\u0646\u0627\u0648\u0628\u060C \u0645\u062F\u062A\u060C \u0633\u0642\u0641 \u0631\u0648\u0632\u0627\u0646\u0647 \u0648 \u062F\u0648\u0631\u0647 \u062D\u062F\u0627\u0642\u0644\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" });
   }
   const tones = new Set(body.tone_rules ?? []);
   for (const t of TONE_RULES_BASE) {
-    if (!tones.has(t)) errors.push({ rule: "tone", message: `\u0642\u0627\u0639\u062F\u0647\u0654 \u0644\u062D\u0646 \xAB${t}\xBB \u062F\u0631 \u0628\u0633\u062A\u0647 \u0646\u06CC\u0633\u062A` });
+    if (!tones.has(t)) errors.push({ rule: "tone", message: `\u0642\u0627\u0639\u062F\u0647 \u0644\u062D\u0646 \xAB${t}\xBB \u062F\u0631 \u0628\u0633\u062A\u0647 \u0646\u06CC\u0633\u062A` });
   }
   for (const v of lintTexts(body.parent_copy ?? {})) {
     errors.push({ rule: "tone_lint", message: v });
@@ -26955,14 +26955,14 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
   if (mode === "assessment") {
     const ref = body.protocol;
     if (!ref || typeof ref.id !== "string" || ref.id.trim() === "") {
-      errors.push({ rule: "protocol", message: "\u0628\u0633\u062A\u0647\u0654 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u062F\u0648\u0646 \u0627\u0631\u062C\u0627\u0639 \u067E\u0631\u0648\u062A\u06A9\u0644 \u2014 \u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0627\u0628\u0644 \u0627\u0633\u062A\u0646\u0627\u062F \u0646\u06CC\u0633\u062A\u0646\u062F" });
+      errors.push({ rule: "protocol", message: "\u0628\u0633\u062A\u0647 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u062F\u0648\u0646 \u0627\u0631\u062C\u0627\u0639 \u067E\u0631\u0648\u062A\u06A9\u0644 \u2014 \u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0642\u0627\u0628\u0644 \u0627\u0633\u062A\u0646\u0627\u062F \u0646\u06CC\u0633\u062A\u0646\u062F" });
     } else if (typeof ref.version !== "string" || !isProtocolVersionSupported(ref.version)) {
-      errors.push({ rule: "protocol", message: `\u0646\u0633\u062E\u0647\u0654 \u067E\u0631\u0648\u062A\u06A9\u0644 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062C\u0627\u0631\u06CC (${PROTOCOL_VERSION}) \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A \u2014 \u0628\u0627\u0632\u0633\u0646\u062C\u06CC \u063A\u06CC\u0631\u0642\u0627\u0628\u0644\u200C\u062A\u0641\u0633\u06CC\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F` });
+      errors.push({ rule: "protocol", message: `\u0646\u0633\u062E\u0647 \u067E\u0631\u0648\u062A\u06A9\u0644 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627 \u067E\u0631\u0648\u062A\u06A9\u0644 \u062C\u0627\u0631\u06CC (${PROTOCOL_VERSION}) \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A \u2014 \u0628\u0627\u0632\u0633\u0646\u062C\u06CC \u063A\u06CC\u0631\u0642\u0627\u0628\u0644\u200C\u062A\u0641\u0633\u06CC\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F` });
     }
     for (const m of body.missions ?? []) {
       for (const it of m.items ?? []) {
         if (it.phase !== "probe") {
-          errors.push({ rule: "assessment_items", message: `\u0622\u06CC\u062A\u0645 \xAB${it.id}\xBB \u062F\u0631 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0641\u0627\u0632 \u0622\u0645\u0648\u0632\u0634\u06CC \u062F\u0627\u0631\u062F \u2014 \u0628\u0633\u062A\u0647\u0654 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0641\u0642\u0637 \u0622\u06CC\u062A\u0645 \u067E\u0631\u0648\u0628 \u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F` });
+          errors.push({ rule: "assessment_items", message: `\u0622\u06CC\u062A\u0645 \xAB${it.id}\xBB \u062F\u0631 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0641\u0627\u0632 \u0622\u0645\u0648\u0632\u0634\u06CC \u062F\u0627\u0631\u062F \u2014 \u0628\u0633\u062A\u0647 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0641\u0642\u0637 \u0622\u06CC\u062A\u0645 \u067E\u0631\u0648\u0628 \u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F` });
         }
       }
     }
@@ -26985,7 +26985,7 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
       if (!SEQ_DUP_KINDS.has(it.type) || !Array.isArray(it.correct)) continue;
       const key = it.type + "|" + it.phase + "|" + it.correct.filter((n) => Number.isInteger(n)).join(",");
       if (seenSeq.has(key)) {
-        errors.push({ rule: "seq_dup", message: `\u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0622\u06CC\u062A\u0645 \xAB${it.id}\xBB \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0627\u0631\u062F (${it.type}/${it.phase}) \u2014 \u0633\u0646\u062C\u0647\u0654 \u0645\u0633\u062A\u0642\u0644 \u062F\u0648\u0645 \u0646\u06CC\u0633\u062A` });
+        errors.push({ rule: "seq_dup", message: `\u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0622\u06CC\u062A\u0645 \xAB${it.id}\xBB \u062F\u0646\u0628\u0627\u0644\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0627\u0631\u062F (${it.type}/${it.phase}) \u2014 \u0633\u0646\u062C\u0647 \u0645\u0633\u062A\u0642\u0644 \u062F\u0648\u0645 \u0646\u06CC\u0633\u062A` });
       }
       seenSeq.add(key);
     }
@@ -27026,7 +27026,7 @@ function decideAdaptive(history, current, opts) {
   }
   const valid = history.filter((h) => h.validity === "valid");
   if (valid.length < ADAPTIVE_MIN_SESSIONS) {
-    return { action: "hold", change: null, reason: `\u062F\u0627\u062F\u0647\u0654 \u06A9\u0627\u0641\u06CC \u0646\u06CC\u0633\u062A \u2014 \u062D\u062F\u0627\u0642\u0644 ${ADAPTIVE_MIN_SESSIONS} \u062C\u0644\u0633\u0647\u0654 \u0645\u0639\u062A\u0628\u0631 \u067E\u06CC\u0627\u067E\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A`, evidence };
+    return { action: "hold", change: null, reason: `\u062F\u0627\u062F\u0647 \u06A9\u0627\u0641\u06CC \u0646\u06CC\u0633\u062A \u2014 \u062D\u062F\u0627\u0642\u0644 ${ADAPTIVE_MIN_SESSIONS} \u062C\u0644\u0633\u0647 \u0645\u0639\u062A\u0628\u0631 \u067E\u06CC\u0627\u067E\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A`, evidence };
   }
   const recent = valid.slice(-ADAPTIVE_MIN_SESSIONS);
   const struggling = recent.every(
@@ -27040,7 +27040,7 @@ function decideAdaptive(history, current, opts) {
     return {
       action: "easier",
       change: { param: "response_window_go_ms", from: current.response_window_go_ms, to },
-      reason: `\u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC \u0628\u0627 \u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646) \u2265${EASIER_COMMISSION_PCT}% \u06CC\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC <${EASIER_NOGO_PCT}% \u2014 \u067E\u0646\u062C\u0631\u0647\u0654 \u067E\u0627\u0633\u062E \u06AF\u0634\u0627\u062F\u062A\u0631 \u0634\u062F`,
+      reason: `\u062F\u0648 \u062C\u0644\u0633\u0647 \u067E\u06CC\u0627\u067E\u06CC \u0628\u0627 \u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646) \u2265${EASIER_COMMISSION_PCT}% \u06CC\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC <${EASIER_NOGO_PCT}% \u2014 \u067E\u0646\u062C\u0631\u0647 \u067E\u0627\u0633\u062E \u06AF\u0634\u0627\u062F\u062A\u0631 \u0634\u062F`,
       evidence
     };
   }
@@ -27060,11 +27060,11 @@ function decideAdaptive(history, current, opts) {
     return {
       action: "harder",
       change: { param: "response_window_go_ms", from: current.response_window_go_ms, to },
-      reason: `\u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC \u0628\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2265${HARDER_NOGO_PCT}%\u060C \u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646) \u2264${HARDER_COMMISSION_PCT}% \u0648 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 (RT) \u067E\u0627\u06CC\u062F\u0627\u0631 (\xB1${STABLE_RT_DELTA_MS}ms) \u2014 \u067E\u0646\u062C\u0631\u0647 \u062A\u0646\u06AF\u200C\u062A\u0631 \u0634\u062F`,
+      reason: `\u062F\u0648 \u062C\u0644\u0633\u0647 \u067E\u06CC\u0627\u067E\u06CC \u0628\u0627 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u2265${HARDER_NOGO_PCT}%\u060C \u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646) \u2264${HARDER_COMMISSION_PCT}% \u0648 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 (RT) \u067E\u0627\u06CC\u062F\u0627\u0631 (\xB1${STABLE_RT_DELTA_MS}ms) \u2014 \u067E\u0646\u062C\u0631\u0647 \u062A\u0646\u06AF\u200C\u062A\u0631 \u0634\u062F`,
       evidence
     };
   }
-  return { action: "hold", change: null, reason: "\u0647\u06CC\u0686 \u0642\u0627\u0639\u062F\u0647\u0654 \u06AF\u0630\u0627\u0631 \u0628\u0631\u0642\u0631\u0627\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0633\u0637\u062D \u062D\u0641\u0638 \u0645\u06CC\u200C\u0634\u0648\u062F", evidence };
+  return { action: "hold", change: null, reason: "\u0647\u06CC\u0686 \u0642\u0627\u0639\u062F\u0647 \u06AF\u0630\u0627\u0631 \u0628\u0631\u0642\u0631\u0627\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0633\u0637\u062D \u062D\u0641\u0638 \u0645\u06CC\u200C\u0634\u0648\u062F", evidence };
 }
 __name(decideAdaptive, "decideAdaptive");
 function serializeDecision(d, sessionId, purpose) {
@@ -27108,7 +27108,7 @@ function summarizeAttempts(scored, evidence = [], blockSize = 24) {
   const evRaw = Array.isArray(evidence) ? evidence : [];
   const ev = evRaw.filter((e) => e !== null && e !== void 0 && typeof e === "object");
   if (ev.length !== evRaw.length) {
-    zeroDenominator.push(`evidence: ${evRaw.length - ev.length} \u0639\u0646\u0635\u0631 \u062A\u0647\u06CC/\u0646\u0627\u0633\u0627\u0632\u06AF\u0627\u0631 \u062F\u0631 \u0622\u0631\u0627\u06CC\u0647\u0654 \u0634\u0648\u0627\u0647\u062F \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F`);
+    zeroDenominator.push(`evidence: ${evRaw.length - ev.length} \u0639\u0646\u0635\u0631 \u062A\u0647\u06CC/\u0646\u0627\u0633\u0627\u0632\u06AF\u0627\u0631 \u062F\u0631 \u0622\u0631\u0627\u06CC\u0647 \u0634\u0648\u0627\u0647\u062F \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F`);
   }
   const go = t.filter((s) => s.isGo === true);
   const nogo = t.filter((s) => s.isGo === false);
@@ -27577,7 +27577,7 @@ function buildEvidenceDossier(kind, summary, passed) {
     value: cv,
     unit: "ratio",
     flag: flagOf(cv, CV_OK, CV_WATCH),
-    note_fa: cv === null ? "\u062F\u0627\u062F\u0647\u0654 \u06A9\u0627\u0641\u06CC \u0628\u0631\u0627\u06CC \u0633\u0646\u062C\u0634 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0628\u0648\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F5 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A)." : null
+    note_fa: cv === null ? "\u062F\u0627\u062F\u0647 \u06A9\u0627\u0641\u06CC \u0628\u0631\u0627\u06CC \u0633\u0646\u062C\u0634 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0628\u0648\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F5 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A)." : null
   });
   const drift = accuracyDriftPpOf(summary);
   signals.push({
@@ -27633,12 +27633,12 @@ function buildEvidenceDossier(kind, summary, passed) {
     disengagement: coverage !== null && coverage < COVERAGE_WATCH || windowMiss !== null && windowMiss > TIMEOUT_WATCH_PCT
   };
   let action = passed ? "promote" : "review";
-  let reasonFa = passed ? "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0634\u062F\u061B \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0622\u0631\u0627\u0645\u060C \u067E\u0644\u0647\u0654 \u0628\u0639\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F." : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647\u061B \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645 \u0622\u0631\u0627\u0645 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.";
+  let reasonFa = passed ? "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0634\u062F\u061B \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0622\u0631\u0627\u0645\u060C \u067E\u0644\u0647 \u0628\u0639\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F." : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647\u061B \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645 \u0622\u0631\u0627\u0645 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.";
   if (passed && (flags.fatigue || flags.instability)) {
     action = "hold";
     reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0627\u063A\u0630 \u06A9\u0627\u0645\u0644 \u0634\u062F \u0627\u0645\u0627 \u0646\u0634\u0627\u0646\u0647\u200C\u0647\u0627\u06CC \u0627\u0641\u062A \u062F\u0642\u062A \u06CC\u0627 \u06A9\u0634\u06CC\u062F\u06AF\u06CC \u0648\u0627\u06A9\u0646\u0634 \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647\u060C \u06CC\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u06A9\u0631\u0627\u0631 \u0622\u0631\u0627\u0645 \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06CC\u0627 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0628\u0644\u0648\u06A9\u06CC \u0628\u0647\u062A\u0631 \u0627\u0633\u062A.";
   } else if (!passed && flags.disengagement) {
-    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647 \u0648 \u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0627\u0633\u062A\u061B \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u062F\u0631 \u062D\u0627\u0644\u062A \u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0648 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F.";
+    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647 \u0648 \u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0627\u0633\u062A\u061B \u062C\u0644\u0633\u0647 \u0628\u0639\u062F \u062F\u0631 \u062D\u0627\u0644\u062A \u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0648 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F.";
   }
   return {
     rules_version: EVIDENCE_RULES_VERSION,
@@ -27674,14 +27674,14 @@ function assessQuality(input2, thresholds = DEFAULT_QUALITY_THRESHOLDS) {
     flags.push(flag(
       "base_validity",
       "incomplete_or_invalid",
-      `\u062D\u06A9\u0645 \u0627\u0639\u062A\u0628\u0627\u0631 \u067E\u0627\u06CC\u0647\u0654 \u062C\u0644\u0633\u0647 \xAB${input2.validity}\xBB \u0627\u0633\u062A \u2014 \u062C\u0644\u0633\u0647\u0654 \u06A9\u0627\u0645\u0644 \u06CC\u06A9\u0646\u0648\u0627\u062E\u062A \u062B\u0628\u062A \u0646\u0634\u062F\u0647`
+      `\u062D\u06A9\u0645 \u0627\u0639\u062A\u0628\u0627\u0631 \u067E\u0627\u06CC\u0647 \u062C\u0644\u0633\u0647 \xAB${input2.validity}\xBB \u0627\u0633\u062A \u2014 \u062C\u0644\u0633\u0647 \u06A9\u0627\u0645\u0644 \u06CC\u06A9\u0646\u0648\u0627\u062E\u062A \u062B\u0628\u062A \u0646\u0634\u062F\u0647`
     ));
   }
   if (completionRatio !== null && completionRatio < thresholds.min_completion_ratio) {
     flags.push(flag(
       "completion",
       "incomplete_or_invalid",
-      `\u0641\u0642\u0637 ${Math.round(completionRatio * 100)}\u066A \u0622\u06CC\u062A\u0645\u200C\u0647\u0627 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F \u2014 \u0632\u06CC\u0631 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 ${Math.round(thresholds.min_completion_ratio * 100)}\u066A`
+      `\u0641\u0642\u0637 ${Math.round(completionRatio * 100)}\u066A \u0622\u06CC\u062A\u0645\u200C\u0647\u0627 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F \u2014 \u0632\u06CC\u0631 \u0622\u0633\u062A\u0627\u0646\u0647 ${Math.round(thresholds.min_completion_ratio * 100)}\u066A`
     ));
   }
   if (input2.pause_total_ms !== null && input2.pause_total_ms > thresholds.pause_total_max_ms) {
@@ -27695,7 +27695,7 @@ function assessQuality(input2, thresholds = DEFAULT_QUALITY_THRESHOLDS) {
     flags.push(flag(
       "idle_gap",
       "needs_caution",
-      `\u0634\u06A9\u0627\u0641 \u0628\u06CC\u200C\u0641\u0639\u0627\u0644\u06CC\u062A\u06CC \u062A\u0627 ${Math.round(input2.idle_gap_max_ms / 1e3)} \u062B\u0627\u0646\u06CC\u0647 \u2014 \u0642\u0637\u0639/\u0627\u062F\u0627\u0645\u0647 \u062F\u0631 \u0645\u06CC\u0627\u0646\u0647\u0654 \u062C\u0644\u0633\u0647`
+      `\u0634\u06A9\u0627\u0641 \u0628\u06CC\u200C\u0641\u0639\u0627\u0644\u06CC\u062A\u06CC \u062A\u0627 ${Math.round(input2.idle_gap_max_ms / 1e3)} \u062B\u0627\u0646\u06CC\u0647 \u2014 \u0642\u0637\u0639/\u0627\u062F\u0627\u0645\u0647 \u062F\u0631 \u0645\u06CC\u0627\u0646\u0647 \u062C\u0644\u0633\u0647`
     ));
   }
   if (input2.out_of_surface_total > thresholds.out_of_surface_max) {
@@ -27742,7 +27742,7 @@ function assessQuality(input2, thresholds = DEFAULT_QUALITY_THRESHOLDS) {
     if (f.verdict === "needs_caution") verdict = "needs_caution";
   }
   if (flags.length === 0) {
-    flags.push(flag("all_clear", "ok", "\u0647\u06CC\u0686 \u0646\u0634\u0627\u0646\u0647\u0654 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646\u06CC \u062F\u0631 \u062B\u0628\u062A/\u0632\u0645\u0627\u0646/\u0644\u0645\u0633 \u062F\u06CC\u062F\u0647 \u0646\u0634\u062F"));
+    flags.push(flag("all_clear", "ok", "\u0647\u06CC\u0686 \u0646\u0634\u0627\u0646\u0647 \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646\u06CC \u062F\u0631 \u062B\u0628\u062A/\u0632\u0645\u0627\u0646/\u0644\u0645\u0633 \u062F\u06CC\u062F\u0647 \u0646\u0634\u062F"));
   }
   return { verdict, flags, rules_version: QUALITY_RULES_VERSION, thresholds: { ...thresholds } };
 }
@@ -27756,7 +27756,7 @@ __name(serializeQuality, "serializeQuality");
 var TERM_FA = {
   commission_pct: "\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)",
   omission_pct: "\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)",
-  srt_median_ms: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 (RT)",
+  srt_median_ms: "\u0645\u06CC\u0627\u0646\u0647 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 (RT)",
   srt_omission_rate: "\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)",
   vg_inhib_rate: "\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u0646\u0627\u062F\u0631\u0633\u062A",
   vg_omission_rate: "\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)",
@@ -27771,13 +27771,13 @@ var TERM_FA = {
   tt_wrong: "\u062A\u062D\u0648\u06CC\u0644 \u0646\u0627\u062F\u0631\u0633\u062A \u0642\u0637\u0627\u0631",
   pb_accuracy: "\u062F\u0642\u062A \u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u0645\u0633\u06CC\u0631",
   tr_wrong_taps: "\u062E\u0637\u0627\u06CC \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A \u0645\u0633\u06CC\u0631",
-  pr_on_target_mean: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641",
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  pr_on_target_mean: "\u0645\u06CC\u0627\u0646\u0647 \u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641",
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی */
   bm_moves: "\u0634\u0645\u0627\u0631 \u062D\u0631\u06A9\u062A \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC",
   ft_hits: "\u0645\u0627\u0647\u06CC \u0647\u062F\u0641 \u067E\u06CC\u062F\u0627 \u0634\u062F\u0647",
-  fg_top_level: "\u0628\u0627\u0644\u0627\u062A\u0631\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647\u0654 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647",
+  fg_top_level: "\u0628\u0627\u0644\u0627\u062A\u0631\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647",
   ps_both_correct: "\u0622\u0632\u0645\u0648\u062F \u06A9\u0627\u0645\u0644 \u0645\u0631\u06A9\u0632 \u0648 \u067E\u06CC\u0631\u0627\u0645\u0648\u0646",
-  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه */
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه */
   cb_correct: "\u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627",
   c10_error_ms: "\u062E\u0637\u0627\u06CC \u0632\u0645\u0627\u0646 \u062F\u0631 \u062A\u0648\u0642\u0641 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647",
   score_raw: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062A\u0645\u0631\u06CC\u0646",
@@ -27875,7 +27875,7 @@ __name(buildComparison, "buildComparison");
 var REVIEW_RULES_VERSION = "1.0.0";
 var REVIEW_RULE = {
   failing_sessions_for_review: 2,
-  /** نخستین جلسهٔ کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
+  /** نخستین جلسه کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
   calibration_excluded: 1
 };
 var REVIEW_RULE_DISCLAIMER_FA = "\u0622\u0645\u0648\u0632\u0634\u06CC\u060C \u0646\u0647 \u0628\u0627\u0644\u06CC\u0646\u06CC \u2014 \u062A\u0635\u0645\u06CC\u0645 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.";
@@ -27931,7 +27931,7 @@ function buildReviewItems(sessions) {
       stage_title: stageTitle,
       failing_sessions: streak,
       session_ids: ids.reverse(),
-      message_fa: `${faNumFa(String(streak))} \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u0622\u062E\u0631 \u062F\u0631 \u067E\u0644\u0647\u0654 \xAB${stageTitle ?? ref}\xBB \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u0646\u06A9\u0631\u062F\u0646\u062F \u2014 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F (${REVIEW_RULE_DISCLAIMER_FA})`
+      message_fa: `${faNumFa(String(streak))} \u062C\u0644\u0633\u0647 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u0622\u062E\u0631 \u062F\u0631 \u067E\u0644\u0647 \xAB${stageTitle ?? ref}\xBB \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u0646\u06A9\u0631\u062F\u0646\u062F \u2014 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F (${REVIEW_RULE_DISCLAIMER_FA})`
     });
   }
   return items.sort((a, b) => a.session_ids[0].localeCompare(b.session_ids[0]) || a.mission_ref.localeCompare(b.mission_ref));
@@ -28135,7 +28135,7 @@ function arcadeLastMetricFa(row) {
     if (finiteNum(m.nb_accuracy)) parts.push(`\u062F\u0642\u062A ${faNumFa(String(Math.round(m.nb_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
   } else if (intVal(m.tg_levels_done)) {
     parts.push(`${faNumFa(String(m.tg_levels_done))} \u0633\u0637\u062D`);
-    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${faNumFa(String(m.tg_pieces_placed))} \u0642\u0637\u0639\u0647\u0654 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
+    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${faNumFa(String(m.tg_pieces_placed))} \u0642\u0637\u0639\u0647 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
   } else if (intVal(m.tr_wrong_taps)) {
     if (intVal(m.tr_steps_total)) parts.push(`${faNumFa(String(m.tr_steps_total))} \u06AF\u0627\u0645`);
     if (intVal(m.tr_wrong_taps)) parts.push(`${faNumFa(String(m.tr_wrong_taps))} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
@@ -28145,7 +28145,7 @@ function arcadeLastMetricFa(row) {
   } else if (intVal(m.pb_rounds)) {
     if (finiteNum(m.pb_accuracy)) parts.push(`\u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u062F\u0631\u0633\u062A ${faNumFa(String(Math.round(m.pb_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
     if (intVal(m.pb_rounds)) parts.push(`${faNumFa(String(m.pb_rounds))} \u062F\u0648\u0631`);
-    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`\u062A\u062E\u062A\u0647\u0654 ${faNumFa(String(m.pb_best_size))}\xD7${faNumFa(String(m.pb_best_bumpers))}`);
+    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`\u062A\u062E\u062A\u0647 ${faNumFa(String(m.pb_best_size))}\xD7${faNumFa(String(m.pb_best_bumpers))}`);
   } else if (intVal(m.tt_trains)) {
     if (intVal(m.tt_correct)) parts.push(`\u0631\u0633\u0627\u0646\u062F\u0646 \u062F\u0631\u0633\u062A ${faNumFa(String(m.tt_correct))} \u0627\u0632 ${faNumFa(String(m.tt_trains))} \u0642\u0637\u0627\u0631`);
     if (finiteNum(m.tt_accuracy)) parts.push(`\u062F\u0642\u062A ${faNumFa(String(Math.round(m.tt_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
@@ -28159,7 +28159,7 @@ function arcadeLastMetricFa(row) {
     if (intVal(m.ft_hits)) parts.push(`${faNumFa(String(m.ft_hits))} \u0645\u0627\u0647\u06CC \u0647\u062F\u0641 \u062F\u0631\u0633\u062A`);
     if (intVal(m.ft_missed) && m.ft_missed > 0) parts.push(`${faNumFa(String(m.ft_missed))} \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
   } else if (m.fg_top_level !== void 0) {
-    if (intVal(m.fg_top_level)) parts.push(`\u062A\u0627 \u0645\u0631\u062D\u0644\u0647\u0654 ${faNumFa(String(m.fg_top_level))} \u0627\u0632 ${faNumFa("9")}`);
+    if (intVal(m.fg_top_level)) parts.push(`\u062A\u0627 \u0645\u0631\u062D\u0644\u0647 ${faNumFa(String(m.fg_top_level))} \u0627\u0632 ${faNumFa("9")}`);
   } else if (m.ps_trials !== void 0) {
     if (intVal(m.ps_both_correct) && intVal(m.ps_trials)) parts.push(`${faNumFa(String(m.ps_both_correct))} \u0627\u0632 ${faNumFa(String(m.ps_trials))} \u0622\u0632\u0645\u0648\u062F\u0650 \u06A9\u0627\u0645\u0644`);
   } else if (finiteNum(m.c10_error_ms)) {
@@ -28266,12 +28266,12 @@ function arcadeTrendFa(t) {
 }
 __name(arcadeTrendFa, "arcadeTrendFa");
 function arcadeBaselineFa(t) {
-  if (!t) return "\u0646\u0645\u0648\u0646\u0647\u0654 \u06A9\u0645 \u2014 \u067E\u0627\u06CC\u0647 \u062B\u0628\u062A \u0646\u0634\u062F";
+  if (!t) return "\u0646\u0645\u0648\u0646\u0647 \u06A9\u0645 \u2014 \u067E\u0627\u06CC\u0647 \u062B\u0628\u062A \u0646\u0634\u062F";
   const change = Math.round((t.last - t.first) * 100) / 100;
   const parts = [`\u067E\u0627\u06CC\u0647 ${arcadeTrendValueFa(t.metric, t.first)}`, `\u0627\u06A9\u0646\u0648\u0646 ${arcadeTrendValueFa(t.metric, t.last)}`];
   if (change !== 0) parts.push(`\u062A\u063A\u06CC\u06CC\u0631 ${change > 0 ? "+" : "\u2212"}${faNumFa(String(Math.abs(change)).replace(".", "\u066B"))}`);
   if (t.sd != null) parts.push(`SD ${faNumFa(String(t.sd).replace(".", "\u066B"))}`);
-  if (t.stableLevel != null) parts.push(`\u067E\u0644\u0647\u0654 \u067E\u0627\u06CC\u062F\u0627\u0631 ${faNumFa(String(t.stableLevel))}`);
+  if (t.stableLevel != null) parts.push(`\u067E\u0644\u0647 \u067E\u0627\u06CC\u062F\u0627\u0631 ${faNumFa(String(t.stableLevel))}`);
   return parts.join(" \xB7 ");
 }
 __name(arcadeBaselineFa, "arcadeBaselineFa");
@@ -28281,14 +28281,14 @@ function arcadeRowTimeGateFa(row) {
   const timingOk = m.ctx_timing_ok === false || m.sd_ctx_timing_ok === false;
   const rtFlag = typeof m.ctx_rt_flag === "string" && m.ctx_rt_flag !== "" ? m.ctx_rt_flag : typeof m.sd_ctx_rt_flag === "string" && m.sd_ctx_rt_flag !== "" ? m.sd_ctx_rt_flag : null;
   if (timingOk) return "\u0632\u0645\u0627\u0646 \u0646\u0627\u0645\u0639\u062A\u0628\u0631";
-  if (rtFlag) return "\u0633\u0646\u062C\u0647\u0654 \u0632\u0645\u0627\u0646\u06CC \u0646\u0627\u0644 \u0634\u062F";
+  if (rtFlag) return "\u0633\u0646\u062C\u0647 \u0632\u0645\u0627\u0646\u06CC \u0646\u0627\u0644 \u0634\u062F";
   return "\u2014";
 }
 __name(arcadeRowTimeGateFa, "arcadeRowTimeGateFa");
 function arcadeRowContextFa(row) {
   const m = arcadeMetricsOf(row);
   const version2 = typeof row.metrics_version === "string" && row.metrics_version !== "" ? row.metrics_version : "?";
-  const parts = [`\u0646\u0633\u062E\u0647\u0654 \u0633\u0646\u062C\u0647 ${faNumFa(`v${version2}`)}`];
+  const parts = [`\u0646\u0633\u062E\u0647 \u0633\u0646\u062C\u0647 ${faNumFa(`v${version2}`)}`];
   if (m && intVal(m.sd_protocol_version)) parts.push(`\u067E\u0631\u0648\u062A\u06A9\u0644 ${faNumFa(String(m.sd_protocol_version))}`);
   if (typeof row.age_years === "number" && Number.isFinite(row.age_years)) parts.push(`${faNumFa(String(row.age_years))} \u0633\u0627\u0644\u0647`);
   else parts.push("\u0633\u0646 \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647");
@@ -28343,13 +28343,13 @@ function arcadeHtmlSection(rows) {
     const latest = latestRowOf(g.slug);
     return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(lastRunFa(g.last_played_iso))}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(arcadeBaselineFa(t))}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td><td>${esc3(latest ? arcadeRowContextFa(latest) : "\u2014")}</td><td>${esc3(latest ? arcadeRowTimeGateFa(latest) : "\u2014")}</td></tr>`;
   }).join("");
-  return `<h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u062F\u0627\u0645\u0646\u0647\u200C\u0647\u0627 (\u067E\u0648\u0634\u0634 \u06AF\u0631\u0648\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646)</h2>
+  return `<h2>\u062E\u0644\u0627\u0635\u0647 \u062F\u0627\u0645\u0646\u0647\u200C\u0647\u0627 (\u067E\u0648\u0634\u0634 \u06AF\u0631\u0648\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646)</h2>
 <table><thead><tr><th>\u062F\u0627\u0645\u0646\u0647</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u062F\u0642\u06CC\u0642\u0647</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th></tr></thead>
 <tbody>${domainBody}</tbody></table>
 <h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0644</h2>
-<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u062E\u0637 \u067E\u0627\u06CC\u0647\u0654 \u0641\u0631\u062F\u06CC</th><th>\u0631\u0648\u0646\u062F</th><th>\u0646\u0633\u062E\u0647 \u0648 \u0628\u0627\u0641\u062A</th><th>\u06AF\u06CC\u062A \u0632\u0645\u0627\u0646</th></tr></thead>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u062E\u0637 \u067E\u0627\u06CC\u0647 \u0641\u0631\u062F\u06CC</th><th>\u0631\u0648\u0646\u062F</th><th>\u0646\u0633\u062E\u0647 \u0648 \u0628\u0627\u0641\u062A</th><th>\u06AF\u06CC\u062A \u0632\u0645\u0627\u0646</th></tr></thead>
 <tbody>${body}</tbody></table>
-<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u067E\u0627\u06CC\u0647\u0654 \u0641\u0631\u062F\u06CC = \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u0650 \u062D\u0627\u0645\u0644 \u0633\u0646\u062C\u0647 \u0648 \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u062F\u0631\u0648\u0646 \u06CC\u06A9 \u0646\u0633\u062E\u0647\u0654 \u0633\u0646\u062C\u0647 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
+<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u067E\u0627\u06CC\u0647 \u0641\u0631\u062F\u06CC = \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u0650 \u062D\u0627\u0645\u0644 \u0633\u0646\u062C\u0647 \u0648 \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u062F\u0631\u0648\u0646 \u06CC\u06A9 \u0646\u0633\u062E\u0647 \u0633\u0646\u062C\u0647 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
 }
 __name(arcadeHtmlSection, "arcadeHtmlSection");
 
@@ -28748,11 +28748,11 @@ var KIND_FA = {
   scan: "\u062C\u0633\u062A\u200C\u0648\u062C\u0648\u06CC \u0645\u0648\u062C",
   stroop: "\u062A\u062F\u0627\u062E\u0644 \u0631\u0646\u06AF-\u0648\u0627\u0698\u0647 (\u0627\u0633\u062A\u0631\u0648\u067E)",
   flanker: "\u062D\u0630\u0641 \u0645\u0632\u0627\u062D\u0645 (\u0641\u0644\u0627\u0646\u06A9\u0631)",
-  nback: "\u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC \u062A\u0648\u0627\u0644\u06CC (\u0627\u0646\u200C\u0628\u06A9)",
+  nback: "\u062D\u0627\u0641\u0638\u0647 \u06A9\u0627\u0631\u06CC \u062A\u0648\u0627\u0644\u06CC (\u0627\u0646\u200C\u0628\u06A9)",
   corsi: "\u0628\u0644\u0648\u06A9\u200C\u0647\u0627\u06CC \u0645\u06A9\u0627\u0646 (\u06A9\u0648\u0631\u0633\u06CC)",
-  span: "\u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC",
+  span: "\u0628\u0627\u0632\u0647 \u0639\u062F\u062F\u06CC",
   simon: "\u062A\u0642\u0644\u06CC\u062F \u062A\u0648\u0627\u0644\u06CC (\u0633\u06CC\u0645\u0648\u0646)",
-  numcompare: "\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627",
+  numcompare: "\u0645\u0642\u0627\u06CC\u0633\u0647 \u06AF\u0644\u0647\u200C\u0647\u0627",
   mathfacts: "\u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628"
 };
 function pushAccuracyInterferenceFa(kind, v, pct, msFa, main, quality) {
@@ -28765,8 +28765,8 @@ function pushAccuracyInterferenceFa(kind, v, pct, msFa, main, quality) {
   const inter = msFa(v(`${kind}_interference_ms`));
   const congN = v(`${kind}_interference_congruent_n`);
   const smallSample = congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT;
-  if (inter !== null && !smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 ${inter}`);
-  else if (smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644: \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u2014 \u0646\u0645\u0648\u0646\u0647\u0654 \u06A9\u0645 (${faCountOf(congN)} \u0647\u0645\u200C\u062E\u0648\u0627\u0646\u0650 \u0633\u0646\u062C\u0634\u200C\u067E\u0630\u06CC\u0631)`);
+  if (inter !== null && !smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647 \u062A\u062F\u0627\u062E\u0644 ${inter}`);
+  else if (smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647 \u062A\u062F\u0627\u062E\u0644: \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u2014 \u0646\u0645\u0648\u0646\u0647 \u06A9\u0645 (${faCountOf(congN)} \u0647\u0645\u200C\u062E\u0648\u0627\u0646\u0650 \u0633\u0646\u062C\u0634\u200C\u067E\u0630\u06CC\u0631)`);
 }
 __name(pushAccuracyInterferenceFa, "pushAccuracyInterferenceFa");
 function activityLineFa(activity) {
@@ -28815,18 +28815,18 @@ function activityLineFa(activity) {
     const spanId = activity.kind === "corsi" ? "corsi_span_max" : activity.kind === "span" ? "digitspan_span_max" : "simon_span_max";
     const span = v(spanId);
     const acc = pct(v(`accuracy_${activity.kind}`));
-    if (span !== null) main.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${faNumOf(span)}`);
-    if (acc !== null) main.push(`\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${acc}`);
+    if (span !== null) main.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 ${faNumOf(span)}`);
+    if (acc !== null) main.push(`\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 ${acc}`);
     if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[activity.kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
   }
   const time3 = [];
   if (activity.rt.median !== null) {
-    let t = `\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${faCountOf(activity.rt.median)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
+    let t = `\u0645\u06CC\u0627\u0646\u0647 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${faCountOf(activity.rt.median)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
     if (activity.rt.cv !== null) t += `\u060C \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0633\u0628\u06CC ${faNumOf(activity.rt.cv)}`;
     time3.push(t);
   }
   const segs = [...main, ...quality, ...time3].join(" \xB7 ");
-  const head = `\u0641\u0639\u0627\u0644\u06CC\u062A \xAB${activity.mission_title_fa ?? activity.mission_ref}\xBB (${KIND_FA[activity.kind]})` + (activity.stage ? ` \u2014 \u0645\u0631\u062D\u0644\u0647\u0654 \xAB${activity.stage.title_fa}\xBB` : "");
+  const head = `\u0641\u0639\u0627\u0644\u06CC\u062A \xAB${activity.mission_title_fa ?? activity.mission_ref}\xBB (${KIND_FA[activity.kind]})` + (activity.stage ? ` \u2014 \u0645\u0631\u062D\u0644\u0647 \xAB${activity.stage.title_fa}\xBB` : "");
   const tail = activity.stage ? ` \u2014 ${faCountOf(activity.stage.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 \u06F3\u060C ${activity.stage.passed ? "\u06AF\u0630\u0631 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F" : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647"}` : "";
   return `${head}: ${segs}${tail}.`;
 }
@@ -28834,11 +28834,11 @@ __name(activityLineFa, "activityLineFa");
 function sessionLineFa(result, dateFa, trendFa) {
   const validityFa = result.validity === "valid" ? "\u0645\u0639\u062A\u0628\u0631" : result.validity === "partial" ? "\u0646\u0627\u0642\u0635" : "\u0646\u0627\u0645\u0639\u062A\u0628\u0631";
   const qualityFa = result.quality_verdict === "explainable" ? "\u0642\u0627\u0628\u0644 \u0627\u062A\u06A9\u0627" : result.quality_verdict === "needs_caution" ? "\u0646\u06CC\u0627\u0632\u0645\u0646\u062F \u0627\u062D\u062A\u06CC\u0627\u0637" : "\u0646\u0627\u0642\u0635";
-  const head = dateFa ? `\u062C\u0644\u0633\u0647\u0654 ${dateFa}` : "\u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC";
-  const scorePart = result.composite_score === null ? "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 \u062B\u0628\u062A \u0646\u0634\u062F" : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 ${faNumOf(result.composite_score)} \u0627\u0632 \u06F1\u06F0\u06F0 (${result.composite_label_fa ?? ""})`;
+  const head = dateFa ? `\u062C\u0644\u0633\u0647 ${dateFa}` : "\u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC";
+  const scorePart = result.composite_score === null ? "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647 \u062C\u0644\u0633\u0647 \u062B\u0628\u062A \u0646\u0634\u062F" : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647 \u062C\u0644\u0633\u0647 ${faNumOf(result.composite_score)} \u0627\u0632 \u06F1\u06F0\u06F0 (${result.composite_label_fa ?? ""})`;
   const bandFa = result.age_band === "4-6" ? "\u06F4 \u062A\u0627 \u06F6" : "\u06F7 \u062A\u0627 \u06F1\u06F2";
   const agePart = result.age_out_of_band ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u062E\u0627\u0631\u062C \u0627\u0632 \u0628\u0627\u0646\u062F \u0645\u0631\u062C\u0639 \u06F4 \u062A\u0627 \u06F1\u06F2 \u0627\u0633\u062A\u061B \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0628\u0647\u200C\u0639\u0646\u0648\u0627\u0646 \u0646\u0632\u062F\u06CC\u06A9\u200C\u062A\u0631\u06CC\u0646 \u0628\u0627\u0646\u062F \u0645\u0631\u062C\u0639 \u0628\u0647\u200C\u06A9\u0627\u0631 \u0631\u0641\u062A` : result.age_assumed && !result.age_clamped && result.age_band === "7-12" ? "\u0628\u0627\u0646\u062F \u0633\u0646\u06CC \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647 \u2014 \u0645\u0628\u0646\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647: \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0633\u0627\u0644" : result.age_clamped ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u06CC\u0631\u0648\u0646 \u0628\u0627\u0632\u0647 \u0628\u0648\u062F \u0648 \u0628\u0647 \u0647\u0645\u06CC\u0646 \u0628\u0627\u0646\u062F \u06A9\u0644\u0645\u067E \u0634\u062F` : `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644`;
-  const trendPart = trendFa === void 0 ? "" : trendFa === null ? " \u062C\u0644\u0633\u0647\u0654 \u0646\u062E\u0633\u062A\u0650 \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631 \u0627\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A\u200C\u0647\u0627 \u2014 \u0631\u0648\u0646\u062F \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F." : ` ${trendFa}`;
+  const trendPart = trendFa === void 0 ? "" : trendFa === null ? " \u062C\u0644\u0633\u0647 \u0646\u062E\u0633\u062A\u0650 \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631 \u0627\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A\u200C\u0647\u0627 \u2014 \u0631\u0648\u0646\u062F \u0627\u0632 \u062C\u0644\u0633\u0647 \u0628\u0639\u062F \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F." : ` ${trendFa}`;
   return `${head} \u2014 ${faCountOf(result.activity_count)} \u0641\u0639\u0627\u0644\u06CC\u062A \xB7 ${faCountOf(result.attempt_count)} \u0622\u0632\u0645\u0648\u0646 \xB7 \u0627\u0639\u062A\u0628\u0627\u0631: ${validityFa} \xB7 \u06A9\u06CC\u0641\u06CC\u062A: ${qualityFa} \u2014 ${scorePart} ${agePart}.${trendPart}`;
 }
 __name(sessionLineFa, "sessionLineFa");
@@ -28848,10 +28848,10 @@ function trendLineFa(delta) {
   const cur = isMs ? `${faCountOf(delta.current)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647` : unitValueFa(delta.unit, delta.current);
   const diff = Math.abs(delta.change);
   if (delta.direction === "declined" && delta.difficulty_shift === "rose") {
-    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC \u0627\u062C\u0631\u0627 \u0634\u062F\u061B \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.`;
+    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647 \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC \u0627\u062C\u0631\u0627 \u0634\u062F\u061B \u0645\u0642\u0627\u06CC\u0633\u0647 \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.`;
   }
   if (delta.direction === "declined" && delta.difficulty_shift === "unknown") {
-    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u0627\u062C\u0631\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A\u061B \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A.`;
+    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u0627\u062C\u0631\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A\u061B \u0645\u0642\u0627\u06CC\u0633\u0647 \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A.`;
   }
   if (delta.direction === "stable") {
     return `${delta.title_fa} \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u062B\u0627\u0628\u062A \u0645\u0627\u0646\u062F (${prev} \u0628\u0647 ${cur}).`;
@@ -28863,7 +28863,7 @@ function trendLineFa(delta) {
   }
   if (isMs) return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647 \u06A9\u0646\u062F\u062A\u0631) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
   if (delta.unit === "score") return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${diff === 1 ? "\u06CC\u06A9" : faCountOf(diff)} \u06AF\u0627\u0645 \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
-  return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0648\u0627\u062D\u062F${delta.unit === "percent" ? " \u062F\u0631\u0635\u062F" : ""} \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
+  return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0648\u0627\u062D\u062F${delta.unit === "percent" ? " \u062F\u0631\u0635\u062F" : ""} \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
 }
 __name(trendLineFa, "trendLineFa");
 function stageShiftForActivity(current, previous, activity) {
@@ -28875,17 +28875,17 @@ function overallTrendFa(current, previous) {
   if (!previous || previous.composite_score === null || current.composite_score === null) return null;
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
-  if (direction === "stable") return "\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062A\u063A\u06CC\u06CC\u0631";
+  if (direction === "stable") return "\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062A\u063A\u06CC\u06CC\u0631";
   const shifts = current.activities.map((a) => stageShiftForActivity(current, previous, a)).filter((s) => s !== null);
   const difficultyRose = shifts.some((s) => s === "rose");
   if (direction === "declined" && difficultyRose) {
-    return "\u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u0634\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0628\u06CC\u200C\u0645\u0639\u0646\u0627\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
+    return "\u0645\u0631\u062D\u0644\u0647 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644 \u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u0634\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0628\u06CC\u200C\u0645\u0639\u0646\u0627\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
   }
   const difficultyUnknown = shifts.some((s) => s === "unknown");
   if (direction === "declined" && difficultyUnknown) {
-    return "\u062C\u0644\u0633\u0647\u200C\u0647\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0627\u062C\u0631\u0627 \u0634\u062F\u0647\u200C\u0627\u0646\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
+    return "\u062C\u0644\u0633\u0647\u200C\u0647\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0627\u062C\u0631\u0627 \u0634\u062F\u0647\u200C\u0627\u0646\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
   }
-  return direction === "improved" ? `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0627\u062A\u0631` : `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631`;
+  return direction === "improved" ? `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0627\u062A\u0631` : `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631`;
 }
 __name(overallTrendFa, "overallTrendFa");
 var RESULTS_DISCLAIMER_FA = "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0648 \u0628\u0631\u0686\u0633\u0628\u060C \u062A\u0648\u0635\u06CC\u0641 \u0627\u062C\u0631\u0627 \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u0631\u062F\u0628\u0627\u0646 \u0647\u0645\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A \u0627\u0633\u062A \u0648 \u0627\u0631\u0632\u0634 \u062A\u0634\u062E\u06CC\u0635\u06CC \u0646\u062F\u0627\u0631\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.";
@@ -28897,39 +28897,39 @@ var NBACK_MAIN_SCORE_CAP = 55;
 var DEFAULT_BLOCK_SIZE = 24;
 var A_ACCURACY_ANCHORS = [
   { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u062F\u0642\u062A \u2014 \u0628\u06CC\u200C\u067E\u0627\u0633\u062E" },
-  { raw: 65, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 ACCURACY_STAGE_RULE" },
-  { raw: 78, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
-  { raw: 88, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
+  { raw: 65, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u06AF\u0630\u0631 ACCURACY_STAGE_RULE" },
+  { raw: 78, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
+  { raw: 88, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
   { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646" }
 ];
 var A_GO_ANCHORS = [
   { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u06AF\u0648" },
-  { raw: 70, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 \u06AF\u0648 \u062F\u0631 GONOGO_STAGE_RULE" },
-  { raw: 80, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u06AF\u0648" },
-  { raw: 90, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u06AF\u0648" },
+  { raw: 70, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u06AF\u0630\u0631 \u06AF\u0648 \u062F\u0631 GONOGO_STAGE_RULE" },
+  { raw: 80, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u06AF\u0648" },
+  { raw: 90, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u06AF\u0648" },
   { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u06AF\u0648" }
 ];
 var A_NOGO_ANCHORS = [
   { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
-  { raw: 60, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0631 GONOGO_STAGE_RULE" },
-  { raw: 75, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
-  { raw: 85, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
+  { raw: 60, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u06AF\u0630\u0631 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0631 GONOGO_STAGE_RULE" },
+  { raw: 75, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u062F\u0648\u0633\u062A\u0627\u0631\u0647 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
+  { raw: 85, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
   { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" }
 ];
 var B_PCT_ANCHORS = [
-  { raw: 0, score: 90, rationale: "\u0628\u06CC\u200C\u062E\u0637\u0627 \u2014 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 HARDER_COMMISSION_PCT \u062F\u0631 adaptive" },
+  { raw: 0, score: 90, rationale: "\u0628\u06CC\u200C\u062E\u0637\u0627 \u2014 \u0622\u0633\u062A\u0627\u0646\u0647 HARDER_COMMISSION_PCT \u062F\u0631 adaptive" },
   { raw: 10, score: 75, rationale: "\u0645\u0631\u0632 \u0633\u062E\u062A\u200C\u062A\u0631\u0634\u062F\u0646 \u062F\u0631 adaptive" },
   { raw: 25, score: 50, rationale: "\u0645\u0631\u0632 \u0622\u0633\u0627\u0646\u200C\u062A\u0631\u0634\u062F\u0646 EASIER_COMMISSION_PCT \u062F\u0631 adaptive" },
-  { raw: 100, score: 0, rationale: "\u06A9\u0641 \u2014 \u062E\u0637\u0627 \u062F\u0631 \u0647\u0645\u0647\u0654 \u0645\u0648\u0627\u0631\u062F" }
+  { raw: 100, score: 0, rationale: "\u06A9\u0641 \u2014 \u062E\u0637\u0627 \u062F\u0631 \u0647\u0645\u0647 \u0645\u0648\u0627\u0631\u062F" }
 ];
 var B_ERR_PCT_ANCHORS = [
   { raw: 0, score: 95, rationale: "\u0635\u0641\u0631\u062E\u0637\u0627 \u0627\u0632 \u062F\u0642\u062A \u06A9\u0627\u0645\u0644 \u062C\u062F\u0627 \u0645\u06CC\u200C\u0645\u0627\u0646\u062F" },
-  { raw: 10, score: 75, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647\u0654 B \u062F\u0631\u0635\u062F\u06CC" },
-  { raw: 25, score: 50, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647\u0654 B \u062F\u0631\u0635\u062F\u06CC" },
+  { raw: 10, score: 75, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647 B \u062F\u0631\u0635\u062F\u06CC" },
+  { raw: 25, score: 50, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647 B \u062F\u0631\u0635\u062F\u06CC" },
   { raw: 100, score: 0, rationale: "\u06A9\u0641 \u2014 \u062E\u0637\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0628\u0627\u0632\u0647" }
 ];
 var B_MS_ANCHORS = [
-  { raw: 0, score: 90, rationale: "\u0628\u062F\u0648\u0646 \u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644" },
+  { raw: 0, score: 90, rationale: "\u0628\u062F\u0648\u0646 \u0647\u0632\u06CC\u0646\u0647 \u062A\u062F\u0627\u062E\u0644" },
   { raw: 100, score: 75, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
   { raw: 300, score: 50, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
   { raw: 1e3, score: 0, rationale: "\u06A9\u0641 \u2014 \u062A\u062F\u0627\u062E\u0644 \u0633\u0646\u06AF\u06CC\u0646" }
@@ -28945,19 +28945,19 @@ var B_CV_ANCHORS_YOUNG = [
   { raw: 1, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0633\u0646\u06AF\u06CC\u0646" }
 ];
 var C_SPAN_ANCHORS = [
-  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644" },
-  { raw: 2, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u06A9\u0648\u0631\u0633\u06CC/\u0633\u06CC\u0645\u0648\u0646 (\u0645\u0631\u062D\u0644\u0647\u0654 \u06F1)" },
-  { raw: 3, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F2 \u0628\u0627\u0646\u06A9" },
-  { raw: 4, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F3 \u0628\u0627\u0646\u06A9" },
-  { raw: 5, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F4 \u0628\u0627\u0646\u06A9" },
+  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644" },
+  { raw: 2, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u06A9\u0648\u0631\u0633\u06CC/\u0633\u06CC\u0645\u0648\u0646 (\u0645\u0631\u062D\u0644\u0647 \u06F1)" },
+  { raw: 3, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F2 \u0628\u0627\u0646\u06A9" },
+  { raw: 4, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F3 \u0628\u0627\u0646\u06A9" },
+  { raw: 5, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F4 \u0628\u0627\u0646\u06A9" },
   { raw: 6, score: 100, rationale: "\u0641\u0631\u0627\u062A\u0631 \u0627\u0632 \u0633\u0642\u0641 \u0645\u0631\u0627\u062D\u0644 \u06F2 \u062A\u0627 \u06F5" }
 ];
 var C_DIGITS_ANCHORS = [
-  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644" },
-  { raw: 3, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC (\u0645\u0631\u062D\u0644\u0647\u0654 \u06F1)" },
-  { raw: 4, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F2 \u0628\u0627\u0646\u06A9" },
-  { raw: 5, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F3 \u0628\u0627\u0646\u06A9" },
-  { raw: 6, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F4 \u0628\u0627\u0646\u06A9" },
+  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644" },
+  { raw: 3, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u0628\u0627\u0632\u0647 \u0639\u062F\u062F\u06CC (\u0645\u0631\u062D\u0644\u0647 \u06F1)" },
+  { raw: 4, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F2 \u0628\u0627\u0646\u06A9" },
+  { raw: 5, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F3 \u0628\u0627\u0646\u06A9" },
+  { raw: 6, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647 \u06F4 \u0628\u0627\u0646\u06A9" },
   { raw: 7, score: 100, rationale: "\u0641\u0631\u0627\u062A\u0631 \u0627\u0632 \u0633\u0642\u0641 \u0645\u0631\u0627\u062D\u0644 \u06F3 \u062A\u0627 \u06F6" }
 ];
 function piecewiseScoreOf(raw2, anchors) {
@@ -29017,7 +29017,7 @@ __name(meanOf, "meanOf");
 var SUPPLEMENT_METRICS = {
   gonogo: [
     { id: "accuracy_gonogo", title_fa: "\u062F\u0642\u062A \u06A9\u0644\u06CC \u06AF\u0648/\u0646\u0648\u06AF\u0648", unit: "percent", higher_is_better: true, formula: "accuracy" },
-    { id: "median_rt_gonogo", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A", unit: "ms", higher_is_better: false, formula: "median_rt" },
+    { id: "median_rt_gonogo", title_fa: "\u0645\u06CC\u0627\u0646\u0647 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A", unit: "ms", higher_is_better: false, formula: "median_rt" },
     { id: "commission_gonogo", title_fa: "\u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641", unit: "count", higher_is_better: false, formula: "commission" },
     { id: "omission_gonogo", title_fa: "\u0627\u0632 \u062F\u0633\u062A\u200C\u062F\u0627\u062F\u0646 \u0647\u062F\u0641", unit: "count", higher_is_better: false, formula: "omission" }
   ],
@@ -29030,27 +29030,27 @@ var SUPPLEMENT_METRICS = {
   ],
   stroop: [
     { id: "accuracy_stroop", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0633\u062A\u0631\u0648\u067E", unit: "percent", higher_is_better: true, formula: "accuracy" },
-    /* شمار هم‌خوانِ سنجش‌پذیر — پایهٔ گیت پذیرش سنجهٔ تداخل (G5/D3.1) */
-    { id: "stroop_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647\u0654 \u0633\u0646\u062C\u0647\u0654 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
+    /* شمار هم‌خوانِ سنجش‌پذیر — پایه گیت پذیرش سنجه تداخل (G5/D3.1) */
+    { id: "stroop_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647 \u0633\u0646\u062C\u0647 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
   ],
   flanker: [
     { id: "accuracy_flanker", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631", unit: "percent", higher_is_better: true, formula: "accuracy" },
-    { id: "flanker_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647\u0654 \u0633\u0646\u062C\u0647\u0654 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
+    { id: "flanker_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647 \u0633\u0646\u062C\u0647 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
   ],
   nback: [
     { id: "accuracy_nback", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0646\u200C\u0628\u06A9", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   corsi: [
-    { id: "accuracy_corsi", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u06A9\u0648\u0631\u0633\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_corsi", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 \u06A9\u0648\u0631\u0633\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   span: [
-    { id: "accuracy_span", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_span", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0628\u0627\u0632\u0647 \u0639\u062F\u062F\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   simon: [
-    { id: "accuracy_simon", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u0633\u06CC\u0645\u0648\u0646", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_simon", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0633\u06CC\u0645\u0648\u0646", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   numcompare: [
-    { id: "accuracy_numcompare", title_fa: "\u062F\u0642\u062A \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_numcompare", title_fa: "\u062F\u0642\u062A \u0645\u0642\u0627\u06CC\u0633\u0647 \u06AF\u0644\u0647\u200C\u0647\u0627", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   mathfacts: [
     { id: "accuracy_facts_math", title_fa: "\u062F\u0642\u062A \u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628", unit: "percent", higher_is_better: true, formula: "accuracy" }
@@ -29213,7 +29213,7 @@ function createGamesService(deps) {
   const linkTtlHours = deps.linkTtlHours ?? 12;
   async function upsertMetric(input2, actor) {
     const id = input2.id.trim();
-    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u0633\u0646\u062C\u0647 \u0628\u0627\u06CC\u062F \u0627\u0644\u06AF\u0648\u06CC \u0644\u0627\u062A\u06CC\u0646 snake_case \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F");
+    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u0633\u0646\u062C\u0647 \u0628\u0627\u06CC\u062F \u0627\u0644\u06AF\u0648\u06CC \u0644\u0627\u062A\u06CC\u0646 snake_case \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F");
     if (ENGINE_ONLY_FORMULAS.includes(input2.formula)) {
       throw new ValidationError("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u062F\u0631\u0635\u062F\u06CC \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u0627\u0632 \u0645\u0648\u062A\u0648\u0631 \u0645\u06CC\u200C\u0622\u06CC\u0646\u062F \u0648 \u062F\u0633\u062A\u06CC \u062B\u0628\u062A \u0646\u0645\u06CC\u200C\u0634\u0648\u0646\u062F");
     }
@@ -29236,7 +29236,7 @@ function createGamesService(deps) {
   __name(listMetrics, "listMetrics");
   async function upsertGoal(input2, actor) {
     const id = input2.id.trim();
-    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u0647\u062F\u0641 \u0628\u0627\u06CC\u062F \u0627\u0644\u06AF\u0648\u06CC \u0644\u0627\u062A\u06CC\u0646 snake_case \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F");
+    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u0647\u062F\u0641 \u0628\u0627\u06CC\u062F \u0627\u0644\u06AF\u0648\u06CC \u0644\u0627\u062A\u06CC\u0646 snake_case \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F");
     const metric = await db.queryOne(`SELECT id FROM game_metrics WHERE id = ?`, [input2.metricId]);
     if (!metric) throw new NotFoundError("\u0633\u0646\u062C\u0647");
     await db.execute(
@@ -29270,14 +29270,14 @@ function createGamesService(deps) {
   __name(packageRowToRecord, "packageRowToRecord");
   async function upsertPackage(input2, actor) {
     if (!/^\d+\.\d+\.\d+$/.test(input2.version)) throw new ValidationError("\u0646\u0633\u062E\u0647 \u0628\u0627\u06CC\u062F \u0634\u06A9\u0644 semver \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F (\u0645\u062B\u0644 1.0.0)");
-    if (input2.body.package_id !== input2.packageId) throw new ValidationError("package_id \u0628\u062F\u0646\u0647 \u0628\u0627 \u0634\u0646\u0627\u0633\u0647\u0654 \u0628\u0633\u062A\u0647 \u06CC\u06A9\u06CC \u0646\u06CC\u0633\u062A");
+    if (input2.body.package_id !== input2.packageId) throw new ValidationError("package_id \u0628\u062F\u0646\u0647 \u0628\u0627 \u0634\u0646\u0627\u0633\u0647 \u0628\u0633\u062A\u0647 \u06CC\u06A9\u06CC \u0646\u06CC\u0633\u062A");
     if (!Array.isArray(input2.body.missions) || input2.body.missions.length === 0) throw new ValidationError("\u0628\u0633\u062A\u0647 \u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u062F");
     const existing = await db.queryOne(
       `SELECT status FROM game_packages WHERE id = ? AND version = ?`,
       [input2.packageId, input2.version]
     );
     if (existing && existing.status !== "draft") {
-      throw new ConflictError("\u0646\u0633\u062E\u0647\u0654 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u062A\u063A\u06CC\u06CC\u0631\u0646\u0627\u067E\u0630\u06CC\u0631 \u0627\u0633\u062A\u061B \u0646\u0633\u062E\u0647\u0654 \u062C\u062F\u06CC\u062F \u0628\u0633\u0627\u0632\u06CC\u062F");
+      throw new ConflictError("\u0646\u0633\u062E\u0647 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u062A\u063A\u06CC\u06CC\u0631\u0646\u0627\u067E\u0630\u06CC\u0631 \u0627\u0633\u062A\u061B \u0646\u0633\u062E\u0647 \u062C\u062F\u06CC\u062F \u0628\u0633\u0627\u0632\u06CC\u062F");
     }
     await db.execute(
       `INSERT INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, updated_at)
@@ -29296,7 +29296,7 @@ function createGamesService(deps) {
        FROM game_packages WHERE id = ? AND version = ?`,
       [id, version2]
     );
-    if (!row) throw new NotFoundError("\u0628\u0633\u062A\u0647\u0654 \u0645\u062D\u062A\u0648\u0627");
+    if (!row) throw new NotFoundError("\u0628\u0633\u062A\u0647 \u0645\u062D\u062A\u0648\u0627");
     return packageRowToRecord(row);
   }
   __name(loadPackage, "loadPackage");
@@ -29315,7 +29315,7 @@ function createGamesService(deps) {
   async function publishPackage(packageId, version2, reviewedByStaffId, actor) {
     const record2 = await loadPackage(packageId, version2);
     if (record2.status === "published") return record2;
-    if (record2.status === "retired") throw new ConflictError("\u0628\u0633\u062A\u0647\u0654 \u0628\u0627\u0632\u0646\u0634\u0633\u062A\u0647 \u0645\u0646\u062A\u0634\u0631 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F");
+    if (record2.status === "retired") throw new ConflictError("\u0628\u0633\u062A\u0647 \u0628\u0627\u0632\u0646\u0634\u0633\u062A\u0647 \u0645\u0646\u062A\u0634\u0631 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F");
     const [metrics, goals] = await Promise.all([listMetrics(), listGoals()]);
     const errors = runPublishGates(
       record2.body,
@@ -29370,9 +29370,9 @@ function createGamesService(deps) {
     try {
       pkg = await loadPackage(input2.packageId, input2.packageVersion);
     } catch {
-      throw new ValidationError("\u0628\u0633\u062A\u0647 \u06CC\u0627 \u0646\u0633\u062E\u0647\u0654 \u0622\u0646 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F");
+      throw new ValidationError("\u0628\u0633\u062A\u0647 \u06CC\u0627 \u0646\u0633\u062E\u0647 \u0622\u0646 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F");
     }
-    if (pkg.status !== "published") throw new ValidationError("\u0627\u0631\u0633\u0627\u0644 \u0628\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0641\u0642\u0637 \u0627\u0632 \u0628\u0633\u062A\u0647\u0654 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0645\u0645\u06A9\u0646 \u0627\u0633\u062A");
+    if (pkg.status !== "published") throw new ValidationError("\u0627\u0631\u0633\u0627\u0644 \u0628\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0641\u0642\u0637 \u0627\u0632 \u0628\u0633\u062A\u0647 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0645\u0645\u06A9\u0646 \u0627\u0633\u062A");
     const goal = await db.queryOne(`SELECT id, package_id FROM game_goals WHERE id = ?`, [input2.goalId]);
     if (!goal) throw new NotFoundError("\u0647\u062F\u0641");
     if (goal.package_id !== input2.packageId) throw new ValidationError("\u0647\u062F\u0641 \u0628\u0647 \u0627\u06CC\u0646 \u0628\u0633\u062A\u0647 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u062F");
@@ -29723,7 +29723,7 @@ function createGamesService(deps) {
       [packageId, version2]
     );
     if (!row) throw new NotFoundError("\u0628\u0633\u062A\u0647");
-    if (row.status !== "published") throw new ConflictError("\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0628\u0633\u062A\u0647\u0654 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0627\u0633\u062A");
+    if (row.status !== "published") throw new ConflictError("\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0628\u0633\u062A\u0647 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0627\u0633\u062A");
     const jti = crypto.randomUUID();
     const token = `${jti}.${randomSecret()}`;
     const expiresAt = new Date(now().getTime() + PREVIEW_TTL_MINUTES * 60 * 1e3);
@@ -30162,7 +30162,7 @@ function createGamesService(deps) {
     if (raw2 === void 0 || raw2 === null || raw2 === "") return void 0;
     const v = String(raw2).trim();
     if (!SESSION_GROUP_ID_PATTERN.test(v)) {
-      throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u06AF\u0631\u0648\u0647 \u062C\u0644\u0633\u0647 \u0628\u0627\u06CC\u062F \u06F8 \u062A\u0627 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647\u0654 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u06CC\u0627 \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0628\u0627\u0634\u062F");
+      throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u06AF\u0631\u0648\u0647 \u062C\u0644\u0633\u0647 \u0628\u0627\u06CC\u062F \u06F8 \u062A\u0627 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u06CC\u0627 \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0628\u0627\u0634\u062F");
     }
     return v;
   }
@@ -30456,7 +30456,7 @@ function createGamesService(deps) {
               value: outcome.value,
               unit: unitFa(outcome.unit),
               takenAt: nowIso,
-              note: `\u0628\u0627\u0632\u06CC \xAB${mission.title ?? mission.id}\xBB \u2014 \u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC ${session.id.slice(0, 8)}${validity === "partial" ? " (\u0646\u0627\u0642\u0635)" : ""} \u2014 \u062E\u0648\u062F\u06A9\u0627\u0631`
+              note: `\u0628\u0627\u0632\u06CC \xAB${mission.title ?? mission.id}\xBB \u2014 \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC ${session.id.slice(0, 8)}${validity === "partial" ? " (\u0646\u0627\u0642\u0635)" : ""} \u2014 \u062E\u0648\u062F\u06A9\u0627\u0631`
             }, actor);
             outcome.injected = true;
           } catch (err) {
@@ -30870,12 +30870,12 @@ function createGamesService(deps) {
     }
     for (const it of items) {
       if (!it || typeof it.ref !== "string" || it.ref.trim() === "" || it.ref.length > 64) {
-        throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+        throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u0641\u0639\u0627\u0644\u06CC\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
       }
       if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError("\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F");
       if (!Number.isInteger(it.order) || it.order < 0 || it.order > 5) throw new ValidationError("\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F");
       if (it.stage_id !== void 0 && it.stage_id !== null && !STAGE_ID_PATTERN.test(it.stage_id)) {
-        throw new ValidationError("\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F");
+        throw new ValidationError("\u067E\u0644\u0647 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F");
       }
     }
     const seenKeys = /* @__PURE__ */ new Set();
@@ -30957,7 +30957,7 @@ function createGamesService(deps) {
         if ((pkg.body.mode ?? "training") !== "training") throw new ValidationError("\u0627\u0646\u062A\u062E\u0627\u0628 \u067E\u0644\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u0622\u0645\u0648\u0632\u0634\u06CC \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F");
         if (pkg.body.stages_enabled === false) throw new ValidationError("\u0627\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u067E\u0644\u0647\u200C\u0628\u0646\u062F\u06CC \u0646\u062F\u0627\u0631\u062F");
         const band = bandForAge(await childAgeOf(input2.childId)).band;
-        if (!stageById(band, item.stage_id, kind)) throw new ValidationError("\u067E\u0644\u0647\u0654 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F");
+        if (!stageById(band, item.stage_id, kind)) throw new ValidationError("\u067E\u0644\u0647 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F");
       }
       const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES, { revokeExistingLinks: !multiCutMissionIds.has(missionRow.id) });
       const linkRow = await db.queryOne(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
@@ -31208,7 +31208,7 @@ function createGamesService(deps) {
       `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`,
       [bridge.group_id, bridge.game_slug]
     );
-    if (!saved) throw new NotFoundError("\u0646\u062A\u06CC\u062C\u0647\u0654 arcade");
+    if (!saved) throw new NotFoundError("\u0646\u062A\u06CC\u062C\u0647 arcade");
     await audit.log({
       actorId: bridge.issued_by,
       action: "game_arcade_result_report",
@@ -31226,7 +31226,7 @@ function createGamesService(deps) {
   __name(arcadeResultReport, "arcadeResultReport");
   async function arcadeResultsOfChild(childId) {
     const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
     const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     return db.query(
@@ -31237,7 +31237,7 @@ function createGamesService(deps) {
   __name(arcadeResultsOfChild, "arcadeResultsOfChild");
   async function arcadeResultsOfChildReport(childId, limit = 50) {
     const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
     const lim = Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 200) : 50;
     return db.query(
       `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT ${lim}`,
@@ -31254,7 +31254,7 @@ function createGamesService(deps) {
   __name(arcadeRowsOfChild, "arcadeRowsOfChild");
   async function childProgressReport(childId, weeks = 12) {
     const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
     const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     const rows = await arcadeRowsOfChild(clean);
@@ -31264,7 +31264,7 @@ function createGamesService(deps) {
   __name(childProgressReport, "childProgressReport");
   async function childRecommendations(childId) {
     const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
     const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     const age = await childAgeOf(clean);
@@ -31289,7 +31289,7 @@ function createGamesService(deps) {
   __name(childRecommendations, "childRecommendations");
   async function childSessionEngine(childId, lastQueueRefs) {
     const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
     const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     const age = await childAgeOf(clean);
@@ -31333,7 +31333,7 @@ function createGamesService(deps) {
   async function computeSessionSummary(input2, actor) {
     const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F6 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
-    if (new Set(ids).size !== ids.length) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A");
+    if (new Set(ids).size !== ids.length) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A");
     const rows = await db.query(
       `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id
        FROM game_sessions s
@@ -31532,7 +31532,7 @@ function stageDotsHtml(index, total) {
     const cls = n < cur ? "play-dots__dot play-dots__dot--done" : n === cur ? "play-dots__dot play-dots__dot--cur" : "play-dots__dot play-dots__dot--todo";
     return `<span class="${cls}"></span>`;
   }).join("");
-  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum2(cur)} \u0627\u0632 ${faNum2(Math.trunc(total))}</span>`;
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647 ${faNum2(cur)} \u0627\u0632 ${faNum2(Math.trunc(total))}</span>`;
 }
 __name(stageDotsHtml, "stageDotsHtml");
 var MAP_STAR_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
@@ -31560,7 +31560,7 @@ function page(model, token, body) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>${esc2(model.missionTitle || "\u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC")}</title>
+<title>${esc2(model.missionTitle || "\u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC")}</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #F5F0E5; color: #153E50; font-family: 'Vazirmatn Play', 'Vazirmatn', Tahoma, sans-serif;
@@ -31605,11 +31605,11 @@ function page(model, token, body) {
 }
 __name(page, "page");
 function renderGamesPage(model, token) {
-  const head = `<span class="pill">${esc2(model.packageTitle || "\u062C\u0644\u0633\u0647\u0654 \u062F\u0631\u0645\u0627\u0646\u06CC")}</span>
-    <h1>${esc2(model.missionTitle || "\u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC")}</h1>`;
+  const head = `<span class="pill">${esc2(model.packageTitle || "\u062C\u0644\u0633\u0647 \u062F\u0631\u0645\u0627\u0646\u06CC")}</span>
+    <h1>${esc2(model.missionTitle || "\u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC")}</h1>`;
   if (model.state === "expired" || model.state === "revoked") {
     return page(model, token, `<div class="card"><h1>\u0627\u06CC\u0646 \u067E\u06CC\u0648\u0646\u062F \u0641\u0639\u0627\u0644 \u0646\u06CC\u0633\u062A</h1>
-      <p class="muted">\u0627\u0639\u062A\u0628\u0627\u0631 \u0627\u06CC\u0646 \u067E\u06CC\u0648\u0646\u062F \u0628\u0647 \u067E\u0627\u06CC\u0627\u0646 \u0631\u0633\u06CC\u062F\u0647 \u06CC\u0627 \u0628\u0627\u0637\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A. \u0628\u0631\u0627\u06CC \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F\u060C \u067E\u06CC\u0627\u0645 \u062A\u0627\u0632\u0647 \u062F\u0631\u06CC\u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F.</p></div>`);
+      <p class="muted">\u0627\u0639\u062A\u0628\u0627\u0631 \u0627\u06CC\u0646 \u067E\u06CC\u0648\u0646\u062F \u0628\u0647 \u067E\u0627\u06CC\u0627\u0646 \u0631\u0633\u06CC\u062F\u0647 \u06CC\u0627 \u0628\u0627\u0637\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A. \u0628\u0631\u0627\u06CC \u062C\u0644\u0633\u0647 \u0628\u0639\u062F\u060C \u067E\u06CC\u0627\u0645 \u062A\u0627\u0632\u0647 \u062F\u0631\u06CC\u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F.</p></div>`);
   }
   if (model.state === "parent_pre") {
     const beforeFa = typeof model.parentCopyBefore === "string" && model.parentCopyBefore.trim() !== "" ? model.parentCopyBefore.trim() : "\u0627\u06CC\u0646 \u0628\u0627\u0632\u06CC \u062A\u0645\u0631\u06CC\u0646 \u062A\u0645\u0631\u06A9\u0632 \u0648 \u0645\u0647\u0627\u0631 \u0627\u0633\u062A\u060C \u0646\u0647 \u062F\u0631\u0645\u0627\u0646\u061B \u0646\u0642\u0634 \u0634\u0645\u0627 \u06A9\u0646\u0627\u0631 \u0645\u0627\u0646\u062F\u0646 \u0648 \u062A\u0634\u0648\u06CC\u0642 \u0622\u0631\u0627\u0645 \u0627\u0633\u062A.";
@@ -31617,7 +31617,7 @@ function renderGamesPage(model, token) {
       ${kindFig(model.playGame)}
       <p class="muted">${esc2(beforeFa)}</p>
       <p class="muted">\u06AF\u0648\u0634\u06CC \u0631\u0627 \u0628\u0647 \u06A9\u0648\u062F\u06A9 \u0628\u062F\u0647\u06CC\u062F \u0648 \u06A9\u0646\u0627\u0631\u0634 \u0628\u0645\u0627\u0646\u06CC\u062F.</p>
-      <button id="btn-start" type="button">\u0622\u0645\u0627\u062F\u0647\u0654 \u0634\u0631\u0648\u0639 \u0647\u0633\u062A\u06CC\u0645</button></div>`);
+      <button id="btn-start" type="button">\u0622\u0645\u0627\u062F\u0647 \u0634\u0631\u0648\u0639 \u0647\u0633\u062A\u06CC\u0645</button></div>`);
   }
   if (model.state === "child_active") {
     const hint = JSON.stringify(model.playHint ?? null);
@@ -31649,12 +31649,12 @@ function renderGamesPage(model, token) {
     const STAR_PATH_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
     const isScan = (model.playGame ?? "") === "scan";
     const stageCard = r ? `<div class="stage-done play-endcard">
-      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum2(r.index)} \u2014 ${esc2(r.title_fa)}</div>
+      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647 ${faNum2(r.index)} \u2014 ${esc2(r.title_fa)}</div>
       ${isScan ? "" : `<div class="stage-done__stars" role="img" aria-label="${faNum2(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum2(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? " star--lit" : ""}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join("")}
       </div>`}
       <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
-      ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
+      ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
       ${isScan ? "" : stageMapHtml(r.index, r.passed)}
     </div>` : "";
     return page(model, token, `<div class="card"><h1>\u0627\u0645\u0631\u0648\u0632 \u062A\u0645\u0627\u0645 \u0634\u062F!</h1>${stageCard}
@@ -31663,15 +31663,15 @@ function renderGamesPage(model, token) {
   }
   if (model.state === "parent_gate") {
     return page(model, token, `<div class="card"><h1>\u062A\u0623\u06CC\u06CC\u062F \u0648\u0627\u0644\u062F</h1>
-      <p class="muted">\u0628\u0631\u0627\u06CC \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u062E\u0648\u0631\u062F\u060C \u062F\u06A9\u0645\u0647 \u0631\u0627 \u062A\u0623\u06CC\u06CC\u062F \u06A9\u0646\u06CC\u062F (\u0646\u0633\u062E\u0647\u0654 \u06A9\u0627\u0645\u0644: \u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0646 \u06F2 \u062B\u0627\u0646\u06CC\u0647).</p>
+      <p class="muted">\u0628\u0631\u0627\u06CC \u0628\u0627\u0632\u06A9\u0631\u062F\u0646 \u0628\u0627\u0632\u062E\u0648\u0631\u062F\u060C \u062F\u06A9\u0645\u0647 \u0631\u0627 \u062A\u0623\u06CC\u06CC\u062F \u06A9\u0646\u06CC\u062F (\u0646\u0633\u062E\u0647 \u06A9\u0627\u0645\u0644: \u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0646 \u06F2 \u062B\u0627\u0646\u06CC\u0647).</p>
       <button id="btn-gate-solve" type="button">\u062A\u0623\u06CC\u06CC\u062F</button></div>`);
   }
   if (model.state === "parent_post") {
     const conf = model.adherenceConfirmed ? faNum2(2) : faNum2(1);
     const pp = model.parentPost;
     const postHtml = pp ? `<p class="muted">\u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 ${faNum2(pp.sessions_week)} \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC \u0622\u063A\u0627\u0632 \u0634\u062F\u0647 \u0627\u0633\u062A.</p>
-         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum2(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647\u0654 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
-         <p class="muted">${esc2(pp.tomorrow_fa)}</p>` : `<p class="muted">\u062C\u0644\u0633\u0647\u0654 \u0627\u0645\u0631\u0648\u0632 \u062B\u0628\u062A \u0634\u062F\u061B \u0633\u067E\u0627\u0633 \u0627\u0632 \u0647\u0645\u0631\u0627\u0647\u06CC \u0634\u0645\u0627.</p>`;
+         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum2(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
+         <p class="muted">${esc2(pp.tomorrow_fa)}</p>` : `<p class="muted">\u062C\u0644\u0633\u0647 \u0627\u0645\u0631\u0648\u0632 \u062B\u0628\u062A \u0634\u062F\u061B \u0633\u067E\u0627\u0633 \u0627\u0632 \u0647\u0645\u0631\u0627\u0647\u06CC \u0634\u0645\u0627.</p>`;
     return page(model, token, `<div class="card">${head}
       ${postHtml}
       <button id="btn-confirm1" type="button">\u062A\u0623\u06CC\u06CC\u062F \u0627\u0646\u062C\u0627\u0645 \u0634\u062F (${esc2(conf)})</button>
@@ -31725,17 +31725,17 @@ var ArcadeResultMetricsSchema = external_exports.object({
   // مشترک با همان معنای موجود
   stars: external_exports.number().int().min(0).max(3),
   passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
-  // چراغ واکنش (alertness-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // چراغ واکنش (alertness-fa) — فقط کلیدهای افزوده تازه این چرخه
   srt_median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
   srt_fastest_ms: external_exports.number().int().min(20).max(3e3).nullable(),
   srt_omissions: external_exports.number().int().min(0).max(500),
   srt_trials: external_exports.number().int().min(1).max(500),
   srt_omission_rate: external_exports.number().min(0).max(1),
-  // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزوده تازه این چرخه
   pr_on_target_mean: external_exports.number().min(0).max(100),
   pr_on_target_round1: external_exports.number().min(0).max(100),
   pr_on_target_round2: external_exports.number().min(0).max(100),
-  // حافظهٔ مکان (spatial-nback-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
   nb_n_level: external_exports.number().int().min(1).max(2),
   nb_scored: external_exports.number().int().min(1).max(200),
   nb_correct: external_exports.number().int().min(0).max(200),
@@ -31743,11 +31743,11 @@ var ArcadeResultMetricsSchema = external_exports.object({
   nb_misses: external_exports.number().int().min(0).max(200),
   nb_false_alarms: external_exports.number().int().min(0).max(200),
   nb_accuracy: external_exports.number().min(0).max(1),
-  // مسیر پیوند (trail-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
   tr_steps_total: external_exports.number().int().min(8).max(20),
-  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: external_exports.number().int().min(1).max(30),
   pb_hits: external_exports.number().int().min(0).max(30),
   pb_misses: external_exports.number().int().min(0).max(30),
@@ -31755,13 +31755,13 @@ var ArcadeResultMetricsSchema = external_exports.object({
   pb_score: external_exports.number().int().min(0).max(1e5),
   pb_best_size: external_exports.number().int().min(3).max(12),
   pb_best_bumpers: external_exports.number().int().min(2).max(60),
-  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطارهٔ منبع) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطاره منبع) — فقط کلیدهای افزوده تازه این چرخه
   tt_correct: external_exports.number().int().min(0).max(50),
   tt_wrong: external_exports.number().int().min(0).max(50),
   tt_trains: external_exports.number().int().min(1).max(50),
   tt_accuracy: external_exports.number().min(0).max(1),
   tt_score: external_exports.number().int().min(0).max(1e5),
-  // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزوده تازه این چرخه
   vg_hits: external_exports.number().int().min(0).max(300),
   vg_commissions: external_exports.number().int().min(0).max(300),
   vg_omissions: external_exports.number().int().min(0).max(300),
@@ -31770,16 +31770,16 @@ var ArcadeResultMetricsSchema = external_exports.object({
   vg_omission_rate: external_exports.number().min(0).max(1),
   // جدول شولته (schulte-table-fa، موج ۱.۲۷.۱۶۰ — پورت وفادار FreeFocusGames بی‌تایمر) — فقط کلیدهای تازه
   st_wrong_taps: external_exports.number().int().min(0).max(200),
-  // شولتهٔ چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقهٔ چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
+  // شولته چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقه چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
   rs_wrong_taps: external_exports.number().int().min(0).max(300),
-  // موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
+  // موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
   bm_moves: external_exports.number().int().min(0).max(200),
   bm_pairs: external_exports.number().int().min(2).max(8),
   bm_level: external_exports.number().int().min(1).max(4),
   fg_top_level: external_exports.number().int().min(1).max(9),
   fg_rounds_done: external_exports.number().int().min(1).max(9),
   fg_wrong_taps: external_exports.number().int().min(0).max(100),
-  // موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
+  // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
   cb_correct: external_exports.number().int().min(0).max(6),
   cb_rounds: external_exports.number().int().min(1).max(6),
   cb_blocks: external_exports.number().int().min(0).max(200),
@@ -31787,21 +31787,21 @@ var ArcadeResultMetricsSchema = external_exports.object({
   c10_error_ms: external_exports.number().int().min(0).max(6e4),
   c10_result_ms: external_exports.number().int().min(0).max(18e4),
   c10_mode: external_exports.number().int().min(1).max(2),
-  // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
+  // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجه عمومی مشترک ۴۰ تمرین: خلاصه فارسی + سطح
   sd_detail: external_exports.string().min(1).max(160),
   sd_level: external_exports.number().int().min(1).max(16),
-  // موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شدهٔ سند بازبینی دور ۸؛ فقط-افزودنی، صفر مایگریشن):
-  // نسخهٔ پروتکل تزریق + شرط تفسیر پنجرهٔ آرام + برچسب بافت صفر-ورودیِ پل (دستگاه/ساعت اجرا)
+  // موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شده سند بازبینی دور ۸؛ فقط-افزودنی، صفر مایگریشن):
+  // نسخه پروتکل تزریق + شرط تفسیر پنجره آرام + برچسب بافت صفر-ورودیِ پل (دستگاه/ساعت اجرا)
   sd_relaxed: external_exports.boolean(),
   sd_protocol_version: external_exports.number().int().min(1).max(99),
   ctx_device: external_exports.enum(["touch", "mouse"]),
   ctx_hour_local: external_exports.number().int().min(0).max(23),
   sd_ctx_device: external_exports.enum(["touch", "mouse"]),
   sd_ctx_hour_local: external_exports.number().int().min(0).max(23),
-  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجهٔ زمانی بیرون بازه؛ فقط-افزودنی
+  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجه زمانی بیرون بازه؛ فقط-افزودنی
   ctx_rt_flag: external_exports.string().max(200),
   sd_ctx_rt_flag: external_exports.string().max(200),
-  // موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور و صلاحیت زمان کلاینت؛
+  // موج ۱.۲۷.۱۷۹ — لایه زمان سروری (W2 دور ۸، قلم ۵): پنجره مشاهده‌شده سرور و صلاحیت زمان کلاینت؛
   // سرویس پیش از ذخیره می‌نویسد (حقیقت سرور بر ورودی کلاینت می‌چربد)؛ فقط-افزودنی، صفر مایگریشن
   ctx_server_elapsed_ms: external_exports.number().int().min(0).max(864e5),
   ctx_timing_ok: external_exports.boolean(),
@@ -31917,9 +31917,9 @@ var GAME_RESULT_RULES = [
   {
     slug: "alertness-fa",
     scoreMax: 3,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
     levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: AlertnessCompletedMetricKeys
   },
   {
@@ -31928,23 +31928,23 @@ var GAME_RESULT_RULES = [
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
     levelMax: 9,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: PursuitRotorCompletedMetricKeys
   },
   {
     slug: "spatial-nback-fa",
     scoreMax: 200,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: SpatialNbackCompletedMetricKeys
   },
   {
     slug: "trail-fa",
     scoreMax: 3,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
     levelMax: 5,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
     keys: TrailCompletedMetricKeys
   },
   {
@@ -31952,8 +31952,8 @@ var GAME_RESULT_RULES = [
     scoreMax: 1e5,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelMax: 16,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
-    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u062F\u0648\u0631 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
+    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
     keys: PinballRecallCompletedMetricKeys
   },
   {
@@ -31961,16 +31961,16 @@ var GAME_RESULT_RULES = [
     scoreMax: 1e5,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelMax: 16,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
-    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u062F\u0648\u0631 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
+    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
     keys: TrainOfThoughtsCompletedMetricKeys
   },
   {
     slug: "vigilance-fa",
     scoreMax: 3,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
     levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: VigilanceCompletedMetricKeys
   },
   {
@@ -31978,15 +31978,15 @@ var GAME_RESULT_RULES = [
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
     keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: "rotating-schulte-fa",
     scoreMax: 100,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
     keys: RotatingSchulteCompletedMetricKeys
   },
   {
@@ -31994,7 +31994,7 @@ var GAME_RESULT_RULES = [
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelMax: 4,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F4 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F4 \u0628\u0627\u0634\u062F",
     keys: BabyAnimalCompletedMetricKeys
   },
   {
@@ -32002,7 +32002,7 @@ var GAME_RESULT_RULES = [
     scoreMax: 9,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     levelMax: 9,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: FrogMemoryCompletedMetricKeys
   },
   {
@@ -32010,7 +32010,7 @@ var GAME_RESULT_RULES = [
     scoreMax: 6,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: CountingBoxesCompletedMetricKeys
   },
   {
@@ -32018,7 +32018,7 @@ var GAME_RESULT_RULES = [
     scoreMax: 18e4,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F8\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
     levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
     keys: Challenge10CompletedMetricKeys
   }
 ];
@@ -32658,7 +32658,7 @@ var ArcadeResultReportSchema = external_exports.object({
   score_raw: external_exports.number().int().min(0).max(3e6).nullable(),
   age_years: external_exports.number().int().min(3).max(15).nullable(),
   duration_ms: external_exports.number().int().min(0).max(36e5),
-  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
+  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانه هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
   const rule = GAME_RESULT_RULES.find((r) => r.slug === v.game_slug);
@@ -32669,7 +32669,7 @@ var ArcadeResultReportSchema = external_exports.object({
       ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0627\u0634\u06AF\u0627\u0647 \u0630\u0647\u0646 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["score_raw"] });
     }
     if (v.metrics.sd_detail === void 0) {
-      ctx.addIssue({ code: "custom", message: "\u0633\u0646\u062C\u0647\u0654 sd_detail \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["metrics", "sd_detail"] });
+      ctx.addIssue({ code: "custom", message: "\u0633\u0646\u062C\u0647 sd_detail \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["metrics", "sd_detail"] });
     }
     return;
   }
@@ -32685,11 +32685,11 @@ var ArcadeResultReportSchema = external_exports.object({
   }
   if (v.end_state !== "completed") return;
   if (v.level_index === null) {
-    ctx.addIssue({ code: "custom", message: rule.missingLevelMessage ?? "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    ctx.addIssue({ code: "custom", message: rule.missingLevelMessage ?? "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
   }
   for (const key of rule.keys) {
     if (v.metrics[key] === void 0) {
-      ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
     }
   }
 }).transform((v) => {
@@ -32790,7 +32790,7 @@ var PreviewFeedbackSchema = external_exports.object({
 });
 var SessionSummaryRequestSchema = external_exports.object({
   // موج ۱.۲۷.۱۷۵ — سقف خلاصه هم با سقف نرم شش نشست هم‌موج شد
-  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(6).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
+  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(6).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
   persist: external_exports.boolean().optional()
 });
 var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
@@ -32801,9 +32801,9 @@ var SessionLinkItemSchema = external_exports.object({
   ref: SessionRefSchema.nullish(),
   mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
-  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پلهٔ اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
+  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پله اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
   order: external_exports.number().int().min(0).max(5),
-  stage_id: external_exports.string().trim().regex(STAGE_ID_PATTERN, "\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F").nullish()
+  stage_id: external_exports.string().trim().regex(STAGE_ID_PATTERN, "\u067E\u0644\u0647 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F").nullish()
 });
 function sessionItemRefOf(v) {
   return (v.ref ?? v.mission_ref ?? "").trim();
@@ -32845,7 +32845,7 @@ function faZodIssueMessage(issue2) {
     }
     if (leaf === "slot") return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
     if (leaf === "order") return "\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F";
-    if (leaf === "stage_id") return "\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F";
+    if (leaf === "stage_id") return "\u067E\u0644\u0647 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F";
     if (issue2.origin === "number") {
       const bound = boundNumber(issue2, issue2.code === "too_big" ? "maximum" : "minimum");
       if (bound !== null) return issue2.code === "too_big" ? `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 ${bound} \u0628\u0627\u0634\u062F` : `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062F\u0633\u062A\u200C\u06A9\u0645 ${bound} \u0628\u0627\u0634\u062F`;
@@ -32854,7 +32854,7 @@ function faZodIssueMessage(issue2) {
       const bound = boundNumber(issue2, issue2.code === "too_big" ? "maximum" : "minimum");
       if (bound !== null) return issue2.code === "too_big" ? `\u0645\u062A\u0646 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 ${bound} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F` : `\u0645\u062A\u0646 \u0628\u0627\u06CC\u062F \u062F\u0633\u062A\u200C\u06A9\u0645 ${bound} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`;
     }
-    return "\u0645\u0642\u062F\u0627\u0631 \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647\u0654 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A";
+    return "\u0645\u0642\u062F\u0627\u0631 \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A";
   }
   if ((issue2.code === "invalid_union" || issue2.code === "invalid_value") && leaf === "slot") {
     return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
@@ -32895,7 +32895,7 @@ function renderReportHtml(report, childId, arcadeRows = []) {
     const st = sum.stage;
     const stageCell = st && typeof st.stars === "number" ? esc3(st.title_fa ?? "") + (st.passed ? " \xB7 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627: " + faNumHtml(st.stars) : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
     const cal = sum.calibration;
-    const calCell = cal && typeof cal.title_fa === "string" && cal.title_fa !== "" ? esc3(cal.title_fa) + (typeof cal.stage_index === "number" ? " \xB7 \u067E\u0644\u0647\u0654 " + faNumHtml(cal.stage_index) : "") : "\u2014";
+    const calCell = cal && typeof cal.title_fa === "string" && cal.title_fa !== "" ? esc3(cal.title_fa) + (typeof cal.stage_index === "number" ? " \xB7 \u067E\u0644\u0647 " + faNumHtml(cal.stage_index) : "") : "\u2014";
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
     const qualityFa = quality && quality in QUALITY_FA ? QUALITY_FA[quality] : quality;
@@ -32904,12 +32904,12 @@ function renderReportHtml(report, childId, arcadeRows = []) {
   const compareRows = report.comparison.by_metric.map(
     (m) => `<tr><td>${esc3(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc3(m.unit)}</td><td>${m.points.map((p) => esc3(faNumHtml(p.value))).join(" \u2192 ") || "\u2014"}</td></tr>`
   ).join("");
-  const reviewSection = (report.review ?? []).length > 0 ? `<h2>\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 (\u0642\u0627\u0639\u062F\u0647\u0654 \u0622\u0645\u0648\u0632\u0634\u06CC)</h2>
-<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u067E\u0644\u0647</th><th>\u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0646\u0627\u06A9\u0627\u0645\u06CC</th><th>\u067E\u06CC\u0627\u0645</th></tr></thead>
+  const reviewSection = (report.review ?? []).length > 0 ? `<h2>\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 (\u0642\u0627\u0639\u062F\u0647 \u0622\u0645\u0648\u0632\u0634\u06CC)</h2>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u067E\u0644\u0647</th><th>\u062F\u0646\u0628\u0627\u0644\u0647 \u0646\u0627\u06A9\u0627\u0645\u06CC</th><th>\u067E\u06CC\u0627\u0645</th></tr></thead>
 <tbody>${(report.review ?? []).map(
     (r) => `<tr><td>${esc3(r.mission_ref)}</td><td>${esc3(r.stage_title ?? r.stage_id ?? "\u2014")}</td><td>${esc3(faNumHtml(r.failing_sessions))}</td><td>${esc3(r.message_fa)}</td></tr>`
   ).join("")}</tbody></table>
-<p class="muted">\u0642\u0627\u0639\u062F\u0647: \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u06A9\u0627\u0645\u0644\u0650 \u0622\u062E\u0631 \u0632\u06CC\u0631 \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647\u061B \u0646\u062E\u0633\u062A\u06CC\u0646 \u062C\u0644\u0633\u0647\u0654 \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 (\u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646) \u0634\u0645\u0631\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0646\u0633\u062E\u0647\u0654 \u0642\u0627\u0639\u062F\u0647 ${esc3(report.review_rules?.version ?? "")}\u060C \u0646\u0633\u062E\u0647\u0654 \u06AF\u06CC\u062A \u067E\u0644\u0647\u200C\u0647\u0627 ${esc3(report.review_rules?.stage_rules_version ?? "")}.</p>` : "";
+<p class="muted">\u0642\u0627\u0639\u062F\u0647: \u062F\u0648 \u062C\u0644\u0633\u0647 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u06A9\u0627\u0645\u0644\u0650 \u0622\u062E\u0631 \u0632\u06CC\u0631 \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647\u061B \u0646\u062E\u0633\u062A\u06CC\u0646 \u062C\u0644\u0633\u0647 \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 (\u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646) \u0634\u0645\u0631\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0646\u0633\u062E\u0647 \u0642\u0627\u0639\u062F\u0647 ${esc3(report.review_rules?.version ?? "")}\u060C \u0646\u0633\u062E\u0647 \u06AF\u06CC\u062A \u067E\u0644\u0647\u200C\u0647\u0627 ${esc3(report.review_rules?.stage_rules_version ?? "")}.</p>` : "";
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
 <title>\u06AF\u0632\u0627\u0631\u0634 \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</title>
@@ -32923,15 +32923,15 @@ function renderReportHtml(report, childId, arcadeRows = []) {
 </style></head><body>
 <h1>\u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</h1>
 <p class="muted">${esc3(faNumHtml(report.session_count))} \u062C\u0644\u0633\u0647 \xB7 \u062A\u0648\u0644\u06CC\u062F ${dateFa(report.generated_at)} \xB7 \u0627\u06CC\u0646 \u06AF\u0632\u0627\u0631\u0634 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u0648\u0644\u06CC\u062F \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F \u2014 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>
-<h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627</h2>
-<table><thead><tr><th>\u0645\u0623\u0645\u0648\u0631\u06CC\u062A</th><th>\u062A\u0627\u0631\u06CC\u062E</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0644\u0647\u0654 \u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
+<h2>\u062E\u0644\u0627\u0635\u0647 \u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062C\u0644\u0633\u0647\u200C\u0647\u0627</h2>
+<table><thead><tr><th>\u0645\u0623\u0645\u0648\u0631\u06CC\u062A</th><th>\u062A\u0627\u0631\u06CC\u062E</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0644\u0647 \u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
 <tbody>${sessionRows || '<tr><td colspan="13">\u062C\u0644\u0633\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
-<h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
+<h2>\u0645\u0642\u0627\u06CC\u0633\u0647 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
 ${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
-<h2>\u0644\u0627\u06CC\u0647\u0654 \u062E\u0627\u0645</h2>
+<h2>\u0644\u0627\u06CC\u0647 \u062E\u0627\u0645</h2>
 <p class="muted">${esc3(faNumHtml(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0)))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>
 </body></html>`;
 }
@@ -33296,7 +33296,7 @@ function publicError(c, err) {
     );
   }
   if (err instanceof SyntaxError) {
-    return c.json({ error: "INVALID_JSON", message: "\u0628\u062F\u0646\u0647\u0654 \u062F\u0631\u062E\u0648\u0627\u0633\u062A JSON \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A" }, 400, { "Cache-Control": "no-store" });
+    return c.json({ error: "INVALID_JSON", message: "\u0628\u062F\u0646\u0647 \u062F\u0631\u062E\u0648\u0627\u0633\u062A JSON \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A" }, 400, { "Cache-Control": "no-store" });
   }
   return c.json({ error: "INTERNAL_ERROR", message: "\u062E\u0637\u0627\u06CC \u063A\u06CC\u0631\u0645\u0646\u062A\u0638\u0631\u0647\u061B \u0644\u0637\u0641\u0627\u064B \u06A9\u0645\u06CC \u0628\u0639\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F" }, 500, { "Cache-Control": "no-store" });
 }

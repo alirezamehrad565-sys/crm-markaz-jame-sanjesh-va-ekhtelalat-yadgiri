@@ -184,8 +184,8 @@ export async function renderStudents(container, ctx) {
       rowCircle('tag', 'برچسب‌ها', () => openRowTagEditor(s, ctl)),
       rowCircle('target', 'هدف‌های شناختی', () => openRowFocusEditor(s)),
       s.active
-        ? rowCircle('archive', 'انتقال به آرشیو — سابقهٔ پرونده حفظ می‌شود', () => archiveStudent(s))
-        : rowCircle('check', 'بازگشت به چرخهٔ فعال', () => activateStudent(s)),
+        ? rowCircle('archive', 'انتقال به آرشیو — سابقه پرونده حفظ می‌شود', () => archiveStudent(s))
+        : rowCircle('check', 'بازگشت به چرخه فعال', () => activateStudent(s)),
       rowCircle('trash', 'حذف کامل پرونده', () => openStudentDelete(s, { onDeleted: () => ctl.remove(s.id) }), true)
     ];
   };
@@ -198,7 +198,7 @@ export async function renderStudents(container, ctx) {
   }
 
   async function archiveStudent(s) {
-    if (!(await confirmModal({ title: 'انتقال به آرشیو', message: `«${s.firstName} ${s.lastName}» از چرخهٔ فعال خارج و به «آرشیو» (دیتابیس شهر) منتقل می‌شود. سابقهٔ پرونده حفظ می‌شود.`, confirmLabel: 'به آرشیو ببر', danger: true }))) return;
+    if (!(await confirmModal({ title: 'انتقال به آرشیو', message: `«${s.firstName} ${s.lastName}» از چرخه فعال خارج و به «آرشیو» (دیتابیس شهر) منتقل می‌شود. سابقه پرونده حفظ می‌شود.`, confirmLabel: 'به آرشیو ببر', danger: true }))) return;
     try {
       const res = await api.post(`/api/students/${s.id}/deactivate`);
       toast('به آرشیو منتقل شد — در ماژول «آرشیو» دیده می‌شود', 'success');
@@ -273,7 +273,7 @@ export async function renderStudents(container, ctx) {
       hint: hasFilter()
         ? 'جستجو یا فیلتر را تغییر دهید.'
         : (session.user?.role === 'therapist'
-          ? 'دانش‌آموزهای سپرده‌شده به شما یا دارای سابقهٔ جلسه این‌جا دیده می‌شوند — با «دانش‌آموز جدید برای من» پروندهٔ فعال بسازید.'
+          ? 'دانش‌آموزهای سپرده‌شده به شما یا دارای سابقه جلسه این‌جا دیده می‌شوند — با «دانش‌آموز جدید برای من» پرونده فعال بسازید.'
           : 'اولین دانش‌آموز را با کد ملی معتبر اضافه کنید؛ پشت‌نوبتی‌ها در ماژول «لیست انتظار» ثبت می‌شوند.'),
       actionLabel: hasFilter() || !canCreateStudent() ? undefined : 'دانش‌آموز جدید',
       onAction: () => openStudentForm({ onSaved: () => ctl.quietSync() })
@@ -612,7 +612,7 @@ export async function renderStudents(container, ctx) {
       countBadge,
       el('p', { class: 'page-head__desc' },
         session.user?.role === 'therapist'
-          ? 'لیست دانش‌آموزهای شما — پرونده‌هایی که مسئولشان هستید یا سابقهٔ جلسه با شما دارند.'
+          ? 'لیست دانش‌آموزهای شما — پرونده‌هایی که مسئولشان هستید یا سابقه جلسه با شما دارند.'
           : 'دانش‌آموزان فعال مرکز؛ پشت‌نوبتی‌ها در ماژول «لیست انتظار» و خروجی‌ها در «آرشیو» نگه داشته می‌شوند.')
     ),
     toolbar,

@@ -1,8 +1,8 @@
-/* موج ۱.۲۷.۱۶۷ — پنجرهٔ واکنش نگهبان توجه (دستور کارفرما): «غیر قابل بازیه، زمان واکنش بسیار کمه»
+/* موج ۱.۲۷.۱۶۷ — پنجره واکنش نگهبان توجه (دستور کارفرما): «غیر قابل بازیه، زمان واکنش بسیار کمه»
    زمان‌بندی بازی بازسازی شد: نمایش محرّک از STIM_MS ثابت ۲۵۰ میلی‌ثانیه به ستون سطوحی stim (۱۶۰۰..۹۰۰)
-   و پنجرهٔ واکنش مؤثر (soa هر آزمون) از نردبان ۱۴۰۰..۱۰۰۰ به نردبان ۲۶۰۰..۱۳۰۰ رسید؛
-   سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود. قاعدهٔ SART و تمام ادعاهای پیلودِ این فایل دست‌نخورده ماندند؛
-   تنها پین‌های تازهٔ همین موج، زمان‌بندی تازه را مهار می‌کنند (بخش انتهایی فایل).
+   و پنجره واکنش مؤثر (soa هر آزمون) از نردبان ۱۴۰۰..۱۰۰۰ به نردبان ۲۶۰۰..۱۳۰۰ رسید؛
+   سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود. قاعده SART و تمام ادعاهای پیلودِ این فایل دست‌نخورده ماندند؛
+   تنها پین‌های تازه همین موج، زمان‌بندی تازه را مهار می‌کنند (بخش انتهایی فایل).
    یادداشت موج در js این بازی نمی‌نشیند چون گیت «صفر کامنت» موج ۲ آن را منع می‌کند؛
    رونوشت کامل یادداشت در سربرگ style/vigilance.css همین بازی هست. */
 import { readFileSync } from 'node:fs';
@@ -102,7 +102,7 @@ const vigilanceRuleOf = (mains: VigilanceMainBlock[]): VigilanceRule => {
   return { inhibRate: inhibAll, omissionRate: omissionAll, stars, passed };
 };
 
-describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ arcade — هستهٔ خالص VigilanceCore (قرارداد §۲/§۳)', () => {
+describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه arcade — هسته خالص VigilanceCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ mains: [{ hit: 35, commission: 0, omission: 0, nogo: 5 }], inhibRate: 1, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -115,7 +115,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی سه‌ستارهٔ مرحلهٔ ۶ با سه دور اصلی بی‌نقص: مهار ۱ و حذف صفر — score_raw ۳', () => {
+  test('طلایی سه‌ستاره مرحله ۶ با سه دور اصلی بی‌نقص: مهار ۱ و حذف صفر — score_raw ۳', () => {
     const mains: VigilanceMainBlock[] = [
       { hit: 35, commission: 0, omission: 0, nogo: 5 },
       { hit: 35, commission: 0, omission: 0, nogo: 5 },
@@ -185,7 +185,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ
     });
   });
 
-  test('مهار میانگین ۰٫۸ زیر آستانهٔ ستارهٔ دوم ولی بالای گذر — یک ستاره', () => {
+  test('مهار میانگین ۰٫۸ زیر آستانه ستاره دوم ولی بالای گذر — یک ستاره', () => {
     const mains: VigilanceMainBlock[] = [
       { hit: 30, commission: 2, omission: 0, nogo: 10 },
       { hit: 30, commission: 2, omission: 0, nogo: 10 }
@@ -280,7 +280,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ
     expect(JSON.stringify(payload)).not.toContain('undefined');
   });
 
-  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره و مورد ناگذر برقرار است', () => {
+  test('مرزهای دامنه اسکیمای routes.ts روی طلایی سه‌ستاره و مورد ناگذر برقرار است', () => {
     const golden = core.buildPayload({ mains: [{ hit: 35, commission: 0, omission: 0, nogo: 5 }, { hit: 35, commission: 0, omission: 0, nogo: 5 }, { hit: 35, commission: 0, omission: 0, nogo: 5 }], inhibRate: 1, omissionRate: 0, stars: 3, passed: 1, levelIndex: 6, ageYears: 10 });
     expect(golden.metrics.vg_hits).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.vg_hits).toBeLessThanOrEqual(300);
@@ -316,8 +316,8 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ
   });
 });
 
-describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجرهٔ واکنش نگهبان توجه (دستور کارفرما: زمان واکنش بسیار کم بود) — بازپذیر برای کودک ۷ تا ۱۰ ساله روی موبایل', () => {
-  test('نردبان پنجرهٔ واکنش (soa هر آزمون): پایهٔ ۲۶۰۰ در بازهٔ توصیه‌شدهٔ ۲۲۰۰..۲۸۰۰ و سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود؛ تنش تدریجی است', () => {
+describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجره واکنش نگهبان توجه (دستور کارفرما: زمان واکنش بسیار کم بود) — بازپذیر برای کودک ۷ تا ۱۰ ساله روی موبایل', () => {
+  test('نردبان پنجره واکنش (soa هر آزمون): پایه ۲۶۰۰ در بازه توصیه‌شده ۲۲۰۰..۲۸۰۰ و سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود؛ تنش تدریجی است', () => {
     const soas = soasOf(vigilanceJs);
     expect(soas).toEqual([2600, 2400, 2200, 1900, 1600, 1300]);
     expect(soas[0]).toBeGreaterThanOrEqual(2200);
@@ -328,7 +328,7 @@ describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجرهٔ واکنش نگ
     }
   });
 
-  test('نمایش محرّک سطوحی شد: STIM_MS ثابت ۲۵۰ حذف و ستون stim جای آن نشسته — سطح پایه ≥۱۵۰۰ و همیشه کوتاه‌تر از پنجرهٔ همان سطح', () => {
+  test('نمایش محرّک سطوحی شد: STIM_MS ثابت ۲۵۰ حذف و ستون stim جای آن نشسته — سطح پایه ≥۱۵۰۰ و همیشه کوتاه‌تر از پنجره همان سطح', () => {
     expect(vigilanceJs).not.toContain('STIM_MS');
     const stims = stimsOf(vigilanceJs);
     const soas = soasOf(vigilanceJs);
@@ -344,7 +344,7 @@ describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجرهٔ واکنش نگ
     expect(vigilanceJs).toContain('later(finishTrial, isiFor());');
   });
 
-  test('نردبان مراحل و قاعدهٔ SART دست‌نخورده ماند: شش سطح با نردبان سنی ۴..۴..۴..۷..۷..۷ و ستارهٔ خواب‌آلود همان «۳»', () => {
+  test('نردبان مراحل و قاعده SART دست‌نخورده ماند: شش سطح با نردبان سنی ۴..۴..۴..۷..۷..۷ و ستاره خواب‌آلود همان «۳»', () => {
     const minAges = (vigilanceJs.match(/minAge: (\d+)/g) ?? []).map((m) => Number(m.match(/minAge: (\d+)/)![1]));
     expect(minAges).toEqual([4, 4, 4, 7, 7, 7]);
     expect((vigilanceJs.match(/title: '/g) ?? []).length).toBe(6);

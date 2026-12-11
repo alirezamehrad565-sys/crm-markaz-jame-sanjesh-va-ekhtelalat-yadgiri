@@ -9,7 +9,7 @@ const AMBER = '#E4AA46';
 const VIEW_W = 100;
 const VIEW_H = 70;
 const DEFAULT_PROMPT = 'کدام گله بزرگ‌تر است؟';
-const HERD_NAMES = ['گلهٔ اول', 'گلهٔ دوم'];
+const HERD_NAMES = ['گله اول', 'گله دوم'];
 const FALLBACK_LINE = 'این کارت گله ندارد.';
 
 import * as fx from '../fx.js';
@@ -153,13 +153,13 @@ export function previewSteps(hint) {
   void hint;
   return [
     { svg: sampleRow(SAMPLE_EASY_A, SAMPLE_EASY_B), line: 'دو گله را می‌بینی؛ هر گله چند نقطه دارد.' },
-    { svg: sampleRow(SAMPLE_EASY_A, SAMPLE_EASY_B), line: 'شمارش نکن؛ فقط نگاه کن و گلهٔ بزرگ‌تر را لمس کن.' },
+    { svg: sampleRow(SAMPLE_EASY_A, SAMPLE_EASY_B), line: 'شمارش نکن؛ فقط نگاه کن و گله بزرگ‌تر را لمس کن.' },
     { svg: sampleRow(SAMPLE_NEAR_A, SAMPLE_NEAR_B, 1), line: 'گاهی گله‌ها نزدیک هم‌اند؛ با حوصله نگاه کنی، درست می‌زنی.' }
   ];
 }
 
 export const intro = {
-  name: 'مقایسهٔ گله‌ها',
+  name: 'مقایسه گله‌ها',
   rule: (hint) => {
     if (hint && typeof hint === 'object') {
       for (const key of ['choice', 'numcompare']) {
@@ -167,7 +167,7 @@ export const intro = {
         if (h && typeof h.label === 'string' && h.label.trim() !== '') return h.label.trim();
       }
     }
-    return 'دو گله را ببین؛ گلهٔ بزرگ‌تر را لمس کن.';
+    return 'دو گله را ببین؛ گله بزرگ‌تر را لمس کن.';
   }
 };
 
@@ -181,7 +181,7 @@ const PRACTICE_STEPS = [
   {
     badge: 'قدم ۱ از ۲',
     truth: 0,
-    line: 'گله‌ها خیلی فرق دارند؛ گلهٔ بزرگ‌تر را لمس کن.',
+    line: 'گله‌ها خیلی فرق دارند؛ گله بزرگ‌تر را لمس کن.',
     herds: [
       { count: 18, dot_mm: 9, pts: samplePts(18, 9) },
       { count: 6, dot_mm: 15, pts: PRACTICE_SMALL_6 }
@@ -190,7 +190,7 @@ const PRACTICE_STEPS = [
   {
     badge: 'قدم ۲ از ۲',
     truth: 1,
-    line: 'حالا نزدیک‌ترند؛ همان قاعده — گلهٔ بزرگ‌تر را لمس کن.',
+    line: 'حالا نزدیک‌ترند؛ همان قاعده — گله بزرگ‌تر را لمس کن.',
     herds: [
       { count: 9, dot_mm: 14, pts: PRACTICE_NEAR_9 },
       { count: 12, dot_mm: 10, pts: PRACTICE_NEAR_12 }
@@ -199,7 +199,7 @@ const PRACTICE_STEPS = [
 ];
 
 const PRACTICE_TEXT = {
-  success: 'آفرین! گلهٔ بزرگ‌تر را گرفتی.',
+  success: 'آفرین! گله بزرگ‌تر را گرفتی.',
   retry: 'دوباره نگاه کن؛ شمارش نکن، فقط نگاه کن.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ گله‌ها نمی‌روند.',
   practiceDone: 'تمرین تمام شد! حالا گله‌های واقعی می‌آیند.'

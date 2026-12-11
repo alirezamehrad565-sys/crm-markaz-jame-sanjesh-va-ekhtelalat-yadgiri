@@ -55,7 +55,7 @@ export function probeVerdictOf(slope: number, span: number, count: number): Prob
   if (count < 2) {
     return {
       key: 'insufficient',
-      label: 'دادهٔ کافی نیست',
+      label: 'داده کافی نیست',
       text: 'با حداقل دو پراپ، روند و تسلط قضاوت می‌شود.',
       good: 0
     };
@@ -96,7 +96,7 @@ export function probeVerdictOf(slope: number, span: number, count: number): Prob
   return {
     key: 'regressed',
     label: 'افت روشن',
-    text: 'افت روشن در پراپ — بازسنجی و بازنگری برنامهٔ مداخله لازم است.',
+    text: 'افت روشن در پراپ — بازسنجی و بازنگری برنامه مداخله لازم است.',
     good: -1
   };
 }
@@ -123,7 +123,7 @@ export interface FourPointEvaluation {
 
 export function fourPointRuleOf(series: ProbePointLike[]): FourPointEvaluation {
   if (series.length < 6) {
-    return { key: 'insufficient', label: 'برای قاعدهٔ ۴-نقطه حداقل شش داده لازم است', window: null, above: null, baseline: null };
+    return { key: 'insufficient', label: 'برای قاعده ۴-نقطه حداقل شش داده لازم است', window: null, above: null, baseline: null };
   }
   const window = Math.min(8, series.length);
   const w = series.slice(0, window).map((p) => p.value);
@@ -152,15 +152,15 @@ export function stallJudgementOf(
   fourPoint: FourPointEvaluation,
   mastery: ProbeMasteryEvaluation
 ): StallJudgement {
-  const threeWay = 'گزینه‌ها: ادامهٔ همین برنامه / افزایش دوز (تعداد و تناوب جلسه) / تغییر روش مداخله.';
+  const threeWay = 'گزینه‌ها: ادامه همین برنامه / افزایش دوز (تعداد و تناوب جلسه) / تغییر روش مداخله.';
   if (mastery.achieved) {
-    return { key: 'none', label: 'تسلط تأییدشده', hint: `ملاک تسلط در دنبالهٔ پیاپی برقرار است — به فاز تعمیم و کاهش دوز پایش فکر کنید. ${threeWay}` };
+    return { key: 'none', label: 'تسلط تأییدشده', hint: `ملاک تسلط در دنباله پیاپی برقرار است — به فاز تعمیم و کاهش دوز پایش فکر کنید. ${threeWay}` };
   }
   if (verdict.good === 1 && fourPoint.key === 'rising') {
-    return { key: 'continue', label: 'روند مثبت — ادامه', hint: `شیب و قاعدهٔ ۴-نقطه هر دو صعودند؛ همین برنامه با همین دوز ادامه یابد. ${threeWay}` };
+    return { key: 'continue', label: 'روند مثبت — ادامه', hint: `شیب و قاعده ۴-نقطه هر دو صعودند؛ همین برنامه با همین دوز ادامه یابد. ${threeWay}` };
   }
   if (verdict.good === -1 || fourPoint.key === 'falling') {
-    return { key: 'change', label: 'افت — تغییر روش', hint: `شیب یا قاعدهٔ ۴-نقطه نزولی است؛ ادامهٔ همین دوز منطقی نیست — روش مداخله بازنگری شود. ${threeWay}` };
+    return { key: 'change', label: 'افت — تغییر روش', hint: `شیب یا قاعده ۴-نقطه نزولی است؛ ادامه همین دوز منطقی نیست — روش مداخله بازنگری شود. ${threeWay}` };
   }
   if (verdict.key === 'gradual') {
     return { key: 'continue', label: 'بهبود آرام — ادامه با پایش', hint: `صعود آرام اما پیوسته؛ برنامه ادامه یابد و دوز در بازنگری هفتگی سنجیده شود. ${threeWay}` };

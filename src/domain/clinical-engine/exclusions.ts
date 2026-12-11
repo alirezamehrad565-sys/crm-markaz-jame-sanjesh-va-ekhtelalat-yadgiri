@@ -55,7 +55,7 @@ export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
   if (ctx.fsiq !== null && ctx.fsiq <= 70) {
     push('id_deficit', 'danger', `هوش‌بهر کل ${String(ctx.fsiq).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])} (۷۰ یا کمتر)`);
   } else if (ctx.adaptLow) {
-    push('id_deficit', 'warn', 'انطباق روزمرهٔ «پایین» در سنجهٔ خانواده — بدون هوش‌بهر ثبت‌شده');
+    push('id_deficit', 'warn', 'انطباق روزمره «پایین» در سنجه خانواده — بدون هوش‌بهر ثبت‌شده');
   }
 
   const sensory = anamLabelOf(ctx.anamV3, 'sensory_concern');

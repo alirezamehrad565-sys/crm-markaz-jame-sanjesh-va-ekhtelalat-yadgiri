@@ -24,7 +24,7 @@ const KIND_GUIDES: Record<CfTokenErrorKind, { whatHappened: string }> = {
     whatHappened: 'کلادفلر توکن را نشناخت (۴۰۱) — توکن حذف شده، باطل شده یا ناقص کپی شده است.'
   },
   insufficient_scope: {
-    whatHappened: 'توکن پذیرفته شد ولی اجازهٔ کار لازم را ندارد (۴۰۳) — محدوده‌های توکن ناقص است.'
+    whatHappened: 'توکن پذیرفته شد ولی اجازه کار لازم را ندارد (۴۰۳) — محدوده‌های توکن ناقص است.'
   },
   invalid_token: {
     whatHappened: 'توکن نامعتبر است (رد اعتبارسنجی) — باید از نو ساخته شود.'
@@ -34,7 +34,7 @@ const KIND_GUIDES: Record<CfTokenErrorKind, { whatHappened: string }> = {
 function guideOf(kind: CfTokenErrorKind): CfTokenGuide {
   const what = KIND_GUIDES[kind].whatHappened;
   const scopesFa = CF_TOKEN_SCOPES.map((s) => `«${s}»`).join(' و ');
-  const action = `در صفحهٔ توکن‌های API کلادفلر یک توکن تازه بسازید و همین‌جا وارد کنید — محدوده‌های لازم: ${scopesFa}.`;
+  const action = `در صفحه توکن‌های API کلادفلر یک توکن تازه بسازید و همین‌جا وارد کنید — محدوده‌های لازم: ${scopesFa}.`;
   return {
     kind,
     whatHappened: what,

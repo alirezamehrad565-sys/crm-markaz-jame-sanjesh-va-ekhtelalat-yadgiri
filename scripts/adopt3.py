@@ -164,7 +164,7 @@ SC.append((
     }, q.label)
   );
 
-  const quickChips = el('div', { class: 'sanj-chips', role: 'group', 'aria-label': 'بازهٔ سریع' }, ...quickBtns);
+  const quickChips = el('div', { class: 'sanj-chips', role: 'group', 'aria-label': 'بازه سریع' }, ...quickBtns);
   const syncQuickUI = () => {
     quickBtns.forEach((b, i) => {
       const on = state.quick === QUICKS[i].id;
@@ -174,7 +174,7 @@ SC.append((
   };""",
 """  const quickChips = chipFilter({
     class: 'sanj-chips',
-    ariaLabel: 'بازهٔ سریع',
+    ariaLabel: 'بازه سریع',
     items: QUICKS.map((q) => ({
       label: q.label,
       isOn: () => state.quick === q.id,
@@ -199,7 +199,7 @@ SC.append((
       syncTagUI();
       void refreshResults();
     }
-  }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همهٔ ارجاع‌ها)')),
+  }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همه ارجاع‌ها)')),
   ...PREDEFINED.map((t) =>
     el('button', {
       type: 'button',
@@ -271,7 +271,7 @@ SC.append((
     items: [
       {
         dataset: { tag: '__all_referrals__' },
-        label: el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همهٔ ارجاع‌ها)'),
+        label: el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همه ارجاع‌ها)'),
         isOn: () => allReferralsSelected(),
         onSelect: () => {
           state.tagFilter = state.tagFilter.length > 0 ? [] : [...REFERRALS];
@@ -394,7 +394,7 @@ SC.append((
                   el('div', { class: 'sanj-row__actions' },
                     el('button', {
                       class: 'btn btn--soft btn--sm',
-                      title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجهٔ ارزیابی تخصصی',
+                      title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجه ارزیابی تخصصی',
                       onclick: () => openIqResultModal(e, false, refreshResults)
                     }, icon('clipboard', 13), 'ثبت تست تخصصی')
                   )
@@ -422,7 +422,7 @@ SC.append((
                 el('div', { class: 'sanj-row__actions' },
                   el('button', {
                     class: 'btn btn--soft btn--sm',
-                    title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجهٔ ارزیابی تخصصی',
+                    title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجه ارزیابی تخصصی',
                     onclick: () => openIqResultModal(e, false, refreshResults)
                   }, icon('clipboard', 13), 'ثبت تست تخصصی')
                 )
@@ -452,9 +452,9 @@ SC.append((
               el('div', { class: 'sanj-row__actions' },
                 el('button', {
                   class: 'btn btn--ghost btn--sm',
-                  title: 'ویرایش نتیجهٔ ثبت‌شده — همهٔ مقادیر قبلی در فرم بارگذاری می‌شود',
+                  title: 'ویرایش نتیجه ثبت‌شده — همه مقادیر قبلی در فرم بارگذاری می‌شود',
                   onclick: () => openIqResultModal(e, true, refreshResults)
-                }, icon('edit', 13), 'ویرایش نتیجهٔ تست تخصصی')
+                }, icon('edit', 13), 'ویرایش نتیجه تست تخصصی')
               )
             )
           )
@@ -478,9 +478,9 @@ SC.append((
             el('div', { class: 'sanj-row__actions' },
               el('button', {
                 class: 'btn btn--ghost btn--sm',
-                title: 'ویرایش نتیجهٔ ثبت‌شده — همهٔ مقادیر قبلی در فرم بارگذاری می‌شود',
+                title: 'ویرایش نتیجه ثبت‌شده — همه مقادیر قبلی در فرم بارگذاری می‌شود',
                 onclick: () => openIqResultModal(e, true, refreshResults)
-              }, icon('edit', 13), 'ویرایش نتیجهٔ تست تخصصی')
+              }, icon('edit', 13), 'ویرایش نتیجه تست تخصصی')
             )
           )
         )
@@ -503,7 +503,7 @@ SC.append((
       ),
       el('div', { class: 'card__body card__body--flush', style: { overflowX: 'auto' } },
         entries.length === 0
-          ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازهٔ زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
+          ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازه زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
           : buildEntriesTable(entries)
       )
     );""",
@@ -520,7 +520,7 @@ SC.append((
       bodyClass: 'card__body card__body--flush',
       bodyStyle: { overflowX: 'auto' },
       body: entries.length === 0
-        ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازهٔ زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
+        ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازه زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
         : buildEntriesTable(entries)
     });"""
 ))
@@ -529,8 +529,8 @@ SC.append((
 """  const max = Math.max(1, ...cols.map((c) => c.count));
   return el('div', { class: 'card', style: { marginTop: 'var(--sp-4)' } },
     el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, 'روند روزانهٔ سنجش'),
-      el('span', { class: 'cell-sub' }, 'بازهٔ ۱۴ روز اخیر')
+      el('div', { class: 'card__title' }, 'روند روزانه سنجش'),
+      el('span', { class: 'cell-sub' }, 'بازه ۱۴ روز اخیر')
     ),
     el('div', { class: 'card__body' },
       el('div', { class: 'sanj-chart' },
@@ -547,8 +547,8 @@ SC.append((
     )
   );""",
 """  return card({
-    title: 'روند روزانهٔ سنجش',
-    badge: el('span', { class: 'cell-sub' }, 'بازهٔ ۱۴ روز اخیر'),
+    title: 'روند روزانه سنجش',
+    badge: el('span', { class: 'cell-sub' }, 'بازه ۱۴ روز اخیر'),
     style: { marginTop: 'var(--sp-4)' },
     body: sparkChart(cols.map((c) => c.count), cols.map((c) => fa(toJalali(...c.day.split('-').map(Number)).jd)), {
       class: 'sanj-chart',

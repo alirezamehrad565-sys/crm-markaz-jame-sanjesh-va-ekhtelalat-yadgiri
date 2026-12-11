@@ -92,7 +92,7 @@ async function openAddModal(ctl, prefillName = '') {
     fields: [
       {
         name: 'student_id',
-        label: 'پروندهٔ دانش‌آموز موجود (اختیاری — با جستجو)',
+        label: 'پرونده دانش‌آموز موجود (اختیاری — با جستجو)',
         type: 'searchable-select',
         placeholder: 'نام دانش‌آموز را جستجو کنید…',
         options: meta.students.map((st) => ({ value: st.id, label: `${st.firstName} ${st.lastName}` })),
@@ -143,7 +143,7 @@ async function openAddModal(ctl, prefillName = '') {
           priority: values.priority || 'normal',
           note: values.note || undefined
         });
-        toast(values.student_id ? 'پروندهٔ موجود به لیست انتظار پیوست' : 'متقاضی در لیست انتظار ثبت شد', 'success');
+        toast(values.student_id ? 'پرونده موجود به لیست انتظار پیوست' : 'متقاضی در لیست انتظار ثبت شد', 'success');
         dispatchChanged();
         ctl.quietSync();
       } catch (err) {
@@ -159,7 +159,7 @@ async function openEditModal(entry, ctl) {
   formModal({
     title: `ویرایش متقاضی — ${entry.firstName} ${entry.lastName}`,
     wide: true,
-    submitLabel: 'ذخیرهٔ تغییرات',
+    submitLabel: 'ذخیره تغییرات',
     initial: {
       first_name: entry.firstName,
       last_name: entry.lastName,
@@ -379,7 +379,7 @@ async function openScheduleModal(entry, ctl) {
       },
       {
         name: 'national_id',
-        label: 'کد ملی برای پروندهٔ جدید (اگر پرونده ندارد)',
+        label: 'کد ملی برای پرونده جدید (اگر پرونده ندارد)',
         maxlength: 10,
         ltr: true,
         hint: entry.nationalId ? `کد ملی ثبت‌شده: ${fa(entry.nationalId)}` : 'با این کد ملی پرونده ساخته می‌شود'
@@ -643,7 +643,7 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
   };
 
   const legend = el('div', { class: 'muted', style: { fontSize: '12px', margin: '0 4px', lineHeight: 1.9 } },
-    'چرخهٔ وضعیت: ',
+    'چرخه وضعیت: ',
     el('strong', {}, 'در انتظار'), ' ← ',
     el('strong', {}, 'تماس شد'), ' ← ',
     el('strong', {}, 'نوبت داده شد'),
@@ -660,7 +660,7 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
     ? null
     : el('div', { class: 'alert alert--info', style: { marginBottom: 'var(--sp-3)' } },
         icon('info', 17),
-        el('span', {}, isSupervisor ? 'دسترسی شما: فقط مشاهدهٔ لیست انتظار.' : 'دسترسی شما: فقط ثبت متقاضی جدید.'));
+        el('span', {}, isSupervisor ? 'دسترسی شما: فقط مشاهده لیست انتظار.' : 'دسترسی شما: فقط ثبت متقاضی جدید.'));
 
   container.replaceChildren(...[roleNote, toolbar, legend, table].filter(Boolean));
   tbody.replaceChildren(stateRow(loadingState('بارگذاری لیست انتظار…')));

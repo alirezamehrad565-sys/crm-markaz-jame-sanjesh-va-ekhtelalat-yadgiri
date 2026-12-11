@@ -101,7 +101,7 @@ describe('بورد — نوبت، تماس سریع و یادداشت روز', (
     mgr = await asRole(A, 'manager');
   });
 
-  it('ایجاد نوبت با note: null — 200/201 و ذخیرهٔ NULL (nullish)', async () => {
+  it('ایجاد نوبت با note: null — 200/201 و ذخیره NULL (nullish)', async () => {
     const start = tehranTodayAt(13, 0);
     const res = await mgr.post('/api/appointments', { ...apptBody(ALI_ID, start, 45, [STUDENT1_ID]), note: null });
     expect(res.status).toBe(201);

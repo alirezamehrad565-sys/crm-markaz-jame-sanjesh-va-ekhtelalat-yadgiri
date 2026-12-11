@@ -136,7 +136,7 @@ export async function missionsModal(rx, { childName = '', onChanged } = {}) {
 function renderMissionsBody(rx, missions, { childName, onChanged }) {
   const head = el('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' } },
     childName ? el('b', {}, childName) : null,
-    el('span', { class: 'badge badge--neutral' }, `${rx.packageId} · نسخهٔ ${fa(rx.packageVersion)}`),
+    el('span', { class: 'badge badge--neutral' }, `${rx.packageId} · نسخه ${fa(rx.packageVersion)}`),
     rx.goalId ? el('span', { class: 'cell-sub' }, `هدف: ${rx.goalTitleFa ?? rx.goalId}`) : null,
     el('span', { class: 'cell-sub' }, doseSummary(rx.doseOverride)),
     el('span', { style: { flex: '1' } }),
@@ -166,7 +166,7 @@ function renderMissionsBody(rx, missions, { childName, onChanged }) {
               onclick: (e) => lockBtn(e.currentTarget, async () => {
                 const ok = await confirmModal({
                   title: 'ابطال لینک',
-                  message: 'لینک زندهٔ این مأموریت بی‌اثر می‌شود؛ اگر والد هنوز تمرین را باز نکرده، باید لینک تازه صادر کنید.',
+                  message: 'لینک زنده این مأموریت بی‌اثر می‌شود؛ اگر والد هنوز تمرین را باز نکرده، باید لینک تازه صادر کنید.',
                   confirmLabel: 'ابطال', danger: true
                 });
                 if (!ok) return;
@@ -204,7 +204,7 @@ function openMissionForm(rx, onChanged) {
       return;
     }
     const missions = pkg?.body?.missions ?? [];
-    if (!missions.length) { toast('بستهٔ این ارسال مأموریتی ندارد.', 'warning'); return; }
+    if (!missions.length) { toast('بسته این ارسال مأموریتی ندارد.', 'warning'); return; }
     formModal({
       title: 'مأموریت تازه',
       submitLabel: 'زمان‌بندی',
@@ -281,7 +281,7 @@ async function openLinkIssue(mission, onChanged) {
         el('span', { class: 'cell-sub' }, `اعتبار تا ${formatJalaliDateTime(out.expiresAt)}`)
       ),
       el('p', { class: 'hint-text' },
-        'این نشانی را فقط با والد/کودک همان جلسه در میان بگذارید؛ پس از انقضا یا ابطال بی‌اثر می‌شود و هیچ نسخهٔ ذخیره‌شده‌ای از خودِ نشانی نگه داشته نمی‌شود.')
+        'این نشانی را فقط با والد/کودک همان جلسه در میان بگذارید؛ پس از انقضا یا ابطال بی‌اثر می‌شود و هیچ نسخه ذخیره‌شده‌ای از خودِ نشانی نگه داشته نمی‌شود.')
     ),
     actions: [
       (close) => {
@@ -312,7 +312,7 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
   const state = { childId, childName, status: '' };
   let listWrap;
   const statusSel = el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت' },
-    el('option', { value: '' }, 'همهٔ وضعیت‌ها'),
+    el('option', { value: '' }, 'همه وضعیت‌ها'),
     ...Object.entries(RX_STATUS).map(([k, v]) => el('option', { value: k }, v.label))
   );
   statusSel.addEventListener('change', () => { state.status = statusSel.value; refresh(); });
@@ -330,7 +330,7 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
         });
         picker.input.addEventListener('change', () => { if (!picker.input.value.trim()) { state.childId = null; state.childName = ''; refresh(); } });
         const clearBtn = el('button', {
-          class: 'btn btn--ghost', type: 'button', title: 'همهٔ دانش‌آموزان', 'aria-label': 'حذف فیلتر دانش‌آموز',
+          class: 'btn btn--ghost', type: 'button', title: 'همه دانش‌آموزان', 'aria-label': 'حذف فیلتر دانش‌آموز',
           onclick: () => {
             state.childId = null; state.childName = '';
             picker.input.value = '';
@@ -342,7 +342,7 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
       })();
 
   const kpiActive = kpi('ارسال فعال', null, 'در جریان تمرین', 'success');
-  const kpiLive = kpi('مأموریت در جریان', null, 'لینک زندهٔ صادرشده', 'accent');
+  const kpiLive = kpi('مأموریت در جریان', null, 'لینک زنده صادرشده', 'accent');
   const kpiFollow = kpi('نیازمند پیگیری', null, 'میز پیگیری تبعیت', 'warning');
   const setKpi = (node, v) => {
     const val = node.querySelector('.kpi__value');
@@ -443,7 +443,7 @@ function renderRxTable(rows, { onOpenMissions, onChanged }) {
   return dataTable({
     columns: [
       { label: 'دانش‌آموز', render: (r) => el('b', {}, r.childName ?? '—') },
-      { label: 'بسته', render: (r) => el('span', {}, `${r.packageTitleFa ?? r.packageId} `, el('span', { class: 'cell-sub' }, `نسخهٔ ${fa(r.packageVersion)}`)) },
+      { label: 'بسته', render: (r) => el('span', {}, `${r.packageTitleFa ?? r.packageId} `, el('span', { class: 'cell-sub' }, `نسخه ${fa(r.packageVersion)}`)) },
       { label: 'هدف', render: (r) => r.goalTitleFa ?? r.goalId ?? '—' },
       { label: 'دوز', render: (r) => el('span', { class: 'cell-sub' }, doseSummary(r.doseOverride)) },
       { label: 'مأموریت‌ها', render: (r) => el('span', { style: { whiteSpace: 'nowrap' } },
@@ -477,7 +477,7 @@ function renderRxTable(rows, { onOpenMissions, onChanged }) {
     empty: {
       iconName: 'gamepad',
       title: 'هنوز ارسالی ثبت نشده',
-      hint: 'سابقهٔ ارسال‌های درمانی همین‌جا می‌آید — ارسال تازه از حالت جلسهٔ ماژول بازی‌های تعاملی انجام می‌شود.'
+      hint: 'سابقه ارسال‌های درمانی همین‌جا می‌آید — ارسال تازه از حالت جلسه ماژول بازی‌های تعاملی انجام می‌شود.'
     }
   });
 }
@@ -596,9 +596,9 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
         el('p', { class: 'gmk-guide__title' }, title),
         el('p', { class: 'gmk-guide__text' }, text)));
     let picker;
-    /* موج ۱.۲۷.۱۵۸ — «جای سرچ دانش‌آموز به لبهٔ کارت چسبیده»: ریشه کلاس غلط card-body (بدون پدینگ) بود؛
+    /* موج ۱.۲۷.۱۵۸ — «جای سرچ دانش‌آموز به لبه کارت چسبیده»: ریشه کلاس غلط card-body (بدون پدینگ) بود؛
        به card__body استاندارد اپ (پدینگ sp-5 در components.css) در تمام کنسول اصلاح شد —
-       فاصلهٔ hint تا فیلد با توکن sp-2 و عرض فیلد همان سقف ۳۴۰px الگوی docs-search می‌ماند. */
+       فاصله hint تا فیلد با توکن sp-2 و عرض فیلد همان سقف ۳۴۰px الگوی docs-search می‌ماند. */
     panel.replaceChildren(
       el('div', { class: 'card' },
         el('div', { class: 'card__body' },
@@ -612,8 +612,8 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
       el('div', { class: 'gmk-guides' },
         guideCard('trendingUp', 'چه چیزی گزارش می‌شود',
           'جلسه‌های تمرین کودک با اعتبار، حکم کیفیت، سنجه‌های گو/نوگو و روند زمان واکنش — فقط داده و پرچم، بدون هیچ تفسیر بالینی خودکار.'),
-        guideCard('shield', 'سه سنجهٔ کیفیت جلسه',
-          'اعتبار جلسه (معتبر/ناقص/نامعتبر)، حکم کیفیت (قابل اتکا/نیازمند احتیاط/ناقص) و ستاره‌های مسیر مرحله‌به‌مرحلهٔ تمرین.'),
+        guideCard('shield', 'سه سنجه کیفیت جلسه',
+          'اعتبار جلسه (معتبر/ناقص/نامعتبر)، حکم کیفیت (قابل اتکا/نیازمند احتیاط/ناقص) و ستاره‌های مسیر مرحله‌به‌مرحله تمرین.'),
         guideCard('printer', 'خروجی برای پرونده',
           'نمای چاپی مرتب برای پیوست پرونده و CSV برای بررسی دقیق‌تر — هر دو از همین صفحه در دسترس است.'))
     );
@@ -631,7 +631,7 @@ async function loadReportInto(panel, childId, childName) {
     panel.replaceChildren(errorState(err, () => loadReportInto(panel, childId, childName)));
     return;
   }
-  /* تمرین‌های مستقل از نقطهٔ خواندن موجود arcade-results می‌آیند — شکست یا خالی بودن این فراخوانی
+  /* تمرین‌های مستقل از نقطه خواندن موجود arcade-results می‌آیند — شکست یا خالی بودن این فراخوانی
      فقط بخش خودش را خالی می‌کند و هرگز گزارش نشست‌ها را نمی‌شکند */
   let arcadeRows = [];
   try {
@@ -639,7 +639,7 @@ async function loadReportInto(panel, childId, childName) {
   } catch {
     arcadeRows = [];
   }
-  /* خلاصهٔ دامنه‌ها (مدل §۶) از endpoint موجود پیشرفت — شکستش فقط بخش خودش را خالی می‌کند */
+  /* خلاصه دامنه‌ها (مدل §۶) از endpoint موجود پیشرفت — شکستش فقط بخش خودش را خالی می‌کند */
   let progressData = null;
   try {
     progressData = (await api.get(`/api/games/children/${encodeURIComponent(childId)}/progress`)).data ?? null;
@@ -649,7 +649,7 @@ async function loadReportInto(panel, childId, childName) {
   panel.replaceChildren(buildReportBody(report, childId, childName, arcadeRows, progressData));
 }
 
-/* بخش «خلاصهٔ دامنه‌ها» — جدول §۶ سند نردبان: پوشش هر دامنهٔ تمرین روی دادهٔ endpoint پیشرفت؛
+/* بخش «خلاصه دامنه‌ها» — جدول §۶ سند نردبان: پوشش هر دامنه تمرین روی داده endpoint پیشرفت؛
    بدون رنگ خوب/بد و بدون تفسیر — فقط جلسات، دقیقه‌ها و آخرین اجرا. */
 function domainSectionOf(progressData) {
   const byDomain = Array.isArray(progressData?.by_domain) ? progressData.by_domain : [];
@@ -667,13 +667,13 @@ function domainSectionOf(progressData) {
   });
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
     el('div', { class: 'card__body' },
-      el('b', {}, icon('layers', 16), ' خلاصهٔ دامنه‌ها'),
+      el('b', {}, icon('layers', 16), ' خلاصه دامنه‌ها'),
       el('p', { class: 'hint-text' },
-        'پوشش هر دامنهٔ تمرین در پنجرهٔ ۱۲ هفته اخیر (جلسات و دقیقه‌ها) — پایهٔ مقایسهٔ فردی؛ تفسیر با درمانگر است.'),
+        'پوشش هر دامنه تمرین در پنجره ۱۲ هفته اخیر (جلسات و دقیقه‌ها) — پایه مقایسه فردی؛ تفسیر با درمانگر است.'),
       table));
 }
 
-/* پیوست سنجهٔ خام برای درمانگر — کلیدها و مقادیر واقعی هر تمرین، بدون برچسب‌گذاری تازه */
+/* پیوست سنجه خام برای درمانگر — کلیدها و مقادیر واقعی هر تمرین، بدون برچسب‌گذاری تازه */
 function rawAppendixOf(arcadeRows) {
   const rows = Array.isArray(arcadeRows) ? arcadeRows : [];
   const bySlug = new Map();
@@ -705,9 +705,9 @@ function rawAppendixOf(arcadeRows) {
   }
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
     el('div', { class: 'card__body' },
-      el('b', {}, icon('archive', 16), ' پیوست سنجهٔ خام'),
+      el('b', {}, icon('archive', 16), ' پیوست سنجه خام'),
       el('p', { class: 'hint-text' },
-        'کلیدها و مقادیر واقعی ثبت‌شدهٔ هر اجرا برای بررسی دقیق درمانگر — هیچ گردش یا تفسیری روی آن‌ها انجام نشده است.'),
+        'کلیدها و مقادیر واقعی ثبت‌شده هر اجرا برای بررسی دقیق درمانگر — هیچ گردش یا تفسیری روی آن‌ها انجام نشده است.'),
       ...items));
 }
 
@@ -749,7 +749,7 @@ function renderArcadeSection(arcadeRows) {
       { label: 'آخرین سنجه', render: (s) => s.lastMetricFa
         ? el('span', { class: 'cell-sub' }, s.lastMetricFa)
         : '—' },
-      { label: 'خط پایهٔ فردی', render: (s) => el('span', { class: 'cell-sub' }, arcadeBaselineFa(trendBySlug.get(s.slug))) },
+      { label: 'خط پایه فردی', render: (s) => el('span', { class: 'cell-sub' }, arcadeBaselineFa(trendBySlug.get(s.slug))) },
       { label: 'روند', render: (s) => arcadeTrendCell(trendBySlug.get(s.slug)) },
       { label: 'نسخه و بافت', render: (s) => el('span', { class: 'cell-sub' }, latestRowOf(s.slug) ? arcadeRowContextFa(latestRowOf(s.slug)) : '—') },
       { label: 'گیت زمان', render: (s) => el('span', { class: 'cell-sub' }, latestRowOf(s.slug) ? arcadeRowTimeGateFa(latestRowOf(s.slug)) : '—') }
@@ -758,18 +758,18 @@ function renderArcadeSection(arcadeRows) {
     empty: {
       iconName: 'gamepad',
       title: 'اجرای مستقلی ثبت نشده',
-      hint: 'پس از اجرای تمرین‌های مستقل، خلاصهٔ هر تمرین همین‌جا می‌آید.'
+      hint: 'پس از اجرای تمرین‌های مستقل، خلاصه هر تمرین همین‌جا می‌آید.'
     }
   });
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
     el('div', { class: 'card__body' },
       el('b', {}, icon('gamepad', 16), ' تمرین‌های مستقل'),
       el('p', { class: 'hint-text' },
-        'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل درون یک نسخهٔ سنجه ساخته می‌شود؛ خط پایهٔ فردی = نخستین اجرای کاملِ حامل سنجه.'),
+        'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل درون یک نسخه سنجه ساخته می‌شود؛ خط پایه فردی = نخستین اجرای کاملِ حامل سنجه.'),
       table));
 }
 
-/* قاعدهٔ بازنگری تجویز (G2) — ردیف‌های صادرهٔ سرور با message_fa؛ خالی → بدون بخش */
+/* قاعده بازنگری تجویز (G2) — ردیف‌های صادره سرور با message_fa؛ خالی → بدون بخش */
 function reviewSectionOf(report) {
   const review = (Array.isArray(report?.review) ? report.review : [])
     .filter((r) => typeof r?.message_fa === 'string' && r.message_fa !== '');
@@ -794,7 +794,7 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
   const kpis = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', margin: '10px 0 16px' } },
     kpi('جلسه‌ها', sessions.length),
     kpi('جلسات معتبر', validCount, 'برای گذار مرحله و ارزیابی'),
-    kpi('مجموع ستاره‌ها', starsTotal, 'مسیر مرحله‌به‌مرحلهٔ تمرین'),
+    kpi('مجموع ستاره‌ها', starsTotal, 'مسیر مرحله‌به‌مرحله تمرین'),
     kpi('کیفیت آخرین جلسه', lastQ ? badge(lastQ.label, lastQ.cls) : '—')
   );
 
@@ -804,7 +804,7 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
     correct_nogo_pct: 'نوگو درست ٪',
     commission_pct: 'خطای پاسخ به غیرهدف (کمیسیون) ٪',
     omission_pct: 'خطای حذف (اومیشن) ٪',
-    median_rt: 'میانهٔ زمان واکنش (RT)'
+    median_rt: 'میانه زمان واکنش (RT)'
   };
   const pctSeries = [];
   const rtSeries = [];
@@ -813,7 +813,7 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
       .map((p) => ({ x: sessionIndex.get(p.session_id) ?? 0, y: p.value }))
       .sort((a, b) => a.x - b.x);
     if (!points.length) continue;
-    const entry = { label: METRIC_LABELS[m.metric_id] ?? 'سنجهٔ جانبی', color: CHART_COLORS[m.metric_id] ?? '#438C89', points };
+    const entry = { label: METRIC_LABELS[m.metric_id] ?? 'سنجه جانبی', color: CHART_COLORS[m.metric_id] ?? '#438C89', points };
     if (m.metric_id === 'median_rt' || m.unit === 'ms') rtSeries.push(entry);
     else pctSeries.push(entry);
   }
@@ -847,25 +847,25 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
       { label: 'نوگو٪', render: (s) => fa(s.computed?.summary?.pct?.correct_nogo ?? '—') },
       { label: 'خطای پاسخ به غیرهدف (کمیسیون)٪', render: (s) => fa(s.computed?.summary?.pct?.commission ?? '—') },
       { label: 'خطای حذف (اومیشن)٪', render: (s) => fa(s.computed?.summary?.pct?.omission ?? '—') },
-      { label: 'میانهٔ زمان واکنش (RT)', render: (s) => {
+      { label: 'میانه زمان واکنش (RT)', render: (s) => {
           const rt = s.computed?.summary?.rt?.median;
           return rt == null ? '—' : `${fa(rt)} میلی‌ثانیه`;
         } },
       { label: 'مرحله', render: (s) => {
           const st = s.computed?.summary?.stage;
           if (!st || typeof st.stars !== 'number') return '—';
-          /* ستارهٔ برداری از اطلس آیکون — نویسهٔ متنی ★ جایگزین شد */
+          /* ستاره برداری از اطلس آیکون — نویسه متنی ★ جایگزین شد */
           return el('span', {}, `${st.title_fa ?? ''} `,
             st.passed
               ? el('span', { role: 'img', 'aria-label': `${fa(st.stars)} ستاره` },
                 ...Array.from({ length: st.stars }, () => icon('star', 13)))
               : el('span', { class: 'cell-sub' }, '—'));
         } },
-      { label: 'پلهٔ کالیبراسیون', render: (s) => {
+      { label: 'پله کالیبراسیون', render: (s) => {
           const cal = s.computed?.summary?.calibration;
           if (!cal || typeof cal.title_fa !== 'string' || cal.title_fa === '') return '—';
-          const idx = typeof cal.stage_index === 'number' ? ` · پلهٔ ${fa(cal.stage_index)}` : '';
-          return el('span', { title: 'پلهٔ ثابتِ سنجش زنجیرهٔ سه‌نشستی — نشست سوم ارزیابی روی همین پله هم‌تراز می‌شود' }, `${cal.title_fa}${idx}`);
+          const idx = typeof cal.stage_index === 'number' ? ` · پله ${fa(cal.stage_index)}` : '';
+          return el('span', { title: 'پله ثابتِ سنجش زنجیره سه‌نشستی — نشست سوم ارزیابی روی همین پله هم‌تراز می‌شود' }, `${cal.title_fa}${idx}`);
         } }
     ],
     rows: sessions,
@@ -903,11 +903,11 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
     kpis,
     domainSectionOf(progressData),
     chartCard('روند سنجه‌های درصدی (قدیمی → جدید)', pctSeries.length ? lineChart(pctSeries, { yMax: 100, unit: '٪' }) : null),
-    chartCard('روند میانهٔ زمان واکنش (RT) بر حسب میلی‌ثانیه', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'زمان واکنش پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
+    chartCard('روند میانه زمان واکنش (RT) بر حسب میلی‌ثانیه', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'زمان واکنش پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
     el('div', { class: 'card' }, el('div', { class: 'card__body' }, table)),
     renderArcadeSection(arcadeRows),
     reviewSectionOf(report),
     rawAppendixOf(arcadeRows),
-    el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسهٔ کودک ${fa(childId.slice(0, 8))}`)
+    el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسه کودک ${fa(childId.slice(0, 8))}`)
   );
 }

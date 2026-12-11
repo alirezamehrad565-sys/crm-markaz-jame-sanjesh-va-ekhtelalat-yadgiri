@@ -137,7 +137,7 @@ const fa=n=>String(n).replace(/[0-9]/g,d=>FA[+d]);
 const STUDENTS=[
 {id:'arash',n:'آرش صابری',age:9,dx:'اختلال پردازش حسی',plan:'تنظیم حسی + یکپارچه‌سازی دوجانبه',pack:12,done:8},
 {id:'hiva',n:'هیوا کریمی‌فر',age:6,dx:'اختلال تنظیم‌گری حسی',plan:'یکپارچه‌سازی دوجانبه',pack:10,done:3},
-{id:'negin',n:'نگین مولایی',age:7,dx:'نارسایی هماهنگی رشدی',plan:'تقویت طرحوارهٔ بدنی',pack:12,done:6},
+{id:'negin',n:'نگین مولایی',age:7,dx:'نارسایی هماهنگی رشدی',plan:'تقویت طرحواره بدنی',pack:12,done:6},
 {id:'rasta',n:'رستا نیک‌پور',age:8,dx:'ضعف تونوس عضلانی',plan:'تقویت تونوس و تعادل',pack:10,done:2},
 {id:'ava',n:'آوا جلالی',age:5,dx:'تأخیر مهارت‌های حرکتی',plan:'مهارت‌های حرکتی پایه',pack:12,done:1},
 {id:'arman',n:'آرمان طاهری',age:10,dx:'ضعف دقت و تمرکز',plan:'کار گروهی دقت',pack:8,done:2}
@@ -153,29 +153,29 @@ const SES=[
 ];
 const HW={sid:'arash',ex:'توپ درمانی تعادلی',done:false};
 const SURVEYS=[
-{id:'v1',sid:'hiva',form:'پرسشنامهٔ تنظیم‌گری حسی — خانه',sent:'۸ آذر',reminded:false},
+{id:'v1',sid:'hiva',form:'پرسشنامه تنظیم‌گری حسی — خانه',sent:'۸ آذر',reminded:false},
 {id:'v2',sid:'ava',form:'مقیاس رفتار غذاخوری',sent:'۱۰ آذر',reminded:false}
 ];
 const EXS=[
 {id:'e1',n:'مسیر تعادلی خط‌کشی',cat:'تعادل و تنه',dur:'۱۰ دقیقه',lvl:'سطح ۲'},
 {id:'e2',n:'خرچنگ‌راه رفتن',cat:'تقویت تونوس',dur:'۶ دقیقه',lvl:'سطح ۱'},
-{id:'e3',n:'گیرهٔ لباسی خطی',cat:'حرکات ظریف',dur:'۸ دقیقه',lvl:'سطح ۱'},
+{id:'e3',n:'گیره لباسی خطی',cat:'حرکات ظریف',dur:'۸ دقیقه',lvl:'سطح ۱'},
 {id:'e4',n:'تشخیص بافت با چشم بسته',cat:'پردازش حسی',dur:'۵ دقیقه',lvl:'سطح ۲'},
-{id:'e5',n:'پشت‌سرهم‌گویی اعداد',cat:'حافظهٔ فعال',dur:'۷ دقیقه',lvl:'سطح ۳'}
+{id:'e5',n:'پشت‌سرهم‌گویی اعداد',cat:'حافظه فعال',dur:'۷ دقیقه',lvl:'سطح ۳'}
 ];
-const EXCATS=['همه','تعادل و تنه','تقویت تونوس','حرکات ظریف','پردازش حسی','حافظهٔ فعال'];
+const EXCATS=['همه','تعادل و تنه','تقویت تونوس','حرکات ظریف','پردازش حسی','حافظه فعال'];
 const TLARASH=[
-{d:'سه‌شنبه ۱۳ مهر',k:'old',att:'حاضر',rep:true,note:'ارزیابی اولیهٔ سنسوری کامل شد؛ پروفایل حسی ثبت شد.'},
-{d:'سه‌شنبه ۲۰ مهر',k:'old',att:'حاضر',rep:true,note:'شروع برنامهٔ تنظیم حسی؛ تحمل وست به ۲ دقیقه رسید.'},
+{d:'سه‌شنبه ۱۳ مهر',k:'old',att:'حاضر',rep:true,note:'ارزیابی اولیه سنسوری کامل شد؛ پروفایل حسی ثبت شد.'},
+{d:'سه‌شنبه ۲۰ مهر',k:'old',att:'حاضر',rep:true,note:'شروع برنامه تنظیم حسی؛ تحمل وست به ۲ دقیقه رسید.'},
 {d:'سه‌شنبه ۲۷ مهر',k:'old',att:'حاضر',rep:true,note:'پاسخ جهت‌یابی شنیداری سریع‌تر شد.'},
 {d:'یکشنبه ۳ آبان',att:'حاضر',rep:true,note:'تحمل بافت خشک تا ۴ دقیقه؛ مقاومت دست در کار گیره بالا رفت.'},
 {d:'یکشنبه ۱۰ آبان',att:'حاضر',rep:true,note:'تعادل ایستا ۲۲ ثانیه؛ تمرین خانه: ایستادن روی یک پا.'},
 {d:'یکشنبه ۱۷ آبان',att:'غایب',rep:false,abs:'غیبت اعلامی خانواده — یک روز قبل اطلاع دادند.'},
 {d:'یکشنبه ۲۴ آبان',att:'حاضر',rep:true,note:'چرخش روی توپ درمانی با کمک کمتر؛ ثبت ۹۰ ثانیه مسیر.'},
-{d:'یکشنبه ۱ آذر',att:'حاضر',rep:true,note:'مسیر تعادلی بدون کمک کامل؛ آمادهٔ سطح ۲.'},
+{d:'یکشنبه ۱ آذر',att:'حاضر',rep:true,note:'مسیر تعادلی بدون کمک کامل؛ آماده سطح ۲.'},
 {d:'امروز · چهارشنبه ۱۱ آذر',k:'now',att:'حاضر',rep:false,tnow:true},
 {d:'پنجشنبه ۱۲ آذر',k:'fut',plan:'تعادل روی ترامپولین + پرش خط'},
-{d:'یکشنبه ۱۵ آذر',k:'fut',plan:'ادامهٔ سطح ۲ + ارزیابی میان‌دوره'},
+{d:'یکشنبه ۱۵ آذر',k:'fut',plan:'ادامه سطح ۲ + ارزیابی میان‌دوره'},
 {d:'سه‌شنبه ۱۷ آذر',k:'fut',plan:'یکپارچه‌سازی دوجانبه'}
 ];
 const WEEK={7:['شنبه',5],8:['یکشنبه',4],9:['دوشنبه',6],10:['سه‌شنبه',6],11:['چهارشنبه',6],12:['پنجشنبه',3],13:['جمعه',0]};
@@ -192,7 +192,7 @@ const missing=SES.filter(s=>s.past&&s.att&&s.att!=='absent'&&!s.reported).length
 return {done,missing,hw:HW.done?0:1,surveys:SURVEYS.filter(v=>!v.reminded).length,total:SES.length};
 }
 function heroBody(h){
-return `<div class="tx"><div class="kv"><span>کودک</span><b>${st(h.sid).n} · ${fa(st(h.sid).age)} سال</b></div><div class="kv"><span>برنامهٔ فعال</span><b>${st(h.sid).plan}</b></div><div class="kv"><span>فضا</span><b>${h.cur?h.room:'اتاق ۲ · کاردرمانی فردی'}</b></div><div class="acts"><span class="mini">ثبت حضور:</span>${attBtns(h)}</div><div class="acts"><button class="b b-p" data-act="rep" data-id="${h.id}">گزارش جلسه</button><button class="b b-s" data-act="tl" data-sid="${h.sid}">خط جلسات</button><button class="b b-o" data-act="hw" data-sid="${h.sid}">ارسال تکلیف</button></div></div>`;
+return `<div class="tx"><div class="kv"><span>کودک</span><b>${st(h.sid).n} · ${fa(st(h.sid).age)} سال</b></div><div class="kv"><span>برنامه فعال</span><b>${st(h.sid).plan}</b></div><div class="kv"><span>فضا</span><b>${h.cur?h.room:'اتاق ۲ · کاردرمانی فردی'}</b></div><div class="acts"><span class="mini">ثبت حضور:</span>${attBtns(h)}</div><div class="acts"><button class="b b-p" data-act="rep" data-id="${h.id}">گزارش جلسه</button><button class="b b-s" data-act="tl" data-sid="${h.sid}">خط جلسات</button><button class="b b-o" data-act="hw" data-sid="${h.sid}">ارسال تکلیف</button></div></div>`;
 }
 function rowInner(s){
 const S=st(s.sid);
@@ -201,22 +201,22 @@ if(s.cur||!s.past){acts+=`<span class="mini">${s.cur?'ثبت حضور:':'ثبت 
 if(s.past&&!s.att){acts+=`<span class="mini">حضور ثبت نشده:</span>${attBtns(s)}`;}
 if(!(s.past&&s.reported)){acts+=`<button class="b b-p" data-act="rep" data-id="${s.id}">گزارش جلسه</button>`;}
 acts+=`<button class="b b-s" data-act="tl" data-sid="${s.sid}">خط جلسات</button><button class="b b-o" data-act="hw" data-sid="${s.sid}">ارسال تکلیف</button>`;
-return `<div class="tin"><span class="sub">${fa(S.age)} سال · ${S.dx} · بستهٔ ${fa(S.done)} از ${fa(S.pack)} جلسه</span>${s.note?`<span class="sub">${s.note}</span>`:''}${s.past&&!s.reported&&s.att?'<span class="sub">گزارش این جلسه ثبت نشده — امتیاز ماه شما کامل می‌شود با ثبت آن.</span>':''}<div class="acts">${acts}</div></div>`;
+return `<div class="tin"><span class="sub">${fa(S.age)} سال · ${S.dx} · بسته ${fa(S.done)} از ${fa(S.pack)} جلسه</span>${s.note?`<span class="sub">${s.note}</span>`:''}${s.past&&!s.reported&&s.att?'<span class="sub">گزارش این جلسه ثبت نشده — امتیاز ماه شما کامل می‌شود با ثبت آن.</span>':''}<div class="acts">${acts}</div></div>`;
 }
 function todayBody(){
 return SES.map(s=>`<div class="trow" data-act="srow" data-id="${s.id}"><div class="trow-m"><b>${fa(s.t)}</b><i></i><span>${st(s.sid).n}</span>${s.group?chip('گروهی','c-m'):''}${chip(attTxt(s),attCls(s))}</div>${UI.row===s.id?rowInner(s):''}</div>`).join('')+`<div class="hint">برای دیدن جزئیات و کارهای هر جلسه، روی همان سطر بزنید.</div>`;
 }
 function missBody(){
 const rows=SES.filter(s=>s.past&&s.att&&s.att!=='absent'&&!s.reported);
-if(!rows.length)return '<div class="emok">همهٔ گزارش‌های جلسات برگزارشدهٔ امروز ثبت شده است</div>';
+if(!rows.length)return '<div class="emok">همه گزارش‌های جلسات برگزارشده امروز ثبت شده است</div>';
 return rows.map(s=>`<div class="trow"><div class="trow-m"><b>${fa(s.t)}</b><i></i><span>${st(s.sid).n}</span>${chip('بدون گزارش','c-er')}</div><div class="acts"><button class="b b-p" data-act="rep" data-id="${s.id}">نوشتن گزارش</button><button class="b b-s" data-act="tl" data-sid="${s.sid}">خط جلسات</button></div></div>`).join('')+`<div class="hint">گزارش نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.</div>`;
 }
 function survBody(){
-return SURVEYS.map(v=>`<div class="trow"><div class="trow-m"><span><b>${v.form}</b></span><span class="sub">${st(v.sid).n} · ارسال ${v.sent}</span>${v.reminded?chip('یادآوری ارسال شد','c-ok'):''}</div>${v.reminded?'':`<div class="acts"><button class="b b-s" data-act="rem" data-id="${v.id}">یادآوری به خانواده</button><button class="b b-o" data-act="tl" data-sid="${v.sid}">پروندهٔ کودک</button></div>`}</div>`).join('');
+return SURVEYS.map(v=>`<div class="trow"><div class="trow-m"><span><b>${v.form}</b></span><span class="sub">${st(v.sid).n} · ارسال ${v.sent}</span>${v.reminded?chip('یادآوری ارسال شد','c-ok'):''}</div>${v.reminded?'':`<div class="acts"><button class="b b-s" data-act="rem" data-id="${v.id}">یادآوری به خانواده</button><button class="b b-o" data-act="tl" data-sid="${v.sid}">پرونده کودک</button></div>`}</div>`).join('');
 }
 function hwBody(){
 if(HW.done)return `<div class="emok">تکلیف «${HW.ex}» برای ${st(HW.sid).n} ارسال شد</div>`;
-return `<div class="trow"><div class="trow-m"><span><b>${HW.ex}</b></span><span class="sub">${st(HW.sid).n} · تکلیف جلسهٔ دیروز (۱۰ آذر) هنوز برای خانواده ارسال نشده</span></div><div class="acts"><button class="b b-p" data-act="hw" data-sid="${HW.sid}">ارسال تکلیف</button><button class="b b-s" data-act="tl" data-sid="${HW.sid}">خط جلسات</button></div></div>`;
+return `<div class="trow"><div class="trow-m"><span><b>${HW.ex}</b></span><span class="sub">${st(HW.sid).n} · تکلیف جلسه دیروز (۱۰ آذر) هنوز برای خانواده ارسال نشده</span></div><div class="acts"><button class="b b-p" data-act="hw" data-sid="${HW.sid}">ارسال تکلیف</button><button class="b b-s" data-act="tl" data-sid="${HW.sid}">خط جلسات</button></div></div>`;
 }
 function viewToday(){
 const c=counts();
@@ -225,25 +225,25 @@ const hero=cur||nxt,H=st(hero.sid);
 const op=UI.open;
 const tile=(id,lbl,num,numCls,sub,body)=>`<div class="tile ${op===id?'open':''}" data-act="tile" data-id="${id}"><span class="cv">‹</span><div class="tl1"><span class="lbl">${lbl}</span><b class="num ${numCls}">${num}</b></div>${sub?`<span class="sub2">${sub}</span>`:''}${op===id?`<div class="tx">${body}</div>`:''}</div>`;
 return `<div class="bento">
-<div class="tile tile--big ${op==='hero'?'open':''}" data-act="tile" data-id="hero"><div class="heroTop"><span class="lbl">${cur?'همین حالا · جلسهٔ در جریان':'جلسهٔ بعدی'}</span>${cur?chip(`${fa(hero.min)} دقیقه مانده`,'c-ac pulse'):chip('شروع '+fa(hero.t),'c-m')}</div><b class="heroN">${H.n}</b><div class="heroS">${fa(hero.t)} تا ${fa(hero.t2)} · ${cur?hero.room:'کاردرمانی فردی'}${hero.group?' · گروهی':''}</div>${op==='hero'?heroBody(hero):''}</div>
+<div class="tile tile--big ${op==='hero'?'open':''}" data-act="tile" data-id="hero"><div class="heroTop"><span class="lbl">${cur?'همین حالا · جلسه در جریان':'جلسه بعدی'}</span>${cur?chip(`${fa(hero.min)} دقیقه مانده`,'c-ac pulse'):chip('شروع '+fa(hero.t),'c-m')}</div><b class="heroN">${H.n}</b><div class="heroS">${fa(hero.t)} تا ${fa(hero.t2)} · ${cur?hero.room:'کاردرمانی فردی'}${hero.group?' · گروهی':''}</div>${op==='hero'?heroBody(hero):''}</div>
 ${tile('today','جلسات امروز',fa(c.total),'num-ac',`${fa(c.done)} ثبت‌شده · ${fa(c.total-c.done)} مانده`,todayBody())}
-${tile('miss','گزارش جلسهٔ ناقص',fa(c.missing),c.missing?'num-er':'num-ok',c.missing?'باید همین امروز نوشته شود':'همه ثبت شده',missBody())}
-${tile('surv','پرسشنامهٔ خانواده',fa(c.surveys),c.surveys?'num-wa':'num-ok','در انتظار پاسخ',survBody())}
+${tile('miss','گزارش جلسه ناقص',fa(c.missing),c.missing?'num-er':'num-ok',c.missing?'باید همین امروز نوشته شود':'همه ثبت شده',missBody())}
+${tile('surv','پرسشنامه خانواده',fa(c.surveys),c.surveys?'num-wa':'num-ok','در انتظار پاسخ',survBody())}
 ${tile('hw','تکلیف ارسال‌نشده',fa(c.hw),c.hw?'num-wa':'num-ok',HW.ex,hwBody())}
-${tile('stu','دانش‌آموزان من',fa(23),'num-mut',`${fa(SES.length)} نفر امروز جلسه دارند`,`<div class="trow"><div class="trow-m"><span class="sub">${fa(23)} پروندهٔ فعال داری؛ ${fa(SES.length)} نفرشان امروز جلسه دارند.</span></div><div class="acts"><button class="b b-s" data-act="tab" data-tab="students">مشاهدهٔ همهٔ پرونده‌ها</button></div></div>`)}
+${tile('stu','دانش‌آموزان من',fa(23),'num-mut',`${fa(SES.length)} نفر امروز جلسه دارند`,`<div class="trow"><div class="trow-m"><span class="sub">${fa(23)} پرونده فعال داری؛ ${fa(SES.length)} نفرشان امروز جلسه دارند.</span></div><div class="acts"><button class="b b-s" data-act="tab" data-tab="students">مشاهده همه پرونده‌ها</button></div></div>`)}
 </div>`;
 }
 function viewStudents(){
 const q=UI.q.trim();
 const list=STUDENTS.filter(s=>!q||s.n.includes(q)||s.dx.includes(q));
-return `<div class="pad"><input class="inp" id="q" placeholder="جست‌وجوی نام یا تشخیص…" value="${UI.q}">${list.map(s=>`<div class="srow" data-act="tl" data-sid="${s.id}"><span class="av">${s.n[0]}</span><div class="sr-m"><b>${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · بستهٔ ${fa(s.done)}/${fa(s.pack)}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">کسی با این عنوان پیدا نشد.</div>'}<div class="hint">و ${fa(17)} پروندهٔ فعال دیگر — با جست‌وجو قابل دسترسی‌اند.</div></div>`;
+return `<div class="pad"><input class="inp" id="q" placeholder="جست‌وجوی نام یا تشخیص…" value="${UI.q}">${list.map(s=>`<div class="srow" data-act="tl" data-sid="${s.id}"><span class="av">${s.n[0]}</span><div class="sr-m"><b>${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · بسته ${fa(s.done)}/${fa(s.pack)}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">کسی با این عنوان پیدا نشد.</div>'}<div class="hint">و ${fa(17)} پرونده فعال دیگر — با جست‌وجو قابل دسترسی‌اند.</div></div>`;
 }
 function viewEx(){
 const list=EXS.filter(e=>UI.cat==='همه'||e.cat===UI.cat);
-return `<div class="pad"><div class="hintline">بانک تمرین — ارسال برای خانواده از همین‌جا یا از پروندهٔ کودک</div><div class="chips">${EXCATS.map(c=>`<button class="chipb ${UI.cat===c?'on':''}" data-act="excat" data-v="${c}">${c}</button>`).join('')}</div>${list.map(e=>`<div class="erow"><div class="sr-m"><b>${e.n}</b><span class="sub">${e.cat} · ${e.dur} · ${e.lvl}</span></div><button class="b b-p b-sm" data-act="exsend" data-id="${e.id}">ارسال</button></div>`).join('')}</div>`;
+return `<div class="pad"><div class="hintline">بانک تمرین — ارسال برای خانواده از همین‌جا یا از پرونده کودک</div><div class="chips">${EXCATS.map(c=>`<button class="chipb ${UI.cat===c?'on':''}" data-act="excat" data-v="${c}">${c}</button>`).join('')}</div>${list.map(e=>`<div class="erow"><div class="sr-m"><b>${e.n}</b><span class="sub">${e.cat} · ${e.dur} · ${e.lvl}</span></div><button class="b b-p b-sm" data-act="exsend" data-id="${e.id}">ارسال</button></div>`).join('')}</div>`;
 }
 function viewCal(){
-return `<div class="pad"><div class="hintline">هفتهٔ جاری · آذر ۱۴۰۵ — تعداد جلسات هر روز</div><div class="wk">${Object.keys(WEEK).map(d=>`<button class="wd ${UI.day===+d?'on':''} ${+d===13?'off':''}" data-act="day" data-v="${d}"><span>${WEEK[d][0]}</span><b>${fa(d)}</b><i>${WEEK[d][1]?fa(WEEK[d][1]):'—'}</i></button>`).join('')}</div><div class="hintline">${WEEK[UI.day][0]} ${fa(UI.day)} آذر${UI.day===11?' · امروز':''}${UI.day===13?' · مرکز تعطیل است':''}</div>${WDAY[UI.day].map(([t,sid])=>`<div class="erow" data-act="tl" data-sid="${sid}"><div class="sr-m"><b>${fa(t)}</b><span class="sub">${st(sid).n}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">جلسه‌ای برای این روز ثبت نشده.</div>'}</div>`;
+return `<div class="pad"><div class="hintline">هفته جاری · آذر ۱۴۰۵ — تعداد جلسات هر روز</div><div class="wk">${Object.keys(WEEK).map(d=>`<button class="wd ${UI.day===+d?'on':''} ${+d===13?'off':''}" data-act="day" data-v="${d}"><span>${WEEK[d][0]}</span><b>${fa(d)}</b><i>${WEEK[d][1]?fa(WEEK[d][1]):'—'}</i></button>`).join('')}</div><div class="hintline">${WEEK[UI.day][0]} ${fa(UI.day)} آذر${UI.day===11?' · امروز':''}${UI.day===13?' · مرکز تعطیل است':''}</div>${WDAY[UI.day].map(([t,sid])=>`<div class="erow" data-act="tl" data-sid="${sid}"><div class="sr-m"><b>${fa(t)}</b><span class="sub">${st(sid).n}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">جلسه‌ای برای این روز ثبت نشده.</div>'}</div>`;
 }
 function tlFor(sid){
 if(sid==='arash')return {items:TLARASH};
@@ -254,8 +254,8 @@ const nPast=Math.min(s.done-1,4);
 for(let i=nPast-1;i>=0;i--)items.push({d:PAST[i],att:'حاضر',rep:true,note:'گزارش جلسه در پرونده ثبت شده است.'});
 const tod=SES.find(x=>x.sid===sid&&x.cur);
 if(tod)items.push({d:'امروز · چهارشنبه ۱۱ آذر',k:'now',att:'در جریان',rep:false,tnow:true});
-items.push({d:'پنجشنبه ۱۲ آذر',k:'fut',plan:'جلسهٔ برنامه‌ریزی‌شده'});
-items.push({d:'یکشنبه ۱۵ آذر',k:'fut',plan:'جلسهٔ برنامه‌ریزی‌شده'});
+items.push({d:'پنجشنبه ۱۲ آذر',k:'fut',plan:'جلسه برنامه‌ریزی‌شده'});
+items.push({d:'یکشنبه ۱۵ آذر',k:'fut',plan:'جلسه برنامه‌ریزی‌شده'});
 return {items};
 }
 function node(i,sid){
@@ -267,11 +267,11 @@ function timelineSheet(sid){
 const s=st(sid),d=tlFor(sid);
 const old=d.items.filter(i=>i.k==='old'),rest=d.items.filter(i=>i.k!=='old');
 const cur=SES.find(x=>x.sid===sid&&x.cur);
-openSheet(`<div class="sh-h"><div><b>خط جلسات · ${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · ${s.plan}</span></div><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:${Math.round(s.done/s.pack*100)}%"></i></div><span class="sub">بستهٔ درمان: جلسهٔ ${fa(s.done)} از ${fa(s.pack)}</span></div><div class="legend"><span class="lg">برگزارشده با گزارش</span><span class="lg lg-er">ناقص</span><span class="lg lg-f">آینده</span></div>${old.length?(UI.oldOpen?old.map(i=>node(i,sid)).join(''):`<button class="oldlnk" data-act="old" data-sid="${sid}">نمایش ${fa(old.length)} جلسهٔ قدیمی‌تر (مهر)</button>`):''}<div class="tl">${rest.map(i=>node(i,sid)).join('')}</div></div><div class="sh-f"><button class="b b-s" data-act="hw" data-sid="${sid}">ارسال تکلیف به خانواده</button><button class="b b-o" data-act="fsend" data-v="فرم ارزیابی میان‌دوره">ارسال فرم به خانواده</button></div>`,true);
+openSheet(`<div class="sh-h"><div><b>خط جلسات · ${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · ${s.plan}</span></div><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:${Math.round(s.done/s.pack*100)}%"></i></div><span class="sub">بسته درمان: جلسه ${fa(s.done)} از ${fa(s.pack)}</span></div><div class="legend"><span class="lg">برگزارشده با گزارش</span><span class="lg lg-er">ناقص</span><span class="lg lg-f">آینده</span></div>${old.length?(UI.oldOpen?old.map(i=>node(i,sid)).join(''):`<button class="oldlnk" data-act="old" data-sid="${sid}">نمایش ${fa(old.length)} جلسه قدیمی‌تر (مهر)</button>`):''}<div class="tl">${rest.map(i=>node(i,sid)).join('')}</div></div><div class="sh-f"><button class="b b-s" data-act="hw" data-sid="${sid}">ارسال تکلیف به خانواده</button><button class="b b-o" data-act="fsend" data-v="فرم ارزیابی میان‌دوره">ارسال فرم به خانواده</button></div>`,true);
 }
 function reportSheet(id){
 const s=SES.find(x=>x.id===id),S=st(s.sid);
-openSheet(`<div class="sh-h"><div><b>گزارش جلسه · ${S.n}</b><span class="sub">${fa(s.t)} تا ${fa(s.t2)} · کاردرمانی فردی</span></div><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>وضعیت کودک در جلسه</label><div class="chips" id="mood">${['خوب و همکاری','متوسط','خستهٔ روز'].map((m,i)=>`<button class="chipb ${i===0?'on':''}" data-act="mood">${m}</button>`).join('')}</div><label>خلاصهٔ جلسه و مشاهده‌های بالینی</label><textarea id="rsum" rows="3" placeholder="مثال: تعادل ایستا ۳۰ ثانیه؛ تحمل وست به ۵ دقیقه رسید…"></textarea><label>تمرین‌های امروز</label><div class="chips" id="rex">${EXS.slice(0,4).map(e=>`<button class="chipb" data-act="mchip">${e.n}</button>`).join('')}</div><label>تکلیف خانه</label><input id="rhw" placeholder="مثال: مسیر تعادلی با کمک والد، هر شب ۵ دقیقه"><button class="b b-p b-lg" data-act="rsave" data-id="${id}">ثبت گزارش روی خط جلسات</button><div class="hint">گزارش با تاریخ همین جلسه در پروندهٔ ${S.n} می‌نشیند و در امتیاز ماه شما حساب می‌شود.</div></div>`);
+openSheet(`<div class="sh-h"><div><b>گزارش جلسه · ${S.n}</b><span class="sub">${fa(s.t)} تا ${fa(s.t2)} · کاردرمانی فردی</span></div><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>وضعیت کودک در جلسه</label><div class="chips" id="mood">${['خوب و همکاری','متوسط','خسته روز'].map((m,i)=>`<button class="chipb ${i===0?'on':''}" data-act="mood">${m}</button>`).join('')}</div><label>خلاصه جلسه و مشاهده‌های بالینی</label><textarea id="rsum" rows="3" placeholder="مثال: تعادل ایستا ۳۰ ثانیه؛ تحمل وست به ۵ دقیقه رسید…"></textarea><label>تمرین‌های امروز</label><div class="chips" id="rex">${EXS.slice(0,4).map(e=>`<button class="chipb" data-act="mchip">${e.n}</button>`).join('')}</div><label>تکلیف خانه</label><input id="rhw" placeholder="مثال: مسیر تعادلی با کمک والد، هر شب ۵ دقیقه"><button class="b b-p b-lg" data-act="rsave" data-id="${id}">ثبت گزارش روی خط جلسات</button><div class="hint">گزارش با تاریخ همین جلسه در پرونده ${S.n} می‌نشیند و در امتیاز ماه شما حساب می‌شود.</div></div>`);
 }
 function sendSheet(title,preset,hw){
 PEND={kind:hw?'hw':'ex',title};
@@ -281,16 +281,16 @@ function moreSheet(){
 openSheet(`<div class="sh-h"><b>بیشتر</b><button class="x" data-act="close">×</button></div><div class="sh-b">${[['stats','آمار من','امتیاز، رتبه و گزارش‌های ماه'],['wait','لیست انتظار','۲ کودک منتظر اختصاص جلسه'],['forms','فرم‌ها و پرسش‌نامه‌ها','ارسال فرم برای خانواده‌ها'],['sup','گزارش به پشتیبانی','ثبت مشکل فنی']].map(([a,t,s])=>`<div class="erow" data-act="${a}"><div class="sr-m"><b>${t}</b><span class="sub">${s}</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
 }
 function statsSheet(){
-openSheet(`<div class="sh-h"><b>آمار من</b><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:87%"></i></div><span class="sub">امتیاز ماه: ۸۷ از ۱۰۰ — از ثبت بهنگام گزارش‌ها و حضورها</span></div><div class="kv"><span>رتبه در مرکز</span><b>۲ از ۵ درمانگر</b></div><div class="kv"><span>گزارش‌های ثبت‌شدهٔ این ماه</span><b>${fa(14)} گزارش</b></div><div class="kv"><span>حضور و غیاب امروز</span><b>${fa(2)} از ${fa(2)} ثبت‌شده</b></div><div class="hint">امتیاز رقابتی ماهانه است و از کیفیت ثبت پرونده محاسبه می‌شود.</div></div>`);
+openSheet(`<div class="sh-h"><b>آمار من</b><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:87%"></i></div><span class="sub">امتیاز ماه: ۸۷ از ۱۰۰ — از ثبت بهنگام گزارش‌ها و حضورها</span></div><div class="kv"><span>رتبه در مرکز</span><b>۲ از ۵ درمانگر</b></div><div class="kv"><span>گزارش‌های ثبت‌شده این ماه</span><b>${fa(14)} گزارش</b></div><div class="kv"><span>حضور و غیاب امروز</span><b>${fa(2)} از ${fa(2)} ثبت‌شده</b></div><div class="hint">امتیاز رقابتی ماهانه است و از کیفیت ثبت پرونده محاسبه می‌شود.</div></div>`);
 }
 function waitSheet(){
-openSheet(`<div class="sh-h"><b>لیست انتظار</b><button class="x" data-act="close">×</button></div><div class="sh-b">${[['دلارام ممتاز','۷ سال · ارزیابی اولیهٔ سنسوری','۵ روز در انتظار'],['پارسا رهنما','۹ سال · ادامهٔ کار گروهی دقت','۱۲ روز در انتظار']].map(([n,d,w])=>`<div class="erow"><div class="sr-m"><b>${n}</b><span class="sub">${d} · ${w}</span></div><button class="b b-s b-sm" data-act="wprop" data-n="${n}">پیشنهاد ساعت</button></div>`).join('')}<div class="hint">با «پیشنهاد ساعت»، پیشنهاد شما برای منشی ارسال می‌شود و پس از تأیید در برنامه می‌نشیند.</div></div>`);
+openSheet(`<div class="sh-h"><b>لیست انتظار</b><button class="x" data-act="close">×</button></div><div class="sh-b">${[['دلارام ممتاز','۷ سال · ارزیابی اولیه سنسوری','۵ روز در انتظار'],['پارسا رهنما','۹ سال · ادامه کار گروهی دقت','۱۲ روز در انتظار']].map(([n,d,w])=>`<div class="erow"><div class="sr-m"><b>${n}</b><span class="sub">${d} · ${w}</span></div><button class="b b-s b-sm" data-act="wprop" data-n="${n}">پیشنهاد ساعت</button></div>`).join('')}<div class="hint">با «پیشنهاد ساعت»، پیشنهاد شما برای منشی ارسال می‌شود و پس از تأیید در برنامه می‌نشیند.</div></div>`);
 }
 function formsSheet(){
-openSheet(`<div class="sh-h"><b>فرم‌ها و پرسش‌نامه‌ها</b><span class="sub">ارسال به خانواده از پروندهٔ کودک</span><button class="x" data-act="close">×</button></div><div class="sh-b">${['فرم ارزیابی اولیهٔ سنسوری','چک‌لیست رفتار در مدرسه','مقیاس رفتار غذاخوری','پرسشنامهٔ تنظیم‌گری حسی — خانه'].map(f=>`<div class="erow" data-act="fsend" data-v="${f}"><div class="sr-m"><b>${f}</b><span class="sub">لینک پاسخ با ارسال بات ساخته می‌شود</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
+openSheet(`<div class="sh-h"><b>فرم‌ها و پرسش‌نامه‌ها</b><span class="sub">ارسال به خانواده از پرونده کودک</span><button class="x" data-act="close">×</button></div><div class="sh-b">${['فرم ارزیابی اولیه سنسوری','چک‌لیست رفتار در مدرسه','مقیاس رفتار غذاخوری','پرسشنامه تنظیم‌گری حسی — خانه'].map(f=>`<div class="erow" data-act="fsend" data-v="${f}"><div class="sr-m"><b>${f}</b><span class="sub">لینک پاسخ با ارسال بات ساخته می‌شود</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
 }
 function supSheet(){
-openSheet(`<div class="sh-h"><b>گزارش به پشتیبانی</b><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>مشکل را شرح دهید</label><textarea id="supx" rows="4" placeholder="مثال: دکمهٔ ثبت حضور در صفحهٔ روز کاری پاسخ نمی‌دهد…"></textarea><button class="b b-p b-lg" data-act="ssend">ثبت و ارسال به پشتیبانی</button></div>`);
+openSheet(`<div class="sh-h"><b>گزارش به پشتیبانی</b><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>مشکل را شرح دهید</label><textarea id="supx" rows="4" placeholder="مثال: دکمه ثبت حضور در صفحه روز کاری پاسخ نمی‌دهد…"></textarea><button class="b b-p b-lg" data-act="ssend">ثبت و ارسال به پشتیبانی</button></div>`);
 }
 function openSheet(html,full){
 $('#scrim').classList.add('on');
@@ -317,16 +317,16 @@ if(act==='tile'){if(e.target.closest('.tx'))return;UI.open=UI.open===a.dataset.i
 switch(act){
 case 'tab':UI.tab=a.dataset.tab;UI.open=null;UI.row=null;render();break;
 case 'srow':UI.row=UI.row===a.dataset.id?null:a.dataset.id;render();break;
-case 'att':{const s=SES.find(x=>x.id===a.dataset.id);s.att=a.dataset.v;toast(`حضور ${st(s.sid).n} برای جلسهٔ ${fa(s.t)}: «${attTxt(s)}» ثبت شد`);render();break;}
+case 'att':{const s=SES.find(x=>x.id===a.dataset.id);s.att=a.dataset.v;toast(`حضور ${st(s.sid).n} برای جلسه ${fa(s.t)}: «${attTxt(s)}» ثبت شد`);render();break;}
 case 'rep':closeSheet();reportSheet(a.dataset.id);break;
-case 'rsave':{const s=SES.find(x=>x.id===a.dataset.id);s.reported=true;closeSheet();toast(`گزارش جلسهٔ ${st(s.sid).n} ثبت شد و روی خط جلسات نشست`);render();break;}
+case 'rsave':{const s=SES.find(x=>x.id===a.dataset.id);s.reported=true;closeSheet();toast(`گزارش جلسه ${st(s.sid).n} ثبت شد و روی خط جلسات نشست`);render();break;}
 case 'tl':closeSheet();timelineSheet(a.dataset.sid);break;
 case 'old':UI.oldOpen=!UI.oldOpen;timelineSheet(a.dataset.sid);break;
 case 'hw':closeSheet();sendSheet(`ارسال تکلیف — ${st(a.dataset.sid).n}`,a.dataset.sid,true);break;
 case 'exsend':sendSheet(`ارسال تمرین: ${EXS.find(x=>x.id===a.dataset.id).n}`,null,false);break;
 case 'fsend':sendSheet(`ارسال فرم: ${a.dataset.v}`,null,false);break;
 case 'doex':{const s2=st(a.dataset.id);if(PEND.kind==='hw'&&a.dataset.id===HW.sid&&!HW.done)HW.done=true;toast(PEND.kind==='hw'?`تکلیف «${HW.ex}» برای ${s2.n} ارسال شد`:`«${PEND.title}» برای ${s2.n} ارسال شد`);closeSheet();render();break;}
-case 'rem':{const v=SURVEYS.find(x=>x.id===a.dataset.id);v.reminded=true;toast(`یادآوری «${v.form}» به خانوادهٔ ${st(v.sid).n} ارسال شد`);render();break;}
+case 'rem':{const v=SURVEYS.find(x=>x.id===a.dataset.id);v.reminded=true;toast(`یادآوری «${v.form}» به خانواده ${st(v.sid).n} ارسال شد`);render();break;}
 case 'mood':{a.parentElement.querySelectorAll('.chipb').forEach(b=>b.classList.remove('on'));a.classList.add('on');break;}
 case 'mchip':a.classList.toggle('on');break;
 case 'more':moreSheet();break;

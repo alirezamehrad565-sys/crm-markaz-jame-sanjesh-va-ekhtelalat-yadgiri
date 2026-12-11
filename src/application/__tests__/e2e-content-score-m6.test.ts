@@ -24,7 +24,7 @@ function netItem(over: Record<string, unknown> = {}) {
     id: 'cp-content-cc-00000000-0000-4000-8000-00000000000a',
     kind: 'exercise',
     title: 'کارت تقویت دقت شنیداری',
-    summary: 'خلاصهٔ ناشناس',
+    summary: 'خلاصه ناشناس',
     body: 'مراحل اجرا…',
     tags: ['worksheet'],
     subcategory: null,
@@ -43,7 +43,7 @@ function netItem(over: Record<string, unknown> = {}) {
   };
 }
 
-describe('m6 — امتیاز شناسنامه (مولد خودِ سامانهٔ کلاینت)', () => {
+describe('m6 — امتیاز شناسنامه (مولد خودِ سامانه کلاینت)', () => {
   it('فرمول v1: min(50,refs×5)+min(50,uses×2) با سقف ۱۰۰ و منبع client', () => {
     expect(refScoreOf(6)).toBe(30);
     expect(useScoreOf(10)).toBe(20);
@@ -52,7 +52,7 @@ describe('m6 — امتیاز شناسنامه (مولد خودِ سامانهٔ
     expect(computeItemScore(3, 12, 'T')).toMatchObject({ score: 39, refScore: 15, useScore: 24, source: 'client' });
   });
 
-  it('refresh: امتیاز از دادهٔ واقعی مرکز مادی و idempotent می‌شود', async () => {
+  it('refresh: امتیاز از داده واقعی مرکز مادی و idempotent می‌شود', async () => {
     const A = createTestApp();
     const svc = createContentScoreService(A.db, createAuditWriter(A.db));
     await A.db.execute("INSERT INTO exercises (id, title, format, published, created_by) VALUES ('ex-t1', 'کارت تست', 'worksheet', 1, ?)", [MANAGER_ID]);
@@ -110,7 +110,7 @@ describe('m6 — برگزیده‌های غنی‌شده و افزودن به ب
       [r.localExerciseId]
     );
     expect(local?.description).toContain('طراح: سمیرا محمدی');
-    expect(local?.description).toContain('کتابخانهٔ شبکه');
+    expect(local?.description).toContain('کتابخانه شبکه');
     expect(local?.format).toBe('worksheet');
     expect(local?.source_ref_network).toBe('cp-content-cc-00000000-0000-4000-8000-00000000000a');
     await expect(svc.installFromNetwork({ id: MANAGER_ID }, 'cp-content-cc-00000000-0000-4000-8000-00000000000a')).rejects.toThrow();

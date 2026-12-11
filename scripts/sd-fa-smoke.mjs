@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  sd-fa-smoke.mjs — تست دود برای نسخهٔ وندورشدهٔ Synapse-Dojo روی /play/sd/
+  sd-fa-smoke.mjs — تست دود برای نسخه وندورشده Synapse-Dojo روی /play/sd/
   سرور استاتیک پایتون را روی 8899 بالا می‌آورد، اپ را در کروم بی‌سر باز می‌کند و
   بررسی می‌کند: بدون خطای کنسول، متن فارسی، lang=fa و فونت وزیرمتن.
   اجرا: node scripts/sd-fa-smoke.mjs
@@ -41,7 +41,7 @@ try {
 
   const browser = await chromium.launch({
     headless: true,
-    // نسخهٔ playwright نصب‌شده بیلد 1255 می‌خواهد ولی بیلد موجود در کش 1200 است؛
+    // نسخه playwright نصب‌شده بیلد 1255 می‌خواهد ولی بیلد موجود در کش 1200 است؛
     // در نتیجه مسیر باینری موجود را صریح می‌دهیم.
     executablePath: '/home/z/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome',
   });
@@ -69,8 +69,8 @@ try {
   const ev = await page.evaluate(async () => {
     const cs = (el) => (el ? getComputedStyle(el).fontFamily : '(none)');
     const btn = document.querySelector('button');
-    /* راستی‌آزمایی FD: در واریانت FD، رشتهٔ رقم لاتین باید با همان گلیف ارقام فارسی
-       رندر شود — یعنی پهنای اندازه‌گیری‌شدهٔ '1234567890' با '۱۲۳۴۵۶۷۸۹۰' برابر است.
+    /* راستی‌آزمایی FD: در واریانت FD، رشته رقم لاتین باید با همان گلیف ارقام فارسی
+       رندر شود — یعنی پهنای اندازه‌گیری‌شده '1234567890' با '۱۲۳۴۵۶۷۸۹۰' برابر است.
        سه وزن: 400/700 (faceهای ثابت FD) و 900 (face متغیر با بازنویسی cmap). */
     const fdWidth = async (weight) => {
       const sample = '۱۲۳۴۵۶۷۸۹۰';

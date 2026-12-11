@@ -99,7 +99,7 @@ const now = () => new Date(clock);
 const jitter = () => 1;
 
 describe('هماهنگ‌ساز سینک — ماتریس خرابی', () => {
-  it('خطای شبکه → backoff نمایی ۳۰s → ۶۰s → ۱۲۰s و ادامهٔ خودکار', async () => {
+  it('خطای شبکه → backoff نمایی ۳۰s → ۶۰s → ۱۲۰s و ادامه خودکار', async () => {
     const runner = fakeRunner([
       { pull: 'network_error' }, { pull: 'network_error' }, { pull: 'network_error' }
     ]);
@@ -156,7 +156,7 @@ describe('هماهنگ‌ساز سینک — ماتریس خرابی', () => {
     expect(coord.state().last_error_kind).toBe('version');
   });
 
-  it('موفقیت → ریست شکست‌ها و بازگشت به دورهٔ پایه؛ push هم دور می‌شود', async () => {
+  it('موفقیت → ریست شکست‌ها و بازگشت به دوره پایه؛ push هم دور می‌شود', async () => {
     const runner = fakeRunner([{ pull: 'network_error' }, { pull: 'ok', push: 'ok' }]);
     const { store } = fakeStore();
     const coord = createSyncCoordinator({ runner, progressStorage: store, now, jitter, scheduleFn: fakeSchedule().fn, intervalMs: 1_800_000 });

@@ -41,7 +41,7 @@ describe('۱.۲۷.۸۸ — منطق رفع‌های ممیزی تقویم (behav
     expect(A.undoCopyMessage(0, 4).type).toBe('warning');
   });
 
-  it('restoreLastBatchId — فقط دستهٔ همین کاربر؛ «null» و کلید غایب رد می‌شوند', () => {
+  it('restoreLastBatchId — فقط دسته همین کاربر؛ «null» و کلید غایب رد می‌شوند', () => {
     expect(A.restoreLastBatchId(mem({ cs: 'x', 'cs.lastBatchId': 'b-1', 'cs.lastBatchOwner': 's-1' }), 's-1')).toBe('b-1');
     expect(A.restoreLastBatchId(mem({ 'cs.lastBatchId': 'b-1', 'cs.lastBatchOwner': 's-1' }), 's-2')).toBeNull();
     expect(A.restoreLastBatchId(mem({ 'cs.lastBatchId': 'b-1', 'cs.lastBatchOwner': 's-1' }), undefined)).toBeNull();

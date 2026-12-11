@@ -142,7 +142,7 @@ describe('/ — هوک وکسلر + wechslerSummary + suspicion در گیت‌ه
         snapId,
         studentC.id,
         iso,
-        JSON.stringify({ ia_total: { value: '18', label: 'نمرهٔ بی‌توجهی' } }),
+        JSON.stringify({ ia_total: { value: '18', label: 'نمره بی‌توجهی' } }),
         JSON.stringify({ score: 18, band: null, answered: 9, total: 9, maxScore: 27, subscaleScores: [{ id: 'ia', name: 'بی‌توجهی', score: 18, max: 27, band: 'پرخطر', color: 'danger' }] })
       ]
     );
@@ -161,7 +161,7 @@ describe('/ — هوک وکسلر + wechslerSummary + suspicion در گیت‌ه
     expect((adhd!.evidence ?? []).length).toBeGreaterThan(0);
   });
 
-  it('نمرهٔ خام نامعتبر → ۴۰۰ با پیام موتور (رفتار باندل اصلی)', async () => {
+  it('نمره خام نامعتبر → ۴۰۰ با پیام موتور (رفتار باندل اصلی)', async () => {
     const typeId = await typeIdOf(A, 'ce-wechsler-w4-v1');
     const res = await ali.post(`/api/students/${studentA.id}/case-events`, {
       eventTypeId: typeId,

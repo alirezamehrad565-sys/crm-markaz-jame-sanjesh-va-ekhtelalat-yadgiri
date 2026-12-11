@@ -21,7 +21,7 @@ describe('گیت B2 — قرارداد مودال و مقیاس لایه‌ها 
     expect(ui).toContain('aria-modal');
   });
 
-  it('② مقیاس z کامل با حلقهٔ drawer-backdrop است', () => {
+  it('② مقیاس z کامل با حلقه drawer-backdrop است', () => {
     expect(base).toContain('--z-sticky: 30; --z-drawer-backdrop: 35; --z-sidebar: 40; --z-backdrop: 45; --z-dropdown: 60;');
     expect(base).toContain('--z-popover: 80; --z-row-menu: 90;');
     expect(base).toContain('--z-modal: 100; --z-toast: 200; --z-drag: 300;');
@@ -42,7 +42,7 @@ describe('گیت B2 — قرارداد مودال و مقیاس لایه‌ها 
     expect(base).not.toContain('background: rgba(0, 0, 0, 0.4);\n    z-index: 35;');
   });
 
-  it('⑤ RTL: views.css صفر text-align فیزیکی + ریشهٔ سند rtl', () => {
+  it('⑤ RTL: views.css صفر text-align فیزیکی + ریشه سند rtl', () => {
     expect(views).not.toContain('text-align: right');
     expect(views).toContain('.fin-report th, .fin-report td { border: 1px solid var(--border-strong); padding: var(--sp-1) 7px; text-align: start; }');
     expect(index).toContain('dir="rtl"');

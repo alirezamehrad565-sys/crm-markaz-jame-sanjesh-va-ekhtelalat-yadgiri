@@ -56,7 +56,7 @@ describe('منطق خالص تقویم نوبت‌ها (appointments.js — beha
     expect(day.map((x) => x.id)).toEqual(['a', 'b']);
   });
 
-  it('buildScaleCore — شبکهٔ خالص با پارامتر صریح (ساعات مرکز، ppm): مرزها و یکنوایی yOf', () => {
+  it('buildScaleCore — شبکه خالص با پارامتر صریح (ساعات مرکز، ppm): مرزها و یکنوایی yOf', () => {
     const hours = [{ weekday: 3, startMinute: 480, endMinute: 1080 }];
     const items = [{ startAt: '2026-11-25T10:00:00Z', endAt: '2026-11-25T11:00:00Z' }];
     const s = A.buildScaleCore(['2026-11-25'], items, hours, 1.9);

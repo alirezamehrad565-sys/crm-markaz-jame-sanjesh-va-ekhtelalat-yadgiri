@@ -89,7 +89,7 @@ function baseReport(): ChildGameReport {
           totals: { total: 20 },
           pct: { correct_go: 90, correct_nogo: 80, commission: 10, omission: 5 },
           rt: { median: 520 },
-          stage: { title_fa: 'مرحلهٔ دوم', stars: 2 }
+          stage: { title_fa: 'مرحله دوم', stars: 2 }
         },
         metrics: null
       },
@@ -110,7 +110,7 @@ const LEGACY_CSV_HEADER =
 /* ---------- توابع خالص سرور (report.ts) ---------- */
 
 describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریاضی شمارش‌ها', () => {
-  it('شمارش کامل/ناتمام/بی‌نتیجه از قرارداد سه‌ردهٔ arcade-lines پیروی می‌کند', () => {
+  it('شمارش کامل/ناتمام/بی‌نتیجه از قرارداد سه‌رده arcade-lines پیروی می‌کند', () => {
     const s = arcadePerSlugSummary(mixedRows());
     const alertness = s.find((g) => g.slug === 'alertness-fa');
     expect(alertness).toBeDefined();
@@ -120,7 +120,7 @@ describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریا�
     expect(alertness!.idle).toBe(1);
     expect(alertness!.last_played_iso).toBe('2020-01-05 10:00:00');
     /* آخرین سنجه از تازه‌ترین اجرای کامل می‌آید — نه از ردیف ناتمام یا بی‌نتیجه */
-    expect(alertness!.last_metric_fa).toBe('میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
+    expect(alertness!.last_metric_fa).toBe('میانه زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
     expect(alertness!.name_fa).toBe('چراغ واکنش');
   });
 
@@ -139,9 +139,9 @@ describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریا�
   });
 });
 
-describe('خط «آخرین سنجه» شش خانوادهٔ موج ۱۶۰/۱۶۲ — پین رفع باگ خطِ خالی (موج ۱.۲۷.۱۶۵)', () => {
-  /* پیش از این موج این شش بازی شاخه‌ای در arcadeLastMetricFa نداشتند و خطِ آخرین سنجهٔ
-     گزارش درمانگر برای پایان‌های موفق‌شان خالی می‌شد — آینهٔ arcade-lines.js اکنون کامل است. */
+describe('خط «آخرین سنجه» شش خانواده موج ۱۶۰/۱۶۲ — پین رفع باگ خطِ خالی (موج ۱.۲۷.۱۶۵)', () => {
+  /* پیش از این موج این شش بازی شاخه‌ای در arcadeLastMetricFa نداشتند و خطِ آخرین سنجه
+     گزارش درمانگر برای پایان‌های موفق‌شان خالی می‌شد — آینه arcade-lines.js اکنون کامل است. */
   it('شاخه‌های st/rs/bm/ft/fg/ps هم‌واژه با metricPartsFa و با ارقام فارسی', () => {
     const cases: Array<[string, unknown, string]> = [
       ['schulte-table-fa', { st_wrong_taps: 0, passed: 1 }, 'جدول کامل شد، بی‌خطا'],
@@ -149,7 +149,7 @@ describe('خط «آخرین سنجه» شش خانوادهٔ موج ۱۶۰/۱۶�
       ['rotating-schulte-fa', { rs_wrong_taps: 2, passed: 1 }, '۲ لمس نادرست'],
       ['baby-animal-fa', { bm_moves: 9, bm_pairs: 4, bm_level: 3, passed: 1 }, '۴ جفت در ۹ حرکت'],
       ['fish-trace-fa', { ft_hits: 12, ft_wrong: 1, ft_missed: 2, ft_rounds: 3, ft_level: 7, passed: 1 }, '۱۲ ماهی هدف درست · ۲ جاافتاده'],
-      ['frog-memory-fa', { fg_top_level: 6, fg_rounds_done: 6, fg_wrong_taps: 0, passed: 1 }, 'تا مرحلهٔ ۶ از ۹'],
+      ['frog-memory-fa', { fg_top_level: 6, fg_rounds_done: 6, fg_wrong_taps: 0, passed: 1 }, 'تا مرحله ۶ از ۹'],
       ['peripheral-speed-fa', { ps_trials: 20, ps_both_correct: 17, ps_vehicle_correct: 18, ps_location_correct: 18, ps_field_level: 3, ps_fastest_ms: 900, passed: 1 }, '۱۷ از ۲۰ آزمودِ کامل']
     ];
     for (const [slug, metrics, expected] of cases) {
@@ -158,7 +158,7 @@ describe('خط «آخرین سنجه» شش خانوادهٔ موج ۱۶۰/۱۶�
     }
   });
 
-  it('ترتیب شاخه‌ها: سنجهٔ صفرِ جدول شولته «بی‌خطا» می‌دهد نه افتادن به شاخهٔ بعدی', () => {
+  it('ترتیب شاخه‌ها: سنجه صفرِ جدول شولته «بی‌خطا» می‌دهد نه افتادن به شاخه بعدی', () => {
     const zero = arcadeLastMetricFa(row('schulte-table-fa', '2020-03-02 10:00:00', 'completed', { st_wrong_taps: 0, stars: 2, passed: 1 }));
     expect(zero).toBe('جدول کامل شد، بی‌خطا');
   });
@@ -175,7 +175,7 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(trends.find((t) => t.slug === 'trail-fa')).toBeUndefined();
   });
 
-  it('ردیف‌های ناتمام و بی‌نتیجه در روند بی‌اثرند و سنجهٔ هر تمرین با اولویت ثابت انتخاب می‌شود', () => {
+  it('ردیف‌های ناتمام و بی‌نتیجه در روند بی‌اثرند و سنجه هر تمرین با اولویت ثابت انتخاب می‌شود', () => {
     const rows: ArcadeRow[] = [
       row('sd-glance-fa', '2020-03-01 10:00:00', 'completed', { sd_detail: 'یک نگاه انجام شد', sd_level: 2 }),
       row('sd-glance-fa', '2020-03-02 10:00:00', 'completed', { sd_detail: 'یک نگاه انجام شد', sd_level: 3 }),
@@ -189,13 +189,13 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(arcadeTrendOf([])).toEqual([]);
   });
 
-  it('جملهٔ روند خنثاست و واحد از خود سنجه می‌آید (اعداد با ارقام فارسی)', () => {
+  it('جمله روند خنثاست و واحد از خود سنجه می‌آید (اعداد با ارقام فارسی)', () => {
     const t: ArcadeTrend = { slug: 'alertness-fa', name_fa: 'چراغ واکنش', metric: 'srt_median_ms', first: 900, last: 800, sessions: 3 };
     expect(arcadeTrendFa(t)).toBe('از ۹۰۰ میلی‌ثانیه به ۸۰۰ میلی‌ثانیه در ۳ جلسه');
     expect(arcadeTrendValueFa('nb_accuracy', 0.8123)).toBe('۸۱ درصد');
     expect(arcadeTrendValueFa('vg_inhib_rate', 0.7)).toBe('۷۰ درصد');
     expect(arcadeTrendValueFa('sd_level', 3)).toBe('سطح ۳');
-    /* پنج سنجهٔ تازهٔ روند — واحد از واژه‌نامهٔ گزارش */
+    /* پنج سنجه تازه روند — واحد از واژه‌نامه گزارش */
     expect(arcadeTrendValueFa('ssrt_ms', 320)).toBe('۳۲۰ میلی‌ثانیه');
     expect(arcadeTrendValueFa('tr_wrong_taps', 5)).toBe('۵ شمار');
     expect(arcadeTrendValueFa('pr_on_target_mean', 78)).toBe('۷۸ درصد');
@@ -204,7 +204,7 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(arcadeTrendValueFa('c10_error_ms', 120.6)).toBe('۱۲۱ میلی‌ثانیه');
   });
 
-  it('پوشش کامل ۱۴ سنجهٔ روند — سنجهٔ اصلی هر تمرین، هر کدام برچسب واژه‌نامه دارند', () => {
+  it('پوشش کامل ۱۴ سنجه روند — سنجه اصلی هر تمرین، هر کدام برچسب واژه‌نامه دارند', () => {
     expect(ARCADE_TREND_METRICS).toEqual([
       'srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level',
       'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy',
@@ -215,7 +215,7 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     }
   });
 
-  it('روند پنج تمرین تازه — جملهٔ مقایسهٔ خود با واحد درست برای هر سنجهٔ اصلی', () => {
+  it('روند پنج تمرین تازه — جمله مقایسه خود با واحد درست برای هر سنجه اصلی', () => {
     const rows: ArcadeRow[] = [
       row('stop-signal-fa', '2020-05-01 10:00:00', 'completed', { ssrt_ms: 320, stop_rate: 0.7 }),
       row('stop-signal-fa', '2020-05-02 10:00:00', 'completed', { ssrt_ms: 300, stop_rate: 0.8 }),
@@ -262,9 +262,9 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
     expect(lines[2]).toBe('');
     expect(lines[3]).toBe(ARCADE_CSV_HEADER.join(','));
     /* ترتیب ردیف‌های بخش arcade = ترتیب خلاصه: تازه‌ترین فعالیت اول */
-    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
+    expect(lines[4]).toBe('spatial-nback-fa,حافظه مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
     expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,۳ سطح · ۱۴ حرکت,,,,,,,,—');
-    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه,srt_median_ms,900,800,3,50,,1,—');
+    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانه زمان واکنش (RT) ۸۰۰ میلی‌ثانیه,srt_median_ms,900,800,3,50,,1,—');
   });
 
   it('هر شانزده ستون تازه در سرستون بخش تمرین‌های مستقل هست', () => {
@@ -290,7 +290,7 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
     expect(calibrationOf(sum)).toEqual({ stageId: 's1', stageIndex: '1', titleFa: 'گرم‌کردن', rulesVersion: '1.9.2', source: 'R8-BL' });
   });
 
-  it('نشست بی‌برچسب و خلاصهٔ خراب: بخش کالیبراسیون ساخته نمی‌شود و خروجی با پیشین هم‌بایت است', () => {
+  it('نشست بی‌برچسب و خلاصه خراب: بخش کالیبراسیون ساخته نمی‌شود و خروجی با پیشین هم‌بایت است', () => {
     const plain = reportToCsv(baseReport());
     expect(plain).not.toContain('calibration_session_id');
     const broken = baseReport();
@@ -303,17 +303,17 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
 });
 
 describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
-  it('بدون ردیف: رشتهٔ خالی — جدول نشست‌ها همان ساختار قبلی می‌ماند', () => {
+  it('بدون ردیف: رشته خالی — جدول نشست‌ها همان ساختار قبلی می‌ماند', () => {
     expect(arcadeHtmlSection([])).toBe('');
   });
 
-  it('با ردیف: عنوان بخش، جملهٔ روند و مرز «تفسیر با درمانگر» رندر می‌شود', () => {
+  it('با ردیف: عنوان بخش، جمله روند و مرز «تفسیر با درمانگر» رندر می‌شود', () => {
     const html = arcadeHtmlSection(mixedRows());
     expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
     expect(html).toContain('از ۹۰۰ میلی‌ثانیه به ۸۰۰ میلی‌ثانیه در ۳ جلسه');
     expect(html).toContain('از ۶۴ درصد به ۸۱ درصد در ۲ جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
-    expect(html).toContain('<td>حافظهٔ مکان</td>');
+    expect(html).toContain('<td>حافظه مکان</td>');
   });
 });
 
@@ -328,7 +328,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
     expect(alertness.abandoned).toBe(1);
     expect(alertness.idle).toBe(1);
     expect(alertness.humanName).toBe('چراغ واکنش');
-    expect(alertness.lastMetricFa).toBe('میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
+    expect(alertness.lastMetricFa).toBe('میانه زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
     expect(alertness.lastPlayedIso).toBe('2020-01-05 10:00:00');
   });
 
@@ -356,17 +356,17 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
 
   it('روند ۹ سنجه‌ای — شامل سنجه‌های تازه و واحد فارسی هر کلید (پین میر سرور)', () => {
     expect(feTrendMetrics).toEqual(['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct', 'c10_error_ms']);
-    /* پین میر سرور: برچسب فارسی هر سنجهٔ روند — باید با report.ts سرور بیت‌به‌بیت برابر باشد */
-    expect(feTrendLabelOf('srt_median_ms')).toBe('میانهٔ زمان واکنش (RT)');
+    /* پین میر سرور: برچسب فارسی هر سنجه روند — باید با report.ts سرور بیت‌به‌بیت برابر باشد */
+    expect(feTrendLabelOf('srt_median_ms')).toBe('میانه زمان واکنش (RT)');
     expect(feTrendLabelOf('vg_inhib_rate')).toBe('نرخ مهار پاسخ نادرست');
     expect(feTrendLabelOf('nb_accuracy')).toBe('دقت ان‌بک');
     expect(feTrendLabelOf('sd_level')).toBe('سطح تمرین باشگاه');
     expect(feTrendLabelOf('ssrt_ms')).toBe('زمان ایست پاسخ (SSRT)');
     expect(feTrendLabelOf('tr_wrong_taps')).toBe('خطای لمس نادرست مسیر');
-    expect(feTrendLabelOf('pr_on_target_mean')).toBe('میانهٔ ماندن روی هدف');
+    expect(feTrendLabelOf('pr_on_target_mean')).toBe('میانه ماندن روی هدف');
     expect(feTrendLabelOf('pb_accuracy')).toBe('دقت پیش‌گویی مسیر');
     expect(feTrendLabelOf('tt_accuracy')).toBe('دقت رساندن قطار');
-    expect(feTrendLabelOf('unknown_key')).toBe('سنجهٔ جانبی');
+    expect(feTrendLabelOf('unknown_key')).toBe('سنجه جانبی');
     expect(feTrendLabelOf('c10_error_ms')).toBe('خطای زمان در توقف ده ثانیه');
     expect(feTrendValueFa('tt_accuracy', 0.8)).toBe('۸۰ درصد');
     expect(feTrendValueFa('ssrt_ms', 340.6)).toBe('۳۴۱ میلی‌ثانیه');
@@ -385,7 +385,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
     expect(trends.find((t) => t.slug === 'train-of-thoughts-fa')).toMatchObject({ metric: 'tt_accuracy', first: 0.6, last: 0.8, sessions: 2 });
   });
 
-  it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — موج ۱۷۶: ۵۲ ورودی زنده', () => {
+  it('نقشه نام فرانت با تک‌منبع سرور هم‌ارز است — موج ۱۷۶: ۵۲ ورودی زنده', () => {
     expect(SESSION_ARCADE_GAMES.length).toBe(52);
     for (const g of SESSION_ARCADE_GAMES) {
       expect(feNameOf(g.slug)).toBe(g.titleFa);
@@ -422,8 +422,8 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     insertRow(3, 'alertness-fa', '2020-01-03 10:00:00', 'abandoned', {});
     insertRow(4, 'spatial-nback-fa', '2020-02-01 10:00:00', 'completed', { nb_n_level: 1, nb_accuracy: 0.64 });
     insertRow(5, 'spatial-nback-fa', '2020-02-02 10:00:00', 'completed', { nb_n_level: 1, nb_accuracy: 0.81 });
-    insertRow(6, 'sd-glance-fa', '2020-03-01 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصهٔ وندور', sd_level: 2 });
-    insertRow(7, 'sd-glance-fa', '2020-03-02 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصهٔ وندور', sd_level: 3 });
+    insertRow(6, 'sd-glance-fa', '2020-03-01 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصه وندور', sd_level: 2 });
+    insertRow(7, 'sd-glance-fa', '2020-03-02 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصه وندور', sd_level: 3 });
   });
 
   it('CSV: جدول نشست‌ها با سرستون ثابت می‌ماند و بخش arcade پس از خط خالی می‌آید', async () => {
@@ -437,9 +437,9 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     expect(lines).toContain('');
     expect(lines).toContain(ARCADE_CSV_HEADER.join(','));
     /* آخرین اجرا شامل اجرای ناتمام هم می‌شود — ناتمامِ ۰۱-۰۳ تازه‌ترین اجرای این تمرین است */
-    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانهٔ زمان واکنش (RT) ۸۵۰ میلی‌ثانیه,srt_median_ms,900,850,2,,,1,—');
-    expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح ۳,sd_level,2,3,2,,,1,—');
-    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
+    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانه زمان واکنش (RT) ۸۵۰ میلی‌ثانیه,srt_median_ms,900,850,2,,,1,—');
+    expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصه وندور · سطح ۳,sd_level,2,3,2,,,1,—');
+    expect(csv).toContain('spatial-nback-fa,حافظه مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
   });
 
   it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست؛ سرستون جلسه‌ها برچسب واژه‌نامه دارد', async () => {
@@ -477,7 +477,7 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
 describe('پنل گزارش درمانگر — بخش تمرین‌های مستقل', () => {
   const src = readFileSync(join(ROOT, 'public/assets/js/games-console.js'), 'utf8');
 
-  it('بخش با عنوان ثابت و از نقطهٔ خواندن موجود arcade-results تغذیه می‌شود', () => {
+  it('بخش با عنوان ثابت و از نقطه خواندن موجود arcade-results تغذیه می‌شود', () => {
     expect(src).toContain("from './arcade-report.js'");
     expect(src).toContain('تمرین‌های مستقل');
     expect(src).toContain('/arcade-results`');
@@ -496,14 +496,14 @@ describe('پنل گزارش درمانگر — بخش تمرین‌های مست
     expect(src).toContain('arcadeTrendFa(trend)');
   });
 
-  it('واژگان شفاف: برچسب‌های تازه، fallback افسانهٔ نمودار بدون کلید خام و واحد میلی‌ثانیه', () => {
+  it('واژگان شفاف: برچسب‌های تازه، fallback افسانه نمودار بدون کلید خام و واحد میلی‌ثانیه', () => {
     expect(src).toContain("'خطای پاسخ به غیرهدف (کمیسیون) ٪'");
     expect(src).toContain("'خطای حذف (اومیشن) ٪'");
-    expect(src).toContain("METRIC_LABELS[m.metric_id] ?? 'سنجهٔ جانبی'");
+    expect(src).toContain("METRIC_LABELS[m.metric_id] ?? 'سنجه جانبی'");
     expect(src).not.toContain('?? m.metric_id');
     expect(src).not.toContain('اُمیشن');
     expect(src).not.toContain("'کمیسیون ٪'");
-    expect(src).toContain('میانهٔ زمان واکنش (RT)');
+    expect(src).toContain('میانه زمان واکنش (RT)');
     expect(src).toContain('`${fa(rt)} میلی‌ثانیه`');
     expect(src).not.toContain(' ms`');
     /* روند هر تمرین با برچسب فارسی سنجه پیش می‌رود — کلید خام نشان داده نمی‌شود */
@@ -517,8 +517,8 @@ describe('پنل گزارش درمانگر — بخش تمرین‌های مست
     expect(src).toContain('message_fa');
   });
 
-  it('ستون «پلهٔ کالیبراسیون» از summary.calibration می‌خواند — نشست سوم زنجیره در جدول پنل نمایان است', () => {
-    expect(src).toContain("'پلهٔ کالیبراسیون'");
+  it('ستون «پله کالیبراسیون» از summary.calibration می‌خواند — نشست سوم زنجیره در جدول پنل نمایان است', () => {
+    expect(src).toContain("'پله کالیبراسیون'");
     expect(src).toContain('summary?.calibration');
     expect(src).toMatch(/cal\.title_fa === ''\) return '—'/);
   });

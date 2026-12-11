@@ -125,7 +125,7 @@ describe('محدودسازی GETهای توکن‌دار عمومی (security-00
     A = createTestApp();
   });
 
-  it('سقف=۲: دو GET صفحهٔ عمومی /m/:token می‌گذرد و سومی ۴۲۹ می‌گیرد با پاکت RATE_LIMITED', async () => {
+  it('سقف=۲: دو GET صفحه عمومی /m/:token می‌گذرد و سومی ۴۲۹ می‌گیرد با پاکت RATE_LIMITED', async () => {
     const env = { ...A.env, API_TOKEN_GET_RATE_LIMIT_PER_MIN: '2' };
     for (let i = 0; i < 2; i++) {
       const res = await call(A, env, 'GET', '/m/tok-unknown', { ip: '10.3.0.1' });

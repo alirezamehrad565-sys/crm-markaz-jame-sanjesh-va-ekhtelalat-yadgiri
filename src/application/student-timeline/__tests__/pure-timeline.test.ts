@@ -87,7 +87,7 @@ describe('paginateTimeline', () => {
     expect(hasMore).toBe(true);
   });
 
-  it('صفحه آخر — hasMore=false و صفحهٔ کوتاه', () => {
+  it('صفحه آخر — hasMore=false و صفحه کوتاه', () => {
     const { page, hasMore } = paginateTimeline(events, 3, 6);
     expect(page).toHaveLength(1);
     expect(hasMore).toBe(false);
@@ -100,7 +100,7 @@ describe('paginateTimeline', () => {
   });
 });
 
-describe('deriveNextAction — قاعدهٔ قطعی §14', () => {
+describe('deriveNextAction — قاعده قطعی §14', () => {
   it('نوبت آینده مقدم بر پیگیری است', () => {
     const out = deriveNextAction(
       { id: 'a1', startAt: '2099-01-01T10:00:00Z', staffName: 'دکتر علی رضایی' },
@@ -150,12 +150,12 @@ describe('appointmentEventState — ماتریس عنوان وضعیت جلسه 
     expect(out.title).toBe('جلسه — حضور ثبت شد');
     expect(out.subtitle).toContain('۴۵ دقیقه');
   });
-  it('گذشتهٔ بدون ثبت حضور → حضور ثبت نشده (۱.۲۷.۵۹)', () => {
+  it('گذشته بدون ثبت حضور → حضور ثبت نشده (۱.۲۷.۵۹)', () => {
     const out = appointmentEventState({ ...base, status: 'scheduled', attendance: 'pending' }, Date.parse('2025-02-01T00:00:00Z'));
     expect(out.title).toBe('جلسه — حضور ثبت نشده');
     expect(out.subtitle).toContain('برگزار شد');
   });
-  it('آیندهٔ بدون ثبت حضور → نوبت جلسه (در انتظار برگزاری)', () => {
+  it('آینده بدون ثبت حضور → نوبت جلسه (در انتظار برگزاری)', () => {
     const out = appointmentEventState({ ...base, status: 'scheduled', attendance: 'pending' }, Date.parse('2024-12-01T00:00:00Z'));
     expect(out.title).toBe('نوبت جلسه');
     expect(out.subtitle).toContain('در انتظار برگزاری');
@@ -206,7 +206,7 @@ describe('periodizeTimeline — فصل‌بندی قطعی روایت (موج ۱
     expect(chs.every((c) => c.eventCount > 0)).toBe(true);
   });
 
-  it('شکاف ۲۱+ روزهٔ جلسات پیاپی درمان را می‌شکند؛ فاصلهٔ کوتاه همان دوره می‌ماند', () => {
+  it('شکاف ۲۱+ روزه جلسات پیاپی درمان را می‌شکند؛ فاصله کوتاه همان دوره می‌ماند', () => {
     const events = [
       ev('2025-01-01T00:00:00Z', 'waitlist', 'وارد لیست انتظار شد', 'w1', { boundary: 'screening' }),
       ev('2025-01-10T00:00:00Z', 'waitlist', 'پذیرش شد', 'w1', { boundary: 'assessment' }),
@@ -229,12 +229,12 @@ describe('periodizeTimeline — فصل‌بندی قطعی روایت (موج ۱
     expect(chs).toEqual([]);
   });
 
-  it('جلسهٔ تنها با نبود مرز، فصلی نمی‌سازد (فقط از plan/assessment/review)', () => {
+  it('جلسه تنها با نبود مرز، فصلی نمی‌سازد (فقط از plan/assessment/review)', () => {
     const chs = periodizeTimeline([ev('2025-01-01T00:00:00Z', 'appointment')], { nowIso: NOW });
     expect(chs).toEqual([]);
   });
 
-  it('رخدادهای پیش از نخستین مرز در بازهٔ نخستین فصل پوشش داده می‌شوند', () => {
+  it('رخدادهای پیش از نخستین مرز در بازه نخستین فصل پوشش داده می‌شوند', () => {
     const chs = periodizeTimeline([
       ev('2025-01-01T00:00:00Z', 'student_created'),
       ev('2025-01-10T00:00:00Z', 'waitlist', 'وارد لیست انتظار شد', 'w1', { boundary: 'screening' })

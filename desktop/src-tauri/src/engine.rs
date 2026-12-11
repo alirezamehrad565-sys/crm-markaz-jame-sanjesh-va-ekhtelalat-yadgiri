@@ -238,7 +238,7 @@ fn spawn_engine(plan: &EngineLaunch) -> Result<EngineChild, String> {
         .server_js
         .parent()
         .map(|p| p.to_path_buf())
-        .ok_or_else(|| "مسیر باندل موتور فاقد پوشهٔ والد است".to_string())?;
+        .ok_or_else(|| "مسیر باندل موتور فاقد پوشه والد است".to_string())?;
     let main_arg = plan
         .server_js
         .file_name()
@@ -310,7 +310,7 @@ fn verify_runtime_integrity(launch: &EngineLaunch) -> Result<(), String> {
     let engine_dir = launch
         .server_js
         .parent()
-        .ok_or_else(|| "مسیر باندل موتور فاقد پوشهٔ والد است".to_string())?;
+        .ok_or_else(|| "مسیر باندل موتور فاقد پوشه والد است".to_string())?;
     let manifest_path = engine_dir.join("engine-runtime-manifest.json");
     if !manifest_path.is_file() {
         return Ok(());
@@ -365,7 +365,7 @@ fn verify_runtime_integrity(launch: &EngineLaunch) -> Result<(), String> {
         let got = got.strip_prefix('v').unwrap_or(got);
         if got != want_ver {
             return Err(format!(
-                "نسخهٔ سایدکار node ({got}) با نسخهٔ ثبت‌شده در manifest نصاب ({want_ver}) هم‌خوان نیست — نصاب را دوباره اجرا کنید (Repair)."
+                "نسخه سایدکار node ({got}) با نسخه ثبت‌شده در manifest نصاب ({want_ver}) هم‌خوان نیست — نصاب را دوباره اجرا کنید (Repair)."
             ));
         }
     }
@@ -373,7 +373,7 @@ fn verify_runtime_integrity(launch: &EngineLaunch) -> Result<(), String> {
         let this_app = env!("CARGO_PKG_VERSION");
         if want_app != this_app {
             return Err(format!(
-                "نسخهٔ رانتایم موتور ({want_app}) با نسخهٔ برنامهٔ نمایش ({this_app}) هم‌خوان نیست — نصب ارتقا ناقص مانده است؛ نصاب را دوباره اجرا کنید (Repair). دیتای شما دست‌نخورده است."
+                "نسخه رانتایم موتور ({want_app}) با نسخه برنامه نمایش ({this_app}) هم‌خوان نیست — نصب ارتقا ناقص مانده است؛ نصاب را دوباره اجرا کنید (Repair). دیتای شما دست‌نخورده است."
             ));
         }
     }
@@ -393,7 +393,7 @@ impl LocalEngine {
             errs.push(format!("باندل ورکر بازی‌ها یافت نشد: {}", launch.games_bundle.display()));
         }
         if !launch.public_dir.join("index.html").is_file() {
-            errs.push(format!("پوستهٔ کلاینت (public/index.html) یافت نشد: {}", launch.public_dir.display()));
+            errs.push(format!("پوسته کلاینت (public/index.html) یافت نشد: {}", launch.public_dir.display()));
         }
         if !errs.is_empty() {
             return Err(format!(
@@ -470,7 +470,7 @@ fn supervise(
                                 wait_engine_config(&plan.data_dir, RESTART_HEALTH_TIMEOUT)
                             else {
                                 kill_child(&child_slot);
-                                eprintln!("[desktop] پس از ری‌استارت پنل کانفیگ نیامد — تلاش دوبارهٔ نگهبان");
+                                eprintln!("[desktop] پس از ری‌استارت پنل کانفیگ نیامد — تلاش دوباره نگهبان");
                                 continue;
                             };
                             port = new_port;
@@ -481,7 +481,7 @@ fn supervise(
                             }
                         }
                         Err(e) => {
-                            eprintln!("[desktop] spawn دوبارهٔ موتور پس از ری‌استارت پنل ناموفق بود: {e}");
+                            eprintln!("[desktop] spawn دوباره موتور پس از ری‌استارت پنل ناموفق بود: {e}");
                         }
                     }
                     continue;
@@ -504,7 +504,7 @@ fn supervise(
                         eprintln!("[desktop] ورکر بازی‌ها {GAMES_DEGRADED_ROUNDS} دَور پیاپی پاسخ نداد — وضعیت Degraded (سرویس اصلی سالم است)");
                         on_event(WatchdogEvent::Degraded { fails: games_fails });
                     } else if games_fails >= GAMES_RESTART_ROUNDS {
-                        eprintln!("[desktop] ورکر بازی‌ها پس از Degraded هم پاسخ نمی‌دهد — ری‌استارت یک‌بارهٔ کودک با همان مسیر موجود");
+                        eprintln!("[desktop] ورکر بازی‌ها پس از Degraded هم پاسخ نمی‌دهد — ری‌استارت یک‌باره کودک با همان مسیر موجود");
                         on_event(WatchdogEvent::Restarting { attempt: 1, delay_ms: 0 });
                         kill_child(&child_slot);
                         match spawn_engine(&plan) {
@@ -516,7 +516,7 @@ fn supervise(
                                     wait_engine_config(&plan.data_dir, RESTART_HEALTH_TIMEOUT)
                                 else {
                                     kill_child(&child_slot);
-                                    eprintln!("[desktop] پس از ری‌استارت بازی‌ها کانفیگ نیامد — تلاش دوبارهٔ نگهبان");
+                                    eprintln!("[desktop] پس از ری‌استارت بازی‌ها کانفیگ نیامد — تلاش دوباره نگهبان");
                                     continue;
                                 };
                                 port = new_port;
@@ -527,7 +527,7 @@ fn supervise(
                                 }
                             }
                             Err(e) => {
-                                eprintln!("[desktop] spawn دوبارهٔ موتور برای بازی‌ها ناموفق بود: {e}");
+                                eprintln!("[desktop] spawn دوباره موتور برای بازی‌ها ناموفق بود: {e}");
                             }
                         }
                         games_fails = 0;
@@ -567,7 +567,7 @@ fn handle_unexpected_exit(
     let mut decision = next_action(history, now_ms(), exit_at);
     if let WatchdogAction::ResetWindow = decision {
         *history = Vec::new();
-        eprintln!("[desktop] پنجرهٔ ۱۰ دقیقه‌ای نگهبان موتور گذشت — شمارش تلاش‌ها از صفر");
+        eprintln!("[desktop] پنجره ۱۰ دقیقه‌ای نگهبان موتور گذشت — شمارش تلاش‌ها از صفر");
         decision = next_action(history, now_ms(), exit_at);
     }
     match decision {
@@ -601,13 +601,13 @@ fn handle_unexpected_exit(
                 }
                 Err(e) => {
                     history.push(RestartRecord { exit_at_ms: now_ms(), delay_ms });
-                    eprintln!("[desktop] spawn دوبارهٔ موتور ناموفق بود — تلاش {attempt} ثبت شد: {e}");
+                    eprintln!("[desktop] spawn دوباره موتور ناموفق بود — تلاش {attempt} ثبت شد: {e}");
                 }
             }
         }
         WatchdogAction::GiveUp => {
             let attempts = history.len() as u32;
-            eprintln!("[desktop] نگهبان موتور تسلیم شد — {attempts} تلاش در پنجرهٔ ۱۰ دقیقه بی‌نتیجه بود؛ فقط «تلاش دوبارهٔ» دستی اثر می‌کند");
+            eprintln!("[desktop] نگهبان موتور تسلیم شد — {attempts} تلاش در پنجره ۱۰ دقیقه بی‌نتیجه بود؛ فقط «تلاش دوباره» دستی اثر می‌کند");
             on_event(WatchdogEvent::Down { attempts });
             while !stop.load(Ordering::SeqCst) {
                 std::thread::sleep(Duration::from_millis(200));
@@ -670,7 +670,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("engine-rust-test-{}-{}", std::process::id(), seq));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).expect("ساخت پوشهٔ موقت آزمون ناموفق بود");
+        std::fs::create_dir_all(&dir).expect("ساخت پوشه موقت آزمون ناموفق بود");
         dir
     }
 

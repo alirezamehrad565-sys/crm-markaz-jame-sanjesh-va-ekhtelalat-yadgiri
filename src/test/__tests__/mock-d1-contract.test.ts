@@ -37,7 +37,7 @@ describe('قرارداد MockD1 با D1 واقعی (testing-003 — ۱.۲۷.۸۳
     ).rejects.toThrow(/boolean/);
   });
 
-  it('batch نتیجهٔ هر جمله را جدا برمی‌گرداند (SELECT + INSERT در یک رفت‌وبرگشت)', async () => {
+  it('batch نتیجه هر جمله را جدا برمی‌گرداند (SELECT + INSERT در یک رفت‌وبرگشت)', async () => {
     const db = freshDb();
     const results = await db.batch([
       db.prepare(`SELECT id FROM client_errors WHERE occurred_at < ?`).bind('2026-06-01 00:00:00'),

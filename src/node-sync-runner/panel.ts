@@ -42,7 +42,7 @@ function pushSuffixFa(push: PushNowOutcome): string {
     case 'ok':
       return push.sent > 0 ? ` — پوش: ${push.sent} آیتم به ابر` : ' — پوش: بدون آیتم جدید';
     case 'skipped':
-      return ' — پوش: در گات ۱۵دقیقه‌ای (دورهٔ بعد)';
+      return ' — پوش: در گات ۱۵دقیقه‌ای (دوره بعد)';
     case 'unconfigured':
       return '';
     case 'push_failed':
@@ -61,7 +61,7 @@ function isoFa(iso: string | null): string {
 
 export function buildSyncSection(doc: CsDocument, deps: SyncSectionDeps): CsElement {
   const box = csEl(doc, 'div', 'cloud-sync-section');
-  box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'همگام‌سازی محتوا از ابر (نسخهٔ میز)'));
+  box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'همگام‌سازی محتوا از ابر (نسخه میز)'));
 
   const statusReader = createNodeSyncRunner({ baseUrl: null, nodeCode: null, nodeKey: null, progressStorage: deps.progressStorage, tokenProvider: deps.tokenProvider, fetchFn: deps.fetchFn, now: deps.now });
   const st = statusReader.status();

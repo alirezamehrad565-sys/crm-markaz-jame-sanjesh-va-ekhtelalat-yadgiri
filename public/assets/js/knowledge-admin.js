@@ -3,7 +3,7 @@ import { el, icon, toast, toastError, confirmModal, formModal, emptyState, loadi
 import { session } from './api.js';
 import { fa, formatJalaliDateTime, sizeLabel } from './format.js';
 
-const CATEGORY_LABELS = { tip: 'نکتهٔ آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
+const CATEGORY_LABELS = { tip: 'نکته آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
 const CATEGORY_BADGE = { tip: 'badge--primary', protocol: 'badge--success', article: 'badge--accent', news: 'badge--neutral' };
 
 const LIMITS = { maxFileBytes: 50 * 1024 * 1024, maxFilesPerUpload: 10, maxAttachments: 20 };
@@ -212,7 +212,7 @@ export function drawKnowledgeAdmin(body) {
       el(
         'div',
         { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'مقالهٔ دانش جدید'),
+        el('div', { class: 'card__title' }, 'مقاله دانش جدید'),
         el('span', { class: 'badge badge--neutral' }, 'دفتر مرکز')
       ),
       el('div', { class: 'card__body' }, composeForm(() => loadList(list)))
@@ -290,9 +290,9 @@ function buildPickedChips(files, onChange) {
 
 function composeForm(onSaved) {
   const title = el('input', { class: 'input', placeholder: 'عنوان مقاله…', maxlength: 140, 'aria-label': 'عنوان مقاله' });
-  const bodyIn = el('textarea', { class: 'textarea', rows: 5, placeholder: 'متن مقاله — نکتهٔ آموزشی، پروتکل، راهنما یا خبر مرکز…', maxlength: 6000, 'aria-label': 'متن مقاله' });
+  const bodyIn = el('textarea', { class: 'textarea', rows: 5, placeholder: 'متن مقاله — نکته آموزشی، پروتکل، راهنما یا خبر مرکز…', maxlength: 6000, 'aria-label': 'متن مقاله' });
 
-  const selCategory = el('select', { class: 'input', 'aria-label': 'دستهٔ مقاله' },
+  const selCategory = el('select', { class: 'input', 'aria-label': 'دسته مقاله' },
     ...Object.entries(CATEGORY_LABELS).map(([value, label]) => el('option', { value }, label))
   );
   selCategory.value = 'tip';
@@ -368,7 +368,7 @@ function composeForm(onSaved) {
       el('label', { class: 'ann-check' }, chkPinned, el('span', {}, 'سنجاق در بالای فهرست')),
       el('label', { class: 'ann-check' }, chkPublished, el('span', {}, 'انتشار برای همکاران'))
     ),
-    el('div', { class: 'ann-compose__hint' }, 'مقاله‌های منتشرشده روی داشبورد همهٔ همکاران (کارت «دانش‌افزایی») دیده می‌شوند. پیوست‌ها پس از ثبت مقاله بارگذاری می‌شوند.'),
+    el('div', { class: 'ann-compose__hint' }, 'مقاله‌های منتشرشده روی داشبورد همه همکاران (کارت «دانش‌افزایی») دیده می‌شوند. پیوست‌ها پس از ثبت مقاله بارگذاری می‌شوند.'),
     el('div', { style: { display: 'flex', justifyContent: 'flex-end' } }, submit)
   );
 }
@@ -383,7 +383,7 @@ async function loadList(list) {
     return;
   }
   if (items.length === 0) {
-    list.replaceChildren(emptyState({ iconName: 'file', title: 'هنوز مقاله‌ای ثبت نشده', hint: 'از فرم بالا اولین مقالهٔ دانش را بسازید.' }));
+    list.replaceChildren(emptyState({ iconName: 'file', title: 'هنوز مقاله‌ای ثبت نشده', hint: 'از فرم بالا اولین مقاله دانش را بسازید.' }));
     return;
   }
   list.replaceChildren(...items.map((k) => knRow(k, loadList)));
@@ -438,7 +438,7 @@ function knRow(k, refresh) {
   if (delBtn) {
     delBtn.addEventListener('click', async () => {
       const ok = await confirmModal({
-        title: 'حذف مقالهٔ دانش',
+        title: 'حذف مقاله دانش',
         message: `«${k.title}» برای همیشه حذف شود؟${(k.attachments?.length ?? 0) > 0 ? ` پیوست‌های آن (${fa(k.attachments.length)} فایل) هم حذف می‌شود.` : ''}`,
         danger: true,
         confirmLabel: 'حذف'
@@ -466,7 +466,7 @@ function knRow(k, refresh) {
 
 function openEditModal(k, refresh) {
   formModal({
-    title: 'ویرایش مقالهٔ دانش',
+    title: 'ویرایش مقاله دانش',
     fields: [
       { name: 'title', label: 'عنوان', required: true, span: 2 },
       { name: 'category', label: 'دسته', type: 'select', options: Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label })), span: 1 },

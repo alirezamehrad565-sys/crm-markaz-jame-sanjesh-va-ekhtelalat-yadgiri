@@ -67,7 +67,7 @@ describe('resolveSessionSecret — SEC-12776', () => {
     expect(secret).toBe(DEV_AUTH_SECRET);
   });
 
-  it('۴ — تولید بدون AUTH_SECRET: راز ذخیره‌شدهٔ معتبر قبلی (deploy موجود) ادامه می‌یابد', async () => {
+  it('۴ — تولید بدون AUTH_SECRET: راز ذخیره‌شده معتبر قبلی (deploy موجود) ادامه می‌یابد', async () => {
     const stored = 'a'.repeat(40);
     const db = fakeD1(new Map([[SETTINGS_AUTH_SECRET_KEY, JSON.stringify(stored)]]));
     const secret = await resolveSessionSecret({ ENV: 'production', DB: db });
@@ -81,7 +81,7 @@ describe('resolveSessionSecret — SEC-12776', () => {
     ).rejects.toThrow(/AUTH_SECRET/);
   });
 
-  it('۶ — راز ذخیره‌شدهٔ کوتاه (<۳۲) پذیرفته نمی‌شود → خطای صریح', async () => {
+  it('۶ — راز ذخیره‌شده کوتاه (<۳۲) پذیرفته نمی‌شود → خطای صریح', async () => {
     const db = fakeD1(new Map([[SETTINGS_AUTH_SECRET_KEY, JSON.stringify('short')]]));
     await expect(
       resolveSessionSecret({ ENV: 'production', DB: db })

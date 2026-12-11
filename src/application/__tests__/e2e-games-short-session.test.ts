@@ -48,7 +48,7 @@ function packageBody(packageId: string, opts: { mode?: 'training' | 'assessment'
   }
   if (opts.stagesEnabled === false) body.stages_enabled = false;
   return {
-    package_id: packageId, version: '1.0.0', title_fa: 'بستهٔ جلسهٔ کوتاه', evidence_level: 'B',
+    package_id: packageId, version: '1.0.0', title_fa: 'بسته جلسه کوتاه', evidence_level: 'B',
     dose: { days_per_week: 5, minutes: 20, max_missions_per_day: 8, min_weeks: 4 },
     body
   };
@@ -72,7 +72,7 @@ function queueParam(items: Array<{ ref: string; slot: string; order: number; typ
   return `?queue=${encodeURIComponent(JSON.stringify(items))}`;
 }
 
-describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴): تک‌تمرین، سقف نرم شش، دو برش هم‌kind با کلید dedup پله‌دار', () => {
+describe('موج بسته کوتاه مرحله‌محور (حکم دور ۴): تک‌تمرین، سقف نرم شش، دو برش هم‌kind با کلید dedup پله‌دار', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -123,7 +123,7 @@ describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴):
     expect(Object.keys(group.seq[0]).sort()).toEqual(['expires_at', 'index', 'mission_id', 'no_record', 'order', 'ref', 'session_id', 'slot', 'token', 'type', 'url']);
   });
 
-  it('دو برش از یک تمرین با دو پلهٔ متفاوت دو نشست مستقل می‌سازد؛ صدور برش دوم لینک برش نخست را باطل نمی‌کند', async () => {
+  it('دو برش از یک تمرین با دو پله متفاوت دو نشست مستقل می‌سازد؛ صدور برش دوم لینک برش نخست را باطل نمی‌کند', async () => {
     const res = await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [
@@ -192,7 +192,7 @@ describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴):
     expect((dupArcade.body as { message?: string }).message).toBe('فعالیت تکراری در نشست مجاز نیست');
   });
 
-  it('پلهٔ بی‌الگو در اسکیما و پلهٔ بیرون از نردبان kind/باند و پلهٔ ارزیابی و بستهٔ بی‌پله‌بند پیش از صدور توکن رد می‌شوند', async () => {
+  it('پله بی‌الگو در اسکیما و پله بیرون از نردبان kind/باند و پله ارزیابی و بسته بی‌پله‌بند پیش از صدور توکن رد می‌شوند', async () => {
     const badPattern = await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [{ ref: PACKAGE_ID, slot: 'main', order: 0, stage_id: 's9' }]
@@ -200,7 +200,7 @@ describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴):
     expect(badPattern.status).toBe(400);
     const badPatternBody = badPattern.body as { details: Array<{ path: string; message: string }> };
     expect(badPatternBody.details[0].path).toBe('items.0.stage_id');
-    expect(badPatternBody.details[0].message).toBe('پلهٔ فعالیت باید s1 تا s6 باشد');
+    expect(badPatternBody.details[0].message).toBe('پله فعالیت باید s1 تا s6 باشد');
 
     const kidYoung = (await createStudent(mgr, {
       birth_date: new Date(Date.now() - 5 * 365.2425 * 24 * 3600 * 1000).toISOString().slice(0, 10)
@@ -219,7 +219,7 @@ describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴):
       items: [{ ref: PACKAGE_ID, slot: 'main', order: 0, stage_id: 's6' }]
     });
     expect(notInLadder.status).toBe(400);
-    expect((notInLadder.body as { message?: string }).message).toBe('پلهٔ انتخابی برای این تمرین وجود ندارد');
+    expect((notInLadder.body as { message?: string }).message).toBe('پله انتخابی برای این تمرین وجود ندارد');
     const onAssessment = await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [{ ref: 'short-assess', slot: 'main', order: 0, stage_id: 's2' }]
@@ -238,7 +238,7 @@ describe('موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴):
     expect(afterFail.n).toBe(0);
   });
 
-  it('کاتالوگ پله‌ها از منبع یگانهٔ registry با نردبان دو باند و عنوان فارسی پخش می‌شود', async () => {
+  it('کاتالوگ پله‌ها از منبع یگانه registry با نردبان دو باند و عنوان فارسی پخش می‌شود', async () => {
     const res = await mgr.get('/api/games/stages');
     expect(res.status).toBe(200);
     const data = dataOf<Record<string, Record<'4-6' | '7-12', Array<{ id: string; index: number; title_fa: string; difficulty: number }>>>>(res);

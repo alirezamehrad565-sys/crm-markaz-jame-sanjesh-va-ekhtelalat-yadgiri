@@ -48,7 +48,7 @@ const PROD_33: TypeLike[] = [
   C('t-9fa42a382d', 'checklist', false)
 ];
 
-describe('دسته‌بندی کشویی کتابخانهٔ فرم‌ها (case-event-types.js — behavioral)', () => {
+describe('دسته‌بندی کشویی کتابخانه فرم‌ها (case-event-types.js — behavioral)', () => {
   // @ts-ignore
   let V: typeof import('../../public/assets/js/views/case-event-types.js');
 
@@ -79,7 +79,7 @@ describe('دسته‌بندی کشویی کتابخانهٔ فرم‌ها (case-
     for (const g of groups) expect(g.label.length).toBeGreaterThan(0);
   });
 
-  it('formCategoryOf — مشتق از خانوادهٔ واقعی کلیدها، نه طبقه‌بندی موازی', () => {
+  it('formCategoryOf — مشتق از خانواده واقعی کلیدها، نه طبقه‌بندی موازی', () => {
     expect(V.formCategoryOf(C('ce-anamnesis-v3', 'session', true))).toBe('intake');
     expect(V.formCategoryOf(C('ce-comp-family-v2', 'session', true))).toBe('intake');
     expect(V.formCategoryOf(C('ce-comp-teacher-v2', 'session', true))).toBe('intake');
@@ -124,9 +124,9 @@ describe('دسته‌بندی کشویی کتابخانهٔ فرم‌ها (case-
     const bothCount = PROD_33.filter((t) => t.audience === 'both').length;
     expect(aud('teacher').length).toBe(bothCount + PROD_33.filter((t) => t.audience === 'teacher').length);
     expect(aud('staff').length).toBe(bothCount + PROD_33.filter((t) => t.audience === 'staff').length);
-    const search = PROD_33.filter((t) => V.typeMatchesFilter({ ...t, title: 'پرسش‌نامهٔ رفتار کودک — فرم خانواده (SDQ)' }, { grp: 'all', aud: 'all', q2: 'رفتار کودک' }));
+    const search = PROD_33.filter((t) => V.typeMatchesFilter({ ...t, title: 'پرسش‌نامه رفتار کودک — فرم خانواده (SDQ)' }, { grp: 'all', aud: 'all', q2: 'رفتار کودک' }));
     expect(search.length).toBe(33);
-    expect(PROD_33.filter((t) => V.typeMatchesFilter({ ...t, title: 'گزارش جلسهٔ مداخله' }, { grp: 'all', aud: 'all', q2: 'رفتار کودک' })).length).toBe(0);
+    expect(PROD_33.filter((t) => V.typeMatchesFilter({ ...t, title: 'گزارش جلسه مداخله' }, { grp: 'all', aud: 'all', q2: 'رفتار کودک' })).length).toBe(0);
     const inactive = V.typeMatchesFilter({ ...PROD_33[0], active: false }, { grp: 'all', aud: 'all', q2: '' });
     expect(inactive).toBe(false);
   });
@@ -142,7 +142,7 @@ describe('دسته‌بندی کشویی کتابخانهٔ فرم‌ها (case-
   });
 });
 
-describe('ردیف‌های شناسنامهٔ کارت فرم — typeIdentityRows (case-event-types.js — behavioral)', () => {
+describe('ردیف‌های شناسنامه کارت فرم — typeIdentityRows (case-event-types.js — behavioral)', () => {
   // @ts-ignore
   let V2: typeof import('../../public/assets/js/views/case-event-types.js');
 
@@ -169,8 +169,8 @@ describe('ردیف‌های شناسنامهٔ کارت فرم — typeIdentityR
       { key: 'b', label: 'ب', type: 'scale', scaleMax: 3, subscaleId: 's1' },
       { key: 'c', label: 'پ', type: 'scale', scaleMax: 3 }
     ],
-    subscales: [{ id: 's1', name: 'حیطهٔ یک' }],
-    bands: [{ max: 9, label: 'در محدودهٔ مطلوب', color: 'ok' }],
+    subscales: [{ id: 's1', name: 'حیطه یک' }],
+    bands: [{ max: 9, label: 'در محدوده مطلوب', color: 'ok' }],
     familyFillable: true,
     toolSource: 'ابزار درون‌مرکزی — بازآفرینی فارسی',
     toolNorm: 'هنجار ۶–۱۱ سال'
@@ -204,10 +204,10 @@ describe('ردیف‌های شناسنامهٔ کارت فرم — typeIdentityR
     expect(new Map(familyFillable.map((r) => [r.label, r.value])).get('پرکردن توسط خانواده')).toBe('بله — خانواده با پیام بله');
   });
 
-  it('دستهٔ باتری فقط وقتی ثبت شده ردیف می‌سازد و عین مقدار فارسی رجیستری می‌آید', () => {
+  it('دسته باتری فقط وقتی ثبت شده ردیف می‌سازد و عین مقدار فارسی رجیستری می‌آید', () => {
     const withBattery = V2.typeIdentityRows({ ...checklistType, batteryCategory: 'توجه/اجرایی' }) as Array<{ label: string; value: string }>;
-    expect(new Map(withBattery.map((r) => [r.label, r.value])).get('دستهٔ باتری')).toBe('توجه/اجرایی');
+    expect(new Map(withBattery.map((r) => [r.label, r.value])).get('دسته باتری')).toBe('توجه/اجرایی');
     const withoutBattery = V2.typeIdentityRows(checklistType) as Array<{ label: string; value: string }>;
-    expect(withoutBattery.some((r) => r.label === 'دستهٔ باتری')).toBe(false);
+    expect(withoutBattery.some((r) => r.label === 'دسته باتری')).toBe(false);
   });
 });

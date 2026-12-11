@@ -59,7 +59,7 @@ interface ExerciseView {
   files: FileView[];
 }
 
-describe('پیوست‌های چندگانهٔ تمرین', () => {
+describe('پیوست‌های چندگانه تمرین', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let therapist: Api;
@@ -112,7 +112,7 @@ describe('پیوست‌های چندگانهٔ تمرین', () => {
     expect(rec.files[0].mime).toBe('video/x-matroska');
   });
 
-  it('دانلود تکی پیوست با شناسه — بایت به‌بایت درست + ۴۰۴ برای شناسهٔ غریبه', async () => {
+  it('دانلود تکی پیوست با شناسه — بایت به‌بایت درست + ۴۰۴ برای شناسه غریبه', async () => {
     const created = await manager.post('/api/exercises', { title: 'دانلود تکی', published: true });
     const exId = (created.body as { data: ExerciseView }).data.id;
     const form = new FormData();
@@ -204,7 +204,7 @@ describe('پیوست‌های چندگانهٔ تمرین', () => {
     expect(await dlMain.text()).toBe('%PNG-fake-worksheet-image');
   });
 
-  it('RBAC — درمانگر اجازهٔ افزودن فایل دارد؛ مهمان ۴۰۱', async () => {
+  it('RBAC — درمانگر اجازه افزودن فایل دارد؛ مهمان ۴۰۱', async () => {
     const created = await manager.post('/api/exercises', { title: 'دسترسی نقش‌ها', published: true });
     const exId = (created.body as { data: ExerciseView }).data.id;
     const form = new FormData();
@@ -300,7 +300,7 @@ describe('پیوست‌های چندگانهٔ تمرین', () => {
     expect(cnt.n).toBe(1);
   });
 
-  it('ذخیرهٔ سادهٔ D1 (تست‌ها/dev) — سقف ۵۱۲ کیلوبایت باقی می‌ماند', async () => {
+  it('ذخیره ساده D1 (تست‌ها/dev) — سقف ۵۱۲ کیلوبایت باقی می‌ماند', async () => {
     const svc = createExerciseBankService({
       db: A.db,
       audit: createAuditWriter(A.db),

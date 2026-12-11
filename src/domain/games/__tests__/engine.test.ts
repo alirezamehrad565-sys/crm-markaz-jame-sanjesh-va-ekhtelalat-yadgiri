@@ -11,7 +11,7 @@ import { medianOf, summarizeSession } from '../../../../public/assets/play/engin
 import { createTouchLedger } from '../../../../public/assets/play/engine/observe.js';
 import type { ProtocolSnapshot } from '../protocol';
 
-describe('ماشین ۱۴-حالتهٔ دفترچهٔ وظیفه', () => {
+describe('ماشین ۱۴-حالته دفترچه وظیفه', () => {
   it('۱۴ حالت کامل است', () => {
     expect(Object.keys(STATES).length).toBe(14);
   });
@@ -95,9 +95,9 @@ describe('دسته‌بندی لمس — premature/multiple/out_of_surface (C4/C
   });
 });
 
-describe('پنجرهٔ پاسخ — پروتکل اول، override آیتم سازگار', () => {
+describe('پنجره پاسخ — پروتکل اول، override آیتم سازگار', () => {
   const proto = { params: { response_window_go_ms: 1500, response_window_nogo_ms: 1500 } };
-  it('بدون override → پنجرهٔ پروتکل؛ override معتبر/نامعتبر', () => {
+  it('بدون override → پنجره پروتکل؛ override معتبر/نامعتبر', () => {
     expect(windowMsFor({}, proto)).toBe(1500);
     expect(windowMsFor({ stim: { window_ms: 6000 } }, proto)).toBe(6000);
     expect(windowMsFor({ stim: { window_ms: 100 } }, proto)).toBe(1500);
@@ -115,14 +115,14 @@ describe('پایش فریم — افت فریم > ۳۴ms', () => {
   });
 });
 
-describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی رکورد (بازنویسی G1)', () => {
-  it('میانهٔ زوج/فرد', () => {
+describe('نمره موقت موتور — فقط فیلدهای واقعی رکورد (بازنویسی G1)', () => {
+  it('میانه زوج/فرد', () => {
     expect(medianOf([500, 700, 900])).toBe(700);
     expect(medianOf([500, 700])).toBe(600);
     expect(medianOf([])).toBeNull();
   });
 
-  it('خلاصهٔ جلسه از فیلدهای واقعی رکورد (rt_ms/*_count/frame_drops) — بدون کلید گو (C1)', () => {
+  it('خلاصه جلسه از فیلدهای واقعی رکورد (rt_ms/*_count/frame_drops) — بدون کلید گو (C1)', () => {
     const trials = [
       { touched: true, rt_ms: 500, premature_count: 0, multiple_count: 0, out_of_surface_count: 0, frame_drops: 0 },
       { touched: false, rt_ms: null, premature_count: 1, multiple_count: 0, out_of_surface_count: 2, frame_drops: 1 },
@@ -140,7 +140,7 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
     expect(s.frame_drops_total).toBe(1);
   });
 
-  it('جلسهٔ خالی = همهٔ جمع‌ها صفر واقعی و میانهٔ null — هیچ صفرِ ساختگی (دامنهٔ صفر)', () => {
+  it('جلسه خالی = همه جمع‌ها صفر واقعی و میانه null — هیچ صفرِ ساختگی (دامنه صفر)', () => {
     const s = summarizeSession([]);
     expect(s.total).toBe(0);
     expect(s.touched).toBe(0);
@@ -149,7 +149,7 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
     expect(s.premature_total).toBe(0);
   });
 
-  it('اسنپ‌شات پروتکل سرور با موتور سازگار است — همهٔ پارامترهای مصرفی موتور حاضرند', () => {
+  it('اسنپ‌شات پروتکل سرور با موتور سازگار است — همه پارامترهای مصرفی موتور حاضرند', () => {
     const snap = {
       protocol_id: 'gonogo-standard', version: '1.0.0', mode: 'training', age_band: '7-12',
       params: {
@@ -231,7 +231,7 @@ describe('دفتر لمس مشترک — رگرسیون P1-2 (G1): شواهد ص
     for (const e of ev) expect(Number.isFinite(e.at)).toBe(true);
   });
 
-  it('دفتر متوقف هیچ‌چیز ثبت نمی‌کند — پنجرهٔ آزمون بسته است', () => {
+  it('دفتر متوقف هیچ‌چیز ثبت نمی‌کند — پنجره آزمون بسته است', () => {
     const ledger = createTouchLedger();
     ledger.start();
     ledger.record(STATES.STIMULUS, {});

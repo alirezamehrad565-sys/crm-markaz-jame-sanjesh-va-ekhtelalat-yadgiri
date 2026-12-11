@@ -84,7 +84,7 @@ describe('ذخیره‌ساز تکه‌ای D1 — مرز و بازسازی', ()
     expectBytesEqual(got!.bytes, src);
   });
 
-  it('بازنویسی با تکهٔ کمتر — تکهٔ جامانده نمی‌ماند', async () => {
+  it('بازنویسی با تکه کمتر — تکه جامانده نمی‌ماند', async () => {
     const { db, store } = setup();
     await store.put('k/r', patterned(2 * CHUNK_BYTES + 1), 'application/pdf');
     expect(await chunkCount(db, 'k/r')).toBe(3);

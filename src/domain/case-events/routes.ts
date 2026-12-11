@@ -412,7 +412,7 @@ export function registerCaseEventPublicRoutes(
     if (def.category !== 'checklist') {
       return c.json({
         ok: true, analysis: null, summary: null, payload: displayPayload(),
-        note: 'این قالب خانواده‌پرکن نیست — نمرهٔ خودکار فقط برای چک‌لیست خانواده ساخته می‌شود.'
+        note: 'این قالب خانواده‌پرکن نیست — نمره خودکار فقط برای چک‌لیست خانواده ساخته می‌شود.'
       }, 200);
     }
     const scoredKeys = new Set(def.fields.filter((f) => f.type === 'scale' || f.type === 'single').map((f) => f.key));

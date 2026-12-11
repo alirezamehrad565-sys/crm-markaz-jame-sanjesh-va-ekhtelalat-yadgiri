@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // @ts-ignore
 import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf } from '../../public/assets/js/views/student-profile.js';
 
-describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.js — behavioral)', () => {
+describe('منطق خالص پرونده دانش‌آموز (student-profile.js — behavioral)', () => {
   it('normalizePhoneValue — ارقام فارسی/عربی به لاتین، حذف هر جداکننده، حفظ + بین‌المللی', () => {
     expect(normalizePhoneValue('۰۹۱۲-۳۴۵ ۶۷۸۹')).toBe('09123456789');
     expect(normalizePhoneValue('+98 912 345 6789')).toBe('+989123456789');
@@ -35,11 +35,11 @@ describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.
       expect(TIMELINE_PHASE_META[p as keyof typeof TIMELINE_PHASE_META].label.length).toBeGreaterThan(0);
       expect(TIMELINE_PHASE_META[p as keyof typeof TIMELINE_PHASE_META].icon.length).toBeGreaterThan(0);
     }
-    expect(TIMELINE_PHASE_META.treatment.label).toBe('دورهٔ درمان');
+    expect(TIMELINE_PHASE_META.treatment.label).toBe('دوره درمان');
   });
 });
 
-describe('خط نتیجهٔ arcade در پروفایل دانش‌آموز (arcadeRowLineFa — ADADKHANEH-SERVER-CONTRACT بند ۴)', () => {
+describe('خط نتیجه arcade در پروفایل دانش‌آموز (arcadeRowLineFa — ADADKHANEH-SERVER-CONTRACT بند ۴)', () => {
   const rowOf = (metricsJson: string, endState = 'completed') => ({
     created_at: '2026-12-05T08:30:00Z',
     end_state: endState,
@@ -82,23 +82,23 @@ describe('خط نتیجهٔ arcade در پروفایل دانش‌آموز (arca
     expect(line).not.toMatch(/[0-9]/);
   });
 
-  it('برج تخریب‌شدهٔ پروفایل: بدون levels_done و moves_total خط کوتاه تاریخ · عنوان می‌ماند', () => {
+  it('برج تخریب‌شده پروفایل: بدون levels_done و moves_total خط کوتاه تاریخ · عنوان می‌ماند', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ stars: 2, passed: 1 })), 'برج برنامه‌ریزی');
     expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی');
     expect(line).not.toContain('ستاره');
   });
 });
 
-describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپیوسته — ARCADE-RECONNECT-DESIGN بند ۵)', () => {
+describe('خط نتیجه arcade در پروفایل (هفت بازی بازپیوسته — ARCADE-RECONNECT-DESIGN بند ۵)', () => {
   const rowOf = (metricsJson: string, endState = 'completed') => ({
     created_at: '2026-12-05T08:30:00Z',
     end_state: endState,
     metrics_json: metricsJson
   });
 
-  it('چراغ واکنش: میانهٔ زمان واکنش (RT) · خطای حذف (اومیشن) — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
+  it('چراغ واکنش: میانه زمان واکنش (RT) · خطای حذف (اومیشن) — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1 })), 'چراغ واکنش');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانهٔ زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانه زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }), 'abandoned'), 'چراغ واکنش')).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش — ناتمام');
@@ -130,9 +130,9 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
     expect(two).toMatch(/[۰-۹]/);
   });
 
-  it('تنگرام: سطح · قطعهٔ جاافتاده — بدون ستاره و بدون رقم لاتین', () => {
+  it('تنگرام: سطح · قطعه جاافتاده — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12, passed: 1 })), 'تنگرام');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · تنگرام · ۴ سطح · ۱۲ قطعهٔ جاافتاده');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · تنگرام · ۴ سطح · ۱۲ قطعه جاافتاده');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
@@ -155,10 +155,10 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
   });
 });
 
-describe('حل عنوان بازی در پروفایل — نقشهٔ میراث (موج ۱۹، قرارداد §۶)', () => {
+describe('حل عنوان بازی در پروفایل — نقشه میراث (موج ۱۹، قرارداد §۶)', () => {
   const titleOf = arcadeGameTitleOf as (slug: unknown) => Promise<string>;
 
-  it('چهار اسلاگ بازنشسته با نقشهٔ LEGACY_ARCADE_TITLES خوانده می‌شوند', async () => {
+  it('چهار اسلاگ بازنشسته با نقشه LEGACY_ARCADE_TITLES خوانده می‌شوند', async () => {
     expect(await titleOf('2048-fa')).toBe('عددخانه (بازنشسته)');
     expect(await titleOf('tangram-fa')).toBe('تنگرام (بازنشسته)');
     expect(await titleOf('tower-fa')).toBe('برج برنامه‌ریزی (بازنشسته)');
@@ -167,7 +167,7 @@ describe('حل عنوان بازی در پروفایل — نقشهٔ میراث
 
   it('بازی‌های زنده از ARCADE_GAMES و کوتاه‌بُرد دستی دست‌نخورده می‌مانند', async () => {
     expect(await titleOf('alertness-fa')).toBe('چراغ واکنش');
-    expect(await titleOf('spatial-nback-fa')).toBe('حافظهٔ مکان');
+    expect(await titleOf('spatial-nback-fa')).toBe('حافظه مکان');
     expect(await titleOf('stop-signal-fa')).toBe('ترمز');
   });
 

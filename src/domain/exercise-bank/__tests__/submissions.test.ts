@@ -23,7 +23,7 @@ function b64OfBytes(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-describe('دامنهٔ بازگشت فایل روی DB واقعی (migrations)', () => {
+describe('دامنه بازگشت فایل روی DB واقعی (migrations)', () => {
   let db: DbClient;
   let sql: ReturnType<typeof createTestDb>;
   let ex1 = '';
@@ -71,7 +71,7 @@ describe('دامنهٔ بازگشت فایل روی DB واقعی (migrations)',
         studentId: STUDENT1_ID,
         file: { filename: 'javab.jpg', mimeType: 'image/jpeg', contentB64: b64OfBytes(new Uint8Array([1, 2, 3])) },
         sourceChatId: '9900',
-        note: 'صفحهٔ اول'
+        note: 'صفحه اول'
       },
       SUB_ACTOR()
     );
@@ -92,7 +92,7 @@ describe('دامنهٔ بازگشت فایل روی DB واقعی (migrations)',
     expect(subs[0].studentName).toContain('علی');
     expect(subs[0].file?.filename).toBe('javab.jpg');
     expect(subs[0].file?.mime).toBe('image/jpeg');
-    expect(subs[0].note).toBe('صفحهٔ اول');
+    expect(subs[0].note).toBe('صفحه اول');
     expect(subs[0].sourceChatId).toBe('9900');
 
     const file = await service.getSubmissionFile(subs[0].id);
@@ -106,7 +106,7 @@ describe('دامنهٔ بازگشت فایل روی DB واقعی (migrations)',
     expect(audits.some((a) => a.resource_id === asg1 && a.resource_type === 'exercise_assignment')).toBe(true);
   });
 
-  it('پنجرهٔ ۴۸ ساعت: بازگشت بعدی بدون تکلیف باز → extra به همان تکلیف', async () => {
+  it('پنجره ۴۸ ساعت: بازگشت بعدی بدون تکلیف باز → extra به همان تکلیف', async () => {
     const service = makeService();
     const t = await service.resolveSubmissionTarget([STUDENT1_ID]);
     expect(t.mode).toBe('auto');

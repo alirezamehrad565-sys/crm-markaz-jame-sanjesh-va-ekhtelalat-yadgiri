@@ -106,7 +106,7 @@ function pairsFor(theme: Theme): Pair[] {
 
 describe('گیت کنتراست WCAG در هر دو تم (فاز ۲ ممیزی کیفیت UI)', () => {
   for (const theme of ['light', 'dark'] as Theme[]) {
-    it(`${theme}: همهٔ جفت‌های ادعاشده ≥ حد نصاب`, () => {
+    it(`${theme}: همه جفت‌های ادعاشده ≥ حد نصاب`, () => {
       const fails: string[] = [];
       for (const p of pairsFor(theme)) {
         const ratio = contrast(toRgb(p.bg, MAPS[theme], p.backing), toRgb(p.fg, MAPS[theme], p.backing));
@@ -121,7 +121,7 @@ describe('گیت کنتراست WCAG در هر دو تم (فاز ۲ ممیزی �
     expect((TOKENS.match(/--info\s*:/g) ?? []).length).toBe(2);
   });
 
-  it('خانوادهٔ sick توکن کامل دارد (soft/on/on-soft در هر دو تم)', () => {
+  it('خانواده sick توکن کامل دارد (soft/on/on-soft در هر دو تم)', () => {
     for (const t of ['light', 'dark'] as Theme[]) {
       for (const k of ['--sick', '--sick-soft', '--on-sick', '--on-sick-soft']) {
         expect(MAPS[t][k], `${t} ${k}`).toBeTruthy();

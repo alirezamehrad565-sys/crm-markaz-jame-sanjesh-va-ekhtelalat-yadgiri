@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('گیت B1 — صفحهٔ ورود ۱.۲۷.۷۷', () => {
+describe('گیت B1 — صفحه ورود ۱.۲۷.۷۷', () => {
   const views = read('public/assets/css/views.css');
   const login = read('public/assets/js/login.js');
   const base = read('public/assets/css/base.css');
@@ -21,7 +21,7 @@ describe('گیت B1 — صفحهٔ ورود ۱.۲۷.۷۷', () => {
     expect(views).not.toContain('border-radius: 999px;\n  background: var(--grad-primary');
   });
 
-  it('③ لایهٔ ورود و دکمهٔ تم روی مقیاس z معنایی‌اند', () => {
+  it('③ لایه ورود و دکمه تم روی مقیاس z معنایی‌اند', () => {
     expect(views).toContain('position: fixed; inset: 0; z-index: var(--z-popover);');
     expect(views).toMatch(/\.login__theme \{[^}]*z-index: var\(--z-row-menu\)/);
     expect(base).toContain('--z-popover: 80; --z-row-menu: 90;');

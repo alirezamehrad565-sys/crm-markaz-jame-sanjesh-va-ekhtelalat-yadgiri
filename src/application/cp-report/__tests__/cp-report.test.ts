@@ -208,7 +208,7 @@ describe('cp-report: یک push کامل — فقط عدد، seq صعودی، م�
     expect(attempt?.value).toBeTruthy();
   });
 
-  it('گیت ۲۴ساعته: بلافاصله بعد از push موفق → skipped؛ بعد از فاصلهٔ کافی → seq بعدی', async () => {
+  it('گیت ۲۴ساعته: بلافاصله بعد از push موفق → skipped؛ بعد از فاصله کافی → seq بعدی', async () => {
     const A = createTestApp();
     const t0 = new Date('2026-11-08T09:00:00.000Z');
     let now = new Date(t0);

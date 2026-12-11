@@ -13,7 +13,7 @@ const profileLineOf = arcadeRowLineFa as (row: unknown, title: string) => string
 
 const STOP_METRICS = { ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, stars: 2, passed: 1 };
 
-describe('تابع خالص مشترک خط نتیجهٔ فعالیت مستقل (arcade-lines.js — منبع یگانه دو نما)', () => {
+describe('تابع خالص مشترک خط نتیجه فعالیت مستقل (arcade-lines.js — منبع یگانه دو نما)', () => {
   it('رده‌بندی سه‌گانه: ناتمام / بی‌نتیجه / پایان موفق', () => {
     expect(lineOf('abandoned', JSON.stringify(STOP_METRICS))).toEqual({ kind: 'abandoned', parts: [] });
     expect(lineOf('completed', null)).toEqual({ kind: 'idle', parts: [] });
@@ -24,12 +24,12 @@ describe('تابع خالص مشترک خط نتیجهٔ فعالیت مستقل
     expect(done.parts).toEqual(['زمان ایست ۱۸۷ میلی‌ثانیه', 'نرخ ایست ۷۳ درصد']);
   });
 
-  it('metrics هم رشتهٔ JSON و هم شیء آماده می‌پذیرد — خروجی یکسان', () => {
+  it('metrics هم رشته JSON و هم شیء آماده می‌پذیرد — خروجی یکسان', () => {
     expect(lineOf('completed', JSON.stringify({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12 })))
       .toEqual(lineOf('completed', { tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12 }));
   });
 
-  it('قطعهٔ ستاره در خروجی مشترک نیست — نمایش ستاره تنها در خلاصهٔ جلسه افزوده می‌شود', () => {
+  it('قطعه ستاره در خروجی مشترک نیست — نمایش ستاره تنها در خلاصه جلسه افزوده می‌شود', () => {
     const done = lineOf('completed', JSON.stringify({ moves_total: 14, levels_done: 3, stars: 2, passed: 1 }));
     expect(done.parts.join(' · ')).toBe('۳ سطح · ۱۴ حرکت');
     expect(done.parts.join(' ')).not.toContain('ستاره');
@@ -47,8 +47,8 @@ describe('تابع خالص مشترک خط نتیجهٔ فعالیت مستقل
     expect(prof).not.toContain('ستاره');
   });
 
-  it('ارقام فارسی در همهٔ قطعه‌ها — بدون رقم لاتین', () => {
-    const done = lineOf('completed', JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, sd_detail: 'خلاصهٔ وندور', sd_level: 3 }));
+  it('ارقام فارسی در همه قطعه‌ها — بدون رقم لاتین', () => {
+    const done = lineOf('completed', JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, sd_detail: 'خلاصه وندور', sd_level: 3 }));
     for (const p of done.parts) {
       expect(p).toMatch(/[۰-۹]/);
       expect(p).not.toMatch(/[0-9]/);

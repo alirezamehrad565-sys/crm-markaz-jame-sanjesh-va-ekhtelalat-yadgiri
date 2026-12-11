@@ -30,6 +30,6 @@ describe('گاردهای اعتبارسنجی مالی (testing-007 — ۱.۲۷.
     expect(() => assertBudgetRange('2026-01-01', '2026-01-01')).not.toThrow();
     expect(() => assertBudgetRange('2026-01-01', null)).not.toThrow();
     expect(() => assertBudgetRange(null, '2026-01-01')).not.toThrow();
-    expect(() => assertBudgetRange('2026-02-01', '2026-01-31')).toThrow(/بازهٔ بودجه/);
+    expect(() => assertBudgetRange('2026-02-01', '2026-01-31')).toThrow(/بازه بودجه/);
   });
 });

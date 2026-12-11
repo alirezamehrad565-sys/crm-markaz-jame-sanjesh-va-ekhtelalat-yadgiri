@@ -8,7 +8,7 @@ const DOMAIN = join(ROOT, 'src/domain');
 const APPROVED_EDGES: Record<string, string> = {
   'appointment-core→assessment-blocks': 'سد بلوک سنجش — خواست کارفرما (۱.۲۷.۱۴/۱۵)',
   'clinical-engine→case-events': 'فقط-تایپ — قرارداد رویداد پرونده',
-  'clinical-engine→case-formulation': 'اجرایی — خط لولهٔ صورت‌بندی مورد',
+  'clinical-engine→case-formulation': 'اجرایی — خط لوله صورت‌بندی مورد',
   'working-day→attendance': 'فقط-تایپ — وضعیت حضور'
 };
 
@@ -48,7 +48,7 @@ describe('گیت یال‌های دامنه (architecture-003/005 — ۱.۲۷.۸
       }
     }
     const unknown = Object.keys(found).filter((e) => !(e in APPROVED_EDGES));
-    expect(unknown, `یال تازهٔ بی‌مجوز: ${unknown.join(', ')} — یا بردار (shared/تزریق) یا در design.md §۱۱ و همین دفتر با دلیل ثبت کن`).toEqual([]);
+    expect(unknown, `یال تازه بی‌مجوز: ${unknown.join(', ')} — یا بردار (shared/تزریق) یا در design.md §۱۱ و همین دفتر با دلیل ثبت کن`).toEqual([]);
     const stale = Object.keys(APPROVED_EDGES).filter((e) => !(e in found));
     expect(stale, `یال مصوب اما دیگر در کد نیست — دفتر فقط-کاهش‌پذیر است: ${stale.join(', ')}`).toEqual([]);
   });

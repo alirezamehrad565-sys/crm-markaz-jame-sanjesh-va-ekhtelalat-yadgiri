@@ -33,8 +33,8 @@ function refsOf(set: ReturnType<typeof recommendGames>): string[] {
   return [...set.session_recipe.map((i) => i.ref), ...set.practice_items.map((i) => i.ref)];
 }
 
-describe('توصیه‌گر — حالت بی‌داده و دستور جلسهٔ باندی', () => {
-  it('باند ۷-۱۲: گرم‌کردن چراغ واکنش، دو اصلی، خاتمهٔ دنبال‌رو؛ دلیل هر آیتم «بر پایهٔ باند سنی»', () => {
+describe('توصیه‌گر — حالت بی‌داده و دستور جلسه باندی', () => {
+  it('باند ۷-۱۲: گرم‌کردن چراغ واکنش، دو اصلی، خاتمه دنبال‌رو؛ دلیل هر آیتم «بر پایه باند سنی»', () => {
     const set = recommendGames({ ageYears: 8, band: 'band7_12', focusKeys: [], arcadeRows: [], prescriptions: [] });
     expect(set.version).toBe(RECOMMENDER_VERSION);
     expect(set.disclaimer_fa).toBe(RECOMMENDER_DISCLAIMER_FA);
@@ -48,7 +48,7 @@ describe('توصیه‌گر — حالت بی‌داده و دستور جلسه�
       ['main', 'arcade', 'spatial-nback-fa'],
       ['closing', 'arcade', 'pursuit-rotor-fa']
     ]);
-    expect(set.session_recipe.every((i) => i.reason_fa === 'بر پایهٔ باند سنی')).toBe(true);
+    expect(set.session_recipe.every((i) => i.reason_fa === 'بر پایه باند سنی')).toBe(true);
   });
 
   it('باند ۴-۶ ردیف kind (ن‌پشت) را نگه می‌دارد و باند نامعلوم به مسیر all می‌رود', () => {
@@ -60,30 +60,30 @@ describe('توصیه‌گر — حالت بی‌داده و دستور جلسه�
       ['closing', 'arcade', 'pursuit-rotor-fa']
     ]);
     const fallback = recommendGames({ ageYears: null, band: null, focusKeys: [], arcadeRows: [], prescriptions: [] });
-    expect(fallback.session_recipe).toEqual(BAND_RECIPE.all.map((r) => ({ ...r, reason_fa: 'بر پایهٔ باند سنی' })));
+    expect(fallback.session_recipe).toEqual(BAND_RECIPE.all.map((r) => ({ ...r, reason_fa: 'بر پایه باند سنی' })));
     expect(fallback.band).toBeNull();
     expect(fallback.age_years).toBeNull();
   });
 
-  it('باند ۱۳-۱۵: خاتمه با 2048، اصلی‌ها حافظهٔ مکان و برج‌ها', () => {
+  it('باند ۱۳-۱۵: خاتمه با 2048، اصلی‌ها حافظه مکان و برج‌ها', () => {
     const teen = recommendGames({ ageYears: 14, band: 'band13_15', focusKeys: [], arcadeRows: [], prescriptions: [] });
     expect(teen.session_recipe.map((i) => i.ref)).toEqual(['alertness-fa', 'spatial-nback-fa', 'sd-towers-fa', 'sd-game2048-fa']);
   });
 });
 
 describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
-  it('هدف پرونده: کلید حافظه → گروه حافظه در صدر دستور جلسه با «هدف پرونده: حافظهٔ کاری»', () => {
+  it('هدف پرونده: کلید حافظه → گروه حافظه در صدر دستور جلسه با «هدف پرونده: حافظه کاری»', () => {
     const set = recommendGames({ ageYears: 8, band: 'band7_12', focusKeys: ['memory_working'], arcadeRows: [], prescriptions: [] });
     const firstMain = set.session_recipe.find((i) => i.slot === 'main')!;
     expect(SLUG_GROUP[firstMain.ref]).toBe('memory');
-    expect(firstMain.reason_fa).toBe('هدف پرونده: حافظهٔ کاری');
+    expect(firstMain.reason_fa).toBe('هدف پرونده: حافظه کاری');
     expect(set.session_recipe[0].ref).toBe('alertness-fa'); // گرم‌کردن بی‌هدف باندی می‌ماند
     const memoryInPractice = set.practice_items.filter((p) => SLUG_GROUP[p.ref] === 'memory');
     expect(memoryInPractice.length).toBeGreaterThanOrEqual(1);
     expect(set.inputs.focus_keys).toEqual(['memory_working']);
   });
 
-  it('ضعف با روند خودش: افت nb_accuracy نسبت به نخستین اجرا → جملهٔ «نسبت به روند خودش، …» در صدر', () => {
+  it('ضعف با روند خودش: افت nb_accuracy نسبت به نخستین اجرا → جمله «نسبت به روند خودش، …» در صدر', () => {
     const rows = [
       row('spatial-nback-fa', '2026-01-05T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.6 } }),
       row('spatial-nback-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.5 } }),
@@ -92,7 +92,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     const set = recommendGames({ ageYears: 9, band: 'band7_12', focusKeys: [], arcadeRows: rows, prescriptions: [] });
     const firstMain = set.session_recipe.find((i) => i.slot === 'main')!;
     expect(SLUG_GROUP[firstMain.ref]).toBe('memory');
-    expect(firstMain.reason_fa).toBe('نسبت به روند خودش، حافظه افت نشان می‌دهد — بر پایهٔ ۳ اجرا');
+    expect(firstMain.reason_fa).toBe('نسبت به روند خودش، حافظه افت نشان می‌دهد — بر پایه ۳ اجرا');
     expect(set.practice_items.length).toBeGreaterThan(0);
     expect(set.practice_items.every((p) => typeof p.reason_fa === 'string' && p.reason_fa.length > 0)).toBe(true);
   });
@@ -111,7 +111,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(SLUG_GROUP[firstMain.ref]).not.toBe('memory');
   });
 
-  it('ضعف با روند خودش: دو اجرا با سنجهٔ «کوچک‌تر بهتر» — تازه‌ترینِ کندتر از نخستین اجرا → ضعف توجه', () => {
+  it('ضعف با روند خودش: دو اجرا با سنجه «کوچک‌تر بهتر» — تازه‌ترینِ کندتر از نخستین اجرا → ضعف توجه', () => {
     const rows = [
       row('alertness-fa', '2026-01-05T10:00:00.000Z', { metrics_json: { srt_median_ms: 600 } }),
       row('alertness-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { srt_median_ms: 900 } })
@@ -121,7 +121,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
       .filter((i) => SLUG_GROUP[i.ref] === 'attention')
       .map((i) => i.reason_fa)
       .find((r) => r.includes('نسبت به روند خودش'));
-    expect(attentionReason).toBe('نسبت به روند خودش، توجه افت نشان می‌دهد — بر پایهٔ ۲ اجرا');
+    expect(attentionReason).toBe('نسبت به روند خودش، توجه افت نشان می‌دهد — بر پایه ۲ اجرا');
   });
 
   it('تازگی: دو اجرای آخر حذف می‌شوند و به دستور جلسه یا تمرین‌های مکمل نمی‌رسند', () => {
@@ -136,7 +136,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(set.inputs.distinct_games).toBe(2);
   });
 
-  it('تناسب سنی: سن ۵ نگهبان توجه (۷-۱۵) را از همهٔ خروجی‌ها بیرون می‌گذارد؛ خاتمهٔ ۴ ساله جبرانی می‌شود', () => {
+  it('تناسب سنی: سن ۵ نگهبان توجه (۷-۱۵) را از همه خروجی‌ها بیرون می‌گذارد؛ خاتمه ۴ ساله جبرانی می‌شود', () => {
     const rows = [row('alertness-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { srt_median_ms: 700 } })];
     const five = recommendGames({ ageYears: 5, band: 'band4_6', focusKeys: [], arcadeRows: rows, prescriptions: [] });
     expect(refsOf(five)).not.toContain('vigilance-fa');
@@ -153,7 +153,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(teen.session_recipe[0].ref).toBe('sd-reaction-fa');
   });
 
-  it('سن نامعلوم: همهٔ بازی‌های قدیمی سازگار می‌مانند (نگهبان توجه قابل پیشنهاد است)', () => {
+  it('سن نامعلوم: همه بازی‌های قدیمی سازگار می‌مانند (نگهبان توجه قابل پیشنهاد است)', () => {
     const rows = [
       row('sd-glance-fa', '2026-01-08T10:00:00.000Z', { score_raw: 800 }),
       row('sd-glance-fa', '2026-01-14T10:00:00.000Z', { score_raw: 820 }),
@@ -165,7 +165,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(set.session_recipe[0].reason_fa).toBe('هدف پرونده: توجه پایدار');
   });
 
-  it('دیرهنگام‌ترین حوزه: گروهِ با کهنه‌ترین آخرین اجرا (حافظه) جملهٔ مخصوص می‌گیرد', () => {
+  it('دیرهنگام‌ترین حوزه: گروهِ با کهنه‌ترین آخرین اجرا (حافظه) جمله مخصوص می‌گیرد', () => {
     // هشت گروه همه تمرین‌شده و سالم تا هیچ +۲ هیچ‌گروهِ بی‌سابقه‌ای بر تازگی غلبه نکند؛ حافظه کهنه‌ترین است.
     const rows = [
       row('sd-digits-fa', '2025-09-01T10:00:00.000Z', { score_raw: 800 }),
@@ -186,7 +186,7 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(nonRecencyReasons.every((p) => SLUG_GROUP[p.ref] !== 'memory')).toBe(true);
   });
 
-  it('echo ورودی‌ها و سقف شش تمرین مکمل؛ نسخهٔ فعال درمانگر امتیاز می‌گیرد بدون خطا', () => {
+  it('echo ورودی‌ها و سقف شش تمرین مکمل؛ نسخه فعال درمانگر امتیاز می‌گیرد بدون خطا', () => {
     const rows = SESSION_ARCADE_GAMES.map((g, i) =>
       row(g.slug, `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}.000Z`, { score_raw: 50 })
     ).reverse();
@@ -222,7 +222,7 @@ describe('توصیه‌گر — پاریتی کاتالوگ با rehacom.js (م�
     }
   });
 
-  it('RECO_CATALOG: group/ages/minutes هم‌بایت با rehacom.js و tier قدیمی‌ها null، sd برابر درجهٔ شواهد', async () => {
+  it('RECO_CATALOG: group/ages/minutes هم‌بایت با rehacom.js و tier قدیمی‌ها null، sd برابر درجه شواهد', async () => {
     const R = await import(['../../../../public/assets/js/rehacom.js'].join('')) as {
       ARCADE_GAMES: Array<{ slug: string; group: string; tier: number | null; ages: { min: number; max: number } | null; minutes: { min: number; max: number } }>;
     };
@@ -269,7 +269,7 @@ describe('توصیه‌گر — پاریتی کاتالوگ با rehacom.js (م�
 });
 
 describe('توصیه‌گر — نگاشت هدف پرونده', () => {
-  it('همهٔ کلیدهای FOCUS_GROUP_MAP کلید معتبر درخت focus اند و عنوان فارسی دارند', () => {
+  it('همه کلیدهای FOCUS_GROUP_MAP کلید معتبر درخت focus اند و عنوان فارسی دارند', () => {
     const keys = Object.keys(FOCUS_GROUP_MAP);
     expect(keys.length).toBeGreaterThanOrEqual(40);
     for (const key of keys) {
@@ -278,7 +278,7 @@ describe('توصیه‌گر — نگاشت هدف پرونده', () => {
     }
   });
 
-  it('مقادیر نگاشت فقط گروه‌های شناخته‌شدهٔ REHACOM می‌دهند', () => {
+  it('مقادیر نگاشت فقط گروه‌های شناخته‌شده REHACOM می‌دهند', () => {
     const groupIds = Object.keys(GROUP_TITLES_FA);
     for (const g of Object.values(FOCUS_GROUP_MAP)) {
       expect(groupIds).toContain(g);
@@ -292,7 +292,7 @@ describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کود�
     row('alertness-fa', '2026-01-02T08:00:00.000Z')
   ];
 
-  it('کودک ۶ ساله با هدف دیداری‌حرکتی: تکلیف دوگانه نمی‌آید و ضربهٔ دوطرفهٔ هم‌گروه جای آن می‌نشیند؛ برای ۸ ساله تکلیف دوگانه می‌ماند', () => {
+  it('کودک ۶ ساله با هدف دیداری‌حرکتی: تکلیف دوگانه نمی‌آید و ضربه دوطرفه هم‌گروه جای آن می‌نشیند؛ برای ۸ ساله تکلیف دوگانه می‌ماند', () => {
     const input = { ageYears: 6, band: 'band7_12', focusKeys: ['perception_visomotor'], arcadeRows: attentionRows(), prescriptions: [] };
     const child = recommendGames(input);
     expect(refsOf(child)).not.toContain('sd-dualTask-fa');
@@ -331,7 +331,7 @@ describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کود�
     expect(child.practice_items.every((i) => !CHILD_LAYOUT_UNDER8_EXCLUDES.has(i.ref))).toBe(true);
   });
 
-  it('دستور جلسهٔ بی‌دادهٔ باندی (BAND_RECIPE) با گیت چیدمان کودک بی‌برخورد است — هیچ ردیف نامناسبی ندارد', () => {
+  it('دستور جلسه بی‌داده باندی (BAND_RECIPE) با گیت چیدمان کودک بی‌برخورد است — هیچ ردیف نامناسبی ندارد', () => {
     for (const band of ['band4_6', 'band7_12', 'band13_15', 'all']) {
       for (const ageYears of [6, 7, 8, null]) {
         const set = recommendGames({ ageYears, band, focusKeys: [], arcadeRows: [], prescriptions: [] });
@@ -349,7 +349,7 @@ describe('قرارداد تازگی rankScored (قفل L1 — یک‌سو با m
     focusTitle: null, weaknessRuns: null, ownTrend: false, recency: false, prescription: false
   });
 
-  it('هرگز-اجرا (lastTs=null) = کهنه‌ترین = اولِ صف در هم‌امتیازی؛ بعد اجراشدهٔ کهنه‌تر', () => {
+  it('هرگز-اجرا (lastTs=null) = کهنه‌ترین = اولِ صف در هم‌امتیازی؛ بعد اجراشده کهنه‌تر', () => {
     const ranked = rankScored([
       scored('run-fresh', Date.UTC(2026, 10, 1), 1),
       scored('never-run', null, 2),

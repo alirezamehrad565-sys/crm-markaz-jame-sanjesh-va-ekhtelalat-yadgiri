@@ -121,8 +121,8 @@ const loadCore = (): TrainCoreApi => {
 
 const core = loadCore();
 
-/* اجرای یک برنامهٔ مسیریابی عین منبع: هر ۵۰ قطارِ نشست هم‌kind ساخته می‌شوند (همان
-   سبک GameInitializer که همهٔ قطارها را از پیش می‌سازد)، کلیدها پیش از حرکت (t=0
+/* اجرای یک برنامه مسیریابی عین منبع: هر ۵۰ قطارِ نشست هم‌kind ساخته می‌شوند (همان
+   سبک GameInitializer که همه قطارها را از پیش می‌سازد)، کلیدها پیش از حرکت (t=0
    که هیچ قطاری روی کلید نیست) زده می‌شوند و تیک تا حل‌شدن همه ادامه می‌یابد. */
 function runDeliveryProgram(kind: number, toggles: number[], seed: string | number) {
   const session = core.createSession({ seed });
@@ -140,7 +140,7 @@ function runDeliveryProgram(kind: number, toggles: number[], seed: string | numb
   return { session, guard };
 }
 
-describe('قطار افکار: مسیرگردان — هستهٔ خالص (پورت وفادار Train of Thoughts)', () => {
+describe('قطار افکار: مسیرگردان — هسته خالص (پورت وفادار Train of Thoughts)', () => {
   test('بازتاب عینی نمودار ریل‌ها از GameInitializer.js منبع (nextId، nextType، direction)', () => {
     /* [nextId, nextType, direction] — کپی عدد‌به‌عدد از منبع؛ چهار ریل آخر پیچ‌اند */
     const expected: Array<[number, number, number]> = [
@@ -180,7 +180,7 @@ describe('قطار افکار: مسیرگردان — هستهٔ خالص (پو�
     for (let i = 0; i < 6; i++) {
       const sw = core.SWITCHES[i];
       expect([sw.nextId, sw.firstNextId, sw.firstNextType, sw.direction, sw.state]).toEqual(expected[i]);
-      expect(sw.nextType).toBe(0); /* پیش‌فرض سازندهٔ Switch در منبع */
+      expect(sw.nextType).toBe(0); /* پیش‌فرض سازنده Switch در منبع */
     }
   });
 
@@ -226,12 +226,12 @@ describe('قطار افکار: مسیرگردان — هستهٔ خالص (پو�
     expect(core.spawnDelayMs(1, 2)).toBe(20000);
     expect(core.spawnDelayMs(2, 1)).toBe(5000);
     expect(core.spawnDelayMs(3, 1)).toBeCloseTo(3333.333, 2);
-    /* بر حسب تیک دشواری حذف می‌شود: ۳۳۳٫۳۳ × j — همهٔ سرعت‌ها یک تقویم دارند */
+    /* بر حسب تیک دشواری حذف می‌شود: ۳۳۳٫۳۳ × j — همه سرعت‌ها یک تقویم دارند */
     expect([0, 1, 2, 3, 4].map(core.spawnTickOf)).toEqual([0, 333, 667, 1000, 1333]);
   });
 
   test('مسیرآزمایی هر kind رس‌ناپذیر به ایستگاه‌های دیگر kindها — درست، ۱۰۰ امتیاز برای هر قطار', () => {
-    /* برنامهٔ تعویض کلیدها (اندیس کلیدها) از حالت آغازین منبع، با شرح مسیر هر kind:
+    /* برنامه تعویض کلیدها (اندیس کلیدها) از حالت آغازین منبع، با شرح مسیر هر kind:
 
        kind 1 (بدون هیچ تعویضی): r0 پایین، s0 با state ۰ مورب، r2 راست، پیچ r17 راست،
          r5 بالا، پیچ r18 بالا، r6 راست، s2 با state ۱ مورب، r8 پایین، ایستگاه railId 0
@@ -239,9 +239,9 @@ describe('قطار افکار: مسیرگردان — هستهٔ خالص (پو�
        kind 4 (کلیدهای ۰ و ۱): s0 تعویض می‌شود تا به پیچ r16 و سپس r1 برود؛ s1 تعویض
          می‌شود تا به r11 برود؛ s4 با state ۱ پیش‌فرض به r14 می‌رود و ایستگاه railId 3
          یعنی kind 4.
-       kind 5 (کلیدهای ۰، ۱ و ۴): ادامهٔ مسیر kind 4؛ s4 تعویض می‌شود تا به r12 و s5
+       kind 5 (کلیدهای ۰، ۱ و ۴): ادامه مسیر kind 4؛ s4 تعویض می‌شود تا به r12 و s5
          برود؛ s5 با state ۱ پیش‌فرض به r15 می‌رود و ایستگاه railId 4 یعنی kind 5.
-       kind 6 (کلیدهای ۰، ۱، ۴ و ۵): ادامهٔ مسیر kind 5؛ s5 تعویض می‌شود تا به r13
+       kind 6 (کلیدهای ۰، ۱، ۴ و ۵): ادامه مسیر kind 5؛ s5 تعویض می‌شود تا به r13
          برود و ایستگاه railId 5 یعنی kind 6.
        kind 7 (فقط کلید ۰): s0 تعویض می‌شود؛ s1 با state ۱ پیش‌فرض به r3 و پیچ r19 و r4
          می‌رود و ایستگاه railId 6 یعنی kind 7. */
@@ -338,7 +338,7 @@ describe('قطار افکار: مسیرگردان — هستهٔ خالص (پو�
     expect(session.spawned).toBe(1);
     core.tick(session);
     expect(session.spawned).toBe(2);
-    /* ادامهٔ بازی تا پایان طبیعی — عین منبع بدون «دور بعد» */
+    /* ادامه بازی تا پایان طبیعی — عین منبع بدون «دور بعد» */
     let guard = 0;
     while (!core.isSessionOver(session) && guard < 18000) {
       core.tick(session);
@@ -373,7 +373,7 @@ describe('قطار افکار: مسیرگردان — هستهٔ خالص (پو�
   });
 });
 
-describe('بارنامهٔ نتیجه', () => {
+describe('بارنامه نتیجه', () => {
   test('شکل و کلیدهای بارنامه دقیقاً هم‌الگوی pinball با سنجه‌های tt_* است', () => {
     const payload = core.buildPayload({ correct: 30, wrong: 20, score: 3000, levelIndex: 3, ageYears: 8 });
     expect(Object.keys(payload).sort()).toEqual(
@@ -395,7 +395,7 @@ describe('بارنامهٔ نتیجه', () => {
     expect(payload.metrics.tt_score).toBe(3000);
   });
 
-  test('دقت تا چهار رقم اعشار گرد می‌شود و همهٔ مقادیر بیرون دامنه clamp می‌شوند', () => {
+  test('دقت تا چهار رقم اعشار گرد می‌شود و همه مقادیر بیرون دامنه clamp می‌شوند', () => {
     const payload = core.buildPayload({ correct: 1, wrong: 2, score: 99999999, levelIndex: 99, ageYears: 99 });
     expect(payload.metrics.tt_accuracy).toBe(0.3333);
     expect(payload.metrics.tt_trains).toBe(3);
@@ -420,10 +420,10 @@ describe('بارنامهٔ نتیجه', () => {
   });
 });
 
-describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه', () => {
+describe('بارنامه نتیجه و اسکما — سیم‌کشی جلسه', () => {
   const baseInput = { correct: 30, wrong: 20, score: 3000, levelIndex: 3, ageYears: 8 };
 
-  test('بارنامهٔ کامل با اسکما می‌پذیرد و کلیدهای بیگانه حذف می‌شوند — فقط tt_* می‌ماند', () => {
+  test('بارنامه کامل با اسکما می‌پذیرد و کلیدهای بیگانه حذف می‌شوند — فقط tt_* می‌ماند', () => {
     const payload = { ...core.buildPayload(baseInput), duration_ms: 300000 };
     expect(payload.game_slug).toBe('train-of-thoughts-fa');
     expect(payload.end_state).toBe('completed');
@@ -437,7 +437,7 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه
     expect(parsed.metrics.tt_score).toBe(3000);
   });
 
-  test('سقف سنجه‌های اسکما با جریان ۵۰ قطارهٔ منبع هم‌پوشان است', () => {
+  test('سقف سنجه‌های اسکما با جریان ۵۰ قطاره منبع هم‌پوشان است', () => {
     const full = {
       ...core.buildPayload({ correct: 50, wrong: 0, score: 5000, levelIndex: 1, ageYears: 7 }),
       duration_ms: 300000
@@ -453,7 +453,7 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه
   });
 
   test('امتیاز خام بالای سقف ۱۰۰٬۰۰۰ و دور بیرون ۱ تا ۱۶ رد می‌شود', () => {
-    /* سقف بازی با clamp به ۱۰۰٬۰۰۰ می‌نشیند؛ گارد اسکما برای بارنامهٔ دست‌ساز/سرویس کهنه است */
+    /* سقف بازی با clamp به ۱۰۰٬۰۰۰ می‌نشیند؛ گارد اسکما برای بارنامه دست‌ساز/سرویس کهنه است */
     expect(core.buildPayload({ ...baseInput, score: 100001 }).score_raw).toBe(100000);
     expect(core.buildPayload({ ...baseInput, levelIndex: 99 }).level_index).toBe(16);
     const raw = { ...core.buildPayload(baseInput), duration_ms: 300000, score_raw: 100001 };
@@ -462,7 +462,7 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه
     expect(() => ArcadeResultReportSchema.parse(rawLevel)).toThrow();
   });
 
-  test('پایان موفق بدون سنجهٔ اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
+  test('پایان موفق بدون سنجه اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
     const payload = core.buildPayload(baseInput);
     const incomplete = { ...payload, duration_ms: 300000, metrics: { tt_correct: 30 } };
     expect(() => ArcadeResultReportSchema.parse(incomplete)).toThrow();
@@ -480,7 +480,7 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه
 
 describe('جاروب بذرها — معناشناسی عین منبع برای هر هفت kind', () => {
   test('۳۰۰ بذر: kindهای رس‌نا درست می‌رسند و kindهای بی‌ایستگاه منبع همیشه خطا می‌گیرند', () => {
-    /* برنامهٔ مسیریابی هر kind رس‌نا؛ kindهای ۲ و ۳ در منبع ایستگاه هم‌رنگ ندارند
+    /* برنامه مسیریابی هر kind رس‌نا؛ kindهای ۲ و ۳ در منبع ایستگاه هم‌رنگ ندارند
        و مسیر پیش‌فرض آن‌ها را به ایستگاه kind 1 می‌برد — حل‌شده اما نادرست. */
     const programs: Record<number, number[]> = {
       1: [],
@@ -535,7 +535,7 @@ describe('سیم‌کشی صفحه و پل', () => {
     expect(rows[0].titleFa).toBe('قطار افکار: مسیرگردان');
   });
 
-  test('صفحهٔ استاتیک بازی حاضر است و پل، پوسته و تمام‌صفحه سیم است', () => {
+  test('صفحه استاتیک بازی حاضر است و پل، پوسته و تمام‌صفحه سیم است', () => {
     expect(existsSync(join(ROOT, 'public/arcade/train-of-thoughts-fa/index.html'))).toBe(true);
     expect(existsSync(join(ROOT, 'public/arcade/train-of-thoughts-fa/LICENSE.txt'))).toBe(true);
     expect(pageHtml).toContain('/assets/arcade/bridge/arcade-bridge.js');
@@ -551,7 +551,7 @@ describe('سیم‌کشی صفحه و پل', () => {
     expect(pageHtml).not.toContain('status-round');
   });
 
-  test('لایهٔ نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
+  test('لایه نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
     expect(appJs).toContain('ArcadeBridge.begin()');
     expect(appJs).toContain('ArcadeBridge.report(report)');
     expect(appJs).toContain('C.buildPayload(');
@@ -567,7 +567,7 @@ describe('سیم‌کشی صفحه و پل', () => {
     expect(Object.keys(box.module.exports as object).length).toBeGreaterThan(15);
   });
 
-  test('گیت صفت hidden برنده — شیوه‌نامهٔ بازی محافظ [hidden] دارد', () => {
+  test('گیت صفت hidden برنده — شیوه‌نامه بازی محافظ [hidden] دارد', () => {
     const css = readFileSync(join(ROOT, 'public/arcade/train-of-thoughts-fa/style/train.css'), 'utf8');
     expect(css).toMatch(/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
   });

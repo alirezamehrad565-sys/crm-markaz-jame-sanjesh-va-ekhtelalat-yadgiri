@@ -69,7 +69,7 @@ function cloudSetupCountsDetail(ls) {
 export function cloudSetupStatusView(status) {
   if (!status || typeof status !== 'object') return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'وضعیت نامشخص', detail: null };
   if (status.configured !== true) return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'اتصال ابری تنظیم نشده', detail: null };
-  if (status.schema_match === false) return { badge: 'badge--error', dot: 'dot--error', label: 'نسخهٔ ساختار اطلاعات متفاوت است — به‌روزرسانی لازم است', detail: null };
+  if (status.schema_match === false) return { badge: 'badge--error', dot: 'dot--error', label: 'نسخه ساختار اطلاعات متفاوت است — به‌روزرسانی لازم است', detail: null };
   if (status.running === true) return { badge: 'badge--warning', dot: 'dot--warning', label: 'هم‌گامی در جریان…', detail: null };
   const ls = status.last_sync && typeof status.last_sync === 'object' ? status.last_sync : null;
   if (!ls) return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'در انتظار اولین هم‌گامی', detail: null };
@@ -90,7 +90,7 @@ export function cloudSetupStatusView(status) {
 export function cloudSetupErrorView(err) {
   const status = Number(err?.status);
   if (Number.isFinite(status) && status > 0) {
-    if (status === 501) return 'این کار فقط در نسخهٔ دسکتاپ فعال است — نسخهٔ وب امکان ساخت مرکز ابری ندارد.';
+    if (status === 501) return 'این کار فقط در نسخه دسکتاپ فعال است — نسخه وب امکان ساخت مرکز ابری ندارد.';
     if (status === 401 || status === 403) return 'دسترسی مجاز نیست — پیکربندی اتصال ابری فقط برای مدیر مرکز فعال است.';
     return typeof err?.message === 'string' && err.message ? err.message : 'خطای نامشخص — دوباره تلاش کنید.';
   }
@@ -120,8 +120,8 @@ export function cloudSetupView(state) {
       minMinutes: 1,
       desktopSecret: s.desktopSecret === true,
       secretHint: s.desktopSecret === true
-        ? 'رمز اتصال — یک‌بار در حافظهٔ امن ویندوز ذخیره می‌شود'
-        : 'تنظیم رمز اتصال فقط در نسخهٔ دسکتاپ فعال است'
+        ? 'رمز اتصال — یک‌بار در حافظه امن ویندوز ذخیره می‌شود'
+        : 'تنظیم رمز اتصال فقط در نسخه دسکتاپ فعال است'
     };
     out.status = cloudSetupStatusView(s.status);
   } else if (step === 'create') {
@@ -200,12 +200,12 @@ export async function saveExistingConnection(deps, input) {
   if (input.secretChannel !== false && input.secret) {
     const out = await deps.invoke('cloud_secret_set', { secret: input.secret });
     if (!out || out.ok !== true) {
-      throw new Error('پیکربندی اتصال ذخیره شد ولی ذخیرهٔ رمز در پوستهٔ میز ناموفق بود — از پنل سلامت «پیکربندی اتصال» را دوباره بگیرید.');
+      throw new Error('پیکربندی اتصال ذخیره شد ولی ذخیره رمز در پوسته میز ناموفق بود — از پنل سلامت «پیکربندی اتصال» را دوباره بگیرید.');
     }
   }
   await deps.api.post('/api/instance-sync/run-now');
   return input.secretChannel === false
-    ? 'اتصال ابری ذخیره شد — تنظیم رمز فقط در نسخهٔ دسکتاپ فعال است؛ تا رمز ثبت نشود هم‌گامی برقرار نمی‌شود.'
+    ? 'اتصال ابری ذخیره شد — تنظیم رمز فقط در نسخه دسکتاپ فعال است؛ تا رمز ثبت نشود هم‌گامی برقرار نمی‌شود.'
     : 'اتصال ابری ذخیره شد — اولین هم‌گامی فرمان گرفت.';
 }
 
@@ -250,7 +250,7 @@ export async function provisionNewWorker(deps, input) {
 export async function connectProvisionedWorker(deps, input) {
   const out = await deps.invoke('cloud_secret_set', { secret: input.authSecret });
   if (!out || out.ok !== true) {
-    throw new Error('ذخیرهٔ رمز در پوستهٔ میز ناموفق بود — رمز را جایی امن نگه دارید و بعد از رفع مشکل از پنل سلامت «پیکربندی اتصال» را ادامه دهید.');
+    throw new Error('ذخیره رمز در پوسته میز ناموفق بود — رمز را جایی امن نگه دارید و بعد از رفع مشکل از پنل سلامت «پیکربندی اتصال» را ادامه دهید.');
   }
   await deps.api.post('/api/instance-sync/config', { url: input.workerUrl });
   await deps.api.post('/api/instance-sync/run-now');
@@ -288,7 +288,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
 
   const pageHead = compact ? null : el('div', { class: 'page-head' },
     el('h2', { class: 'page-head__title' }, 'پیکربندی اتصال ابری'),
-    el('p', { class: 'page-head__desc' }, 'ویزارد پیکربندی اولیه — اتصال این دستگاه به مرکز ابری، ساخت مرکز ابری تازه روی حساب کلادفلر خودتان، یا ادامهٔ فقط-محلی. هر زمان از پنل سلامت هم می‌توانید اتصال را بسازید یا عوض کنید.')
+    el('p', { class: 'page-head__desc' }, 'ویزارد پیکربندی اولیه — اتصال این دستگاه به مرکز ابری، ساخت مرکز ابری تازه روی حساب کلادفلر خودتان، یا ادامه فقط-محلی. هر زمان از پنل سلامت هم می‌توانید اتصال را بسازید یا عوض کنید.')
   );
 
   function notifyDone() {
@@ -410,7 +410,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       fields: [
         { name: 'url', label: 'آدرس مرکز ابری', type: 'text', required: false, ltr: true, placeholder: 'https://markaz-….workers.dev', hint: 'آدرس مرکز ابری — یا خالی بگذارید تا با کلید کلادفلر خودکار یافته شود' },
         { name: 'interval_minutes', label: 'همگام‌سازی خودکار (دقیقه)', type: 'number', min: 1, value: '10', hint: 'پیش‌فرض ۱۰ دقیقه — یعنی هر ۱۰ دقیقه یک‌بار؛ کف ۱ دقیقه' },
-        { name: 'secret', label: 'رمز اتصال', type: 'password', ltr: true, hint: desktopSecret ? 'رمز اتصال — یک‌بار در حافظهٔ امن ویندوز ذخیره می‌شود' : 'تنظیم رمز اتصال فقط در نسخهٔ دسکتاپ فعال است' },
+        { name: 'secret', label: 'رمز اتصال', type: 'password', ltr: true, hint: desktopSecret ? 'رمز اتصال — یک‌بار در حافظه امن ویندوز ذخیره می‌شود' : 'تنظیم رمز اتصال فقط در نسخه دسکتاپ فعال است' },
         { name: 'cf_token', label: 'کلید کلادفلر (اختیاری)', type: 'password', ltr: true, hint: 'اگر آدرس را نمی‌دانید فقط کلید را بدهید — مرکزهای ابریِ موجود با مجوز Workers و D1 خودکار یافته می‌شوند؛ کلید ذخیره نمی‌شود' }
       ],
       submitLabel: 'ذخیره و اتصال',
@@ -490,7 +490,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         state.createPhase = 'accounts';
         setResult('info', out.accounts.length > 1
           ? `${fa(out.accounts.length)} حساب روی این کلید پیدا شد — حساب مقصد را انتخاب کنید.`
-          : `حساب «${out.accounts[0].name}» تأیید شد — ادامهٔ ساخت مرکز ابری.`);
+          : `حساب «${out.accounts[0].name}» تأیید شد — ادامه ساخت مرکز ابری.`);
         paint();
       } catch (err) {
         const msg = cloudSetupErrorView(err);
@@ -679,7 +679,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       el('div', { class: 'ob-section__head' },
         el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
           el('h3', { style: { margin: 0 } }, 'اتصال ابری ثبت شد'),
-          el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } }, 'وضعیت زندهٔ اتصال و هم‌گامی دوسویه — جزئیات کامل و کنش‌ها (دریافت و ارسال اطلاعات، حذف اتصال، کلون از ابر) در پنل سلامت است.')
+          el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } }, 'وضعیت زنده اتصال و هم‌گامی دوسویه — جزئیات کامل و کنش‌ها (دریافت و ارسال اطلاعات، حذف اتصال، کلون از ابر) در پنل سلامت است.')
         )
       ),
       el('div', { class: 'card__body--flush' },

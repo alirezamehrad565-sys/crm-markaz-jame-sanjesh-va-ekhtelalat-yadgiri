@@ -130,7 +130,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     }
   });
 
-  it('دروازهٔ درستی ۱ — target_key فقط کلید هدف موجود موتور بالینی', () => {
+  it('دروازه درستی ۱ — target_key فقط کلید هدف موجود موتور بالینی', () => {
     const known = new Set(ALL_TARGETS_INCLUDING_REHAB.map((t) => t.key));
     const rows = A.sql
       .prepare(`SELECT key, target_key FROM pathway_templates WHERE key LIKE 'sys-%'`)
@@ -141,7 +141,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     }
   });
 
-  it('دروازهٔ درستی ۲ — کلید پراپ ارجاعی فقط از پراپ‌های واقعی همان هدف‌ها', () => {
+  it('دروازه درستی ۲ — کلید پراپ ارجاعی فقط از پراپ‌های واقعی همان هدف‌ها', () => {
     const knownProbes = new Set(
       ALL_TARGETS_INCLUDING_REHAB.flatMap((t) => t.probes ?? [])
     );
@@ -161,7 +161,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     expect(probeRefs, 'قالب‌های SLD و بسته‌های نوشتن/حساب 0130 باید پروب مرجع داشته باشند').toBeGreaterThanOrEqual(3);
   });
 
-  it('دروازهٔ درستی ۳ — ابزارهای ارجاعی فقط کلیدهای موجود باتری', () => {
+  it('دروازه درستی ۳ — ابزارهای ارجاعی فقط کلیدهای موجود باتری', () => {
     const rows = A.sql
       .prepare(`SELECT * FROM pathway_templates WHERE key LIKE 'sys-%'`)
       .all() as unknown as TemplateRow[];
@@ -176,7 +176,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     expect(instrumentRefs, 'SNAP-IV/SCARED/ملاکی زبان/فرم‌های SLD ارجاع شده‌اند').toBeGreaterThanOrEqual(6);
   });
 
-  it('دروازهٔ درستی ۴ — لینک کارت‌ها فقط به رکورد موجود بانک تمرین', () => {
+  it('دروازه درستی ۴ — لینک کارت‌ها فقط به رکورد موجود بانک تمرین', () => {
     const rows = A.sql
       .prepare(`SELECT * FROM pathway_templates WHERE key LIKE 'sys-%'`)
       .all() as unknown as TemplateRow[];
@@ -199,7 +199,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     expect(links, 'قالب‌ها کارت‌های واقعی بانک تمرین را لینک کرده‌اند').toBeGreaterThanOrEqual(15);
   });
 
-  it('لینک‌سازی 0131 — شناسهٔ کارتِ بانکِ تولید در لحظهٔ اجرا با عنوان دقیق حل می‌شود؛ بدون کارت، null می‌ماند', () => {
+  it('لینک‌سازی 0131 — شناسه کارتِ بانکِ تولید در لحظه اجرا با عنوان دقیق حل می‌شود؛ بدون کارت، null می‌ماند', () => {
     const before = JSON.parse(
       (A.sql.prepare(`SELECT sessions_json j FROM pathway_templates WHERE key = 'sys-wm-primary'`).get() as { j: string }).j
     ) as SessionJson[];
@@ -211,7 +211,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     const after = JSON.parse(
       (A.sql.prepare(`SELECT sessions_json j FROM pathway_templates WHERE key = 'sys-wm-primary'`).get() as { j: string }).j
     ) as SessionJson[];
-    expect(after[0].items![1].linkId, 'شناسهٔ واقعیِ همان ردیف تازه‌ساخته').toBe('cccccccc-1301-4000-8000-000000000131');
+    expect(after[0].items![1].linkId, 'شناسه واقعیِ همان ردیف تازه‌ساخته').toBe('cccccccc-1301-4000-8000-000000000131');
     expect(after[1].items![2].linkId).toBe('cccccccc-1301-4000-8000-000000000131');
     expect(after[3].items![2].linkId).toBe('cccccccc-1301-4000-8000-000000000131');
     expect(after[0].items![1].done).toBe(false);
@@ -248,7 +248,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     expect(probeItems.length, 'پروب‌های پایش در جلسات seed شده‌اند').toBeGreaterThanOrEqual(3);
   });
 
-  it('idempotency — اجرای دوبارهٔ فایل‌های 0128/0129/0130/0131 روی همان DB ردیف تازه نمی‌سازد', () => {
+  it('idempotency — اجرای دوباره فایل‌های 0128/0129/0130/0131 روی همان DB ردیف تازه نمی‌سازد', () => {
     replaySystemBundle(A.sql);
     const tpl = A.sql.prepare(`SELECT COUNT(*) AS n FROM pathway_templates WHERE key LIKE 'sys-%'`).get() as { n: number };
     const cards = A.sql.prepare(`SELECT COUNT(*) AS n FROM exercises WHERE id LIKE 'cccccccc-8200-4000-8000-0000000002%'`).get() as { n: number };
@@ -319,7 +319,7 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
     }
   });
 
-  it('برچسب پایه فقط در دامنهٔ کلینیک (پیش‌دبستانی تا ششم — الگوی 0084)', () => {
+  it('برچسب پایه فقط در دامنه کلینیک (پیش‌دبستانی تا ششم — الگوی 0084)', () => {
     const rows = A.sql
       .prepare(
         `SELECT DISTINCT g.name FROM exercise_tags t
@@ -329,7 +329,7 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
       )
       .all() as unknown as { name: string }[];
     const allowed = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'پیش‌دبستانی'];
-    for (const r of rows) expect(allowed, `${r.name} خارج از دامنهٔ کلینیک`).toContain(r.name);
+    for (const r of rows) expect(allowed, `${r.name} خارج از دامنه کلینیک`).toContain(r.name);
     expect(rows.length).toBeGreaterThanOrEqual(5);
   });
 });

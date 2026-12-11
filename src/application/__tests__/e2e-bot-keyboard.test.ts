@@ -35,7 +35,7 @@ const CHAT_NONE = 7399;
 const ALI_NID = '3149977797';
 const MANAGER_NID = '3672818690';
 
-describe('دکمه‌های ثابت ناوبری + دربارهٔ مرکز + ارتقای رمز', () => {
+describe('دکمه‌های ثابت ناوبری + درباره مرکز + ارتقای رمز', () => {
   let A: ReturnType<typeof createTestApp>;
 
   beforeAll(async () => {
@@ -49,20 +49,20 @@ describe('دکمه‌های ثابت ناوبری + دربارهٔ مرکز + ا
     expect(res.keyboard).toEqual([['معرفی دانش‌آموز'], ['معرفی مرکز', 'خدمات مرکز'], ['راه‌های ارتباطی', 'احراز هویت'], ['فایل‌های آموزشی'], ['تمرین‌ها و کارت‌ها']]);
   });
 
-  it('دکمهٔ متنی «معرفی مرکز» (مهمان) → متن کامل دربارهٔ مرکز', async () => {
+  it('دکمه متنی «معرفی مرکز» (مهمان) → متن کامل درباره مرکز', async () => {
     const res = await bot(A, tx('معرفی مرکز', CHAT_NONE));
     expect(res.handled).toBe(true);
-    expect(res.reply).toContain('دربارهٔ مرکز');
+    expect(res.reply).toContain('درباره مرکز');
     expect(res.reply).toContain('سنجش و غربالگری');
     expect(res.reply).toContain('توان‌بخشی');
-    expect(res.reply).toContain('مداخلهٔ بهنگام رشدی');
+    expect(res.reply).toContain('مداخله بهنگام رشدی');
     expect(res.keyboard).toEqual([['معرفی دانش‌آموز'], ['معرفی مرکز', 'خدمات مرکز'], ['راه‌های ارتباطی', 'احراز هویت'], ['فایل‌های آموزشی'], ['تمرین‌ها و کارت‌ها']]);
   });
 
-  it('دکمهٔ «خدمات مرکز» (مهمان) → متن چهار خدمت + دکمهٔ «احراز هویت» → راهنمای ورود', async () => {
+  it('دکمه «خدمات مرکز» (مهمان) → متن چهار خدمت + دکمه «احراز هویت» → راهنمای ورود', async () => {
     const services = await bot(A, tx('خدمات مرکز', CHAT_NONE));
     expect(services.reply).toContain('سنجش و غربالگری');
-    expect(services.reply).toContain('مداخلهٔ بهنگام رشدی');
+    expect(services.reply).toContain('مداخله بهنگام رشدی');
     expect(services.keyboard).toEqual([['معرفی دانش‌آموز'], ['معرفی مرکز', 'خدمات مرکز'], ['راه‌های ارتباطی', 'احراز هویت'], ['فایل‌های آموزشی'], ['تمرین‌ها و کارت‌ها']]);
     const contact = await bot(A, tx('راه‌های ارتباطی', CHAT_NONE));
     expect(contact.reply).toContain('تماس');
@@ -72,11 +72,11 @@ describe('دکمه‌های ثابت ناوبری + دربارهٔ مرکز + ا
     expect(auth.keyboard).toEqual([['معرفی دانش‌آموز'], ['معرفی مرکز', 'خدمات مرکز'], ['راه‌های ارتباطی', 'احراز هویت'], ['فایل‌های آموزشی'], ['تمرین‌ها و کارت‌ها']]);
   });
 
-  it('دکمهٔ متنی «درباره ما» و /about هم به همان متن می‌رسد', async () => {
+  it('دکمه متنی «درباره ما» و /about هم به همان متن می‌رسد', async () => {
     const viaLabel = await bot(A, tx('درباره ما', CHAT_NONE));
-    expect(viaLabel.reply).toContain('دربارهٔ مرکز');
+    expect(viaLabel.reply).toContain('درباره مرکز');
     const viaCommand = await bot(A, tx('/about', CHAT_NONE));
-    expect(viaCommand.reply).toContain('دربارهٔ مرکز');
+    expect(viaCommand.reply).toContain('درباره مرکز');
   });
 
   it('ورود خودکار همکار (درمانگر) → کیبورد نقش درمانگر (: + دانش‌آموزان فعال)', async () => {
@@ -101,9 +101,9 @@ describe('دکمه‌های ثابت ناوبری + دربارهٔ مرکز + ا
     ]);
   });
 
-  it('کیبورد نقش‌محور واقعاً کار می‌کند: دکمهٔ «درباره مرکز» متصلِ درمانگر → پاسخ + کیبورد درمانگر', async () => {
+  it('کیبورد نقش‌محور واقعاً کار می‌کند: دکمه «درباره مرکز» متصلِ درمانگر → پاسخ + کیبورد درمانگر', async () => {
     const res = await bot(A, tx('درباره مرکز', CHAT_ALI));
-    expect(res.reply).toContain('دربارهٔ مرکز');
+    expect(res.reply).toContain('درباره مرکز');
     expect(res.keyboard).toEqual([
       ['نوبت‌های من', 'پیگیری‌های من'],
       ['کارت‌های آماده', 'فایل‌های آموزشی'],

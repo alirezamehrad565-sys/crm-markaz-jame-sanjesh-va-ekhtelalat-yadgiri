@@ -3,19 +3,19 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const target = process.argv[2];
 if (!/^\d+\.\d+\.\d+$/.test(target ?? '')) {
-  console.error('مصرف: node scripts/bump-version.mjs <نسخهٔ هدف مثل 1.27.8> [--from 1.27.18]');
+  console.error('مصرف: node scripts/bump-version.mjs <نسخه هدف مثل 1.27.8> [--from 1.27.18]');
   process.exit(1);
 }
 const fromArg = process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1] : null;
 if (process.argv.includes('--from') && !/^\d+\.\d+\.\d+$/.test(fromArg ?? '')) {
-  console.error('--from باید نسخهٔ سه‌نقطه‌ای باشد');
+  console.error('--from باید نسخه سه‌نقطه‌ای باشد');
   process.exit(1);
 }
 
 const versionTs = readFileSync('src/core/version.ts', 'utf8');
 const current = versionTs.match(/APP_VERSION = '([^']+)'/)?.[1];
 if (!current) {
-  console.error('نسخهٔ فعلی از src/core/version.ts خوانده نشد');
+  console.error('نسخه فعلی از src/core/version.ts خوانده نشد');
   process.exit(1);
 }
 const old = fromArg ?? current;
@@ -31,7 +31,7 @@ if (!fromArg && current === target) {
     catch { return false; }
   });
   if (!drift) {
-    console.error(`نسخهٔ فعلی همان ${target} است — چیزی برای بامپ نیست`);
+    console.error(`نسخه فعلی همان ${target} است — چیزی برای بامپ نیست`);
     process.exit(1);
   }
   console.warn(`⚠ version.ts از قبل روی ${target} است — فقط مهرهای دسکتاپ جامانده‌اند؛ صلب رانش (کلاس ۱.۲۷.۸۸)`);

@@ -106,7 +106,7 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
     preserveAspectRatio: 'xMidYMid meet',
     class: 'chart__svg',
     role: 'img',
-    'aria-label': `نمودار ستونی نوبت‌ها در ${fa(points.length)} روز؛ بیشینهٔ روزانه ${valueFormatter(max)}`,
+    'aria-label': `نمودار ستونی نوبت‌ها در ${fa(points.length)} روز؛ بیشینه روزانه ${valueFormatter(max)}`,
   });
   const desc = svg('desc');
   desc.textContent = `ستون‌های نوبت روزانه؛${hasCancelled ? ' بخش کهرباییِ هر ستون سهم لغوشده است.' : ''}`;
@@ -170,7 +170,7 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
   });
 
   if (hasCancelled) {
-    wrap.appendChild(el('p', { class: 'chart__caption' }, 'بخش کهربایی هر ستون: نوبت‌های لغوشدهٔ همان روز'));
+    wrap.appendChild(el('p', { class: 'chart__caption' }, 'بخش کهربایی هر ستون: نوبت‌های لغوشده همان روز'));
   }
 
   if (W > 640) {

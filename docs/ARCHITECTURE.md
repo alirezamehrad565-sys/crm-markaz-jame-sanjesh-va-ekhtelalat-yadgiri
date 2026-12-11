@@ -1,11 +1,11 @@
-# سند معماری سامانهٔ مرکز جامع سنجش و اختلالات یادگیری
+# سند معماری سامانه مرکز جامع سنجش و اختلالات یادگیری
 
 > **ساختار انتشار (دولایه):**
 > - **`worker/bundle.js`** (۲.۳MB) — باندل بک‌اند استقراری؛ همان چیزی که روی Cloudflare اجرا می‌شود.
-> - **`worker/entry.js`** — نقطهٔ ورود نشر (`main` در wrangler.toml): فقط مسیرهای `/api/scoring/*` را به لایهٔ امتیاز می‌دهد و بقیه را بی‌تغییر به باندل می‌سپارد؛ `scheduled` هم عبوری است.
-> - **`worker/scoring.js`** — لایهٔ امتیاز سراسری — (فقط-خواندنی، پروجکشن زندهٔ `audit_log` + جدول‌های محتوا، `SCORING_EPOCH`، سقف فعالیت اداری) — تک‌سورس این لایه همین فایل JS است.
-> - **`src/`** — سورس TypeScript ماژول‌ها + هارنس تست (`src/test/`) و تست‌های e2e: اعتبار رفتارهای پایدار (حضور، نوبت، پیگیری، فرم‌ساز، تمرین، بات، امتیاز). تایپ‌چک `tsc --noEmit` از **صفر خطا** است و مجموعهٔ تست ۱۳۷۶/۱۳۷۶ سبز.
-> - **تغییر رفتار بک‌اند** روی `worker/*.js` اعمال و با مجموعهٔ تست `src/` راستی‌آزمایی می‌شود؛ بخش‌های این سند که الگوها و قراردادهای `src/` را توصیف می‌کنند مرجع طراحی ماژول‌هاست.
+> - **`worker/entry.js`** — نقطه ورود نشر (`main` در wrangler.toml): فقط مسیرهای `/api/scoring/*` را به لایه امتیاز می‌دهد و بقیه را بی‌تغییر به باندل می‌سپارد؛ `scheduled` هم عبوری است.
+> - **`worker/scoring.js`** — لایه امتیاز سراسری — (فقط-خواندنی، پروجکشن زنده `audit_log` + جدول‌های محتوا، `SCORING_EPOCH`، سقف فعالیت اداری) — تک‌سورس این لایه همین فایل JS است.
+> - **`src/`** — سورس TypeScript ماژول‌ها + هارنس تست (`src/test/`) و تست‌های e2e: اعتبار رفتارهای پایدار (حضور، نوبت، پیگیری، فرم‌ساز، تمرین، بات، امتیاز). تایپ‌چک `tsc --noEmit` از **صفر خطا** است و مجموعه تست ۱۳۷۶/۱۳۷۶ سبز.
+> - **تغییر رفتار بک‌اند** روی `worker/*.js` اعمال و با مجموعه تست `src/` راستی‌آزمایی می‌شود؛ بخش‌های این سند که الگوها و قراردادهای `src/` را توصیف می‌کنند مرجع طراحی ماژول‌هاست.
 
 > **محدوده این سند:** لایه‌بندی، قرارداد بین ماژول‌ها، و انضباط نوبت‌دهی به‌عنوان اولین ماژول دامنه.
 > فیچرهای بعدی (گزارش‌گیری، کمیته جایابی) هر کدام در زمان خودشان به‌عنوان ماژول مستقل اضافه می‌شوند و این سند را تغییر نمی‌دهند، بلکه طبق الگوی آن ساخته می‌شوند.
@@ -307,10 +307,10 @@ export function registerRoutes(app: AppHono, service: AppointmentService): void;
 appointmentRoutes(app, services.appointments);
 ```
 
-**تثبیت قرارداد (sdt158 — ADR-012، بستن architecture-004 با گزینهٔ الف):** این الگو قاعدهٔ رسمی است و «routes.ts در دامنه» نقض مرز نیست — ممیز رقیب همین را مستند کرده بود و هزینهٔ باقی‌مانده (جفت‌شدگی به Hono در ۲۸ ماژول + نبود نقطهٔ واحد کشف) با رجیستری سبک پاس شد:
+**تثبیت قرارداد (sdt158 — ADR-012، بستن architecture-004 با گزینه الف):** این الگو قاعده رسمی است و «routes.ts در دامنه» نقض مرز نیست — ممیز رقیب همین را مستند کرده بود و هزینه باقی‌مانده (جفت‌شدگی به Hono در ۲۸ ماژول + نبود نقطه واحد کشف) با رجیستری سبک پاس شد:
 
-- **نقطهٔ واحد کشف مسیرها** = `docs/route-registry.json` (ماشین‌ساخته؛ ۴۴۱ ثبت در ۵۶ ماژول) — گیت `check:route-registry` (`scripts/check-route-registry.mjs`) با اسکن سورس هر واگرایی را می‌گیرد (در CI و سوئیت). `--update` برای تازه‌سازی پس از بررسی.
-- ستون `zone` از محل فراخوانی register در `api-routing/routes.ts` مشتق می‌شود، نه حدس دستی: `public` (زنجیرهٔ پیش از گیت auth + دو mount زیراپ)، `protected`، `public+protected`، `router` (خود فایل رجیستری)، `games-worker` (ورکر مستقل بازی‌ها).
+- **نقطه واحد کشف مسیرها** = `docs/route-registry.json` (ماشین‌ساخته؛ ۴۴۱ ثبت در ۵۶ ماژول) — گیت `check:route-registry` (`scripts/check-route-registry.mjs`) با اسکن سورس هر واگرایی را می‌گیرد (در CI و سوئیت). `--update` برای تازه‌سازی پس از بررسی.
+- ستون `zone` از محل فراخوانی register در `api-routing/routes.ts` مشتق می‌شود، نه حدس دستی: `public` (زنجیره پیش از گیت auth + دو mount زیراپ)، `protected`، `public+protected`، `router` (خود فایل رجیستری)، `games-worker` (ورکر مستقل بازی‌ها).
 - مسیرهای `/public/*` ثبت‌شده در گروه protected (پرکردن رویداد، rum، client-errors) «عمومیِ مؤثر»اند — گیت auth/nاظر فقط `/api/*` را می‌گیرند؛ رجیستری همین را با خودِ مسیر شفاف نگه می‌دارد.
 
 ### ۴.۴ الگوی Module Dependencies (Dependency Injection)
@@ -688,19 +688,19 @@ export interface DashboardService {
 | جدول | مایگریشن | توضیح |
 |------|----------|-------|
 | document_requests، student_received_docs | 0059 | درخواست مدرک از خانواده (فرم عمومی) + مدارک دریافتی — وضعیت sent→received→closed |
-| student_teachers | 0062 | نگاشت چندمعلمهٔ دانش‌آموز (نام/مدرسه/پایه) |
+| student_teachers | 0062 | نگاشت چندمعلمه دانش‌آموز (نام/مدرسه/پایه) |
 | knowledge_attachments | 0063 | پیوست‌های مقاله‌های پایگاه دانش |
 | clearbook_plans، clearbook_entries، clearbook_entry_tags، clearbook_attachments | 0071 | کلر بوک: تقویم اجرایی + خط زمانی فعالیت‌ها با پیوست (مدیر/منشی) |
 | docs، docs_files | 0072 | نمون‌برگ‌ها و اسناد خام — مخزن فایل‌های اداری (مدیر/منشی) |
 | finance_budgets، finance_invoices، finance_invoice_files، finance_donations | 0073 | بودجه و مالی: فاکتور هزینه + کمک خانواده‌ها + تراز بودجه (فقط مدیر) |
 
-> 0060/0061 و 0066 تا 0070 محتوای فرم‌ها و seed رویدادسازند (بدون جدول جدید)، 0074 ستون `category` جدول docs را به طبقه‌بندی ۷گانهٔ مرکز نگاشت کرد و 0070 دو جدول «بستهٔ جامع» آزمایشی را DROP کرد. مایگریشن 0065 (خط پایهٔ پروتکل cogperf) در از مخزن حذف شد؛ ردیفش در پروداکشن باقی است (شرح در MIGRATIONS.md).
+> 0060/0061 و 0066 تا 0070 محتوای فرم‌ها و seed رویدادسازند (بدون جدول جدید)، 0074 ستون `category` جدول docs را به طبقه‌بندی ۷گانه مرکز نگاشت کرد و 0070 دو جدول «بسته جامع» آزمایشی را DROP کرد. مایگریشن 0065 (خط پایه پروتکل cogperf) در از مخزن حذف شد؛ ردیفش در پروداکشن باقی است (شرح در MIGRATIONS.md).
 
 ---
 
 ## بخش ۹ — قرارداد API هر ماژول
 
-> ۱.۲۷.۸۱ (sdt158): فهرست زندهٔ ماشین‌ساختهٔ همهٔ ۴۴۱ ثبت مسیر در `docs/route-registry.json` است (نقطهٔ واحد کشف — گیت `check:route-registry`)؛ جداول این بخش مرجعِ قراردادیِ درخواست/پاسخ‌اند و شمارش‌شان تضمین‌شده نیست.
+> ۱.۲۷.۸۱ (sdt158): فهرست زنده ماشین‌ساخته همه ۴۴۱ ثبت مسیر در `docs/route-registry.json` است (نقطه واحد کشف — گیت `check:route-registry`)؛ جداول این بخش مرجعِ قراردادیِ درخواست/پاسخ‌اند و شمارش‌شان تضمین‌شده نیست.
 
 ### ۹.۱ appointment-core — Endpoints
 
@@ -715,7 +715,7 @@ export interface DashboardService {
 | POST | /api/appointments/:id/cancel | { version } | 200: { data } | 404, 409 |
 | POST | /api/appointments/:id/students | { student_id, facet_id? } | 204 | 404, 409 |
 | DELETE | /api/appointments/:id/students/:studentId | — | 204 | 404 |
-| POST | /api/appointments/copy-week | { source_week_start, target_week_start, staff_id?, dry_run? } — هر دو باید شنبه باشند (مرز هفتهٔ تقویم؛ ۱.۲۷.۴۸) | 200: { batchId?, copied, conflicts } | 400 |
+| POST | /api/appointments/copy-week | { source_week_start, target_week_start, staff_id?, dry_run? } — هر دو باید شنبه باشند (مرز هفته تقویم؛ ۱.۲۷.۴۸) | 200: { batchId?, copied, conflicts } | 400 |
 | POST | /api/appointments/copy-week/:batchId/undo | — | 200: { removed } | 404, 409 |
 
 ### ۹.۲ attendance — Endpoints
@@ -1201,7 +1201,7 @@ npx wrangler deploy
 - [ ] `npx vitest run` همه pass.
 - [ ] هیچ migration جدیدی که اعمال نشده.
 - [ ] git status clean.
-- [ ] اگر فرانت تغییر کرده: `?v=` در index.html به نسخهٔ جدید bump شود.
+- [ ] اگر فرانت تغییر کرده: `?v=` در index.html به نسخه جدید bump شود.
 
 ### ۱۲.۶ مدیریت کش و هدرهای امنیتی
 
@@ -1214,31 +1214,31 @@ npx wrangler deploy
 | `/assets/js/*`، `/assets/css/*` | `public, max-age=300, must-revalidate` | importهای داخلی `?v=` ندارند — کش بلند مدت خطر ماژول کهنه دارد |
 | `/favicon.png` | `public, max-age=86400` | نام ثابت، به‌ندرت عوض می‌شود |
 | `/downloads/*` | `no-cache` | zip نسخه‌دار (نام جدید)؛ pdf/html به‌روزشونده؛ revalidate = 304 |
-| `/api/*` | `no-store` | قانون ۱۸ — دادهٔ پویا و شخصی |
+| `/api/*` | `no-store` | قانون ۱۸ — داده پویا و شخصی |
 | `/public/exercise-files/*` | `private, no-store` | فایل شخصی خانواده با لینک امضاشده |
 | `/public/announcements` | `public, max-age=60` | بنر غیرحساس صفحه ورود |
 | `/health` | `no-store` | وضعیت زیرساخت |
 
 **پیاده‌سازی:** استاتیک از فایل `public/_headers` (Workers Assets — خودش سرو نمی‌شود)؛ API/عمومی از middleware سراسری در `api-routing/index.ts` (۶ هدر امنیتی + سیاست کش هر مسیر). ورودی‌های index.html (`۴ CSS` + `app.js`) با `?v=X.Y.Z` نسخه‌دارند — **با هر انتشار فرانت باید bump شوند**. عمداً Service Worker نداریم تا به‌روزرسانی بدون تأخیر باشد.
 
-**هدرهای امنیتی (همهٔ پاسخ‌ها):** `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `X-Frame-Options: DENY` · `Permissions-Policy: camera=, microphone=, geolocation=` · `Cross-Origin-Opener-Policy: same-origin` · `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+**هدرهای امنیتی (همه پاسخ‌ها):** `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `X-Frame-Options: DENY` · `Permissions-Policy: camera=, microphone=, geolocation=` · `Cross-Origin-Opener-Policy: same-origin` · `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
 
-### ۱۲.۷ نقشهٔ ماژول‌های سامانه
+### ۱۲.۷ نقشه ماژول‌های سامانه
 
 | ماژول | لایه | مسئولیت |
 |-------|------|---------|
-| student-profile | domain | پروندهٔ دانش‌آموز، مدارس/کلاس، پیوست‌ها |
+| student-profile | domain | پرونده دانش‌آموز، مدارس/کلاس، پیوست‌ها |
 | appointment-core | domain | نوبت‌دهی، تقویم هفتگی، کپی از هفته |
 | conflict-engine | domain | تشخیص و هشدار تداخل نوبت |
 | attendance | domain | حضور و غیاب کارکنان و دانش‌آموزان |
-| working-hours | domain | ساعات کاری و شبکهٔ ۱۵ دقیقه‌ای نوبت |
+| working-hours | domain | ساعات کاری و شبکه ۱۵ دقیقه‌ای نوبت |
 | working-day | domain | بورد روز کاری و یادداشت‌ها |
 | waitlist | domain | لیست انتظار و تبدیل اتمیک به نوبت |
-| assessments / screening | domain | پروندهٔ ارزیابی، غربالگری، باتری‌های سنجش |
+| assessments / screening | domain | پرونده ارزیابی، غربالگری، باتری‌های سنجش |
 | clinical-engine | domain | موتور بالینی: قواعد، روایت، اهداف مداخله |
 | ot-engine | domain | چک‌لیست‌های کاردرمانی و بررسی علمی |
 | case-events | domain | رویدادساز: فرم/پرسش‌نامه/چک‌لیست برای خانواده و معلم |
-| exercise-bank | domain | بانک تمرین، کاربرگ، بازی آنلاین، حلقهٔ تکلیف |
+| exercise-bank | domain | بانک تمرین، کاربرگ، بازی آنلاین، حلقه تکلیف |
 | followups | domain | پیگیری‌های بالینی و عملیاتی |
 | todos | domain | کارهای داخلی هماهنگی منشی و مدیر |
 | tags | domain | برچسب‌گذاری مشترک |
@@ -1246,7 +1246,7 @@ npx wrangler deploy
 | committee | domain | جلسات و مصوبات کمیسیون |
 | staff | domain | کارکنان و نقش‌ها |
 | announcements | domain | اعلان مدیر (بنر ورود، پنل، بات) |
-| wechsler-engine | domain | نیم‌رخ وکسلر: تحلیل نمرهٔ خام و نیم‌رخ W4 |
+| wechsler-engine | domain | نیم‌رخ وکسلر: تحلیل نمره خام و نیم‌رخ W4 |
 | case-formulation | domain | فرمولاسیون بالینی: هم‌گرایی شواهد و فرضیه‌های رتبه‌بندی‌شده |
 | clearbook | domain | کلر بوک مرکز: خط زمانی فعالیت‌ها (عکس/مستند) + تقویم اجرایی |
 | document-requests | domain | درخواست مدرک از خانواده (فرم عمومی، sent→received→closed) |
@@ -1257,11 +1257,11 @@ npx wrangler deploy
 | search | application | جستجوی سراسری |
 | student-timeline | application | تایم‌لاین رویدادهای پرونده |
 | session-notes | application | گزارش جلسه و اقدام بعدی |
-| special-needs | application | نیازهای ویژه و برنامهٔ حمایتی |
+| special-needs | application | نیازهای ویژه و برنامه حمایتی |
 | settings | application | تنظیمات مرکز |
 | keys | application | کلیدهای API با قطع فلگی |
-| notify | application | یادآوری‌ها، خلاصهٔ روز، ربات نقش‌آگاه |
+| notify | application | یادآوری‌ها، خلاصه روز، ربات نقش‌آگاه |
 | auth | application | صفحه ورود و نشست پنل |
 | http | application | زیرساخت پاسخ/خطای HTTP |
-| api-routing | application | اتصال همهٔ ماژول‌ها به ورودی Worker |
-| shared / db / auth / audit / errors / logger / storage / notify | core | زیرساخت مشترک لایهٔ ۱ |
+| api-routing | application | اتصال همه ماژول‌ها به ورودی Worker |
+| shared / db / auth / audit / errors / logger / storage / notify | core | زیرساخت مشترک لایه ۱ |

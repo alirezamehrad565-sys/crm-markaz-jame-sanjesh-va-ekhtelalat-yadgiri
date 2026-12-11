@@ -1,16 +1,16 @@
-# نقشهٔ فایل‌ها — توضیح تک‌تک فایل‌ها و پوشه‌ها
+# نقشه فایل‌ها — توضیح تک‌تک فایل‌ها و پوشه‌ها
 
 راهنمای فارسی ساختار مخزن. برای معماری مفهومی [`ARCHITECTURE.md`](./ARCHITECTURE.md) را ببینید.
 
-## ریشهٔ پروژه
+## ریشه پروژه
 
 | فایل | توضیح |
 |------|-------|
 | `README.md` | معرفی سامانه، ماژول‌ها، راه‌اندازی محلی و استقرار |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها بر اساس Keep a Changelog |
+| `CHANGELOG.md` | تاریخچه نسخه‌ها بر اساس Keep a Changelog |
 | `LICENSE` | مجوز MIT |
 | `package.json` | وابستگی‌ها (hono، zod) و اسکریپت‌های npm (dev/test/typecheck/migrate/…) |
-| `package-lock.json` | قفل دقیق نسخهٔ وابستگی‌ها برای نصب تکرارپذیر (`npm ci`) |
+| `package-lock.json` | قفل دقیق نسخه وابستگی‌ها برای نصب تکرارپذیر (`npm ci`) |
 | `tsconfig.json` | پیکربندی TypeScript strict با alias های `@core/@domain/@application` |
 | `vitest.config.ts` | پیکربندی اجرای تست‌های واحد و e2e (محیط workers) |
 | `wrangler.toml` | پیکربندی Cloudflare Workers: ورودی، assets، D1، cron ها، متغیرها و secrets |
@@ -20,26 +20,26 @@
 
 > هر ماژول ساختار استاندارد دارد: `types.ts` (تایپ‌ها) · `pure.ts` (منطق محض) · `service.ts` (سرویس) · `routes.ts` (مسیرهای REST) · `index.ts` (barrel) · `README.md` (سند ماژول).
 
-### `src/core/` — لایهٔ ۱: زیرساخت مشترک (وابسته به هیچ ماژولی نیست)
+### `src/core/` — لایه ۱: زیرساخت مشترک (وابسته به هیچ ماژولی نیست)
 
 | فایل/پوشه | توضیح |
 |-----------|-------|
-| `core/shared/` | ابزارهای مشترک: `time.ts` (منطقهٔ زمانی تهران و مرز روزها)، `national-id.ts` (کدملی)، `schemas.ts` (اسکیمای Zod)، `constants.ts`، `types.ts`، `features.ts` (کلیدهای فیچر) |
+| `core/shared/` | ابزارهای مشترک: `time.ts` (منطقه زمانی تهران و مرز روزها)، `national-id.ts` (کدملی)، `schemas.ts` (اسکیمای Zod)، `constants.ts`، `types.ts`، `features.ts` (کلیدهای فیچر) |
 | `core/db/` | کلاینت D1 و helper های کوئری (`client.ts`) |
 | `core/auth/` | احراز هویت هسته: `jwt.ts` (توکن پنل)، `session-jwt.ts`، `password.ts` (هش رمز)، `login.ts` (ورود با تلاش‌محدود)، `api-keys.ts`، `middleware.ts` (گارد نقش)، `runtime-secret.ts` (خواندن امن secret)، `staff.ts` |
 | `core/audit/` | ثبت رخدادهای audit به‌صورت append-only (`writer.ts`) |
 | `core/errors/` | کلاس‌های خطای تایپ‌دار (۴xx/۵xx ساخت‌یافته) |
-| `core/logger/` | لاگر ساخت‌یافتهٔ Worker |
-| `core/notify/` | هستهٔ اعلان: `bale/` (کلاینت بات بله: `client.ts`، `webhook.ts`، `media.ts`)، `templates.ts` (قالب پیام‌ها)، `service.ts` (صف/ارسال/dedup)، `repository.ts`، `internal-channel.ts` |
+| `core/logger/` | لاگر ساخت‌یافته Worker |
+| `core/notify/` | هسته اعلان: `bale/` (کلاینت بات بله: `client.ts`، `webhook.ts`، `media.ts`)، `templates.ts` (قالب پیام‌ها)، `service.ts` (صف/ارسال/dedup)، `repository.ts`، `internal-channel.ts` |
 | `core/storage/` | ذخیره‌سازی فایل: `d1-store.ts` (پیش‌فرض، سقف ۵۱۲KB)، `r2-store.ts` (ظرفیت بالا)، `chunked-d1-store.ts` (فایل تکه‌تکه) |
-| `core/version.ts` | تک‌منبع نسخهٔ سامانه (`APP_VERSION`) — با package.json و index.html هم‌گام |
+| `core/version.ts` | تک‌منبع نسخه سامانه (`APP_VERSION`) — با package.json و index.html هم‌گام |
 
-### `src/domain/` — لایهٔ ۲: منطق دامنه (یکی ماژول به‌ازای هر حوزهٔ کاری)
+### `src/domain/` — لایه ۲: منطق دامنه (یکی ماژول به‌ازای هر حوزه کاری)
 
 | ماژول | توضیح |
 |-------|-------|
-| `student-profile/` | پروندهٔ دانش‌آموز: CRUD، مدارس/کلاس/معلم، تاریخچهٔ تحصیلی (`repository.ts` دسترسی داده) |
-| `appointment-core/` | هستهٔ نوبت‌دهی: ساخت/ویرایش/لغو، `week-copy.ts` (کپی هفته)، قواعد شبکهٔ ۱۵ دقیقه‌ای |
+| `student-profile/` | پرونده دانش‌آموز: CRUD، مدارس/کلاس/معلم، تاریخچه تحصیلی (`repository.ts` دسترسی داده) |
+| `appointment-core/` | هسته نوبت‌دهی: ساخت/ویرایش/لغو، `week-copy.ts` (کپی هفته)، قواعد شبکه ۱۵ دقیقه‌ای |
 | `conflict-engine/` | موتور تشخیص تداخل نوبت‌ها (هشدار نرم) |
 | `working-hours/` | ساعات کاری مرکز و درمانگرها + `rules.ts` قواعد تولید اسلات |
 | `working-day/` | بورد روز کاری: یادداشت‌ها و وضعیت عملیاتی |
@@ -56,33 +56,33 @@
 | `knowledge/` | پایگاه دانش داخلی مرکز |
 | `staff/` | کارکنان، نقش‌ها و پوزیشن‌ها |
 | `announcements/` | اعلان مدیر: بنر ورود + پنل |
-| `committee/` | کمیسیون: جلسات و مصوبات روی پروندهٔ ارزیابی |
-| `wechsler-engine/` | نیم‌رخ وکسلر: تحلیل نمرهٔ خام و نیم‌رخ W4 |
+| `committee/` | کمیسیون: جلسات و مصوبات روی پرونده ارزیابی |
+| `wechsler-engine/` | نیم‌رخ وکسلر: تحلیل نمره خام و نیم‌رخ W4 |
 | `case-formulation/` | فرمولاسیون بالینی: هم‌گرایی شواهد و فرضیه‌های رتبه‌بندی‌شده |
 | `clearbook/` | کلر بوک مرکز: خط زمانی فعالیت‌ها + تقویم اجرایی سالانه |
 | `document-requests/` | درخواست مدرک از خانواده (فرم عمومی) با وضعیت sent→received→closed |
 | `docs/` | نمون‌برگ‌ها و اسناد خام: مخزن فایل‌های اداری با ۷ دسته (مدیر/منشی) |
 | `finance/` | بودجه و مالی مرکز: فاکتور، کمک خانواده‌ها، تراز بودجه (فقط مدیر) |
 
-### `src/application/` — لایهٔ ۳: سرویس‌های کاربردی و HTTP
+### `src/application/` — لایه ۳: سرویس‌های کاربردی و HTTP
 
 | ماژول | توضیح |
 |-------|-------|
-| `api-routing/` | نقطهٔ اتصال همهٔ ماژول‌ها به ورودی Worker (composition root) |
+| `api-routing/` | نقطه اتصال همه ماژول‌ها به ورودی Worker (composition root) |
 | `auth/` | ورود پنل و نشست کاربر |
 | `dashboard/` | KPI ها، جمع‌بندی‌ها و هدف غربالگری (`kpis.ts`, `screening-goal.ts`) |
 | `reports/` | گزارش دوره، تحلیل پیشرفته، گزارش مدارس (`pure.ts` محاسبات محض) |
 | `search/` | جستجوی سراسری چندموجودیتی |
-| `student-timeline/` | تایم‌لاین یکپارچهٔ رویدادهای پرونده |
+| `student-timeline/` | تایم‌لاین یکپارچه رویدادهای پرونده |
 | `session-notes/` | گزارش جلسه و اقدام بعدی |
-| `special-needs/` | برنامهٔ نیازهای ویژه |
+| `special-needs/` | برنامه نیازهای ویژه |
 | `settings/` | تنظیمات مرکز |
 | `keys/` | کلیدهای API با قطع فلگی |
-| `notify/` | اعلان‌های کاربردی: `service.ts` (هستهٔ صف و مونتاژ)، `context.ts` (سبد وابستگی‌ها)، `senders.ts` (اعلان‌های نوبت/گزارش/حضور/تمرین)، `reminders.ts` (یادآوری نوبت)، `digest.ts` (خلاصهٔ روز)، `batch.ts` (ساعت ارسال)، `lifecycle.ts`، زیرساخت بات: `bot-links.ts`، `bot-commands.ts`، `routes.ts`، و بات‌های نقش‌آگاه: `awareness-bot.ts`، `case-events-bot.ts`، `exercise-bank-bot.ts`، `exercise-submission-bot.ts` |
+| `notify/` | اعلان‌های کاربردی: `service.ts` (هسته صف و مونتاژ)، `context.ts` (سبد وابستگی‌ها)، `senders.ts` (اعلان‌های نوبت/گزارش/حضور/تمرین)، `reminders.ts` (یادآوری نوبت)، `digest.ts` (خلاصه روز)، `batch.ts` (ساعت ارسال)، `lifecycle.ts`، زیرساخت بات: `bot-links.ts`، `bot-commands.ts`، `routes.ts`، و بات‌های نقش‌آگاه: `awareness-bot.ts`، `case-events-bot.ts`، `exercise-bank-bot.ts`، `exercise-submission-bot.ts` |
 | `http/` | زیرساخت پاسخ/خطای HTTP (`responses.ts`, `error-handler.ts`) |
 
 ### `src/index.ts`
-نقطهٔ ورود سورس TypeScript ماژول‌های سامانه — همراه با مجموعهٔ کامل تست‌ها.
+نقطه ورود سورس TypeScript ماژول‌های سامانه — همراه با مجموعه کامل تست‌ها.
 
 ### تست‌ها
 - `src/application/__tests__/` — ۹۰ فایل تست واحد و e2e (با D1 شبیه‌سازی‌شده)
@@ -93,18 +93,18 @@
 
 | فایل | توضیح |
 |------|-------|
-| `entry.js` | ورودی دولایه: مسیرهای `/api/scoring/*` به لایهٔ امتیاز، بقیه به باندل؛ `scheduled` (cron) عبوری |
+| `entry.js` | ورودی دولایه: مسیرهای `/api/scoring/*` به لایه امتیاز، بقیه به باندل؛ `scheduled` (cron) عبوری |
 | `bundle.js` | بک‌اند کامل سامانه (Hono + D1) — باندل استقراری |
-| `scoring.js` + `scoring.d.ts` | لایهٔ امتیاز سراسری: پروجکشن فقط-خواندنی از audit_log + جدول‌های محتوا |
+| `scoring.js` + `scoring.d.ts` | لایه امتیاز سراسری: پروجکشن فقط-خواندنی از audit_log + جدول‌های محتوا |
 
 ## `public/` — پنل مدیریت (SPA بدون bundler)
 
 | فایل/پوشه | توضیح |
 |-----------|-------|
-| `index.html` | پوستهٔ اپ: منو، سایدبار، لودینگ ماژول‌ها با `?v=` نسخه |
+| `index.html` | پوسته اپ: منو، سایدبار، لودینگ ماژول‌ها با `?v=` نسخه |
 | `manifest.webmanifest` + `sw.js` | PWA: مانیفست و سرویس‌ورکر |
 | `_headers` | هدرهای امنیتی/کش Cloudflare Pages-استایل |
-| `assets/play/` | پخش‌کنندهٔ کودک (۱.۲۵.۰۸ — جدا از SPA پرسنلی): `play.js` (حلقهٔ آیتم←پاسخ←بازخورد، ساعت واکنش با توقف روی پنهان‌شدن برگه، تلاش دوبارهٔ شبکه)، `play.css` (قواعد حسی §۹)، `kinds/gonogo.js` (بازی گو/نوگو وکتوری بی‌صدا)، `engine/` (موتور شش‌ماژولی فاز ۳: machine/timing/response/trials/session/scoring) و `preview.js` (پیش‌نمایش فقط-پرسنلی ۱.۲۵.۲۰ — تک‌نقطهٔ شبکهٔ خودش به `/api/play/preview/`، صفر نوشتن) — صفحات میزبان `/m/:token` و `/play/preview/:token` از page.ts سمت سرور رندر می‌شوند |
+| `assets/play/` | پخش‌کننده کودک (۱.۲۵.۰۸ — جدا از SPA پرسنلی): `play.js` (حلقه آیتم←پاسخ←بازخورد، ساعت واکنش با توقف روی پنهان‌شدن برگه، تلاش دوباره شبکه)، `play.css` (قواعد حسی §۹)، `kinds/gonogo.js` (بازی گو/نوگو وکتوری بی‌صدا)، `engine/` (موتور شش‌ماژولی فاز ۳: machine/timing/response/trials/session/scoring) و `preview.js` (پیش‌نمایش فقط-پرسنلی ۱.۲۵.۲۰ — تک‌نقطه شبکه خودش به `/api/play/preview/`، صفر نوشتن) — صفحات میزبان `/m/:token` و `/play/preview/:token` از page.ts سمت سرور رندر می‌شوند |
 | `assets/css/` | `tokens.css` (متغیرهای تم)، `base.css`، `components.css`، `views.css` (دارک‌مود و موبایل داخل همه) |
 | `assets/img/` | لوگو و آیکون‌های PWA |
 | `assets/js/ui.js` | کامپوننت‌های پایه: مودال، toast، tabs، فرم‌ساز |
@@ -115,7 +115,7 @@
 | `assets/js/format.js` | قالب‌بندی تاریخ جلالی/اعداد/پول |
 | `assets/js/charts.js` | نمودارهای ستونی/دونات SVG خام |
 | `assets/js/theme-boot.js` | تم روشن/تاریک (بدون فلش لودینگ) |
-| `assets/js/login.js` | صفحهٔ ورود |
+| `assets/js/login.js` | صفحه ورود |
 | `assets/js/global-search.js` | جستجوی سراسری (Ctrl+K) |
 | `assets/js/jalali-picker.js` | تقویم جلالی انتخاب تاریخ |
 | `assets/js/clinical-content.js` | تک‌منبع محتوای مسیر بالینی (انواع آیتم جلسه و…) |
@@ -149,6 +149,6 @@
 | `update-remote.mjs` | استقرار امن چهارگامی: پیش‌پرواز → پشتیبان D1 → مایگریشن → deploy → تأیید |
 | `build-bundle.mjs` | ساخت باندل انتشار zip (بدون node_modules/backups) |
 | `bootstrap.sql` | روز صفر: فقط حساب مدیر (رمز از آرگومان/متغیر) |
-| `seed-dev.sql` | دادهٔ آزمایشی ساختگی برای dev محلی |
+| `seed-dev.sql` | داده آزمایشی ساختگی برای dev محلی |
 | `seed-schools.mjs` | درج مدارس از CSV روی استقرار هدف (بدون اعتبار پیش‌فرض) |
 | `seed-classes-teachers.mjs` | seed کلاس‌ها و معلم‌های هر مدرسه |

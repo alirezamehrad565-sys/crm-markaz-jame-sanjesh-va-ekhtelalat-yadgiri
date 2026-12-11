@@ -7,7 +7,7 @@ const ROOT = join(__dirname, '../..');
 const JS = join(ROOT, 'public/assets/js');
 const read = (p: string) => readFileSync(join(JS, p), 'utf8');
 
-describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواستهٔ کارفرما', () => {
+describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواسته کارفرما', () => {
   const app = read('app.js');
   const ui = read('ui.js');
   const bug = read('views/bug-report.js');
@@ -31,7 +31,7 @@ describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواستهٔ کارفرم�
     expect(SHIFT_BREAK_MINUTE).toBe(13 * 60);
   });
 
-  test('③ توکن بات از کاربر + «دربارهٔ مرکز» قابل ویرایش + کشوی کم‌رنگ توضیح', () => {
+  test('③ توکن بات از کاربر + «درباره مرکز» قابل ویرایش + کشوی کم‌رنگ توضیح', () => {
     expect(settings).toMatch(/api\.put\('\/api\/settings\/bot-token', \{ token \}\)/);
     expect(settings).toMatch(/api\.put\('\/api\/settings\/bot-token', \{ clear: true \}\)/);
     expect(settings).toMatch(/openBotAboutForm/);
@@ -42,7 +42,7 @@ describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواستهٔ کارفرم�
     expect(settings).toMatch(/'توضیح اعلان‌ها'/);
   });
 
-  test('④ دفتر حضور: فقط روزهای کاری هر همکار (نقشهٔ weekday از /api/working-hours)', () => {
+  test('④ دفتر حضور: فقط روزهای کاری هر همکار (نقشه weekday از /api/working-hours)', () => {
     expect(reports).toMatch(/function buildStaffWorkdaysMap\(workHours\)/);
     expect(reports).toMatch(/api\.get\('\/api\/working-hours'\)/);
     expect(reports).toMatch(/wd\.has\(iranianWeekdayOfYmd\(d\)\)/);

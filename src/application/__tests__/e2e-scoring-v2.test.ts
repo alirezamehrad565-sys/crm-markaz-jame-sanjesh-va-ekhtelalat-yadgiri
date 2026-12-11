@@ -44,7 +44,7 @@ describe('seedهای ارتقایافته (روان‌سنجی v2) — ۱.۲۵.�
     expect(sdq.bands?.every((b) => b.color && b.advice)).toBe(true);
   });
 
-  it('غربال چندگزینه‌ای قدیمی (quick-multi-v1) بازنشسته شده — رکوردش با ملاک‌هایش می‌ماند (جانشین: بستهٔ کامل خانواده)', async () => {
+  it('غربال چندگزینه‌ای قدیمی (quick-multi-v1) بازنشسته شده — رکوردش با ملاک‌هایش می‌ماند (جانشین: بسته کامل خانواده)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const all = dataOf<TypeRow[]>(await m.get('/api/case-events/types'));
@@ -71,7 +71,7 @@ describe('فرم‌ساز v2: اعتبارسنجی و ساخت قالب', () => 
       audience: 'family',
       subscales: [
         { id: 'emo', name: 'هیجانی' },
-        { id: 'str', name: 'نقطهٔ قوت', excludeFromTotal: true }
+        { id: 'str', name: 'نقطه قوت', excludeFromTotal: true }
       ],
       fields: [
         { key: 'e1', label: 'نگرانی', type: 'scale', scaleMax: 3, required: true, subscaleId: 'emo' },
@@ -96,11 +96,11 @@ describe('فرم‌ساز v2: اعتبارسنجی و ساخت قالب', () => 
     expect(created.fields.find((f) => f.key === 's1')?.scoredOptions?.length).toBe(3);
   });
 
-  it('single در دستهٔ جلسه رد می‌شود؛ زیرمقیاس ناموجود رد می‌شود؛ زیرمقیاس تکراری رد می‌شود', async () => {
+  it('single در دسته جلسه رد می‌شود؛ زیرمقیاس ناموجود رد می‌شود؛ زیرمقیاس تکراری رد می‌شود', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const badSingle = await m.post('/api/case-events/types', {
-      title: 'فرم جلسهٔ بد',
+      title: 'فرم جلسه بد',
       category: 'session',
       fields: [{ key: 'x1', label: 'گزینه‌ای', type: 'single', scoredOptions: [{ label: 'الف', score: 0 }, { label: 'ب', score: 1 }] }]
     });
@@ -127,7 +127,7 @@ describe('فرم‌ساز v2: اعتبارسنجی و ساخت قالب', () => 
     expect(dupSub.status).toBe(400);
   });
 
-  it('سقف آخرین باند زیرمقیاس باید بازهٔ زیرمقیاس را بپوشاند', async () => {
+  it('سقف آخرین باند زیرمقیاس باید بازه زیرمقیاس را بپوشاند', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const res = await m.post('/api/case-events/types', {
@@ -164,11 +164,11 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
       familyFillable: true,
       audience: 'family',
       fields: [
-        { key: 'q1', label: 'گویهٔ ۱', type: 'scale', scaleMax: 3, required: true },
-        { key: 'q2', label: 'گویهٔ ۲', type: 'scale', scaleMax: 3, required: true },
-        { key: 'q3', label: 'گویهٔ ۳', type: 'scale', scaleMax: 3, required: true },
-        { key: 'q4', label: 'گویهٔ ۴', type: 'scale', scaleMax: 3, required: true },
-        { key: 'q5', label: 'گویهٔ ۵', type: 'scale', scaleMax: 3, required: true },
+        { key: 'q1', label: 'گویه ۱', type: 'scale', scaleMax: 3, required: true },
+        { key: 'q2', label: 'گویه ۲', type: 'scale', scaleMax: 3, required: true },
+        { key: 'q3', label: 'گویه ۳', type: 'scale', scaleMax: 3, required: true },
+        { key: 'q4', label: 'گویه ۴', type: 'scale', scaleMax: 3, required: true },
+        { key: 'q5', label: 'گویه ۵', type: 'scale', scaleMax: 3, required: true },
         {
           key: 'q6', label: 'آسیب جسمی', type: 'single', required: true, critical: true, criticalMin: 2,
           scoredOptions: [
@@ -203,7 +203,7 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
     return row.fill_token;
   }
 
-  it('غربال نمره‌دار دستی: نمرهٔ گزینه + پرچم بحرانی + تفسیر خودکار', async () => {
+  it('غربال نمره‌دار دستی: نمره گزینه + پرچم بحرانی + تفسیر خودکار', async () => {
     const answers = { q1: 2, q2: 1, q3: 3, q4: 1, q5: 0, q6: 2 };
     const res = await A.app.request(`/public/case-events/${multiEventId}/fill`, {
       method: 'POST',
@@ -221,7 +221,7 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
     expect(a.band).toBe('مرزی — نیاز به توجه');
     expect(a.flags?.map((f) => f.key)).toEqual(['q6']);
     expect(a.interpretation).toContain('آیتم بحرانی');
-    expect(a.interpretation).toContain('نمرهٔ کل: ۹ از ۱۷');
+    expect(a.interpretation).toContain('نمره کل: ۹ از ۱۷');
     expect(ev.payload.q6.value).toBe('شدید');
   });
 
@@ -293,7 +293,7 @@ describe('حذف رویداد و قالب (فقط مدیر — دستور کار
     unusedTypeId = dataOf<{ id: string }>(nt).id;
   });
 
-  it('درمانگر اجازهٔ حذف ندارد (۴۰۳)', async () => {
+  it('درمانگر اجازه حذف ندارد (۴۰۳)', async () => {
     const res = await therapist.delete(`/api/case-events/${sessionId}`);
     expect(res.status).toBe(403);
   });
@@ -312,7 +312,7 @@ describe('حذف رویداد و قالب (فقط مدیر — دستور کار
     expect((await manager.delete(`/api/case-events/${sessionId}`)).status).toBe(404);
   });
 
-  it('حذف قالب با رویداد متصل رد می‌شود (۴۰۹)؛ قالب بی‌استفاده حذف می‌شود؛ منشی اجازهٔ حذف ندارد', async () => {
+  it('حذف قالب با رویداد متصل رد می‌شود (۴۰۹)؛ قالب بی‌استفاده حذف می‌شود؛ منشی اجازه حذف ندارد', async () => {
     const types = dataOf<TypeRow[]>(await manager.get('/api/case-events/types'));
     const usedType = types.find((t) => t.key === 'session-report') ?? types.find((t) => t.category === 'session')!;
     expect((await manager.delete(`/api/case-events/types/${usedType.id}`)).status).toBe(409);
@@ -333,7 +333,7 @@ describe('سازگاری قالب قدیمی (بدون v2)', () => {
     { key: 'b', label: 'آیتم دو', type: 'scale', scaleMax: 3 }
   ];
 
-  it('analyzeChecklist بدون زیرمقیاس همان نتیجهٔ v1 را می‌دهد', () => {
+  it('analyzeChecklist بدون زیرمقیاس همان نتیجه v1 را می‌دهد', () => {
     const a = analyzeChecklist(LEGACY, [{ max: 2, label: 'کم' }, { max: 9999, label: 'زیاد' }], { a: 2, b: 1 });
     expect(a.score).toBe(3);
     expect(a.maxScore).toBe(6);

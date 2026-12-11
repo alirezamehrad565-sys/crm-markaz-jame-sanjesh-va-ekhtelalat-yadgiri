@@ -8,9 +8,9 @@ import { CONFIDENCE_THRESHOLDS } from '../rules';
 import type { EvidenceEvent } from '../types';
 
 const SLD_READ_BANDS = [
-  { max: 10, label: 'در محدودهٔ انتظار', color: 'ok' },
+  { max: 10, label: 'در محدوده انتظار', color: 'ok' },
   { max: 13, label: 'مرزی — نیاز به پیگیری', color: 'warn' },
-  { max: 9999, label: 'بالای برش — ناحیهٔ بالینی', color: 'danger' }
+  { max: 9999, label: 'بالای برش — ناحیه بالینی', color: 'danger' }
 ] as const;
 
 const SLD_SUBSCALES: { id: string; name: string; excludeFromTotal: boolean; bands: { max: number; label: string; color: 'ok' | 'warn' | 'danger' }[] }[] = [
@@ -60,11 +60,11 @@ function sldEvent(overrides: {
 }
 
 describe('موتور شناسایی (پلن §۵)', () => {
-  it('دادهٔ خالی → بدون فرضیه و اقدام بعدی «کامل کنید» (: پانویس انکار حذف شد)', () => {
+  it('داده خالی → بدون فرضیه و اقدام بعدی «کامل کنید» (: پانویس انکار حذف شد)', () => {
     const out = runInference([], { now: () => new Date('2026-10-13T06:00:00.000Z') });
     expect(out.ranked).toHaveLength(0);
     expect(out.criteria).toHaveLength(0);
-    expect(out.nextActions.some((a) => a.includes('دادهٔ کافی'))).toBe(true);
+    expect(out.nextActions.some((a) => a.includes('داده کافی'))).toBe(true);
     expect('disclaimer' in out).toBe(false);
     expect(out.batteryVersion).toBe('battery-v1');
     expect(out.generatedAt).toBe('2026-10-13T06:00:00.000Z');
@@ -90,7 +90,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
     expect(dys!.criteriaSummary.met).toBe(5);
   });
 
-  it('یک مرجع فقط → «متوسط» + خط ناهم‌رأیی وقتی مرجع دوم در محدودهٔ انتظار است', () => {
+  it('یک مرجع فقط → «متوسط» + خط ناهم‌رأیی وقتی مرجع دوم در محدوده انتظار است', () => {
     const parent = sldEvent({ eventId: 'e1', values: { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2, rD1: 0 } });
     const teacher = sldEvent({ eventId: 'e2', values: { rA1: 0, rA2: 0, rA3: 0, rA4: 0, rA5: 0, rA6: 0, rB1: 0, rB2: 0, rC1: 0, rD1: 0 }, occurredAt: '2026-10-02T08:00:00.000Z' });
     const out = runInference([teacher, parent]);
@@ -107,7 +107,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
       typeTitle: 'پروب عملکردی خواندن (ثبت درمانگر)',
       status: 'completed',
       occurredAt: '2026-10-03T08:00:00.000Z',
-      payload: { wcpm: { value: '40', label: 'WCPM' }, text_grade: { value: 'دوم', label: 'پایهٔ متن' } },
+      payload: { wcpm: { value: '40', label: 'WCPM' }, text_grade: { value: 'دوم', label: 'پایه متن' } },
       analysis: null,
       bands: null,
       subscales: null
@@ -125,7 +125,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
     const wechsler = (fsiq: number): EvidenceEvent => ({
       eventId: `w${fsiq}`,
       toolKey: 'ce-wechsler-w4-v1',
-      typeTitle: 'وکسلر ۴ — پروندهٔ تفسیر موتور',
+      typeTitle: 'وکسلر ۴ — پرونده تفسیر موتور',
       status: 'completed',
       occurredAt: '2026-10-03T08:00:00.000Z',
       payload: { fsiq: { value: String(fsiq), label: 'هوشبهر کلی' } },
@@ -149,7 +149,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
       typeTitle: 'شرح حال ساخت‌یافته v2',
       status: 'completed',
       occurredAt: '2026-10-03T07:00:00.000Z',
-      payload: { chief_complaint: { value: 'افت تحصیلی تدریجی در همهٔ درس‌ها', label: 'شکایت اصلی' } },
+      payload: { chief_complaint: { value: 'افت تحصیلی تدریجی در همه درس‌ها', label: 'شکایت اصلی' } },
       analysis: null,
       bands: null,
       subscales: null
@@ -157,7 +157,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
     const w: EvidenceEvent = {
       eventId: 'w1',
       toolKey: 'ce-wechsler-w4-v1',
-      typeTitle: 'وکسلر ۴ — پروندهٔ تفسیر موتور',
+      typeTitle: 'وکسلر ۴ — پرونده تفسیر موتور',
       status: 'completed',
       occurredAt: '2026-10-03T08:00:00.000Z',
       payload: { fsiq: { value: '80', label: 'هوشبهر کلی' } },
@@ -208,7 +208,7 @@ function anamEvent(toolKey: string, payload: Record<string, string>, occurredAt 
   return {
     eventId: toolKey === ANAMNESIS_V3_KEY ? 'a3' : 'a2',
     toolKey,
-    typeTitle: toolKey === ANAMNESIS_V3_KEY ? 'گفت‌وگوی اول — شرح‌حال کودک (نسخهٔ ۳)' : 'گفت‌وگوی اول — شرح‌حال کودک',
+    typeTitle: toolKey === ANAMNESIS_V3_KEY ? 'گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳)' : 'گفت‌وگوی اول — شرح‌حال کودک',
     status: 'completed',
     occurredAt,
     payload: p,
@@ -222,7 +222,7 @@ function w4Event(fsiq: number): EvidenceEvent {
   return {
     eventId: 'w1',
     toolKey: 'ce-wechsler-w4-v1',
-    typeTitle: 'وکسلر ۴ — پروندهٔ تفسیر موتور',
+    typeTitle: 'وکسلر ۴ — پرونده تفسیر موتور',
     status: 'completed',
     occurredAt: '2026-10-03T08:00:00.000Z',
     payload: { fsiq: { value: String(fsiq), label: 'هوشبهر کلی' } },
@@ -284,9 +284,9 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
     expect(byKey['anam.exam_anxiety']).toMatchObject({ domain: 'emotional', value: 0.33 });
   });
 
-  it('سیگنال‌ها کلید افزودنی خروجی‌اند — پروندهٔ v3 به موتور می‌رود ولی امتیازها دست نمی‌خورد', () => {
+  it('سیگنال‌ها کلید افزودنی خروجی‌اند — پرونده v3 به موتور می‌رود ولی امتیازها دست نمی‌خورد', () => {
     const v3 = anamEvent(ANAMNESIS_V3_KEY, {
-      chief_complaint: 'افت در همهٔ درس‌ها',
+      chief_complaint: 'افت در همه درس‌ها',
       sld_read_concern: 'زیاد — نگران‌کننده',
       decline_scope: 'فقط یکی دو درس مشخص'
     });
@@ -298,8 +298,8 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
     expect(slow!.score).toBeCloseTo(2, 5);
   });
 
-  it('پرچم v3: decline_scope «بیشترِ درس‌ها/همهٔ درس‌ها» → شاهد دیرآموزی w۱', () => {
-    for (const scope of ['بیشترِ درس‌ها افت کرده‌اند', 'همهٔ درس‌ها با هم افت کرده‌اند']) {
+  it('پرچم v3: decline_scope «بیشترِ درس‌ها/همه درس‌ها» → شاهد دیرآموزی w۱', () => {
+    for (const scope of ['بیشترِ درس‌ها افت کرده‌اند', 'همه درس‌ها با هم افت کرده‌اند']) {
       const out = runInference([w4Event(80), anamEvent(ANAMNESIS_V3_KEY, { chief_complaint: 'افت دارد', decline_scope: scope })], T4_NOW);
       const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
       expect(slow.score, scope).toBeCloseTo(3, 5);
@@ -316,22 +316,22 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
     expect(miss.ranked.find((h) => h.targetKey === 'anxiety')).toBeUndefined();
   });
 
-  it('هم‌زیستی v2+v3 → نسخهٔ ۳ برنده است (سیگنال از v3؛ پرچم از کلیدهای ساخت‌یافته)', () => {
-    const v2Old = anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت تحصیلی در همهٔ درس‌ها' }, '2026-09-01T07:00:00.000Z');
+  it('هم‌زیستی v2+v3 → نسخه ۳ برنده است (سیگنال از v3؛ پرچم از کلیدهای ساخت‌یافته)', () => {
+    const v2Old = anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت تحصیلی در همه درس‌ها' }, '2026-09-01T07:00:00.000Z');
     const v3New = anamEvent(ANAMNESIS_V3_KEY, { chief_complaint: 'مشکل در مدرسه', decline_scope: 'افت محسوسی ندارم' }, '2026-10-20T07:00:00.000Z');
     const out = runInference([v2Old, v3New], T4_NOW);
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
     expect(out.anamnesisSignals.length).toBeGreaterThanOrEqual(0);
   });
 
-  it('گزینهٔ خارج از قرارداد نادیده گرفته می‌شود — بدون سیگنال، بدون خطا', () => {
-    const sig = anamnesisSignalsOf(anamEvent(ANAMNESIS_V3_KEY, { sld_read_concern: 'گزینهٔ آینده', chief_complaint: 'x' }));
+  it('گزینه خارج از قرارداد نادیده گرفته می‌شود — بدون سیگنال، بدون خطا', () => {
+    const sig = anamnesisSignalsOf(anamEvent(ANAMNESIS_V3_KEY, { sld_read_concern: 'گزینه آینده', chief_complaint: 'x' }));
     expect(sig).toEqual([]);
     expect(anamnesisSignalsOf(undefined)).toEqual([]);
     expect(anamnesisSignalsOf(anamEvent(ANAMNESIS_V2_KEY, { sld_read_concern: 'کم' }))).toEqual([]);
   });
 
-  it('فال‌بک دقیق نسخهٔ ۲ — خروجی بایت‌به‌بایت پایهٔ پیش از T4 (t4-baseline.json)', () => {
+  it('فال‌بک دقیق نسخه ۲ — خروجی بایت‌به‌بایت پایه پیش از T4 (t4-baseline.json)', () => {
     const baseline = JSON.parse(readFileSync(new URL('../../../../scripts/t4-baseline.json', import.meta.url), 'utf8')) as {
       outputs: Record<string, ReturnType<typeof runInference> | undefined>;
     };
@@ -343,7 +343,7 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
       analysis: null, bands: null, subscales: null
     });
     const fixtures: Record<string, EvidenceEvent[]> = {
-      f1_v2_slow_learner_flag: [wechsler(80), anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت تحصیلی تدریجی در همهٔ درس‌ها' })],
+      f1_v2_slow_learner_flag: [wechsler(80), anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت تحصیلی تدریجی در همه درس‌ها' })],
       f2_v2_anxiety_flag: [anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'صبح‌ها دل‌درد دارد و گاهی تهوع پیش از مدرسه' })],
       f3_v2_no_flag: [anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'تأخیر در تکلم؛ از سه سالگی توجه خانواده جلب شد.', development: 'راه‌افتادن ۱۴ ماهگی' })],
       f4_wechsler_no_anamnesis: [wechsler(80)],
@@ -356,10 +356,10 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
       const out = runInference(events, T4_NOW);
       if (name === 'f4_wechsler_no_anamnesis') {
         const norm = (o: unknown): unknown =>
-          JSON.parse(JSON.stringify(o).replaceAll('گفت‌وگوی اول — شرح‌حال کودک (نسخهٔ ۳)', 'گفت‌وگوی اول — شرح‌حال کودک')) as unknown;
+          JSON.parse(JSON.stringify(o).replaceAll('گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳)', 'گفت‌وگوی اول — شرح‌حال کودک')) as unknown;
         const outNorm = norm(legacyView(out));
         const baseNorm = norm(legacyView(base as ReturnType<typeof runInference>));
-        expect(JSON.stringify(legacyView(out))).toContain('گفت‌وگوی اول — شرح‌حال کودک (نسخهٔ ۳) هنوز ارسال/ثبت نشده');
+        expect(JSON.stringify(legacyView(out))).toContain('گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳) هنوز ارسال/ثبت نشده');
         expect(JSON.stringify(base as unknown)).toContain('گفت‌وگوی اول — شرح‌حال کودک هنوز ارسال/ثبت نشده');
         expect(outNorm).toEqual(baseNorm);
         continue;

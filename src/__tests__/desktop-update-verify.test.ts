@@ -31,7 +31,7 @@ function candidateRoot(version: string): string {
   return dir;
 }
 
-describe('بکاپ خودکار پیش از ارتقا (reuse نویسندهٔ db-snapshot)', () => {
+describe('بکاپ خودکار پیش از ارتقا (reuse نویسنده db-snapshot)', () => {
   it('پشتیبان تأییدشده می‌گیرد؛ پایگاه غایب → توقف با پیام فارسی', () => {
     const dataDir = freshDataDir();
     const dbPath = d1SqlitePath(dataDir);
@@ -79,12 +79,12 @@ describe('تأیید دو مرحله‌ای: اجرا → مهر → جایگز�
     });
     expect(r.ok).toBe(false);
     expect(r.phase).toBe('verify');
-    expect(r.message).toContain('نسخهٔ قبلی');
+    expect(r.message).toContain('نسخه قبلی');
     expect(existsSync(cand)).toBe(false);
     expect(readSeal(dataDir)).toBeNull();
   }, 30_000);
 
-  it('جایگزینی: زندهٔ کهنه به live.retired-<ts> می‌رود (حذف نمی‌شود)', () => {
+  it('جایگزینی: زنده کهنه به live.retired-<ts> می‌رود (حذف نمی‌شود)', () => {
     const base = mkdtempSync(path.join(tmpdir(), 'update-live-'));
     dirs.push(base);
     const live = path.join(base, 'live');

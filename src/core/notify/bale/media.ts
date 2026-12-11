@@ -40,7 +40,7 @@ export function createBaleMediaFetcher(options: BaleMediaFetcherOptions): MediaF
         const metaRes = await doFetch(`${base}/bot${options.token}/getFile?file_id=${encodeURIComponent(fileId)}`);
         const meta = (await metaRes.json().catch(() => ({}))) as GetFileResponse;
         if (!metaRes.ok || meta.ok === false || !meta.result?.file_path) {
-          throw new FetchMediaError('دریافت شناسهٔ فایل از بله ناموفق بود');
+          throw new FetchMediaError('دریافت شناسه فایل از بله ناموفق بود');
         }
         path = meta.result.file_path;
       } catch (err) {

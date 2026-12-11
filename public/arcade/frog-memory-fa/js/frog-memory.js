@@ -11,14 +11,14 @@
 
   /* پرش قورباغه — پورت وفادار مبتنی بر منبع از Frog Memory Leap (موج ۱.۲۷.۱۶۳)
      منبع: https://github.com/loethen/freefocusgames @ 4b413da — AGPL-3.0؛ اقتباس کد با
-     اجازهٔ صریح کارفرما برای پروژهٔ آموزشی مرکز. این فایل دو بخش دارد:
-       ۱) هستهٔ خالص (قرارداد پین‌شدهٔ آزمون معیار — بدون تغییر): ده جای ثابت نیلوفر (٪)،
-          نردبان عین منبع: نیلوفر min(4+⌊(ل−۱)/۲⌋,10) · پرش min(1+ل,9) · فاصلهٔ نمایش
-          max(1200×0.94^(ل−۱),500)ms؛ دنباله بدون تکرار پیاپی؛ بارنامهٔ نتیجه.
-       ۲) لایهٔ نمایش (پورت وفادار components/GameComponent.tsx): ماشین فاز
+     اجازه صریح کارفرما برای پروژه آموزشی مرکز. این فایل دو بخش دارد:
+       ۱) هسته خالص (قرارداد پین‌شده آزمون معیار — بدون تغییر): ده جای ثابت نیلوفر (٪)،
+          نردبان عین منبع: نیلوفر min(4+⌊(ل−۱)/۲⌋,10) · پرش min(1+ل,9) · فاصله نمایش
+          max(1200×0.94^(ل−۱),500)ms؛ دنباله بدون تکرار پیاپی؛ بارنامه نتیجه.
+       ۲) لایه نمایش (پورت وفادار components/GameComponent.tsx): ماشین فاز
           watching → playing → success/fail، بنرها، نقطه‌های دمو، امتیاز
-          100 + ل×20 + پاداش زمان (۵۰ اگر <۵ث، ۲۵ اگر <۱۰ث)؛ جلسهٔ مرکز با نخستین خطا بسته می‌شود.
-     صحنهٔ بوم در js/frog-scene.js است (پورت engine.ts/pond.ts/frog.ts). */
+          100 + ل×20 + پاداش زمان (۵۰ اگر <۵ث، ۲۵ اگر <۱۰ث)؛ جلسه مرکز با نخستین خطا بسته می‌شود.
+     صحنه بوم در js/frog-scene.js است (پورت engine.ts/pond.ts/frog.ts). */
 
   var ALL_POSITIONS = [
     { id: 0, px: 18, py: 15 },
@@ -113,7 +113,7 @@
     return;
   }
 
-  /* ─────────── لایهٔ نمایش — پورت وفادار GameComponent.tsx (vanilla) ─────────── */
+  /* ─────────── لایه نمایش — پورت وفادار GameComponent.tsx (vanilla) ─────────── */
 
   window.FrogMemoryCore = FrogMemoryCore;
 
@@ -154,7 +154,7 @@
     CHILD_AGE = readStoredAge();
   }
 
-  /* صحنهٔ بوم — کلاس‌های پورت‌شدهٔ engine/pond/frog در frog-scene.js (همیشه با هم عرضه می‌شوند) */
+  /* صحنه بوم — کلاس‌های پورت‌شده engine/pond/frog در frog-scene.js (همیشه با هم عرضه می‌شوند) */
   var SceneLib = window.FrogSceneLib;
   if (!SceneLib) {
     SceneLib = {
@@ -175,8 +175,8 @@
     };
   }
 
-  /* رشته‌های رابط — ترجمهٔ games.frogMemoryLeap.gameUI از messages/en/games.json؛
-     متن خطا با واژه‌گزینی بی‌آسیبِ قاعدهٔ لحن مرکز (نه رونوشتِ رشتهٔ منبع) */
+  /* رشته‌های رابط — ترجمه games.frogMemoryLeap.gameUI از messages/en/games.json؛
+     متن خطا با واژه‌گزینی بی‌آسیبِ قاعده لحن مرکز (نه رونوشتِ رشته منبع) */
   var MSG = {
     idle: "مسیر قورباغه را به خاطر بسپار", // idleStatus
     getReady: "آماده باش…", // getReady
@@ -184,7 +184,7 @@
     yourTurn: "نوبت توست! نیلوفرها را به ترتیب لمس کن", // yourTurn
     turnBanner: "نوبت توست!", // yourTurnBanner
     startHint: "قورباغه روی نیلوفرِ درخشانِ شروع نشسته؛ نخستین پرش‌اش را لمس کن", // startHint
-    fail: "این دور سخت بود؛ دوباره تمرین می‌کنیم" // wrongTitle — بی‌آسیب طبق قاعدهٔ مرکز
+    fail: "این دور سخت بود؛ دوباره تمرین می‌کنیم" // wrongTitle — بی‌آسیب طبق قاعده مرکز
   };
   function levelUpMsg(nextJumps) {
     return "آفرین! مسیر بعدی: " + faNum(nextJumps) + " پرش"; // levelUp
@@ -246,7 +246,7 @@
     startTime: 0,
     timers: [],
     padNodes: {},
-    /* موج ۱.۲۷.۱۷۰ — زمینهٔ دمو برای وقفهٔ تب مخفی (الگوی ترمز): همان مرحله، همان نیلوفرها،
+    /* موج ۱.۲۷.۱۷۰ — زمینه دمو برای وقفه تب مخفی (الگوی ترمز): همان مرحله، همان نیلوفرها،
        همان توالی از نو در بازگشت — کودک دموی نیمه‌دیده را کامل می‌بیند */
     demoCtx: null,
     interruptedDemo: false
@@ -272,8 +272,8 @@
 
   function later(fn, ms) { session.timers.push(window.setTimeout(fn, ms)); }
 
-  /* موج ۱.۲۷.۱۷۰ — وقفهٔ واقعی تب مخفی در دمو (حکم مهم تیم ممیزی، الگوی ترمز موج ۱۶۹):
-     زنجیرهٔ later() دمو را بی‌ثبت می‌لغو می‌کند و در بازگشت، همان مرحله با همان نیلوفرها
+  /* موج ۱.۲۷.۱۷۰ — وقفه واقعی تب مخفی در دمو (حکم مهم تیم ممیزی، الگوی ترمز موج ۱۶۹):
+     زنجیره later() دمو را بی‌ثبت می‌لغو می‌کند و در بازگشت، همان مرحله با همان نیلوفرها
      و همان توالی از نو چیده می‌شود — کودک دیگر دمو را گم نمی‌کند و بی‌آمده خطا نمی‌زند.
      فاز playing در تب مخفی نیازی به لغو ندارد (پاسخ خودپایه و زمان‌سنج رندر است). */
   document.addEventListener("visibilitychange", function () {
@@ -328,8 +328,8 @@
     }
   }
 
-  /* ── نیلوفرهای تعاملی — همان دکمه‌های نامرئی روی تختهٔ منبع (padsInOrder)،
-        با شناسهٔ QA پایدار: تخته #fg-svg و دکمه‌های .fg-pad ── */
+  /* ── نیلوفرهای تعاملی — همان دکمه‌های نامرئی روی تخته منبع (padsInOrder)،
+        با شناسه QA پایدار: تخته #fg-svg و دکمه‌های .fg-pad ── */
   function buildPads(pads) {
     for (var key in session.padNodes) {
       if (Object.prototype.hasOwnProperty.call(session.padNodes, key)) {
@@ -416,7 +416,7 @@
     }, 320);
   }
 
-  /* ── پاپ‌آپ امتیاز دور — +N بالاروندهٔ منبع ── */
+  /* ── پاپ‌آپ امتیاز دور — +N بالارونده منبع ── */
   function showPop(points) {
     window.clearTimeout(popTimer);
     els.popText.textContent = "+" + faNum(points);
@@ -449,7 +449,7 @@
   }
 
   /* ── آغاز دور عین startRound منبع: INTRO ۱۵۰۰، شروع‌نشانه ۵۰۰، مکث بین پرش‌ها از نردبان
-     jumpDelay (۱۲۰۰×۰٫۹۴^(ل−۱) کف ۵۰۰ — موج ۱۷۰: نردبان سرعتِ مردهٔ سورس وصل شد؛ پین‌های
+     jumpDelay (۱۲۰۰×۰٫۹۴^(ل−۱) کف ۵۰۰ — موج ۱۷۰: نردبان سرعتِ مرده سورس وصل شد؛ پین‌های
      levelParams عیناً پابرجا)، OUTRO ۳۰۰ ── */
   var INTRO = 1500;
   var START_CUE = 500;
@@ -463,7 +463,7 @@
     runDemo(lvl, params, pads, seq);
   }
 
-  /* توالی نمایش دمو — از startRound جداسازی شد تا وقفهٔ تب مخفی همان دمو را از نو بچیند */
+  /* توالی نمایش دمو — از startRound جداسازی شد تا وقفه تب مخفی همان دمو را از نو بچیند */
   function runDemo(lvl, params, pads, seq) {
     clearTimers();
     session.demoCtx = { params: params, pads: pads, seq: seq };
@@ -574,7 +574,7 @@
     }, 2200);
   }
 
-  /* ── خطا: پایان جلسهٔ مرکز (قاعدهٔ بالینی)؛ متن بی‌آسیب ── */
+  /* ── خطا: پایان جلسه مرکز (قاعده بالینی)؛ متن بی‌آسیب ── */
   function handleFailure() {
     setPhase("fail");
     setMessage(MSG.fail);
@@ -594,8 +594,8 @@
     }));
     var reached = Math.min(MAX_LEVEL, session.roundsDone);
     els.finishMsg.textContent = passedAll
-      ? "همهٔ " + faNum(MAX_LEVEL) + " مرحله را رد کردی؛ حافظه‌ات شگفت‌انگیز است."
-      : "تا مرحلهٔ " + faNum(Math.max(1, reached)) + " پیش رفتی؛ هر پرش تمرینی برای حافظه است.";
+      ? "همه " + faNum(MAX_LEVEL) + " مرحله را رد کردی؛ حافظه‌ات شگفت‌انگیز است."
+      : "تا مرحله " + faNum(Math.max(1, reached)) + " پیش رفتی؛ هر پرش تمرینی برای حافظه است.";
     els.finishScreen.hidden = false;
   }
 
@@ -628,7 +628,7 @@
     sceneRef.setAmbientHops(true);
   });
 
-  /* ── صحنهٔ بوم + اندازه — عین mount منبع؛ روی صفحهٔ آغاز قورباغه خودش می‌پرد ── */
+  /* ── صحنه بوم + اندازه — عین mount منبع؛ روی صفحه آغاز قورباغه خودش می‌پرد ── */
   sceneRef = new SceneLib.FrogPondScene(els.canvas);
   var idlePads = pickPads(5);
   sceneRef.setPads(idlePads);

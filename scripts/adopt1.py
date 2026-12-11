@@ -33,7 +33,7 @@ REPORTS.append((
       el('span', { class: 'badge badge--neutral' }, chartMode === 'recent' && points.length > CHART_WINDOW
         ? '۱۴ روز اخیر از بازه'
         : `${formatJalaliNumeric(r.from)} تا ${formatJalaliNumeric(r.to)}`),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامهٔ هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامه هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
     ),
     el('div', { class: 'card__body' }, trendToggle, chartMount)
   );""",
@@ -42,7 +42,7 @@ REPORTS.append((
     badge: el('span', { class: 'badge badge--neutral' }, chartMode === 'recent' && points.length > CHART_WINDOW
       ? '۱۴ روز اخیر از بازه'
       : `${formatJalaliNumeric(r.from)} تا ${formatJalaliNumeric(r.to)}`),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامهٔ هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامه هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
     body: [trendToggle, chartMount]
   });"""
 ))
@@ -71,11 +71,11 @@ REPORTS.append((
     el('div', { class: 'card__head' },
       el('div', { class: 'card__title' }, 'بار کاری همکاران'),
       el('span', { class: 'badge badge--neutral' }, 'تعداد جلسه در بازه'),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پروندهٔ تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پرونده تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
     ),
     el('div', { class: 'card__body' },
       r.perStaff.length === 0
-        ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
+        ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
         : deferredChart(() => hbars({
             items: r.perStaff.map((s) => ({
               label: s.staffName,
@@ -93,9 +93,9 @@ REPORTS.append((
 """  const staffCard = card({
     title: 'بار کاری همکاران',
     badge: el('span', { class: 'badge badge--neutral' }, 'تعداد جلسه در بازه'),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پروندهٔ تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پرونده تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
     body: r.perStaff.length === 0
-      ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
+      ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
       : deferredChart(() => hbars({
           items: r.perStaff.map((s) => ({
             label: s.staffName,
@@ -120,7 +120,7 @@ REPORTS.append((
     ),
     el('div', { class: 'card__body' },
       r.schools.length === 0
-        ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسهٔ هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
+        ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسه هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
         : dataTable({
             columns: [
               { key: 'name', label: 'مدرسه', render: (s) => el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'دانش‌آموزان این مدرسه', onclick: () => { location.hash = `#/students?school_id=${encodeURIComponent(s.schoolId)}`; } }, s.name) },
@@ -135,7 +135,7 @@ REPORTS.append((
     badge: el('span', { class: 'badge badge--neutral' }, 'فقط مدارس دارای دانش‌آموز'),
     hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در گزارش فصلی: از کدام مدارس مراجعه بیشتر است تا تصمیم همکاری با همان مدارس گرفته شود.'),
     body: r.schools.length === 0
-      ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسهٔ هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
+      ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسه هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
       : dataTable({
           columns: [
             { key: 'name', label: 'مدرسه', render: (s) => el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'دانش‌آموزان این مدرسه', onclick: () => { location.hash = `#/students?school_id=${encodeURIComponent(s.schoolId)}`; } }, s.name) },
@@ -149,10 +149,10 @@ REPORTS.append((
 REPORTS.append((
 """  const topStudentsCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'پرتکرارترین دانش‌آموزان'),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامهٔ مسیر درمانشان گرفته شود.')),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامه مسیر درمانشان گرفته شود.')),
     el('div', { class: 'card__body' },
       r.topStudents.length === 0
-        ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
+        ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
         : dataTable({
             columns: [
               { key: 'studentName', label: 'دانش‌آموز' },
@@ -168,9 +168,9 @@ REPORTS.append((
   );""",
 """  const topStudentsCard = card({
     title: 'پرتکرارترین دانش‌آموزان',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامهٔ مسیر درمانشان گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامه مسیر درمانشان گرفته شود.'),
     body: r.topStudents.length === 0
-      ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
+      ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
       : dataTable({
           columns: [
             { key: 'studentName', label: 'دانش‌آموز' },
@@ -191,7 +191,7 @@ REPORTS.append((
         el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'برچسب‌های پرتکرار'),
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور بایگانی: کدام موضوعها تکرار می‌شوند تا تصمیم محتوای دانش‌افزایی گرفته شود.')),
         el('div', { class: 'card__body', style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' } },
-          r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهدهٔ دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
+          r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهده دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
         )
       )
     : null;""",
@@ -200,7 +200,7 @@ REPORTS.append((
         title: 'برچسب‌های پرتکرار',
         hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور بایگانی: کدام موضوعها تکرار می‌شوند تا تصمیم محتوای دانش‌افزایی گرفته شود.'),
         bodyStyle: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' },
-        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهدهٔ دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
+        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهده دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
       })
     : null;"""
 ))
@@ -210,7 +210,7 @@ REPORTS.append((
     el('div', { class: 'card__head' },
       el('div', { class: 'card__title' }, 'روند هفتگی جلسات'),
       el('span', { class: 'badge badge--neutral' }, `${formatJalaliNumeric(adv.from)} تا ${formatJalaliNumeric(adv.to)}`),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسهٔ هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامهٔ ظرفیت بعدی گرفته شود.'),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسه هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامه ظرفیت بعدی گرفته شود.'),
     ),
     el('div', { class: 'card__body' },
       deferredChart(() => barChart({
@@ -228,7 +228,7 @@ REPORTS.append((
 """  const weeklyCard = card({
     title: 'روند هفتگی جلسات',
     badge: el('span', { class: 'badge badge--neutral' }, `${formatJalaliNumeric(adv.from)} تا ${formatJalaliNumeric(adv.to)}`),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسهٔ هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامهٔ ظرفیت بعدی گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسه هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامه ظرفیت بعدی گرفته شود.'),
     body: [
       deferredChart(() => barChart({
         points: adv.weeks.map((w) => ({
@@ -247,7 +247,7 @@ REPORTS.append((
 REPORTS.append((
 """  const funnelCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'قیف لیست انتظار — کل تاریخ'),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحلهٔ قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.')),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحله قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.')),
     el('div', { class: 'card__body' },
       adv.waitlist.total === 0
         ? emptyState({ iconName: 'clock', title: 'متقاضی‌ای ثبت نشده', hint: 'متقاضی‌های لیست انتظار از ماژول «لیست انتظار» ثبت می‌شوند.' })
@@ -259,7 +259,7 @@ REPORTS.append((
   );""",
 """  const funnelCard = card({
     title: 'قیف لیست انتظار — کل تاریخ',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحلهٔ قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحله قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.'),
     body: adv.waitlist.total === 0
       ? emptyState({ iconName: 'clock', title: 'متقاضی‌ای ثبت نشده', hint: 'متقاضی‌های لیست انتظار از ماژول «لیست انتظار» ثبت می‌شوند.' })
       : funnelDonut,
@@ -272,12 +272,12 @@ REPORTS.append((
 REPORTS.append((
 """  const weeksCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جزئیات هفته‌ها'),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفتهٔ بعد گرفته شود.')),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفته بعد گرفته شود.')),
     el('div', { class: 'card__body' }, weeksTable.root ?? weeksTable)
   );""",
 """  const weeksCard = card({
     title: 'جزئیات هفته‌ها',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفتهٔ بعد گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفته بعد گرفته شود.'),
     body: weeksTable.root ?? weeksTable
   });"""
 ))
@@ -285,7 +285,7 @@ REPORTS.append((
 REPORTS.append((
 """    el('div', { class: 'card' },
       el('div', { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'خلاصهٔ هر همکار'),
+        el('div', { class: 'card__title' }, 'خلاصه هر همکار'),
         el('span', { class: 'badge badge--neutral' }, `${fa(model.days.length)} روز`)),
       el('div', { class: 'card__body' }, summaryTable)),
     el('div', { class: 'card', style: { marginTop: 'var(--sp-4)' } },
@@ -294,7 +294,7 @@ REPORTS.append((
         el('span', { class: 'badge badge--neutral' }, 'اسکرول افقی')),
       el('div', { class: 'card__body' }, ledger)),""",
 """    card({
-      title: 'خلاصهٔ هر همکار',
+      title: 'خلاصه هر همکار',
       badge: el('span', { class: 'badge badge--neutral' }, `${fa(model.days.length)} روز`),
       body: summaryTable
     }),

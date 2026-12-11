@@ -79,7 +79,7 @@ describe('ابزارهای قطعی‌سازی — توابع خالص', () => {
 });
 
 describe('createReportExportService — snapshot-first (طرح C)', () => {
-  it('create — شمارهٔ سالانه + هش واقعی محتوا + امضا + audit append-only', async () => {
+  it('create — شماره سالانه + هش واقعی محتوا + امضا + audit append-only', async () => {
     const { deps, auditLog } = makeDeps();
     const svc = createReportExportService(deps);
     const rec = await svc.create('s1', { pathId: 'p1' }, actor);
@@ -92,13 +92,13 @@ describe('createReportExportService — snapshot-first (طرح C)', () => {
     expect(auditLog[0].action).toBe('report.snapshot.created');
   });
 
-  it('create — گزارشِ پروندهٔ دیگر NotFound می‌دهد (نشت بین پرونده‌ها بسته است)', async () => {
+  it('create — گزارشِ پرونده دیگر NotFound می‌دهد (نشت بین پرونده‌ها بسته است)', async () => {
     const { deps } = makeDeps();
     const svc = createReportExportService(deps);
     await expect(svc.create('s2', { pathId: 'p1' }, actor)).rejects.toThrow();
   });
 
-  it('getOne — بازتولید عین محتوا: هش در لحظهٔ خواندن بازمحاسبه و تأیید می‌شود', async () => {
+  it('getOne — بازتولید عین محتوا: هش در لحظه خواندن بازمحاسبه و تأیید می‌شود', async () => {
     const { deps } = makeDeps();
     const svc = createReportExportService(deps);
     const rec = await svc.create('s1', { pathId: 'p1' }, actor);
@@ -109,7 +109,7 @@ describe('createReportExportService — snapshot-first (طرح C)', () => {
     await expect(svc.getOne('s1', 'nope')).rejects.toThrow();
   });
 
-  it('رقابت شماره — UNIQUE باعث شمارش دوباره و شمارهٔ بعدی می‌شود (تا ۳ تلاش)', async () => {
+  it('رقابت شماره — UNIQUE باعث شمارش دوباره و شماره بعدی می‌شود (تا ۳ تلاش)', async () => {
     const { deps, simulateUniqueRace } = makeDeps();
     simulateUniqueRace();
     const svc = createReportExportService(deps);
@@ -117,7 +117,7 @@ describe('createReportExportService — snapshot-first (طرح C)', () => {
     expect(rec.reportNo).toBe('1405-0002');
   });
 
-  it('list — فهرست اسناد پرونده، بدون ردیف پروندهٔ دیگر', async () => {
+  it('list — فهرست اسناد پرونده، بدون ردیف پرونده دیگر', async () => {
     const { deps } = makeDeps();
     const svc = createReportExportService(deps);
     await svc.create('s1', { pathId: 'p1' }, actor);

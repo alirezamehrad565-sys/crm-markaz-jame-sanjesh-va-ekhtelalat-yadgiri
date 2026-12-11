@@ -124,13 +124,13 @@ export function previewSteps(hint) {
   return [
     { svg: robotSample(sig, true), line: rule },
     { svg: robotSample(sig === 2 ? 1 : sig + 1 > 4 ? 1 : sig + 1, false), line: 'این هم‌نوع است؛ دست نزن.' },
-    { svg: robotSample(sig, true), line: 'همهٔ جاسوس‌ها را انتخاب کن و «گزارش بده!» را لمس کن.' }
+    { svg: robotSample(sig, true), line: 'همه جاسوس‌ها را انتخاب کن و «گزارش بده!» را لمس کن.' }
   ];
 }
 
 
 export const intro = {
-  name: 'حملهٔ جاسوس‌ها',
+  name: 'حمله جاسوس‌ها',
   rule: (hint) => {
     const h = hint && hint.scan && typeof hint.scan.label === 'string' ? hint.scan.label.trim() : '';
     return h !== '' ? h : 'جاسوس‌ها ربات‌هایی با آنتن‌های بیشترند؛ همه را بگیر، هم‌نوع‌ها را دست نزن.';
@@ -139,7 +139,7 @@ export const intro = {
 
 const SCAN_PRACTICE = {
   stepLine: 'جاسوس‌ها را پیدا کن و همه را انتخاب کن؛ بعد «گزارش بده!» را لمس کن.',
-  success: 'آفرین! همهٔ جاسوس‌ها را گرفتی و گزارش دادی.',
+  success: 'آفرین! همه جاسوس‌ها را گرفتی و گزارش دادی.',
   retryConfirm: 'انتخاب‌ها خوب بود؛ حالا «گزارش بده!» را هم لمس کن.',
   retryWait: 'هر وقت آماده بودی شروع کن؛ موج عجله ندارد.',
   practiceDone: 'تمرین تمام شد! حالا موج واقعی شروع می‌شود.'
@@ -205,7 +205,7 @@ export async function practiceInteractive(ctx) {
   if (!stage || !sleeper) return { applied: false, retries: 0 };
   const sig = hint && hint.scan && hint.scan.stim && typeof hint.scan.stim.signature === 'number'
     ? Math.max(1, Math.min(4, hint.scan.stim.signature)) : 2;
-  // موج ۱.۲۷.۱۶۷ — برگهٔ تمرین ۱۲خانه‌ای: دو جاسوس در ردیف بالا، هم‌نوع‌ها در دو ردیف پایین — همان چیدمان d2 (خوانش بالا به پایین).
+  // موج ۱.۲۷.۱۶۷ — برگه تمرین ۱۲خانه‌ای: دو جاسوس در ردیف بالا، هم‌نوع‌ها در دو ردیف پایین — همان چیدمان d2 (خوانش بالا به پایین).
   const neighbor = neighborOf(sig);
   const fakeItem = {
     stim: {

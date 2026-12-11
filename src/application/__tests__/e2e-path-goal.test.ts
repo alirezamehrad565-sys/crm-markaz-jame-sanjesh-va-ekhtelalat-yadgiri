@@ -48,7 +48,7 @@ describe('هدف SMART و مبنا روی مسیر مداخله ()', () => {
   it('ساخت مسیر با هدف → goal + goalBasis اسنپ‌شات؛ بدون هدف → goal null', async () => {
     const withGoal = dataOf<PathBody>(await ali.post(`/api/students/${studentId}/clinical-paths`, {
       target_key: 'dyslexia',
-      goal: 'خواندن واژهٔ تازه با رمزگشایی هدایت‌شده — با سنجهٔ «WCPM پروب» تا ۸۰٪ در دو جلسهٔ پیاپی (مهلت: چهار هفته)'
+      goal: 'خواندن واژه تازه با رمزگشایی هدایت‌شده — با سنجه «WCPM پروب» تا ۸۰٪ در دو جلسه پیاپی (مهلت: چهار هفته)'
     }));
     expect(withGoal.status).toBe('suggested');
     expect(withGoal.goal).toContain('WCPM');
@@ -62,7 +62,7 @@ describe('هدف SMART و مبنا روی مسیر مداخله ()', () => {
 
   it('هدف‌گذاری پس از ساخت (PATCH) — منشی ۴۰۳؛ هدف بلندتر از سقف ۴۰۰', async () => {
     const path = dataOf<PathBody>(await ali.post(`/api/students/${studentId}/clinical-paths`, { target_key: 'dyscalculia' }));
-    const patched = await ali.patch(`/api/clinical-paths/${path.id}/goal`, { goal: 'شمارش تلفظی تا ۱۰۰ — با سنجهٔ «digits2min» تا معیار ۸۰٪' });
+    const patched = await ali.patch(`/api/clinical-paths/${path.id}/goal`, { goal: 'شمارش تلفظی تا ۱۰۰ — با سنجه «digits2min» تا معیار ۸۰٪' });
     expect(patched.status).toBe(200);
     expect(dataOf<PathBody>(patched).goal).toContain('digits2min');
 

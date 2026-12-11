@@ -82,7 +82,7 @@ describe('گیت ۱.۲۵.۰۶ — رفتاری موتور صورت‌بندی ب
     bands: extra?.bands ?? null
   });
 
-  it('DCDQ سنی: نمرهٔ ۳۸ برای کودک ۹س (مرز ۴۰) خطر می‌گیرد؛ بی‌سن همان نمره مرزی می‌ماند', () => {
+  it('DCDQ سنی: نمره ۳۸ برای کودک ۹س (مرز ۴۰) خطر می‌گیرد؛ بی‌سن همان نمره مرزی می‌ماند', () => {
     const dcdq = () => ev('ce-dcdq-v1', Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`d${String(i + 1).padStart(2, '0')}`, { value: 3 }])), 38, {
       band: 'بسته به سن — با مرزِ سنی مقایسه شود',
       bands: [{ label: 'بسته به سن — با مرزِ سنی مقایسه شود', color: 'warn' }]
@@ -95,7 +95,7 @@ describe('گیت ۱.۲۵.۰۶ — رفتاری موتور صورت‌بندی ب
     expect(motorNoAge.evidenceFa.some((e) => e.textFa.includes('در مرز برش سنی'))).toBe(true);
   });
 
-  it('SNAP والد+معلم با نشانه‌های کامل → سازهٔ توجه-اجرا برمی‌آید (قواعد از rules.ts)', () => {
+  it('SNAP والد+معلم با نشانه‌های کامل → سازه توجه-اجرا برمی‌آید (قواعد از rules.ts)', () => {
     const snap = (toolKey: string) => ev(toolKey, Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`s${String(i + 1).padStart(2, '0')}`, { value: 3 }])), 78, {
       subscaleScores: [
         { id: 'ia', score: 27, color: 'danger' },

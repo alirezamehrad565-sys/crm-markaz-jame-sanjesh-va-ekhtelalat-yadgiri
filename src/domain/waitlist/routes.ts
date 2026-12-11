@@ -265,7 +265,7 @@ export function registerWaitlistRoutes(
     try {
       parsedBody = JSON.parse(raw);
     } catch {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ درخواست JSON معتبر نیست' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه درخواست JSON معتبر نیست' }, 400);
     }
     const parsedReferral = PublicReferralSubmissionSchema.safeParse(parsedBody);
     if (!parsedReferral.success) {

@@ -103,7 +103,7 @@ WD.append((
         ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
         ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
         ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
-        board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
+        board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسه ثبت‌شده امروز') : null
       )
     ),
     el('div', { class: 'card__body' }, body)
@@ -116,7 +116,7 @@ WD.append((
       ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
       ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
       ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
-      board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
+      board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسه ثبت‌شده امروز') : null
     ),
     class: 'wd-appts-card',
     body

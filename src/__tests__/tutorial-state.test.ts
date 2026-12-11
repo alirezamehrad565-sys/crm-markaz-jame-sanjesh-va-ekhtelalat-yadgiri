@@ -93,7 +93,7 @@ describe('tutorial-state — ترانزیشن‌ها', () => {
 });
 
 describe('tutorial-state — سیاست شروع خودکار', () => {
-  it('not_started بله؛ completed/skipped خیر؛ نیمه‌کارهٔ همان نقش بله و نقش دیگر خیر', () => {
+  it('not_started بله؛ completed/skipped خیر؛ نیمه‌کاره همان نقش بله و نقش دیگر خیر', () => {
     expect(tutorialShouldAutoStart('manager')).toBe(true);
     startTutorialState('manager');
     completeTutorialState();

@@ -9,7 +9,7 @@
     });
   }
 
-  /* شولتهٔ چرخان — بازپیاده‌سازی آزاد (clean-room) از پارادایم FreeFocusGames؛
+  /* شولته چرخان — بازپیاده‌سازی آزاد (clean-room) از پارادایم FreeFocusGames؛
      هیچ کدی از منبع کپی نشده است؛ فقط واقعیت‌های مکانیکی (شعاع/شمار بخش‌ها/سرعت حلقه‌ها).
      فرمان کارفرما: نمایش زمان و بهترین‌زمان حذف شده — فقط نشانگر «عدد بعدی» و شمارش خطا؛
      صفحه همیشه روشن می‌ماند، حتی در embed تیره. */
@@ -437,7 +437,7 @@
 
   function completeRound() {
     setPlaying(false);
-    els.finishMsg.textContent = "تمام شد؛ همهٔ " + faNum(TOTAL_NUMBERS) +
+    els.finishMsg.textContent = "تمام شد؛ همه " + faNum(TOTAL_NUMBERS) +
       " عدد را پیدا کردی و کاری که کردی خوب بود.";
     els.finishLine.textContent = "خطاها: " + faNum(session.mistakes);
     els.finishScreen.hidden = false;
@@ -464,7 +464,7 @@
   els.endBtn.addEventListener("click", endRound);
 
   /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): دورِ در جریان با پنهان‌شدن برگه بی‌ثبات
-     می‌شود — بدون گزارش پل؛ بازگشت به صفحهٔ آغاز با همان مسیر «پایان». الگوی چالش ده‌ثانیهٔ ۱۷۴؛
+     می‌شود — بدون گزارش پل؛ بازگشت به صفحه آغاز با همان مسیر «پایان». الگوی چالش ده‌ثانیه ۱۷۴؛
      حلقه‌های چرخان با setPlaying(false) می‌ایستند. */
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && session.playing) {

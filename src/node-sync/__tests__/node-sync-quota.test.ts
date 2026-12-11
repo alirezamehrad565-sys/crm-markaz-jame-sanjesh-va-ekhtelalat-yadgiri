@@ -100,7 +100,7 @@ async function seedReconcileFixtures(): Promise<void> {
   await insertAnnouncement('q-ann-2', '2026-11-02T09:00:00.000Z');
   await A.db.execute(
     `INSERT INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, updated_at)
-     VALUES ('pkg-quota', '1.0.0', 'بستهٔ سهمیه', 'A', '{"days_per_week":2}', 'published', '{}', '2026-11-03 08:00:00')`
+     VALUES ('pkg-quota', '1.0.0', 'بسته سهمیه', 'A', '{"days_per_week":2}', 'published', '{}', '2026-11-03 08:00:00')`
   );
   await A.db.execute(
     `INSERT INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, updated_at)
@@ -170,7 +170,7 @@ describe('GET /api/central/quota — قرارداد پاکت rust-f15 (فقط-م
     expect((denied.body as { error: string }).error).toBe('FORBIDDEN');
   });
 
-  it('درصد = مقدار/سقف×۱۰۰ با یک اعشار — نمونهٔ قرارداد (۱۲۳۴/۵۶۷۸/۹۰۰۰۰)', async () => {
+  it('درصد = مقدار/سقف×۱۰۰ با یک اعشار — نمونه قرارداد (۱۲۳۴/۵۶۷۸/۹۰۰۰۰)', async () => {
     const api = await asRole(A, 'manager');
     await A.db.execute(
       `UPDATE quota_usage SET requests = 1234, rows_written = 5678, rows_read_est = 90000 WHERE day = ?`,
@@ -223,7 +223,7 @@ describe('GET /api/central/quota — قرارداد پاکت rust-f15 (فقط-م
     expect(danger.percent.rows_read).toBe(95.1);
   });
 
-  it('failed_logins_24h = شمار auth.login_failed در audit_logِ ۲۴ساعت اخیر (نه throttle نه بقیهٔ رویدادها)', async () => {
+  it('failed_logins_24h = شمار auth.login_failed در audit_logِ ۲۴ساعت اخیر (نه throttle نه بقیه رویدادها)', async () => {
     const api = await asRole(A, 'manager');
     await seedAudit('q-fail-1', 'auth.login_failed');
     await seedAudit('q-fail-2', 'auth.login_failed');
@@ -236,7 +236,7 @@ describe('GET /api/central/quota — قرارداد پاکت rust-f15 (فقط-م
     expect((res.body as { failed_logins_24h: number }).failed_logins_24h).toBe(2);
   });
 
-  it('روزِ شمارندهٔ خالی = صفر نرم — با ساعت تزریقی روی زیراپ مستقل (ثبت روت هم‌الگوی تولید)', async () => {
+  it('روزِ شمارنده خالی = صفر نرم — با ساعت تزریقی روی زیراپ مستقل (ثبت روت هم‌الگوی تولید)', async () => {
     await A.db.execute(
       `INSERT INTO quota_usage (day, requests, rows_written, rows_read_est) VALUES (?, 5, 5, 5)`,
       [todayUtc()]
@@ -358,7 +358,7 @@ describe('شمارش سهمیه — هر pull/pushِ احرازشده و هر ت
     expect(body.percent.requests).toBe(0);
   });
 
-  it('بدنهٔ خرابِ ورود (VALIDATION_ERROR) تلاش نیست و شمرده نمی‌شود؛ ثبت نود مدیریتی هم در سهمیه نیست', async () => {
+  it('بدنه خرابِ ورود (VALIDATION_ERROR) تلاش نیست و شمرده نمی‌شود؛ ثبت نود مدیریتی هم در سهمیه نیست', async () => {
     const bad = await new Api(A).post('/api/auth/login', { username: '' });
     expect(bad.status).toBe(400);
     expect(await quotaRow()).toBeNull();
@@ -387,7 +387,7 @@ describe('GET /node/reconcile — قرارداد rust-f15 (احراز نود + �
     }
   });
 
-  it('دامنهٔ بیرون فهرست سفید → ۴۰۰ با پاکت NODE_DOMAIN_FORBIDDEN و فهرست دامنه‌های ممنوع', async () => {
+  it('دامنه بیرون فهرست سفید → ۴۰۰ با پاکت NODE_DOMAIN_FORBIDDEN و فهرست دامنه‌های ممنوع', async () => {
     const reg = await registerNode();
     const res = await nodeReq('GET', '/node/reconcile?domains=patients', nodeHeaders(reg.code, reg.key));
     expect(res.status).toBe(400);
@@ -421,7 +421,7 @@ describe('GET /node/reconcile — قرارداد rust-f15 (احراز نود + �
     ]);
   });
 
-  it('ترتیب دامنه‌های درخواستی حفظ می‌شود؛ بدون domains = هر سه دامنهٔ سفید', async () => {
+  it('ترتیب دامنه‌های درخواستی حفظ می‌شود؛ بدون domains = هر سه دامنه سفید', async () => {
     const reg = await registerNode();
     await seedReconcileFixtures();
     const ordered = await nodeReq('GET', '/node/reconcile?domains=library,announcements', nodeHeaders(reg.code, reg.key));

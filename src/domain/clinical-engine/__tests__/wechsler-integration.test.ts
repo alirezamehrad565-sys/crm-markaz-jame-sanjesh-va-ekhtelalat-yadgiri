@@ -33,7 +33,7 @@ function wechslerEvent(opts: {
   return {
     eventId: opts.eventId,
     toolKey: 'ce-wechsler-w4-v1',
-    typeTitle: 'وکسلر ۴ — پروندهٔ تفسیر موتور',
+    typeTitle: 'وکسلر ۴ — پرونده تفسیر موتور',
     status: 'completed',
     occurredAt: opts.occurredAt ?? '2026-10-03T08:00:00.000Z',
     payload: Object.keys(payload).length ? payload : null,
@@ -47,7 +47,7 @@ function sdqParentEmoDanger(eventId: string): EvidenceEvent {
   return {
     eventId,
     toolKey: 'sdq-parent',
-    typeTitle: 'پرسش‌نامهٔ توانمندی‌ها و دشواری‌ها (SDQ) — والد',
+    typeTitle: 'پرسش‌نامه توانمندی‌ها و دشواری‌ها (SDQ) — والد',
     status: 'completed',
     occurredAt: '2026-10-04T08:00:00.000Z',
     payload: null,
@@ -64,23 +64,23 @@ function sdqParentEmoDanger(eventId: string): EvidenceEvent {
   };
 }
 
-describe('پیوند وکسلر ۴ با موتور شناسایی (بدون تغذیهٔ فرضیه‌ای)', () => {
-  it('۱) فقط رویداد وکسلر (fsiq=۷۵) → دیرآموزی با شاهد «هوشبهر کلی وکسلر در محدودهٔ مرزی» — قاعدهٔ خام بندل', () => {
+describe('پیوند وکسلر ۴ با موتور شناسایی (بدون تغذیه فرضیه‌ای)', () => {
+  it('۱) فقط رویداد وکسلر (fsiq=۷۵) → دیرآموزی با شاهد «هوشبهر کلی وکسلر در محدوده مرزی» — قاعده خام بندل', () => {
     const out = runInference([wechslerEvent({ eventId: 'w1', fsiq: '75' })]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner');
     expect(slow).toBeDefined();
     expect(slow!.score).toBeCloseTo(2, 5);
-    expect(slow!.evidenceFa.some((e) => e.includes('هوشبهر کلی وکسلر در محدودهٔ مرزی'))).toBe(true);
+    expect(slow!.evidenceFa.some((e) => e.includes('هوشبهر کلی وکسلر در محدوده مرزی'))).toBe(true);
     expect(out.dataCoverage.seen).toContain('ce-wechsler-w4-v1');
   });
 
-  it('۲) payload قدیمی با فرضیهٔ DLD وزن ۰٫۴ → هیچ فرضیهٔ زبان/گفتاری ساخته نمی‌شود (اتصال قطع)', () => {
+  it('۲) payload قدیمی با فرضیه DLD وزن ۰٫۴ → هیچ فرضیه زبان/گفتاری ساخته نمی‌شود (اتصال قطع)', () => {
     const out = runInference([wechslerEvent({ eventId: 'w1', fsiq: '75', engine: ARIA_ENGINE_OUTPUT })]);
     expect(out.ranked.find((h) => h.targetKey === 'speech_language')).toBeUndefined();
     expect(out.dataCoverage.seen).toEqual(['ce-wechsler-w4-v1']);
   });
 
-  it('۳) payload قدیمی با فرضیهٔ MOOD وزن ۰٫۲ → هیچ فرضیهٔ اضطرابی ساخته نمی‌شود', () => {
+  it('۳) payload قدیمی با فرضیه MOOD وزن ۰٫۲ → هیچ فرضیه اضطرابی ساخته نمی‌شود', () => {
     const out = runInference([wechslerEvent({ eventId: 'w1', fsiq: '75', engine: ARIA_ENGINE_OUTPUT })]);
     expect(out.ranked.find((h) => h.targetKey === 'anxiety')).toBeUndefined();
   });
@@ -90,7 +90,7 @@ describe('پیوند وکسلر ۴ با موتور شناسایی (بدون تغ
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('۵) ترکیب با چک‌لیست: SDQ والد زیرمقیاس هیجانی danger → اضطراب فقط از چک‌لیست (w۱) — بدون فرضیهٔ وکسلری', () => {
+  it('۵) ترکیب با چک‌لیست: SDQ والد زیرمقیاس هیجانی danger → اضطراب فقط از چک‌لیست (w۱) — بدون فرضیه وکسلری', () => {
     const out = runInference([
       wechslerEvent({ eventId: 'w1', fsiq: '75', engine: ARIA_ENGINE_OUTPUT }),
       sdqParentEmoDanger('s1')

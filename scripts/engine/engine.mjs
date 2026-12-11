@@ -148,7 +148,7 @@ async function assertDiskFree(dataDir) {
   if (freeBytes >= MIN_FREE_BYTES) return;
   const freeMb = Math.floor(freeBytes / (1024 * 1024));
   console.error(`[engine] فضای دیسک کم است: فقط ${faNum(freeMb)} مگابایت آزاد — دست‌کم ۲۰۰ مگابایت آزاد کنید`);
-  console.error(`[engine] پوشهٔ داده: ${dataDir}`);
+  console.error(`[engine] پوشه داده: ${dataDir}`);
   process.exit(1);
 }
 
@@ -354,14 +354,14 @@ export async function runEngine(opts) {
   if (isAdapter) {
     await startAdapter();
     console.log(`[engine] موتور درون‌پروسه‌ای بالا آمد — اپ: ${base} | بازی‌ها: ${gamesBase} | داده: ${opts.dataDir}`);
-    if (lanList.length) console.log(`[engine] دسترسی از شبکهٔ مودم/LAN: ${lanList.join(' | ')} — همان پورت اپ؛ ورود با حساب لازم است`);
+    if (lanList.length) console.log(`[engine] دسترسی از شبکه مودم/LAN: ${lanList.join(' | ')} — همان پورت اپ؛ ورود با حساب لازم است`);
   } else {
     bin = findWorkerdBinary();
     logFd = openSync(workerdLogPath, 'a');
     child = spawnChild();
     attachChildHandlers();
     console.log(`[engine] workerd بالا آمد — اپ: ${base} | بازی‌ها: ${gamesBase} | داده: ${opts.dataDir}`);
-    if (lanList.length) console.log(`[engine] دسترسی از شبکهٔ مودم/LAN: ${lanList.join(' | ')} — همان پورت اپ؛ ورود با حساب لازم است`);
+    if (lanList.length) console.log(`[engine] دسترسی از شبکه مودم/LAN: ${lanList.join(' | ')} — همان پورت اپ؛ ورود با حساب لازم است`);
   }
 
   let nightlyCheckpoint = null;
@@ -415,7 +415,7 @@ export async function runEngine(opts) {
           try {
             walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
           } catch {}
-          pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
+          pushHumanEventDb(walDb, 'راه‌اندازی دوباره سامانه از پنل', 'engine');
           drainQueueToLog(walDb, eventsLogPath);
           console.log('[engine] ری‌استارت کامل شد — /health سبز است');
           return;
@@ -424,7 +424,7 @@ export async function runEngine(opts) {
           if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
         }
       }
-      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود');
+      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخله نگهبان بیرونی (Rust) خارج می‌شود');
       try { writeAuditRow(walDb, 'system.respawn_failed', 'system', 'engine', { reason }); } catch {}
       process.exit(1);
     } finally {
@@ -482,7 +482,7 @@ export async function runEngine(opts) {
     try {
       const row = walDb.prepare('SELECT value FROM settings WHERE key = ?').get(RESTART_MARKER_KEY);
       if (row) {
-        pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
+        pushHumanEventDb(walDb, 'راه‌اندازی دوباره سامانه از پنل', 'engine');
         try {
           writeAuditRow(walDb, 'system.restart', 'system', 'engine', { via: 'panel' });
         } catch {}
@@ -528,13 +528,13 @@ export async function runEngine(opts) {
         let decision = gamesNextAction(gamesHistory, now, now);
         if (decision.kind === 'reset_window') {
           gamesHistory = [];
-          console.log('[engine] پنجرهٔ ۱۰ دقیقه‌ای نگهبان بازی‌ها گذشت — شمارش تلاش‌ها از صفر');
+          console.log('[engine] پنجره ۱۰ دقیقه‌ای نگهبان بازی‌ها گذشت — شمارش تلاش‌ها از صفر');
           decision = gamesNextAction(gamesHistory, now, now);
         }
         if (decision.kind === 'give_up') {
           gamesGiveUp = true;
-          console.error('[engine] نگهبان بازی‌ها تسلیم شد — ۳ تلاش در پنجرهٔ ۱۰ دقیقه بی‌نتیجه بود؛ بخش اداری سالم مانده و بازی‌ها تا تلاش دوباره از پنل در دسترس نیست');
-          pushHumanEventDb(walDb, 'ورکر بازی‌ها پس از ۳ تلاش بالا نیامد — بقیهٔ سامانه سالم است؛ با پشتیبانی تماس بگیرید', 'engine');
+          console.error('[engine] نگهبان بازی‌ها تسلیم شد — ۳ تلاش در پنجره ۱۰ دقیقه بی‌نتیجه بود؛ بخش اداری سالم مانده و بازی‌ها تا تلاش دوباره از پنل در دسترس نیست');
+          pushHumanEventDb(walDb, 'ورکر بازی‌ها پس از ۳ تلاش بالا نیامد — بقیه سامانه سالم است؛ با پشتیبانی تماس بگیرید', 'engine');
           try {
             writeAuditRow(walDb, 'system.games_worker_down', 'system', 'games', { attempts: gamesHistory.length });
           } catch {}
@@ -566,7 +566,7 @@ export async function runEngine(opts) {
   nightlyCheckpoint = setInterval(() => {
     checkpointWal(walDb, 'شبانه');
     const snap = takeSnapshot(dbPath, opts.dataDir);
-    if (snap.ok) pushHumanEventDb(walDb, 'پشتیبان شبانهٔ پایگاه گرفته شد', 'engine');
+    if (snap.ok) pushHumanEventDb(walDb, 'پشتیبان شبانه پایگاه گرفته شد', 'engine');
     rotateFileIfNeeded(workerdLogPath);
     drainQueueToLog(walDb, eventsLogPath);
   }, NIGHTLY_CHECKPOINT_MS);

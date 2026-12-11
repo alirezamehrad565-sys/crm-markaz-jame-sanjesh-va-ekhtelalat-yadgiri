@@ -24,7 +24,7 @@ interface PendingRow {
   expired: boolean;
 }
 
-describe('کتابخانهٔ سنجش آماده (seed مهاجرت)', () => {
+describe('کتابخانه سنجش آماده (seed مهاجرت)', () => {
   it('قالب‌های استاندارد با مخاطب و برچسب seed شده‌اند — کانرز، اخنباخ کاربردی و چک‌لیست کلاس از غیرفعال (جایگزین: SNAP-IV و SDQ) — ۱.۲۵.۵۹: SDQ والد هم به کلید تازه مهاجرت شد — 0131: SNAP-IV والد از فعال خارج (بایگانی SLD)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');

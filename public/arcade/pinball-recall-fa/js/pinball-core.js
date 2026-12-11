@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  /* هستهٔ خالص «آینه‌های پنهان» — پورت وفادار منطق open-pinball-recall (ISC — Mathieu CAROFF)
-     هر تابع خالص و قطعی با بذر است؛ لایهٔ نمایش (pinball-app.js) و آزمون‌های criterion هر دو
+  /* هسته خالص «آینه‌های پنهان» — پورت وفادار منطق open-pinball-recall (ISC — Mathieu CAROFF)
+     هر تابع خالص و قطعی با بذر است؛ لایه نمایش (pinball-app.js) و آزمون‌های criterion هر دو
      از همین فایل می‌خوانند. ترتیب و معنای توابع عین منبع است: createStart، createBumperArray،
      createTrail، createGame، resolveRound. */
 
@@ -22,7 +22,7 @@
     right: 'left'
   };
 
-  /* آینهٔ "\" (diagonalDown) — کلید، جهتِ ورود توپ به خانه است */
+  /* آینه "\" (diagonalDown) — کلید، جهتِ ورود توپ به خانه است */
   var DIAGONAL_DOWN_TURNS = {
     up: 'right',
     down: 'left',
@@ -30,7 +30,7 @@
     right: 'up'
   };
 
-  /* آینهٔ "/" (diagonalUp) */
+  /* آینه "/" (diagonalUp) */
   var DIAGONAL_UP_TURNS = {
     up: 'left',
     down: 'right',
@@ -265,7 +265,7 @@
 
   var DEFAULT_ROUND_COUNT = 7;
 
-  /* پلهٔ کودک (CL-5) — آغاز تختهٔ ۴×۴ با ۳ آینه و سرعت آرام برای سن ≤۷؛ نردبان resolveRound و کف ۲ همان است */
+  /* پله کودک (CL-5) — آغاز تخته ۴×۴ با ۳ آینه و سرعت آرام برای سن ≤۷؛ نردبان resolveRound و کف ۲ همان است */
   var START_BUMPERS = 5;
   var CHILD_START_BUMPERS = 3;
   var BASE_CELLS_PER_SECOND = 6;

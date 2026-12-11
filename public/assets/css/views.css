@@ -383,7 +383,7 @@
     /* موج ۱.۲۷.۱۶۰ — بازسازی کامل رندر موبایل نوار تب‌ها (گزارش کارفرما با اسکرین‌شات پروفایل:
        «نوار جابه‌جایی بین تب‌ها بهم ریخته، در موبایل درست رندر نمیشه») — پیچ‌خوردن چیپ‌های درون
        کپسولِ گردِ بزرگ، سه ردیف کج و بی‌قواره می‌ساخت. حالا کپسول حذف می‌شود و هر تب خودش
-       کارت‌چیپ هم‌اندازهٔ دولانه با مرز یکنواخت می‌شود؛ اندازهٔ فونت/پدینگِ موج ۱۵۵ همان است. */
+       کارت‌چیپ هم‌اندازه دولانه با مرز یکنواخت می‌شود؛ اندازه فونت/پدینگِ موج ۱۵۵ همان است. */
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-2);
@@ -405,9 +405,9 @@
     border-radius: var(--radius);
     /* دور ۱ QA مرورگری موج ۱۶۰: کادر متن چیپ‌های آیکن‌دار در ۳۶۰px با پدینگ افقی sp-3 فقط ۱۱۵px
        بود — برچسب شمارش‌دار «جلسات و تمرین‌ها (۰)» پروفایل (۱۲۲px) به خط دوم می‌افتاد و کشِ هم‌ردیف
-       (align-items: stretch) ردیفش را تا ۶۰px می‌کشید؛ لکهٔ ناهم‌قوارهٔ کارفرما میان ردیف‌های ۳۹px
+       (align-items: stretch) ردیفش را تا ۶۰px می‌کشید؛ لکه ناهم‌قواره کارفرما میان ردیف‌های ۳۹px
        برمی‌گشت. پدینگ افقی به sp-1 (پدینگ عمودی sp-2 دست‌نخورده) کادر متن را به ۱۲۹px می‌رساند تا
-       برچسب‌های شمارش‌دار و بلند یک‌خطی بمانند و همهٔ چیپ‌های هر نوار هم‌قواره بمانند؛ اگر روی
+       برچسب‌های شمارش‌دار و بلند یک‌خطی بمانند و همه چیپ‌های هر نوار هم‌قواره بمانند؛ اگر روی
        دستگاه باریک‌تر برچسبی بشکند، همان کشِ هم‌ردیف ردیف را یکنواخت نگه می‌دارد. */
     padding: var(--sp-2) var(--sp-1);
     font-size: var(--fs-sm);
@@ -418,7 +418,7 @@
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2); /* گپ ۷px آیکون/برچسب بیرون‌مقیاس بود → sp-2؛ هم‌ریتم گپ آیکون با بقیهٔ کنترل‌ها */
+  gap: var(--sp-2); /* گپ ۷px آیکون/برچسب بیرون‌مقیاس بود → sp-2؛ هم‌ریتم گپ آیکون با بقیه کنترل‌ها */
   border: none;
   background: transparent;
   padding: var(--sp-2) var(--sp-4);
@@ -435,7 +435,7 @@
 .tab:active { transform: scale(0.985); }
 .tab:focus-visible { box-shadow: var(--focus-ring); }
 .tab.is-active {
-  /* سایه حذف شد — منبع «سایهٔ سفید» لحظهٔ تعویض تب همان var(--shadow-1) بود؛ پرِ نرم primary-soft به‌تنهایی فعال بودن را نشان می‌دهد */
+  /* سایه حذف شد — منبع «سایه سفید» لحظه تعویض تب همان var(--shadow-1) بود؛ پرِ نرم primary-soft به‌تنهایی فعال بودن را نشان می‌دهد */
   background: var(--primary-soft);
   color: var(--on-primary-soft);
   font-weight: 700;
@@ -4449,7 +4449,7 @@ body.cb-printing #cb-print-root { display: block; }
   .ot-skill__prompt .select { font-size: 16px; }
 }
 
-/* موج ۱.۲۷.۱۵۸ — ظرف پایهٔ نوار فیلتر: در کاتالوگ تمرین‌ها به‌عنوان ردیف جست‌وجو درون کارت gmk-filterbar می‌نشیند
+/* موج ۱.۲۷.۱۵۸ — ظرف پایه نوار فیلتر: در کاتالوگ تمرین‌ها به‌عنوان ردیف جست‌وجو درون کارت gmk-filterbar می‌نشیند
    و در میز ارسال کنسول بازی‌ها (gmk-toolbar مستقل) همان نوار همیشگی می‌ماند */
 .gmk-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
 .gmk-toolbar .input, .gmk-toolbar .select { min-height: 48px; border-radius: var(--radius-md); border-color: var(--border); }
@@ -4457,7 +4457,7 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-toolbar__search .input { width: 100%; }
 /* موج ۱.۲۷.۱۵۸ — ردیف فیلتر دانش‌آموز میز ارسال: سه خاصیت inline به کلاس منتقل شد (رفتار همان) */
 .gmk-toolbar__search--rx { display: flex; gap: var(--sp-1); align-items: center; }
-/* سرصفحهٔ «گزارش بازی» در کنسول بازی‌ها — استایل inline با گپ بیرون‌مقیاس به کلاس منتقل شد */
+/* سرصفحه «گزارش بازی» در کنسول بازی‌ها — استایل inline با گپ بیرون‌مقیاس به کلاس منتقل شد */
 .gmk-report__head { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--sp-1); }
 .gmk-toolbar__filters { display: flex; gap: var(--sp-2); flex-wrap: nowrap; align-items: center; }
 .gmk-toolbar__filters .select { max-width: 190px; }
@@ -4469,7 +4469,7 @@ body.cb-printing #cb-print-root { display: block; }
    منطق پالایش و کلیدهای localStorage دست‌نخورده — فقط ساختار DOM و CSS.
    تداخل‌ناپذیر با موج دکمه‌ها (تیم ۱-ا روی gmk-card__actions کار می‌کند): این بلوک فقط نوار فیلتر است. */
 .gmk-filterbar { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); margin-bottom: var(--sp-3); }
-/* همان ظرف gmk-toolbar درون کارت فیلتر به ردیف بی‌قاب تبدیل می‌شود — نسخهٔ مستقل همان کلاس در میز ارسال سرِ کار خودش است */
+/* همان ظرف gmk-toolbar درون کارت فیلتر به ردیف بی‌قاب تبدیل می‌شود — نسخه مستقل همان کلاس در میز ارسال سرِ کار خودش است */
 .gmk-filterbar .gmk-toolbar { padding: 0; margin: 0; background: transparent; border: 0; border-radius: 0; }
 .gmk-filterbar .input, .gmk-filterbar .select { min-height: 48px; border-radius: var(--radius-md); border-color: var(--border); }
 .gmk-filterbar__search { flex: 1 1 220px; min-width: 170px; }
@@ -4488,7 +4488,7 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-filterbar__field { flex-basis: 100%; }
   .gmk-filterbar__field .select { flex: 1; }
 }
-/* ریتم سربرگ به قاعدهٔ پایهٔ .page-head (var(--sp-5)) برگشت — override محلی حذف شد */
+/* ریتم سربرگ به قاعده پایه .page-head (var(--sp-5)) برگشت — override محلی حذف شد */
 .gmk-pagehead .page-head__title { margin-inline-end: 0; }
 .gmk-pagehead .page-head__desc { width: auto; flex: 1 1 200px; margin-inline-start: var(--sp-2); margin-top: 0; align-self: center; }
 .gmk-chip, .gmk-fact { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); line-height: var(--lh-ui); white-space: nowrap; }
@@ -4502,10 +4502,10 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-chip--d6 { --chip-bg: var(--hue-6-soft); --chip-fg: var(--hue-6-on); --chip-dot: var(--hue-6-strong); }
 .gmk-chip--d7 { --chip-bg: var(--hue-7-soft); --chip-fg: var(--hue-7-on); --chip-dot: var(--hue-7-strong); }
 .gmk-chip--d8 { --chip-bg: var(--hue-8-soft); --chip-fg: var(--hue-8-on); --chip-dot: var(--hue-8-strong); }
-/* د9 — رنگ تازهٔ سرخابی برای گروهی که همهٔ هشت hue قبلی گرفته شده‌اند (حافظه در rehacom؛ هماهنگی در سیناپس‌دوجو) */
+/* د9 — رنگ تازه سرخابی برای گروهی که همه هشت hue قبلی گرفته شده‌اند (حافظه در rehacom؛ هماهنگی در سیناپس‌دوجو) */
 .gmk-chip--d9 { --chip-bg: var(--hue-9-soft); --chip-fg: var(--hue-9-on); --chip-dot: var(--hue-9-strong); }
 .gmk-fact { background: var(--surface-2); color: var(--text-2); }
-/* موج ۱.۲۷.۱۵۸ CL-6 — نشان صادقانهٔ «از ۸ سالگی» برای سه تمرین نامناسب ۶-۷ سال (بساط بازار، تکلیف دوگانه، تندخوانی) */
+/* موج ۱.۲۷.۱۵۸ CL-6 — نشان صادقانه «از ۸ سالگی» برای سه تمرین نامناسب ۶-۷ سال (بساط بازار، تکلیف دوگانه، تندخوانی) */
 .gmk-fact--age8 { background: var(--warning-soft); color: var(--on-warning-soft); font-weight: 600; }
 .gmk-group { margin-bottom: var(--sp-5); }
 .gmk-group:last-child { margin-bottom: 0; }
@@ -4522,8 +4522,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-card__badges, .gmk-card__facts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .gmk-ltr { direction: ltr; unicode-bidi: isolate; }
 .gmk-card__actions { margin-top: auto; padding-top: var(--sp-2); border-top: 1px dashed var(--border); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
-/* موج ۱۵۸ — پایهٔ دسکتاپ ۴۴px می‌ماند؛ در ≤۶۴۰px ردیف کنش جمع‌وجور می‌شود (بلاک موبایل همین فایل):
-   «دکمه‌ها زیادی بزرگه؛ جزئیات روی کارت‌ها از لبهٔ کارت تو موبایل بیرون میزنه» */
+/* موج ۱۵۸ — پایه دسکتاپ ۴۴px می‌ماند؛ در ≤۶۴۰px ردیف کنش جمع‌وجور می‌شود (بلاک موبایل همین فایل):
+   «دکمه‌ها زیادی بزرگه؛ جزئیات روی کارت‌ها از لبه کارت تو موبایل بیرون میزنه» */
 .gmk-card__actions .btn { min-height: 44px; }
 /* گپ ستونی ۱۸px بیرون‌مقیاس بود → var(--sp-4)؛ گپ ردیف همان sp-2 می‌ماند — هم‌ریتم با کارت‌های هم‌سایه */
 .gmk-detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-4); margin: var(--sp-1) 0 var(--sp-3); }
@@ -4541,7 +4541,7 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-followup__name { font-weight: 700; }
 .gmk-followup__spacer { flex: 1; }
 .gmk-guides { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: var(--sp-4); }
-/* گپ ۱۰px ایزودهٔ بیرون‌مقیاس → var(--sp-2)؛ هم‌ریتم با .gmk-card__head در همین ماژول */
+/* گپ ۱۰px ایزوده بیرون‌مقیاس → var(--sp-2)؛ هم‌ریتم با .gmk-card__head در همین ماژول */
 .gmk-guide { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-4); }
 .gmk-guide__icon { flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--primary-soft); color: var(--on-primary-soft); }
 .gmk-guide__title { font-weight: 700; font-size: var(--fs-md); margin: 0 0 2px; }
@@ -4556,12 +4556,12 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-toolbar__filters .select { max-width: none; flex: 1 1 40%; }
   .gmk-card { padding: var(--sp-3); gap: var(--sp-2); }
   .gmk-card__icon { width: 36px; height: 36px; }
-  /* موج ۱۵۸ — ریشهٔ بیرون‌زدگی «جزئیات»: nowrap سه دکمهٔ فارسی را در یک ردیف می‌فشرد.
-     استدلال عددی ۳۶۰px — عرض درونی ردیف کنش = ۳۶۰ − پدینگ صفحهٔ ۲×۱۲ (.content sp-3 در ≤۴۸۰) − پدینگ کارت ۲×۱۲ (sp-3 همین بلوک) − خط کارت ۲×۱ = ۳۱۰px
-     (اندازه‌گیری مرورگری با اسکرول‌بار کلاسیک: ردیف ۳۰۰px). حالت پیشین: سه دکمهٔ طبیعی ۱۱۵ + ۱۳۶ + ۸۶ = ۳۳۷ + دو گپ ۸ = ۳۵۳px
-     ← کسری ~۵۰px و دکمهٔ «جزئیات» (انتهای ردیف در RTL) از لبهٔ کارت بیرون می‌زد؛ ارتفاع هر سه ۴۴px با fs-sm بود (اندازه‌گیری qa-wave158).
+  /* موج ۱۵۸ — ریشه بیرون‌زدگی «جزئیات»: nowrap سه دکمه فارسی را در یک ردیف می‌فشرد.
+     استدلال عددی ۳۶۰px — عرض درونی ردیف کنش = ۳۶۰ − پدینگ صفحه ۲×۱۲ (.content sp-3 در ≤۴۸۰) − پدینگ کارت ۲×۱۲ (sp-3 همین بلوک) − خط کارت ۲×۱ = ۳۱۰px
+     (اندازه‌گیری مرورگری با اسکرول‌بار کلاسیک: ردیف ۳۰۰px). حالت پیشین: سه دکمه طبیعی ۱۱۵ + ۱۳۶ + ۸۶ = ۳۳۷ + دو گپ ۸ = ۳۵۳px
+     ← کسری ~۵۰px و دکمه «جزئیات» (انتهای ردیف در RTL) از لبه کارت بیرون می‌زد؛ ارتفاع هر سه ۴۴px با fs-sm بود (اندازه‌گیری qa-wave158).
      ← nowrap حذف شد (wrap طبیعیِ پایه) و دکمه‌ها جمع‌وجور شدند: مین‌ارتفاع ۴۴→۴۰، پدینگ افقی ۱۲→۸ (sp-2)، قلم fs-sm→fs-xs، گپ ۸→۴/۶؛
-     سه دکمه با flex 1 1 auto و متن nowrap: ردیف ۱ «شروع تمرین + افزودن به جلسه» و ردیف ۲ «جزئیات» — هر دو ردیف پر و هم‌تراز، بیشینهٔ بیرون‌زدگی −۱۳px (داخل کارت)؛
+     سه دکمه با flex 1 1 auto و متن nowrap: ردیف ۱ «شروع تمرین + افزودن به جلسه» و ردیف ۲ «جزئیات» — هر دو ردیف پر و هم‌تراز، بیشینه بیرون‌زدگی −۱۳px (داخل کارت)؛
      نوار معرفی باشگاه («شروع باشگاه» ۱۴۰ + «راهنمای درمانگر» ۱۵۳ + گپ) با همین قاعده در یک ردیف جا می‌شود (qa-browser-wave158-cards.mjs). */
   .gmk-card__actions { gap: var(--sp-1) 6px; }
   .gmk-card__actions .btn {
@@ -4638,7 +4638,7 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-role--warm { background: var(--accent-soft); color: var(--on-accent-soft); }
 .gmk-role--close { background: var(--success-soft); color: var(--on-success-soft); }
 .gmk-tier { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui); white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
-/* مناسب باند سنی — حاشیهٔ ۱px پایه + حلقهٔ درونی ۱px: برجسته‌گی ۲px آبی بدون جابه‌جایی چیدمان (shift صفر) */
+/* مناسب باند سنی — حاشیه ۱px پایه + حلقه درونی ۱px: برجسته‌گی ۲px آبی بدون جابه‌جایی چیدمان (shift صفر) */
 .gmk-card--agefit { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary), var(--shadow-1); }
 .gmk-card--dim { opacity: .5; }
 .gmk-card--dim .gmk-card__fit { background: var(--surface-2); color: var(--text-3); }
@@ -4665,14 +4665,14 @@ body.cb-printing #cb-print-root { display: block; }
 .sd-fig--brand svg { width: 24px; height: 24px; }
 .gmk-sd-card__fig { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
   display: grid; place-items: center; background: var(--surface-2); color: var(--text-1); }
-.gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 0; } /* موج هم‌سازی: فاصلهٔ هم‌ریتم با گپ titlewrap — آناتومی یکسان با gmk-card */
+.gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 0; } /* موج هم‌سازی: فاصله هم‌ریتم با گپ titlewrap — آناتومی یکسان با gmk-card */
 .gmk-sd__bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } /* هم‌عرض gmk-deck — شکاف ۲۵۰px حذف شد */
 .gmk-sd-card { gap: var(--sp-2); } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (var(--sp-2)) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
 
-/* ---- شناسنامهٔ شناختی (موج ۱.۲۷.۱۴۴) — موج ۱.۲۷.۱۵۸: نوار جداگانهٔ gmk-mindbar در کارت gmk-filterbar ادغام شد
-   (برچسب «هدف تمرین» و سلکتش به ردیف ۲ کارت فیلتر رفت؛ قواعد مردهٔ نوار حذف شد) —
+/* ---- شناسنامه شناختی (موج ۱.۲۷.۱۴۴) — موج ۱.۲۷.۱۵۸: نوار جداگانه gmk-mindbar در کارت gmk-filterbar ادغام شد
+   (برچسب «هدف تمرین» و سلکتش به ردیف ۲ کارت فیلتر رفت؛ قواعد مرده نوار حذف شد) —
    چیپ‌های هدف روی کارت‌ها و فهرست شناسنامه در جزئیات سرِ کار خودشان‌اند ---- */
 .gmk-card__mind { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gmk-card__mind--sd { margin-top: calc(var(--sp-1) * -1); }
@@ -4684,35 +4684,35 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-mindlist__row .gmk-mind-chip { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
 
 /* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
-/* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
+/* نوار کنش‌ها: کف ارتفاع یکسان در همه کارت‌ها؛ دکمه‌ها اندازه لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
 .gmk-card__actions { min-height: 36px; }
-/* منوی «مدیریت بازی» در نوار کنش کارت — دایرهٔ ۴۴px هم‌قد دکمه‌های لمسی همان ردیف؛ نسخهٔ جدولی ۲۶px دست‌نخورده */
+/* منوی «مدیریت بازی» در نوار کنش کارت — دایره ۴۴px هم‌قد دکمه‌های لمسی همان ردیف؛ نسخه جدولی ۲۶px دست‌نخورده */
 .gmk-card__actions .row-menu__btn { width: 44px; height: 44px; border-radius: var(--radius-full); }
-/* هاور یکدست کارت — توکن سایهٔ بالابری اپ (--shadow-2) به‌جای هگز خام؛ فقط روی نشانگر واقعی */
+/* هاور یکدست کارت — توکن سایه بالابری اپ (--shadow-2) به‌جای هگز خام؛ فقط روی نشانگر واقعی */
 .gmk-card { transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--normal), border-color var(--normal); }
 @media (hover: hover) {
   .gmk-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 }
-/* حلقهٔ فوکوس یکدست با کنوانسیون اپ (side-search/nav__item) — توکن --focus-ring؛ این قاعده با specificity بالاتر از قاعدهٔ سراسری :focus-visible حکم آن را قطعی می‌کند */
+/* حلقه فوکوس یکدست با کنوانسیون اپ (side-search/nav__item) — توکن --focus-ring؛ این قاعده با specificity بالاتر از قاعده سراسری :focus-visible حکم آن را قطعی می‌کند */
 .gmk-card:focus-visible { box-shadow: var(--focus-ring); }
 
-/* ---- پخش‌کنندهٔ تمام‌صفحهٔ تمرین (gplayer) — سطح تم‌سیاه با توکن‌های تیرهٔ وندور سیناپس‌دوجو ---- */
+/* ---- پخش‌کننده تمام‌صفحه تمرین (gplayer) — سطح تم‌سیاه با توکن‌های تیره وندور سیناپس‌دوجو ---- */
 .gplayer {
-  /* کپی عینی از بلوک تیرهٔ sd-shell.css (خطوط ۶۶–۸۱) + طلایی تزئینی وندور (--sd-ico-a) — همیشه تیره، مستقل از تم اپ */
-  --gp-bg: #11121a;                   /* --bg تیرهٔ وندور */
-  --gp-surface: #1b1d29;              /* --surface تیرهٔ وندور */
-  --gp-surface-2: #252838;            /* --surface-2 تیرهٔ وندور */
-  --gp-text: #eceef8;                 /* --text تیرهٔ وندور */
-  --gp-muted: #9599b3;                /* --muted تیرهٔ وندور */
-  --gp-border: #2e3144;               /* --border تیرهٔ وندور */
-  --gp-gold: #E4AA46;                 /* --sd-ico-a وندور — طلایی اسپین بارگذاری و حلقهٔ فوکوس */
+  /* کپی عینی از بلوک تیره sd-shell.css (خطوط ۶۶–۸۱) + طلایی تزئینی وندور (--sd-ico-a) — همیشه تیره، مستقل از تم اپ */
+  --gp-bg: #11121a;                   /* --bg تیره وندور */
+  --gp-surface: #1b1d29;              /* --surface تیره وندور */
+  --gp-surface-2: #252838;            /* --surface-2 تیره وندور */
+  --gp-text: #eceef8;                 /* --text تیره وندور */
+  --gp-muted: #9599b3;                /* --muted تیره وندور */
+  --gp-border: #2e3144;               /* --border تیره وندور */
+  --gp-gold: #E4AA46;                 /* --sd-ico-a وندور — طلایی اسپین بارگذاری و حلقه فوکوس */
   --gp-radius: 18px;                  /* --radius وندور */
-  --gp-shadow: 0 12px 32px #00000073; /* --shadow-lift تیرهٔ وندور */
-  --gp-chrome-scrim: #1b1d29b3;       /* پردهٔ نیمه‌شفاف کروم شناور — ۷۰٪ از --gp-surface؛ خوانا روی هر پس‌زمینهٔ بازی */
+  --gp-shadow: 0 12px 32px #00000073; /* --shadow-lift تیره وندور */
+  --gp-chrome-scrim: #1b1d29b3;       /* پرده نیمه‌شفاف کروم شناور — ۷۰٪ از --gp-surface؛ خوانا روی هر پس‌زمینه بازی */
   position: fixed;
   inset: 0;
   /* بالای داک/تاپ‌بار (۳۰)، سایدبار (۴۰)، دراپ‌داون (۶۰)، پاپ‌آور (۸۰)، منوی ردیف (۹۰) و مودال (۱۰۰)؛
-     زیر توست (۲۰۰) می‌ماند تا اعلان‌های اپ («به جلسه اضافه شد») هنگام تمرین دیده شوند؛ لایهٔ درگ (۳۰۰) دست‌نخورده */
+     زیر توست (۲۰۰) می‌ماند تا اعلان‌های اپ («به جلسه اضافه شد») هنگام تمرین دیده شوند؛ لایه درگ (۳۰۰) دست‌نخورده */
   z-index: 150;
   display: flex;
   flex-direction: column;
@@ -4724,12 +4724,12 @@ body.cb-printing #cb-print-root { display: block; }
   from { opacity: 0; transform: scale(0.985); }
 }
 
-/* قفل اسکرول صفحهٔ میزبان تا وقتی پخش‌کننده باز است (قلاب از game-player.js) */
+/* قفل اسکرول صفحه میزبان تا وقتی پخش‌کننده باز است (قلاب از game-player.js) */
 html.gplayer-host,
 html.gplayer-host body { overflow: hidden; }
 
-/* ---- کروم آرام: فقط دکمهٔ شناور بازگشت + راهنمای خروج دومرتازه (نوار opaque حذف شد — صحنهٔ بازی لبه‌به‌لبه است) ---- */
-/* لنگر در گوشهٔ بالایی inline-start (در RTL: راست)؛ ظرف کلیک‌ناپذیر است تا بقیهٔ سطح برای بازی آزاد بماند */
+/* ---- کروم آرام: فقط دکمه شناور بازگشت + راهنمای خروج دومرتازه (نوار opaque حذف شد — صحنه بازی لبه‌به‌لبه است) ---- */
+/* لنگر در گوشه بالایی inline-start (در RTL: راست)؛ ظرف کلیک‌ناپذیر است تا بقیه سطح برای بازی آزاد بماند */
 .gplayer__chrome {
   position: absolute;
   top: var(--sp-3);
@@ -4741,7 +4741,7 @@ html.gplayer-host body { overflow: hidden; }
   pointer-events: none;
 }
 
-/* دکمهٔ دایره‌ای شبح‌وار با پردهٔ نیمه‌شفاف — هدف لمسی ۴۴px+؛ روی حالت مسلح حلقهٔ طلایی می‌گیرد */
+/* دکمه دایره‌ای شبح‌وار با پرده نیمه‌شفاف — هدف لمسی ۴۴px+؛ روی حالت مسلح حلقه طلایی می‌گیرد */
 .gplayer__back {
   box-sizing: border-box;
   flex: none;
@@ -4757,7 +4757,7 @@ html.gplayer-host body { overflow: hidden; }
   border-radius: var(--radius-full);
   border: 1px solid color-mix(in srgb, var(--gp-border) 70%, transparent);
   background: var(--gp-chrome-scrim);
-  color: var(--gp-text); /* کنتراست بالا روی صحنهٔ تیره */
+  color: var(--gp-text); /* کنتراست بالا روی صحنه تیره */
   cursor: pointer;
   font-family: inherit;
   font-size: var(--fs-sm);
@@ -4773,12 +4773,12 @@ html.gplayer-host body { overflow: hidden; }
 }
 .gplayer__back:focus-visible { outline: 2px solid var(--gp-gold); outline-offset: 2px; }
 .gplayer__back .ico { flex: none; display: block; }
-/* لمس نخست: حلقهٔ طلایی — وضعیت «مسلح» خروج دومرتازه */
+/* لمس نخست: حلقه طلایی — وضعیت «مسلح» خروج دومرتازه */
 .gplayer[data-arm='1'] .gplayer__back {
   border-color: color-mix(in srgb, var(--gp-gold) 45%, transparent);
 }
 
-/* pill راهنمای خروج کنار دکمه — همان ناحیهٔ زندهٔ aria-live؛ با opacity رندر می‌شود تا از درخت
+/* pill راهنمای خروج کنار دکمه — همان ناحیه زنده aria-live؛ با opacity رندر می‌شود تا از درخت
    دسترس‌پذیری حذف نشود و ست‌شدن متنش همان لحظه توسط صفحه‌خوان اعلام شود */
 .gplayer__backhint {
   flex: none;
@@ -4811,7 +4811,7 @@ html.gplayer-host body { overflow: hidden; }
 .gplayer__frame { width: 100%; height: 100%; border: 0; display: block; }
 
 /* ---- حالت بارگذاری ---- */
-/* کارت مرکزی با آناتومی پنل وندور (سطح + مرز + شعاع ۱۸ + سایه)؛ سایهٔ گستردهٔ دوم پردهٔ تیرهٔ همه‌جاگیر می‌سازد
+/* کارت مرکزی با آناتومی پنل وندور (سطح + مرز + شعاع ۱۸ + سایه)؛ سایه گسترده دوم پرده تیره همه‌جاگیر می‌سازد
    و کلوژ overflow روی صحنه آن را داخل صحنه نگه می‌دارد */
 .gplayer__loading {
   position: absolute;
@@ -4858,7 +4858,7 @@ html.gplayer-host body { overflow: hidden; }
 
 /* ---- گزارش پیشرفت + کارت توصیه‌گر پرونده (gmk-pr*) — موج ۱.۲۷.۱۴۱ ---- */
 /* کارت درون‌کارت: از کلاس سراسری card استفاده نمی‌شود تا تو در توی دو حاشیه پیش نیاید
-   (هم‌قاعدهٔ gmk-sess__slot)؛ سربرگ با flex-wrap زیر 640px می‌شکند */
+   (هم‌قاعده gmk-sess__slot)؛ سربرگ با flex-wrap زیر 640px می‌شکند */
 .gmk-pr-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
 .gmk-pr-card__head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .gmk-pr-card__title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--fs-md); }
@@ -4869,7 +4869,7 @@ html.gplayer-host body { overflow: hidden; }
 .gmk-pr-recipe__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .gmk-pr-item { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .gmk-pr-item__slot { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; border-inline-start: 3px solid var(--border); background: var(--surface-2); color: var(--text-2); }
-/* رنگ چیپ اسلات عین اسلات‌های حالت جلسه — warmup=accent / main=primary / closing=success با پس‌زمینهٔ نرم همان توکن */
+/* رنگ چیپ اسلات عین اسلات‌های حالت جلسه — warmup=accent / main=primary / closing=success با پس‌زمینه نرم همان توکن */
 .gmk-pr-slot--warm { border-inline-start-color: var(--accent); background: var(--accent-soft); color: var(--on-accent-soft); }
 .gmk-pr-slot--main { border-inline-start-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
 .gmk-pr-slot--close { border-inline-start-color: var(--success); background: var(--success-soft); color: var(--on-success-soft); }
@@ -4882,7 +4882,7 @@ html.gplayer-host body { overflow: hidden; }
 .gmk-pr-practice__title { font-size: var(--fs-sm); }
 .gmk-pr-disclaimer { display: flex; align-items: center; gap: 6px; margin: 0; padding-top: var(--sp-2); border-top: 1px dashed var(--border); color: var(--text-3); font-size: var(--fs-xs); }
 
-/* پنل گزارش پیشرفت — پنج بلوک به ترتیب سند طراحی: روند → دوز → پرچم‌ها → کارت هر بازی → پیشنهاد جلسهٔ بعد */
+/* پنل گزارش پیشرفت — پنج بلوک به ترتیب سند طراحی: روند → دوز → پرچم‌ها → کارت هر بازی → پیشنهاد جلسه بعد */
 .gmk-pr__body { display: flex; flex-direction: column; gap: var(--sp-3); }
 .gmk-pr__meta { margin: 0; }
 .gmk-pr__trend { display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -4923,7 +4923,7 @@ html.gplayer-host body { overflow: hidden; }
 }
 
 /* ---- چاپ گزارش پیشرفت (موج ۱۹) — محتوا در #print-root ساخته می‌شود (الگوی printSnapshot)؛
-   قاعدهٔ سراسری «body > *:not(#print-root)» ناوبری/داک/سایدبار را می‌پوشاند ---- */
+   قاعده سراسری «body > *:not(#print-root)» ناوبری/داک/سایدبار را می‌پوشاند ---- */
 @media print {
   .gmk-pr__print, .gmk-pr-rec__add { display: none !important; }
   .gmk-pr-print .dock, .gmk-pr-print .sidebar, .gmk-pr-print .sidebar-backdrop,
@@ -4938,9 +4938,9 @@ html.gplayer-host body { overflow: hidden; }
   #print-root .gmk-pr-game__table th, #print-root .gmk-pr-game__table td { border: 1px solid #D0CABB; padding: 4px 6px; text-align: start; color: #171B20; }
 }
 
-/* ---- کارت «کارنامهٔ تلاش کودک» (gmk-effort*) — لایهٔ انگیزشی §۱۰ سند نقد؛ هم‌محلهٔ gmk-pr ---- */
-/* کارت روبه‌خانواده از کلاس سراسری card استفاده می‌کند؛ لبهٔ شروع accent آن را از دو کارت تحلیلی درمانگر
-   متمایز می‌کند. چیپ «همراه خانواده» از gmk-fact سراسری می‌آید — قاعدهٔ رنگی تازه‌ای اضافه نمی‌شود. */
+/* ---- کارت «کارنامه تلاش کودک» (gmk-effort*) — لایه انگیزشی §۱۰ سند نقد؛ هم‌محله gmk-pr ---- */
+/* کارت روبه‌خانواده از کلاس سراسری card استفاده می‌کند؛ لبه شروع accent آن را از دو کارت تحلیلی درمانگر
+   متمایز می‌کند. چیپ «همراه خانواده» از gmk-fact سراسری می‌آید — قاعده رنگی تازه‌ای اضافه نمی‌شود. */
 .gmk-effort { border-inline-start: 3px solid var(--accent); }
 .gmk-effort__body { display: flex; flex-direction: column; gap: var(--sp-3); }
 .gmk-effort__lines { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -4949,7 +4949,7 @@ html.gplayer-host body { overflow: hidden; }
 @media (max-width: 640px) {
   .gmk-effort__line { font-size: var(--fs-xs); }
 }
-/* چاپ دفاعی — دکمهٔ چاپ کارت در این موج نیست (چاپ اختصاصی W160)؛ قاعدهٔ زیر فقط آماده‌باش است */
+/* چاپ دفاعی — دکمه چاپ کارت در این موج نیست (چاپ اختصاصی W160)؛ قاعده زیر فقط آماده‌باش است */
 @media print {
   .gmk-effort__print { display: none !important; }
   #print-root .gmk-effort__line { font-size: 11pt; color: #171B20; }

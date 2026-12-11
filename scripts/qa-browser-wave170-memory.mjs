@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave170-memory.mjs — اثبات مرورگری دستهٔ «حافظهٔ کاری و حافظه» (موج ۱.۲۷.۱۷۰)
+  qa-browser-wave170-memory.mjs — اثبات مرورگری دسته «حافظه کاری و حافظه» (موج ۱.۲۷.۱۷۰)
   پذیرش‌ها:
-    ۱) چهار بازی بانک (حافظهٔ مکان · آینه‌های پنهان · جفت‌یابی بچه‌جانوران · پرش قورباغه)
-       در ۳۷۵×۶۶۷ و ۳۷۵×۳۹۰ صحنهٔ داخل دید + صفر خطای کنسول واقعی + dir=rtl + صفر اموجی خام.
-    ۲) حافظهٔ مکان — وقفهٔ تب مخفی: آزمون در جریان بی‌ثبت لغو می‌شود (چیپ همان شماره آزمون)
+    ۱) چهار بازی بانک (حافظه مکان · آینه‌های پنهان · جفت‌یابی بچه‌جانوران · پرش قورباغه)
+       در ۳۷۵×۶۶۷ و ۳۷۵×۳۹۰ صحنه داخل دید + صفر خطای کنسول واقعی + dir=rtl + صفر اموجی خام.
+    ۲) حافظه مکان — وقفه تب مخفی: آزمون در جریان بی‌ثبت لغو می‌شود (چیپ همان شماره آزمون)
        و همان آزمون با ITI تازه از نو اجرا می‌شود (الگوی ترمز موج ۱۶۹).
     ۳) آینه‌های پنهان — دست کامل هفت‌دوره: چیپ «دور ۲ از ۷» پس از نخستین دور (رفع off-by-one)
-       + دایرهٔ هدف لمسی شفاف در رینگ خروج.
+       + دایره هدف لمسی شفاف در رینگ خروج.
     ۴) جفت‌یابی — دور کامل تا کارت نتیجه با passed معنادار در پیلود ثبت‌شده.
     ۵) پرش قورباغه — وقفه در دمو: بازپخش همان مرحله با همان توالی از صفر دات‌ها.
     ۶) هشت تمرین وندور حافظه — صفر ایموجی خام در متن معرفی (شیر/سیب پچ شد)، برچسب سطح
-       داستان‌ها با «ثانیه»، اثبات نگاشت FD (کدپوینت لاتین → گلیف فارسی)، صحنهٔ تعاملی
+       داستان‌ها با «ثانیه»، اثبات نگاشت FD (کدپوینت لاتین → گلیف فارسی)، صحنه تعاملی
        span و grid داخل دید در ۳۷۵px.
   اجرا: node scripts/qa-browser-wave170-memory.mjs
 */
@@ -45,7 +45,7 @@ try {
 
   /* ---------- بخش ۱: چهار بازی بانک در دو قاب ---------- */
   const BANK = [
-    { slug: 'spatial-nback-fa', start: '#start-btn', scene: '.nback-board', name: 'حافظهٔ مکان' },
+    { slug: 'spatial-nback-fa', start: '#start-btn', scene: '.nback-board', name: 'حافظه مکان' },
     { slug: 'pinball-recall-fa', start: '#start-btn', scene: '#pb-board', name: 'آینه‌های پنهان' },
     { slug: 'baby-animal-fa', start: '#ba-start', scene: '.ba-board', name: 'جفت‌یابی' },
     { slug: 'frog-memory-fa', start: '#fg-start', scene: '#fg-svg', name: 'پرش قورباغه' }
@@ -79,12 +79,12 @@ try {
       }, g.scene);
       mark(st.rtl, `${g.name} ${frame}px — dir=rtl`, String(st.rtl));
       mark(errors.length === 0, `${g.name} ${frame}px — صفر خطای کنسول واقعی`, errors.join(' | ') || 'clean');
-      mark(st.inView && st.scroll <= 24, `${g.name} ${frame}px — صحنهٔ داخل دید و اسکرول ≤۲۴`, `scroll=${st.scroll} scene=${st.sceneBox}`);
+      mark(st.inView && st.scroll <= 24, `${g.name} ${frame}px — صحنه داخل دید و اسکرول ≤۲۴`, `scroll=${st.scroll} scene=${st.sceneBox}`);
       mark(st.latin === 0, `${g.name} ${frame}px — صفر ارقام لاتین در متن بازی`, `latin=${st.latin}`);
       mark(st.emoji === 0, `${g.name} ${frame}px — صفر اموجی خام`, `emoji=${st.emoji}`);
     }
     if (frame === 390) {
-      /* حافظهٔ مکان — وقفهٔ تب مخفی در میانهٔ آزمون */
+      /* حافظه مکان — وقفه تب مخفی در میانه آزمون */
       await page.goto(`${BASE}/arcade/spatial-nback-fa/`, { waitUntil: 'load', timeout: 20000 });
       await page.waitForTimeout(500);
       await page.locator('#start-btn').first().click().catch(() => {});
@@ -104,9 +104,9 @@ try {
       });
       await page.waitForTimeout(1300);
       const chip1 = await trialChip();
-      mark(duringHidden.lit === 0, 'حافظهٔ مکان ۳۹۰ — وقفه: محرک بی‌ثبت خاموش شد', `lit=${duringHidden.lit}`);
-      mark(chip0 !== '' && duringHidden.chip === chip0, 'حافظهٔ مکان ۳۹۰ — در تب مخفی هیچ آزمونی پیش نمی‌رود', `chip=${duringHidden.chip} before=${chip0}`);
-      mark(chip1 === chip0 || chip1 !== '', 'حافظهٔ مکان ۳۹۰ — بازپخش همان آزمون در بازگشت', `chipAfterVisible=${chip1}`);
+      mark(duringHidden.lit === 0, 'حافظه مکان ۳۹۰ — وقفه: محرک بی‌ثبت خاموش شد', `lit=${duringHidden.lit}`);
+      mark(chip0 !== '' && duringHidden.chip === chip0, 'حافظه مکان ۳۹۰ — در تب مخفی هیچ آزمونی پیش نمی‌رود', `chip=${duringHidden.chip} before=${chip0}`);
+      mark(chip1 === chip0 || chip1 !== '', 'حافظه مکان ۳۹۰ — بازپخش همان آزمون در بازگشت', `chipAfterVisible=${chip1}`);
     }
     await page.close();
   }
@@ -122,7 +122,7 @@ try {
       hits: document.querySelectorAll('.pb-indicator-hit').length,
       chips: (document.body.innerText.match(/دور [۰-۹]+ از [۰-۹]+/) || [''])[0]
     }));
-    mark(ringInfo.hits >= 8, 'آینه‌ها — دایرهٔ هدف لمسی شفاف روی رینگ خروج', `hitCircles=${ringInfo.hits}`);
+    mark(ringInfo.hits >= 8, 'آینه‌ها — دایره هدف لمسی شفاف روی رینگ خروج', `hitCircles=${ringInfo.hits}`);
     mark(ringInfo.chips.includes('از ۷'), 'آینه‌ها — چیپ «از ۷» در دستِ کامل', ringInfo.chips);
     await page.close();
   }
@@ -196,7 +196,7 @@ try {
     const step1 = await page.evaluate(() => document.querySelectorAll('.fg-dot.is-watch.is-done, .fg-dot.is-done').length);
     const seqLen = await page.evaluate(() => document.querySelectorAll('.fg-dot').length);
     mark(seqLen >= 2, 'قورباغه — دات‌های دمو موجود', `dots=${seqLen}`);
-    mark(step0 >= 1 && step1 <= step0 + 1, 'قورباغه — بازپخش دمو از همان نقطهٔ آغاز', `before=${step0} after=${step1}`);
+    mark(step0 >= 1 && step1 <= step0 + 1, 'قورباغه — بازپخش دمو از همان نقطه آغاز', `before=${step0} after=${step1}`);
     await page.close();
   }
 
@@ -233,7 +233,7 @@ try {
       }
       mark(st.fdMap, `${ex} — نگاشت FD: کدپوینت «6» با گلیف «۶» یکی`, String(st.fdMap));
     }
-    /* صحنهٔ تعاملی span و grid داخل دید */
+    /* صحنه تعاملی span و grid داخل دید */
     for (const ex of ['span', 'grid']) {
       await page.goto(`${BASE}/play/sd/?ex=${ex}`, { waitUntil: 'load', timeout: 20000 });
       await page.waitForTimeout(1200);
@@ -251,7 +251,7 @@ try {
         const r = el.getBoundingClientRect();
         return { box: `${Math.round(r.width)}x${Math.round(r.height)}@y${Math.round(r.top)}`, inView: r.top >= -8 && r.bottom <= window.innerHeight + 8, scroll: Math.max(0, document.documentElement.scrollHeight - window.innerHeight) };
       });
-      mark(Boolean(clicked) && scene && scene.inView && scene.scroll <= 40, `${ex} — صحنهٔ تعاملی داخل دید در ۳۷۵px`, `btn=${clicked || '-'} scene=${scene ? scene.box + ' scroll=' + scene.scroll : 'no'}`);
+      mark(Boolean(clicked) && scene && scene.inView && scene.scroll <= 40, `${ex} — صحنه تعاملی داخل دید در ۳۷۵px`, `btn=${clicked || '-'} scene=${scene ? scene.box + ' scroll=' + scene.scroll : 'no'}`);
     }
     await page.close();
   }

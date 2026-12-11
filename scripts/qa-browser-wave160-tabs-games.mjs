@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave160-tabs-games.mjs — اثبات مرورگری موج «نوار تب‌های موبایل و دو تمرین تازهٔ شولته» (دور ۱ از ۲)
+  qa-browser-wave160-tabs-games.mjs — اثبات مرورگری موج «نوار تب‌های موبایل و دو تمرین تازه شولته» (دور ۱ از ۲)
   بازخورد کارفرما (با اسکرین‌شات تب‌های بهم‌ریخته): «نوار جابه‌جایی بین تب‌ها بهم ریخته، در موبایل درست رندر نمیشه»
-  + فرمان «صفحه رو سیاه نکن» برای دو تمرین تازهٔ شولته.
+  + فرمان «صفحه رو سیاه نکن» برای دو تمرین تازه شولته.
 
   سرور استاتیک روی 8896؛ کروم بی‌سر با ویوپورت موبایل 360×800. سه سناریو:
     ۱) نوار تب‌های سراسری (.tabs) در پنج نما — پروفایل دانش‌آموز، بازی‌ها، مالی، تنظیمات، سنجش روزانه:
-       بدون بیرون‌زدگی افقی سند (سنجش docOverflow عین موج ۱۵۸)، تب‌ها دولانهٔ هم‌قواره با مرز یکنواخت،
+       بدون بیرون‌زدگی افقی سند (سنجش docOverflow عین موج ۱۵۸)، تب‌ها دولانه هم‌قواره با مرز یکنواخت،
        تب فعال با مرز رنگ primary متمایز؛ + چیپ‌های فیلتر تاریخچه (.tl-filters .chip) بدون سرریز سند.
        احراز هویت با الگوی موج ۱۵۸/۱۵۹: مک /api/me با نقش مدیر (بذر dev-seed-therapist نقش‌های therapist/manager
-       را می‌سازد؛ اینجا همان قرارداد data با نقش manager تا همهٔ نماها باز شوند).
-    ۲) دو تمرین تازهٔ arcade مستقیم از dist: schulte-table-fa (۵×۵) و rotating-schulte-fa (۴۲ بخش) —
-       زمینهٔ صفحه همیشه روشن می‌ماند حتی با ?embed=1&theme=dark (فرمان کارفرما)، ارقام فارسی کامل،
-       ضربهٔ درست پیش می‌رود و سبز می‌شود، ضربهٔ غلط شمارش خطا را بالا می‌برد، ضربهٔ دوباره روی عدد
+       را می‌سازد؛ اینجا همان قرارداد data با نقش manager تا همه نماها باز شوند).
+    ۲) دو تمرین تازه arcade مستقیم از dist: schulte-table-fa (۵×۵) و rotating-schulte-fa (۴۲ بخش) —
+       زمینه صفحه همیشه روشن می‌ماند حتی با ?embed=1&theme=dark (فرمان کارفرما)، ارقام فارسی کامل،
+       ضربه درست پیش می‌رود و سبز می‌شود، ضربه غلط شمارش خطا را بالا می‌برد، ضربه دوباره روی عدد
        پیداشده بی‌اثر است، حلقه‌های چرخان پیش از شروع ایست‌اند و در اجرا می‌چرخند، و هیچ عنصر
        زمان‌سنج/زمان‌گذشته‌ای در DOM نیست (تایمر حذف شده).
     ۳) سیم‌کشی اجراگر و کاتالوگ: arcadePlayerSrc مسیر /arcade/<slug>/?embed=1&theme=dark را می‌سازد
@@ -49,7 +49,7 @@ const mark = (passed, label, evidence) => {
 
 /* مک احراز هویت با الگوی موج‌های پیشین — نقش مدیر تا مالی/تنظیمات/سنجش هم باز شوند */
 const ME = { id: 'qa', staffId: 'qa', fullName: 'مدیر آزمون', role: 'manager', email: 'qa@example.com' };
-/* پروندهٔ دانش‌آموز آزمونی — فیلدها همان قرارداد /api/students/:id نمای پروفایل */
+/* پرونده دانش‌آموز آزمونی — فیلدها همان قرارداد /api/students/:id نمای پروفایل */
 const QA_STUDENT = {
   id: 's1', firstName: 'آرمین', lastName: 'رضایی', nationalId: '0098765432',
   birthDate: '2016-03-15', grade: 'دوم', schoolId: null, className: 'دوم ۱',
@@ -65,8 +65,8 @@ const QA_SETTINGS = {
   notifyDigest: false, notifyWaitlist: false
 };
 
-/* بستهٔ بانک برای مک کاتالوگ — بدون یک بستهٔ منتشرشده، نمای کاتالوگ با emptyStateِ «بانک خالی»
-   جای همهٔ کارت‌ها (از جمله دو تمرین تازهٔ شولته) را می‌پوشاند (الگوی موج ۱۵۸) */
+/* بسته بانک برای مک کاتالوگ — بدون یک بسته منتشرشده، نمای کاتالوگ با emptyStateِ «بانک خالی»
+   جای همه کارت‌ها (از جمله دو تمرین تازه شولته) را می‌پوشاند (الگوی موج ۱۵۸) */
 const QA_PKG = {
   id: 'numline1', version: '1.0.0', status: 'published', titleFa: 'عدد و خط',
   kinds: ['numline'], evidenceLevel: 'B',
@@ -83,7 +83,7 @@ const routeApi = (route) => {
   if (/^\/api\/screening\/tags$/.test(path)) return route.fulfill(json({ data: [] }));
   if (/^\/api\/screening/.test(path)) return route.fulfill(json({ data: { entries: [] } }));
   /* شکل واقعی /api/settings — سرور همیشه centerHours آرایه‌ای می‌فرستد (service.ts)؛ بدون همین شکل،
-     ویزار بازهٔ کاری مرکز در مک می‌میرد و نوار تب‌های تنظیمات اصلاً رندر نمی‌شود */
+     ویزار بازه کاری مرکز در مک می‌میرد و نوار تب‌های تنظیمات اصلاً رندر نمی‌شود */
   if (path === '/api/settings') return route.fulfill(json({ data: QA_SETTINGS }));
   if (path === '/api/settings/scoring') return route.fulfill(json({ data: { weights: {}, defaults: { weights: {}, epochYmd: '2025-01-01' }, epochYmd: '2025-01-01' } }));
   if (path === '/api/games/packages') return route.fulfill(json({ data: [QA_PKG] }));
@@ -91,7 +91,7 @@ const routeApi = (route) => {
 };
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', `${ROOT}/public`], { stdio: 'ignore' });
-/* کروم محلی: اگر نصب پیش‌فرض Playwright نبود (کش نسخهٔ پیشین)، مسیر شناختهٔ کش استفاده می‌شود */
+/* کروم محلی: اگر نصب پیش‌فرض Playwright نبود (کش نسخه پیشین)، مسیر شناخته کش استفاده می‌شود */
 const CACHED_CHROME = '/home/z/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell';
 const launch = async () => {
   try { return await chromium.launch({ headless: true }); }
@@ -108,7 +108,7 @@ const waitServer = async () => {
 
 const realErrorsOf = (errors) => errors.filter((e) => !/favicon|404|501|Failed to load resource|net::ERR/i.test(e));
 
-/* صفحهٔ اپ با مک API و بلوک سرویس‌ورکر — الگوی موج ۱۵۸ (۳۶۰×۸۰۰) */
+/* صفحه اپ با مک API و بلوک سرویس‌ورکر — الگوی موج ۱۵۸ (۳۶۰×۸۰۰) */
 const newAppPage = async (browser, errors) => {
   const context = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -126,7 +126,7 @@ const newAppPage = async (browser, errors) => {
   return { context, page };
 };
 
-/* صفحهٔ بازی مستقیم از dist — بدون مک API، فقط ساکن */
+/* صفحه بازی مستقیم از dist — بدون مک API، فقط ساکن */
 const newGamePage = async (browser, errors, url) => {
   const context = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -137,7 +137,7 @@ const newGamePage = async (browser, errors, url) => {
   return { context, page };
 };
 
-/* سنجش نوار تب‌ها — عرض، قوارهٔ یکنواخت ردیف‌ها، تمایز تب فعال، سرریز داخلی */
+/* سنجش نوار تب‌ها — عرض، قواره یکنواخت ردیف‌ها، تمایز تب فعال، سرریز داخلی */
 const tabsProbe = () => {
   const tabs = document.querySelector('.tabs');
   const doc = document.scrollingElement;
@@ -193,17 +193,17 @@ const checkTabsPage = async (page, { url, expectedTabs, label, shot }) => {
   mark(m.tabsW <= m.parentW + 0.6, `${label}: نوار تب‌ها داخل عرض کانتینر است`, `tabsW=${m.tabsW} parentW=${m.parentW}`);
   mark(m.innerOverflow <= 1 && !m.hasScrollCue, `${label}: نوار سرریز افقی داخلی ندارد (کپسول اسکرولی حذف شده)`, `innerOverflow=${m.innerOverflow} cue=${m.hasScrollCue}`);
   mark(m.count === expectedTabs, `${label}: شمار تب‌ها ${expectedTabs}`, `count=${m.count}`);
-  mark(m.maxH - m.minH <= 2, `${label}: همهٔ تب‌ها هم‌قواره (لکهٔ کج و بی‌قواره حذف شده)`, `heights=${m.heights.join('/')} max=${Math.round(m.maxH * 10) / 10} min=${Math.round(m.minH * 10) / 10}`);
+  mark(m.maxH - m.minH <= 2, `${label}: همه تب‌ها هم‌قواره (لکه کج و بی‌قواره حذف شده)`, `heights=${m.heights.join('/')} max=${Math.round(m.maxH * 10) / 10} min=${Math.round(m.minH * 10) / 10}`);
   const lastOk = m.rows.slice(0, -1).every((n) => n === 2) && (m.rows.at(-1) ?? 0) <= 2;
-  mark(lastOk && m.rows.length > 0, `${label}: چیدمان دولانهٔ مرتب`, `rows=${m.rows.join('+')}`);
+  mark(lastOk && m.rows.length > 0, `${label}: چیدمان دولانه مرتب`, `rows=${m.rows.join('+')}`);
   mark(m.activeCount === 1, `${label}: دقیقاً یک تب فعال`, `active=${m.activeCount}`);
   mark(m.activeBorder === m.primaryColor, `${label}: تب فعال با مرز رنگ primary متمایز است`, `active=${m.activeBorder} primary=${m.primaryColor} inactive=${m.sampleInactiveBorder}`);
   await page.screenshot({ path: `${OUT}/${shot}`, fullPage: false });
   return m;
 };
 
-/* فرمان «صفحه رو سیاه نکن» — زمینهٔ بدنه و تخته باید روشن بماند، حتی با data-sd-theme=dark
-   (برای شولتهٔ چرخان تختهٔ .rs-board سنجیده می‌شود چون خانه‌های شطرنجی‌اش عمداً تیرهٔ پین‌شدهٔ اصل‌اند) */
+/* فرمان «صفحه رو سیاه نکن» — زمینه بدنه و تخته باید روشن بماند، حتی با data-sd-theme=dark
+   (برای شولته چرخان تخته .rs-board سنجیده می‌شود چون خانه‌های شطرنجی‌اش عمداً تیره پین‌شده اصل‌اند) */
 const lightProbe = (cellSel) => {
   const cell = cellSel ? document.querySelector(cellSel) : null;
   const hexOf = (rgb) => {
@@ -295,7 +295,7 @@ try {
     await context.close();
   }
 
-  /* ───────── سناریو ۲ — دو تمرین تازهٔ شولته، مستقیم از dist ───────── */
+  /* ───────── سناریو ۲ — دو تمرین تازه شولته، مستقیم از dist ───────── */
   {
     /* جدول شولته ۵×۵ */
     const errors = [];
@@ -314,40 +314,40 @@ try {
     const faOk = grid.values.length === 25
       && grid.values.every(({ v, t }) => v >= 1 && v <= 25 && t === String(v).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]))
       && new Set(grid.values.map(({ v }) => v)).size === 25;
-    mark(grid.cells === 25 && grid.cols === 5, 'شولتهٔ جدولی: شبکهٔ ۵×۵ با ۲۵ خانه رندر شده', `cells=${grid.cells} cols=${grid.cols}`);
-    mark(faOk, 'شولتهٔ جدولی: ارقام فارسی ۱ تا ۲۵ روی همهٔ خانه‌ها', `n=${grid.values.length}`);
-    mark(grid.light.theme == null && grid.light.bodyLum >= 700 && grid.light.cellLum >= 700, 'شولتهٔ جدولی (نمای مستقیم): زمینه روشن می‌ماند', `body=${grid.light.bodyBg} cell=${grid.light.cellBg}`);
-    mark(grid.timer.nodes.length === 0 && !grid.timer.hasFaTimeWord && !grid.timer.hasClock, 'شولتهٔ جدولی: هیچ عنصر تایمر/زمان در DOM نیست', JSON.stringify(grid.timer));
-    mark(grid.light.docSw <= grid.light.docCw + 1, 'شولتهٔ جدولی: سند در 360px بدون بیرون‌زدگی افقی', `sw=${grid.light.docSw} cw=${grid.light.docCw}`);
+    mark(grid.cells === 25 && grid.cols === 5, 'شولته جدولی: شبکه ۵×۵ با ۲۵ خانه رندر شده', `cells=${grid.cells} cols=${grid.cols}`);
+    mark(faOk, 'شولته جدولی: ارقام فارسی ۱ تا ۲۵ روی همه خانه‌ها', `n=${grid.values.length}`);
+    mark(grid.light.theme == null && grid.light.bodyLum >= 700 && grid.light.cellLum >= 700, 'شولته جدولی (نمای مستقیم): زمینه روشن می‌ماند', `body=${grid.light.bodyBg} cell=${grid.light.cellBg}`);
+    mark(grid.timer.nodes.length === 0 && !grid.timer.hasFaTimeWord && !grid.timer.hasClock, 'شولته جدولی: هیچ عنصر تایمر/زمان در DOM نیست', JSON.stringify(grid.timer));
+    mark(grid.light.docSw <= grid.light.docCw + 1, 'شولته جدولی: سند در 360px بدون بیرون‌زدگی افقی', `sw=${grid.light.docSw} cw=${grid.light.docCw}`);
     await page.screenshot({ path: `${OUT}/schulte-open-360.png`, fullPage: false });
 
-    /* شبیه‌سازی اجرا: شروع → ضربهٔ درست ۱ → غلط → دوباره روی پیداشده
-       لمس‌ها با dispatchEvent — یکسان برای دکمهٔ HTML و بخش SVG */
+    /* شبیه‌سازی اجرا: شروع → ضربه درست ۱ → غلط → دوباره روی پیداشده
+       لمس‌ها با dispatchEvent — یکسان برای دکمه HTML و بخش SVG */
     const tap = (sel) => page.evaluate((s) => {
       document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
     }, sel);
     await page.click('#st-start');
     await page.waitForTimeout(300);
     await tap('[data-value="1"]');
-    await page.waitForTimeout(500); /* فلاش سبز ۱۵۰ms بماند تا نشانهٔ پایدار «found» بنشیند */
+    await page.waitForTimeout(500); /* فلاش سبز ۱۵۰ms بماند تا نشانه پایدار «found» بنشیند */
     const afterHit = await page.evaluate(() => ({
       next: document.getElementById('st-next').textContent.trim(),
       errs: document.getElementById('st-errors').textContent.trim(),
       foundCls: document.querySelector('[data-value="1"]').className
     }));
-    mark(afterHit.next === 'عدد بعدی: ۲', 'شولتهٔ جدولی: ضربهٔ درستِ ۱ نشانگر را به ۲ می‌برد', afterHit.next);
-    mark(afterHit.foundCls.includes('found'), 'شولتهٔ جدولی: خانهٔ پیداشده نشانهٔ سبز می‌گیرد', afterHit.foundCls);
+    mark(afterHit.next === 'عدد بعدی: ۲', 'شولته جدولی: ضربه درستِ ۱ نشانگر را به ۲ می‌برد', afterHit.next);
+    mark(afterHit.foundCls.includes('found'), 'شولته جدولی: خانه پیداشده نشانه سبز می‌گیرد', afterHit.foundCls);
     await tap('[data-value="25"]');
     await page.waitForTimeout(120);
     const afterWrong = await page.evaluate(() => document.getElementById('st-errors').textContent.trim());
-    mark(afterWrong === 'خطاها: ۱', 'شولتهٔ جدولی: ضربهٔ غلط شمارش خطا را یک واحد بالا می‌برد', afterWrong);
+    mark(afterWrong === 'خطاها: ۱', 'شولته جدولی: ضربه غلط شمارش خطا را یک واحد بالا می‌برد', afterWrong);
     await tap('[data-value="1"]');
     await page.waitForTimeout(120);
     const afterRe = await page.evaluate(() => ({
       errs: document.getElementById('st-errors').textContent.trim(),
       next: document.getElementById('st-next').textContent.trim()
     }));
-    mark(afterRe.errs === 'خطاها: ۱' && afterRe.next === 'عدد بعدی: ۲', 'شولتهٔ جدولی: ضربهٔ دوباره روی عدد پیداشده بی‌اثر است (خطا و نشانگر ثابت)', `errs=${afterRe.errs} next=${afterRe.next}`);
+    mark(afterRe.errs === 'خطاها: ۱' && afterRe.next === 'عدد بعدی: ۲', 'شولته جدولی: ضربه دوباره روی عدد پیداشده بی‌اثر است (خطا و نشانگر ثابت)', `errs=${afterRe.errs} next=${afterRe.next}`);
     await page.screenshot({ path: `${OUT}/schulte-play-360.png`, fullPage: false });
 
     /* بازبارگذاری با embed تیره — فرمان «صفحه رو سیاه نکن» */
@@ -360,16 +360,16 @@ try {
       const btn = document.getElementById('st-start');
       return { hidden: open?.hidden, visible: Boolean(btn && btn.offsetParent !== null) };
     });
-    mark(dLight.theme === 'dark' && dLight.embed === '1', 'شولتهٔ جدولی (embed تیره): پل arcade صفت تم را می‌گذارد', `theme=${dLight.theme} embed=${dLight.embed}`);
-    mark(dLight.bodyLum >= 700 && dLight.cellLum >= 700, 'شولتهٔ جدولی (embed تیره): صفحه همچنان روشن است — سیاه نشده', `body=${dLight.bodyBg} cell=${dLight.cellBg}`);
-    mark(dOpen.visible && !dOpen.hidden, 'شولتهٔ جدولی (embed تیره): کارت شروع دیدنی است', `visible=${dOpen.visible}`);
+    mark(dLight.theme === 'dark' && dLight.embed === '1', 'شولته جدولی (embed تیره): پل arcade صفت تم را می‌گذارد', `theme=${dLight.theme} embed=${dLight.embed}`);
+    mark(dLight.bodyLum >= 700 && dLight.cellLum >= 700, 'شولته جدولی (embed تیره): صفحه همچنان روشن است — سیاه نشده', `body=${dLight.bodyBg} cell=${dLight.cellBg}`);
+    mark(dOpen.visible && !dOpen.hidden, 'شولته جدولی (embed تیره): کارت شروع دیدنی است', `visible=${dOpen.visible}`);
     await dark.page.screenshot({ path: `${OUT}/schulte-embed-dark-360.png`, fullPage: false });
     await dark.context.close();
     const real = realErrorsOf(errors);
-    mark(real.length === 0, 'شولتهٔ جدولی: صفر خطای کنسول واقعی', real.slice(0, 3).join(' | '));
+    mark(real.length === 0, 'شولته جدولی: صفر خطای کنسول واقعی', real.slice(0, 3).join(' | '));
     await context.close();
 
-    /* شولتهٔ چرخان ۴۲ بخش */
+    /* شولته چرخان ۴۲ بخش */
     const errors2 = [];
     ({ context, page } = await newGamePage(browser, errors2, `${BASE}/arcade/rotating-schulte-fa/`));
     try { await page.waitForSelector('.rs-sector', { timeout: 8000 }); } catch { /* در FAIL می‌نشیند */ }
@@ -390,11 +390,11 @@ try {
     });
     before.light = await page.evaluate(lightProbe, '.rs-board');
     before.timer = await page.evaluate(timerProbe);
-    mark(before.sectors === 42 && before.faOk, 'شولتهٔ چرخان: تختهٔ SVG با ۴۲ بخش و ارقام فارسی ۱ تا ۴۲', `sectors=${before.sectors} faOk=${before.faOk}`);
-    mark(before.play.length === 3 && before.play.every((p) => p === 'paused') && before.idle, 'شولتهٔ چرخان: حلقه‌ها پیش از شروع ایستاده‌اند', `play=${before.play.join('/')} idle=${before.idle}`);
-    mark(before.light.theme == null && before.light.bodyLum >= 700 && before.light.cellLum >= 700, 'شولتهٔ چرخان (نمای مستقیم): زمینهٔ صفحه و تخته روشن می‌ماند', `body=${before.light.bodyBg} board=${before.light.cellBg}`);
-    mark(before.timer.nodes.length === 0 && !before.timer.hasFaTimeWord && !before.timer.hasClock, 'شولتهٔ چرخان: هیچ عنصر تایمر/زمان در DOM نیست', JSON.stringify(before.timer));
-    mark(before.light.docSw <= before.light.docCw + 1, 'شولتهٔ چرخان: سند در 360px بدون بیرون‌زدگی افقی', `sw=${before.light.docSw} cw=${before.light.docCw}`);
+    mark(before.sectors === 42 && before.faOk, 'شولته چرخان: تخته SVG با ۴۲ بخش و ارقام فارسی ۱ تا ۴۲', `sectors=${before.sectors} faOk=${before.faOk}`);
+    mark(before.play.length === 3 && before.play.every((p) => p === 'paused') && before.idle, 'شولته چرخان: حلقه‌ها پیش از شروع ایستاده‌اند', `play=${before.play.join('/')} idle=${before.idle}`);
+    mark(before.light.theme == null && before.light.bodyLum >= 700 && before.light.cellLum >= 700, 'شولته چرخان (نمای مستقیم): زمینه صفحه و تخته روشن می‌ماند', `body=${before.light.bodyBg} board=${before.light.cellBg}`);
+    mark(before.timer.nodes.length === 0 && !before.timer.hasFaTimeWord && !before.timer.hasClock, 'شولته چرخان: هیچ عنصر تایمر/زمان در DOM نیست', JSON.stringify(before.timer));
+    mark(before.light.docSw <= before.light.docCw + 1, 'شولته چرخان: سند در 360px بدون بیرون‌زدگی افقی', `sw=${before.light.docSw} cw=${before.light.docCw}`);
     await page.screenshot({ path: `${OUT}/rotating-open-360.png`, fullPage: false });
 
     await page.click('#rs-start');
@@ -403,7 +403,7 @@ try {
       play: [...document.querySelectorAll('.rs-ring')].map((r) => getComputedStyle(r).animationPlayState),
       idle: document.body.classList.contains('is-idle')
     }));
-    mark(running.play.length === 3 && running.play.every((p) => p === 'running') && !running.idle, 'شولتهٔ چرخان: پس از شروع حلقه‌ها می‌چرخند', `play=${running.play.join('/')}`);
+    mark(running.play.length === 3 && running.play.every((p) => p === 'running') && !running.idle, 'شولته چرخان: پس از شروع حلقه‌ها می‌چرخند', `play=${running.play.join('/')}`);
     await tap('[data-number="1"]');
     await page.waitForTimeout(150);
     const rHit = await page.evaluate(() => ({
@@ -411,18 +411,18 @@ try {
       found: document.querySelector('[data-number="1"]').classList.contains('is-found'),
       green: getComputedStyle(document.querySelector('[data-number="1"] .rs-cell')).fill
     }));
-    mark(rHit.next === 'عدد بعدی: ۲ از ۴۲' && rHit.found, 'شولتهٔ چرخان: ضربهٔ درستِ ۱ نشانگر را به ۲ می‌برد و بخش سبز می‌شود', `next=${rHit.next} found=${rHit.found} fill=${rHit.green}`);
+    mark(rHit.next === 'عدد بعدی: ۲ از ۴۲' && rHit.found, 'شولته چرخان: ضربه درستِ ۱ نشانگر را به ۲ می‌برد و بخش سبز می‌شود', `next=${rHit.next} found=${rHit.found} fill=${rHit.green}`);
     await tap('[data-number="42"]');
     await page.waitForTimeout(150);
     const rWrong = await page.evaluate(() => document.getElementById('rs-mistakes').textContent.trim());
-    mark(rWrong === 'خطاها: ۱', 'شولتهٔ چرخان: ضربهٔ غلط شمارش خطا را یک واحد بالا می‌برد', rWrong);
+    mark(rWrong === 'خطاها: ۱', 'شولته چرخان: ضربه غلط شمارش خطا را یک واحد بالا می‌برد', rWrong);
     await tap('[data-number="1"]');
     await page.waitForTimeout(150);
     const rRe = await page.evaluate(() => ({
       errs: document.getElementById('rs-mistakes').textContent.trim(),
       next: document.getElementById('rs-next').textContent.trim()
     }));
-    mark(rRe.errs === 'خطاها: ۱' && rRe.next === 'عدد بعدی: ۲ از ۴۲', 'شولتهٔ چرخان: ضربهٔ دوباره روی عدد پیداشده بی‌اثر است', `errs=${rRe.errs} next=${rRe.next}`);
+    mark(rRe.errs === 'خطاها: ۱' && rRe.next === 'عدد بعدی: ۲ از ۴۲', 'شولته چرخان: ضربه دوباره روی عدد پیداشده بی‌اثر است', `errs=${rRe.errs} next=${rRe.next}`);
     await page.screenshot({ path: `${OUT}/rotating-play-360.png`, fullPage: false });
 
     const dark2 = await newGamePage(browser, errors2, `${BASE}/arcade/rotating-schulte-fa/?embed=1&theme=dark`);
@@ -434,14 +434,14 @@ try {
       return { visible: Boolean(btn && btn.offsetParent !== null), hidden: document.getElementById('rs-open')?.hidden };
     });
     const d2Paused = await dark2.page.evaluate(() => [...document.querySelectorAll('.rs-ring')].map((r) => getComputedStyle(r).animationPlayState));
-    mark(d2Light.theme === 'dark' && d2Light.embed === '1', 'شولتهٔ چرخان (embed تیره): پل arcade صفت تم را می‌گذارد', `theme=${d2Light.theme} embed=${d2Light.embed}`);
-    mark(d2Light.bodyLum >= 700 && d2Light.cellLum >= 700, 'شولتهٔ چرخان (embed تیره): صفحه و تخته همچنان روشن‌اند — سیاه نشده', `body=${d2Light.bodyBg} board=${d2Light.cellBg}`);
-    mark(d2Paused.every((p) => p === 'paused'), 'شولتهٔ چرخان (embed تیره): حلقه‌ها پیش از شروع ایستاده‌اند', d2Paused.join('/'));
-    mark(d2Open.visible && !d2Open.hidden, 'شولتهٔ چرخان (embed تیره): کارت شروع دیدنی است', `visible=${d2Open.visible}`);
+    mark(d2Light.theme === 'dark' && d2Light.embed === '1', 'شولته چرخان (embed تیره): پل arcade صفت تم را می‌گذارد', `theme=${d2Light.theme} embed=${d2Light.embed}`);
+    mark(d2Light.bodyLum >= 700 && d2Light.cellLum >= 700, 'شولته چرخان (embed تیره): صفحه و تخته همچنان روشن‌اند — سیاه نشده', `body=${d2Light.bodyBg} board=${d2Light.cellBg}`);
+    mark(d2Paused.every((p) => p === 'paused'), 'شولته چرخان (embed تیره): حلقه‌ها پیش از شروع ایستاده‌اند', d2Paused.join('/'));
+    mark(d2Open.visible && !d2Open.hidden, 'شولته چرخان (embed تیره): کارت شروع دیدنی است', `visible=${d2Open.visible}`);
     await dark2.page.screenshot({ path: `${OUT}/rotating-embed-dark-360.png`, fullPage: false });
     await dark2.context.close();
     const real2 = realErrorsOf(errors2);
-    mark(real2.length === 0, 'شولتهٔ چرخان: صفر خطای کنسول واقعی', real2.slice(0, 3).join(' | '));
+    mark(real2.length === 0, 'شولته چرخان: صفر خطای کنسول واقعی', real2.slice(0, 3).join(' | '));
     await context.close();
   }
 
@@ -455,7 +455,7 @@ try {
 
     const cat = await page.evaluate(() => ({
       schulte: document.querySelector('[data-arcade="schulte-table-fa"]')?.textContent.includes('جدول شولته') ?? false,
-      rotating: document.querySelector('[data-arcade="rotating-schulte-fa"]')?.textContent.includes('شولتهٔ چرخان') ?? false
+      rotating: document.querySelector('[data-arcade="rotating-schulte-fa"]')?.textContent.includes('شولته چرخان') ?? false
     }));
     mark(cat.schulte && cat.rotating, 'کاتالوگ: کارت هر دو تمرین تازه رندر شده', `schulte=${cat.schulte} rotating=${cat.rotating}`);
 
@@ -473,9 +473,9 @@ try {
       return src;
     };
     const src1 = await playerSrcOf('schulte-table-fa');
-    mark(src1 === '/arcade/schulte-table-fa/?embed=1&theme=dark', 'اجراگر: قاب شولتهٔ جدولی با embed=1&theme=dark باز می‌شود', `src=${src1}`);
+    mark(src1 === '/arcade/schulte-table-fa/?embed=1&theme=dark', 'اجراگر: قاب شولته جدولی با embed=1&theme=dark باز می‌شود', `src=${src1}`);
     const src2 = await playerSrcOf('rotating-schulte-fa');
-    mark(src2 === '/arcade/rotating-schulte-fa/?embed=1&theme=dark', 'اجراگر: قاب شولتهٔ چرخان با embed=1&theme=dark باز می‌شود', `src=${src2}`);
+    mark(src2 === '/arcade/rotating-schulte-fa/?embed=1&theme=dark', 'اجراگر: قاب شولته چرخان با embed=1&theme=dark باز می‌شود', `src=${src2}`);
 
     /* مودال جزئیات — باند سنی */
     const detailOf = async (slug) => {
@@ -490,9 +490,9 @@ try {
       return txt;
     };
     const dSchulte = await detailOf('schulte-table-fa');
-    mark(dSchulte.includes('باند سنی') && dSchulte.includes('۵ تا ۱۵ سال'), 'مودال جزئیات شولتهٔ جدولی: باند سنی ۵ تا ۱۵ سال', dSchulte.slice(0, 120));
+    mark(dSchulte.includes('باند سنی') && dSchulte.includes('۵ تا ۱۵ سال'), 'مودال جزئیات شولته جدولی: باند سنی ۵ تا ۱۵ سال', dSchulte.slice(0, 120));
     const dRot = await detailOf('rotating-schulte-fa');
-    mark(dRot.includes('باند سنی') && dRot.includes('۸ تا ۱۵ سال'), 'مودال جزئیات شولتهٔ چرخان: باند سنی ۸ تا ۱۵ سال (از ۸ سالگی)', dRot.slice(0, 120));
+    mark(dRot.includes('باند سنی') && dRot.includes('۸ تا ۱۵ سال'), 'مودال جزئیات شولته چرخان: باند سنی ۸ تا ۱۵ سال (از ۸ سالگی)', dRot.slice(0, 120));
     /* فکت سنی کارت چرخان عین مودال استخراج و چاپ می‌شود تا در گزارش موج ثبت باشد */
     const rotAgeFact = /باند سنی.{0,12}?سال/.exec(dRot)?.[0] ?? 'یافت نشد';
     console.log('MEASURE rotating-age-fact ' + rotAgeFact);

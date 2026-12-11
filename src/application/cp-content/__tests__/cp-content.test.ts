@@ -42,8 +42,8 @@ function okJson(body: unknown): Response {
 
 const CP_ITEM_BASE = {
   kind: 'exercise' as 'exercise' | 'card' | 'document' | 'plan' | 'doc' | 'clearbook',
-  title: 'بستهٔ برگزیدهٔ دقت دیداری',
-  summary: 'خلاصهٔ برگزیده',
+  title: 'بسته برگزیده دقت دیداری',
+  summary: 'خلاصه برگزیده',
   body: 'متن کامل برگزیده',
   tags: ['دقت دیداری'],
   subcategory: null as string | null,
@@ -63,11 +63,11 @@ function cpItem(overrides: Partial<typeof CP_ITEM_BASE> & { id: string; updated_
   return { ...CP_ITEM_BASE, ...overrides };
 }
 
-async function insertLocalQueued(db: DbClient, id: string, title = 'بستهٔ محلی مرکز'): Promise<void> {
+async function insertLocalQueued(db: DbClient, id: string, title = 'بسته محلی مرکز'): Promise<void> {
   const now = new Date().toISOString();
   await db.execute(
     `INSERT INTO network_content (id, kind, title, summary, body, tags, origin, status, submitted_at, created_by, created_at, updated_at)
-     VALUES (?, 'exercise', ?, 'خلاصهٔ محلی', 'متن محلی', '["خانه"]', 'local', 'queued', ?, '00000000-0000-0000-0000-000000000001', ?, ?)`,
+     VALUES (?, 'exercise', ?, 'خلاصه محلی', 'متن محلی', '["خانه"]', 'local', 'queued', ?, '00000000-0000-0000-0000-000000000001', ?, ?)`,
     [id, title, now, now, now]
   );
 }
@@ -76,7 +76,7 @@ async function insertLocalDraft(db: DbClient, id: string, title: string): Promis
   const now = new Date().toISOString();
   await db.execute(
     `INSERT INTO network_content (id, kind, title, summary, body, tags, origin, status, created_by, created_at, updated_at)
-     VALUES (?, 'exercise', ?, 'خلاصهٔ محلی', 'متن محلی', '[]', 'local', 'draft', '00000000-0000-0000-0000-000000000001', ?, ?)`,
+     VALUES (?, 'exercise', ?, 'خلاصه محلی', 'متن محلی', '[]', 'local', 'draft', '00000000-0000-0000-0000-000000000001', ?, ?)`,
     [id, title, now, now]
   );
 }
@@ -90,7 +90,7 @@ describe('قرارداد خاموشی و گیت', () => {
     expect(calls.length).toBe(0);
   });
 
-  it('گیت ۱۵دقیقه‌ای — تلاش دوم در فاصلهٔ کوتاه → skipped', async () => {
+  it('گیت ۱۵دقیقه‌ای — تلاش دوم در فاصله کوتاه → skipped', async () => {
     expect(shouldRunCpContent(null, new Date())).toBe(true);
     const now = new Date();
     const stamp = new Date(now.getTime() - 5 * 60_000).toISOString();
@@ -99,7 +99,7 @@ describe('قرارداد خاموشی و گیت', () => {
     expect(shouldRunCpContent(stampOld, now)).toBe(true);
   });
 
-  it('دورهٔ دوم بلافاصله → skipped و مُهر attempt در settings', async () => {
+  it('دوره دوم بلافاصله → skipped و مُهر attempt در settings', async () => {
     const db = createTestApp().db;
     const { calls, fn } = makeFetch(() => okJson({ data: { server_time: '2026-11-01T00:00:00.000Z', items: [] } }));
     const deps = { db, logger: silentLogger('t'), config: configOf(), fetchFn: fn };
@@ -129,7 +129,7 @@ describe('قرارداد pull برگزیده‌ها', () => {
           items: [
             cpItem({ id: 'cp-content-aaaa1111-1111-4111-8111-111111111111', updated_at: '2026-11-01T10:00:00.000Z' }),
             cpItem({ id: 'local-9999', updated_at: '2026-11-01T11:00:00.000Z', title: 'تلاش برای بازنویسی محلی' }),
-            cpItem({ id: 'cp-content-aaaa2222-2222-4222-8222-222222222222', kind: 'plan', title: 'طرح برگزیدهٔ دوم', updated_at: '2026-11-02T10:00:00.000Z' })
+            cpItem({ id: 'cp-content-aaaa2222-2222-4222-8222-222222222222', kind: 'plan', title: 'طرح برگزیده دوم', updated_at: '2026-11-02T10:00:00.000Z' })
           ]
         }
       })
@@ -154,7 +154,7 @@ describe('قرارداد pull برگزیده‌ها', () => {
     expect(stamp?.value).toBe(JSON.stringify('2026-11-05T12:00:00.000Z'));
   });
 
-  it('دورهٔ بعد با since برگشتی می‌آید و UPSERT همان ردیف را تازه می‌کند؛ active:false بایگانی است نه حذف', async () => {
+  it('دوره بعد با since برگشتی می‌آید و UPSERT همان ردیف را تازه می‌کند؛ active:false بایگانی است نه حذف', async () => {
     const db = createTestApp().db;
     const id = 'cp-content-bbbb1111-1111-4111-8111-111111111111';
     let round = 0;
@@ -166,7 +166,7 @@ describe('قرارداد pull برگزیده‌ها', () => {
       return okJson({
         data: {
           server_time: '2026-11-06T12:00:00.000Z',
-          items: [cpItem({ id, updated_at: '2026-11-06T09:00:00.000Z', title: 'عنوان ویرایش‌شدهٔ شبکه', status: 'retired' as const })]
+          items: [cpItem({ id, updated_at: '2026-11-06T09:00:00.000Z', title: 'عنوان ویرایش‌شده شبکه', status: 'retired' as const })]
         }
       });
     });
@@ -185,14 +185,14 @@ describe('قرارداد pull برگزیده‌ها', () => {
       'SELECT title, active, status FROM network_content WHERE id = ?',
       [id]
     );
-    expect(row?.title).toBe('عنوان ویرایش‌شدهٔ شبکه');
+    expect(row?.title).toBe('عنوان ویرایش‌شده شبکه');
     expect(row?.active).toBe(0);
     expect(row?.status).toBe('published');
   });
 
   it('ردیف محلی هرگز از مسیر pull تغییر نمی‌کند (حتی اگر CP چنین آیتمی بفرستد — فیلتر JS)', async () => {
     const db = createTestApp().db;
-    await insertLocalDraft(db, '11111111-2222-4333-8444-555555555555', 'بستهٔ محلیِ دست‌نخورده');
+    await insertLocalDraft(db, '11111111-2222-4333-8444-555555555555', 'بسته محلیِ دست‌نخورده');
     const { fn } = makeFetch(() =>
       okJson({
         data: {
@@ -207,7 +207,7 @@ describe('قرارداد pull برگزیده‌ها', () => {
       'SELECT title, origin, status FROM network_content WHERE id = ?',
       ['11111111-2222-4333-8444-555555555555']
     );
-    expect(row?.title).toBe('بستهٔ محلیِ دست‌نخورده');
+    expect(row?.title).toBe('بسته محلیِ دست‌نخورده');
     expect(row?.origin).toBe('local');
     expect(row?.status).toBe('draft');
   });
@@ -216,8 +216,8 @@ describe('قرارداد pull برگزیده‌ها', () => {
 describe('قرارداد push همرسانی‌ها', () => {
   it('فقط status=queued محلی push می‌شود؛ موفقیت → submitted و مُهر push', async () => {
     const db = createTestApp().db;
-    await insertLocalQueued(db, '88888888-1111-4111-8111-111111111111', 'بستهٔ ارسالی یک');
-    await insertLocalQueued(db, '88888888-2222-4222-8222-222222222222', 'بستهٔ ارسالی دو');
+    await insertLocalQueued(db, '88888888-1111-4111-8111-111111111111', 'بسته ارسالی یک');
+    await insertLocalQueued(db, '88888888-2222-4222-8222-222222222222', 'بسته ارسالی دو');
     await db.execute(
       `INSERT INTO network_content (id, kind, title, origin, status, created_by, created_at, updated_at)
        VALUES ('88888888-3333-4333-8333-333333333333', 'doc', 'پیش‌نویس نمی‌رود', 'local', 'draft', '00000000-0000-0000-0000-000000000001', '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`
@@ -284,7 +284,7 @@ describe('قرارداد push همرسانی‌ها', () => {
   });
 });
 
-describe('رفع CP-1 — سقف صفحهٔ pull جدا از دستهٔ push (۱.۲۵.۶۷)', () => {
+describe('رفع CP-1 — سقف صفحه pull جدا از دسته push (۱.۲۵.۶۷)', () => {
   it('پاسخ ۱۰۰ آیتمی (سقف قرارداد §۵) کامل اعمال می‌شود — سقف قدیمیِ ۲۰ دیگر گلوگاه نیست', async () => {
     const db = createTestApp().db;
     const items = Array.from({ length: 100 }, (_, i) =>
@@ -315,7 +315,7 @@ describe('رفع CP-1 — سقف صفحهٔ pull جدا از دستهٔ push (۱
     expect(stamp).toBeFalsy();
   });
 
-  it('ثابت‌های جهت‌دار: PULL=۱۰۰ قراردادی، PUSH=۲۰ دستهٔ همرسانی', () => {
+  it('ثابت‌های جهت‌دار: PULL=۱۰۰ قراردادی، PUSH=۲۰ دسته همرسانی', () => {
     expect(CP_CONTENT_PULL_MAX).toBe(100);
     expect(CP_CONTENT_BATCH_MAX).toBe(20);
   });

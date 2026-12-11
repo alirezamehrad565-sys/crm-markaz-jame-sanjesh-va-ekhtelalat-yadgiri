@@ -412,7 +412,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
             raw.push({
               at: ca.created_at,
               kind: 'committee',
-              title: 'مصوبهٔ کمیسیون به‌روزرسانی شد',
+              title: 'مصوبه کمیسیون به‌روزرسانی شد',
               subtitle: `${ci.topic} · ${meetingLabel}`,
               actor: actorOf(ca.actor_id),
               ref: { type: 'committee_item', id: ci.id }
@@ -449,7 +449,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
           raw.push({
             at: ea.created_at,
             kind: 'exercise',
-            title: 'نتیجهٔ تمرین بازگشت',
+            title: 'نتیجه تمرین بازگشت',
             subtitle: filename ? `تمرین: ${title} — ${filename}` : `تمرین: ${title}`,
             actor: actorOf(ea.actor_id),
             ref: { type: 'exercise_submission', id: submissionId }
@@ -553,7 +553,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
           at: s.created_at,
           kind: 'report_export',
           title: `گزارش قطعی صادر شد — ${s.report_no}`,
-          subtitle: s.template_key === 'pathway_report' ? 'گزارش دورهٔ مداخلهٔ طرح درمان' : s.template_key,
+          subtitle: s.template_key === 'pathway_report' ? 'گزارش دوره مداخله طرح درمان' : s.template_key,
           actor: s.signed_name ?? null,
           ref: { type: 'report_snapshot', id: s.id }
         });

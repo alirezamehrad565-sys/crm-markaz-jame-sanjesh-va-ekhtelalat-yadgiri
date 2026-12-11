@@ -58,7 +58,7 @@ describe('/api/internal/sync/outbox — صندوق خروج push نود (rust-f1
       }
     });
 
-    it('جدول خالی + since=اکنون → items=[] (since روی همهٔ آیتم‌ها حتی ping اکید است)', async () => {
+    it('جدول خالی + since=اکنون → items=[] (since روی همه آیتم‌ها حتی ping اکید است)', async () => {
       const api = new Api(A).withToken(managerToken);
       const r = await api.get(`/api/internal/sync/outbox?since=${encodeURIComponent(new Date().toISOString())}`);
       expect(r.status).toBe(200);
@@ -145,7 +145,7 @@ describe('/api/internal/sync/outbox — صندوق خروج push نود (rust-f1
       }
     });
 
-    describe('دامنهٔ usage_summary — اسنپ‌شات روزانهٔ شمارنده‌ها (rust-f12-B)', () => {
+    describe('دامنه usage_summary — اسنپ‌شات روزانه شمارنده‌ها (rust-f12-B)', () => {
       let B: TestApp;
       let token: string;
 
@@ -181,7 +181,7 @@ describe('/api/internal/sync/outbox — صندوق خروج push نود (rust-f1
         expect(UsageSummaryPayloadSchema.safeParse(payload).success).toBe(true);
       });
 
-      it('درج ردیف‌های فیکسچر → شمارندهٔ مربوط از جدول واقعی می‌آید: appointments_7d=۲ و appointments_total=۳', async () => {
+      it('درج ردیف‌های فیکسچر → شمارنده مربوط از جدول واقعی می‌آید: appointments_7d=۲ و appointments_total=۳', async () => {
         const api = new Api(B).withToken(token);
         const r = await api.get('/api/internal/sync/outbox');
         expect(r.status).toBe(200);
@@ -200,7 +200,7 @@ describe('/api/internal/sync/outbox — صندوق خروج push نود (rust-f1
         expect(items.some((i) => i.domain === 'health_ping')).toBe(false);
       });
 
-      it('ارسال دوبارهٔ همان روز → همان id بکت روزانه (idempotent — ابر با (node_code,id) dedupe می‌کند)', async () => {
+      it('ارسال دوباره همان روز → همان id بکت روزانه (idempotent — ابر با (node_code,id) dedupe می‌کند)', async () => {
         const api = new Api(B).withToken(token);
         const r1 = await api.get('/api/internal/sync/outbox');
         const r2 = await api.get('/api/internal/sync/outbox');

@@ -28,7 +28,7 @@ function wave(over: Partial<MissionItem> & { correct?: number[]; tiles?: number[
 
 const mission = { id: 'scan_v1', game: 'scan', metric: 'accuracy_scan', items: [] } as unknown as MissionConfig;
 
-describe('scoreAttempt نوع scan — دقیقاً همان مجموعهٔ جاسوس‌ها', () => {
+describe('scoreAttempt نوع scan — دقیقاً همان مجموعه جاسوس‌ها', () => {
   it('موج کامل درست است — ترتیب بی‌اثر', () => {
     const it1 = scoreAttempt(wave(), mission, { hits: [0, 3] }, 800);
     const it2 = scoreAttempt(wave(), mission, { hits: [3, 0] }, 800);
@@ -87,11 +87,11 @@ describe('بازخورد اسکن — CSV جاسوس‌های جامانده ف�
   });
 
   it('پیام درست موج کامل — بی‌رقارت و بدون سرزنش (§۲)', () => {
-    expect(SCAN_FB_ALL).toBe('همهٔ جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
+    expect(SCAN_FB_ALL).toBe('همه جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
   });
 });
 
-describe('فرمول‌های اسکن — دامنه از خود موج، قاعدهٔ دامنهٔ صفر', () => {
+describe('فرمول‌های اسکن — دامنه از خود موج، قاعده دامنه صفر', () => {
   const scored: ScoredAttempt[] = [
     scoreAttempt(wave(), mission, { hits: [0, 3] }, 800),
     scoreAttempt(wave({ id: 'wa2', correct: [1], stim: { cols: 3, rows: 1, wave_ms: 15000, signature: 2, tiles: [1, 2, 1] } }), mission, { hits: [1, 2] }, 700),
@@ -124,11 +124,11 @@ describe('فرمول‌های اسکن — دامنه از خود موج، قا�
   });
 });
 
-describe('خلاصهٔ جلسهٔ اسکن — بلوک scan جدا از گو/نوگو', () => {
+describe('خلاصه جلسه اسکن — بلوک scan جدا از گو/نوگو', () => {
   const mk = (id: string, phase: 'train' | 'probe', hits: number[], correct: number[], tiles: number[]): ScoredAttempt =>
     scoreAttempt(wave({ id, phase, correct, tiles }), mission, { hits }, 800);
 
-  it('دقت موج‌ها + fa/miss — و بدون آیتم اسکن خلاصهٔ اسکن null است', () => {
+  it('دقت موج‌ها + fa/miss — و بدون آیتم اسکن خلاصه اسکن null است', () => {
     const rows = [
       mk('wa1', 'train', [0, 3], [0, 3], [2, 1, 2, 4, 1, 1]),
       mk('wp1', 'probe', [0, 3], [0, 3], [2, 1, 2, 4, 1, 1]),

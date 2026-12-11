@@ -42,7 +42,7 @@ export async function renderSpecialNeeds(container) {
   const pageHead = el('div', { class: 'page-head' },
     el('h2', { class: 'page-head__title' }, 'نیازهای ویژه'),
     generatedAtBadge,
-    el('p', { class: 'page-head__desc' }, 'گرید نیازهای ویژهٔ دانش‌آموزان به تفکیک مدرسه و پایه — با شمارش نیازمندان توجه و فهرست دلایل.')
+    el('p', { class: 'page-head__desc' }, 'گرید نیازهای ویژه دانش‌آموزان به تفکیک مدرسه و پایه — با شمارش نیازمندان توجه و فهرست دلایل.')
   );
 
   const select = (label, value, options, onchange) => {
@@ -52,7 +52,7 @@ export async function renderSpecialNeeds(container) {
     return el('label', { class: 'sn-filter' }, el('span', { class: 'cell-sub' }, label), sel);
   };
 
-  const metricGroup = el('div', { class: 'sn-metrics', role: 'group', 'aria-label': 'سنجهٔ heatmap' },
+  const metricGroup = el('div', { class: 'sn-metrics', role: 'group', 'aria-label': 'سنجه heatmap' },
     ...METRICS.map((m) => el('button', {
       class: `chip${state.metric === m.key ? ' is-active' : ''}`,
       type: 'button',
@@ -239,7 +239,7 @@ function buildHeatmap(grid, maxVal) {
     return emptyState({
       iconName: 'clip',
       title: 'داده‌ای برای این فیلترها نیست',
-      hint: 'فیلترهای مدرسه/پایه/شدت را بازتر کنید — یا نیاز ویژه را از پروندهٔ دانش‌آموز ثبت کنید تا اینجا بیاید.'
+      hint: 'فیلترهای مدرسه/پایه/شدت را بازتر کنید — یا نیاز ویژه را از پرونده دانش‌آموز ثبت کنید تا اینجا بیاید.'
     });
   }
 
@@ -259,7 +259,7 @@ function cellDetail(schoolName, schoolId, grade) {
       loadStudents(listBox, schoolId, grade, close);
       return el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
         el('p', { style: { margin: 0, color: 'var(--text-2)', fontSize: 'var(--fs-sm)' } },
-          'دانش‌آموزان فعال با نیاز ویژهٔ شناسایی‌شده. برای ثبت/ویرایش نیاز به پروندهٔ دانش‌آموز بروید.'),
+          'دانش‌آموزان فعال با نیاز ویژه شناسایی‌شده. برای ثبت/ویرایش نیاز به پرونده دانش‌آموز بروید.'),
         listBox
       );
     }
@@ -272,7 +272,7 @@ async function loadStudents(listBox, schoolId, grade, close) {
     const students = (res.data || []).filter((s) => s.specialNeedType);
     const filtered = grade ? students.filter((s) => s.grade === grade) : students;
     if (filtered.length === 0) {
-      listBox.replaceChildren(emptyState({ iconName: 'student', title: 'در این سلول دانش‌آموز ویژه‌ای نیست', hint: 'برای ثبت یا ویرایش نیاز ویژه، از پروندهٔ دانش‌آموز اقدام کنید.' }));
+      listBox.replaceChildren(emptyState({ iconName: 'student', title: 'در این سلول دانش‌آموز ویژه‌ای نیست', hint: 'برای ثبت یا ویرایش نیاز ویژه، از پرونده دانش‌آموز اقدام کنید.' }));
       return;
     }
     listBox.replaceChildren(

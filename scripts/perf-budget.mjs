@@ -10,7 +10,7 @@ const PUB = resolve(ROOT, 'public');
 const BUDGETS = JSON.parse(readFileSync(resolve(ROOT, 'scripts/perf-budget.json'), 'utf8'));
 
 function fail(msg) {
-  console.error(`✋ بودجهٔ کارایی: ${msg}`);
+  console.error(`✋ بودجه کارایی: ${msg}`);
   process.exit(1);
 }
 
@@ -44,7 +44,7 @@ if (existsSync(MANIFEST)) {
     if (!htmlRef.includes(`/assets/dist/${mf.boot}`)) fail(`index.html به boot فعلی (${mf.boot}) ارجاع نمی‌دهد — build-client را دوباره اجرا کنید`);
     distBoot = { names, boot: mf.boot };
   } catch (e) {
-    if (String(e).includes('بودجهٔ کارایی')) throw e;
+    if (String(e).includes('بودجه کارایی')) throw e;
     fail(`مانیفست باندل خوانده نشد: ${e.message ?? e}`);
   }
 }
@@ -102,8 +102,8 @@ if (vendorInBoot) {
 console.log(`   (بوت: ${bootCount} فایل · ${(bootRaw / 1024).toFixed(0)}KB خام → ${(bootGz / 1024).toFixed(0)}KB gzip · CSS ${(cssGz / 1024).toFixed(0)}KB gzip · فونت ${(fontsRaw / 1024).toFixed(0)}KB${distBoot ? ` · مبنای اندازه‌گیری: باندل dist (${distBoot.boot})` : ' · مبنای اندازه‌گیری: گراف منبع (dist ساخته نشده)'})`);
 
 if (red) {
-  console.error('✋ بودجهٔ کارایی: سقف شکسته شد — سقف‌ها در scripts/perf-budget.json (فرار اضطراری در دیپلوی: --skip-perf).');
+  console.error('✋ بودجه کارایی: سقف شکسته شد — سقف‌ها در scripts/perf-budget.json (فرار اضطراری در دیپلوی: --skip-perf).');
   process.exitCode = 1;
 } else {
-  console.log('   بودجهٔ کارایی: ✓');
+  console.log('   بودجه کارایی: ✓');
 }

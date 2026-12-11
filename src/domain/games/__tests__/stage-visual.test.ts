@@ -17,17 +17,17 @@ describe('امضای دیداری مرحله‌ها', () => {
     }
   });
 
-  it('مرحلهٔ ۶ (هم‌رنگ‌ها) — ناگو هم‌رنگ گوست؛ تمایز فقط با شکل', () => {
+  it('مرحله ۶ (هم‌رنگ‌ها) — ناگو هم‌رنگ گوست؛ تمایز فقط با شکل', () => {
     expect(STAGE_VISUALS.s6).toEqual({ go: { shape: 'heart', color: 'green' }, nogo: { shape: 'boat', color: 'green' } });
     expect(STAGE_VISUALS.s6.go.color).toBe(STAGE_VISUALS.s6.nogo.color);
     expect(STAGE_VISUALS.s6.nogo.shape).not.toBe(STAGE_VISUALS.s6.go.shape);
   });
 
-  it('مرحلهٔ ۵ (قهرمان) جفت کلاسیک آموزش است — ستارهٔ زرد/مربع آبی', () => {
+  it('مرحله ۵ (قهرمان) جفت کلاسیک آموزش است — ستاره زرد/مربع آبی', () => {
     expect(STAGE_VISUALS.s5).toEqual({ go: { shape: 'star', color: 'yellow' }, nogo: { shape: 'square', color: 'blue' } });
   });
 
-  it('شناسهٔ ناشناخته/تهی = null — محرک authored عیناً نمایش داده می‌شود', () => {
+  it('شناسه ناشناخته/تهی = null — محرک authored عیناً نمایش داده می‌شود', () => {
     expect(stageVisualFor(null)).toBeNull();
     expect(stageVisualFor(undefined)).toBeNull();
     expect(stageVisualFor('')).toBeNull();
@@ -35,7 +35,7 @@ describe('امضای دیداری مرحله‌ها', () => {
     expect(stageVisualFor('s3')).toEqual(STAGE_VISUALS.s3);
   });
 
-  it('نمای محرک: شکل/رنگ مرحله روی stim authored می‌نشیند و بقیهٔ فیلدها می‌مانند', () => {
+  it('نمای محرک: شکل/رنگ مرحله روی stim authored می‌نشیند و بقیه فیلدها می‌مانند', () => {
     const authored = { shape: 'star', color: 'yellow', note: 'x' };
     const goView = stageStimViewOf(authored, true, 's4');
     expect(goView).toEqual({ shape: 'rocket', color: 'orange', note: 'x' });
@@ -65,7 +65,7 @@ describe('امضای دیداری مرحله‌ها', () => {
     expect(stimLabelOf(STAGE_VISUALS.s5.nogo)).toBe('مربع آبی');
   });
 
-  it('برچسب فارسی امضای مرحلهٔ ۶', () => {
+  it('برچسب فارسی امضای مرحله ۶', () => {
     expect(stimLabelOf(STAGE_VISUALS.s6.go)).toBe('قلب سبز');
     expect(stimLabelOf(STAGE_VISUALS.s6.nogo)).toBe('قایق سبز');
   });

@@ -1,5 +1,5 @@
-/* ---------- موج ۱.۲۷.۱۶۶ — واژگان موضوعی واحد کاتالوگ (فاز ۱ حکم داوری مسابقهٔ طراحی) ----------
-   ماژول مستقل نقشهٔ موضوعی: rehacom.js فقط re-export می‌کند تا مرز LOC گیت کمپلکسیتی و تک‌منبع‌شدن
+/* ---------- موج ۱.۲۷.۱۶۶ — واژگان موضوعی واحد کاتالوگ (فاز ۱ حکم داوری مسابقه طراحی) ----------
+   ماژول مستقل نقشه موضوعی: rehacom.js فقط re-export می‌کند تا مرز LOC گیت کمپلکسیتی و تک‌منبع‌شدن
    ایمپورت‌ها هر دو حفظ شوند. مأخذ چینش: §۲ سند «کاتالوگ موضوعی کشویی (آکاردئونی)» + §۵ حکم داوری
    (مسیر دوفازی؛ سربرگ‌های همین آکاردئون دقیقاً سطح ۱ درخت آینده‌اند). هشت گروه موضوعی + «خانواده و
    پایبندی» به‌عنوان گروه جانبی که فقط با آیتم زنده رندر می‌شود. نگاشت صرفاً داده‌ای است: هیچ اسلاگی
@@ -10,9 +10,9 @@
 export const CATALOG_THEMES = [
   { id: 't-attention', title: 'توجه و تمرکز', cls: 'gmk-chip--d2', desc: 'هوشیاری، توجه پایدار و تقسیم‌شده، جست‌وجوی دیداری' },
   { id: 't-inhibition', title: 'مهار پاسخ و تداخل', cls: 'gmk-chip--d6', desc: 'بازداری پاسخ و مهار تداخل — گو/نوگو، فلنکر، استروپ' },
-  { id: 't-memory', title: 'حافظهٔ کاری و حافظه', cls: 'gmk-chip--d9', desc: 'فراخنای، ن‌پشت، کورسی و جفت‌انجام — سنجه‌های معیار حافظه' },
+  { id: 't-memory', title: 'حافظه کاری و حافظه', cls: 'gmk-chip--d9', desc: 'فراخنای، ن‌پشت، کورسی و جفت‌انجام — سنجه‌های معیار حافظه' },
   { id: 't-executive', title: 'حل مسئله و انعطاف', cls: 'gmk-chip--d8', desc: 'دنباله‌یابی، کشف قاعده، برنامه‌ریزی و تغییر برداری' },
-  { id: 't-numeric', title: 'عدد، حساب و استدلال', cls: 'gmk-chip--d3', desc: 'حس عدد، محاسبهٔ ذهنی و استدلال سیال' },
+  { id: 't-numeric', title: 'عدد، حساب و استدلال', cls: 'gmk-chip--d3', desc: 'حس عدد، محاسبه ذهنی و استدلال سیال' },
   { id: 't-spatial', title: 'تجسم فضایی', cls: 'gmk-chip--d5', desc: 'چرخش ذهنی، فراخنای فضایی و ساخت دیداری‌ساختنی' },
   { id: 't-reading', title: 'زبان و روانی کلامی', cls: 'gmk-chip--d7', desc: 'روانی کلامی، واژه‌سازی و سرعت خواندن' },
   { id: 't-speed', title: 'سرعت و هماهنگی حرکتی', cls: 'gmk-chip--d1', desc: 'سرعت پردازش، زمان واکنش و هماهنگی دوسویه' },
@@ -31,7 +31,7 @@ export const THEME_BY_SLUG = {
   'sd-binding-fa': 't-attention', 'sd-pilot-fa': 't-attention', 'sd-radar-fa': 't-attention',
   /* مهار پاسخ و تداخل — موج ۱.۲۷.۱۷۶: ترمز بازنشسته شد */
   'sd-flanker-fa': 't-inhibition', 'sd-gonogo-fa': 't-inhibition', 'sd-msit-fa': 't-inhibition', 'sd-clash-fa': 't-inhibition',
-  /* حافظهٔ کاری و حافظه */
+  /* حافظه کاری و حافظه */
   'spatial-nback-fa': 't-memory', 'pinball-recall-fa': 't-memory', 'baby-animal-fa': 't-memory', 'frog-memory-fa': 't-memory',
   'sd-digits-fa': 't-memory', 'sd-echo-fa': 't-memory', 'sd-grid-fa': 't-memory', 'sd-span-fa': 't-memory',
   'sd-memoria-fa': 't-memory', 'sd-pairs-fa': 't-memory', 'sd-stories-fa': 't-memory', 'sd-vault-fa': 't-memory',
@@ -52,7 +52,7 @@ export const THEME_BY_SLUG = {
 };
 
 /* نگاشت kind → گروه موضوعی؛ پوشش کامل KIND_TIER_ROLE (آزمون پاریتی می‌بندد) + simon که در رجیستری
-   هست اما در KIND_TIER_ROLE بازنشسته شده — بستهٔ قدیمی اگر روزی دیده شود بی‌گروه نمی‌ماند. */
+   هست اما در KIND_TIER_ROLE بازنشسته شده — بسته قدیمی اگر روزی دیده شود بی‌گروه نمی‌ماند. */
 export const THEME_BY_KIND = {
   scan: 't-attention',
   gonogo: 't-inhibition', stroop: 't-inhibition', flanker: 't-inhibition',
@@ -67,7 +67,7 @@ export function themeOfSlug(slug) {
   return THEME_BY_SLUG[slug] ?? 't-attention';
 }
 
-/** گروه موضوعی kind بستهٔ بانک؛ kind ناشناخته به کف ورود می‌رود */
+/** گروه موضوعی kind بسته بانک؛ kind ناشناخته به کف ورود می‌رود */
 export function themeOfKind(kindRef) {
   return THEME_BY_KIND[kindRef] ?? 't-attention';
 }

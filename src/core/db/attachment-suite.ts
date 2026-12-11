@@ -217,7 +217,7 @@ export function createAttachmentSuite<TReturn>(config: AttachmentSuiteConfig<TRe
       config.guard(actor);
       const att = await assertAttachment(id, fileId);
       if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError('شماره تکه نامعتبر است');
-      if (bytes.length === 0) throw new ValidationError('تکهٔ خالی');
+      if (bytes.length === 0) throw new ValidationError('تکه خالی');
       if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
         throw new ValidationError('حجم تکه بیش از حد مجاز است');
       }

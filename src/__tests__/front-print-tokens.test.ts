@@ -52,20 +52,20 @@ const ALLOW = new Map<string, string>([
   ['--shadow-4', 'چاپ سایه ندارد — flattening عمدی است'],
   ['--shadow-sidebar', 'چاپ سایه ندارد — flattening عمدی است'],
   ['--shadow-lg', 'چاپ سایه ندارد — flattening عمدی است'],
-  ['--backdrop', 'پس‌زمینهٔ مودال در چاپ بی‌معناست — مقدار کم‌اثر'],
+  ['--backdrop', 'پس‌زمینه مودال در چاپ بی‌معناست — مقدار کم‌اثر'],
   ['--scrollbar-thumb', 'اسکرول‌بار در چاپ رندر نمی‌شود'],
   ['--scrollbar-thumb-hover', 'اسکرول‌بار در چاپ رندر نمی‌شود']
 ]);
 
 describe('گیت ۱.۲۵.۰۵ — آینه‌بودن توکن‌های چاپ با تم روشن', () => {
-  it('بلاک چاپ هستهٔ پالت را پوشش می‌دهد (حذف ناگهانی را نمی‌گذرد)', () => {
+  it('بلاک چاپ هسته پالت را پوشش می‌دهد (حذف ناگهانی را نمی‌گذرد)', () => {
     for (const core of ['--bg', '--surface', '--text', '--primary', '--accent', '--success', '--error', '--warn', '--info', '--brand', '--hue-7-strong']) {
       expect(printTokens.has(core)).toBe(true);
     }
     expect(printTokens.size).toBeGreaterThanOrEqual(50);
   });
 
-  it('هر توکن چاپ با مقدار تم روشنِ base.css برابر است، مگر استثناهای ثبت‌شدهٔ ALLOW', () => {
+  it('هر توکن چاپ با مقدار تم روشنِ base.css برابر است، مگر استثناهای ثبت‌شده ALLOW', () => {
     const drifted: string[] = [];
     for (const [name, printVal] of printTokens) {
       const lightVal = lightTokens.get(name);

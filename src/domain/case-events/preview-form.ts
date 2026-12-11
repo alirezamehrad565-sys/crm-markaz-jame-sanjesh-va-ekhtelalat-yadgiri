@@ -49,12 +49,12 @@ export function renderPreviewPage(def: CaseEventTypeInput, token: string): strin
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  /* ۱.۲۷.۴۲ — عین فرم خانواده: فونت وزیر متن باندل‌شدهٔ خودی واقعاً لود می‌شود */
+  /* ۱.۲۷.۴۲ — عین فرم خانواده: فونت وزیر متن باندل‌شده خودی واقعاً لود می‌شود */
   @font-face { font-family: Vazirmatn; src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
                font-weight: 100 900; font-style: normal; font-display: swap; }
   body { margin: 0; color: #12384f;
          font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; line-height: 1.8;
-         /* ۱.۲۷.۴۰ — عین فرم خانواده: پس‌زمینهٔ گرادینتی + هالهٔ رنگی ثابت */
+         /* ۱.۲۷.۴۰ — عین فرم خانواده: پس‌زمینه گرادینتی + هاله رنگی ثابت */
          background: radial-gradient(600px 320px at 88% -6%, rgba(34,158,217,.14), transparent 66%),
                      radial-gradient(520px 300px at 8% 104%, rgba(37,99,235,.10), transparent 66%),
                      linear-gradient(168deg,#eef6fb 0%,#f7f3ea 52%,#fdf2f8 100%);
@@ -132,11 +132,11 @@ export function renderPreviewPage(def: CaseEventTypeInput, token: string): strin
 <body>
 <div class="wrap">
   <div class="banner">این فقط پیش‌نمایش آزمایشی است — هیچ پاسخی جایی ذخیره نمی‌شود
-    <span>پر کردن این صفحه «پاسخ واقعی» تولید نمی‌کند و در پروندهٔ هیچ دانش‌آموزی ثبت نمی‌شود. برای پاسخ واقعی، خانواده پیام‌کوتاه رسمی را پر می‌کند.</span>
+    <span>پر کردن این صفحه «پاسخ واقعی» تولید نمی‌کند و در پرونده هیچ دانش‌آموزی ثبت نمی‌شود. برای پاسخ واقعی، خانواده پیام‌کوتاه رسمی را پر می‌کند.</span>
   </div>
   <div class="head">
     <h1>${esc(def.title)}</h1>
-    <p>پرسش‌نامهٔ فرزند شما — نمای پیش‌نمایش فرم‌ساز</p>
+    <p>پرسش‌نامه فرزند شما — نمای پیش‌نمایش فرم‌ساز</p>
     ${def.description ? `<div class="desc">${esc(def.description)}</div>` : ''}
   </div>
   <div class="progress" id="prog">
@@ -146,12 +146,12 @@ export function renderPreviewPage(def: CaseEventTypeInput, token: string): strin
   <div class="notice">این فرم تشخیص نیست؛ فقط به تصمیم‌گیری درمانگر کمک می‌کند.</div>
   <form id="f" novalidate>
     ${rendered}
-    <button class="btn" type="submit" id="submitBtn">دیدن نتیجهٔ تحلیل (پیش‌نمایش)</button>
+    <button class="btn" type="submit" id="submitBtn">دیدن نتیجه تحلیل (پیش‌نمایش)</button>
     <div class="msg" id="msg"></div>
   </form>
   <div class="result" id="result">
     <div class="result__card">
-      <div style="font-size:14px;font-weight:700;margin-bottom:10px">نتیجهٔ تحلیل — همان که پس از ارسال واقعی خانواده در پرونده ثبت می‌شود</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">نتیجه تحلیل — همان که پس از ارسال واقعی خانواده در پرونده ثبت می‌شود</div>
       <div id="resultBody"></div>
     </div>
     <button class="btn btn--ghost" type="button" id="againBtn">پر کردن دوباره</button>
@@ -175,5 +175,5 @@ export function renderPreviewErrorPage(title: string, message: string): string {
 <style>body{margin:0;background:#F7F3EA;color:#12384f;font-family:Tahoma,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .box{background:#fff;border-radius:16px;padding:28px;max-width:440px;text-align:center;box-shadow:0 1px 3px rgba(18,56,79,.08);margin:16px}</style></head>
 <body><div class="box"><h1 style="font-size:17px">${esc(title)}</h1><p style="font-size:13.5px;line-height:2">${esc(message)}</p>
-<p style="font-size:12px;color:#8A8377">در پنجرهٔ فرم‌ساز «ذخیره» بزنید تا خطاها دقیق نشان داده شود، سپس دوباره پیش‌نمایش بگیرید.</p></div></body></html>`;
+<p style="font-size:12px;color:#8A8377">در پنجره فرم‌ساز «ذخیره» بزنید تا خطاها دقیق نشان داده شود، سپس دوباره پیش‌نمایش بگیرید.</p></div></body></html>`;
 }

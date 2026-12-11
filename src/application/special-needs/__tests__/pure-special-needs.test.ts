@@ -24,7 +24,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     ).toEqual([]);
   });
 
-  it('قاعدهٔ ۱ — پیگیری سررسیدگذشته', () => {
+  it('قاعده ۱ — پیگیری سررسیدگذشته', () => {
     const reasons = deriveAttentionReasons(
       {
         caseStatus: null,
@@ -38,7 +38,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual(['overdue_followup']);
   });
 
-  it('قاعدهٔ ۲ — پیگیری باز بیش از ۳۰ روز (بدون مهلت) — overdue نمی‌گیرد', () => {
+  it('قاعده ۲ — پیگیری باز بیش از ۳۰ روز (بدون مهلت) — overdue نمی‌گیرد', () => {
     const reasons = deriveAttentionReasons(
       {
         caseStatus: null,
@@ -52,7 +52,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual(['long_open_followup']);
   });
 
-  it('قاعدهٔ ۳ — در انتظار ارزیابی', () => {
+  it('قاعده ۳ — در انتظار ارزیابی', () => {
     const reasons = deriveAttentionReasons(
       { caseStatus: 'awaiting_assessment', waitStatus: null, lastSessionAt: null, nextSessionAt: null, openFollowups: [] },
       NOW
@@ -60,7 +60,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual(['awaiting_assessment']);
   });
 
-  it('قاعدهٔ ۴ — پذیرش‌شده با جلسهٔ کهنه و بدون نوبت آینده', () => {
+  it('قاعده ۴ — پذیرش‌شده با جلسه کهنه و بدون نوبت آینده', () => {
     const reasons = deriveAttentionReasons(
       {
         caseStatus: null,
@@ -74,7 +74,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual(['no_recent_session']);
   });
 
-  it('قاعدهٔ ۴ — نوبت آینده ثبت شده است → توجه نمی‌گیرد (نویز صفر)', () => {
+  it('قاعده ۴ — نوبت آینده ثبت شده است → توجه نمی‌گیرد (نویز صفر)', () => {
     const reasons = deriveAttentionReasons(
       {
         caseStatus: null,
@@ -88,7 +88,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual([]);
   });
 
-  it('قاعدهٔ ۴ — منتظر (پذیرش‌نشده) بدون سابقهٔ جلسه → توجه نمی‌گیرد', () => {
+  it('قاعده ۴ — منتظر (پذیرش‌نشده) بدون سابقه جلسه → توجه نمی‌گیرد', () => {
     const reasons = deriveAttentionReasons(
       { caseStatus: null, waitStatus: 'waiting', lastSessionAt: null, nextSessionAt: null, openFollowups: [] },
       NOW
@@ -96,7 +96,7 @@ describe('فاز ۷ — deriveAttentionReasons', () => {
     expect(reasons).toEqual([]);
   });
 
-  it('قاعدهٔ ۴ — پذیرش‌شده که هیچ جلسه‌ای نداشته → توجه می‌گیرد', () => {
+  it('قاعده ۴ — پذیرش‌شده که هیچ جلسه‌ای نداشته → توجه می‌گیرد', () => {
     const reasons = deriveAttentionReasons(
       { caseStatus: null, waitStatus: 'admitted', lastSessionAt: null, nextSessionAt: null, openFollowups: [] },
       NOW

@@ -222,7 +222,7 @@ describe('node-sync-runner pushNow (rust-f11)', () => {
     expect(runner.status().last_push_error).toBeNull();
   });
 
-  it('دورهٔ دوم با گات ۱۵دقیقه‌ای کلاینت → skipped؛ watermark دست‌نخورده و since فرستاده می‌شود', async () => {
+  it('دوره دوم با گات ۱۵دقیقه‌ای کلاینت → skipped؛ watermark دست‌نخورده و since فرستاده می‌شود', async () => {
     const { fetch, calls } = makeFetch({ outboxItems: [E1, E2] });
     const store = memStore();
     const runner = pushRunner(store, fetch, () => new Date('2026-11-12T12:00:00Z'));

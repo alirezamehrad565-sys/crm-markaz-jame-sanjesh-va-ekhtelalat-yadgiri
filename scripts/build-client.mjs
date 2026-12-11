@@ -125,7 +125,7 @@ say(`   boot: ${bootRow.name} — ${(bootRow.gz / 1024).toFixed(1)}KB gz (+ چا
 say(`   کل باندل: ${manifest.totals.files} فایل — ${(totalRaw / 1024).toFixed(0)}KB خام → ${(totalGz / 1024).toFixed(0)}KB gzip`);
 
 if (bootRow.gz + bootDepsGz > 413550) {
-  console.error('✋ پیل بوت باندل‌شده از خط پایهٔ ۴۱۳٬۵۵۰ بایت gzip بزرگ‌تر شد — انتظار −۸۰٪ بود.');
+  console.error('✋ پیل بوت باندل‌شده از خط پایه ۴۱۳٬۵۵۰ بایت gzip بزرگ‌تر شد — انتظار −۸۰٪ بود.');
   process.exit(1);
 }
 say('   build-client: ✓');

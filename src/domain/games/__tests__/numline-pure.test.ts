@@ -18,7 +18,7 @@ function missionOf(items: MissionItem[]): MissionConfig {
 const item = (over: Partial<MissionItem>): MissionItem =>
   ({ id: 'n1', phase: 'train', type: 'numline', range: [0, 20], correct: 12, ...over } as MissionItem);
 
-describe('نمره‌دهی خط عددی — آستانهٔ پذیرش سن‌محور', () => {
+describe('نمره‌دهی خط عددی — آستانه پذیرش سن‌محور', () => {
   it('پیش‌فرض ۰٫۵ = لمس صحیح همان عدد — رفتار قبلی عیناً حفظ شده', () => {
     const it1 = item({ tolerance: undefined });
     expect(scoreAttempt(it1, missionOf([it1]), { chosen: 12 }, 900).correct).toBe(true);
@@ -26,7 +26,7 @@ describe('نمره‌دهی خط عددی — آستانهٔ پذیرش سن‌�
     expect(scoreAttempt(it1, missionOf([it1]), { chosen: 11 }, 900).correct).toBe(false);
   });
 
-  it('آستانهٔ authored گسترهٔ بزرگ — درون کران درست، بیرون کران نادرست', () => {
+  it('آستانه authored گستره بزرگ — درون کران درست، بیرون کران نادرست', () => {
     const it2 = item({ tolerance: 2 });
     expect(scoreAttempt(it2, missionOf([it2]), { chosen: 10 }, 900).correct).toBe(true);
     expect(scoreAttempt(it2, missionOf([it2]), { chosen: 14 }, 900).correct).toBe(true);
@@ -34,13 +34,13 @@ describe('نمره‌دهی خط عددی — آستانهٔ پذیرش سن‌�
     expect(scoreAttempt(it2, missionOf([it2]), { chosen: 15 }, 900).correct).toBe(false);
   });
 
-  it('آستانهٔ صفر قانونی است — فقط همان عدد', () => {
+  it('آستانه صفر قانونی است — فقط همان عدد', () => {
     const it0 = item({ tolerance: 0 });
     expect(scoreAttempt(it0, missionOf([it0]), { chosen: 12 }, 900).correct).toBe(true);
     expect(scoreAttempt(it0, missionOf([it0]), { chosen: 13 }, 900).correct).toBe(false);
   });
 
-  it('خطای نرمال‌شده از گسترهٔ خود آیتم — مقدارهای طلایی', () => {
+  it('خطای نرمال‌شده از گستره خود آیتم — مقدارهای طلایی', () => {
     const itA = item({ correct: 7, range: [0, 10], tolerance: 0.5 });
     const sA = scoreAttempt(itA, missionOf([itA]), { chosen: 9 }, 900);
     expect(sA.correct).toBe(false);
@@ -88,8 +88,8 @@ describe('بازخورد دو-سطحی خط عددی', () => {
   });
 });
 
-describe('خلاصهٔ جلسه — میانگین خطای خط عددی با قاعدهٔ دامنهٔ صفر', () => {
-  it('جلسهٔ خط عددی: دقت + میانگین خطا؛ گو/نوگو null با یادداشت دامنهٔ صفر', () => {
+describe('خلاصه جلسه — میانگین خطای خط عددی با قاعده دامنه صفر', () => {
+  it('جلسه خط عددی: دقت + میانگین خطا؛ گو/نوگو null با یادداشت دامنه صفر', () => {
     const items = [
       item({ id: 'a', correct: 7, range: [0, 10], tolerance: 0.5 }),
       item({ id: 'b', correct: 12, range: [0, 20], tolerance: 1 }),
@@ -108,7 +108,7 @@ describe('خلاصهٔ جلسه — میانگین خطای خط عددی با �
     expect(sum.zero_denominator.some((z) => z.includes('go=0'))).toBe(true);
   });
 
-  it('جلسهٔ گو/نوگو: میانگین خطای خط عددی null — بدون صفر ساختگی', () => {
+  it('جلسه گو/نوگو: میانگین خطای خط عددی null — بدون صفر ساختگی', () => {
     const touch = { id: 'g1', phase: 'probe', type: 'touch_report', correct_touch: true } as MissionItem;
     const scored = [scoreAttempt(touch, missionOf([touch]), { touched: true }, 500)];
     const sum = summarizeAttempts(scored);
@@ -117,7 +117,7 @@ describe('خلاصهٔ جلسه — میانگین خطای خط عددی با �
   });
 });
 
-describe('پیش‌نمایش خط عددی — ترتیب authored بدون دنبالهٔ g/n', () => {
+describe('پیش‌نمایش خط عددی — ترتیب authored بدون دنباله g/n', () => {
   it('موقعیت n = آیتم authored همان جایگاه', () => {
     const items = [
       item({ id: 'n1' }),

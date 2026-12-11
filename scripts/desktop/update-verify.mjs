@@ -56,8 +56,8 @@ export async function runVerification(candidateRoot, opts = {}) {
     rounds,
     expectedVersion: expected,
     message: ok
-      ? `نسخهٔ جدید روی موتور واقعی سبز شد (${expected}) — مهر ارتقا صادر می‌شود`
-      : 'نسخهٔ جدید دروازهٔ سلامت را نگذراند — به نسخهٔ قبلی برگشتیم؛ گزارش خطای ارتقا را برای پشتیبانی بفرستید'
+      ? `نسخه جدید روی موتور واقعی سبز شد (${expected}) — مهر ارتقا صادر می‌شود`
+      : 'نسخه جدید دروازه سلامت را نگذراند — به نسخه قبلی برگشتیم؛ گزارش خطای ارتقا را برای پشتیبانی بفرستید'
   };
 }
 
@@ -119,16 +119,16 @@ export function readSeal(dataDir) {
 export function promoteCandidate(candidateRoot, liveRoot, opts = {}) {
   const stamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
   const retired = `${liveRoot}.retired-${stamp}`;
-  if (existsSync(retired)) return { ok: false, message: `پوشهٔ بازنشستهٔ قبلی هم‌نام موجود است: ${retired} — اول آن را جابه‌جا کنید` };
+  if (existsSync(retired)) return { ok: false, message: `پوشه بازنشسته قبلی هم‌نام موجود است: ${retired} — اول آن را جابه‌جا کنید` };
   try {
     renameSync(liveRoot, retired);
     renameSync(candidateRoot, liveRoot);
-    return { ok: true, retired, message: `نسخهٔ جدید جایگزین شد — نسخهٔ قبلی در ${retired} نگه‌داری می‌شود` };
+    return { ok: true, retired, message: `نسخه جدید جایگزین شد — نسخه قبلی در ${retired} نگه‌داری می‌شود` };
   } catch (err) {
     try {
       if (!existsSync(liveRoot) && existsSync(retired)) renameSync(retired, liveRoot);
     } catch {}
-    return { ok: false, message: `جابه‌جایی نسخهٔ جدید ناموفق بود: ${err?.message ?? err} — نسخهٔ قبلی سر جایش ماند` };
+    return { ok: false, message: `جابه‌جایی نسخه جدید ناموفق بود: ${err?.message ?? err} — نسخه قبلی سر جایش ماند` };
   }
 }
 
@@ -140,7 +140,7 @@ export async function applyDesktopUpdate(opts = {}) {
   const dryRun = opts.dryRun === true;
 
   if (!candidateRoot || !existsSync(candidateRoot)) {
-    return { ok: false, phase: 'input', message: 'پوشهٔ نامزد ارتقا یافت نشد — مسیر را بررسی کنید' };
+    return { ok: false, phase: 'input', message: 'پوشه نامزد ارتقا یافت نشد — مسیر را بررسی کنید' };
   }
   const fromVersion = readVersionOf(liveRoot);
   const toVersion = readVersionOf(candidateRoot);
@@ -159,7 +159,7 @@ export async function applyDesktopUpdate(opts = {}) {
     return {
       ok: false,
       phase: 'verify',
-      message: 'ارتقا تأیید سلامت را نگذراند — به نسخهٔ قبلی برگشتیم؛ داده‌های شما دست‌نخورده ماند',
+      message: 'ارتقا تأیید سلامت را نگذراند — به نسخه قبلی برگشتیم؛ داده‌های شما دست‌نخورده ماند',
       verification,
       fromVersion,
       toVersion,

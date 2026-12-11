@@ -64,7 +64,7 @@ const loadCore = (): RsCoreApi => {
 
 const core = loadCore();
 
-describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل نتیجهٔ arcade — هستهٔ خالص RotatingSchulteCore (قرارداد §۲/§۳)', () => {
+describe('اتصال شولته چرخان (rotating-schulte-fa) به پل نتیجه arcade — هسته خالص RotatingSchulteCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ wrongTaps: 0, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -78,7 +78,7 @@ describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل ن�
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی پنج ضربهٔ خطا: score_raw دقیقاً ۸۹ (گِرد ۴۲×۱۰۰/۴۷) و عبور از اسکیمای سرور پس از duration_ms پل', () => {
+  test('طلایی پنج ضربه خطا: score_raw دقیقاً ۸۹ (گِرد ۴۲×۱۰۰/۴۷) و عبور از اسکیمای سرور پس از duration_ms پل', () => {
     const payload = core.buildPayload({ wrongTaps: 5, ageYears: 9 });
     expect(payload).toEqual({
       schema_version: 1,
@@ -121,7 +121,7 @@ describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل ن�
     ]);
   });
 
-  test('تختهٔ ۴۲خانه: اعداد ۱ تا ۴۲ بی‌تکرار با توزیع دقیق ۶/۱۲/۲۴ میان حلقه‌ها و شکاف زاویه‌ای ۱٫۴ درجه', () => {
+  test('تخته ۴۲خانه: اعداد ۱ تا ۴۲ بی‌تکرار با توزیع دقیق ۶/۱۲/۲۴ میان حلقه‌ها و شکاف زاویه‌ای ۱٫۴ درجه', () => {
     const board = core.createBoard();
     expect(board).toHaveLength(42);
     expect(core.RING_LAYOUT.map((_, r) => board.filter((s) => s.ring === r).length)).toEqual([6, 12, 24]);
@@ -165,7 +165,7 @@ describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل ن�
     expect(center.y).toBeCloseTo(50, 6);
   });
 
-  test('لبه‌های دقت: صفر/صفر صفر؛ ۴۲ درست بدون خطا ۱۰۰؛ ۴۲/۵ دقیقاً ۸۹؛ ۴۲/۴۲ ۵۰ — و گیرهٔ سقف ۳۰۰ خطا', () => {
+  test('لبه‌های دقت: صفر/صفر صفر؛ ۴۲ درست بدون خطا ۱۰۰؛ ۴۲/۵ دقیقاً ۸۹؛ ۴۲/۴۲ ۵۰ — و گیره سقف ۳۰۰ خطا', () => {
     expect(core.accuracyOf(0, 0)).toBe(0);
     expect(core.accuracyOf(42, 0)).toBe(100);
     expect(core.accuracyOf(42, 5)).toBe(89);
@@ -196,7 +196,7 @@ describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل ن�
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
   });
 
-  test('ارقام فارسی: faNum همهٔ رقم‌های لاتین را فارسی می‌کند', () => {
+  test('ارقام فارسی: faNum همه رقم‌های لاتین را فارسی می‌کند', () => {
     expect(core.faNum(42)).toBe('۴۲');
     expect(core.faNum(7)).toBe('۷');
     expect(core.faNum('12 خطا')).toBe('۱۲ خطا');
@@ -204,8 +204,8 @@ describe('اتصال شولتهٔ چرخان (rotating-schulte-fa) به پل ن�
   });
 });
 
-describe('فرمان کارفرما — بی‌تایمر، صفحهٔ روشن همیشه‌گانه و HUD قراردادی', () => {
-  test('صداقت بی‌تایمر: نه بهترین‌زمان نه شمارندهٔ بازه‌ای؛ بارنامه فقط یک‌بار در پایانِ واقعی', () => {
+describe('فرمان کارفرما — بی‌تایمر، صفحه روشن همیشه‌گانه و HUD قراردادی', () => {
+  test('صداقت بی‌تایمر: نه بهترین‌زمان نه شمارنده بازه‌ای؛ بارنامه فقط یک‌بار در پایانِ واقعی', () => {
     expect(rsJs).not.toContain('bestTime');
     expect(rsJs).not.toContain('setInterval(');
     expect(rsJs).not.toContain('duration_ms');
@@ -216,7 +216,7 @@ describe('فرمان کارفرما — بی‌تایمر، صفحهٔ روشن 
     expect(rsJs).toContain('if (number < session.expected)');
   });
 
-  test('سی‌اس‌اس: پین روشن روی html:root و بلوک تیرهٔ embed، چرخش pause تا شروع، رنگ‌های پین‌شدهٔ اصل', () => {
+  test('سی‌اس‌اس: پین روشن روی html:root و بلوک تیره embed، چرخش pause تا شروع، رنگ‌های پین‌شده اصل', () => {
     expect(rsCss).toContain('html[data-sd-theme="dark"]:root');
     expect(rsCss).toContain('فرمان کارفرما');
     expect(rsCss).toContain('@keyframes sectorSpin');
@@ -243,7 +243,7 @@ describe('فرمان کارفرما — بی‌تایمر، صفحهٔ روشن 
     expect(rsHtml).toContain('خطاها');
     expect(rsHtml).toContain('>از نو</button>');
     expect(rsHtml).toContain('>پایان</button>');
-    expect(rsHtml).toContain('الهام از پارادایم شولتهٔ چرخان؛ پیاده‌سازی آزاد مرکز');
+    expect(rsHtml).toContain('الهام از پارادایم شولته چرخان؛ پیاده‌سازی آزاد مرکز');
     expect(rsHtml).toContain('style/rotating-schulte.css');
     expect(rsHtml).toContain('js/rotating-schulte.js');
     expect(rsHtml).toContain('/assets/arcade/bridge/arcade-bridge.js');

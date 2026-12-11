@@ -32,7 +32,7 @@ export function registerNetworkContentRoutes(app: AppHono, service: NetworkConte
   const manager = requireRole('manager');
   const staff = requireRole('manager', 'therapist');
 
-  const CpIdSchema = z.string().trim().min(8).max(140).refine((v) => v.startsWith('cp-content-'), 'شناسهٔ برگزیدهٔ شبکه نامعتبر است');
+  const CpIdSchema = z.string().trim().min(8).max(140).refine((v) => v.startsWith('cp-content-'), 'شناسه برگزیده شبکه نامعتبر است');
 
   app.get('/api/network-content/cp/:id/file', office, async (c) => {
     const id = CpIdSchema.parse(c.req.param('id'));

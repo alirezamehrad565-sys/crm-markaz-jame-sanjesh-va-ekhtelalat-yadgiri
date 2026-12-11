@@ -2,9 +2,9 @@
 /*
   sd-results-smoke.mjs — تست دود موج ۱.۲۷.۱۳۷ (طبقه‌بندی علمی + موتور نتایج)
   سرور استاتیک روی 8899؛ کروم بی‌سر:
-  ۱) /games → باشگاه ۴۰ کارت، سلکت گروه‌های مرکز (۸ گروه + همه)، نبودِ هرگونه نشان درجهٔ شواهد (حذف A/B/C — موج ۱.۲۷.۱۵۷)، فیلتر «حافظه» ← ۸ کارت
+  ۱) /games → باشگاه ۴۰ کارت، سلکت گروه‌های مرکز (۸ گروه + همه)، نبودِ هرگونه نشان درجه شواهد (حذف A/B/C — موج ۱.۲۷.۱۵۷)، فیلتر «حافظه» ← ۸ کارت
   ۲) /arcade/sd-span-fa/?bridge=X&ai=1 → ریدایرکت به دیپ‌لینک SPA (/play/sd/) با ex=span و slug حفظ‌شده (بازنشانه‌گذاری موج ۱.۲۷.۱۳۹)
-  ۳) بازی آزمایشی توکن‌دار → مشاهدهٔ buildPayload ناظر روی پروفایل مصنوعی (تزریق run تازه) و ارسال POST به endpoint آزمایشی
+  ۳) بازی آزمایشی توکن‌دار → مشاهده buildPayload ناظر روی پروفایل مصنوعی (تزریق run تازه) و ارسال POST به endpoint آزمایشی
   اجرا: node scripts/sd-results-smoke.mjs
 */
 import { spawn } from 'node:child_process';
@@ -44,7 +44,7 @@ try {
     return json({ data: [] });
   });
 
-  /* ── ۱) بانک بازی‌ها: باشگاه با گروه‌های مرکز و نبود نشان درجهٔ شواهد ── */
+  /* ── ۱) بانک بازی‌ها: باشگاه با گروه‌های مرکز و نبود نشان درجه شواهد ── */
   await page.goto(`${BASE}/#/games`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3500);
   const club = await page.evaluate(() => {
@@ -57,7 +57,7 @@ try {
   });
   mark(club.count === 40, 'باشگاه ۴۰ کارت', `count=${club.count}`);
   mark(club.options.length >= 9, 'سلکت گروه‌های مرکز (همه + ۸ گروه)', `options=${club.options.length}`);
-  mark(club.tierNodes === 0 && club.tierTexts.length === 0, 'صفر نشان درجهٔ شواهد (A/B/C حذف شد)', `nodes=${club.tierNodes} texts=${club.tierTexts.join('|')}`);
+  mark(club.tierNodes === 0 && club.tierTexts.length === 0, 'صفر نشان درجه شواهد (A/B/C حذف شد)', `nodes=${club.tierNodes} texts=${club.tierTexts.join('|')}`);
   mark(club.groups.length === 8, '۸ گروه مرکز روی کارت‌ها', club.groups.join('|'));
 
   /* فیلتر گروه حافظه از طریق سلکت مشترک → ۸ تمرین */
@@ -102,9 +102,9 @@ try {
     let body = {};
     try { body = JSON.parse(seenPost.body); } catch (e) {}
     mark(body.game_slug === 'sd-span-fa' && body.end_state === 'completed' && body.score_raw === 7,
-      'بارنامهٔ درست', `slug=${body.game_slug} score=${body.score_raw} level=${body.level_index} detail=${(body.metrics?.sd_detail ?? '').slice(0, 40)}`);
+      'بارنامه درست', `slug=${body.game_slug} score=${body.score_raw} level=${body.level_index} detail=${(body.metrics?.sd_detail ?? '').slice(0, 40)}`);
     mark(body.metrics?.sd_level === 7, 'سطح در بارنامه', `sd_level=${body.metrics?.sd_level}`);
-    mark(typeof body.duration_ms === 'number' && body.duration_ms > 0, 'مدت اندازه‌گیری‌شدهٔ پل', `duration=${body.duration_ms}`);
+    mark(typeof body.duration_ms === 'number' && body.duration_ms > 0, 'مدت اندازه‌گیری‌شده پل', `duration=${body.duration_ms}`);
   }
 
   const realErrors = errors.filter((e) => !e.includes('404') && !e.includes('501'));

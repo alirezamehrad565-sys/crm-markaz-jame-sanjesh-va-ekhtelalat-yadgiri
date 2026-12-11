@@ -10,7 +10,7 @@ function isOffice() {
 
 export function openArchiveStudentForm(args = {}) {
   const shell = openModalAsync({
-    title: args.student ? 'ویرایش پروندهٔ آرشیو' : 'دانش‌آموز جدید در آرشیو',
+    title: args.student ? 'ویرایش پرونده آرشیو' : 'دانش‌آموز جدید در آرشیو',
     wide: true,
     loadingText: 'در حال آماده‌سازی فرم…',
     load: async () => {
@@ -34,7 +34,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
 
   formModal({
     into,
-    title: isEdit ? 'ویرایش پروندهٔ آرشیو' : pre ? 'ثبت در آرشیو — از معرفی صندوق ورودی' : 'دانش‌آموز جدید در آرشیو',
+    title: isEdit ? 'ویرایش پرونده آرشیو' : pre ? 'ثبت در آرشیو — از معرفی صندوق ورودی' : 'دانش‌آموز جدید در آرشیو',
     wide: true,
     submitLabel: isEdit ? 'ذخیره' : 'ثبت در آرشیو',
     fields: [
@@ -42,7 +42,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
         ? isPlaceholderNid(student.nationalId)
           ? { name: 'national_id', label: 'کد ملی (ثبت نشده — اختیاری)', ltr: true, hint: 'اگر بعداً کد ملی را از خانواده گرفتید همین‌جا ثبت کنید — پس از ثبت قابل تغییر نیست', placeholder: '0012345679' }
           : { name: '_nid', label: 'کد ملی (غیرقابل تغییر)', ltr: true, value: student.nationalId, hint: 'برای تغییر کد ملی با مدیر سامانه تماس بگیرید' }
-        : { name: 'national_id', label: 'کد ملی (اختیاری)', ltr: true, hint: 'برای پروندهٔ سال‌های قبل می‌تواند خالی بماند — بعداً هم قابل ثبت است', placeholder: '0012345679' },
+        : { name: 'national_id', label: 'کد ملی (اختیاری)', ltr: true, hint: 'برای پرونده سال‌های قبل می‌تواند خالی بماند — بعداً هم قابل ثبت است', placeholder: '0012345679' },
       { name: 'first_name', label: 'نام', required: true, value: student?.firstName ?? preFirstName, hint: pre ? 'پیش‌پُرشده از معرفی صندوق ورودی — بازبینی و تکمیل کنید' : undefined },
       { name: 'last_name', label: 'نام خانوادگی', required: true, value: student?.lastName ?? preLastName },
       { name: 'birth_date', label: 'تاریخ تولد', type: 'jalali-date', value: student?.birthDate ?? (preBirth || undefined), hint: 'اختیاری — از تقویم انتخاب کنید' },
@@ -52,7 +52,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
         value: student?.gender ?? ''
       },
       {
-        name: 'grade', label: 'سطح/پایهٔ فعلی', type: 'select',
+        name: 'grade', label: 'سطح/پایه فعلی', type: 'select',
         placeholder: 'بدون پایه',
         options: STUDENT_GRADES.map((g) => ({ value: g, label: g })),
         value: student?.grade ?? preGrade
@@ -62,7 +62,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
         placeholder: 'نام مدرسه را جستجو کنید… (اختیاری)',
         options: meta.schools.filter((s) => s.active).map((s) => ({ value: s.id, label: s.name })),
         value: student?.schoolId ?? preSchool?.id ?? '',
-        hint: pre && pre.school_text && !preSchool ? 'مدرسهٔ معرفی‌شده در فهرست مدارس همکار نبود — با جستجو انتخاب کنید' : undefined
+        hint: pre && pre.school_text && !preSchool ? 'مدرسه معرفی‌شده در فهرست مدارس همکار نبود — با جستجو انتخاب کنید' : undefined
       },
       { name: 'guardian_name', label: 'نام ولی (اختیاری)', value: student?.guardianName },
       {
@@ -77,7 +77,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
           placeholder: '— (اختیاری)',
           options: meta.staff.map((s) => ({ value: s.id, label: `${s.fullName ?? s.full_name ?? ''}`.trim() || s.id })),
           value: student?.ownerStaffId ?? '',
-          hint: 'اگر بعداً پرونده به چرخهٔ مرکز برگردد، به «لیست دانش‌آموزهای» این همکار می‌رود'
+          hint: 'اگر بعداً پرونده به چرخه مرکز برگردد، به «لیست دانش‌آموزهای» این همکار می‌رود'
         }
       ] : [])
     ],
@@ -107,7 +107,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
         if (isOffice() && values.owner_staff_id !== undefined && (values.owner_staff_id || null) !== (student.ownerStaffId ?? null)) {
           await api.patch(`/api/students/${student.id}/owner`, { owner_staff_id: values.owner_staff_id || null });
         }
-        toast('تغییرات پروندهٔ آرشیو ذخیره شد', 'success');
+        toast('تغییرات پرونده آرشیو ذخیره شد', 'success');
       } else {
         const res = await api.post('/api/students', {
           ...(values.national_id ? { national_id: values.national_id } : {}),
@@ -123,7 +123,7 @@ async function openArchiveStudentFormInner({ student = null, onSaved, into, init
           archived: true
         });
         savedStudent = res.data;
-        toast('دانش‌آموز در آرشیو ثبت شد — حالا سابقهٔ تحصیلی سال‌های قبل را اضافه کنید', 'success');
+        toast('دانش‌آموز در آرشیو ثبت شد — حالا سابقه تحصیلی سال‌های قبل را اضافه کنید', 'success');
       }
       onSaved?.({ id: savedStudent?.id ?? student?.id, student: savedStudent });
     }
@@ -154,7 +154,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
           title: 'سابقه‌ای ثبت نشده',
           hint: canEdit
             ? 'سال‌های تحصیلی قبلی دانش‌آموز را از فرم پایین اضافه کنید — هر سال: کجا درس خوانده، سطحش چه بوده و توضیحات.'
-            : 'هنوز سابقهٔ تحصیلی برای این دانش‌آموز ثبت نشده است.'
+            : 'هنوز سابقه تحصیلی برای این دانش‌آموز ثبت نشده است.'
         })
       );
       return;
@@ -166,8 +166,8 @@ export function openEducationHistory(student, { onChanged } = {}) {
           class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف این سال', 'aria-label': `حذف سال تحصیلی ${h.year ?? ''}`,
           onclick: async () => {
             if (!(await confirmModal({
-              title: 'حذف سابقهٔ تحصیلی',
-              message: `سابقهٔ سال «${h.studyYear}» از تاریخچه حذف می‌شود — برگشت ندارد.`,
+              title: 'حذف سابقه تحصیلی',
+              message: `سابقه سال «${h.studyYear}» از تاریخچه حذف می‌شود — برگشت ندارد.`,
               confirmLabel: 'حذف کن', danger: true
             }))) return;
             try {
@@ -244,7 +244,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
       el('div', { class: 'form-grid', style: { gap: 'var(--sp-2)' } },
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سال تحصیلی', el('span', { class: 'req' }, ' *')), yearIn),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مدرسه/آموزشگاه'), schoolIn),
-        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سطح/پایهٔ همان سال'), levelIn),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سطح/پایه همان سال'), levelIn),
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'توضیحات'), notesIn)
       ),
       el('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--sp-2)' } }, submitBtn)
@@ -252,7 +252,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
   }
 
   openModal({
-    title: `تاریخچهٔ تحصیلی — ${student.firstName} ${student.lastName}`,
+    title: `تاریخچه تحصیلی — ${student.firstName} ${student.lastName}`,
     wide: true,
     body: [listWrap, addBlock].filter(Boolean),
     actions: [

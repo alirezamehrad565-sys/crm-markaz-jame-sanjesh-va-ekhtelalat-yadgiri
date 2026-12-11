@@ -75,7 +75,7 @@ describe('پنل سلامت — مُهرها → وضعیت درگاه‌ها و
     expect(kpi?.state).toBe('never');
   });
 
-  it('config خاموش → همهٔ درگاه‌ها never با مُهرهای پوچ (kill switch معکوس در پنل هم رعایت شود)', async () => {
+  it('config خاموش → همه درگاه‌ها never با مُهرهای پوچ (kill switch معکوس در پنل هم رعایت شود)', async () => {
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
     const fresh = new Date().toISOString();

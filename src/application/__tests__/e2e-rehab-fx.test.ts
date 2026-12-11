@@ -62,7 +62,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
 
     expect(ev.status).toBe('completed');
     expect(ev.typeTitle).toContain('ارزیابی عملکردی توانبخشی ذهنی');
-    expect(ev.analysis?.band).toBe('نیاز به مداخلهٔ همه‌جانبهٔ ذهنی');
+    expect(ev.analysis?.band).toBe('نیاز به مداخله همه‌جانبه ذهنی');
     expect(ev.analysis?.score).toBe(1);
     expect(ev.analysis?.maxScore).toBe(6);
     expect(ev.analysis?.answered).toBe(6);
@@ -70,14 +70,14 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.analysis?.flags?.some((f) => f.key === 'wm')).toBe(true);
     expect(ev.analysis?.flags?.some((f) => f.key === 'att_sel')).toBe(true);
 
-    expect(ev.payload?.d_att_sus).toEqual({ value: '۳', label: 'توجه پایدار — دقیقهٔ تمرکز پیوسته' });
+    expect(ev.payload?.d_att_sus).toEqual({ value: '۳', label: 'توجه پایدار — دقیقه تمرکز پیوسته' });
     expect(ev.payload?.fx_att_sus_band.value).toBe('ضعف آشکار');
     expect(ev.payload?.fx_att_sus_prompt.value).toBe('راهنمای کلامی');
     expect(ev.payload?.fx_wm_prompt.value).toBe('لمسی جزئی');
     expect(ev.payload?.fx_ps_band.value).toBe('مرزی');
     expect(ev.payload?.fx_flex_band.value).toBe('در انتظار');
     expect(ev.payload?.chip_metric_1.value).toContain('۳');
-    expect(ev.payload?.chip_band).toEqual({ value: 'نیاز به مداخلهٔ همه‌جانبهٔ ذهنی', label: 'باند کلی' });
+    expect(ev.payload?.chip_band).toEqual({ value: 'نیاز به مداخله همه‌جانبه ذهنی', label: 'باند کلی' });
     expect(ev.payload?.norm_fa.value).toContain('ot-cog-07');
     expect(ev.payload?.fa_summary.value).toContain('۱ حیطه در انتظار، ۲ مرزی، ۳ ضعف از ۶');
     expect(ev.payload?.advice_1.label).toContain('توجه پایدار');
@@ -101,7 +101,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(audits.some((a) => a.action === 'case_event.rehab_fx_created')).toBe(true);
   });
 
-  it('نیم‌رخ قوی — همهٔ حیطه‌ها در انتظار → «نیم‌رخ پایه در انتظار» بدون پرچم و بدون پیشنهاد', async () => {
+  it('نیم‌رخ قوی — همه حیطه‌ها در انتظار → «نیم‌رخ پایه در انتظار» بدون پرچم و بدون پیشنهاد', async () => {
     const res = await postFx(STRONG_VALUES);
     expect(res.status).toBe(201);
     const ev = (res.body as { data: FxEvent }).data;
@@ -112,11 +112,11 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.payload?.fx_ps_band.value).toBe('در انتظار');
   });
 
-  it('لبهٔ مرزی — یک ضعیف + دو مرزی + سه در انتظار → «گیرهای نقطه‌ای»', async () => {
+  it('لبه مرزی — یک ضعیف + دو مرزی + سه در انتظار → «گیرهای نقطه‌ای»', async () => {
     const res = await postFx({ d_att_sus: 2, d_att_sel: 4, d_wm: 3, d_inh: 2, d_flex: 1, d_ps: 10 });
     expect(res.status).toBe(201);
     const ev = (res.body as { data: FxEvent }).data;
-    expect(ev.analysis?.band).toBe('گیرهای نقطه‌ای — مداخلهٔ حیطه‌ای هدفمند');
+    expect(ev.analysis?.band).toBe('گیرهای نقطه‌ای — مداخله حیطه‌ای هدفمند');
     expect(ev.analysis?.score).toBe(3);
   });
 
@@ -129,7 +129,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.analysis?.band).toBe('نیم‌رخ پایه در انتظار');
   });
 
-  it('حیطهٔ جا / خارج از قلم‌رو / راهنمای نامعتبر → ۴۰۰ فارسی و بدون رکورد', async () => {
+  it('حیطه جا / خارج از قلم‌رو / راهنمای نامعتبر → ۴۰۰ فارسی و بدون رکورد', async () => {
     const before = fxCount(A);
     const missing = await postFx({ d_att_sus: 10, d_wm: 4, d_inh: 1, d_flex: 0, d_ps: 9 });
     expect(missing.status).toBe(400);
@@ -157,7 +157,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(missing.status).toBe(404);
   });
 
-  it('گیت‌های مسیرآگاه — پروندهٔ rehab سه گیت دارد و وکسلر/چک‌لیست گیت نمی‌سازند', async () => {
+  it('گیت‌های مسیرآگاه — پرونده rehab سه گیت دارد و وکسلر/چک‌لیست گیت نمی‌سازند', async () => {
     const res = await manager.get(`/api/students/${studentId}/clinical-gates`);
     expect(res.status).toBe(200);
     const gates = (res.body as { data: GatesBody }).data;
@@ -167,12 +167,12 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     const skills = gates.gates.find((g) => g.key === 'skills')!;
     expect(skills.label).toContain('ارزیابی عملکردی توانبخشی');
     expect(skills.done).toBe(true);
-    expect(skills.detail).toContain('خط پایهٔ شش حیطه‌ای موجود است');
+    expect(skills.detail).toContain('خط پایه شش حیطه‌ای موجود است');
     const needs = gates.gates.find((g) => g.key === 'needs')!;
     expect(needs.detail).toContain('ثبت نتیجه در هر زمان آزاد است');
   });
 
-  it('مسیر استاندارد دست‌نخورده — پروندهٔ بدون مسیر همان پنج گیت را دارد', async () => {
+  it('مسیر استاندارد دست‌نخورده — پرونده بدون مسیر همان پنج گیت را دارد', async () => {
     const s = await createStudent(manager, { first_name: 'سام', last_name: 'استاندارد' });
     const res = await manager.get(`/api/students/${s.id}/clinical-gates`);
     const gates = (res.body as { data: GatesBody }).data;
@@ -180,7 +180,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(gates.gates.find((g) => g.key === 'skills')!.detail).toContain('۷ با حداقل ۳ نمره');
   });
 
-  it('گیت مهارتی rehab بدون ثبت ارزیابی → بسته با پیام راهنما؛ با OT۷ پوشیده → سبز (پروندهٔ قدیمی)', async () => {
+  it('گیت مهارتی rehab بدون ثبت ارزیابی → بسته با پیام راهنما؛ با OT۷ پوشیده → سبز (پرونده قدیمی)', async () => {
     const fresh = await createStudent(manager, { first_name: 'کیان', last_name: 'بدون‌پایه', pathway: 'rehab' });
     const before = (await manager.get(`/api/students/${fresh.id}/clinical-gates`)).body as { data: GatesBody };
     const skillsBefore = before.data.gates.find((g) => g.key === 'skills')!;

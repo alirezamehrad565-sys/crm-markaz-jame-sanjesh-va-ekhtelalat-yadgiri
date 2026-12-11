@@ -81,7 +81,7 @@ function buildView(zone) {
     const to = toWidget.getYmd();
     if (!from || !to) return;
     if (from > to) {
-      toast('بازهٔ نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
+      toast('بازه نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
       return;
     }
     local.from = from;
@@ -163,7 +163,7 @@ function buildPeriodicBody(r) {
     kpi('نرخ غیبت دانش‌آموز', ratePct(r.attendance.absenceRate, r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent), `${fa(r.attendance.absent)} غیبت از ${fa(r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent)} جلسه`, (r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent) === 0 ? 'neutral' : r.attendance.absenceRate >= KPI_ALERT_RATE ? 'error' : 'success', null, '#/working-day'),
     kpi('میانگین انتظار تا نوبت', r.waitSchedule.avgDays, r.waitSchedule.scheduled > 0 ? `${fa(r.waitSchedule.scheduled)} نوبت‌دهی از لیست انتظار` : 'نوبت‌دهی از لیست انتظار در این بازه ثبت نشده', 'primary', (v) => `${fa1(v)} روز`, '#/waitlist'),
     kpi('میانگین جلسات هر دانش‌آموز', r.perStudent.avgSessions, r.perStudent.students > 0 ? `${fa(r.perStudent.sessions)} جلسه · ${fa(r.perStudent.students)} دانش‌آموز` : 'جلسه‌ای در این بازه ثبت نشده', 'accent', (v) => fa1(v)),
-    kpi('نمرهٔ تولید محتوای تیم', r.practical.score, `تولید ${fa(r.practical.exercises)} کارت · ${fa(r.practical.templates)} قالب · ${fa(r.practical.forms)} فرم`, 'success', null, '#/exercises'),
+    kpi('نمره تولید محتوای تیم', r.practical.score, `تولید ${fa(r.practical.exercises)} کارت · ${fa(r.practical.templates)} قالب · ${fa(r.practical.forms)} فرم`, 'success', null, '#/exercises'),
     kpi('دانش‌آموزان جدید', r.newStudents, 'ثبت‌نام در این بازه', 'primary', null, '#/students'),
     kpi('حضور همکاران', ratePct(r.staffAttendance.attendanceRate, r.staffAttendance.present ?? 0), `${fa(r.staffAttendance.absent + r.staffAttendance.leave + r.staffAttendance.sick)} روز عدم حضور`, 'neutral', null, '#/staff')
   );
@@ -191,7 +191,7 @@ function buildPeriodicBody(r) {
     badge: el('span', { class: 'badge badge--neutral' }, chartMode === 'recent' && points.length > CHART_WINDOW
       ? '۱۴ روز اخیر از بازه'
       : `${formatJalaliNumeric(r.from)} تا ${formatJalaliNumeric(r.to)}`),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامهٔ هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامه هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
     body: [trendToggle, chartMount]
   });
 
@@ -217,9 +217,9 @@ function buildPeriodicBody(r) {
   const staffCard = card({
     title: 'بار کاری همکاران',
     badge: el('span', { class: 'badge badge--neutral' }, 'تعداد جلسه در بازه'),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پروندهٔ تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پرونده تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
     body: r.perStaff.length === 0
-      ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
+      ? emptyState({ iconName: 'users', title: 'نوبتی در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از ثبت نوبت‌های تازه همین‌جا را ببینید.' })
       : deferredChart(() => hbars({
           items: r.perStaff.map((s) => ({
             label: s.staffName,
@@ -239,7 +239,7 @@ function buildPeriodicBody(r) {
     badge: el('span', { class: 'badge badge--neutral' }, 'فقط مدارس دارای دانش‌آموز'),
     hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در گزارش فصلی: از کدام مدارس مراجعه بیشتر است تا تصمیم همکاری با همان مدارس گرفته شود.'),
     body: r.schools.length === 0
-      ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسهٔ هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
+      ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسه هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
       : dataTable({
           columns: [
             { key: 'name', label: 'مدرسه', render: (s) => el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'دانش‌آموزان این مدرسه', onclick: () => { location.hash = `#/students?school_id=${encodeURIComponent(s.schoolId)}`; } }, s.name) },
@@ -251,9 +251,9 @@ function buildPeriodicBody(r) {
 
   const topStudentsCard = card({
     title: 'پرتکرارترین دانش‌آموزان',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامهٔ مسیر درمانشان گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامه مسیر درمانشان گرفته شود.'),
     body: r.topStudents.length === 0
-      ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازهٔ گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
+      ? emptyState({ iconName: 'student', title: 'جلسه‌ای در این بازه ثبت نشده', hint: 'بازه گزارش را عوض کنید، یا بعد از برگزاری جلسه‌ها همین‌جا را ببینید.' })
       : dataTable({
           columns: [
             { key: 'studentName', label: 'دانش‌آموز' },
@@ -272,7 +272,7 @@ function buildPeriodicBody(r) {
         title: 'برچسب‌های پرتکرار',
         hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور بایگانی: کدام موضوعها تکرار می‌شوند تا تصمیم محتوای دانش‌افزایی گرفته شود.'),
         bodyStyle: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' },
-        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهدهٔ دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
+        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهده دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
       })
     : null;
 
@@ -286,7 +286,7 @@ function buildPeriodicBody(r) {
     el('div', { class: 'report-grid' }, topStudentsCard, tagsCard),
     el('div', { class: 'card__head', style: { marginTop: 'var(--sp-5)' } },
       el('div', { class: 'card__title' }, icon('trendingUp', 16), 'شاخص‌های مرکز'),
-      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در بازبینی دوره‌ای: کدام شاخص افت کرده تا تصمیم اصلاحی دربارهٔ نوبت‌دهی و منابع گرفته شود.')),
+      el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در بازبینی دوره‌ای: کدام شاخص افت کرده تا تصمیم اصلاحی درباره نوبت‌دهی و منابع گرفته شود.')),
     centerKpiMount,
     el('div', { class: 'print-footer', style: { marginTop: 'var(--sp-5)', color: 'var(--text-3)', fontSize: 'var(--fs-xs)' } },
       `تاریخ تهیه: ${formatJalaliNumeric(tehranTodayYmd())} — سامانه مرکز جامع`)
@@ -317,7 +317,7 @@ function buildAdvancedView(zone) {
     const to = toWidget.getYmd();
     if (!from || !to) return;
     if (from > to) {
-      toast('بازهٔ نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
+      toast('بازه نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
       return;
     }
     local.from = from;
@@ -389,18 +389,18 @@ function buildAdvancedView(zone) {
 
 function buildAdvancedBody(adv, pct, days) {
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-5)' } },
-    kpi('پوشش گزارش پرونده', pct(adv.assessments.coverageRate), `${fa(adv.assessments.withAny)} از ${fa(adv.assessments.activeStudents)} پروندهٔ فعال`, 'primary'),
+    kpi('پوشش گزارش پرونده', pct(adv.assessments.coverageRate), `${fa(adv.assessments.withAny)} از ${fa(adv.assessments.activeStudents)} پرونده فعال`, 'primary'),
     kpi('پوشش گزارش جلسه', pct(adv.sessionNotes.coverageRate), `${fa(adv.sessionNotes.withNote)} از ${fa(adv.sessionNotes.sessions)} جلسه`, 'accent'),
     kpi('نرخ تبدیل لیست انتظار', pct(adv.waitlist.conversionRate), `${fa(adv.waitlist.admitted)} پذیرش · ${fa(adv.waitlist.open)} در صف`, 'neutral'),
     kpi('میانگین انتظار تا پذیرش', days(adv.waitlist.avgWaitDays), `${fa(adv.waitlist.total)} متقاضی کل`, 'primary'),
     kpi('پیگیری‌های معوق', fa(adv.followups.overdue), `${fa(adv.followups.open)} باز · تکمیل ${pct(adv.followups.completionRate)}`, adv.followups.overdue > 0 ? 'error' : 'success'),
-    kpi('مصوبات کمیسیون', pct(adv.committee.approvalRate), `${fa(adv.committee.heldMeetings)} جلسهٔ برگزارشده`, 'accent')
+    kpi('مصوبات کمیسیون', pct(adv.committee.approvalRate), `${fa(adv.committee.heldMeetings)} جلسه برگزارشده`, 'accent')
   );
 
   const weeklyCard = card({
     title: 'روند هفتگی جلسات',
     badge: el('span', { class: 'badge badge--neutral' }, `${formatJalaliNumeric(adv.from)} تا ${formatJalaliNumeric(adv.to)}`),
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسهٔ هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامهٔ ظرفیت بعدی گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسه هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامه ظرفیت بعدی گرفته شود.'),
     body: [
       deferredChart(() => barChart({
         points: adv.weeks.map((w) => ({
@@ -428,7 +428,7 @@ function buildAdvancedBody(adv, pct, days) {
   }), { reserveH: 190 });
   const funnelCard = card({
     title: 'قیف لیست انتظار — کل تاریخ',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحلهٔ قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحله قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.'),
     body: adv.waitlist.total === 0
       ? emptyState({ iconName: 'clock', title: 'متقاضی‌ای ثبت نشده', hint: 'متقاضی‌های لیست انتظار از ماژول «لیست انتظار» ثبت می‌شوند.' })
       : funnelDonut,
@@ -446,11 +446,11 @@ function buildAdvancedBody(adv, pct, days) {
       { label: 'نرخ حضور', render: (w) => w.attendanceRate === null ? '—' : pct(w.attendanceRate) }
     ],
     rows: [...adv.weeks].reverse(),
-    empty: emptyState({ iconName: 'calendar', title: 'هفته‌ای در این بازه نیست', hint: 'بازهٔ گزارش را عوض کنید تا هفته‌های دیگر بیاید.' })
+    empty: emptyState({ iconName: 'calendar', title: 'هفته‌ای در این بازه نیست', hint: 'بازه گزارش را عوض کنید تا هفته‌های دیگر بیاید.' })
   });
   const weeksCard = card({
     title: 'جزئیات هفته‌ها',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفتهٔ بعد گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفته بعد گرفته شود.'),
     body: weeksTable.root ?? weeksTable
   });
 
@@ -539,7 +539,7 @@ function buildAttendanceView(zone) {
     const to = toWidget.getYmd();
     if (!from || !to) return;
     if (from > to) {
-      toast('بازهٔ نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
+      toast('بازه نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
       return;
     }
     local.from = from;
@@ -660,7 +660,7 @@ function buildAttendanceBody(model) {
 
   return el('div', {},
     card({
-      title: 'خلاصهٔ هر همکار',
+      title: 'خلاصه هر همکار',
       badge: el('span', { class: 'badge badge--neutral' }, `${fa(model.days.length)} روز`),
       body: summaryTable
     }),
@@ -672,7 +672,7 @@ function buildAttendanceBody(model) {
     }),
     el('div', { class: 'wgrid__hint', style: { marginTop: 'var(--sp-3)' } },
       icon('info', 14),
-      'راهنما: ✓ حاضر · ت تأخیر · غ غایب · م مرخصی · ب بیماری · — ثبت‌نشده. خروجی CSV همهٔ روزهای بازه را دارد؛ روزهای غیرِکاریِ هر همکار خالی می‌ماند.'),
+      'راهنما: ✓ حاضر · ت تأخیر · غ غایب · م مرخصی · ب بیماری · — ثبت‌نشده. خروجی CSV همه روزهای بازه را دارد؛ روزهای غیرِکاریِ هر همکار خالی می‌ماند.'),
     el('div', { class: 'print-footer', style: { marginTop: 'var(--sp-5)', color: 'var(--text-3)', fontSize: 'var(--fs-xs)' } },
       `تاریخ تهیه: ${formatJalaliNumeric(tehranTodayYmd())} — سامانه مرکز جامع`)
   );

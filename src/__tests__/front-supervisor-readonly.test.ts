@@ -7,7 +7,7 @@ const read = (p: string) => readFileSync(join(FRONT, p), 'utf8');
 const app = read('app.js');
 
 describe('گیت ۱.۲۵.۰۱ — مسیرهای منوی ناظر', () => {
-  test('هر سه مسیر وعده‌داده‌شدهٔ ناظر، supervisor را در گیت دارند', () => {
+  test('هر سه مسیر وعده‌داده‌شده ناظر، supervisor را در گیت دارند', () => {
     const apptGate = app.match(/register\('#\/appointments'[\s\S]*?roleOnly\(\s*\[([^\]]*)\]/)?.[1] ?? '';
     expect(apptGate).toContain("'supervisor'");
     const waitGate = app.match(/register\('#\/waitlist'[\s\S]*?roleOnly\(\[([^\]]*)\]/)?.[1] ?? '';
@@ -39,7 +39,7 @@ describe('گیت ۱.۲۵.۰۱ — نماها برای ناظر اکشن نوشت
     expect(wl).toMatch(/const canAddApplicant = !isSupervisor;/);
     expect(wl).toMatch(/const addBtn = canAddApplicant/);
     expect(wl).toMatch(/canAddApplicant \? \{ actionLabel: 'ثبت اولین متقاضی'/);
-    expect(wl).toMatch(/isSupervisor \? 'دسترسی شما: فقط مشاهدهٔ لیست انتظار\.' : 'دسترسی شما: فقط ثبت متقاضی جدید\.'/);
+    expect(wl).toMatch(/isSupervisor \? 'دسترسی شما: فقط مشاهده لیست انتظار\.' : 'دسترسی شما: فقط ثبت متقاضی جدید\.'/);
   });
 
   test('آرشیو: اکشن‌های نوشتنی ردیف و «دانش‌آموز جدید» برای ناظر پنهان', () => {
@@ -49,10 +49,10 @@ describe('گیت ۱.۲۵.۰۱ — نماها برای ناظر اکشن نوشت
     expect(arch).toMatch(/\.\.\.\(isSupervisor \? \[\] : \[el\('button', \{ class: 'btn btn--primary btn--sm', onclick: openNewArchiveStudent \}/);
     expect(arch).toMatch(/onAction: hasFilter \|\| isSupervisor \? undefined : openNewArchiveStudent/);
     expect(arch).toMatch(/title: 'پروفایل'/);
-    expect(arch).toMatch(/title: 'تاریخچهٔ تحصیلی'/);
+    expect(arch).toMatch(/title: 'تاریخچه تحصیلی'/);
   });
 
-  test('داشبورد: دکمهٔ حسابرسی موردی فقط برای دفتر مرکز', () => {
+  test('داشبورد: دکمه حسابرسی موردی فقط برای دفتر مرکز', () => {
     const dash = read('views/dashboard.js');
     expect(dash).toMatch(/const canAudit = \['manager', 'secretary'\]\.includes\(session\.user\?\.role\);/);
     expect(dash).toMatch(/canAudit\s*\?\s*el\('button', \{ class: 'btn btn--soft btn--sm', onclick: \(\) => openCaseAuditModal\(\) \}/);
@@ -60,7 +60,7 @@ describe('گیت ۱.۲۵.۰۱ — نماها برای ناظر اکشن نوشت
 });
 
 describe('گیت ۱.۲۵.۰۱ — هم‌نسخه‌ای انتشار', () => {
-  const APP_VERSION = '1.28.5';
+  const APP_VERSION = '1.28.6';
 
   test('version.ts = ?v=های index.html = VERSION سوورکر', () => {
     expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toContain(`APP_VERSION = '${APP_VERSION}'`);

@@ -165,10 +165,10 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
   it('رد بدون دلیل → ۴۰۰؛ با دلیل → وضعیت ردشده + ثبت دلیل', async () => {
     const noReason = await mgr.post(`/api/waitlist/referrals/${teacherIds[1]}/reject`, {});
     expect(noReason.status).toBe(400);
-    const res = await mgr.post(`/api/waitlist/referrals/${teacherIds[1]}/reject`, { reason: 'خارج از محدودهٔ سنی مرکز' });
+    const res = await mgr.post(`/api/waitlist/referrals/${teacherIds[1]}/reject`, { reason: 'خارج از محدوده سنی مرکز' });
     expect(res.status).toBe(200);
     expect(data<{ status: string; rejectReason: string | null }>(res).status).toBe('rejected');
-    expect(data<{ rejectReason: string | null }>(res).rejectReason).toBe('خارج از محدودهٔ سنی مرکز');
+    expect(data<{ rejectReason: string | null }>(res).rejectReason).toBe('خارج از محدوده سنی مرکز');
   });
 
   it('محدودساز نرخ عمومی — ۲۱ درخواست از یک IP → ۴۲۹ (بدون دست‌زدن به سهم IPهای دیگر)', async () => {
@@ -195,7 +195,7 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
     expect(otherIp.status).toBe(201);
   });
 
-  it('صفحهٔ عمومی فرم معرفی — HTML بدون لاگین با no-store/noindex/CSP', async () => {
+  it('صفحه عمومی فرم معرفی — HTML بدون لاگین با no-store/noindex/CSP', async () => {
     const res = await A.app.request('/public/referral?token=abc-123');
     expect(res.status).toBe(200);
     const html = await res.text();

@@ -17,7 +17,7 @@ const ROLES = {
 };
 
 const PAIRS = [
-  { role: 'body', fg: '--text', bg: '--bg', label: 'متن بدنه روی پس‌زمینهٔ صفحه' },
+  { role: 'body', fg: '--text', bg: '--bg', label: 'متن بدنه روی پس‌زمینه صفحه' },
   { role: 'body', fg: '--text', bg: '--surface', min: 7, label: 'متن بدنه روی کارت (هدف مأموریت ≥۷)' },
   { role: 'secondary', fg: '--text-2', bg: '--surface', label: 'ثانویه روی کارت (page-head__desc، btn--ghost)' },
   { role: 'secondary', fg: '--text-2', bg: '--bg', label: 'ثانویه روی صفحه' },
@@ -28,7 +28,7 @@ const PAIRS = [
   { role: 'hint', fg: '--text-3', bg: '--surface-2', label: 'راهنما روی سطح ۲ (thead، side-search)' },
   { role: 'border', fg: '--border', bg: '--surface', label: 'مرز کارت روی کارت',
     allow: { light: 'مرز روشن تزئینی است؛ مرز معنایی کنترل‌ها --border-strong است (آن جفت سبز) — بازطراحی تم روشن خارج از دامنه' } },
-  { role: 'border', fg: '--border', bg: '--bg', label: 'مرز روی پس‌زمینهٔ صفحه',
+  { role: 'border', fg: '--border', bg: '--bg', label: 'مرز روی پس‌زمینه صفحه',
     allow: { light: 'همان استثنای مرز تزئینی تم روشن' } },
   { role: 'border', fg: '--border', bg: '--surface-2', label: 'مرز کنترل روی سطح ۲ (side-search، topbar__user، ver-chip)',
     allow: { light: 'همان استثنای مرز تزئینی تم روشن' } },
@@ -38,7 +38,7 @@ const PAIRS = [
   { role: 'button', fg: '--on-primary', bg: '--primary-hover', label: 'btn--primary هاور' },
   { role: 'button', fg: '--on-accent', bg: '--accent', label: 'btn--accent' },
   { role: 'button', fg: '--on-success', bg: '--success', label: 'سگمنت حضور فعال' },
-  { role: 'button', fg: '--on-error', bg: '--error', label: 'دکمهٔ توپُر خطر' },
+  { role: 'button', fg: '--on-error', bg: '--error', label: 'دکمه توپُر خطر' },
   { role: 'ui', fg: '--on-danger', bg: '--danger', label: 'icon-circle--danger هاور — آیکن روی fill خطر (ui-006 ۱.۲۷.۸۳)' },
   { role: 'button', fg: '--on-warning', bg: '--warning', label: 'سگمنت تأخیر فعال' },
   { role: 'button', fg: '--on-info', bg: '--info', label: 'سگمنت مرخصی فعال' },
@@ -54,7 +54,7 @@ const PAIRS = [
   { role: 'badge', fg: 'color-mix(in srgb, var(--text-2) 55%, var(--text))', bg: '--surface-3', label: 'badge--neutral' },
   { role: 'link', fg: '--primary', bg: '--bg', label: 'لینک روی صفحه' },
   { role: 'link', fg: '--primary', bg: '--surface', label: 'لینک روی کارت' },
-  { role: 'ui', fg: '--focus', bg: '--surface', label: 'حلقهٔ فوکوس (غیرمتنی — §2.4.11)' },
+  { role: 'ui', fg: '--focus', bg: '--surface', label: 'حلقه فوکوس (غیرمتنی — §2.4.11)' },
 ];
 
 export function parseTokens(css) {
@@ -98,7 +98,7 @@ function resolve(raw, map) {
 
 function hexToRgb(hex) {
   const h = hex.replace('#', '');
-  if (![3, 6].includes(h.length) || /[^0-9a-fA-F]/.test(h)) throw new Error(`رنگ شانزده‌شدهٔ نامعتبر: ${hex}`);
+  if (![3, 6].includes(h.length) || /[^0-9a-fA-F]/.test(h)) throw new Error(`رنگ شانزده‌شده نامعتبر: ${hex}`);
   const f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
   return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
 }
@@ -187,7 +187,7 @@ export function runGate(baseCssPath = BASE_CSS) {
   const total = PAIRS.length * 2;
   const head = totals.red === 0
     ? `✓ گیت کنتراست AA سبز است — ${PAIRS.length} جفت × ۲ تم = ${total} سنجش · سبز ${totals.green} · مجازِ ثبت‌شده ${totals.allowed} · تخلف ۰`
-    : `✗ گیت کنتراست AA قرمز است — ${totals.red} تخلف از ${total} سنجش (فهرست بالا) · رفع: کالیبرهٔ توکن تیره در base.css`;
+    : `✗ گیت کنتراست AA قرمز است — ${totals.red} تخلف از ${total} سنجش (فهرست بالا) · رفع: کالیبره توکن تیره در base.css`;
   return { lines: [...lines, head], ...totals, total, pairs: PAIRS.length };
 }
 

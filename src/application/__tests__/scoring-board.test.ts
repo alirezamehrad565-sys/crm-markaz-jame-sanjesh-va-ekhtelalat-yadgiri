@@ -34,7 +34,7 @@ describe('فرمول سراسری: استفاده از سامانه (وزن یک
     expect(counts['t1']['student.update']).toBeUndefined();
   });
 
-  it('همهٔ اقدام‌های فرمول سراسری وزن مثبت و برچسب و گروه دارند', () => {
+  it('همه اقدام‌های فرمول سراسری وزن مثبت و برچسب و گروه دارند', () => {
     for (const [action, weight, label, group] of USAGE_FORMULA) {
       expect(typeof action).toBe('string');
       expect(weight).toBeGreaterThan(0);
@@ -55,7 +55,7 @@ describe('فرمول سراسری: استفاده از سامانه (وزن یک
     expect(new Set(actions).size).toBe(actions.length);
   });
 
-  it('— v2: ورود مردهٔ assessment.create حذف شد — هیچ سرویسی این action را نمی‌نویسد', () => {
+  it('— v2: ورود مرده assessment.create حذف شد — هیچ سرویسی این action را نمی‌نویسد', () => {
     const actions = USAGE_FORMULA.map(([a]) => a);
     expect(actions).not.toContain('assessment.create');
   });
@@ -118,7 +118,7 @@ describe('رتبه‌بندی تابلو', () => {
     raw.prepare(`INSERT INTO staff (id, full_name, role, role_ext, active) VALUES (?,?,?,?,1)`).run('x1', 'همکار آزمون', 'therapist', null);
   });
 
-  it('رتبهٔ مسابقه‌ای: امتیاز برابر = رتبهٔ برابر؛ صفرها بی‌رتبه نمایش داده نمی‌شوند', () => {
+  it('رتبه مسابقه‌ای: امتیاز برابر = رتبه برابر؛ صفرها بی‌رتبه نمایش داده نمی‌شوند', () => {
     const rows = rankRows([
       { staffId: 'a', fullName: 'الف', total: 40 },
       { staffId: 'b', fullName: 'ب', total: 90 },
@@ -138,7 +138,7 @@ describe('رتبه‌بندی تابلو', () => {
   });
 });
 
-describe('بازه‌های دورهٔ تابلو', () => {
+describe('بازه‌های دوره تابلو', () => {
   it('کل دوره = بدون فیلتر؛ ماه و هفته = cutoff UTC', () => {
     expect(periodSinceUtc('all')).toBeNull();
     const now = new Date('2026-10-14T12:00:00Z');
@@ -150,8 +150,8 @@ describe('بازه‌های دورهٔ تابلو', () => {
   });
 });
 
-describe('صفرسازی با SCORING_EPOCH (شروع تازهٔ امتیازها)', () => {
-  it('همهٔ دوره‌ها هرگز قدیمی‌تر از epoch نیستند — cutoff قدیمی = epoch', () => {
+describe('صفرسازی با SCORING_EPOCH (شروع تازه امتیازها)', () => {
+  it('همه دوره‌ها هرگز قدیمی‌تر از epoch نیستند — cutoff قدیمی = epoch', () => {
     const now = new Date('2026-10-14T21:00:00Z');
     expect(effectiveSince('all', undefined, now)).toBe(SCORING_EPOCH);
     expect(effectiveSince('month', undefined, now)).toBe(SCORING_EPOCH);
@@ -242,7 +242,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     raw.prepare(`INSERT INTO intervention_paths (id, student_id, target_key, created_by, template_key, created_at) VALUES ('ip1','stu-x','rehab','th1','rehab-basic','2026-10-11 08:00:00')`).run();
   });
 
-  it('امتیاز سراسری = محتوا + استفادهٔ سامانه؛ رتبه‌ها و تفکیک درست (وزن‌های )', async () => {
+  it('امتیاز سراسری = محتوا + استفاده سامانه؛ رتبه‌ها و تفکیک درست (وزن‌های )', async () => {
     const rows = await computeBoard(db, null);
     const sara = rows.find((r) => r.staffId === 'th1')!;
     const reza = rows.find((r) => r.staffId === 'th2')!;
@@ -273,7 +273,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(rows.find((r) => r.staffId === 'mg1')!.usageCapped).toBe(false);
   });
 
-  it('فیلتر دورهٔ ۳۰ روزه: فعالیت قدیمی (May) حساب نمی‌شود', async () => {
+  it('فیلتر دوره ۳۰ روزه: فعالیت قدیمی (May) حساب نمی‌شود', async () => {
     const since = periodSinceUtc('month', undefined, new Date('2026-10-14T12:00:00Z'));
     const rows = await computeBoard(db, since);
     const reza = rows.find((r) => r.staffId === 'th2')!;
@@ -324,7 +324,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(sara.content.exercises).toBe(2.5);
   });
 
-  it('— : هم‌ساز (co_created_by) نصف امتیاز به سازندهٔ اصلی و نصف به هم‌ساز می‌دهد', async () => {
+  it('— : هم‌ساز (co_created_by) نصف امتیاز به سازنده اصلی و نصف به هم‌ساز می‌دهد', async () => {
     raw.prepare(`INSERT INTO exercises (id, created_by, deleted_at, created_at, co_created_by) VALUES (?,?,NULL,?,?)`)
       .run('coEx1', 'th1', '2026-10-09 08:00:00', 'th2');
     const rows = await computeBoard(db, null);
@@ -334,7 +334,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(reza.content.exercises).toBe(1.5);
   });
 
-  it('— : هم‌ساز بودنِ صرف (تمرین ساختهٔ دیگری) هم نصف امتیاز دارد', async () => {
+  it('— : هم‌ساز بودنِ صرف (تمرین ساخته دیگری) هم نصف امتیاز دارد', async () => {
     raw.prepare(`INSERT INTO exercises (id, created_by, deleted_at, created_at, co_created_by) VALUES (?,?,NULL,?,?)`)
       .run('coEx2', 'th1', '2026-10-10 08:00:00', 'mg1');
     const rows = await computeBoard(db, null);
@@ -361,7 +361,7 @@ describe('پیکربندی قابل‌تنظیم امتیازدهی (تنظیم�
     expect(f.production.find((x) => x.key === 'packages')!.weight).toBe(8);
   });
 
-  it('وزن پایهٔ اقدام‌ها (baseAction) یکنواخت روی همهٔ اقدام‌های پایه می‌نشیند', () => {
+  it('وزن پایه اقدام‌ها (baseAction) یکنواخت روی همه اقدام‌های پایه می‌نشیند', () => {
     expect(USAGE_FORMULA.every(([, w]) => w === 1)).toBe(true);
     const f = effectiveUsageFormula({ baseAction: 3 });
     expect(f.every(([, w]) => w === 3)).toBe(true);
@@ -516,7 +516,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
       actions: { action: string; label: string; count: number; points: number }[];
       rawPoints: number; adminCap: number | null; capped: boolean; appliedPoints: number;
     };
-    expect(usage.actions).toEqual([{ action: 'student.create', label: 'تشکیل پروندهٔ دانش‌آموز', count: 1, points: 1 }]);
+    expect(usage.actions).toEqual([{ action: 'student.create', label: 'تشکیل پرونده دانش‌آموز', count: 1, points: 1 }]);
     expect(usage.rawPoints).toBe(1);
     expect(usage.adminCap).toBeNull();
     expect(usage.capped).toBe(false);
@@ -537,7 +537,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
     expect(config.weightsFromSettings).toBe(false);
   });
 
-  it('explain: درمانگر توکن‌دار → 403؛ همکار ناشناس → 404؛ دورهٔ نامعتبر → 400', async () => {
+  it('explain: درمانگر توکن‌دار → 403؛ همکار ناشناس → 404؛ دوره نامعتبر → 400', async () => {
     const therRes = await handleScoring(
       new Request(`http://center.test/api/scoring/explain?staffId=th1`, { headers: { authorization: `Bearer ${await scoringToken('th1')}` } }),
       { DB: db, AUTH_SECRET: SECRET }
@@ -564,7 +564,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
     expect(noStaff.status).toBe(400);
   });
 
-  it('ضد-اسنپ‌شات (درس 43-A): با DB دارای withSession — همهٔ خواندن‌ها از first-primary', async () => {
+  it('ضد-اسنپ‌شات (درس 43-A): با DB دارای withSession — همه خواندن‌ها از first-primary', async () => {
     const sessionCalls: string[] = [];
     const wrapped = Object.create(db) as MockD1 & { withSession: (c: string) => unknown };
     wrapped.withSession = (constraint: string) => {

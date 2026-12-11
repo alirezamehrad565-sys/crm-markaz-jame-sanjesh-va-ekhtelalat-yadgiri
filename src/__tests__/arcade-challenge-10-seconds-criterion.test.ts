@@ -26,13 +26,13 @@ const loadCore = (): Challenge10CoreApi => {
   const box: { module: { exports: unknown } } = { module: { exports: {} } };
   new Function('module', 'window', 'document', js)(box.module, undefined, undefined);
   const core = box.module.exports as Challenge10CoreApi;
-  if (typeof core.buildPayload !== 'function') { throw new Error('هستهٔ خالص صادر نشد'); }
+  if (typeof core.buildPayload !== 'function') { throw new Error('هسته خالص صادر نشد'); }
   return core;
 };
 
 const core = loadCore();
 
-describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) به پل نتیجهٔ arcade — پارامترهای عین منبع', () => {
+describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) به پل نتیجه arcade — پارامترهای عین منبع', () => {
   test('کلیدهای ریشه و metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ resultMs: 9876, mode: 1, ageYears: 10 });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -44,7 +44,7 @@ describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) ب�
     expect(payload.end_state).toBe('completed');
   });
 
-  test('طلایی — هدف همیشه ده ثانیه؛ score_raw = زمان ثبت‌شده؛ خطا = فاصلهٔ میلی‌ثانیه‌ای از ده ثانیه', () => {
+  test('طلایی — هدف همیشه ده ثانیه؛ score_raw = زمان ثبت‌شده؛ خطا = فاصله میلی‌ثانیه‌ای از ده ثانیه', () => {
     /* توقف دقیق روی ده ثانیه — خطا صفر و امتیاز خام همان زمان ثبت‌شده */
     const exact = core.buildPayload({ resultMs: 10000, mode: 1, ageYears: null });
     expect(exact.metrics.c10_error_ms).toBe(0);
@@ -99,7 +99,7 @@ describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) ب�
    پنهان‌شدن برگه وسط شمارش، آن شمارش را بی‌ثبت رها می‌کند: بدون گزارش به پل،
    بدون رتبه، و بازگشت به حالت آغاز — الگوی ترمز ۱۶۹. */
 describe('موج ۱۷۴ — تب مخفی چالش ده ثانیه (F-A2)', () => {
-  test('شنوندهٔ visibilitychange فقط در حالت اجرا شمارش را بی‌ثبت به آغاز می‌برد', () => {
+  test('شنونده visibilitychange فقط در حالت اجرا شمارش را بی‌ثبت به آغاز می‌برد', () => {
     expect(js).toContain('document.addEventListener("visibilitychange"');
     expect(js).toContain('if (document.hidden && session.state === "running")');
     expect(js).toContain('resetToIdle();');

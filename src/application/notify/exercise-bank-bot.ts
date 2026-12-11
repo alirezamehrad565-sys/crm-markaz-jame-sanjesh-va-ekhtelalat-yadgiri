@@ -122,7 +122,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
   }
 
   const STALE: BotReply = {
-    text: '⏳ این منو قدیمی است — دکمهٔ «کارت‌های آماده» را دوباره بزنید.',
+    text: '⏳ این منو قدیمی است — دکمه «کارت‌های آماده» را دوباره بزنید.',
     buttons: [[{ text: 'کارت‌های آماده', callbackData: 'exb:root' }]]
   };
 
@@ -163,14 +163,14 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
 
   async function renderRoot(): Promise<BotReply> {
     const text = [
-      'کارت‌های آمادهٔ مرکز',
+      'کارت‌های آماده مرکز',
       '',
-      'کارت‌های آموزشی مرکز برای طرح درمان را مرور کنید؛ با انتخاب هر کارت، همهٔ فایل‌هایش یکجا برایتان ارسال می‌شود.'
+      'کارت‌های آموزشی مرکز برای طرح درمان را مرور کنید؛ با انتخاب هر کارت، همه فایل‌هایش یکجا برایتان ارسال می‌شود.'
     ].join('\n');
     return {
       text,
       buttons: [
-        [{ text: 'همهٔ کارت‌ها', callbackData: 'exb:lst:a:0:1' }],
+        [{ text: 'همه کارت‌ها', callbackData: 'exb:lst:a:0:1' }],
         [
           { text: 'اختلال‌ها', callbackData: 'exb:cats:d:1' },
           { text: 'پایه‌ها', callbackData: 'exb:cats:g:1' }
@@ -212,7 +212,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     rows.push(nav);
 
     return {
-      text: `${title} — صفحهٔ ${safePage} از ${totalPages} (${total} برچسب):\n\nیکی را انتخاب کنید تا کارت‌های آن بیاید.`,
+      text: `${title} — صفحه ${safePage} از ${totalPages} (${total} برچسب):\n\nیکی را انتخاب کنید تا کارت‌های آن بیاید.`,
       buttons: rows
     };
   }
@@ -253,7 +253,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     rows.push(nav);
 
     return {
-      text: `کارت‌های آماده — صفحهٔ ${result.page} از ${totalPages} (مجموع ${result.total}):\n\nروی هر کارت بزنید تا همهٔ فایل‌هایش یکجا برایتان ارسال شود.`,
+      text: `کارت‌های آماده — صفحه ${result.page} از ${totalPages} (مجموع ${result.total}):\n\nروی هر کارت بزنید تا همه فایل‌هایش یکجا برایتان ارسال شود.`,
       buttons: rows
     };
   }

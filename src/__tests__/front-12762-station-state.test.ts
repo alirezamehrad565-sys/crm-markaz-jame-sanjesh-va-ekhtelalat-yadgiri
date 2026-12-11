@@ -9,7 +9,7 @@ describe('حذف ماژول فلوی آماده‌سازی/برگزاری — ۱
   const view = read('public/assets/js/views/student-profile.js');
   const css = read('public/assets/css/views.css');
 
-  it('① ماژول station-state و قاعدهٔ وضعیت میز (desk-state) از درخت کد کنار رفتند', () => {
+  it('① ماژول station-state و قاعده وضعیت میز (desk-state) از درخت کد کنار رفتند', () => {
     expect(existsSync(join(ROOT, 'public/assets/js/profile/station-state.js'))).toBe(false);
     expect(existsSync(join(ROOT, 'public/assets/js/profile/desk-state.js'))).toBe(false);
   });

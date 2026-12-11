@@ -67,7 +67,7 @@ export function decideAdaptive(
 
   const valid = history.filter((h) => h.validity === 'valid');
   if (valid.length < ADAPTIVE_MIN_SESSIONS) {
-    return { action: 'hold', change: null, reason: `دادهٔ کافی نیست — حداقل ${ADAPTIVE_MIN_SESSIONS} جلسهٔ معتبر پیاپی لازم است`, evidence };
+    return { action: 'hold', change: null, reason: `داده کافی نیست — حداقل ${ADAPTIVE_MIN_SESSIONS} جلسه معتبر پیاپی لازم است`, evidence };
   }
   const recent = valid.slice(-ADAPTIVE_MIN_SESSIONS);
 
@@ -83,7 +83,7 @@ export function decideAdaptive(
     return {
       action: 'easier',
       change: { param: 'response_window_go_ms', from: current.response_window_go_ms, to },
-      reason: `دو جلسهٔ پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجرهٔ پاسخ گشادتر شد`,
+      reason: `دو جلسه پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجره پاسخ گشادتر شد`,
       evidence
     };
   }
@@ -106,12 +106,12 @@ export function decideAdaptive(
     return {
       action: 'harder',
       change: { param: 'response_window_go_ms', from: current.response_window_go_ms, to },
-      reason: `دو جلسهٔ پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`,
+      reason: `دو جلسه پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`,
       evidence
     };
   }
 
-  return { action: 'hold', change: null, reason: 'هیچ قاعدهٔ گذار برقرار نیست — سطح حفظ می‌شود', evidence };
+  return { action: 'hold', change: null, reason: 'هیچ قاعده گذار برقرار نیست — سطح حفظ می‌شود', evidence };
 }
 
 export function serializeDecision(d: AdaptiveDecision, sessionId: string, purpose: string): string {

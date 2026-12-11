@@ -15,7 +15,7 @@ describe('گیت فرانت ۱.۲۷.۴۱ — تحویل دسکتاپ فقط Setu
     expect(wf).not.toContain('usb-pack');
   });
 
-  it('اسکریپت سازندهٔ پک و autorun.inf از مخزن برداشته شده‌اند', () => {
+  it('اسکریپت سازنده پک و autorun.inf از مخزن برداشته شده‌اند', () => {
     expect(read('package.json')).not.toContain('usb:pack');
     expect(existsSync(join(ROOT, 'scripts/build-usb-pack.mjs'))).toBe(false);
     expect(existsSync(join(ROOT, 'desktop/installer/autorun.inf'))).toBe(false);
@@ -32,7 +32,7 @@ describe('گیت فرانت ۱.۲۷.۴۱ — تحویل دسکتاپ فقط Setu
 describe('گیت فرانت ۱.۲۷.۴۱ — بازطراحی فرم‌ساز', () => {
   const fb = read('public/assets/js/views/form-builder.js');
 
-  it('پالت بلوک‌ها کارتی رنگی است (هشت‌گانهٔ hue) — نه دکمهٔ فشرده', () => {
+  it('پالت بلوک‌ها کارتی رنگی است (هشت‌گانه hue) — نه دکمه فشرده', () => {
     expect(fb).toContain('fb-kind');
     expect(fb).toContain('fb-kind__ico');
     expect(fb).toMatch(/fb-chip--h/);
@@ -46,7 +46,7 @@ describe('گیت فرانت ۱.۲۷.۴۱ — بازطراحی فرم‌ساز', 
     expect(fb).toContain("'تکرار بلوک'");
   });
 
-  it('سوییچ «الزامی» درجا روی کارت بلوک + پیش‌نمایش زندهٔ واقعی در پنل کناری', () => {
+  it('سوییچ «الزامی» درجا روی کارت بلوک + پیش‌نمایش زنده واقعی در پنل کناری', () => {
     expect(fb).toContain('switch__track');
     expect(fb).toContain('fb-prev-row');
     expect(fb).toContain('fb-side');
@@ -56,7 +56,7 @@ describe('گیت فرانت ۱.۲۷.۴۱ — بازطراحی فرم‌ساز', 
     expect(fb).toContain("class: 'fb-note'");
   });
 
-  it('نوار ذخیرهٔ شناور + صندوق پاسخ‌ها با فیلتر «فقط جدید»', () => {
+  it('نوار ذخیره شناور + صندوق پاسخ‌ها با فیلتر «فقط جدید»', () => {
     expect(fb).toContain('fb-savebar');
     expect(fb).toContain('فقط جدید');
     expect(fb).toContain('fb-res__ans');

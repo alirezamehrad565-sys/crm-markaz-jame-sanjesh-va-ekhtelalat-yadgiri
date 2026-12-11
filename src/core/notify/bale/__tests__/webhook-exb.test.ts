@@ -43,7 +43,7 @@ describe('پارس callbackهای exb:', () => {
     expect(parseBotUpdate(cb('exb:lst:o:4:2'))).toEqual({ kind: 'exb_list', chatId: '7300', cat: 'o', tagIdx: 4, page: 2 });
   });
 
-  it('get (: یک کلیک = ارسال همهٔ فایل‌ها)', () => {
+  it('get (: یک کلیک = ارسال همه فایل‌ها)', () => {
     expect(parseBotUpdate(cb('exb:get:3'))).toEqual({ kind: 'exb_send', chatId: '7300', idx: 3 });
     expect(parseBotUpdate(cb('exb:get:abc'))).toBeNull();
     expect(parseBotUpdate(cb('exb:get'))).toBeNull();
@@ -55,7 +55,7 @@ describe('پارس callbackهای exb:', () => {
     expect(parseBotUpdate(cb('exb:lfile:4'))).toEqual({ kind: 'exb_file', chatId: '7300', idx: 4, fileIdx: -1 });
   });
 
-  it('callbackهای حذف‌شدهٔ → null', () => {
+  it('callbackهای حذف‌شده → null', () => {
     expect(parseBotUpdate(cb('exb:send:2:1'))).toBeNull();
     expect(parseBotUpdate(cb('exb:pick:1:4'))).toBeNull();
     expect(parseBotUpdate(cb('exb:yes:0:2'))).toBeNull();

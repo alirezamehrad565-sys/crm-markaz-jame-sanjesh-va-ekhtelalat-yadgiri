@@ -49,7 +49,7 @@ function swrAllowed(path) {
   return SWR_BASES.some((b) => p === b || p.startsWith(`${b}/`));
 }
 
-/* سشن مرده (پس از استقرار تازه یا انقضا) → بازگشت یک‌باره به لاگین، نه طوفان ۴۰۱ روی صفحهٔ شکسته */
+/* سشن مرده (پس از استقرار تازه یا انقضا) → بازگشت یک‌باره به لاگین، نه طوفان ۴۰۱ روی صفحه شکسته */
 let authLostGate = 0;
 function authLostRedirect(path) {
   if (globalThis.__TAURI__) return;
@@ -58,7 +58,7 @@ function authLostRedirect(path) {
   if (authLostGate) return;
   authLostGate = setTimeout(() => { authLostGate = 0; }, 2000);
   try { sessionStorage.removeItem('cs.loginOk'); } catch {}
-  session.user = null; // کاربر حافظه باطل شود تا مسیر ثبت‌شدهٔ #/login فرم ورود واقعی را نشان دهد، نه پرش به داشبورد
+  session.user = null; // کاربر حافظه باطل شود تا مسیر ثبت‌شده #/login فرم ورود واقعی را نشان دهد، نه پرش به داشبورد
   location.hash = '#/login';
 }
 

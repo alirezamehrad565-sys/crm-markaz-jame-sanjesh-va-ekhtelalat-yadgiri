@@ -122,7 +122,7 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
     guard: assertWriter,
     assertOwner: async (id) => {
       const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
+      if (!existing) throw new NotFoundError('مقاله دانش');
       return existing;
     },
     ownerExists: async (id) => {
@@ -135,7 +135,7 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
     ownerTable: 'knowledge_items',
     ownerColumn: 'knowledge_id',
     selectColumns: 'id, knowledge_id, file_key, file_name, file_mime, file_size, created_at',
-    ownerMissingMessage: 'مقالهٔ دانش',
+    ownerMissingMessage: 'مقاله دانش',
     fileMissingMessage: 'فایل مقاله',
     resourceType: 'knowledge',
     actions: { add: 'knowledge.files.added', begin: 'knowledge.file.upload.began', delete: 'knowledge.file.deleted' },
@@ -200,7 +200,7 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
 
     async update(id, input, actor) {
       const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
+      if (!existing) throw new NotFoundError('مقاله دانش');
 
       const next = {
         title: input.title ?? existing.title,
@@ -235,7 +235,7 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
 
     async remove(id, actor) {
       const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
+      if (!existing) throw new NotFoundError('مقاله دانش');
       const attRows = await db.query<{ file_key: string }>(
         `SELECT file_key FROM knowledge_attachments WHERE knowledge_id = ?`,
         [id]

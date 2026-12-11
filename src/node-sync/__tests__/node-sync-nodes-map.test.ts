@@ -67,7 +67,7 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
 
   it('مدیر: دقیقاً همین کلیدها — server_ts/nodes/quota/center_version؛ status پنج‌کلیدی با nullهای مستند', async () => {
     const token = await loginToken(A, 'manager');
-    const reg = await registerNode('DESKTOP:map-shape-1', 'میز شعبهٔ یک');
+    const reg = await registerNode('DESKTOP:map-shape-1', 'میز شعبه یک');
     expect((await nodePull(reg.code, reg.key))).toBe(200);
 
     const res = await nodesMap(token);
@@ -83,7 +83,7 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
     expect(nodes).toHaveLength(1);
     expect(Object.keys(nodes[0]).sort()).toEqual(['last_seen', 'name', 'node_id', 'registered_at', 'status'].sort());
     expect(nodes[0].node_id).toBe('DESKTOP:map-shape-1');
-    expect(nodes[0].name).toBe('میز شعبهٔ یک');
+    expect(nodes[0].name).toBe('میز شعبه یک');
     expect(typeof nodes[0].registered_at).toBe('string');
 
     const status = nodes[0].status as Record<string, unknown>;
@@ -134,7 +134,7 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
 
 
 describe('status.state از مُهرهای واقعی رجیستری — synced/stale/revoked/never_seen و last_seen', () => {
-  it('هرگز تماس نبوده → never_seen؛ مُهر تازهٔ pull → synced؛ مُهر قدیمی → stale؛ باطل → revoked', async () => {
+  it('هرگز تماس نبوده → never_seen؛ مُهر تازه pull → synced؛ مُهر قدیمی → stale؛ باطل → revoked', async () => {
     const token = await loginToken(A, 'manager');
     await registerNode('DESKTOP:map-never');
     const fresh = await registerNode('DESKTOP:map-fresh');
@@ -189,7 +189,7 @@ describe('status.state از مُهرهای واقعی رجیستری — synced/
 });
 
 
-describe('GET /api/central/nodes-map?format=html — صفحهٔ مدیریتی بدون JavaScript (دود)', () => {
+describe('GET /api/central/nodes-map?format=html — صفحه مدیریتی بدون JavaScript (دود)', () => {
   it('مدیر: text/html با dir=rtl، ردیف نودها، نوار سهمیه و راهنمای رنگ‌ها — بدون هیچ <script', async () => {
     const token = await loginToken(A, 'manager');
     const fresh = await registerNode('DESKTOP:map-html-fresh', 'میز HTML سبز');
@@ -212,7 +212,7 @@ describe('GET /api/central/nodes-map?format=html — صفحهٔ مدیریتی �
     expect(res.text).toContain('هم‌گام');
     expect(res.text).toContain('بی‌تماس');
     expect(res.text).toContain('راهنمای رنگ‌ها');
-    expect(res.text).toContain('سهمیهٔ روز');
+    expect(res.text).toContain('سهمیه روز');
     expect(res.text).toContain('مرکز ↔ نودها');
     expect(res.csp).toContain("default-src 'none'");
     expect(res.csp).not.toContain('script-src');

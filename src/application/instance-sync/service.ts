@@ -86,7 +86,7 @@ type Row = Record<string, unknown>;
 const nowIso = (): string => new Date().toISOString();
 
 function assertSafeIdent(name: string): string {
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`شناسهٔ نامعتبر برای SQL: ${name}`);
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`شناسه نامعتبر برای SQL: ${name}`);
   return name;
 }
 

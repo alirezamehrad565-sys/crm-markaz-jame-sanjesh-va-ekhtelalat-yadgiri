@@ -36,7 +36,7 @@ describe('دانش‌افزایی', () => {
     ther = await asRole(A, 'therapist');
   });
 
-  it('خواندن برای همهٔ نقش‌ها آزاد است — فهرست خالی با ۲۰۰', async () => {
+  it('خواندن برای همه نقش‌ها آزاد است — فهرست خالی با ۲۰۰', async () => {
     for (const client of [mgr, sec, ther]) {
       const res = await client.get('/api/knowledge');
       expect(res.status).toBe(200);
@@ -45,7 +45,7 @@ describe('دانش‌افزایی', () => {
   });
 
   it('درمانگر ساخت/ویرایش ندارد (۴۰۳) — منشی می‌سازد ولی حذف نمی‌کند (۴۰۳)', async () => {
-    const denied = await ther.post('/api/knowledge', { title: 'نکتهٔ درمانگر', body: 'بدون اجازه است' });
+    const denied = await ther.post('/api/knowledge', { title: 'نکته درمانگر', body: 'بدون اجازه است' });
     expect(denied.status).toBe(403);
 
     const created = await sec.post('/api/knowledge', {
@@ -73,7 +73,7 @@ describe('دانش‌افزایی', () => {
   it('پیش‌نویس از فهرست عمومی مخفی است؛ سنجاق‌شده اول می‌آید؛ مدیریت همه را می‌بیند', async () => {
     const draft = await mgr.post('/api/knowledge', { title: 'پیش‌نویس راهنمای بات', body: 'هنوز کامل نیست', published: false });
     expect(draft.status).toBe(201);
-    const tip = await mgr.post('/api/knowledge', { title: 'نکتهٔ حضور و غیاب', body: 'ثبت حضور را همان لحظه انجام دهید.', category: 'tip', pinned: false });
+    const tip = await mgr.post('/api/knowledge', { title: 'نکته حضور و غیاب', body: 'ثبت حضور را همان لحظه انجام دهید.', category: 'tip', pinned: false });
     expect(tip.status).toBe(201);
     const news = await mgr.post('/api/knowledge', { title: 'خبر: کارگاه مهر', body: 'کارگاه ارزیابی نوآموزان پنجشنبه برگزار می‌شود.', category: 'news', pinned: true });
     expect(news.status).toBe(201);
@@ -94,7 +94,7 @@ const pastOnGridIso = (minutesAgo: number): string => {
   return new Date(Math.floor((Date.now() - minutesAgo * 60_000) / grid) * grid).toISOString();
 };
 
-describe('تابلوی رقابتی و کارنامهٔ من', () => {
+describe('تابلوی رقابتی و کارنامه من', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
   let ther: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
@@ -110,7 +110,7 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
     studentId = st.id;
 
     const t = await mgr.post('/api/case-events/types', {
-      title: 'یادداشت مشاهدهٔ ',
+      title: 'یادداشت مشاهده ',
       category: 'session',
       fields: [{ key: 'note', label: 'یادداشت', type: 'text' }]
     });
@@ -118,7 +118,7 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
     typeId = (t.body as { data: { id: string } }).data.id;
   });
 
-  it('فعالیت‌های علی (۲ جلسهٔ حاضر، ۱ تمرین، ۱ رویداد، ۱ پیگیری) امتیاز ۱۱ و رتبهٔ ۱ می‌گیرد', async () => {
+  it('فعالیت‌های علی (۲ جلسه حاضر، ۱ تمرین، ۱ رویداد، ۱ پیگیری) امتیاز ۱۱ و رتبه ۱ می‌گیرد', async () => {
     const appt1 = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(65), 45, [studentId]));
     expect(appt1.status).toBe(201);
     const a1 = (appt1.body as { data: { id: string } }).data.id;
@@ -142,7 +142,7 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
     expect(ev.status).toBe(201);
 
     const note = await ther.put(`/api/appointments/${a1}/students/${studentId}/note`, {
-      session_note: 'جلسهٔ اول خوب پیش رفت',
+      session_note: 'جلسه اول خوب پیش رفت',
       next_action: 'follow_up'
     });
     expect(note.status).toBe(200);
@@ -160,7 +160,7 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
     expect(me.score).toBe(2 * 2 + 1 * 3 + 1 * 1 + 1 * 1);
   });
 
-  it('جلسهٔ لغوشده و بدونِ «حاضر» شمرده نمی‌شود — مریم صفرِ واقعی دارد', async () => {
+  it('جلسه لغوشده و بدونِ «حاضر» شمرده نمی‌شود — مریم صفرِ واقعی دارد', async () => {
     const appt = await mgr.post('/api/appointments', apptBody(MARYAM_ID, tehranTodayAt(12), 45, [studentId]));
     const apptId = (appt.body as { data: { id: string } }).data.id;
     await mgr.post(`/api/appointments/${apptId}/cancel`, { version: 1 });
@@ -171,7 +171,7 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
     expect(me.score).toBe(0);
   });
 
-  it('کارنامهٔ من — یادداشتِ نوشته‌شده از شمارندهٔ جاافتاده کم می‌شود', async () => {
+  it('کارنامه من — یادداشتِ نوشته‌شده از شمارنده جاافتاده کم می‌شود', async () => {
     const me = dataOf<{
       sessions: number;
       sessionsPrev: number;

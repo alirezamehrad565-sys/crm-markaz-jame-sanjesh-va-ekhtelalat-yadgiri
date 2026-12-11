@@ -11,20 +11,20 @@ describe('گیت B2 — جستجوی هوشمند کارت‌های آماده �
   const format = read('public/assets/js/format.js');
   const faSearch = read('src/core/shared/fa-search.ts');
 
-  it('① شرط q لیست با هستهٔ مشترک است — هم‌سطحِ چسبیدهٔ title+description با پارامتر یکتا', () => {
+  it('① شرط q لیست با هسته مشترک است — هم‌سطحِ چسبیده title+description با پارامتر یکتا', () => {
     expect(service).toContain('const like = likePattern(sanitizeFaQuery(filters.q));');
     expect(service).toContain('faHaystackExpr("(e.title || \' \' || COALESCE(e.description, \'\'))")');
     expect(service).toContain("conds.push(`(${hay} LIKE ? ESCAPE '\\\\')`);");
     expect(service).not.toContain('conds.push("(e.title LIKE ?');
   });
 
-  it('② آینهٔ کلاینت matchesFilter با faNormalize است — toLowerCase خام بازنگشته', () => {
+  it('② آینه کلاینت matchesFilter با faNormalize است — toLowerCase خام بازنگشته', () => {
     expect(view).toContain("faNormalize(`${ex.title ?? ''} ${ex.description ?? ''}`)");
     expect(view).toContain('matchesFilterCore(ex, state.format, state.published, state.q)');
     expect(view).not.toContain('state.q.toLowerCase()');
   });
 
-  it('③ منبع آینه: format.js faNormalize را صادر می‌کند و قاعدهٔ نیم‌فاصله دارد', () => {
+  it('③ منبع آینه: format.js faNormalize را صادر می‌کند و قاعده نیم‌فاصله دارد', () => {
     expect(format).toContain('export function faNormalize');
     expect(format).toContain('\\u200c');
   });
@@ -36,7 +36,7 @@ describe('گیت B2 — جستجوی هوشمند کارت‌های آماده �
     expect(e2e).toContain('wildcard «%»');
   });
 
-  it('⑤ قرارداد fa-search پین است — چهار صادری و قاعدهٔ ZWNJ/ارقام', () => {
+  it('⑤ قرارداد fa-search پین است — چهار صادری و قاعده ZWNJ/ارقام', () => {
     expect(faSearch).toContain('export function faNormalize');
     expect(faSearch).toContain('export function sanitizeFaQuery');
     expect(faSearch).toContain('export function likePattern');

@@ -27,7 +27,7 @@ describe('۱.۲۷.۱۵ — کارت نوبت سنجش روی گرید (عین ک
     expect(appts).toMatch(/if \(targetYmd === payload\.fromYmd && snapped === payload\.fromMinute && !targetStaff\) return;/);
   });
 
-  it('نمای روزانه: کارت در ستون همان درمانگر؛ ردیف بدون درمانگر: سایهٔ راه‌راه باقی می‌ماند', () => {
+  it('نمای روزانه: کارت در ستون همان درمانگر؛ ردیف بدون درمانگر: سایه راه‌راه باقی می‌ماند', () => {
     expect(appts).toMatch(/if \(opts\.staff && opts\.staff !== sid\) continue;/);
     expect(appts).toMatch(/if \(b\.therapistIds\.length === 0\) \{/);
     expect(css).toMatch(/\.grid-assess\s*\{/);
@@ -36,18 +36,18 @@ describe('۱.۲۷.۱۵ — کارت نوبت سنجش روی گرید (عین ک
 });
 
 describe('۱.۲۷.۱۵ — مودال جزئیات و حذف از کلیکِ کارت', () => {
-  it('کلیک کارت → مودال جزئیات: ذخیره جزئیات (PATCH note) + حذف بازهٔ سنجش (danger)', () => {
+  it('کلیک کارت → مودال جزئیات: ذخیره جزئیات (PATCH note) + حذف بازه سنجش (danger)', () => {
     expect(appts).toMatch(/function openAssessmentBlockDetailModal\(blockId\)/);
     expect(appts).toMatch(/openAssessmentBlockDetailModal\(b\.id\)/);
     expect(appts).toMatch(/note: noteTa\.value \|\| null, version: b\.version/);
     expect(appts).toMatch(/class: 'btn btn--danger'/);
-    expect(appts).toMatch(/'حذف بازهٔ سنجش'/);
-    expect(appts).toMatch(/'جزئیات بازهٔ سنجش ذخیره شد'/);
-    expect(appts).toMatch(/'بازهٔ سنجش حذف شد — کارت از تقویم برداشته شد'/);
+    expect(appts).toMatch(/'حذف بازه سنجش'/);
+    expect(appts).toMatch(/'جزئیات بازه سنجش ذخیره شد'/);
+    expect(appts).toMatch(/'بازه سنجش حذف شد — کارت از تقویم برداشته شد'/);
   });
 
   it('فرم «نوبت سنجش» دیگر فهرست حذف ندارد؛ چیپ‌ها چنددرمانگره‌اند + پیام فن‌اوت', () => {
-    expect(appts).not.toMatch(/بازه‌های رزروشدهٔ سنجش/);
+    expect(appts).not.toMatch(/بازه‌های رزروشده سنجش/);
     expect(appts).toMatch(/درمانگران درگیر — برای هر نفر یک کارت مستقل ثبت می‌شود \(اختیاری\)/);
     expect(appts).toMatch(/کارت نوبت سنجش ثبت شد — برای هر درمانگر یک کارت مستقل روی تقویم نشست/);
   });

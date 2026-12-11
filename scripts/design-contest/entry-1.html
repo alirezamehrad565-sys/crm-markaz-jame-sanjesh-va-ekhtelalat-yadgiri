@@ -144,7 +144,7 @@ font-family:Vazirmatn,'Vazirmatn UI','IRANSansX','IRANSans','Segoe UI',Tahoma,sy
 <div class="layer" id="layer">
 <div class="f-head">
 <button class="xbtn" onclick="closeLayer()" aria-label="بازگشت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 6.2l5.8 5.8-5.8 5.8"/></svg></button>
-<h2>پروندهٔ دانش‌آموز</h2>
+<h2>پرونده دانش‌آموز</h2>
 </div>
 <div class="f-body" id="fbody"></div>
 </div>
@@ -173,35 +173,35 @@ const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const stu={s1:{},s2:{},s3:{},s4:{},s5:{}};
 
 const students=[
-{id:'s1',name:'آرمان محمدی',age:'۶ ساله',tag:'کاردرمانی حرکتی',plan:'تقویت هماهنگی چشم و دست',step:'جلسهٔ ۴ از ۱۲',prog:4,total:12,next:'شنبهٔ بعد · ۹:۴۵',
+{id:'s1',name:'آرمان محمدی',age:'۶ ساله',tag:'کاردرمانی حرکتی',plan:'تقویت هماهنگی چشم و دست',step:'جلسه ۴ از ۱۲',prog:4,total:12,next:'شنبه بعد · ۹:۴۵',
 tl:[
-{g:'گذشته',d:'۲۷ آبان',t:'ارزیابی اولیه',st:'done',note:'نمرهٔ حرکتی ۴۱ از ۱۰۰؛ هدف اولیه: هماهنگی چشم و دست'},
+{g:'گذشته',d:'۲۷ آبان',t:'ارزیابی اولیه',st:'done',note:'نمره حرکتی ۴۱ از ۱۰۰؛ هدف اولیه: هماهنگی چشم و دست'},
 {g:'گذشته',d:'۱ آذر',t:'کاردرمانی',st:'partial',note:'گزارش این جلسه ناقص ثبت شده است'},
 {g:'گذشته',d:'۸ آذر',t:'کاردرمانی',st:'done',note:'مهره‌بازی ۱۰ دقیقه بدون خطا؛ تمرین خانه: خط‌کشی روی نقطه‌چین'},
 {g:'امروز',d:'امروز · ۹:۴۵',t:'کاردرمانی',st:'done',ses:'t2',note:'انتقال وزن روی دست غالب بهتر شد؛ تمرین خانه: مهره‌بازی دو دستی'},
-{g:'آینده',d:'۱۸ آذر',t:'کاردرمانی',st:'plan',note:'جلسهٔ ۵ از ۱۲ — برنامه‌ریزی‌شده'},
-{g:'آینده',d:'۲۵ آذر',t:'کاردرمانی',st:'plan',note:'جلسهٔ ۶ از ۱۲ — برنامه‌ریزی‌شده'}]},
-{id:'s2',name:'آوا کریمی',age:'۵ ساله',tag:'گفتاردرمانی',plan:'گسترش واژگان و جمله‌بندی',step:'جلسهٔ ۹ از ۱۶',prog:9,total:16,next:'امروز · ۱۴:۳۰',
+{g:'آینده',d:'۱۸ آذر',t:'کاردرمانی',st:'plan',note:'جلسه ۵ از ۱۲ — برنامه‌ریزی‌شده'},
+{g:'آینده',d:'۲۵ آذر',t:'کاردرمانی',st:'plan',note:'جلسه ۶ از ۱۲ — برنامه‌ریزی‌شده'}]},
+{id:'s2',name:'آوا کریمی',age:'۵ ساله',tag:'گفتاردرمانی',plan:'گسترش واژگان و جمله‌بندی',step:'جلسه ۹ از ۱۶',prog:9,total:16,next:'امروز · ۱۴:۳۰',
 tl:[
-{g:'گذشته',d:'۲ آبان',t:'ارزیابی گفتار',st:'done',note:'تأخیر گفتار متوسط؛ دامنهٔ واژگان فعال حدود ۱۸۰ واژه'},
+{g:'گذشته',d:'۲ آبان',t:'ارزیابی گفتار',st:'done',note:'تأخیر گفتار متوسط؛ دامنه واژگان فعال حدود ۱۸۰ واژه'},
 {g:'گذشته',d:'۱۹ آبان',t:'گفتاردرمانی',st:'done',note:'جمله‌های دوسطری مستقل ساخته شد'},
 {g:'گذشته',d:'۱ آذر',t:'گفتاردرمانی',st:'done',note:'تمرین خانه: فوت شمع و حباب، روزی دو بار'},
 {g:'امروز',d:'امروز · ۹:۰۰',t:'گفتاردرمانی',st:'done',ses:'t1',note:'پیش‌واژه‌های مکانی با بازی انگشتی تثبیت شد'},
 {g:'امروز',d:'امروز · ۱۴:۳۰',t:'گفتاردرمانی · پیگیری',st:'plan',ses:'t6',note:'برنامه‌ریزی‌شده'},
 {g:'آینده',d:'۱۵ آذر',t:'گفتاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
-{id:'s3',name:'سینا احمدی',age:'۸ ساله',tag:'کاردرمانی',plan:'تنظیم حسی و تمرکز',step:'جلسهٔ ۷ از ۲۰',prog:7,total:20,next:'سه‌شنبهٔ بعد · ۱۰:۳۰',
+{id:'s3',name:'سینا احمدی',age:'۸ ساله',tag:'کاردرمانی',plan:'تنظیم حسی و تمرکز',step:'جلسه ۷ از ۲۰',prog:7,total:20,next:'سه‌شنبه بعد · ۱۰:۳۰',
 tl:[
-{g:'گذشته',d:'۲۵ آبان',t:'ارزیابی حسی',st:'done',note:'پروفایل جست‌وجوی حسی؛ توصیهٔ تاب تعادلی'},
+{g:'گذشته',d:'۲۵ آبان',t:'ارزیابی حسی',st:'done',note:'پروفایل جست‌وجوی حسی؛ توصیه تاب تعادلی'},
 {g:'گذشته',d:'۸ آذر',t:'کاردرمانی',st:'done',note:'تحمل فعالیت پرتحریک ۱۵ دقیقه؛ تمرین خانه: چوب‌لباسی تعادلی'},
 {g:'امروز',d:'امروز · ۱۰:۳۰',t:'کاردرمانی',st:'partial',ses:'t3',note:'حضور با تأخیر؛ گزارش جلسه مانده است'},
 {g:'آینده',d:'۱۷ آذر',t:'کاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
-{id:'s4',name:'نگین موسوی',age:'۷ ساله',tag:'گفتاردرمانی',plan:'روانی گفتار — لکنت',step:'جلسهٔ ۵ از ۱۴',prog:5,total:14,next:'شنبهٔ بعد · ۱۱:۱۵',
+{id:'s4',name:'نگین موسوی',age:'۷ ساله',tag:'گفتاردرمانی',plan:'روانی گفتار — لکنت',step:'جلسه ۵ از ۱۴',prog:5,total:14,next:'شنبه بعد · ۱۱:۱۵',
 tl:[
 {g:'گذشته',d:'۱۸ آبان',t:'ارزیابی روانی گفتار',st:'done',note:'شدت لکنت خفیف تا متوسط؛ شروع تکنیک کشش'},
 {g:'گذشته',d:'۴ آذر',t:'گفتاردرمانی',st:'done',note:'کشش آغاز واژه با ۷۰ درصد موفقیت'},
 {g:'امروز',d:'امروز · ۱۱:۱۵',t:'گفتاردرمانی',st:'miss',ses:'t4',note:'غایب؛ گزارش جلسه مانده است'},
 {g:'آینده',d:'۲۱ آذر',t:'گفتاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
-{id:'s5',name:'آرمین صادقی',age:'۴ ساله',tag:'کاردرمانی',plan:'مهارت‌های بازی تعاملی',step:'جلسهٔ ۲ از ۱۰',prog:2,total:10,next:'یک‌شنبهٔ بعد · ۱۲:۰۰',
+{id:'s5',name:'آرمین صادقی',age:'۴ ساله',tag:'کاردرمانی',plan:'مهارت‌های بازی تعاملی',step:'جلسه ۲ از ۱۰',prog:2,total:10,next:'یک‌شنبه بعد · ۱۲:۰۰',
 tl:[
 {g:'گذشته',d:'۱ آذر',t:'ارزیابی بازی',st:'done',note:'بازی موازی؛ هدف: توجه مشترک'},
 {g:'امروز',d:'امروز · ۱۲:۰۰',t:'کاردرمانی',st:'open',ses:'t5',note:'حضور و گزارش این جلسه ثبت‌نشده است'},
@@ -214,7 +214,7 @@ const sessions=[
 {id:'t3',sid:'s3',time:'۱۰:۳۰',dur:'۴۵ دقیقه',type:'کاردرمانی',room:'اتاق ۲',att:'late',rep:'missing'},
 {id:'t4',sid:'s4',time:'۱۱:۱۵',dur:'۳۰ دقیقه',type:'گفتاردرمانی',room:'اتاق ۳',att:'absent',rep:'missing'},
 {id:'t5',sid:'s5',time:'۱۲:۰۰',dur:'۴۵ دقیقه',type:'کاردرمانی',room:'اتاق ۱',att:null,rep:null},
-{id:'t6',sid:'s2',time:'۱۴:۳۰',dur:'۴۵ دقیقه',type:'گفتاردرمانی · پیگیری',room:'اتاق ۳',att:null,rep:null,future:true,mins:870,plan:'ادامهٔ تمرین جمله‌سازی سه‌واژه‌ای با کارت تصویر'}
+{id:'t6',sid:'s2',time:'۱۴:۳۰',dur:'۴۵ دقیقه',type:'گفتاردرمانی · پیگیری',room:'اتاق ۳',att:null,rep:null,future:true,mins:870,plan:'ادامه تمرین جمله‌سازی سه‌واژه‌ای با کارت تصویر'}
 ];
 
 const exercises=[
@@ -225,7 +225,7 @@ const exercises=[
 {n:'چوب‌لباسی تعادلی',d:'تعادلی',age:'۴–۹ سال',why:'تنظیم حسی'}
 ];
 
-const survey={who:'نگین موسوی',what:'نظرسنجی رضایت خانواده — دورهٔ آبان',sent:'۲ آبان'};
+const survey={who:'نگین موسوی',what:'نظرسنجی رضایت خانواده — دوره آبان',sent:'۲ آبان'};
 const NOW=730;
 const view=document.getElementById('view'),veil=document.getElementById('veil'),sheet=document.getElementById('sheet'),layer=document.getElementById('layer'),fbody=document.getElementById('fbody'),toastEl=document.getElementById('toast');
 const S=id=>sessions.find(s=>s.id===id);
@@ -274,18 +274,18 @@ const focus=f.kind==='act'
 <div class="t-foot"><span class="chip chip--warn">برای ثبت لمس کنید</span><span class="go">${icon('fwd',16)}</span></div></div>`
 :f.kind==='next'
 ?`<div class="tile tile--focus" onclick="sessionSheet('${f.s.id}')">
-<div class="eyebrow">جلسهٔ بعدی · ${f.s.room}</div>
+<div class="eyebrow">جلسه بعدی · ${f.s.room}</div>
 <div class="t-name">${P(f.s.sid).name}</div>
 <div class="t-meta">${f.s.type} · ${f.s.time} · ${f.s.dur}</div>
 <div class="t-foot"><span class="eyebrow">${countLeft(f.s)}</span><span class="go">${icon('fwd',16)}</span></div></div>`
-:`<div class="tile tile--focus"><div class="eyebrow">همین حالا</div><div class="t-name">همهٔ جلسات امروز مختومه شد</div><div class="t-meta">کارت جلسات را می‌توانید در «پرونده‌ها» ببینید.</div></div>`;
+:`<div class="tile tile--focus"><div class="eyebrow">همین حالا</div><div class="t-name">همه جلسات امروز مختومه شد</div><div class="t-meta">کارت جلسات را می‌توانید در «پرونده‌ها» ببینید.</div></div>`;
 const mini2=am
 ?`<div class="tile tile--mini" onclick="sessionSheet('${u.id}')"><div class="m-num m-num--warn">${fa(am)}</div><div class="m-lbl">حضور ثبت‌نشده</div><div class="m-sub">${p.name} · ${u.time}</div></div>`
-:`<div class="tile tile--mini" onclick="surveySheet()"><div class="m-num m-num--warn">${fa(1)}</div><div class="m-lbl">نظرسنجی خانواده</div><div class="m-sub">یادآوری به خانوادهٔ موسوی</div></div>`;
+:`<div class="tile tile--mini" onclick="surveySheet()"><div class="m-num m-num--warn">${fa(1)}</div><div class="m-lbl">نظرسنجی خانواده</div><div class="m-sub">یادآوری به خانواده موسوی</div></div>`;
 view.innerHTML=`<div class="head"><h1>چهارشنبه ۱۱ آذر ۱۴۰۵</h1><p>سمیرا رضایی · کاردرمانگر</p></div>
 <div class="bento">
 ${focus}
-${rm?`<div class="tile tile--mini" onclick="queueSheet()"><div class="m-num m-num--warn">${fa(rm)}</div><div class="m-lbl">گزارش مانده</div><div class="m-sub">از جلسات امروز</div></div>`:`<div class="tile tile--flat"><div class="m-num">${icon('check',22)}</div><div class="m-lbl">گزارش‌ها کامل است</div><div class="m-sub">همهٔ جلسات امروز ثبت شده</div></div>`}
+${rm?`<div class="tile tile--mini" onclick="queueSheet()"><div class="m-num m-num--warn">${fa(rm)}</div><div class="m-lbl">گزارش مانده</div><div class="m-sub">از جلسات امروز</div></div>`:`<div class="tile tile--flat"><div class="m-num">${icon('check',22)}</div><div class="m-lbl">گزارش‌ها کامل است</div><div class="m-sub">همه جلسات امروز ثبت شده</div></div>`}
 ${mini2}
 <div class="tile tile--list"><div class="eyebrow--gray eyebrow">همین امروز · ${fa(6)} جلسه</div>${sessions.map(rowHtml).join('')}</div>
 </div>`;
@@ -294,7 +294,7 @@ function renderStudents(){
 view.innerHTML=`<div class="head"><h1>پرونده‌ها</h1><p>${fa(5)} دانش‌آموزِ من — هر ابزار از همین‌جا باز می‌شود</p></div>
 <div class="bento"><div class="tile tile--list">${students.map(p=>`
 <div class="lrow" onclick="openFile('${p.id}')">
-<div class="l-main"><b>${p.name}</b><span>${p.age} · ${p.tag} · جلسهٔ بعدی: ${p.next}</span></div>
+<div class="l-main"><b>${p.name}</b><span>${p.age} · ${p.tag} · جلسه بعدی: ${p.next}</span></div>
 <span class="chip chip--accent">${p.step}</span><span class="l-go">${icon('fwd',15)}</span></div>`).join('')}</div></div>`;
 }
 function renderExercises(){
@@ -347,7 +347,7 @@ function sessionSheet(id){
 const s=S(id),p=P(s.sid);
 let body=`<div class="sh-meta">${s.type} · ${s.room} · ${s.time} · ${s.dur}</div>`;
 if(s.future){
-body+=`<div class="sh-block"><span class="chip chip--muted">برنامه‌ریزی‌شده</span><div class="rep-box" style="margin-top:var(--sp-3)">برنامهٔ جلسه: ${s.plan}</div></div>`;
+body+=`<div class="sh-block"><span class="chip chip--muted">برنامه‌ریزی‌شده</span><div class="rep-box" style="margin-top:var(--sp-3)">برنامه جلسه: ${s.plan}</div></div>`;
 }else{
 const seg=['present','late','absent'].map(k=>
 `<button class="${s.att===k?'on':''}" onclick="setAtt('${id}','${k}')">${{present:'حاضر',late:'تأخیر',absent:'غایب'}[k]}</button>`).join('');
@@ -357,15 +357,15 @@ body+=`<div class="sh-block"><div class="seg-lbl">گزارش جلسه</div><div 
 }else if(s.att){
 body+=`<div class="sh-block"><button class="btn btn--primary" onclick="toggleForm('${id}')">${icon('pen',16)}ثبت گزارش جلسه</button>
 <div id="repform" style="display:none;margin-top:var(--sp-3)">
-<textarea id="reptext" class="field" placeholder="خلاصهٔ جلسه، پیشرفت و تمرین خانه…">${draftFor(s)}</textarea>
-<button class="btn btn--primary" style="margin-top:var(--sp-2)" onclick="saveRep('${id}')">ذخیرهٔ گزارش</button></div></div>`;
+<textarea id="reptext" class="field" placeholder="خلاصه جلسه، پیشرفت و تمرین خانه…">${draftFor(s)}</textarea>
+<button class="btn btn--primary" style="margin-top:var(--sp-2)" onclick="saveRep('${id}')">ذخیره گزارش</button></div></div>`;
 }else{
 body+=`<div class="sh-block"><div class="rep-box">ابتدا حضور را ثبت کنید؛ سپس گزارش جلسه باز می‌شود.</div></div>`;
 }
 }
 if(s.ex)body+=`<div class="ex-line">${icon('check',16)}تمرین خانه: <b>${s.ex}</b></div>`;
 if(!s.future)body+=`<div class="sh-block"><button class="btn btn--soft" onclick="pickExFor('${id}')">${icon('send',16)}ارسال تمرین خانه</button></div>`;
-body+=`<div class="sh-block"><button class="btn btn--soft" onclick="closeSheet();openFile('${p.id}')">${icon('doc',16)}مشاهدهٔ پروندهٔ ${p.name}</button></div>`;
+body+=`<div class="sh-block"><button class="btn btn--soft" onclick="closeSheet();openFile('${p.id}')">${icon('doc',16)}مشاهده پرونده ${p.name}</button></div>`;
 openSheet(shHead(p.name)+body);
 }
 function draftFor(s){
@@ -388,7 +388,7 @@ s.rep='done';s.text=v||draftFor(s).trim();
 toast('گزارش جلسه ثبت شد');renderView();sessionSheet(id);
 }
 function queueSheet(){
-openSheet(shHead('گزارش‌های مانده')+(missing().length?missing().map(rowHtml).join(''):`<div class="empty">${icon('check',20)}<span>صف خالی است — همهٔ جلسات گزارش شده</span></div>`));
+openSheet(shHead('گزارش‌های مانده')+(missing().length?missing().map(rowHtml).join(''):`<div class="empty">${icon('check',20)}<span>صف خالی است — همه جلسات گزارش شده</span></div>`));
 }
 function surveySheet(){
 openSheet(shHead('نظرسنجی خانواده')+`
@@ -396,14 +396,14 @@ openSheet(shHead('نظرسنجی خانواده')+`
 <div class="sh-block"><div class="rep-box"><b>${P('s4').name}</b> — از تاریخ ${survey.sent} در انتظار پاسخ خانواده است.</div></div>
 <div class="sh-block"><button class="btn btn--primary" onclick="remSur()">${icon('bell',16)}ارسال یادآوری به خانواده</button></div>`);
 }
-function remSur(){toast('یادآوری برای خانوادهٔ موسوی ارسال شد');closeSheet();}
+function remSur(){toast('یادآوری برای خانواده موسوی ارسال شد');closeSheet();}
 let pendingEx=null;
 function pickFor(i){pendingEx=exercises[i].n;
 openSheet(shHead('ارسال به کدام پرونده؟')+students.map(p=>
 `<div class="srow" onclick="sendEx('${p.id}')"><div class="ic">${icon('user',18)}</div><div class="l-main"><b>${p.name}</b><span>${p.tag} · ${p.step}</span></div><span class="l-go">${icon('fwd',15)}</span></div>`).join(''));
 }
 function sendEx(pid){
-toast(`تمرین «${pendingEx}» به پروندهٔ ${P(pid).name} پیوست شد`);closeSheet();
+toast(`تمرین «${pendingEx}» به پرونده ${P(pid).name} پیوست شد`);closeSheet();
 }
 function pickExFor(sid){
 openSheet(shHead('تمرین خانه — انتخاب تمرین')+exercises.map((e,i)=>
@@ -411,16 +411,16 @@ openSheet(shHead('تمرین خانه — انتخاب تمرین')+exercises.ma
 }
 function attachEx(sid,i){
 const s=S(sid);s.ex=exercises[i].n;
-toast(`تمرین «${s.ex}» به جلسهٔ ${P(s.sid).name} پیوست شد`);
+toast(`تمرین «${s.ex}» به جلسه ${P(s.sid).name} پیوست شد`);
 sessionSheet(sid);
 }
 function openFile(pid){
 const p=P(pid);
 fbody.innerHTML=`
 <div class="st-card"><h3>${p.name}</h3><p>${p.age} · ${p.tag}</p>
-<p style="color:var(--ink)"><b>برنامهٔ درمان:</b> ${p.plan}</p>
+<p style="color:var(--ink)"><b>برنامه درمان:</b> ${p.plan}</p>
 <div class="bar"><i style="width:${Math.round(p.prog/p.total*100)}%"></i></div>
-<div class="bar-lbl"><span>${p.step}</span><span>جلسهٔ بعدی: ${p.next}</span></div></div>
+<div class="bar-lbl"><span>${p.step}</span><span>جلسه بعدی: ${p.next}</span></div></div>
 <div class="tl">${p.tl.map(n=>`
 <div class="tl-g">${n.g}</div>
 <div class="tl-n tl-n--${n.st} ${n.g==='امروز'?'tl-n--today':''}" onclick="nodeSheet('${pid}',${p.tl.indexOf(n)})">

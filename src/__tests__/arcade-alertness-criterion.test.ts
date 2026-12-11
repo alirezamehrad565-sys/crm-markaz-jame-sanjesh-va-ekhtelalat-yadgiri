@@ -94,7 +94,7 @@ const alertnessRuleOf = (roundRts: number[][], omissions: number, totalTrials: n
   };
 };
 
-describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ arcade — هستهٔ خالص AlertnessCore (قرارداد §۲/§۳)', () => {
+describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arcade — هسته خالص AlertnessCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ medianMs: 600, fastestMs: 500, omissions: 0, trials: 24, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -107,7 +107,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانهٔ ۶۰۰ و تندترین ۵۰۰ و حذف صفر — score_raw ۳', () => {
+  test('طلایی دور کامل سه‌ستاره مرحله ۱: میانه ۶۰۰ و تندترین ۵۰۰ و حذف صفر — score_raw ۳', () => {
     const rule = alertnessRuleOf([
       [500, 500, 500, 500, 600, 600, 600, 600, 700, 700, 700, 700],
       [500, 500, 500, 500, 600, 600, 600, 600, 700, 700, 700, 700]
@@ -144,7 +144,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     });
   });
 
-  test('قاعدهٔ پنجره/۳: دور دوم کند ولی میانهٔ کل روی مرز یک‌سوم — دو ستاره و score_raw ۲', () => {
+  test('قاعده پنجره/۳: دور دوم کند ولی میانه کل روی مرز یک‌سوم — دو ستاره و score_raw ۲', () => {
     const rule = alertnessRuleOf([
       [600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600],
       [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
@@ -175,7 +175,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     });
   });
 
-  test('میانهٔ بالای یک‌سوم پنجره با نرخ حذف مجاز زیر ۰٫۲ — یک ستاره و گذر برقرار', () => {
+  test('میانه بالای یک‌سوم پنجره با نرخ حذف مجاز زیر ۰٫۲ — یک ستاره و گذر برقرار', () => {
     const rule = alertnessRuleOf([
       [900, 900, 900, 900, 900, 900, 900, 900, 900, 900, 900, 900],
       [900, 900, 900, 900, 900, 900, 900, 900]
@@ -236,7 +236,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(JSON.stringify(roundTrip)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
   });
 
-  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره و مورد بی‌پاسخ برقرار است', () => {
+  test('مرزهای دامنه اسکیمای routes.ts روی طلایی سه‌ستاره و مورد بی‌پاسخ برقرار است', () => {
     const golden = core.buildPayload({ medianMs: 600, fastestMs: 500, omissions: 0, trials: 24, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: 8 });
     expect(golden.metrics.srt_median_ms).not.toBeNull();
     expect(golden.metrics.srt_median_ms as number).toBeGreaterThanOrEqual(80);
@@ -270,7 +270,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
   });
 
-  test('موج ۱.۲۷.۱۵۸ CL-7 (§۲-۱ سند نقد پلهٔ کودک): لمس پیش‌سیگنال بازخورد آرام «هنوز روشن نشده بود» است، نه حذف — شمارندهٔ آزمون و حذف جلو نمی‌رود و همان آزمون از نو اجرا می‌شود', () => {
+  test('موج ۱.۲۷.۱۵۸ CL-7 (§۲-۱ سند نقد پله کودک): لمس پیش‌سیگنال بازخورد آرام «هنوز روشن نشده بود» است، نه حذف — شمارنده آزمون و حذف جلو نمی‌رود و همان آزمون از نو اجرا می‌شود', () => {
     const retryBranch = alertnessJs.slice(alertnessJs.indexOf('function onStageTap'), alertnessJs.indexOf('function trialDone'));
     expect(retryBranch).toContain('setNote("هنوز روشن نشده بود؛ این چراغ دوباره روشن می‌شود")');
     expect(retryBranch).toContain('startTrial()');
@@ -278,19 +278,19 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(retryBranch).not.toContain('state.trial += 1');
     expect(retryBranch).not.toMatch(/خطا|اشتباه|مردود|ناگذر/);
     expect(alertnessJs).not.toContain('این دور دوباره می‌شود');
-    /* قرارداد نتیجه در همین موج دست‌نخورده مانده: هیچ سنجهٔ زودزنی تازه‌ای به پل نتایج اضافه نشد */
+    /* قرارداد نتیجه در همین موج دست‌نخورده مانده: هیچ سنجه زودزنی تازه‌ای به پل نتایج اضافه نشد */
     expect(alertnessJs).not.toContain('srt_early');
     expect(alertnessJs).not.toContain('early_press');
   });
 });
 
 /* ---------- موج ۱.۲۷.۱۷۴ — F-A1: پیش‌روی ISI و سخت‌سازی تب مخفی ----------
-   باگ تأییدشدهٔ ممیزی تیم آ: planIndex هرگز پیش نمی‌رفت و هر آزمون جلسه با همان
-   ISI نخست اجرا می‌شد (نقض foreperiod متغیر پارادایم SRT). رفع: قرعهٔ یکنواخت
-   به‌ازای هر آزمون، پیش‌روی پس از هر آزمود کامل، قرعهٔ تازه در تکرار بی‌جریمه؛
-   و برگهٔ پنهان آزمون جاری را بی‌ثبت رها می‌کند و فقط هنگام بازگشت از نو اجرا می‌شود. */
+   باگ تأییدشده ممیزی تیم آ: planIndex هرگز پیش نمی‌رفت و هر آزمون جلسه با همان
+   ISI نخست اجرا می‌شد (نقض foreperiod متغیر پارادایم SRT). رفع: قرعه یکنواخت
+   به‌ازای هر آزمون، پیش‌روی پس از هر آزمود کامل، قرعه تازه در تکرار بی‌جریمه؛
+   و برگه پنهان آزمون جاری را بی‌ثبت رها می‌کند و فقط هنگام بازگشت از نو اجرا می‌شود. */
 describe('موج ۱۷۴ — ISI متغیر و تب مخفی چراغ واکنش (F-A1)', () => {
-  test('ISI هر آزمون قرعهٔ یکنواخت تازه است؛ توالی بذرثابت حذف شده', () => {
+  test('ISI هر آزمون قرعه یکنواخت تازه است؛ توالی بذرثابت حذف شده', () => {
     expect(alertnessJs).toContain('function drawIsi(level)');
     expect(alertnessJs).toContain('function isiPlan(level)');
     expect(alertnessJs).toContain('plan.push(drawIsi(level))');
@@ -298,7 +298,7 @@ describe('موج ۱۷۴ — ISI متغیر و تب مخفی چراغ واکنش 
     expect(alertnessJs).not.toContain('makeRandom');
   });
 
-  test('پیش‌روی planIndex پس از هر آزمود کامل و قرعهٔ تازه در تکرار زودزنی', () => {
+  test('پیش‌روی planIndex پس از هر آزمود کامل و قرعه تازه در تکرار زودزنی', () => {
     expect(alertnessJs).toContain('if (state.planIndex < state.plan.length) { state.planIndex += 1; }');
     expect(alertnessJs).toContain('state.plan[state.planIndex] = drawIsi(level());');
   });

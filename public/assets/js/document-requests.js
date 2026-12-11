@@ -3,11 +3,11 @@ import { el, icon, openModal, confirmModal, toast, toastError } from './ui.js';
 import { fa, formatJalaliDateTime } from './format.js';
 
 const DOC_TAGS = [
-  { key: 'narrative', label: 'نمونهٔ روایی' },
-  { key: 'dictation', label: 'نمونهٔ املا' },
-  { key: 'exam', label: 'برگهٔ امتحان' },
+  { key: 'narrative', label: 'نمونه روایی' },
+  { key: 'dictation', label: 'نمونه املا' },
+  { key: 'exam', label: 'برگه امتحان' },
   { key: 'report_card', label: 'کارنامه' },
-  { key: 'homework', label: 'نمونهٔ تکلیف' },
+  { key: 'homework', label: 'نمونه تکلیف' },
   { key: 'other', label: 'سایر مدارک' }
 ];
 
@@ -134,7 +134,7 @@ export function openDocRequestModal(student, { onSent } = {}) {
     title: 'درخواست مدارک',
     body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
       el('p', { style: { margin: 0, color: 'var(--text-2)', fontSize: 'var(--fs-sm)' } },
-        `پیام درخواست با بات بله به گیرنده‌های انتخابی (خانواده و/یا معلم) ارسال می‌شود؛ عکس/فایلی که بفرستند مستقیم به پروندهٔ ${student.firstName} ${student.lastName} ضمیمه می‌شود.`),
+        `پیام درخواست با بات بله به گیرنده‌های انتخابی (خانواده و/یا معلم) ارسال می‌شود؛ عکس/فایلی که بفرستند مستقیم به پرونده ${student.firstName} ${student.lastName} ضمیمه می‌شود.`),
       el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
         el('span', { class: 'cell-sub' }, 'گیرنده:'),
         ...recipientChips),
@@ -256,7 +256,7 @@ function docThumb(doc) {
   const stage = el('div', {
     class: `exb-thumb${mime === 'application/pdf' || mime.startsWith('image/') ? ' exb-thumb--click' : ''}`,
     ...(mime === 'application/pdf' || mime.startsWith('image/') ? { role: 'button', tabindex: '0' } : {}),
-    'aria-label': `مشاهدهٔ ${doc.fileName}`,
+    'aria-label': `مشاهده ${doc.fileName}`,
     title: 'مشاهده',
     onclick: mime === 'application/pdf' || mime.startsWith('image/')
       ? () => openDocPreviewModal(doc)
@@ -393,6 +393,6 @@ function emptyDocsHint(hasOpen) {
     el('span', { class: 'cell-sub' },
       hasOpen
         ? 'درخواست ارسال شده — به‌محض اینکه خانواده یا معلم عکس یا فایل بفرستد، همین‌جا جمع می‌شود.'
-        : 'درخواست بفرستید تا مدارک این‌جا جمع شود — نمونهٔ روایی، املا، برگهٔ امتحان و کارنامه از خانواده یا معلم با بله به پرونده ضمیمه می‌شود.')
+        : 'درخواست بفرستید تا مدارک این‌جا جمع شود — نمونه روایی، املا، برگه امتحان و کارنامه از خانواده یا معلم با بله به پرونده ضمیمه می‌شود.')
   );
 }

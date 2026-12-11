@@ -5,11 +5,11 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی منبع، الگوی گیت ۱۲۷۵۸)', () => {
+describe('پوسته «میز پرونده» — ۱.۲۷.۶۹ (بررسی منبع، الگوی گیت ۱۲۷۵۸)', () => {
   const view = read('public/assets/js/views/student-profile.js');
   const css = read('public/assets/css/views.css');
 
-  it('پوستهٔ کلاسیک — هیچ فلگ برگشت و ابزارک کارگاهی باقی نیست (۱.۲۷.۷۱)', () => {
+  it('پوسته کلاسیک — هیچ فلگ برگشت و ابزارک کارگاهی باقی نیست (۱.۲۷.۷۱)', () => {
     expect(view).not.toContain("localStorage.getItem('cs.profile.shell')");
     expect(view).not.toContain("const isWorkshop = shellMode === 'workshop';");
     expect(view).toContain('function buildProfileHeader()');
@@ -25,7 +25,7 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
     expect(view).toMatch(/selectTab\(key[^)]*\)\s*\{[\s\S]*?tabBar\.setActive\(activeTabKey\);/);
   });
 
-  it('برگهٔ جلسه در قرارداد کلاسیک داخل کارت اطلاعات پایه است (بدون تب «امروز»)', () => {
+  it('برگه جلسه در قرارداد کلاسیک داخل کارت اطلاعات پایه است (بدون تب «امروز»)', () => {
     expect(view).not.toContain('renderTodayHub');
     expect(view).not.toContain('buildStationPanel');
     expect(view).toContain('function buildSessionSheet()');
@@ -41,7 +41,7 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
     expect(css).toMatch(/\.tabs \{/);
   });
 
-  it('selectTab مقصد صریح دارد — ظرف مشترک content با نقشهٔ رندر (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
+  it('selectTab مقصد صریح دارد — ظرف مشترک content با نقشه رندر (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
     expect(view).toContain('clinical: renderClinicalTabContent');
     expect(view).toContain('narrative: renderNarrativeTabContent');
     expect(view).toContain('(renderer ?? buildStoryTab)(content);');

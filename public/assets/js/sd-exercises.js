@@ -1,6 +1,6 @@
 /*
   sd-exercises.js — داده و بردارِ «باشگاه ذهن» برای بانک بازی‌ها (/games)
-  تولیدشدهٔ scripts/gen-sd-exercises.mjs از منبع وندور (40 تمرین + اطلس sd-fa-ui.js).
+  تولیدشده scripts/gen-sd-exercises.mjs از منبع وندور (40 تمرین + اطلس sd-fa-ui.js).
   صفر تغییر در خود بازی‌ها؛ این فایل فقط لانچرِ درون‌سایتی است.
   نمادهای محتوایی بازی‌ها (استخر جفت‌ها/حافظه) داخل اپ ایموجی وندور می‌مانند — تصمیم مستند.
 */
@@ -8,13 +8,13 @@
 export const SD_DOMAINS = [
   { id: 'speed', title: 'سرعت', hue: 'd1' },
   { id: 'attention', title: 'توجه', hue: 'd2' },
-  { id: 'wm', title: 'حافظهٔ کاری', hue: 'd4' },
+  { id: 'wm', title: 'حافظه کاری', hue: 'd4' },
   { id: 'memory', title: 'حافظه', hue: 'd5' },
   { id: 'executive', title: 'کنترل', hue: 'd3' },
   { id: 'spatial', title: 'فضایی', hue: 'd6' },
   { id: 'reasoning', title: 'استدلال', hue: 'd7' },
   { id: 'language', title: 'حساب و خواندن', hue: 'd8' },
-  // هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازهٔ d9
+  // هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازه d9
   { id: 'coordination', title: 'هماهنگی', hue: 'd9' }
 ];
 
@@ -43,7 +43,7 @@ export const SD_EXERCISES = [
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="5" width="7.6" height="14" rx="2"/><path d="M6 8.6h2.4v6.8"/><path d="M14 9.4 17.6 7v10M14 17h7.2" stroke="#E4AA46" transform="translate(-1.4 0)"/></svg>' },
   { id: 'echo', name: 'پژواک مکان', domain: 'wm', minutes: [2, 3], group: 'memory', tier: 'A',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10V8.6A2.6 2.6 0 0 1 6.6 6h10.2L14.4 3.6M20 14v1.4a2.6 2.6 0 0 1-2.6 2.6H7.2l2.4 2.4" /><path d="M14.4 6l2.4-2.4M14.4 6l2.4 2.4" stroke="#E4AA46"/><path d="M9.6 18l-2.4 2.4M9.6 18l2.4 2.4" stroke="#E4AA46"/></svg>' },
-  { id: 'grid', name: 'شبکهٔ نور', domain: 'wm', minutes: [2, 4], group: 'memory', tier: 'A',
+  { id: 'grid', name: 'شبکه نور', domain: 'wm', minutes: [2, 4], group: 'memory', tier: 'A',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.2a6.4 6.4 0 0 1 3.9 11.5c-.8.6-1.4 1.5-1.4 2.3h-5c0-.8-.6-1.7-1.4-2.3A6.4 6.4 0 0 1 12 3.2Z" fill="#E4AA46" fill-opacity=".28"/><path d="M9.6 20h4.8M10.4 22h3.2"/></svg>' },
   { id: 'span', name: 'فراخنای ارقام', domain: 'wm', minutes: [3, 5], group: 'memory', tier: 'A',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2"/><path d="M3.6 9.6h16.8M3.6 14.4h16.8" opacity=".6"/><circle cx="8.2" cy="7.1" r="1.2" fill="#E4AA46" stroke="none"/><circle cx="11.6" cy="7.1" r="1.2" fill="#E4AA46" stroke="none"/><circle cx="16.6" cy="12" r="1.2" fill="#E4AA46" stroke="none"/><circle cx="9.8" cy="16.9" r="1.2" fill="#E4AA46" stroke="none"/><circle cx="13.2" cy="16.9" r="1.2" fill="#E4AA46" stroke="none"/></svg>' },
@@ -51,9 +51,9 @@ export const SD_EXERCISES = [
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.2" y="3.4" width="13.6" height="17.2" rx="2.6"/><rect x="8.2" y="6.4" width="7.6" height="11.2" rx="1.6" stroke="#E4AA46" stroke-dasharray="2.4 2.2"/></svg>' },
   { id: 'pairs', name: 'جفت‌ها', domain: 'memory', minutes: [2, 4], group: 'memory', tier: 'A',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8l3.6-3.6"/><path d="M12.6 6.4 14.2 4.8a3.6 3.6 0 0 1 5 5l-1.6 1.6M11.4 17.6 9.8 19.2a3.6 3.6 0 0 1-5-5l1.6-1.6"/></svg>' },
-  { id: 'stories', name: 'حافظهٔ داستان', domain: 'memory', minutes: [3, 7], group: 'memory', tier: 'B',
+  { id: 'stories', name: 'حافظه داستان', domain: 'memory', minutes: [3, 7], group: 'memory', tier: 'B',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.4 3.8h11.2v16.4l-2.8-1.8-2.8 1.8-2.8-1.8-2.8 1.8z" fill="#E4AA46" fill-opacity=".2"/><path d="M9.4 8h5.2M9.4 11.6h5.2M9.4 15.2h3.4"/></svg>' },
-  { id: 'vault', name: 'گنجینهٔ واژه‌ها', domain: 'memory', minutes: [2, 4], group: 'memory', tier: 'B',
+  { id: 'vault', name: 'گنجینه واژه‌ها', domain: 'memory', minutes: [2, 4], group: 'memory', tier: 'B',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.6" width="14" height="9.8" rx="2.6"/><path d="M8.4 10.6V8a3.6 3.6 0 0 1 7.2 0v2.6"/><circle cx="12" cy="15.3" r="1.7" fill="#E4AA46" stroke="none"/></svg>' },
   { id: 'clash', name: 'تداخل رنگ‌ها', domain: 'executive', minutes: [2, 3], group: 'executive', tier: 'A',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4c3.3 4.5 5.6 7.8 5.6 10.5a5.6 5.6 0 0 1-11.2 0C6.4 11.2 8.7 7.9 12 3.4Z"/><path d="M9.6 14.6a2.6 2.6 0 0 0 2.4 2.6" stroke="#E4AA46"/></svg>' },
@@ -89,13 +89,13 @@ export const SD_EXERCISES = [
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.4C10 4.7 7 4.2 3.6 4.5v13.7c3.4-.3 6.4.2 8.4 1.9 2-1.7 5-2.2 8.4-1.9V4.5C17 4.2 14 4.7 12 6.4Z"/><path d="M12 6.4V20" opacity=".6"/></svg>' },
   { id: 'crossMove', name: 'حرکات ضربدری', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-13.7 5.7M4 12a8 8 0 0 1 13.7-5.7"/><path d="M17.7 3.2v3.4h-3.4M6.3 20.8v-3.4h3.4" stroke="#E4AA46"/></svg>' },
-  { id: 'dualTask', name: 'تکلیف دوگانهٔ دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'B',
+  { id: 'dualTask', name: 'تکلیف دوگانه دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'B',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="4.6" r="1.8" fill="#E4AA46" stroke="none"/><circle cx="6.4" cy="8.6" r="1.8"/><circle cx="17.6" cy="8.6" r="1.8"/><path d="M8.8 20.4c.6-3.6 1.7-5.6 3.2-5.6s2.6 2 3.2 5.6"/><path d="M8.8 14.8c.9-1.2 2-1.8 3.2-1.8s2.3.6 3.2 1.8" opacity=".55"/></svg>' },
   { id: 'rhythm', name: 'ریتم دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 17.4V6.2l8.6-2.4v10.7"/><circle cx="7" cy="17.7" r="2.4"/><circle cx="15.6" cy="14.8" r="2.4" fill="#E4AA46" stroke="none"/></svg>' },
   { id: 'swipePattern', name: 'کشیدن دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16.4c3.8 0 5-6.4 9.4-6.4h4.4M17.8 10l-2.5-2.5M17.8 10l-2.5 2.5" stroke="#E4AA46"/><circle cx="5" cy="16.4" r="1.9"/></svg>' },
-  { id: 'tapSeq', name: 'ضربهٔ دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
+  { id: 'tapSeq', name: 'ضربه دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 3.6v5.8"/><path d="M9.2 9.4a3.8 3.8 0 1 1 3.6 0" opacity=".5"/><path d="M11 9.8v6.8l2.5-2.2c1.6-1.4 3.5.3 2.4 2L14 20.4h-4.2l-2.4-3.5c-.9-1.4.8-3 2-1.9Z" fill="#E4AA46" fill-opacity=".3"/></svg>' },
 ];
 

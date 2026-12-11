@@ -45,7 +45,7 @@ describe('خطاهای کلاینت — نوشتن عمومی POST /public/clien
     expect(res.cacheControl).toBe('no-store');
   });
 
-  it('حداقلِ قرارداد: فقط message کافی است — بقیهٔ فیلدها اختیاری/پوچ', async () => {
+  it('حداقلِ قرارداد: فقط message کافی است — بقیه فیلدها اختیاری/پوچ', async () => {
     const res = await anon.post('/public/client-errors', { message: 'unhandledrejection: boom' });
     expect(res.status).toBe(200);
   });
@@ -79,7 +79,7 @@ describe('خطاهای کلاینت — نوشتن عمومی POST /public/clien
     expect(res.status).toBe(400);
   });
 
-  it('محدودکنندهٔ نرخ مسیر عمومی: پس از سقف ۶۰ درخواست، ۴۲۹', async () => {
+  it('محدودکننده نرخ مسیر عمومی: پس از سقف ۶۰ درخواست، ۴۲۹', async () => {
     const B = createTestApp();
     const flood = new Api(B);
     let lastStatus = 0;
@@ -114,7 +114,7 @@ describe('خطاهای کلاینت — خواندن فقط‌مدیر GET /api/
     expect(dataOf<{ window_days: number }>(clamped).window_days).toBe(90);
   });
 
-  it('پنجرهٔ غایب → پیش‌فرض ۷ روز', async () => {
+  it('پنجره غایب → پیش‌فرض ۷ روز', async () => {
     const mgr = await asRole(A, 'manager');
     const res = await mgr.get('/api/client-errors');
     expect(dataOf<{ window_days: number }>(res).window_days).toBe(7);

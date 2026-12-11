@@ -23,7 +23,7 @@ describe('/ — کارکنان: CRUD + ورود با رمز', () => {
     manager = await asRole(A, 'manager');
   });
 
-  it('لیست کارکنان فعال — ۴ نفر seed: سه‌گانهٔ بالینی با حذف شد (تصمیم کاربر)', async () => {
+  it('لیست کارکنان فعال — ۴ نفر seed: سه‌گانه بالینی با حذف شد (تصمیم کاربر)', async () => {
     const res = await manager.get('/api/staff');
     expect(res.status).toBe(200);
     const items = (res.body as { data: Array<{ id: string; fullName?: string; full_name?: string }> }).data;
@@ -118,7 +118,7 @@ describe('ساعات کاری هفتگی', () => {
     manager = await asRole(A, 'manager');
   });
 
-  it('ثبت بازهٔ کاری — 201 با camelCase', async () => {
+  it('ثبت بازه کاری — 201 با camelCase', async () => {
     const res = await manager.post('/api/working-hours', {
       staff_id: ALI_ID,
       weekday: 0,
@@ -132,21 +132,21 @@ describe('ساعات کاری هفتگی', () => {
     expect(wh.endMinute).toBe(720);
   });
 
-  it('بازهٔ نامعتبر (پایان قبل از شروع) — 400', async () => {
+  it('بازه نامعتبر (پایان قبل از شروع) — 400', async () => {
     const res = await manager.post('/api/working-hours', {
       staff_id: ALI_ID, weekday: 0, start_minute: 600, end_minute: 540
     });
     expect(res.status).toBe(400);
   });
 
-  it('دقیقه خارج از شبکهٔ ۱۵ دقیقه‌ای — 400', async () => {
+  it('دقیقه خارج از شبکه ۱۵ دقیقه‌ای — 400', async () => {
     const res = await manager.post('/api/working-hours', {
       staff_id: ALI_ID, weekday: 1, start_minute: 9 * 60 + 7, end_minute: 12 * 60
     });
     expect(res.status).toBe(400);
   });
 
-  it('جایگزینی کامل هفتهٔ یک همکار (bulk)', async () => {
+  it('جایگزینی کامل هفته یک همکار (bulk)', async () => {
     const res = await manager.put(`/api/working-hours/staff/${MARYAM_ID}`, {
       items: [
         { weekday: 0, start_minute: 8 * 60, end_minute: 11 * 60 },
@@ -210,7 +210,7 @@ describe('تنظیمات مرکز', () => {
     expect((data.clinicName ?? data.clinic_name) ?? '').toContain('آزمون');
   });
 
-  it('ساعات کاری مرکز: PUT + apply-to-all → ساعات همهٔ همکاران پر می‌شود', async () => {
+  it('ساعات کاری مرکز: PUT + apply-to-all → ساعات همه همکاران پر می‌شود', async () => {
     const put = await manager.put('/api/settings/center-hours', {
       items: [{ weekday: 0, startMinute: 9 * 60, endMinute: 14 * 60 }]
     });
@@ -252,10 +252,10 @@ describe('اعلان‌های مدیر', () => {
     expect(pubItems.map((a) => a.id)).not.toContain(id);
   });
 
-  it('اعلان صفحهٔ ورود (show_login) در public ظاهر می‌شود', async () => {
+  it('اعلان صفحه ورود (show_login) در public ظاهر می‌شود', async () => {
     const created = await manager.post('/api/announcements', {
       title: 'بنر ورود آزمون',
-      body: 'این بنر روی صفحهٔ ورود دیده می‌شود',
+      body: 'این بنر روی صفحه ورود دیده می‌شود',
       show_login: true
     });
     const id = (created.body as { data: { id: string } }).data.id;
@@ -298,7 +298,7 @@ describe('اعلان‌های مدیر', () => {
   });
 });
 
-describe('حضور روزانهٔ همکاران (فقط امروز)', () => {
+describe('حضور روزانه همکاران (فقط امروز)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let secretary: Api;
@@ -325,7 +325,7 @@ describe('حضور روزانهٔ همکاران (فقط امروز)', () => {
     expect(day.status).toBe(200);
   });
 
-  it('ثبت دیروز — 400 (قاعدهٔ فقط-امروز)', async () => {
+  it('ثبت دیروز — 400 (قاعده فقط-امروز)', async () => {
     const today = tehranTodayYmd();
     const yesterday = new Date(Date.parse(today) - 24 * 3600 * 1000).toISOString().slice(0, 10);
     const res = await manager.put('/api/staff-attendance', {
@@ -376,7 +376,7 @@ describe('سقف‌بندی خواندن حضور همکاران — درمان�
     expect(items.every((r) => r.staffId === ALI_ID)).toBe(true);
   });
 
-  it('خلاصهٔ روز توسط درمانگر — فقط خودش: totalActiveStaff=۱ و غایبِ دیگری دیده نمی‌شود', async () => {
+  it('خلاصه روز توسط درمانگر — فقط خودش: totalActiveStaff=۱ و غایبِ دیگری دیده نمی‌شود', async () => {
     const res = await ali.get(`/api/staff-attendance/day-summary?date=${today}`);
     expect(res.status).toBe(200);
     const s = (res.body as { data: { present: number; absent: number; totalActiveStaff: number; unmarked: number } }).data;
@@ -386,7 +386,7 @@ describe('سقف‌بندی خواندن حضور همکاران — درمان�
     expect(s.unmarked).toBe(0);
   });
 
-  it('خلاصهٔ بازه توسط درمانگر — فقط ردیف خودش', async () => {
+  it('خلاصه بازه توسط درمانگر — فقط ردیف خودش', async () => {
     const res = await ali.get(`/api/staff-attendance/range-summary?from=${today}&to=${today}`);
     expect(res.status).toBe(200);
     const items = (res.body as { data: Array<{ staffId: string; present: number; absent: number }> }).data;
@@ -396,7 +396,7 @@ describe('سقف‌بندی خواندن حضور همکاران — درمان�
     expect(items[0].absent).toBe(0);
   });
 
-  it('دفتر (مدیر) — دست کامل: هر دو همکار در لیست و خلاصهٔ روز', async () => {
+  it('دفتر (مدیر) — دست کامل: هر دو همکار در لیست و خلاصه روز', async () => {
     const list = await manager.get(`/api/staff-attendance?from=${today}&to=${today}`);
     expect(list.status).toBe(200);
     const items = (list.body as { data: Array<{ staffId: string }> }).data;
@@ -484,7 +484,7 @@ describe('/ — داشبورد و گزارش‌ها', () => {
     manager = await asRole(A, 'manager');
   });
 
-  it('dashboard/today — شکل کارت‌ها با دادهٔ واقعی نوبت', async () => {
+  it('dashboard/today — شکل کارت‌ها با داده واقعی نوبت', async () => {
     const today = tehranTodayYmd();
     const s = await createStudent(manager);
     await manager.post('/api/appointments', apptBody(ALI_ID, `${today}T07:00:00.000Z`, 30, [s.id]));
@@ -497,17 +497,17 @@ describe('/ — داشبورد و گزارش‌ها', () => {
     expect(cards.perStaff.some((p) => p.staffId === ALI_ID && p.total >= 1)).toBe(true);
   });
 
-  it('dashboard/summary بازهٔ یک‌ماهه — 200', async () => {
+  it('dashboard/summary بازه یک‌ماهه — 200', async () => {
     const res = await manager.get('/api/dashboard/summary?from=2030-01-01&to=2030-01-31');
     expect(res.status).toBe(200);
   });
 
-  it('dashboard/summary بازهٔ معکوس — 400', async () => {
+  it('dashboard/summary بازه معکوس — 400', async () => {
     const res = await manager.get('/api/dashboard/summary?from=2030-01-31&to=2030-01-01');
     expect(res.status).toBe(400);
   });
 
-  it('reports بازهٔ معتبر — 200 برای مدیر', async () => {
+  it('reports بازه معتبر — 200 برای مدیر', async () => {
     const res = await manager.get('/api/reports?from=2030-01-01&to=2030-01-31');
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('data');

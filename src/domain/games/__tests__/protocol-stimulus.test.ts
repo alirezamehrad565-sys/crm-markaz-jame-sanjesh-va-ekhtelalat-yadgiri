@@ -30,7 +30,7 @@ import type { ScoredAttempt } from '../pure';
 
 
 describe('پروتکل نسخه‌دار گو/نوگو', () => {
-  it('نسخهٔ پروتکل semver و شناسهٔ ثابت دارد', () => {
+  it('نسخه پروتکل semver و شناسه ثابت دارد', () => {
     expect(PROTOCOL_VERSION).toBe('1.1.0');
     expect(/^\d+\.\d+\.\d+$/.test(PROTOCOL_VERSION)).toBe(true);
     expect(PROTOCOL_ID).toBe('gonogo-standard');
@@ -59,7 +59,7 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(teen.age_out_of_band).toBe(true);
   });
 
-  it('هر پارامتر در هر (حالت×باند) مقدار + مبنا + وضعیت تأیید دارد — هیچ خانهٔ تهی', () => {
+  it('هر پارامتر در هر (حالت×باند) مقدار + مبنا + وضعیت تأیید دارد — هیچ خانه تهی', () => {
     for (const mode of ['training', 'assessment'] as const) {
       for (const band of ['4-6', '7-12'] as const) {
         const p = protocolFor(mode, band);
@@ -90,7 +90,7 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(t.behavior.instruction_style).toBe('playful');
   });
 
-  it('باند ۴–۶ پنجرهٔ پاسخ بلندتر و مقیاس محرک بزرگ‌تر از ۷–۱۲ دارد', () => {
+  it('باند ۴–۶ پنجره پاسخ بلندتر و مقیاس محرک بزرگ‌تر از ۷–۱۲ دارد', () => {
     const y = protocolFor('training', '4-6').params;
     const o = protocolFor('training', '7-12').params;
     expect(y.response_window_go_ms.value).toBeGreaterThan(o.response_window_go_ms.value);
@@ -112,7 +112,7 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(protocolFor('assessment', '7-12').params.feedback_ms.value).toBe(2000);
   });
 
-  it('ارزیابی بلوک‌های استاندارد و پنجرهٔ ثابت دارد؛ سازگاری در ارزیابی ممنوع', () => {
+  it('ارزیابی بلوک‌های استاندارد و پنجره ثابت دارد؛ سازگاری در ارزیابی ممنوع', () => {
     const a = protocolFor('assessment', '7-12');
     expect(a.params.assessment_blocks.value).toBeGreaterThanOrEqual(2);
     expect(a.behavior.adaptive).toBe(false);
@@ -146,7 +146,7 @@ describe('مولد محرک seed-دار', () => {
     expect(a.go_count).toBe(54);
   });
 
-  it('seed متفاوت → دنبالهٔ متفاوت (ریتم قابل حفظ‌کردن نمی‌سازد)', () => {
+  it('seed متفاوت → دنباله متفاوت (ریتم قابل حفظ‌کردن نمی‌سازد)', () => {
     const a = generateSequence(OPTS);
     const b = generateSequence({ ...OPTS, seed: 'جلسه-۱۲۴' });
     expect(JSON.stringify(a.trials.map((t) => t.kind))).not.toBe(JSON.stringify(b.trials.map((t) => t.kind)));
@@ -223,7 +223,7 @@ function s(partial: Partial<ScoredAttempt>): ScoredAttempt {
   };
 }
 
-describe('فرمول‌های درصدی گو/نوگو با قاعدهٔ دامنهٔ صفر', () => {
+describe('فرمول‌های درصدی گو/نوگو با قاعده دامنه صفر', () => {
   const REF: ScoredAttempt[] = [
     s({ isGo: true, correct: true }), s({ isGo: true, correct: true, rtMs: 500 }),
     s({ isGo: true, correct: true, rtMs: 700 }), s({ isGo: true, correct: true, rtMs: 900 }),
@@ -244,7 +244,7 @@ describe('فرمول‌های درصدی گو/نوگو با قاعدهٔ دام�
     expect(computeMetricValue('omission', REF)).toBe(2);
   });
 
-  it('دامنهٔ صفر → null، نه صفرِ ساختگی', () => {
+  it('دامنه صفر → null، نه صفرِ ساختگی', () => {
     const onlyGo = [s({ isGo: true, correct: true })];
     const onlyNogo = [s({ isGo: false, correct: true })];
     expect(commissionPctOf(onlyGo)).toBeNull();
@@ -300,7 +300,7 @@ const GATE_CTX = { metricIds: new Set(['accuracy_gonogo']), goalIds: new Set(['i
 const DOSE = { days_per_week: 3, minutes: 10, max_missions_per_day: 1, min_weeks: 4 };
 
 describe('گیت انتشار دو حالت مستقل', () => {
-  it('تمرین بدون mode (بستهٔ قدیمی) همچنان سبز می‌گذرد — سازگاری کامل', () => {
+  it('تمرین بدون mode (بسته قدیمی) همچنان سبز می‌گذرد — سازگاری کامل', () => {
     expect(runPublishGates(bodyOf({}), DOSE, 'B', GATE_CTX)).toEqual([]);
   });
 
@@ -309,7 +309,7 @@ describe('گیت انتشار دو حالت مستقل', () => {
     expect(errs.some((e) => e.rule === 'protocol')).toBe(true);
   });
 
-  it('ارزیابی با پروتکل نسخهٔ ناهم‌خوان رد می‌شود', () => {
+  it('ارزیابی با پروتکل نسخه ناهم‌خوان رد می‌شود', () => {
     const errs = runPublishGates(
       bodyOf({ mode: 'assessment', protocol: { id: PROTOCOL_ID, version: '0.0.1' } }),
       DOSE, 'B', GATE_CTX
@@ -317,7 +317,7 @@ describe('گیت انتشار دو حالت مستقل', () => {
     expect(errs.some((e) => e.rule === 'protocol')).toBe(true);
   });
 
-  it('ارزیابی با پروتکل هم‌نسخهٔ جاری و آیتم‌های همه‌پروب سبز می‌گذرد', () => {
+  it('ارزیابی با پروتکل هم‌نسخه جاری و آیتم‌های همه‌پروب سبز می‌گذرد', () => {
     const errs = runPublishGates(
       assessmentBody({ mode: 'assessment', protocol: { id: PROTOCOL_ID, version: PROTOCOL_VERSION } }),
       DOSE, 'B', GATE_CTX
@@ -325,7 +325,7 @@ describe('گیت انتشار دو حالت مستقل', () => {
     expect(errs).toEqual([]);
   });
 
-  it('آیتم آموزشی در بستهٔ ارزیابی رد می‌شود — اجرای ارزیابی هرگز بازخورد ندارد', () => {
+  it('آیتم آموزشی در بسته ارزیابی رد می‌شود — اجرای ارزیابی هرگز بازخورد ندارد', () => {
     const errs = runPublishGates(
       bodyOf({ mode: 'assessment', protocol: { id: PROTOCOL_ID, version: PROTOCOL_VERSION } }),
       DOSE, 'B', GATE_CTX

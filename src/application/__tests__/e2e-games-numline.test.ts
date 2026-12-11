@@ -24,7 +24,7 @@ function numlineBody() {
   return {
     package_id: 'numline1',
     version: '1.0.0',
-    title_fa: 'حس عدد — جادهٔ عددها',
+    title_fa: 'حس عدد — جاده عددها',
     evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 },
     body: {
@@ -35,7 +35,7 @@ function numlineBody() {
       missions: [{
         id: 'numline_v1', game: 'numline', goal: 'numline', metric: 'pct_error_numline',
         metrics: ['pct_error_numline', 'accuracy_numline'],
-        title: 'جادهٔ عددها',
+        title: 'جاده عددها',
         items: [
           train('ta1', 'a', 3), train('ta2', 'a', 7), train('ta3', 'a', 1), train('ta4', 'a', 9),
           train('ta5', 'a', 5), train('ta6', 'a', 2), train('ta7', 'a', 8), train('ta8', 'a', 6),
@@ -62,7 +62,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('خط عددی «جادهٔ عددها» — زنجیرهٔ کامل کودک', () => {
+describe('خط عددی «جاده عددها» — زنجیره کامل کودک', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -99,18 +99,18 @@ describe('خط عددی «جادهٔ عددها» — زنجیرهٔ کامل ک
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('start: مرحلهٔ ۱ «جادهٔ کوچک» با انتخاب آیتم‌های همان جاده — کلاینت هیچ کلیدی نمی‌بیند', async () => {
+  it('start: مرحله ۱ «جاده کوچک» با انتخاب آیتم‌های همان جاده — کلاینت هیچ کلیدی نمی‌بیند', async () => {
     const st = dataOf<Record<string, unknown>>(await anon.post(`/api/m/${link.token}/start`, {}));
     expect(st.playGame).toBe('numline');
     const stage = st.playStage as { id: string; title_fa: string; total: number; index: number };
     expect(stage.id).toBe('s1');
-    expect(stage.title_fa).toBe('جادهٔ کوچک');
+    expect(stage.title_fa).toBe('جاده کوچک');
     expect(st.playHint ?? null).toBeNull();
     const html = await (await A.app.request(`/m/${link.token}`, {}, A.env as never)).text();
     expect(html).toContain('data-kind="numline"');
   });
 
-  it('nextItem: فقط آیتم‌های جادهٔ s1 — مجموع ۱۰ (۸ آموزش + ۲ پروب)؛ بدون correct/tolerance', async () => {
+  it('nextItem: فقط آیتم‌های جاده s1 — مجموع ۱۰ (۸ آموزش + ۲ پروب)؛ بدون correct/tolerance', async () => {
     const first = dataOf<{ item: Record<string, unknown>; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link.token}/next-item`));
     expect(first.item?.id).toBe('ta1');
@@ -152,7 +152,7 @@ describe('خط عددی «جادهٔ عددها» — زنجیرهٔ کامل ک
     expect(again.message).toBe('دقیقاً همان‌جا! آفرین.');
   });
 
-  it('finish: سنجه‌های خط عددی + ستارهٔ مرحله + دعوت جادهٔ بعد — همه از خلاصهٔ محاسبه‌شده', async () => {
+  it('finish: سنجه‌های خط عددی + ستاره مرحله + دعوت جاده بعد — همه از خلاصه محاسبه‌شده', async () => {
     const tk = link.token;
     for (const id of ['ta2', 'ta3', 'ta4', 'ta5', 'ta6', 'ta7', 'ta8', 'pa2']) {
       const num = { ta2: 7, ta3: 1, ta4: 9, ta5: 5, ta6: 2, ta7: 8, ta8: 6, pa2: 8 }[id];
@@ -162,16 +162,16 @@ describe('خط عددی «جادهٔ عددها» — زنجیرهٔ کامل ک
       await anon.post(`/api/m/${tk}/finish`, { session_evidence: { pause_count: 0, pause_total_ms: 0 } }));
     expect(fin.state.state).toBe('child_done');
     const res = fin.state.playStageResult;
-    expect(res?.title_fa).toBe('جادهٔ کوچک');
+    expect(res?.title_fa).toBe('جاده کوچک');
     expect(res?.stars).toBe(3);
     expect(res?.passed).toBe(true);
-    expect(res?.next_title_fa).toBe('جادهٔ شهر');
+    expect(res?.next_title_fa).toBe('جاده شهر');
     const byId = Object.fromEntries(fin.metrics.map((x) => [x.metricId, x.value]));
     expect(byId['pct_error_numline']).toBe(0);
     expect(byId['accuracy_numline']).toBe(100);
   });
 
-  it('جلسهٔ بعد: جادهٔ شهر باز می‌شود — تاریخچهٔ مرحله از خلاصهٔ جلسه‌ها خوانده می‌شود', async () => {
+  it('جلسه بعد: جاده شهر باز می‌شود — تاریخچه مرحله از خلاصه جلسه‌ها خوانده می‌شود', async () => {
     const m2 = await mgr.post('/api/games/missions', {
       prescription_id: rxId, mission_ref: 'numline_v1', scheduled_for: todayYmd()
     });
@@ -180,7 +180,7 @@ describe('خط عددی «جادهٔ عددها» — زنجیرهٔ کامل ک
     const st = dataOf<{ playStage?: { id: string; title_fa: string } }>(
       await anon.post(`/api/m/${link2.token}/start`, {}));
     expect(st.playStage?.id).toBe('s2');
-    expect(st.playStage?.title_fa).toBe('جادهٔ شهر');
+    expect(st.playStage?.title_fa).toBe('جاده شهر');
     const first = dataOf<{ item: { id: string }; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link2.token}/next-item`));
     if (first.progress.total !== 18) console.error('DEBUG next:', JSON.stringify(first.progress));

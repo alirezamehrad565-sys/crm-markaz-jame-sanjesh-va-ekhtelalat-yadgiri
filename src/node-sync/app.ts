@@ -156,7 +156,7 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       return c.json(
         {
           error: 'NODE_DOMAIN_FORBIDDEN',
-          message: 'دامنهٔ درخواستی بیرون فهرست سفید pull است',
+          message: 'دامنه درخواستی بیرون فهرست سفید pull است',
           details: { domains: unknownDomains }
         },
         403
@@ -207,7 +207,7 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       return c.json(
         {
           error: 'NODE_DOMAIN_FORBIDDEN',
-          message: 'دامنهٔ درخواستی بیرون فهرست سفید reconcile است',
+          message: 'دامنه درخواستی بیرون فهرست سفید reconcile است',
           details: { domains: unknownDomains }
         },
         400
@@ -246,7 +246,7 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
 
     const contentLength = Number.parseInt(c.req.header('content-length') ?? '0', 10) || 0;
     if (contentLength > NODE_PUSH_BODY_MAX_BYTES) {
-      return c.json({ error: 'NODE_BODY_TOO_LARGE', message: 'حجم بدنهٔ push بیش از حد مجاز است' }, 400);
+      return c.json({ error: 'NODE_BODY_TOO_LARGE', message: 'حجم بدنه push بیش از حد مجاز است' }, 400);
     }
 
     await stampNodePushAttempt(db, node.node_code, at);
@@ -259,7 +259,7 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       return c.json(
         {
           error: 'NODE_DOMAIN_FORBIDDEN',
-          message: 'دامنهٔ ارسالی بیرون فهرست سفید push است — دادهٔ بالینی هرگز از میز خارج نمی‌شود',
+          message: 'دامنه ارسالی بیرون فهرست سفید push است — داده بالینی هرگز از میز خارج نمی‌شود',
           details: { domains: unknownDomains }
         },
         403
@@ -446,7 +446,7 @@ export function renderNodesMapHtml(map: CentralNodesMapPayload): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نقشهٔ معماری — مرکز و نودها</title>
+<title>نقشه معماری — مرکز و نودها</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -480,16 +480,16 @@ export function renderNodesMapHtml(map: CentralNodesMapPayload): string {
 <body>
 <main>
   <header>
-    <h1>نقشهٔ معماری — مرکز ↔ نودها</h1>
-    <div class="meta">نسخهٔ مرکز: ${faDigits(map.center_version)} · لحظهٔ مرکز: ${faCell(map.server_ts)} · گزارشِ فقط-خواندنی است؛ این صفحه هیچ دادهٔ بالینی ندارد.</div>
+    <h1>نقشه معماری — مرکز ↔ نودها</h1>
+    <div class="meta">نسخه مرکز: ${faDigits(map.center_version)} · لحظه مرکز: ${faCell(map.server_ts)} · گزارشِ فقط-خواندنی است؛ این صفحه هیچ داده بالینی ندارد.</div>
   </header>
 
   <h2>مرکز (Cloudflare Worker + D1)</h2>
   <section class="center">
     <span class="tag">مرکز</span>
-    <div>نسخهٔ ${faDigits(map.center_version)}</div>
+    <div>نسخه ${faDigits(map.center_version)}</div>
     <div class="bar"><i style="width: ${faDigits(String(Math.min(100, Math.max(worstPercent, 1))))}%"></i></div>
-    <div class="meta">سهمیهٔ روز (${faDigits(map.quota.day)}): درخواست‌ها ${faDigits(String(map.quota.percent_requests))}٪ · سطرنویسی ${faDigits(String(map.quota.percent_rows_written))}٪ · سطرخوانی ${faDigits(String(map.quota.percent_rows_read))}٪ — <span class="${levelChip.cls}">${levelChip.label}</span></div>
+    <div class="meta">سهمیه روز (${faDigits(map.quota.day)}): درخواست‌ها ${faDigits(String(map.quota.percent_requests))}٪ · سطرنویسی ${faDigits(String(map.quota.percent_rows_written))}٪ · سطرخوانی ${faDigits(String(map.quota.percent_rows_read))}٪ — <span class="${levelChip.cls}">${levelChip.label}</span></div>
   </section>
   <div class="connector" aria-hidden="true"></div>
 
@@ -504,9 +504,9 @@ ${nodeRows}
       <li><span class="chip ok">هم‌گام</span> سبز — آخرین تماس نود با مرکز کمتر از ۲۴ ساعت پیش است.</li>
       <li><span class="chip warn">بی‌تماس / در انتظار</span> زرد — بیش از ۲۴ ساعت تماس نبوده، نود هنوز هرگز تماس نگرفته، یا رکوردی در انتظار push است.</li>
       <li><span class="chip bad">باطل / خطا</span> قرمز — نود از پنل مرکز باطل شده است. (وضعیت «خطا»ی سمت نود هنوز به مرکز آینه نمی‌شود؛ قرمزِ امروز فقط «باطل‌شده» را نشان می‌دهد.)</li>
-      <li>نوار سهمیهٔ مرکز با رنگ سطح مصرف (سبز عادی / زرد ۸۰٪+ / قرمز ۹۵٪+) رنگ می‌شود.</li>
+      <li>نوار سهمیه مرکز با رنگ سطح مصرف (سبز عادی / زرد ۸۰٪+ / قرمز ۹۵٪+) رنگ می‌شود.</li>
     </ul>
-    <div class="note">ستون‌های «در انتظار push» و «آشتی‌ساز» فعلاً «—» می‌مانند: آینهٔ وضعیت سینک فقط روی دستگاهِ خود شعبه ذخیره می‌شود و به مرکز ارسال نمی‌شود (قرارداد rust-f14) — مرکز فقط مُهر تماس‌های واقعی (pull/push) را از رجیستری می‌داند.</div>
+    <div class="note">ستون‌های «در انتظار push» و «آشتی‌ساز» فعلاً «—» می‌مانند: آینه وضعیت سینک فقط روی دستگاهِ خود شعبه ذخیره می‌شود و به مرکز ارسال نمی‌شود (قرارداد rust-f14) — مرکز فقط مُهر تماس‌های واقعی (pull/push) را از رجیستری می‌داند.</div>
   </section>
 </main>
 </body>

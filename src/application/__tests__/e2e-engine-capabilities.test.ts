@@ -3,14 +3,14 @@ import { createTestApp, Api } from '../../test/harness';
 import { APP_VERSION } from '@core/version';
 import { ENGINE_PUBLIC_API_MAP } from '../engine-capabilities';
 
-describe('پایانهٔ قابلیت‌های موتور — GET /api/engine/capabilities (عمومی)', () => {
+describe('پایانه قابلیت‌های موتور — GET /api/engine/capabilities (عمومی)', () => {
   let A: ReturnType<typeof createTestApp>;
 
   beforeAll(() => {
     A = createTestApp();
   });
 
-  it('بدون نشست ۲۰۰ می‌گیرد: ok، نسخهٔ یکتا، server_ts و نقشهٔ api کامل', async () => {
+  it('بدون نشست ۲۰۰ می‌گیرد: ok، نسخه یکتا، server_ts و نقشه api کامل', async () => {
     const anon = new Api(A);
     const res = await anon.get('/api/engine/capabilities');
     expect(res.status).toBe(200);
@@ -44,7 +44,7 @@ describe('پایانهٔ قابلیت‌های موتور — GET /api/engine/ca
     expect(nodeSync.status).toBe(401);
   });
 
-  it('نسخهٔ /health و پایانهٔ قابلیت‌ها همیشه یکی است (یک حقیقت، دو مسیر)', async () => {
+  it('نسخه /health و پایانه قابلیت‌ها همیشه یکی است (یک حقیقت، دو مسیر)', async () => {
     const anon = new Api(A);
     const caps = await anon.get('/api/engine/capabilities');
     const health = await anon.get('/health');

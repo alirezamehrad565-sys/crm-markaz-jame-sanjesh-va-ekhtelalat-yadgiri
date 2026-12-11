@@ -53,7 +53,7 @@ describe('پشتیبان‌گیری — وضعیت و خروجی', () => {
 });
 
 describe('پشتیبان‌گیری — بررسی فایل (inspect)', () => {
-  it('خلاصهٔ فایل سالم را تأیید می‌کند', async () => {
+  it('خلاصه فایل سالم را تأیید می‌کند', async () => {
     const t = createTestApp();
     const api = await asRole(t, 'manager');
     const backup = (await api.get('/api/backup/export')).body;
@@ -79,8 +79,8 @@ describe('پشتیبان‌گیری — بررسی فایل (inspect)', () => {
   });
 });
 
-describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رفت‌وبرگشت)', () => {
-  it('دادهٔ حذف‌شده را برمی‌گرداند و دادهٔ تازه را پاک می‌کند (شناسه‌ها ثابت)', async () => {
+describe('پشتیبان‌گیری — بازیابی کامل (چرخه رفت‌وبرگشت)', () => {
+  it('داده حذف‌شده را برمی‌گرداند و داده تازه را پاک می‌کند (شناسه‌ها ثابت)', async () => {
     const t = createTestApp();
     const manager = await asRole(t, 'manager');
 
@@ -134,7 +134,7 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
     expect((students.body as { data: unknown[] }).data.length).toBeGreaterThan(0);
   });
 
-  it('چرخهٔ کلید خارجی (جداول درهم‌پیوسته) را هم بازیابی می‌کند', async () => {
+  it('چرخه کلید خارجی (جداول درهم‌پیوسته) را هم بازیابی می‌کند', async () => {
     const t = createTestApp();
     t.sql.exec(`
       CREATE TABLE zz_cycle_a (id TEXT PRIMARY KEY, b_id TEXT NOT NULL REFERENCES zz_cycle_b(id));
@@ -208,7 +208,7 @@ describe('پشتیبان‌گیری — رگرسیون‌های بازیابی �
     expect((t.sql.prepare('SELECT COUNT(*) AS c FROM zz_many_child').get() as { c: number }).c).toBe(1);
   });
 
-  it('تاریخچهٔ مهاجرت‌های D1 (d1_migrations) در بازیابی دست نمی‌خورد', async () => {
+  it('تاریخچه مهاجرت‌های D1 (d1_migrations) در بازیابی دست نمی‌خورد', async () => {
     const t = createTestApp();
     t.sql.exec(`
       CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
@@ -391,7 +391,7 @@ describe('ارسال پشتیبان به بله — مکانیک ارسال', ()
     expect((res.body as { message?: string }).message).toContain('توکن ربات بله');
   });
 
-  it('خطای شبکهٔ بله برای یک مقصد، بقیه را متوقف نمی‌کند', async () => {
+  it('خطای شبکه بله برای یک مقصد، بقیه را متوقف نمی‌کند', async () => {
     const t = createTestApp(undefined, {
       backupDocumentSender: async (opts) => (opts.chatId === '111111111' ? { ok: false, error: 'BALE_500: boom' } : { ok: true, externalId: 'm9' })
     });
@@ -514,7 +514,7 @@ describe('پشتیبان‌گیری در حضور جدول داخلی _cf_KV ()'
     expect(env.tables._cf_KV).toBeUndefined();
   });
 
-  it('inspect فایل بدون _cf_KV را در پایگاه‌دادهٔ دارای _cf_KV سازگار می‌داند', async () => {
+  it('inspect فایل بدون _cf_KV را در پایگاه‌داده دارای _cf_KV سازگار می‌داند', async () => {
     const t = createTestApp();
     plantCfKv(t);
     const api = await asRole(t, 'manager');
@@ -526,7 +526,7 @@ describe('پشتیبان‌گیری در حضور جدول داخلی _cf_KV ()'
     expect(data.problems).toHaveLength(0);
   });
 
-  it('چرخهٔ رفت‌وبرگشت کامل با _cf_KV حاضر سالم است', async () => {
+  it('چرخه رفت‌وبرگشت کامل با _cf_KV حاضر سالم است', async () => {
     const t = createTestApp();
     plantCfKv(t);
     const manager = await asRole(t, 'manager');

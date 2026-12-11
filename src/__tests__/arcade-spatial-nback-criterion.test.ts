@@ -64,7 +64,7 @@ const nbackRuleOf = (scored: number, correct: number, hits: number): boolean => 
   return acc >= PASS_ACC && hits >= 1;
 };
 
-describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیجهٔ arcade — هستهٔ خالص SpatialNbackCore (قرارداد §۲/§۳)', () => {
+describe('اتصال حافظه مکان (spatial-nback-fa) به پل نتیجه arcade — هسته خالص SpatialNbackCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون stars و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ levelIndex: 6, n: 2, scored: 20, correct: 18, hits: 4, misses: 1, falseAlarms: 1, acc: 18 / 20, passed: true, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -79,7 +79,7 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی دوپشتی مرحلهٔ ۶: scored ۲۰ و درست ۱۸ با ۴ ضربه و یک هشدار کاذب — score_raw ۱۸ و passed ۱', () => {
+  test('طلایی دوپشتی مرحله ۶: scored ۲۰ و درست ۱۸ با ۴ ضربه و یک هشدار کاذب — score_raw ۱۸ و passed ۱', () => {
     expect(core.LEVELS[5].n).toBe(2);
     expect(core.LEVELS[5].trials).toBe(22);
     const payload = core.buildPayload({
@@ -134,7 +134,7 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('دو شاخهٔ ناگذر: دقت زیر ۰٫۸ و دقت بالای ۰٫۸ بدون هیچ ضربه — passed ۰', () => {
+  test('دو شاخه ناگذر: دقت زیر ۰٫۸ و دقت بالای ۰٫۸ بدون هیچ ضربه — passed ۰', () => {
     const lowAcc = nbackRuleOf(18, 10, 2);
     expect(lowAcc).toBe(false);
     const lowPayload = core.buildPayload({
@@ -184,7 +184,7 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
     expect(JSON.stringify(payload)).not.toContain('undefined');
   });
 
-  test('جدول LEVELS: شش مرحله با n از ۱ به ۲ و scored = trials − n در دامنهٔ ۱ تا ۲۰۰', () => {
+  test('جدول LEVELS: شش مرحله با n از ۱ به ۲ و scored = trials − n در دامنه ۱ تا ۲۰۰', () => {
     expect(core.LEVELS.length).toBe(6);
     expect(core.LEVELS.map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2]);
     expect(core.LEVELS.map((l) => l.trials - l.n)).toEqual([11, 13, 14, 16, 18, 20]);
@@ -197,7 +197,7 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
     }
   });
 
-  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی دوپشتی برقرار است', () => {
+  test('مرزهای دامنه اسکیمای routes.ts روی طلایی دوپشتی برقرار است', () => {
     const golden = core.buildPayload({ levelIndex: 6, n: 2, scored: 20, correct: 18, hits: 4, misses: 1, falseAlarms: 1, acc: 0.9, passed: true, ageYears: 9 });
     expect(golden.metrics.nb_n_level).toBeGreaterThanOrEqual(1);
     expect(golden.metrics.nb_n_level).toBeLessThanOrEqual(2);
@@ -231,18 +231,18 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
   });
 });
 
-describe('پلهٔ نرم‌کن کودک حافظهٔ مکان (CL-4) — نردبان سن ≤۷ و نگاشت سطح گزارش', () => {
-  test('پلهٔ آرام: میان‌پلهٔ n=1 با ۱۶ آزمود و ISI ۲۴۰۰ تا ۳۰۰۰ — عین پین سند CL-4', () => {
-    expect(core.SOFT_LEVEL).toEqual({ n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' });
+describe('پله نرم‌کن کودک حافظه مکان (CL-4) — نردبان سن ≤۷ و نگاشت سطح گزارش', () => {
+  test('پله آرام: میان‌پله n=1 با ۱۶ آزمود و ISI ۲۴۰۰ تا ۳۰۰۰ — عین پین سند CL-4', () => {
+    expect(core.SOFT_LEVEL).toEqual({ n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' });
     expect(core.SOFT_LEVEL.n).toBeGreaterThanOrEqual(1);
     expect(core.SOFT_LEVEL.n).toBeLessThanOrEqual(2);
     const scored = core.SOFT_LEVEL.trials - core.SOFT_LEVEL.n;
     expect(scored).toBeGreaterThanOrEqual(1);
     expect(scored).toBeLessThanOrEqual(200);
-    expect(spatialNbackJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };");
+    expect(spatialNbackJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };");
   });
 
-  test('نردبان سن ≤۷: هفت گام با پلهٔ آرام میان مرحلهٔ ۲ و ۳ — شش مرحلهٔ پایه بدون تغییر جابه‌جا نمی‌شوند', () => {
+  test('نردبان سن ≤۷: هفت گام با پله آرام میان مرحله ۲ و ۳ — شش مرحله پایه بدون تغییر جابه‌جا نمی‌شوند', () => {
     const child = core.levelsForAge(6);
     expect(child).toHaveLength(7);
     expect(child[0]).toBe(core.LEVELS[0]);
@@ -258,7 +258,7 @@ describe('پلهٔ نرم‌کن کودک حافظهٔ مکان (CL-4) — نر�
     expect(core.levelsForAge(7)).toHaveLength(7);
   });
 
-  test('سن >۷ یا نامعلوم: نردبان دقیقاً همان شش مرحلهٔ امروز است', () => {
+  test('سن >۷ یا نامعلوم: نردبان دقیقاً همان شش مرحله امروز است', () => {
     expect(core.levelsForAge(8)).toBe(core.LEVELS);
     expect(core.levelsForAge(15)).toBe(core.LEVELS);
     expect(core.levelsForAge(null)).toBe(core.LEVELS);
@@ -268,7 +268,7 @@ describe('پلهٔ نرم‌کن کودک حافظهٔ مکان (CL-4) — نر�
     expect(core.levelsForAge(8).map((l) => l.trials)).toEqual([12, 14, 16, 18, 20, 22]);
   });
 
-  test('نگاشت سطح گزارش: شش مرحلهٔ پایه در هر دو باند ۱ تا ۶ می‌مانند و پلهٔ آرام درون کران اسکیما می‌نشیند', () => {
+  test('نگاشت سطح گزارش: شش مرحله پایه در هر دو باند ۱ تا ۶ می‌مانند و پله آرام درون کران اسکیما می‌نشیند', () => {
     const child = core.levelsForAge(6);
     expect(child.map((_, i) => core.reportLevelIndex(child, i))).toEqual([1, 2, 2, 3, 4, 5, 6]);
     expect(core.LEVELS.map((_, i) => core.reportLevelIndex(core.LEVELS, i))).toEqual([1, 2, 3, 4, 5, 6]);
@@ -278,7 +278,7 @@ describe('پلهٔ نرم‌کن کودک حافظهٔ مکان (CL-4) — نر�
     }
   });
 
-  test('بارنامهٔ پلهٔ آرام معتبر است: level_index ۲ و nb_n_level ۱ و nb_scored ۱۵ در دامنهٔ اسکیمای routes.ts', () => {
+  test('بارنامه پله آرام معتبر است: level_index ۲ و nb_n_level ۱ و nb_scored ۱۵ در دامنه اسکیمای routes.ts', () => {
     const child = core.levelsForAge(6);
     const softIndex = child.indexOf(core.SOFT_LEVEL);
     const payload = core.buildPayload({

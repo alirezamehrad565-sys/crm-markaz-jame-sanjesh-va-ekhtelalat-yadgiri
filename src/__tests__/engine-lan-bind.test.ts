@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const read = (p: string) => readFileSync(p, 'utf8');
 
 describe('گیت بایند LAN موتور محلی (v1.27.20)', () => {
-  it('پوستهٔ Rust ثابت DEFAULT_BIND=0.0.0.0 دارد و پرچم --bind را به adapter پاس می‌دهد', () => {
+  it('پوسته Rust ثابت DEFAULT_BIND=0.0.0.0 دارد و پرچم --bind را به adapter پاس می‌دهد', () => {
     const rs = read('desktop/src-tauri/src/engine.rs');
     expect(rs).toContain('const DEFAULT_BIND: &str = "0.0.0.0"');
     expect(rs).toMatch(/\.arg\("--port"\)\s*\.arg\(DEFAULT_PORT\.to_string\(\)\)\s*\.arg\("--bind"\)\s*\.arg\(DEFAULT_BIND\)/s);
@@ -25,7 +25,7 @@ describe('گیت بایند LAN موتور محلی (v1.27.20)', () => {
     expect(src).toContain('فایروال ویندوز');
   });
 
-  it('ماژول lan محدودهٔ خصوصی را رعایت می‌کند و لینک-لوکال/لوکال را دور می‌ریزد', () => {
+  it('ماژول lan محدوده خصوصی را رعایت می‌کند و لینک-لوکال/لوکال را دور می‌ریزد', () => {
     const lan = read('scripts/engine/adapter/lan.mjs');
     expect(lan).toContain("'169.254.'");
     expect(lan).toContain("addr.startsWith('127.')");

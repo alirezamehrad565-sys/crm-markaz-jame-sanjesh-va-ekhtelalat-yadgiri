@@ -129,10 +129,10 @@ const MAX_RT_MS = 120000;
 const STALE_SESSION_MS = 6 * 3600 * 1000;
 const STALL_DAYS = 7;
 const SESSION_LINK_TTL_MINUTES = 120;
-/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه) — سه سد کهن
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پله اصلی + خاتمه) — سه سد کهن
    (ترتیب سرویس ۱۸۷۴، اسکیما ۱۲۱، خلاصه ۱۲۲۳۳) هم‌موج گشوده شدند؛ حداقل یک پابرجاست. */
 const SESSION_GROUP_MAX_ITEMS = 6;
-/* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری: بخشش پنج‌ثانیه‌ای پنجرهٔ «صفحهٔ پایان و ارسال» بین
+/* موج ۱.۲۷.۱۷۹ — لایه زمان سروری: بخشش پنج‌ثانیه‌ای پنجره «صفحه پایان و ارسال» بین
    پایان اجرا و وصول گزارش؛ بدون آن هر گزارش سالمِ دیررسِ چندثانیه‌ای ctx_timing_ok=false می‌گرفت. */
 const ARCADE_TIMING_GRACE_MS = 5000;
 const SESSION_ARCADE_URL_PREFIX = '/arcade/';
@@ -282,7 +282,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function upsertMetric(input: { id: string; titleFa: string; unit: RegistryMetric['unit']; higherIsBetter: boolean; source: RegistryMetric['source']; formula: RegistryMetric['formula'] }, actor: AuthContext): Promise<RegistryMetric> {
     const id = input.id.trim();
-    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError('شناسهٔ سنجه باید الگوی لاتین snake_case داشته باشد');
+    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError('شناسه سنجه باید الگوی لاتین snake_case داشته باشد');
     if (ENGINE_ONLY_FORMULAS.includes(input.formula)) {
       throw new ValidationError('سنجه‌های درصدی گو/نوگو از موتور می‌آیند و دستی ثبت نمی‌شوند');
     }
@@ -305,7 +305,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function upsertGoal(input: { id: string; titleFa: string; packageId: string; metricId: string; ageMin?: number | null; ageMax?: number | null }, actor: AuthContext): Promise<RegistryGoal> {
     const id = input.id.trim();
-    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError('شناسهٔ هدف باید الگوی لاتین snake_case داشته باشد');
+    if (!/^[a-z][a-z0-9_]{2,63}$/.test(id)) throw new ValidationError('شناسه هدف باید الگوی لاتین snake_case داشته باشد');
     const metric = await db.queryOne<{ id: string }>(`SELECT id FROM game_metrics WHERE id = ?`, [input.metricId]);
     if (!metric) throw new NotFoundError('سنجه');
     await db.execute(
@@ -340,14 +340,14 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function upsertPackage(input: PackageUpsertInput, actor: AuthContext): Promise<PackageRecord> {
     if (!/^\d+\.\d+\.\d+$/.test(input.version)) throw new ValidationError('نسخه باید شکل semver داشته باشد (مثل 1.0.0)');
-    if (input.body.package_id !== input.packageId) throw new ValidationError('package_id بدنه با شناسهٔ بسته یکی نیست');
+    if (input.body.package_id !== input.packageId) throw new ValidationError('package_id بدنه با شناسه بسته یکی نیست');
     if (!Array.isArray(input.body.missions) || input.body.missions.length === 0) throw new ValidationError('بسته حداقل یک مأموریت لازم دارد');
     const existing = await db.queryOne<{ status: string }>(
       `SELECT status FROM game_packages WHERE id = ? AND version = ?`,
       [input.packageId, input.version]
     );
     if (existing && existing.status !== 'draft') {
-      throw new ConflictError('نسخهٔ منتشرشده تغییرناپذیر است؛ نسخهٔ جدید بسازید');
+      throw new ConflictError('نسخه منتشرشده تغییرناپذیر است؛ نسخه جدید بسازید');
     }
     await db.execute(
       `INSERT INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, updated_at)
@@ -366,7 +366,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
        FROM game_packages WHERE id = ? AND version = ?`,
       [id, version]
     );
-    if (!row) throw new NotFoundError('بستهٔ محتوا');
+    if (!row) throw new NotFoundError('بسته محتوا');
     return packageRowToRecord(row);
   }
 
@@ -387,7 +387,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function publishPackage(packageId: string, version: string, reviewedByStaffId: string | null, actor: AuthContext): Promise<PackageRecord> {
     const record = await loadPackage(packageId, version);
     if (record.status === 'published') return record;
-    if (record.status === 'retired') throw new ConflictError('بستهٔ بازنشسته منتشر نمی‌شود');
+    if (record.status === 'retired') throw new ConflictError('بسته بازنشسته منتشر نمی‌شود');
     const [metrics, goals] = await Promise.all([listMetrics(), listGoals()]);
     const errors = runPublishGates(
       record.body,
@@ -443,9 +443,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
     try {
       pkg = await loadPackage(input.packageId, input.packageVersion);
     } catch {
-      throw new ValidationError('بسته یا نسخهٔ آن یافت نشد');
+      throw new ValidationError('بسته یا نسخه آن یافت نشد');
     }
-    if (pkg.status !== 'published') throw new ValidationError('ارسال به دانش‌آموز فقط از بستهٔ منتشرشده ممکن است');
+    if (pkg.status !== 'published') throw new ValidationError('ارسال به دانش‌آموز فقط از بسته منتشرشده ممکن است');
     const goal = await db.queryOne<{ id: string; package_id: string }>(`SELECT id, package_id FROM game_goals WHERE id = ?`, [input.goalId]);
     if (!goal) throw new NotFoundError('هدف');
     if (goal.package_id !== input.packageId) throw new ValidationError('هدف به این بسته تعلق ندارد');
@@ -751,7 +751,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (executed >= dose.max_missions_per_day) {
       throw new ConflictError('سقف مأموریت‌های امروز پر است؛ پیام پایان آرام نشان داده می‌شود');
     }
-    /* موج ۱.۲۷.۱۷۵ — حکم دور ۴: در نشست چندفعالیتی با دو برش از یک مأموریت (پلهٔ متفاوت)،
+    /* موج ۱.۲۷.۱۷۵ — حکم دور ۴: در نشست چندفعالیتی با دو برش از یک مأموریت (پله متفاوت)،
        صدور برش دوم نباید لینک برش نخست را باطل کند؛ پیش‌فرض رفتار کهن باقی است (صدور = باطل‌کردن لینک‌های قبلی همان مأموریت). */
     if (opts.revokeExistingLinks !== false) {
       await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
@@ -800,7 +800,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       `SELECT id, version, status FROM game_packages WHERE id = ? AND version = ?`, [packageId, version]
     );
     if (!row) throw new NotFoundError('بسته');
-    if (row.status !== 'published') throw new ConflictError('پیش‌نمایش فقط برای بستهٔ منتشرشده است');
+    if (row.status !== 'published') throw new ConflictError('پیش‌نمایش فقط برای بسته منتشرشده است');
     const jti = crypto.randomUUID();
     const token = `${jti}.${randomSecret()}`;
     const expiresAt = new Date(now().getTime() + PREVIEW_TTL_MINUTES * 60 * 1000);
@@ -836,8 +836,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const mode: ProtocolMode = pkg.body.mode ?? 'training';
     const previewStageId = mode === 'training' && pkg.body.stages_enabled !== false ? 's1' : null;
     const snap = protocolSnapshotOf(protocolForAge(mode, null));
-    // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی شد (دستور کارفرما: «مکانیک‌های ستاره/بازخورد حذف بشه») — پیش‌نمایش درمانگر هم
-    // برای kind=scan بی‌سبد ستاره و بی‌حباب بازخورد اجرا می‌شود تا عین تجربهٔ کودک باشد؛ payload و دیگر بانک‌ها دست‌نخورده.
+    // موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها محصول نهایی شد (دستور کارفرما: «مکانیک‌های ستاره/بازخورد حذف بشه») — پیش‌نمایش درمانگر هم
+    // برای kind=scan بی‌سبد ستاره و بی‌حباب بازخورد اجرا می‌شود تا عین تجربه کودک باشد؛ payload و دیگر بانک‌ها دست‌نخورده.
     if (mission.game === 'scan') {
       snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: false };
     }
@@ -1024,7 +1024,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
         snap = { ...snap, params: { ...snap.params, response_window_go_ms: w } };
       }
     }
-    /* موج ۱.۲۷.۱۷۸ — زنجیرهٔ R8-BL: ارزیابی روی پلهٔ ثابتِ رکورد پله‌یابی سنجیده می‌شود.
+    /* موج ۱.۲۷.۱۷۸ — زنجیره R8-BL: ارزیابی روی پله ثابتِ رکورد پله‌یابی سنجیده می‌شود.
        فقط پارامترهای پروتکل هم‌تراز می‌شود؛ پله نه در state می‌آید، نه در صفحه (C1 دست‌نخورده). */
     if (state === 'child_active' && mode === 'assessment' && res.pkg.body.stages_enabled !== false) {
       const calStage = await assessmentCalibrationOf(res);
@@ -1184,11 +1184,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
   }
 
-  /* موج ۱.۲۷.۱۷۸ — رکورد پله‌یابی به‌کودک (نه به‌نسخهٔ تجویز) برای زنجیرهٔ R8-BL:
-     سنجش ارزیابی باید روی پلهٔ ثابتِ ثبت‌شدهٔ تمرین بنشیند و تاریخچهٔ تمرین می‌تواند در نسخهٔ تجویزی دیگر باشد.
-     برش زمانی started_at جلسهٔ ارزیابی: قرارداد «پلهٔ ثابت» از لحظهٔ آغاز سنجش قفل می‌شود و در طول نشست جابه‌جا نمی‌شود.
-     نوع بازی در ستون جدول نیست — از مأموریت‌های بدنهٔ بستهٔ هر تجویز خوانده می‌شود تا فقط هم‌نوع‌ها وارد رکورد شوند.
-     موج نهایی‌ساز r10 — واکشی مشترک برای شکستن الگوی N+1: پرس‌وجوی جلسات و بسته‌ها یک‌بار بیرون حلقهٔ kind انجام می‌شود
+  /* موج ۱.۲۷.۱۷۸ — رکورد پله‌یابی به‌کودک (نه به‌نسخه تجویز) برای زنجیره R8-BL:
+     سنجش ارزیابی باید روی پله ثابتِ ثبت‌شده تمرین بنشیند و تاریخچه تمرین می‌تواند در نسخه تجویزی دیگر باشد.
+     برش زمانی started_at جلسه ارزیابی: قرارداد «پله ثابت» از لحظه آغاز سنجش قفل می‌شود و در طول نشست جابه‌جا نمی‌شود.
+     نوع بازی در ستون جدول نیست — از مأموریت‌های بدنه بسته هر تجویز خوانده می‌شود تا فقط هم‌نوع‌ها وارد رکورد شوند.
+     موج نهایی‌ساز r10 — واکشی مشترک برای شکستن الگوی N+1: پرس‌وجوی جلسات و بسته‌ها یک‌بار بیرون حلقه kind انجام می‌شود
      و پالایش هم‌نوع‌ها در حافظه با stageFindingRowsOfGame خالص (عین رفتار پیشین، از جمله fallback گونوگوی ارجاع ناشناخته). */
   async function stageFindingDataOfChild(childId: string, beforeIso: string): Promise<{ rows: StageChildSessionRow[]; gameOfRef: Map<string, string> }> {
     try {
@@ -1227,9 +1227,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return stageFindingRowsOfGame(rows, gameOfRef, kind);
   }
 
-  /* موج ۱.۲۷.۱۷۸ — کالیبراسیون ارزیابی روی پلهٔ ثابتِ رکورد پله‌یابی (R8-BL).
-     پله هرگز به ارزیابی نمایش داده نمی‌شود (C1 پابرجا) — فقط پارامترهای پروتکل هم‌تراز پلهٔ ثابت می‌شود
-     و برچسب آن در summary_json پایان می‌نشیند تا خط پایهٔ پله‌محور بالاخره رکورد پله داشته باشد. */
+  /* موج ۱.۲۷.۱۷۸ — کالیبراسیون ارزیابی روی پله ثابتِ رکورد پله‌یابی (R8-BL).
+     پله هرگز به ارزیابی نمایش داده نمی‌شود (C1 پابرجا) — فقط پارامترهای پروتکل هم‌تراز پله ثابت می‌شود
+     و برچسب آن در summary_json پایان می‌نشیند تا خط پایه پله‌محور بالاخره رکورد پله داشته باشد. */
   async function assessmentCalibrationOf(res: ResolvedLink): Promise<StageDef | null> {
     try {
       if (res.pkg.body.stages_enabled === false) return null;
@@ -1257,7 +1257,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const band = bandForAge(childAge).band;
     const history = await stageHistoryOf(prescriptionId);
     const progress = stageProgressOfKind(kind, history);
-    /* موج ۱.۲۷.۱۷۸ — R8-BL: سقف مردود=۲ روی پلهٔ جاری، کاهش خودکار یک پله با کف ۱ و سقف باند */
+    /* موج ۱.۲۷.۱۷۸ — R8-BL: سقف مردود=۲ روی پله جاری، کاهش خودکار یک پله با کف ۱ و سقف باند */
     const finding = stageFindingOfKind(kind, band, history);
     const stage = fixedStageId ? stageById(band, fixedStageId, kind) : stageByIndex(band, finding.proposal_index, kind);
     if (!stage) return null;
@@ -1268,7 +1268,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (raw === undefined || raw === null || raw === '') return undefined;
     const v = String(raw).trim();
     if (!SESSION_GROUP_ID_PATTERN.test(v)) {
-      throw new ValidationError('شناسهٔ گروه جلسه باید ۸ تا ۶۴ نویسهٔ لاتین، رقم یا خط تیره باشد');
+      throw new ValidationError('شناسه گروه جلسه باید ۸ تا ۶۴ نویسه لاتین، رقم یا خط تیره باشد');
     }
     return v;
   }
@@ -1301,7 +1301,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (mode === 'training') {
       const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
       stageId = sctx?.stage.id ?? null;
-      /* موج ۱.۲۷.۱۷۵ — پلهٔ پین‌شدهٔ درمانگر بر گزارهٔ خودکار پیشرفت می‌نشیند؛
+      /* موج ۱.۲۷.۱۷۵ — پله پین‌شده درمانگر بر گزاره خودکار پیشرفت می‌نشیند؛
          وجود پله برای kind/باند سنی در createSessionGroup پیش از صدور لینک اعتبارسنجی شده است. */
       if (pinnedStageId) stageId = pinnedStageId;
     }
@@ -1582,7 +1582,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
               value: outcome.value,
               unit: unitFa(outcome.unit),
               takenAt: nowIso,
-              note: `بازی «${mission.title ?? mission.id}» — جلسهٔ بازی ${session.id.slice(0, 8)}${validity === 'partial' ? ' (ناقص)' : ''} — خودکار`
+              note: `بازی «${mission.title ?? mission.id}» — جلسه بازی ${session.id.slice(0, 8)}${validity === 'partial' ? ' (ناقص)' : ''} — خودکار`
             }, actor);
             outcome.injected = true;
           } catch (err) {
@@ -1641,8 +1641,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
         }
       };
     }
-    /* موج ۱.۲۷.۱۷۸ — برچسب کالیبراسیون R8-BL در پایان ارزیابی: خط پایهٔ پله‌محور رکورد پله می‌گیرد.
-      پله از همان برش started_at مشتق می‌شود که پارامترهای اجرا با آن هم‌تراز شده‌اند — قرارداد «پلهٔ ثابت». */
+    /* موج ۱.۲۷.۱۷۸ — برچسب کالیبراسیون R8-BL در پایان ارزیابی: خط پایه پله‌محور رکورد پله می‌گیرد.
+      پله از همان برش started_at مشتق می‌شود که پارامترهای اجرا با آن هم‌تراز شده‌اند — قرارداد «پله ثابت». */
     if (sessionMode === 'assessment' && res.pkg.body.stages_enabled !== false) {
       const calStage = await assessmentCalibrationOf(res);
       if (calStage) {
@@ -1818,7 +1818,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       [childId]
     );
     const missionRefOf = new Map(missionRows.map((m) => [m.id, m.mission_ref]));
-    /* عنوان فارسی مأموریت از بدنهٔ بستهٔ همان ارسال — الگوی listMissions؛ کش per (بسته،نسخه) */
+    /* عنوان فارسی مأموریت از بدنه بسته همان ارسال — الگوی listMissions؛ کش per (بسته،نسخه) */
     const titleCache = new Map<string, Map<string, string>>();
     const missionTitlesOf = async (packageId: string, packageVersion: string): Promise<Map<string, string>> => {
       const key = `${packageId}@${packageVersion}`;
@@ -1994,16 +1994,16 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
     for (const it of items) {
       if (!it || typeof it.ref !== 'string' || it.ref.trim() === '' || it.ref.length > 64) {
-        throw new ValidationError('شناسهٔ فعالیت نامعتبر است');
+        throw new ValidationError('شناسه فعالیت نامعتبر است');
       }
       if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError('اسلات فعالیت باید ۰ تا ۲ باشد');
       if (!Number.isInteger(it.order) || it.order < 0 || it.order > 5) throw new ValidationError('ترتیب فعالیت باید ۰ تا ۵ باشد');
       if (it.stage_id !== undefined && it.stage_id !== null && !STAGE_ID_PATTERN.test(it.stage_id)) {
-        throw new ValidationError('پلهٔ فعالیت باید s1 تا s6 باشد');
+        throw new ValidationError('پله فعالیت باید s1 تا s6 باشد');
       }
     }
     /* موج ۱.۲۷.۱۷۵ — کلید تکراری‌ستیزی حکم دور ۴ (مدل A+C): arcade=ref (قفل تکرار arcade تا موج ۳ حفظ می‌شود)،
-       kind/pkg=ref:stage_id — دو برش از یک تمرین با پلهٔ متفاوت دو آیتم مستقل است؛ هم‌پله یا دو بی‌پله تکراری رد می‌شود. */
+       kind/pkg=ref:stage_id — دو برش از یک تمرین با پله متفاوت دو آیتم مستقل است؛ هم‌پله یا دو بی‌پله تکراری رد می‌شود. */
     const seenKeys = new Set<string>();
     const ordered = items.map((it) => {
       const ref = it.ref.trim();
@@ -2017,7 +2017,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const today = tehranTodayYmd(now());
     const addresses: SessionLinkAddress[] = [];
     /* موج ۱.۲۷.۱۷۵ — گام پیش‌حل مأموریت: ردیف مأموریت هر آیتم pkg پیش از هر صدوری resolve می‌شود تا
-       هم اعتبارسنجی پلهٔ پین‌شده پیش از صدور توکن ممکن شود و هم برش‌های هم‌مأموریت (دو پله از یک تمرین)
+       هم اعتبارسنجی پله پین‌شده پیش از صدور توکن ممکن شود و هم برش‌های هم‌مأموریت (دو پله از یک تمرین)
        صدورشان لینک یکدیگر را باطل نکند. پیام «مأموریت یافت نشد» عین کهن و پیش از هر نوشتن است. */
     const missionRows = new Map<number, MissionRow>();
     const missionIdCount = new Map<string, number>();
@@ -2079,7 +2079,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
       if (!rx) throw new NotFoundError('ارسال');
       const pkg = await loadPackage(rx.package_id, rx.package_version);
-      /* موج ۱.۲۷.۱۷۵ — اعتبارسنجی پلهٔ پین‌شده پیش از صدور هر توکن؛ ارزیابی هرگز stage_id نمی‌گیرد (C1 مایگریشن 0096). */
+      /* موج ۱.۲۷.۱۷۵ — اعتبارسنجی پله پین‌شده پیش از صدور هر توکن؛ ارزیابی هرگز stage_id نمی‌گیرد (C1 مایگریشن 0096). */
       if (item.stage_id) {
         const mission = pkg.body.missions.find((m) => m.id === missionRow.mission_ref);
         if (!mission) throw new NotFoundError('مأموریت در بسته');
@@ -2087,7 +2087,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
         if ((pkg.body.mode ?? 'training') !== 'training') throw new ValidationError('انتخاب پله فقط برای تمرین آموزشی معنا دارد');
         if (pkg.body.stages_enabled === false) throw new ValidationError('این تمرین پله‌بندی ندارد');
         const band = bandForAge(await childAgeOf(input.childId)).band;
-        if (!stageById(band, item.stage_id, kind)) throw new ValidationError('پلهٔ انتخابی برای این تمرین وجود ندارد');
+        if (!stageById(band, item.stage_id, kind)) throw new ValidationError('پله انتخابی برای این تمرین وجود ندارد');
       }
       const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES, { revokeExistingLinks: !multiCutMissionIds.has(missionRow.id) });
       const linkRow = await db.queryOne<LinkRow>(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
@@ -2186,7 +2186,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
     if (queueClean.length) {
       /* موج ۱.۲۷.۱۷۵ — تطبیق دو-سری حکم دور ۴: آیتم پله‌دار با کلید ref|stage و بی‌پله با ref تنها؛
-         صف بی‌پله عین رفتار کهن (اولین نشست هم‌ref، مابقی در حلقهٔ پس‌ماند) می‌ماند. */
+         صف بی‌پله عین رفتار کهن (اولین نشست هم‌ref، مابقی در حلقه پس‌ماند) می‌ماند. */
       const byRef = new Map(sessions.map((s) => [s.mission_ref, s]));
       const byRefStage = new Map(sessions.map((s) => [`${s.mission_ref}|${s.stage_id ?? ''}`, s]));
       const keyOfSession = (s: SessionRow & { mission_ref: string }): string => `${s.mission_ref}|${s.stage_id ?? ''}`;
@@ -2234,7 +2234,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   function sanitizeQueue(queue?: SessionQueueItem[]): SessionQueueItem[] {
     if (!Array.isArray(queue)) return [];
-    /* موج ۱.۲۷.۱۷۵ — کلید تکراری‌ستیزی صف: بی‌پله عین کهن (ref)، پله‌دار ref|stage با پلهٔ بی‌قالب ریزش‌خورده */
+    /* موج ۱.۲۷.۱۷۵ — کلید تکراری‌ستیزی صف: بی‌پله عین کهن (ref)، پله‌دار ref|stage با پله بی‌قالب ریزش‌خورده */
     const seen = new Set<string>();
     const out: SessionQueueItem[] = [];
     for (const q of queue) {
@@ -2304,11 +2304,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
     const id = crypto.randomUUID();
     const updatedAt = isoOf(now());
-    /* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ زمانی که سرور خودش می‌بیند
-       (از صدور توکن پل تا وصول گزارش) کنار زمان ادعاییِ کلاینت می‌نشیند — شولتهٔ جدولی،
-       شولتهٔ چرخان و دنبال‌رو که سنجه‌شان زمان‌محور است با پشتوانهٔ ساعت سرور به باتری
+    /* موج ۱.۲۷.۱۷۹ — لایه زمان سروری (W2 دور ۸، قلم ۵): پنجره زمانی که سرور خودش می‌بیند
+       (از صدور توکن پل تا وصول گزارش) کنار زمان ادعاییِ کلاینت می‌نشیند — شولته جدولی،
+       شولته چرخان و دنبال‌رو که سنجه‌شان زمان‌محور است با پشتوانه ساعت سرور به باتری
        خط پایه می‌آیند. مُهر فقط-افزودنی است؛ هرگز گزارش را رد نمی‌کند — ناهم‌خوانی فقط
-       با ctx_timing_ok=false صادقانه ثبت می‌شود (ساعت دستگاه، پخش دوبارهٔ صفحه، صف). */
+       با ctx_timing_ok=false صادقانه ثبت می‌شود (ساعت دستگاه، پخش دوباره صفحه، صف). */
     const issuedMs = new Date(bridge.created_at).getTime();
     const serverElapsedMs = Number.isFinite(issuedMs) ? Math.max(0, now().getTime() - issuedMs) : null;
     const timingOk = serverElapsedMs !== null
@@ -2335,7 +2335,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const saved = await db.queryOne<ArcadeResultRow>(
       `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`, [bridge.group_id, bridge.game_slug]
     );
-    if (!saved) throw new NotFoundError('نتیجهٔ arcade');
+    if (!saved) throw new NotFoundError('نتیجه arcade');
     await audit.log({
       actorId: bridge.issued_by,
       action: 'game_arcade_result_report',
@@ -2353,7 +2353,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]> {
     const clean = typeof childId === 'string' ? childId.trim() : '';
-    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError('کودک');
     return db.query<ArcadeResultRow>(
@@ -2363,11 +2363,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
   /* خواندن فقط‌خواندنی برای گزارش درمانگر (report.ts) — همان SELECT مسیر پروفایل با سقف تنظیم‌پذیر.
-     عمداً بدون گارد وجود دانش‌آموز: مسیر گزارش برای شناسهٔ بی‌ردیف هم پاسخ ۲۰۰ با گزارش خالی می‌سازد
+     عمداً بدون گارد وجود دانش‌آموز: مسیر گزارش برای شناسه بی‌ردیف هم پاسخ ۲۰۰ با گزارش خالی می‌سازد
      و قرارداد آن با این تابع نباید تغییر کند. */
   async function arcadeResultsOfChildReport(childId: string, limit = 50): Promise<ArcadeResultRow[]> {
     const clean = typeof childId === 'string' ? childId.trim() : '';
-    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
     const lim = Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 200) : 50;
     return db.query<ArcadeResultRow>(
       `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT ${lim}`,
@@ -2388,7 +2388,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function childProgressReport(childId: string, weeks = 12): Promise<ChildProgressReportPayload> {
     const clean = typeof childId === 'string' ? childId.trim() : '';
-    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError('کودک');
     const rows = await arcadeRowsOfChild(clean);
@@ -2398,7 +2398,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function childRecommendations(childId: string): Promise<ChildRecommendationPayload> {
     const clean = typeof childId === 'string' ? childId.trim() : '';
-    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError('کودک');
     const age = await childAgeOf(clean);
@@ -2421,12 +2421,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { child_id: clean, generated_at: isoOf(now()), ...set };
   }
 
-  /* موتور جلسهٔ درمانی — ترکیب‌گر RehaCom‌گونه: همان دادهٔ توصیه‌گر + چرخش ماژول نسبت به
-     جلسهٔ پیشِ گزارش‌شدهٔ کلاینت و پیوستگی پلهٔ ثبت‌شدهٔ R8-BL برای kindهای تجویز فعال.
+  /* موتور جلسه درمانی — ترکیب‌گر RehaCom‌گونه: همان داده توصیه‌گر + چرخش ماژول نسبت به
+     جلسه پیشِ گزارش‌شده کلاینت و پیوستگی پله ثبت‌شده R8-BL برای kindهای تجویز فعال.
      صفر نوشتن؛ صفر اسکیما — فقط خواندن و ترکیب. تشخیص نهایی با درمانگر است. */
   async function childSessionEngine(childId: string, lastQueueRefs: string[]): Promise<SessionEngineDraft & { child_id: string; generated_at: string }> {
     const clean = typeof childId === 'string' ? childId.trim() : '';
-    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
     if (!child) throw new NotFoundError('کودک');
     const age = await childAgeOf(clean);
@@ -2439,7 +2439,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       `SELECT package_id, status FROM game_prescriptions WHERE child_id = ?`,
       [clean]
     );
-    // پیوستگی پله (R8-BL): پلهٔ پیشنهاد تمرین بعدی برای هر kind تجویز فعال — همان موتور کاهش خودکار پس از دو مردود.
+    // پیوستگی پله (R8-BL): پله پیشنهاد تمرین بعدی برای هر kind تجویز فعال — همان موتور کاهش خودکار پس از دو مردود.
     const kindStageHints: Record<string, string> = {};
     try {
       const band = bandForAge(age).band;
@@ -2474,7 +2474,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۶ جلسه در یک خلاصه مجاز نیست');
-    if (new Set(ids).size !== ids.length) throw new ValidationError('شناسهٔ جلسه تکراری است');
+    if (new Set(ids).size !== ids.length) throw new ValidationError('شناسه جلسه تکراری است');
     const rows = await db.query<SessionRow & { mission_ref: string; prescription_id: string; child_id: string }>(
       `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id
        FROM game_sessions s

@@ -23,7 +23,7 @@ function errMessageOf(res: { body: unknown }): string {
 const D = tehranTodayYmd();
 
 describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
-  it('G1: GET برای همهٔ نقش‌های احرازشده ۲۰۰ است (تقویمِ همه باید سایه را ببیند)', async () => {
+  it('G1: GET برای همه نقش‌های احرازشده ۲۰۰ است (تقویمِ همه باید سایه را ببیند)', async () => {
     const res = await therapist.get('/api/assessment-blocks');
     expect(res.status).toBe(200);
     expect(dataOf(res)).toEqual([]);
@@ -34,13 +34,13 @@ describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
     expect((await therapist.delete('/api/assessment-blocks/some-id')).status).toBe(403);
   });
 
-  it('G3: ثبت بازه با قرارداد کامل — ۲۰۱ + شکل داده (آرایهٔ فن‌اوت‌شده)؛ ورودی بد → ۴۰۰', async () => {
+  it('G3: ثبت بازه با قرارداد کامل — ۲۰۱ + شکل داده (آرایه فن‌اوت‌شده)؛ ورودی بد → ۴۰۰', async () => {
     const res = await manager.post('/api/assessment-blocks', {
       date: D,
       start_minute: 600,
       end_minute: 720,
       therapist_ids: [ALI_ID],
-      note: 'وژومتر — ارزیابی پروندهٔ نوآموزان'
+      note: 'وژومتر — ارزیابی پرونده نوآموزان'
     });
     expect(res.status).toBe(201);
     const arr = dataOf<Array<{ id: string; date: string; startMinute: number; endMinute: number; therapistIds: string[]; note: string | null; version: number }>>(res);
@@ -56,7 +56,7 @@ describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
     expect((await manager.post('/api/assessment-blocks', { date: '2026/10/12', start_minute: 600, end_minute: 660 })).status).toBe(400);
   });
 
-  it('G4: سد سخت — درمانگر نمی‌تواند درون بازهٔ سنجش نوبت ثبت کند (۴۰۰ پیام فارسی)', async () => {
+  it('G4: سد سخت — درمانگر نمی‌تواند درون بازه سنجش نوبت ثبت کند (۴۰۰ پیام فارسی)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const t = await asRole(A, 'therapist');
@@ -82,7 +82,7 @@ describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
     expect((await t.post('/api/appointments', apptBody(ALI_ID, win.start, 60, [st.id]))).status).toBe(201);
   });
 
-  it('G6: سدِ درمانگرِ درگیر برای همهٔ نقش‌ها — مدیر هم ۴۰۰ می‌گیرد (۱.۲۷.۱۵ خواست کارفرما)', async () => {
+  it('G6: سدِ درمانگرِ درگیر برای همه نقش‌ها — مدیر هم ۴۰۰ می‌گیرد (۱.۲۷.۱۵ خواست کارفرما)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     await m.post('/api/assessment-blocks', { date: D, start_minute: 600, end_minute: 720, therapist_ids: [ALI_ID] });
@@ -115,7 +115,7 @@ describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
     expect((await s.post('/api/appointments', apptBody(MARYAM_ID, win.start, 60, [st.id]))).status).toBe(201);
   });
 
-  it('G11: کپی هفته — نوبتِ درمانگرِ درگیر به درون بازهٔ سنجش کپی نمی‌شود (تداخل assessment_block) (۱.۲۷.۱۵)', async () => {
+  it('G11: کپی هفته — نوبتِ درمانگرِ درگیر به درون بازه سنجش کپی نمی‌شود (تداخل assessment_block) (۱.۲۷.۱۵)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const st = await createStudent(m);
@@ -231,7 +231,7 @@ describe('بلوک نوبت سنجش — RBAC و قرارداد', () => {
     expect(errMessageOf(blocked)).toContain('سنجش');
   });
 
-  it('G14: قفل نسخه و RBAC پچ — نسخهٔ کهنه ۴۰۹؛ درمانگر/منشی ۴۰۳؛ جزئیات ذخیره می‌شود (۱.۲۷.۱۵)', async () => {
+  it('G14: قفل نسخه و RBAC پچ — نسخه کهنه ۴۰۹؛ درمانگر/منشی ۴۰۳؛ جزئیات ذخیره می‌شود (۱.۲۷.۱۵)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const s = await asRole(A, 'secretary');

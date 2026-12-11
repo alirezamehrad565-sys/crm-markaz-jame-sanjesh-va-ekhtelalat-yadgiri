@@ -111,7 +111,7 @@ const ProvisionSchema = z.object({
 
 function cloudError(c: Context<Env>, err: unknown): Response {
   const kind = err instanceof Error && 'kind' in err ? String((err as { kind: unknown }).kind) : 'offline';
-  const message = err instanceof Error ? err.message : 'خطای ناشناختهٔ اتصال ابری';
+  const message = err instanceof Error ? err.message : 'خطای ناشناخته اتصال ابری';
   return c.json({ error: kind === 'auth' ? 'CLOUD_AUTH' : 'CLOUD_OFFLINE', message }, 502);
 }
 
@@ -183,7 +183,7 @@ export function registerDesktopRoutes(app: AppHono, deps: DesktopRoutesDeps): vo
     getAuthContext(c);
     const parsed = CloneSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ کلون نامعتبر است' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه کلون نامعتبر است' }, 400);
     }
     const cloudDeps = requestDeps(c, deps);
     try {
@@ -207,7 +207,7 @@ export function registerDesktopRoutes(app: AppHono, deps: DesktopRoutesDeps): vo
     getAuthContext(c);
     const parsed = ProvisionVerifySchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ وارسی نامعتبر است — token لازم است' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه وارسی نامعتبر است — token لازم است' }, 400);
     }
     const result: VerifyCloudResult = await verifyCloudToken({
       fetchImpl: fetchImplOf(envOf(c)),
@@ -226,7 +226,7 @@ export function registerDesktopRoutes(app: AppHono, deps: DesktopRoutesDeps): vo
     getAuthContext(c);
     const parsed = DiscoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ کشف نامعتبر است — token لازم است' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه کشف نامعتبر است — token لازم است' }, 400);
     }
     const result: DiscoverResult = await discoverCloudDeployment({
       fetchImpl: fetchImplOf(envOf(c)),
@@ -248,11 +248,11 @@ export function registerDesktopRoutes(app: AppHono, deps: DesktopRoutesDeps): vo
     const actor = getAuthContext(c);
     const parsed = ProvisionSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ ساخت ورکر نامعتبر است — token و name لازم است' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه ساخت ورکر نامعتبر است — token و name لازم است' }, 400);
     }
     const provision = cloudProvisionOf(envOf(c));
     if (!provision) {
-      return c.json({ error: 'CLOUD_PROVISION_UNAVAILABLE', message: 'ساخت ورکر فقط در نسخهٔ دسکتاپ ممکن است' }, 501);
+      return c.json({ error: 'CLOUD_PROVISION_UNAVAILABLE', message: 'ساخت ورکر فقط در نسخه دسکتاپ ممکن است' }, 501);
     }
     const [centralWorker, schemaSql] = await Promise.all([provision.readCentralWorker(), provision.readSchemaSql()]);
     if (!centralWorker || !schemaSql) {

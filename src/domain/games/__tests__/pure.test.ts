@@ -84,7 +84,7 @@ describe('نمره‌دهی آیتم — سمت سرور', () => {
   });
 });
 
-describe('فرمول‌های سنجه با نمونهٔ طلایی', () => {
+describe('فرمول‌های سنجه با نمونه طلایی', () => {
   it('accuracy: ۳ از ۴ برابر ۷۵ و تهی روی ورودی خالی', () => {
     const mk = (correct: boolean) => ({ itemId: 'x', phase: 'probe' as const, correct, rtMs: null, rtValid: true });
     expect(accuracyOf([mk(true), mk(true), mk(true), mk(false)])).toBe(75);
@@ -97,7 +97,7 @@ describe('فرمول‌های سنجه با نمونهٔ طلایی', () => {
     expect(meanNumlineErrorOf([])).toBeNull();
   });
 
-  it('میانهٔ زمان واکنش: فقط پاسخ‌های درست و معتبر', () => {
+  it('میانه زمان واکنش: فقط پاسخ‌های درست و معتبر', () => {
     const mk = (correct: boolean, rtMs: number | null, rtValid = true) =>
       ({ itemId: 'x', phase: 'probe' as const, correct, rtMs, rtValid });
     const pts = [mk(true, 300), mk(true, 500), mk(false, 100), mk(true, 400), mk(true, null), mk(true, 90, false)];
@@ -119,7 +119,7 @@ describe('فرمول‌های سنجه با نمونهٔ طلایی', () => {
     expect(computeMetricValue('median_rt', [])).toBeNull();
   });
 
-  it('answerDisplay: برچسب گزینهٔ درست برای آموزش، هیچ برای لمسی', () => {
+  it('answerDisplay: برچسب گزینه درست برای آموزش، هیچ برای لمسی', () => {
     const ch: MissionItem = { id: 'c', phase: 'train', type: 'choice', correct: 1, options: [{ label: '۲' }, { label: '۷' }] };
     expect(answerDisplayOf(ch)).toBe('۷');
     const nl: MissionItem = { id: 'n', phase: 'train', type: 'numline', correct: 70, range: [0, 100] };
@@ -141,13 +141,13 @@ describe('اعتبار جلسه و تسلط', () => {
     expect(decideValidity([1, 2], 3, 5)).toBe('valid');
   });
 
-  it('تسلط: ۸۰٪ در دو جلسهٔ پیاپی (بالاتر بهتر)', () => {
+  it('تسلط: ۸۰٪ در دو جلسه پیاپی (بالاتر بهتر)', () => {
     expect(masteryAchieved([70, 85, 82], 80, 2)).toBe(true);
     expect(masteryAchieved([70, 85, 75], 80, 2)).toBe(false);
     expect(masteryAchieved([90], 80, 2)).toBe(false);
   });
 
-  it('تسلط سنجهٔ «پایین بهتر» (خطای خط عددی)', () => {
+  it('تسلط سنجه «پایین بهتر» (خطای خط عددی)', () => {
     expect(masteryAchieved([18, 12], 20, 2, false)).toBe(true);
     expect(masteryAchieved([12, 25], 20, 2, false)).toBe(false);
   });
@@ -176,11 +176,11 @@ const VALID_DOSE = { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min
 const GATE_CTX = { metricIds: new Set(['pct_error_numline', 'accuracy_gonogo', 'median_rt_gonogo', 'commission_gonogo', 'omission_gonogo']), goalIds: new Set(['numline', 'inhibition']) };
 
 describe('گیت‌های انتشار (§۴)', () => {
-  it('بدنهٔ سالم همهٔ گیت‌ها را می‌گذراند', () => {
+  it('بدنه سالم همه گیت‌ها را می‌گذراند', () => {
     expect(runPublishGates(validBody(), VALID_DOSE, 'B', GATE_CTX)).toEqual([]);
   });
 
-  it('هدف ناشناخته و سنجهٔ تعریف‌نشده رد می‌شود', () => {
+  it('هدف ناشناخته و سنجه تعریف‌نشده رد می‌شود', () => {
     const errs = runPublishGates(validBody({ goals: ['ناموجود'] }), VALID_DOSE, 'B', GATE_CTX);
     expect(errs.some((e) => e.rule === 'goal')).toBe(true);
     const errs2 = runPublishGates(validBody({ missions: [validBody().missions[0]] }) && validBody({
@@ -189,7 +189,7 @@ describe('گیت‌های انتشار (§۴)', () => {
     expect(errs2.some((e) => e.rule === 'metric')).toBe(true);
   });
 
-  it('آستانهٔ تسلط تهی = انتشار رد می‌شود (قاعدهٔ حیاتی)', () => {
+  it('آستانه تسلط تهی = انتشار رد می‌شود (قاعده حیاتی)', () => {
     const body = validBody();
     body.missions[0].mastery = { threshold: null, sessions: 2 };
     const errs = runPublishGates(body, VALID_DOSE, 'B', GATE_CTX);
@@ -209,19 +209,19 @@ describe('گیت‌های انتشار (§۴)', () => {
     expect(errs.some((e) => e.rule === 'evidence')).toBe(true);
   });
 
-  it('قاعدهٔ لحن ناقص رد می‌شود', () => {
+  it('قاعده لحن ناقص رد می‌شود', () => {
     const body = validBody({ tone_rules: ['no_timer', 'no_rank'] });
     const errs = runPublishGates(body, VALID_DOSE, 'B', GATE_CTX);
     expect(errs.filter((e) => e.rule === 'tone').length).toBe(2);
   });
 
-  it('واژهٔ ممنوع در متن والد = رد (لینت لحن §۱۰)', () => {
+  it('واژه ممنوع در متن والد = رد (لینت لحن §۱۰)', () => {
     const body = validBody({ parent_copy: { after: 'با تمرین منظم درمان می‌شود، تضمین است.' } });
     const errs = runPublishGates(body, VALID_DOSE, 'B', GATE_CTX);
     expect(errs.filter((e) => e.rule === 'tone_lint').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('جفت هم‌آوا در بستهٔ واجی هرگز تمایز شنیداری نمی‌شود (قاعدهٔ حیاتی فارسی)', () => {
+  it('جفت هم‌آوا در بسته واجی هرگز تمایز شنیداری نمی‌شود (قاعده حیاتی فارسی)', () => {
     const body = validBody({
       pa_phonemic: true,
       missions: [{
@@ -239,7 +239,7 @@ describe('گیت‌های انتشار (§۴)', () => {
     expect(homophone[0].message).toContain('p1');
   });
 
-  it('بستهٔ غیرواجی گیت هم‌آوا ندارد', () => {
+  it('بسته غیرواجی گیت هم‌آوا ندارد', () => {
     const body = validBody({
       missions: [{
         id: 'sp_m1', game: 'spelling', goal: 'numline', metric: 'pct_error_numline',
@@ -254,9 +254,9 @@ describe('گیت‌های انتشار (§۴)', () => {
 describe('لینت لحن و پاک‌سازی کلید پاسخ', () => {
   it('لینت متن تخت و تودرتو', () => {
     expect(lintSentence('کودک شکست نخورده است')).toEqual(['شکست']);
-    const nested = lintTexts({ a: { b: ['متن سالم', 'رتبهٔ اول شد'] } });
+    const nested = lintTexts({ a: { b: ['متن سالم', 'رتبه اول شد'] } });
     expect(nested.length).toBe(1);
-    expect(nested[0]).toContain('رتبهٔ');
+    expect(nested[0]).toContain('رتبه');
   });
 
   it('stripAnswerKeys هر کلید حاوی correct را (حتی تودرتو) حذف می‌کند', () => {
@@ -288,7 +288,7 @@ describe('برچسب فارسی محرک برای راهنمای بازی کود
     expect(stimLabelOf({ shape: 'fish', color: 'قرمز' })).toBe('ماهی قرمز');
   });
 
-  it('کلید ناشناختهٔ لاتین نمایش داده نمی‌شود و محرک تهی «هدف» می‌دهد', () => {
+  it('کلید ناشناخته لاتین نمایش داده نمی‌شود و محرک تهی «هدف» می‌دهد', () => {
     expect(stimLabelOf({ shape: 'unicorn', color: 'crimson' })).toBe('هدف');
     expect(stimLabelOf(null)).toBe('هدف');
     expect(stimLabelOf(undefined)).toBe('هدف');
@@ -319,22 +319,22 @@ describe('گیت dedup span kind (موج ۱.۲۷.۱۷۹ — W2 قلم ۲)', () =
   const DOSE = { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 6 };
   const CTX = { metricIds: SPAN_METRICS, goalIds: new Set(['numline']) };
 
-  it('پروب‌های با دنبالهٔ متمایز: گیت سبز', () => {
+  it('پروب‌های با دنباله متمایز: گیت سبز', () => {
     expect(runPublishGates(spanBody([[3, 1, 4], [2, 7, 9]]), DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
   });
 
-  it('دو پروب با دنبالهٔ واحد: گیت seq_dup رد می‌کند', () => {
+  it('دو پروب با دنباله واحد: گیت seq_dup رد می‌کند', () => {
     const errs = runPublishGates(spanBody([[3, 1, 4], [3, 1, 4]]), DOSE, 'B', CTX);
     expect(errs.some((e) => e.rule === 'seq_dup')).toBe(true);
   });
 
-  it('دنبالهٔ واحد در فازهای متفاوت (train سپس probe): مجاز — الگوی آموزش→سنجش', () => {
+  it('دنباله واحد در فازهای متفاوت (train سپس probe): مجاز — الگوی آموزش→سنجش', () => {
     const body = spanBody([[3, 1, 4], [2, 7, 9]]);
     body.missions[0].items[0] = { id: 't1', phase: 'train', type: 'span', correct: [3, 1, 4], stim: { seq: [3, 1, 4] } };
     expect(runPublishGates(body, DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
   });
 
-  it('corsi: دو خانهٔ دیداری یکسان در فاز پروب رد می‌شود', () => {
+  it('corsi: دو خانه دیداری یکسان در فاز پروب رد می‌شود', () => {
     const body = spanBody([[3, 1, 4], [2, 7, 9]]);
     body.missions[0] = {
       ...body.missions[0],
@@ -346,7 +346,7 @@ describe('گیت dedup span kind (موج ۱.۲۷.۱۷۹ — W2 قلم ۲)', () =
     expect(runPublishGates(body, DOSE, 'B', CTX).some((e) => e.rule === 'seq_dup')).toBe(true);
   });
 
-  it('ترتیب اهمیت دارد: دنبالهٔ وارونه دنبالهٔ واحد نیست', () => {
+  it('ترتیب اهمیت دارد: دنباله وارونه دنباله واحد نیست', () => {
     expect(runPublishGates(spanBody([[3, 1, 4], [4, 1, 3]]), DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
   });
 });

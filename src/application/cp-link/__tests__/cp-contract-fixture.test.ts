@@ -56,7 +56,7 @@ const CP_ENV = {
 };
 
 
-describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از خط لولهٔ واقعی cp-sync', () => {
+describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از خط لوله واقعی cp-sync', () => {
   let A: TestApp;
   beforeAll(() => {
     A = createTestApp();
@@ -116,7 +116,7 @@ describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از �
   });
 });
 
-describe('CP-4 فیکسچر برگزیده‌ها — content-sync.json از چرخهٔ واقعی cp-content', () => {
+describe('CP-4 فیکسچر برگزیده‌ها — content-sync.json از چرخه واقعی cp-content', () => {
   let A: TestApp;
   beforeAll(() => {
     A = createTestApp();
@@ -188,7 +188,7 @@ describe('CP-4 فیکسچر برگزیده‌ها — content-sync.json از چ�
   });
 });
 
-describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط لولهٔ واقعی bug-report-forward', () => {
+describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط لوله واقعی bug-report-forward', () => {
   let A: TestApp;
   beforeAll(() => {
     A = createTestApp();

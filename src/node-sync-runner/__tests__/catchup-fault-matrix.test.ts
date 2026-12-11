@@ -84,7 +84,7 @@ describe('EXP-2 — ماتریس خرابی، جهت pull', () => {
     await assertConvergence(result.world, result.store, result.outcome);
   });
 
-  it('② half_body — بدنهٔ بریدهٔ فراخوانی ۱ و ۳: رد نرم NODE_PULL_BODY_INVALID و همگرایی', async () => {
+  it('② half_body — بدنه بریده فراخوانی ۱ و ۳: رد نرم NODE_PULL_BODY_INVALID و همگرایی', async () => {
     const result = await runMatrixCase([
       { kind: 'half_body', target: 'pull', call: 1 },
       { kind: 'half_body', target: 'pull', call: 3 }
@@ -94,7 +94,7 @@ describe('EXP-2 — ماتریس خرابی، جهت pull', () => {
     await assertConvergence(result.world, result.store, result.outcome);
   });
 
-  it('③ server_500 — پنج دانهٔ PRNG قطعی (۱–۳ نقطهٔ تصادفی در دورهٔ نخست): همگرایی', async () => {
+  it('③ server_500 — پنج دانه PRNG قطعی (۱–۳ نقطه تصادفی در دوره نخست): همگرایی', async () => {
     for (const seed of [11, 23, 37, 41, 53]) {
       const positions = randomFaultPositions(seed);
       const specs = positions.map((call) => ({ kind: 'server_500' as const, target: 'pull' as const, call }));
@@ -105,7 +105,7 @@ describe('EXP-2 — ماتریس خرابی، جهت pull', () => {
     }
   });
 
-  it('④ ack_then_disconnect روی ack استقرار — فراخوانی ۱: ردیف‌های ackشده نشسته‌اند ولی cursor نرفته؛ دورهٔ بعد دقیقاً همان‌ها دوباره می‌روند (بدون گم‌شدگی و دوبله)', async () => {
+  it('④ ack_then_disconnect روی ack استقرار — فراخوانی ۱: ردیف‌های ackشده نشسته‌اند ولی cursor نرفته؛ دوره بعد دقیقاً همان‌ها دوباره می‌روند (بدون گم‌شدگی و دوبله)', async () => {
     const once = seededWorld([{ kind: 'ack_then_disconnect', target: 'ingest', call: 1 }]);
     const first = await once.runner.catchUp();
     expect(first.status).toBe('ingest_error');
@@ -128,7 +128,7 @@ describe('EXP-2 — ماتریس خرابی، جهت pull', () => {
 
 
 describe('EXP-2 — ماتریس خرابی، جهت push', () => {
-  it('① timeout — پاسخ دیرِ بستهٔ ۱ و بستهٔ ۳: همگرایی، صفر دوبله/گم‌شدگی', async () => {
+  it('① timeout — پاسخ دیرِ بسته ۱ و بسته ۳: همگرایی، صفر دوبله/گم‌شدگی', async () => {
     const result = await runMatrixCase([
       { kind: 'timeout', target: 'push', call: 1, hangMs: 25 },
       { kind: 'timeout', target: 'push', call: 3, hangMs: 25 }
@@ -138,7 +138,7 @@ describe('EXP-2 — ماتریس خرابی، جهت push', () => {
     await assertConvergence(result.world, result.store, result.outcome);
   });
 
-  it('② half_body — بدنهٔ بریدهٔ پاسخ push (بستهٔ ۱ و ۳): توقف محافظه‌کارانه (NODE_PUSH_BODY_INVALID) و همگرایی', async () => {
+  it('② half_body — بدنه بریده پاسخ push (بسته ۱ و ۳): توقف محافظه‌کارانه (NODE_PUSH_BODY_INVALID) و همگرایی', async () => {
     const result = await runMatrixCase([
       { kind: 'half_body', target: 'push', call: 1 },
       { kind: 'half_body', target: 'push', call: 3 }
@@ -148,7 +148,7 @@ describe('EXP-2 — ماتریس خرابی، جهت push', () => {
     await assertConvergence(result.world, result.store, result.outcome);
   });
 
-  it('③ server_500 — پنج دانهٔ PRNG قطعی (۱–۳ نقطهٔ تصادفی در دورهٔ نخست): همگرایی', async () => {
+  it('③ server_500 — پنج دانه PRNG قطعی (۱–۳ نقطه تصادفی در دوره نخست): همگرایی', async () => {
     for (const seed of [7, 19, 29, 43, 61]) {
       const positions = randomFaultPositions(seed);
       const specs = positions.map((call) => ({ kind: 'server_500' as const, target: 'push' as const, call }));
@@ -159,7 +159,7 @@ describe('EXP-2 — ماتریس خرابی، جهت push', () => {
     }
   });
 
-  it('④ ack_then_disconnect روی push — بستهٔ ۱: ابر ۱۰۰ آیتم ack کرده ولی watermark نرفته؛ دورهٔ بعد همان‌ها دوباره می‌روند (بدون گم‌شدگی و دوبله)', async () => {
+  it('④ ack_then_disconnect روی push — بسته ۱: ابر ۱۰۰ آیتم ack کرده ولی watermark نرفته؛ دوره بعد همان‌ها دوباره می‌روند (بدون گم‌شدگی و دوبله)', async () => {
     const once = seededWorld([{ kind: 'ack_then_disconnect', target: 'push', call: 1 }]);
     const first = await once.runner.catchUp();
     expect(first.status).toBe('network_error');
@@ -171,7 +171,7 @@ describe('EXP-2 — ماتریس خرابی، جهت push', () => {
     expect(once.world.center.duplicates).toBeGreaterThanOrEqual(100);
   });
 
-  it('④ ack_then_disconnect روی push — بستهٔ ۳ (آخرین بستهٔ ۵۱تایی): همان قرارداد', async () => {
+  it('④ ack_then_disconnect روی push — بسته ۳ (آخرین بسته ۵۱تایی): همان قرارداد', async () => {
     const result = await runMatrixCase([{ kind: 'ack_then_disconnect', target: 'push', call: 3 }]);
     expect(result.firstOutcome.status).toBe('network_error');
     await assertConvergence(result.world, result.store, result.outcome);

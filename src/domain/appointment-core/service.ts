@@ -453,7 +453,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         [id]
       );
       if ((recorded?.cnt ?? 0) > 0) {
-        throw new ConflictError('این نوبت سابقهٔ حضور ثبت‌شده دارد و لغو نمی‌شود — اگر جلسه برگزار نشده، اول وضعیت حضور را به «در انتظار» برگردانید', version);
+        throw new ConflictError('این نوبت سابقه حضور ثبت‌شده دارد و لغو نمی‌شود — اگر جلسه برگزار نشده، اول وضعیت حضور را به «در انتظار» برگردانید', version);
       }
 
       await gateVersionedUpdate(
@@ -508,7 +508,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
             [id]
           );
           if ((history?.cnt ?? 0) > 0) {
-            throw new ConflictError('این نوبت سابقهٔ جلسه (حضور/یادداشت) دارد و حذف نمی‌شود — برای لغو، اگر حضوری ثبت شده اول وضعیت آن را به «در انتظار» برگردانید');
+            throw new ConflictError('این نوبت سابقه جلسه (حضور/یادداشت) دارد و حذف نمی‌شود — برای لغو، اگر حضوری ثبت شده اول وضعیت آن را به «در انتظار» برگردانید');
           }
         }
 

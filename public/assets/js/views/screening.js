@@ -178,7 +178,7 @@ async function renderDailyTab(box, container, myGen) {
     step: '1',
     inputmode: 'numeric',
     placeholder: 'مثلاً ۲۸',
-    'aria-label': 'نمرهٔ آمادگی تحصیلی — اختیاری، از ۳۴'
+    'aria-label': 'نمره آمادگی تحصیلی — اختیاری، از ۳۴'
   });
 
   const noteInput = el('textarea', {
@@ -186,7 +186,7 @@ async function renderDailyTab(box, container, myGen) {
     rows: 2,
     maxlength: 500,
     style: { width: '100%', resize: 'vertical' },
-    placeholder: 'توضیح کوتاه دربارهٔ این سنجش (اختیاری)',
+    placeholder: 'توضیح کوتاه درباره این سنجش (اختیاری)',
     'aria-label': 'توضیحات سنجش — اختیاری'
   });
 
@@ -203,7 +203,7 @@ async function renderDailyTab(box, container, myGen) {
       birthInput.root
     ),
     el('label', { class: 'field' },
-      el('span', { class: 'cell-sub' }, 'نمرهٔ آمادگی تحصیلی ', el('span', { class: 'sanj-extra__opt' }, '(از ۳۴)')),
+      el('span', { class: 'cell-sub' }, 'نمره آمادگی تحصیلی ', el('span', { class: 'sanj-extra__opt' }, '(از ۳۴)')),
       readinessInput
     ),
     el('label', { class: 'field', style: { gridColumn: '1 / -1' } },
@@ -310,7 +310,7 @@ async function renderDailyTab(box, container, myGen) {
     headTitle.textContent = editing
       ? `ویرایش: ${cur?.name ?? ''}`
       : isToday ? 'ثبت سریع روز سنجش' : `ثبت در روز انتخابی — ${WEEKDAY_NAMES[iranianWeekdayOfYmd(selected)]} ${formatJalaliShort(selected)}`;
-    submitBtn.replaceChildren(icon(editing ? 'check' : 'plus', 16), editing ? 'ذخیرهٔ تغییرات' : 'ثبت در روز سنجش');
+    submitBtn.replaceChildren(icon(editing ? 'check' : 'plus', 16), editing ? 'ذخیره تغییرات' : 'ثبت در روز سنجش');
     cancelBtn.style.display = editing ? '' : 'none';
     input.placeholder = editing ? 'نام و فامیل…' : 'نام و فامیل دانش‌آموز… مثلاً: آوا محمدی';
   };
@@ -387,7 +387,7 @@ async function renderDailyTab(box, container, myGen) {
             title: isToday ? 'امروز هنوز کسی ثبت نشده است' : 'این روز سنجشی ثبت نشده است',
             hint: isToday
               ? 'نام و فامیل را در باکس بالا بنویسید و برچسب بزنید — تمام.'
-              : 'ثبتِ جاافتادهٔ همین روز از فرم بالا ممکن است — فرم روی همین روز کار می‌کند.'
+              : 'ثبتِ جاافتاده همین روز از فرم بالا ممکن است — فرم روی همین روز کار می‌کند.'
           })]
         : [el('div', { class: 'sanj-rows' }, ...entries.map((e) => rowEl(e)))])
     );
@@ -444,7 +444,7 @@ async function renderDailyTab(box, container, myGen) {
     }
     const extra = readExtraInputs();
     if (extra.invalid) {
-      toast('نمرهٔ آمادگی تحصیلی باید عددی بین ۰ تا ۳۴ باشد', 'warning');
+      toast('نمره آمادگی تحصیلی باید عددی بین ۰ تا ۳۴ باشد', 'warning');
       readinessInput.focus();
       return;
     }
@@ -579,7 +579,7 @@ async function renderManagerTab(box, container, myGen) {
 
   const quickChips = chipFilter({
     class: 'sanj-chips',
-    ariaLabel: 'بازهٔ سریع',
+    ariaLabel: 'بازه سریع',
     items: QUICKS.map((q) => ({
       label: q.label,
       isOn: () => state.quick === q.id,
@@ -649,7 +649,7 @@ async function renderManagerTab(box, container, myGen) {
     items: [
       {
         dataset: { tag: '__all_referrals__' },
-        label: el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همهٔ ارجاع‌ها)'),
+        label: el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, icon('alert', 13), 'نیازمند پیگیری (همه ارجاع‌ها)'),
         isOn: () => allReferralsSelected(),
         onSelect: () => {
           state.tagFilter = state.tagFilter.length > 0 ? [] : [...REFERRALS];
@@ -696,7 +696,7 @@ async function renderManagerTab(box, container, myGen) {
   async function refreshResults() {
     const myGen = ++resultsGen;
     const range = quickRange(state.quick, state.customFrom, state.customTo);
-    filterSub.replaceChildren(range.from ? `${formatJalaliShort(range.from)} تا ${formatJalaliShort(range.to)}` : 'همهٔ روزها');
+    filterSub.replaceChildren(range.from ? `${formatJalaliShort(range.from)} تا ${formatJalaliShort(range.to)}` : 'همه روزها');
     if (range.from) filterSub.title = formatJalaliFull(range.from); else filterSub.removeAttribute('title');
 
     resultsZone.replaceChildren(skeletonState('table', 6));
@@ -772,7 +772,7 @@ async function renderManagerTab(box, container, myGen) {
                 el('div', { class: 'sanj-row__actions' },
                   el('button', {
                     class: 'btn btn--soft btn--sm',
-                    title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجهٔ ارزیابی تخصصی',
+                    title: 'مودال ثبت اظهارنظر و پیشنهاد ارزیابی — نتیجه ارزیابی تخصصی',
                     onclick: () => openIqResultModal(e, false, refreshResults)
                   }, icon('clipboard', 13), 'ثبت تست تخصصی')
                 )
@@ -798,9 +798,9 @@ async function renderManagerTab(box, container, myGen) {
             el('div', { class: 'sanj-row__actions' },
               el('button', {
                 class: 'btn btn--ghost btn--sm',
-                title: 'ویرایش نتیجهٔ ثبت‌شده — همهٔ مقادیر قبلی در فرم بارگذاری می‌شود',
+                title: 'ویرایش نتیجه ثبت‌شده — همه مقادیر قبلی در فرم بارگذاری می‌شود',
                 onclick: () => openIqResultModal(e, true, refreshResults)
-              }, icon('edit', 13), 'ویرایش نتیجهٔ تست تخصصی')
+              }, icon('edit', 13), 'ویرایش نتیجه تست تخصصی')
             )
           )
         )
@@ -820,7 +820,7 @@ async function renderManagerTab(box, container, myGen) {
       bodyClass: 'card__body card__body--flush',
       bodyStyle: { overflowX: 'auto' },
       body: entries.length === 0
-        ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازهٔ زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
+        ? el('div', { style: { padding: 'var(--sp-4)' } }, emptyState({ iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازه زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }))
         : buildEntriesTable(entries)
     });
 
@@ -916,7 +916,7 @@ function openIqResultModal(entry, isEdit, onSaved) {
   const autismRow = el('div', { class: 'iq-autism' },
     el('div', {},
       el('div', { style: { fontWeight: '700', fontSize: 'var(--fs-sm)' } }, 'بررسی اختلال رفتاری (طیف اتیسم)'),
-      el('div', { class: 'muted', style: { fontSize: 'var(--fs-xs)' } }, 'مستقل از نتیجهٔ ارزیابی — روشن: آزمودنی نیاز به بررسی دارد')
+      el('div', { class: 'muted', style: { fontSize: 'var(--fs-xs)' } }, 'مستقل از نتیجه ارزیابی — روشن: آزمودنی نیاز به بررسی دارد')
     ),
     autismSwitch
   );
@@ -944,7 +944,7 @@ function openIqResultModal(entry, isEdit, onSaved) {
     autismRow,
     el('hr', { class: 'iq-sep' }),
     el('div', { style: { fontWeight: '700', fontSize: 'var(--fs-sm)', marginBottom: 'var(--sp-2)' } }, 'نتایج آزمون‌های تخصصی'),
-    el('p', { class: 'muted', style: { fontSize: 'var(--fs-xs)', margin: '0 0 var(--sp-2)' } }, 'در صورت انجام آزمون‌های تخصصی، نمرات مربوطه را وارد کنید — اختیاری و بدون محاسبهٔ خودکار.'),
+    el('p', { class: 'muted', style: { fontSize: 'var(--fs-xs)', margin: '0 0 var(--sp-2)' } }, 'در صورت انجام آزمون‌های تخصصی، نمرات مربوطه را وارد کنید — اختیاری و بدون محاسبه خودکار.'),
     testsGrid,
     el('hr', { class: 'iq-sep' }),
     el('div', { style: { fontWeight: '700', fontSize: 'var(--fs-sm)', marginBottom: 'var(--sp-2)' } }, 'مشاهدات بالینی'),
@@ -994,7 +994,7 @@ function openIqResultModal(entry, isEdit, onSaved) {
         goodenough_score: iqScoreVal(gIn.querySelector('input')),
         clinical_observations: obs.value
       });
-      toast('نتیجهٔ ارزیابی تخصصی ثبت شد', 'success');
+      toast('نتیجه ارزیابی تخصصی ثبت شد', 'success');
       shell.close();
       if (onSaved) onSaved();
     } catch (err) {
@@ -1014,8 +1014,8 @@ function buildChartCard(byDay) {
     cols.push({ day: d, count: map.get(d) ?? 0 });
   }
   return card({
-    title: 'روند روزانهٔ سنجش',
-    badge: el('span', { class: 'cell-sub' }, 'بازهٔ ۱۴ روز اخیر'),
+    title: 'روند روزانه سنجش',
+    badge: el('span', { class: 'cell-sub' }, 'بازه ۱۴ روز اخیر'),
     style: { marginTop: 'var(--sp-4)' },
     body: sparkChart(cols.map((c) => c.count), cols.map((c) => fa(toJalali(...c.day.split('-').map(Number)).jd)), {
       class: 'sanj-chart',
@@ -1075,7 +1075,7 @@ function buildEntriesTable(entries) {
       }
     ],
     rows: entries,
-    empty: { iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازهٔ زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }
+    empty: { iconName: 'clip', title: 'برای این فیلترها موردی نیست', hint: 'بازه زمانی یا فیلتر برچسب را عوض کنید — ثبت تازه هم از تب «ثبت روزانه» انجام می‌شود.' }
   });
 }
 

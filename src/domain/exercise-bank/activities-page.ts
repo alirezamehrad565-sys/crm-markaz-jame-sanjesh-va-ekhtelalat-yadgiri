@@ -35,7 +35,7 @@ export function renderActivitiesPage(input: ActivitiesViewInput): string {
 <style>
 :root{--ink:#2a2118;--muted:#6f675c;--brand:#0e7490;--brand-soft:#f0f7f8;--line:#e8e2d6}
 *{box-sizing:border-box}
-/* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شدهٔ خودی */
+/* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شده خودی */
 @font-face{font-family:Vazirmatn;src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
 font-weight:100 900;font-style:normal;font-display:swap}
 body{margin:0;background:#f7f3ea;color:var(--ink);font-family:Vazirmatn,sans-serif;font-size:15.5px;line-height:2.1}
@@ -66,8 +66,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
 <body>
 <div class="wrap">
   <header>
-    <h1>تمرین‌ها و کارت‌های آمادهٔ مرکز</h1>
-    <p class="lead">محتوای آمادهٔ تیم مرکز برای تمرین در خانه و کلاس — همه ساخته‌شده و بازبینی‌شده؛ ${count ? `${input.items.length.toLocaleString('fa-IR')} مورد در این فهرست` : 'در حال آماده‌سازی'}. فایل هر تمرین پس از طرح درمان یا اتصال بات، مستقیم برایتان ارسال می‌شود.</p>
+    <h1>تمرین‌ها و کارت‌های آماده مرکز</h1>
+    <p class="lead">محتوای آماده تیم مرکز برای تمرین در خانه و کلاس — همه ساخته‌شده و بازبینی‌شده؛ ${count ? `${input.items.length.toLocaleString('fa-IR')} مورد در این فهرست` : 'در حال آماده‌سازی'}. فایل هر تمرین پس از طرح درمان یا اتصال بات، مستقیم برایتان ارسال می‌شود.</p>
   </header>
   <main>
     ${cards || '<p>فعلاً کارتی در فهرست عمومی منتشر نشده — به‌زودی محتواها اضافه می‌شوند.</p>'}
@@ -75,14 +75,14 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
     <div class="how">
       <ul>
         <li><b>خانواده‌ها:</b> پس از جلسه و طرح درمان، فایل تمرین‌های باز فرزندتان در بات بخش «فایل‌های آموزشی» ارسال می‌شود.</li>
-        <li><b>معلم‌های همکار:</b> با اتصال بات به سامانه، دکمهٔ «کارت‌های آماده» کل بانک را برچسب‌به‌برچسب با فایل‌ها می‌فرستد.</li>
+        <li><b>معلم‌های همکار:</b> با اتصال بات به سامانه، دکمه «کارت‌های آماده» کل بانک را برچسب‌به‌برچسب با فایل‌ها می‌فرستد.</li>
         <li><b>مرجع تازه:</b> با فرم معرفی ثبت‌نام کنید تا مسیر تمرین مناسب شما ساخته شود.</li>
-        <li><b>بازی‌های شناختی:</b> نسخهٔ بازی‌محور هر تمرین با لینک اختصاصی برای هر کودک ساخته می‌شود و در همان گفت‌وگوی بات می‌آید.</li>
+        <li><b>بازی‌های شناختی:</b> نسخه بازی‌محور هر تمرین با لینک اختصاصی برای هر کودک ساخته می‌شود و در همان گفت‌وگوی بات می‌آید.</li>
       </ul>
     </div>
     <a class="cta" href="/public/referral">معرفی دانش‌آموز به مرکز — فرم کوتاه چند دقیقه‌ای</a>
   </main>
-  <footer>${esc(input.clinicName)} · همهٔ خدمات مرکز رایگان است · این فهرست برای چاپ و اشتراک با اولیا مناسب است</footer>
+  <footer>${esc(input.clinicName)} · همه خدمات مرکز رایگان است · این فهرست برای چاپ و اشتراک با اولیا مناسب است</footer>
 </div>
 </body>
 </html>`;

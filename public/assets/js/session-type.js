@@ -3,8 +3,8 @@ import { api } from './api.js';
 import { session } from './api.js';
 
 export const SESSION_TYPES = [
-  { key: 'individual', label: 'مداخله فردی', short: 'فردی', durationMin: 45, hint: 'جلسهٔ یک‌به‌یک درمانگر با دانش‌آموز' },
-  { key: 'group', label: 'مداخله گروهی', short: 'گروهی', durationMin: 60, hint: 'جلسهٔ گروهی — چند دانش‌آموز با هم' },
+  { key: 'individual', label: 'مداخله فردی', short: 'فردی', durationMin: 45, hint: 'جلسه یک‌به‌یک درمانگر با دانش‌آموز' },
+  { key: 'group', label: 'مداخله گروهی', short: 'گروهی', durationMin: 60, hint: 'جلسه گروهی — چند دانش‌آموز با هم' },
   { key: 'family_ed', label: 'آموزش خانواده‌محور', short: 'خانواده', durationMin: 60, hint: 'آموزش و توانمندسازی خانواده' },
   { key: 'teacher_ed', label: 'آموزش آموزگاران', short: 'آموزگاران', durationMin: 50, hint: 'آموزش و توانمندسازی آموزگاران و کارکنان مدارس' },
   { key: 'mental_ot', label: 'کاردرمانی ذهنی', short: 'ذهنی', durationMin: 45, hint: 'توانبخشی شناختی با پروتکل کاردرمانی ذهنی' }

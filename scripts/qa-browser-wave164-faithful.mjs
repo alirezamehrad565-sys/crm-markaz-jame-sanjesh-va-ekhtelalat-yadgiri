@@ -1,9 +1,9 @@
-/* qa-browser-wave164-faithful.mjs — اثبات مرورگری یکپارچهٔ موج ۱۶۴ (موبایل ۳۶۰×۷۴۰؛ قطار افقی ۸۴۴×۳۹۰)
-   شش بازی تازهٔ وفادار: counting-boxes-fa (Three.js/WebGL)، fish-trace-fa (SVG ماهی + بستر دریا)،
-   baby-animal-fa (کارت‌های فلیپ CSS سه‌بعدی)، frog-memory-fa (صحنهٔ بوم برکه)،
-   peripheral-speed-fa (جادهٔ شهر DOM/CSS)، train-of-thoughts-fa (بازسازی قفل‌شدهٔ افقی).
-   هر مورد: وضعیت ۲۰۰، پس‌زمینهٔ روشن، منتورهای معرفی، جریان شروع تا فاز اجرا، ارقام فارسی
-   (موارد ۱–۲)، دارایی‌های HTTP ۲۰۰، صفر خطای کنسول واقعی؛ به‌همراه بارگذاری سادهٔ هر شش صفحه.
+/* qa-browser-wave164-faithful.mjs — اثبات مرورگری یکپارچه موج ۱۶۴ (موبایل ۳۶۰×۷۴۰؛ قطار افقی ۸۴۴×۳۹۰)
+   شش بازی تازه وفادار: counting-boxes-fa (Three.js/WebGL)، fish-trace-fa (SVG ماهی + بستر دریا)،
+   baby-animal-fa (کارت‌های فلیپ CSS سه‌بعدی)، frog-memory-fa (صحنه بوم برکه)،
+   peripheral-speed-fa (جاده شهر DOM/CSS)، train-of-thoughts-fa (بازسازی قفل‌شده افقی).
+   هر مورد: وضعیت ۲۰۰، پس‌زمینه روشن، منتورهای معرفی، جریان شروع تا فاز اجرا، ارقام فارسی
+   (موارد ۱–۲)، دارایی‌های HTTP ۲۰۰، صفر خطای کنسول واقعی؛ به‌همراه بارگذاری ساده هر شش صفحه.
    الگوی معماری: qa-browser-wave163-gaps.mjs
    اجرا: node scripts/qa-browser-wave164-faithful.mjs */
 import { chromium } from 'playwright';
@@ -19,7 +19,7 @@ const shots = [];
 const URL_DARK = (slug) => `http://127.0.0.1:${PORT}/arcade/${slug}/?embed=1&theme=dark`;
 const URL_PLAIN = (slug) => `http://127.0.0.1:${PORT}/arcade/${slug}/`;
 
-/* نویز شبکهٔ بی‌اهمیت (favicon/دارایی شبکه) مثل قالب موج‌های پیشین کنار گذاشته می‌شود */
+/* نویز شبکه بی‌اهمیت (favicon/دارایی شبکه) مثل قالب موج‌های پیشین کنار گذاشته می‌شود */
 const NOISE_RE = /favicon|net::|Failed to load resource|ERR_(ABORTED|EMPTY_RESPONSE)/i;
 const FA_RE = /[\u06F0-\u06F9]/;
 const VP_MOBILE = { width: 360, height: 740 };
@@ -112,10 +112,10 @@ function record(name, ok, detail) {
   results.push({ name, ok, detail });
 }
 
-/* ---------- حالت ۱ — counting-boxes-fa در embed تیره: بدنهٔ روشن + WebGL رنگ‌آمیزی‌شده ---------- */
+/* ---------- حالت ۱ — counting-boxes-fa در embed تیره: بدنه روشن + WebGL رنگ‌آمیزی‌شده ---------- */
 try {
   const { ctx, page, res, errors, tracker } = await openPage(browser, URL_DARK('counting-boxes-fa'));
-  /* قلاب rAF پیش از اسکریپت بازی — نمونهٔ toDataURL درست پس از رندر همان فریم گرفته می‌شود */
+  /* قلاب rAF پیش از اسکریپت بازی — نمونه toDataURL درست پس از رندر همان فریم گرفته می‌شود */
   await page.addInitScript(() => {
     window.__pixelSample = null;
     window.__pixelArm = false;
@@ -136,12 +136,12 @@ try {
   await page.reload({ waitUntil: 'load' });
   const statusOk = res.status() === 200;
   const bg = await checkBackground(page);
-  const lightOk = bg.bodyLum > 0.5; /* درخشندگی پس‌زمینهٔ بدنه در embed تیره */
+  const lightOk = bg.bodyLum > 0.5; /* درخشندگی پس‌زمینه بدنه در embed تیره */
   const openOk = await page.locator('#cb-open').isVisible();
   const startOk = await page.locator('#cb-start').isVisible();
 
   await page.locator('#cb-start').click();
-  await page.waitForTimeout(1500); /* مشاهدهٔ مرحلهٔ ۱ → مکعب‌ها روی بوم */
+  await page.waitForTimeout(1500); /* مشاهده مرحله ۱ → مکعب‌ها روی بوم */
   const canvasBox = await page.locator('#cb-canvas').boundingBox();
   const sceneOk = await page.locator('#cb-canvas').isVisible()
     && !!canvasBox && canvasBox.width > 0 && canvasBox.height > 0
@@ -254,7 +254,7 @@ try {
     return c && c.width > 0 ? c.toDataURL('image/png') : null;
   });
   const pixels = dataUrl ? await samplePixels(page, dataUrl) : { w: 0, h: 0, distinct: 0, nonBlank: 0 };
-  const paintOk = pixels.w > 0 && pixels.distinct > 1; /* صحنهٔ برکه خالی نیست */
+  const paintOk = pixels.w > 0 && pixels.distinct > 1; /* صحنه برکه خالی نیست */
 
   await page.waitForFunction(() => (document.getElementById('fg-phase-text')?.textContent || '').includes('نوبت توست'), null, { timeout: 9000 });
   const phaseText = (await page.locator('#fg-phase-text').textContent() || '').trim();
@@ -283,7 +283,7 @@ try {
   const fieldVisible = await page.locator('#ps-field').isVisible(); /* بلافاصله پس از شروع */
 
   await page.waitForFunction(() => document.querySelectorAll('.ps-vehicle-btn').length === 2, null, { timeout: 7000 });
-  /* وسیلهٔ هدف از آیکون مرکزِ صحنه (data-vehicle) خوانده می‌شود تا پاسخ قطعی درست باشد */
+  /* وسیله هدف از آیکون مرکزِ صحنه (data-vehicle) خوانده می‌شود تا پاسخ قطعی درست باشد */
   const targetVehicle = await page.evaluate(() => document.querySelector('#ps-center [data-vehicle]')?.getAttribute('data-vehicle') || null);
   const vehicleBtns = await page.evaluate(() => document.querySelectorAll('.ps-vehicle-btn').length);
   if (targetVehicle) {
@@ -344,7 +344,7 @@ try {
     stations: document.querySelectorAll('#tr-board .tr-station').length
   }));
 
-  /* کلید شمارهٔ ۳ (nth=2) — مرکزش از شعاع لمس کلیدهای همسایه (r=۸۸) دور است؛
+  /* کلید شماره ۳ (nth=2) — مرکزش از شعاع لمس کلیدهای همسایه (r=۸۸) دور است؛
      مرکز کلیدهای ۱/۲ همپوشانی لمسی دارد و رویداد به کلید بعدی می‌رسد */
   const before = await page.evaluate(() => {
     const g = document.querySelectorAll('#tr-board .tr-switch-g')[2];
@@ -404,7 +404,7 @@ try {
   record('case7 train-of-thoughts-fa portrait rotate-overlay', false, `exception: ${e}`);
 }
 
-/* ---------- حالت ۸ — بارگذاری سادهٔ هر شش صفحه بدون پارامتر ---------- */
+/* ---------- حالت ۸ — بارگذاری ساده هر شش صفحه بدون پارامتر ---------- */
 const INTROS = {
   'counting-boxes-fa': '#cb-open',
   'fish-trace-fa': '#ft-open',

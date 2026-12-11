@@ -33,7 +33,7 @@ describe('orchestration worker.scheduled (testing-005 — ۱.۲۷.۸۳)', () => 
     A = createTestApp();
   });
 
-  it('DIGEST_CRON — چرخهٔ دایجست کامل و بی‌کرش: نگه‌داری و snapshot رشد اجرا می‌شوند', async () => {
+  it('DIGEST_CRON — چرخه دایجست کامل و بی‌کرش: نگه‌داری و snapshot رشد اجرا می‌شوند', async () => {
     const before = await snapshotCount(A);
     await runScheduled(A, DIGEST_CRON);
     const after = await snapshotCount(A);
@@ -42,7 +42,7 @@ describe('orchestration worker.scheduled (testing-005 — ۱.۲۷.۸۳)', () => 
     expect(ce).not.toBeNull();
   });
 
-  it('failing job چرخه را نمی‌بُرد — جدول حذف‌شدهٔ client_errors، snapshot رشد را نگه می‌دارد', async () => {
+  it('failing job چرخه را نمی‌بُرد — جدول حذف‌شده client_errors، snapshot رشد را نگه می‌دارد', async () => {
     const B = createTestApp();
     await dbOf(B).prepare(`DROP TABLE client_errors`).run();
     const before = await snapshotCount(B);
@@ -51,11 +51,11 @@ describe('orchestration worker.scheduled (testing-005 — ۱.۲۷.۸۳)', () => 
     expect(after).toBeGreaterThan(before);
   });
 
-  it('BATCH_CRON — چرخهٔ dispatch صف اعلان بی‌کرش', async () => {
+  it('BATCH_CRON — چرخه dispatch صف اعلان بی‌کرش', async () => {
     await expect(runScheduled(A, BATCH_CRON)).resolves.toBeUndefined();
   });
 
-  it('کرن ناشناخته → چرخهٔ اعلان پیش‌فرض — بی‌کرش', async () => {
+  it('کرن ناشناخته → چرخه اعلان پیش‌فرض — بی‌کرش', async () => {
     await expect(runScheduled(A, '0 12 * * *')).resolves.toBeUndefined();
   });
 });

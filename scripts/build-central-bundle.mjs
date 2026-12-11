@@ -15,7 +15,7 @@ const body = readFileSync(out, 'utf8');
 const banner = `/**
  * ورکر مرکزی مستقل «markaz-central» — ساخته‌شده از منبع با scripts/build-central-bundle.mjs
  * هشدار این فایل را دستی ویرایش نکنید — تغییرها را در src/ بدهید و باندل را بازسازی کنید.
- * نصب: پوستهٔ دسکتاپ (cf_deploy.rs) این ماژول را با توکن کلادفلر کاربر deploy می‌کند.
+ * نصب: پوسته دسکتاپ (cf_deploy.rs) این ماژول را با توکن کلادفلر کاربر deploy می‌کند.
  */
 `;
 writeFileSync(out, banner + body, 'utf8');
@@ -26,4 +26,4 @@ if (missing.length > 0) {
   console.error(`✋ باندل ناقص — مسیرهای غایب: ${missing.join(', ')}`);
   process.exit(1);
 }
-console.log(`✓ worker/central-bundle.js — ${(Buffer.byteLength(body, 'utf8') / 1024 / 1024).toFixed(2)}MB — همهٔ پروب‌ها سبز`);
+console.log(`✓ worker/central-bundle.js — ${(Buffer.byteLength(body, 'utf8') / 1024 / 1024).toFixed(2)}MB — همه پروب‌ها سبز`);

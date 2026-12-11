@@ -30,8 +30,8 @@ export type WechslerFsiqBand =
   | 'GIFTED';
 
 export const FSIQ_BAND_RANGES: { band: WechslerFsiqBand; min: number; max: number; fa: string }[] = [
-  { band: 'ID', min: 0, max: 69, fa: 'بازهٔ ناتوانی هوشی (≤۶۹)' },
-  { band: 'BIF', min: 70, max: 84, fa: 'بازهٔ مرزی/دیرآموزی (۷۰–۸۴)' },
+  { band: 'ID', min: 0, max: 69, fa: 'بازه ناتوانی هوشی (≤۶۹)' },
+  { band: 'BIF', min: 70, max: 84, fa: 'بازه مرزی/دیرآموزی (۷۰–۸۴)' },
   { band: 'LOW_BORDER', min: 85, max: 89, fa: 'مرز پایین (۸۵–۸۹)' },
   { band: 'AVERAGE', min: 90, max: 109, fa: 'متوسط (۹۰–۱۰۹)' },
   { band: 'HIGH_AVERAGE', min: 110, max: 119, fa: 'بالاتر از متوسط (۱۱۰–۱۱۹)' },

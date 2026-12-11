@@ -39,15 +39,15 @@ const STUDENT_DELETE_REFS: Record<string, string> = {
 
 const STUDENT_DELETE_LABELS: Record<string, string> = {
   appointment: 'نوبت',
-  waitlist: 'سابقهٔ لیست انتظار',
+  waitlist: 'سابقه لیست انتظار',
   case_event: 'رویداد پرونده',
   followup: 'پیگیری',
   exercise: 'تمرین',
   exercise_submission: 'تمرینِ ارسال‌شده',
-  committee: 'کمیتهٔ جایابی',
+  committee: 'کمیته جایابی',
   game_rx: 'تجویز بازی',
   assessment: 'گزارش ارزیابی رسمی',
-  donation: 'سابقهٔ مالی (کمک)'
+  donation: 'سابقه مالی (کمک)'
 };
 
 export function createStudentProfileService(deps: StudentProfileDeps): StudentProfileService {
@@ -69,7 +69,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
       await db.transaction(async (tx) => {
         if (input.code) {
           const dup = await tx.queryOne<{ id: string }>(`SELECT id FROM schools WHERE code = ?`, [input.code]);
-          if (dup) throw new ConflictError('این کد مدرسه قبلاً برای مدرسهٔ دیگری ثبت شده است');
+          if (dup) throw new ConflictError('این کد مدرسه قبلاً برای مدرسه دیگری ثبت شده است');
         }
         await tx.execute(
           `INSERT INTO schools (id, name, kind, gender_type, phone, address, principal_name, principal_phone, code, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -129,7 +129,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         if (patch.code !== undefined && patch.code !== row.code) {
           if (patch.code) {
             const dup = await tx.queryOne<{ id: string }>(`SELECT id FROM schools WHERE code = ? AND id != ?`, [patch.code, id]);
-            if (dup) throw new ConflictError('این کد مدرسه قبلاً برای مدرسهٔ دیگری ثبت شده است');
+            if (dup) throw new ConflictError('این کد مدرسه قبلاً برای مدرسه دیگری ثبت شده است');
           }
           sets.push('code = ?');
           changes.code = { from: row.code, to: patch.code };
@@ -244,7 +244,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         const students = await tx.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM students WHERE school_id = ?`, [id]);
         const classes = await tx.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM classes WHERE school_id = ?`, [id]);
         if ((students?.cnt ?? 0) > 0 || (classes?.cnt ?? 0) > 0) {
-          throw new ConflictError(`مدرسهٔ «${row.name}» ${faDigits((students?.cnt ?? 0) + (classes?.cnt ?? 0))} ردیف دانش‌آموز/کلاس دارد و حذف نمی‌شود — از «غیرفعال‌سازی» استفاده کنید`);
+          throw new ConflictError(`مدرسه «${row.name}» ${faDigits((students?.cnt ?? 0) + (classes?.cnt ?? 0))} ردیف دانش‌آموز/کلاس دارد و حذف نمی‌شود — از «غیرفعال‌سازی» استفاده کنید`);
         }
 
         await tx.execute(`DELETE FROM schools WHERE id = ?`, [id]);
@@ -1007,14 +1007,14 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
             asmCnt > 0 ? `${faDigits(asmCnt)} ${STUDENT_DELETE_LABELS.assessment}` : null,
             donCnt > 0 ? `${faDigits(donCnt)} ${STUDENT_DELETE_LABELS.donation}` : null
           ].filter(Boolean);
-          throw new ConflictError(`پروندهٔ «${fullName}» ${parts.join(' و ')} دارد و حذف کامل ممکن نیست — از «انتقال به آرشیو» استفاده کنید`);
+          throw new ConflictError(`پرونده «${fullName}» ${parts.join(' و ')} دارد و حذف کامل ممکن نیست — از «انتقال به آرشیو» استفاده کنید`);
         }
 
         const firstRef = Object.entries(STUDENT_DELETE_REFS).find(([key]) => counts[key] > 0);
         if (!force && firstRef) {
           const [refKey] = firstRef;
           const hint = actor.role === 'manager' ? ' یا با «حذف با سابقه» ادامه دهید' : '';
-          throw new ConflictError(`پروندهٔ «${fullName}» سابقهٔ ${STUDENT_DELETE_LABELS[refKey] ?? refKey} دارد و حذف نمی‌شود — از «انتقال به آرشیو» استفاده کنید${hint}`);
+          throw new ConflictError(`پرونده «${fullName}» سابقه ${STUDENT_DELETE_LABELS[refKey] ?? refKey} دارد و حذف نمی‌شود — از «انتقال به آرشیو» استفاده کنید${hint}`);
         }
 
         await tx.execute(`DELETE FROM case_event_files WHERE case_event_id IN (SELECT id FROM case_events WHERE student_id = ?)`, [id]);
@@ -1207,7 +1207,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
           `SELECT id, study_year FROM student_education_history WHERE id = ? AND student_id = ?`,
           [entryId, studentId]
         );
-        if (!row) throw new NotFoundError('سابقهٔ تحصیلی');
+        if (!row) throw new NotFoundError('سابقه تحصیلی');
         await tx.execute(`DELETE FROM student_education_history WHERE id = ?`, [entryId]);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,

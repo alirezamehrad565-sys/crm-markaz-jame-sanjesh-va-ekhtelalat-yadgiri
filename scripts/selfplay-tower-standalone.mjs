@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // خودبازی ناظر برای «برج برنامه‌ریزی» (tower-fa) — scripts/selfplay-tower-standalone.mjs
-// قرارداد: docs/games/arcade/tower-fa/TESTPLAN.md §5-8 (M1-M5) + رأی ناظر باندبندی (ضمیمهٔ DESIGN رأی ۴).
+// قرارداد: docs/games/arcade/tower-fa/TESTPLAN.md §5-8 (M1-M5) + رأی ناظر باندبندی (ضمیمه DESIGN رأی ۴).
 // دو دور واقعی headless با مرورگر واقعی روی 834×1112: یک دور باند ۳سطحی بدون سن (با پین استقلال از پیشرفت M4)
 // و یک دور کامل نردبان شش‌سطحی با ?age=9 (۱۲ مسأله، پایان «۵۴ در ۱۲ مسأله»).
 // ورودی کاملاً واقعی: فقط کلیک روی .peg-zone[data-peg]؛ بدون تزریق وضعیت و بدون فراخوان مستقیم onPegTap.
@@ -161,10 +161,10 @@ async function waitForCounterIncrease(page, before, timeoutMs = 3000) {
     if (now > before) return now;
     await page.waitForTimeout(60);
   }
-  throw new Error(`شمارندهٔ حرکت افزایش نیافت (قبل=${before})`);
+  throw new Error(`شمارنده حرکت افزایش نیافت (قبل=${before})`);
 }
 
-// حل مسألهٔ جاری با توالی BFS — حرکت پایانی با آشکارشدن نشان «برج ساخته شد» تأیید و شمارندهٔ همان لحظه ثبت می‌شود.
+// حل مسأله جاری با توالی BFS — حرکت پایانی با آشکارشدن نشان «برج ساخته شد» تأیید و شمارنده همان لحظه ثبت می‌شود.
 async function solveCurrentProblem(page, problemIndex) {
   const goalDump = await dumpBoard(page, '#tower-goal');
   const playDump = await dumpBoard(page, '#tower-play');
@@ -187,10 +187,10 @@ async function solveCurrentProblem(page, problemIndex) {
       return { minBfs: seq.length, minDeclared, movesActual: actual, match: actual === seq.length && seq.length === minDeclared };
     }
   }
-  throw new Error(`مسألهٔ ${problemIndex}: توالی BFS خالی است`);
+  throw new Error(`مسأله ${problemIndex}: توالی BFS خالی است`);
 }
 
-// دور کامل یک باند؛ در پایان هر سطح یادداشت «کمینهٔ ممکن» با جمع دو کمینهٔ همان سطح سنجیده می‌شود.
+// دور کامل یک باند؛ در پایان هر سطح یادداشت «کمینه ممکن» با جمع دو کمینه همان سطح سنجیده می‌شود.
 async function playBand(page, bandSize, run, screenshots) {
   let problemIndex = 0;
   for (let level = 1; level <= bandSize; level += 1) {
@@ -211,7 +211,7 @@ async function playBand(page, bandSize, run, screenshots) {
     }
     await page.locator('#tower-level-done').waitFor({ state: 'visible', timeout: 4000 });
     const note = (await page.locator('#tower-level-note').textContent()) ?? '';
-    levelEntry.noteOk = note.includes(`کمینهٔ ممکن: ${fa(LEVEL_MIN_SUMS[level - 1])}`);
+    levelEntry.noteOk = note.includes(`کمینه ممکن: ${fa(LEVEL_MIN_SUMS[level - 1])}`);
     run.levels.push(levelEntry);
     run.notes.push(note.trim());
     await page.locator('#tower-next').click();
@@ -275,19 +275,19 @@ const run = async () => {
     });
     await page.goto(`${baseUrl}/arcade/tower-fa/`, { waitUntil: 'load' });
     await page.locator('#tower-open').waitFor({ state: 'visible', timeout: 15000 });
-    ok('M4-a پردهٔ آغاز با پیشرفت ذخیره‌شده بارگذاری شد', true);
+    ok('M4-a پرده آغاز با پیشرفت ذخیره‌شده بارگذاری شد', true);
 
     const doneNodes = await page.locator('#tower-map-open .play-map__node--done').count();
     const curNodes = await page.locator('#tower-map-open .play-map__node--cur').count();
     const totalNodes = await page.locator('#tower-map-open .play-map__node').count();
-    // min(5, اندازهٔ باند ۳) = سه گرهٔ انجام‌شده؛ نمایشی فقط — گرهٔ جاری وقتی doneCount == nodeCount کشیده نمی‌شود.
-    ok('M4-b نقشهٔ آغاز پیشرفت ۵ را نمایشی می‌بندد (سه گرهٔ انجام‌شده در باند ۳)', totalNodes === 3 && doneNodes === 3 && curNodes === 0, `nodes=${totalNodes} done=${doneNodes} cur=${curNodes}`);
+    // min(5, اندازه باند ۳) = سه گره انجام‌شده؛ نمایشی فقط — گره جاری وقتی doneCount == nodeCount کشیده نمی‌شود.
+    ok('M4-b نقشه آغاز پیشرفت ۵ را نمایشی می‌بندد (سه گره انجام‌شده در باند ۳)', totalNodes === 3 && doneNodes === 3 && curNodes === 0, `nodes=${totalNodes} done=${doneNodes} cur=${curNodes}`);
 
     await page.locator('#tower-start').click();
     await page.locator('#tower-open').waitFor({ state: 'hidden', timeout: 5000 });
     const levelText = ((await page.locator('#tower-level').textContent()) ?? '').trim();
     const problemText = ((await page.locator('#tower-problem').textContent()) ?? '').trim();
-    ok('M4-c شروع، دور تازه از سطح ۱ باند ۳سطحی است', levelText === `سطح ${fa(1)} از ${fa(3)}` && problemText === `مسألهٔ ${fa(1)} از ۲`, `${levelText} / ${problemText}`);
+    ok('M4-c شروع، دور تازه از سطح ۱ باند ۳سطحی است', levelText === `سطح ${fa(1)} از ${fa(3)}` && problemText === `مسأله ${fa(1)} از ۲`, `${levelText} / ${problemText}`);
 
     const run3 = { mode: 'band3-no-age', levels: [], notes: [], badges: [], finishNote: null, movesTotalExpected: 18, movesTotalActual: 0 };
     await playBand(page, 3, run3, null);
@@ -296,7 +296,7 @@ const run = async () => {
     run3.movesTotalActual = run3.levels.flatMap((l) => l.problems).reduce((a, p) => a + p.movesActual, 0);
     ok('M1-a باند ۳سطحی: هر شش مسأله با min خودش حل شد', run3.levels.flatMap((l) => l.problems).every((p) => p.match) && run3.levels.length === 3, JSON.stringify(run3.levels.flatMap((l) => l.problems)));
     ok('M1-b باند ۳سطحی: یادداشت هر سطح با جمع کمینه همان سطح هم‌خوان', run3.levels.every((l) => l.noteOk), run3.notes.join(' | '));
-    ok('M1-c باند ۳سطحی: پردهٔ پایان «۱۸ در ۶ مسأله»', run3.finishNote === `حرکت‌های تو در این دور: ${fa(18)} در ${fa(6)} مسأله`, run3.finishNote);
+    ok('M1-c باند ۳سطحی: پرده پایان «۱۸ در ۶ مسأله»', run3.finishNote === `حرکت‌های تو در این دور: ${fa(18)} در ${fa(6)} مسأله`, run3.finishNote);
     ok('M1-d باند ۳سطحی: شمار کل حرکت واقعی = ۱۸', run3.movesTotalActual === 18, String(run3.movesTotalActual));
     evidence.runs.push(run3);
 
@@ -309,7 +309,7 @@ const run = async () => {
     await page2.goto(`${baseUrl}/arcade/tower-fa/?age=9`, { waitUntil: 'load' });
     await page2.locator('#tower-open').waitFor({ state: 'visible', timeout: 15000 });
     const ageLine = ((await page2.locator('.play-open__age').textContent()) ?? '').trim();
-    ok('M1-e یادداشت سنی پردهٔ آغاز حاضر است', ageLine.includes('۷ سال به بالا'), ageLine);
+    ok('M1-e یادداشت سنی پرده آغاز حاضر است', ageLine.includes('۷ سال به بالا'), ageLine);
 
     const shot01 = '/tmp/tower-selfplay/01-open.png';
     await page2.screenshot({ path: shot01 });
@@ -337,7 +337,7 @@ const run = async () => {
 
     ok('M2-a دور کامل: هر دوازده مسأله با min خودش حل شد', run6.levels.flatMap((l) => l.problems).every((p) => p.match) && run6.levels.length === 6, JSON.stringify(run6.levels.flatMap((l) => l.problems)));
     ok('M2-b دور کامل: یادداشت هر شش سطح با جمع کمینه هم‌خوان', run6.levels.every((l) => l.noteOk), run6.notes.join(' | '));
-    ok('M2-c پردهٔ پایان «۵۴ در ۱۲ مسأله»', run6.finishNote === `حرکت‌های تو در این دور: ${fa(54)} در ${fa(12)} مسأله`, run6.finishNote);
+    ok('M2-c پرده پایان «۵۴ در ۱۲ مسأله»', run6.finishNote === `حرکت‌های تو در این دور: ${fa(54)} در ${fa(12)} مسأله`, run6.finishNote);
     ok('M2-d شمار کل حرکت واقعی دور کامل = ۵۴', run6.movesTotalActual === 54, String(run6.movesTotalActual));
 
     // ---------- ادعاهای عرضی (M2/M3) ----------

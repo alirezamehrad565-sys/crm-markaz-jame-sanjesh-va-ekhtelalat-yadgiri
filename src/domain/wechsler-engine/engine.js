@@ -862,7 +862,7 @@ function validateWechslerInput(args) {
     if (y < 1300 || y > 1500) {
       errors.push({
         kind: "shape",
-        message: `\u0633\u0627\u0644 ${label} (${y}) \u062E\u0627\u0631\u062C \u0627\u0632 \u062F\u0627\u0645\u0646\u0647\u0654 \u0645\u0639\u062A\u0628\u0631 (\u06F1\u06F3\u06F0\u06F0 \u062A\u0627 \u06F1\u06F5\u06F0\u06F0) \u0627\u0633\u062A.`
+        message: `\u0633\u0627\u0644 ${label} (${y}) \u062E\u0627\u0631\u062C \u0627\u0632 \u062F\u0627\u0645\u0646\u0647 \u0645\u0639\u062A\u0628\u0631 (\u06F1\u06F3\u06F0\u06F0 \u062A\u0627 \u06F1\u06F5\u06F0\u06F0) \u0627\u0633\u062A.`
       });
     }
     if (m < 1 || m > 12) {
@@ -923,7 +923,7 @@ function validateWechslerInput(args) {
         kind: "raw_range",
         code,
         value: String(value),
-        message: `\u0646\u0645\u0631\u0647\u0654 \u062E\u0627\u0645 \xAB${code}\xBB (${SUBTEST_FA_OK[code]}) \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F\u061B \u0645\u0642\u062F\u0627\u0631 \u0648\u0627\u0631\u062F\u0634\u062F\u0647 \xAB${String(value)}\xBB \u0627\u0633\u062A.`
+        message: `\u0646\u0645\u0631\u0647 \u062E\u0627\u0645 \xAB${code}\xBB (${SUBTEST_FA_OK[code]}) \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F\u061B \u0645\u0642\u062F\u0627\u0631 \u0648\u0627\u0631\u062F\u0634\u062F\u0647 \xAB${String(value)}\xBB \u0627\u0633\u062A.`
       });
       continue;
     }
@@ -935,7 +935,7 @@ function validateWechslerInput(args) {
         value: String(value),
         min,
         max,
-        message: `\u0646\u0645\u0631\u0647\u0654 \u062E\u0627\u0645 \xAB${code}\xBB (${SUBTEST_FA_OK[code]}) \u0628\u0631\u0627\u0628\u0631 ${value} \u0627\u0633\u062A\u060C \u0627\u0645\u0627 \u062F\u0627\u0645\u0646\u0647\u0654 \u0645\u062C\u0627\u0632 \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0633\u0646 (${band}) \u0628\u06CC\u0646 ${min} \u062A\u0627 ${max} \u0627\u0633\u062A. \u0627\u06CC\u0646 \u062E\u0631\u062F\u0647\u200C\u0622\u0632\u0645\u0648\u0646 \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F\u061B \u0633\u0627\u06CC\u0631 \u0646\u0645\u0631\u0627\u062A \u0628\u0631\u0631\u0633\u06CC \u0646\u0634\u062F\u0646\u062F.`
+        message: `\u0646\u0645\u0631\u0647 \u062E\u0627\u0645 \xAB${code}\xBB (${SUBTEST_FA_OK[code]}) \u0628\u0631\u0627\u0628\u0631 ${value} \u0627\u0633\u062A\u060C \u0627\u0645\u0627 \u062F\u0627\u0645\u0646\u0647 \u0645\u062C\u0627\u0632 \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0633\u0646 (${band}) \u0628\u06CC\u0646 ${min} \u062A\u0627 ${max} \u0627\u0633\u062A. \u0627\u06CC\u0646 \u062E\u0631\u062F\u0647\u200C\u0622\u0632\u0645\u0648\u0646 \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F\u061B \u0633\u0627\u06CC\u0631 \u0646\u0645\u0631\u0627\u062A \u0628\u0631\u0631\u0633\u06CC \u0646\u0634\u062F\u0646\u062F.`
       });
       delete raw2[code];
       missing.push(code);
@@ -944,7 +944,7 @@ function validateWechslerInput(args) {
   if (Object.keys(raw2).length === 0) {
     errors.push({
       kind: "no_data",
-      message: "\u0647\u06CC\u0686 \u0646\u0645\u0631\u0647\u0654 \u062E\u0627\u0645 \u0645\u0639\u062A\u0628\u0631\u06CC \u0648\u0627\u0631\u062F \u0646\u0634\u062F\u0647 \u0627\u0633\u062A."
+      message: "\u0647\u06CC\u0686 \u0646\u0645\u0631\u0647 \u062E\u0627\u0645 \u0645\u0639\u062A\u0628\u0631\u06CC \u0648\u0627\u0631\u062F \u0646\u0634\u062F\u0647 \u0627\u0633\u062A."
     });
   }
   const engineReport = contribution(raw2, years);
@@ -968,7 +968,7 @@ function validateWechslerInput(args) {
   computable.FSIQ = computable.VCI && computable.PRI && computable.WMI && computable.PSI;
   if (engineReport.zeroScaled.length) {
     warnings.push(
-      `\u0628\u0631\u0627\u06CC ${engineReport.zeroScaled.map((c) => `${c} (${SUBTEST_FA_OK[c]})`).join("\u060C ")} \u0646\u0645\u0631\u0647\u0654 \u062E\u0627\u0645 \u0648\u0627\u0631\u062F \u0634\u062F\u0647 \u0627\u0645\u0627 \u0646\u0645\u0631\u0647\u0654 \u062A\u0631\u0627\u0632 \u06F0 \u0627\u0633\u062A\u061B \u06A9\u0627\u0631\u0628\u0631\u06AF \u0627\u0635\u0644\u06CC \u0622\u0646 \u0631\u0627 \xAB\u0627\u062C\u0631\u0627 \u0646\u0634\u062F\u0647\xBB \u0641\u0631\u0636 \u0645\u06CC\u200C\u06A9\u0646\u062F. \u0627\u06AF\u0631 \u062E\u0631\u062F\u0647\u200C\u0622\u0632\u0645\u0648\u0646 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F\u0647\u060C \u0641\u06CC\u0644\u062F \u0631\u0627 \u062E\u0627\u0644\u06CC \u0628\u06AF\u0630\u0627\u0631\u06CC\u062F.`
+      `\u0628\u0631\u0627\u06CC ${engineReport.zeroScaled.map((c) => `${c} (${SUBTEST_FA_OK[c]})`).join("\u060C ")} \u0646\u0645\u0631\u0647 \u062E\u0627\u0645 \u0648\u0627\u0631\u062F \u0634\u062F\u0647 \u0627\u0645\u0627 \u0646\u0645\u0631\u0647 \u062A\u0631\u0627\u0632 \u06F0 \u0627\u0633\u062A\u061B \u06A9\u0627\u0631\u0628\u0631\u06AF \u0627\u0635\u0644\u06CC \u0622\u0646 \u0631\u0627 \xAB\u0627\u062C\u0631\u0627 \u0646\u0634\u062F\u0647\xBB \u0641\u0631\u0636 \u0645\u06CC\u200C\u06A9\u0646\u062F. \u0627\u06AF\u0631 \u062E\u0631\u062F\u0647\u200C\u0622\u0632\u0645\u0648\u0646 \u0627\u062C\u0631\u0627 \u0646\u0634\u062F\u0647\u060C \u0641\u06CC\u0644\u062F \u0631\u0627 \u062E\u0627\u0644\u06CC \u0628\u06AF\u0630\u0627\u0631\u06CC\u062F.`
     );
   }
   return {
@@ -1093,7 +1093,7 @@ function computeFlags(snap) {
   if (near.length) {
     flags.push({
       id: "near_edge",
-      fa: `\u0646\u0645\u0631\u0647\u0654 ${near.join(" \u0648 ")} \u0646\u0632\u062F\u06CC\u06A9 \u0645\u0631\u0632 \u0637\u0628\u0642\u0647 \u0627\u0633\u062A (\u0641\u0627\u0635\u0644\u0647 \u2264\u06F1): \u0637\u0628\u0642\u0647\u200C\u0628\u0646\u062F\u06CC \u0628\u0627 \u0627\u062D\u062A\u06CC\u0627\u0637 \u0648 \u0647\u0645\u0631\u0627\u0647 \u0634\u0648\u0627\u0647\u062F \u062F\u06CC\u06AF\u0631 \u062E\u0648\u0627\u0646\u062F\u0647 \u0634\u0648\u062F.`,
+      fa: `\u0646\u0645\u0631\u0647 ${near.join(" \u0648 ")} \u0646\u0632\u062F\u06CC\u06A9 \u0645\u0631\u0632 \u0637\u0628\u0642\u0647 \u0627\u0633\u062A (\u0641\u0627\u0635\u0644\u0647 \u2264\u06F1): \u0637\u0628\u0642\u0647\u200C\u0628\u0646\u062F\u06CC \u0628\u0627 \u0627\u062D\u062A\u06CC\u0627\u0637 \u0648 \u0647\u0645\u0631\u0627\u0647 \u0634\u0648\u0627\u0647\u062F \u062F\u06CC\u06AF\u0631 \u062E\u0648\u0627\u0646\u062F\u0647 \u0634\u0648\u062F.`,
       validity: false
     });
   }
@@ -1236,8 +1236,8 @@ function buildSnapshot(result, computable) {
 __name(buildSnapshot, "buildSnapshot");
 __name2(buildSnapshot, "buildSnapshot");
 var FSIQ_BANDS = [
-  { band: "ID", min: 0, max: 69, fa: "بازهٔ ناتوانی هوشی (≤۶۹)" },
-  { band: "BIF", min: 70, max: 84, fa: "بازهٔ مرزی/دیرآموزی (۷۰–۸۴)" },
+  { band: "ID", min: 0, max: 69, fa: "بازه ناتوانی هوشی (≤۶۹)" },
+  { band: "BIF", min: 70, max: 84, fa: "بازه مرزی/دیرآموزی (۷۰–۸۴)" },
   { band: "LOW_BORDER", min: 85, max: 89, fa: "مرز پایین (۸۵–۸۹)" },
   { band: "AVERAGE", min: 90, max: 109, fa: "متوسط (۹۰–۱۰۹)" },
   { band: "HIGH_AVERAGE", min: 110, max: 119, fa: "بالاتر از متوسط (۱۱۰–۱۱۹)" },
@@ -1333,14 +1333,14 @@ function psychometricProfile(result) {
     for (const k of ["WMI", "PSI"]) {
       if (vals[k] !== void 0 && upperMin - vals[k] >= 10) {
         const d = upperMin - vals[k];
-        gaps.push({ key: k, fa: faName(k), diff: d, textFa: `${faName(k)} به میزان ${faNum3(d)} نمره پایین‌تر از توان بالایی نیم‌رخ (کمینهٔ درک کلامی/استدلال ادراکی) است.` });
+        gaps.push({ key: k, fa: faName(k), diff: d, textFa: `${faName(k)} به میزان ${faNum3(d)} نمره پایین‌تر از توان بالایی نیم‌رخ (کمینه درک کلامی/استدلال ادراکی) است.` });
       }
     }
     if (vals.VCI !== void 0 && vals.PRI !== void 0 && Math.abs(vals.VCI - vals.PRI) >= 10) {
       const hi = vals.VCI > vals.PRI ? "VCI" : "PRI";
       const lo = hi === "VCI" ? "PRI" : "VCI";
       const d = Math.abs(vals.VCI - vals.PRI);
-      gaps.push({ key: `${hi}_${lo}`, fa: `${faName(hi)} / ${faName(lo)}`, diff: d, textFa: `فاصلهٔ ${faName(hi)} و ${faName(lo)} برابر ${faNum3(d)} نمره است — ${faName(hi)} بالاتر از ${faName(lo)} قرار دارد.` });
+      gaps.push({ key: `${hi}_${lo}`, fa: `${faName(hi)} / ${faName(lo)}`, diff: d, textFa: `فاصله ${faName(hi)} و ${faName(lo)} برابر ${faNum3(d)} نمره است — ${faName(hi)} بالاتر از ${faName(lo)} قرار دارد.` });
     }
   }
   const PROCESS_LEVEL = [
@@ -1350,10 +1350,10 @@ function psychometricProfile(result) {
     { min: -Infinity, fa: "ضعف" }
   ];
   const PROCESS_IMPLICATION = {
-    VCI: "دانش واژگانی و استدلال کلامی — پایهٔ فهم متن، درس‌های مفهومی و بیان شفاهی.",
-    PRI: "استدلال دیداری-منطقی — پایهٔ ریاضی مفهومی، درک نمودار و حل مسئلهٔ غیرکلامی.",
-    WMI: "نگه‌داشتن و کار با اطلاعات در ذهن — پایهٔ محاسبهٔ ذهنی، پیگیری دستور چندمرحله‌ای و روانی‌خوانی.",
-    PSI: "سرعت و خودکارسازی کار دیداری-حرکتی ساده — پایهٔ تکمیل به‌موقع برگه‌ها و یادداشت‌برداری."
+    VCI: "دانش واژگانی و استدلال کلامی — پایه فهم متن، درس‌های مفهومی و بیان شفاهی.",
+    PRI: "استدلال دیداری-منطقی — پایه ریاضی مفهومی، درک نمودار و حل مسئله غیرکلامی.",
+    WMI: "نگه‌داشتن و کار با اطلاعات در ذهن — پایه محاسبه ذهنی، پیگیری دستور چندمرحله‌ای و روانی‌خوانی.",
+    PSI: "سرعت و خودکارسازی کار دیداری-حرکتی ساده — پایه تکمیل به‌موقع برگه‌ها و یادداشت‌برداری."
   };
   const step5Map = {};
   for (const r of snap.s5rows ?? []) {
@@ -1385,7 +1385,7 @@ function psychometricProfile(result) {
         proficiencyMean: Math.round(pm * 10) / 10,
         gap: gap2,
         direction: gap2 > 0 ? "proficiency_weaker" : "ability_weaker",
-        textFa: gap2 > 0 ? `میانگین شاخص‌های توان (درک کلامی/استدلال ادراکی، میانگین ${faNum3(Math.round(am * 10) / 10)}) به میزان ${faNum3(Math.abs(gap2))} نمره بالاتر از میانگین کارایی (حافظهٔ فعال/سرعت پردازش، میانگین ${faNum3(Math.round(pm * 10) / 10)}) است — نیم‌رخ «توان بالاتر از کارایی» دارد؛ انتظار می‌رود کار کلاسیِ نیازمند سرعت، خودکارسازی و نگه‌داشت، بیشتر از فهم مفاهیم فشار ببیند.` : `میانگین شاخص‌های کارایی (حافظهٔ فعال/سرعت پردازش، میانگین ${faNum3(Math.round(pm * 10) / 10)}) به میزان ${faNum3(Math.abs(gap2))} نمره بالاتر از میانگین توان (درک کلامی/استدلال ادراکی، میانگین ${faNum3(Math.round(am * 10) / 10)}) است — نیم‌رخ «کارایی بالاتر از توان» دارد؛ فهم مفاهیم نسبت به کارِ نیازمند سرعت و بار حافظه‌ای محتمل‌تر است.`
+        textFa: gap2 > 0 ? `میانگین شاخص‌های توان (درک کلامی/استدلال ادراکی، میانگین ${faNum3(Math.round(am * 10) / 10)}) به میزان ${faNum3(Math.abs(gap2))} نمره بالاتر از میانگین کارایی (حافظه فعال/سرعت پردازش، میانگین ${faNum3(Math.round(pm * 10) / 10)}) است — نیم‌رخ «توان بالاتر از کارایی» دارد؛ انتظار می‌رود کار کلاسیِ نیازمند سرعت، خودکارسازی و نگه‌داشت، بیشتر از فهم مفاهیم فشار ببیند.` : `میانگین شاخص‌های کارایی (حافظه فعال/سرعت پردازش، میانگین ${faNum3(Math.round(pm * 10) / 10)}) به میزان ${faNum3(Math.abs(gap2))} نمره بالاتر از میانگین توان (درک کلامی/استدلال ادراکی، میانگین ${faNum3(Math.round(am * 10) / 10)}) است — نیم‌رخ «کارایی بالاتر از توان» دارد؛ فهم مفاهیم نسبت به کارِ نیازمند سرعت و بار حافظه‌ای محتمل‌تر است.`
       };
     }
   }
@@ -1393,7 +1393,7 @@ function psychometricProfile(result) {
   for (const k of ["VCI", "PRI", "WMI", "PSI"]) {
     const sp = snap.spreads?.[k];
     if (typeof sp === "number" && sp >= 5) {
-      scatterWithin.push({ key: k, fa: faName(k), spread: sp, textFa: `پراکندگی خرده‌آزمون‌های ${faName(k)} برابر ${faNum3(sp)} نمره است (حد تفسیر یکنواخت: کمتر از ۵) — این شاخص تصویر یکنواخت از حوزهٔ خود نمی‌دهد و بهتر است خرده‌آزمون‌هایش جداگانه خوانده شوند.` });
+      scatterWithin.push({ key: k, fa: faName(k), spread: sp, textFa: `پراکندگی خرده‌آزمون‌های ${faName(k)} برابر ${faNum3(sp)} نمره است (حد تفسیر یکنواخت: کمتر از ۵) — این شاخص تصویر یکنواخت از حوزه خود نمی‌دهد و بهتر است خرده‌آزمون‌هایش جداگانه خوانده شوند.` });
     }
   }
   const sub = (code) => {
@@ -1403,9 +1403,9 @@ function psychometricProfile(result) {
   const low7 = (x) => x !== null && x <= 7;
   const patterns = [];
   if (["AR", "CD", "IN", "DS"].every((c) => low7(sub(c))))
-    patterns.push({ key: "ACID", textFa: "الگوی نمره‌ای ACID دیده می‌شود: حساب، رمزگذاری، اطلاعات و فراخنای ارقام هم‌زمان در تراز ۷ یا کمترند — کار عددی و بار حافظهٔ فعال در کلاس فشار می‌بیند." });
+    patterns.push({ key: "ACID", textFa: "الگوی نمره‌ای ACID دیده می‌شود: حساب، رمزگذاری، اطلاعات و فراخنای ارقام هم‌زمان در تراز ۷ یا کمترند — کار عددی و بار حافظه فعال در کلاس فشار می‌بیند." });
   else if (["AR", "CD", "DS"].every((c) => low7(sub(c))))
-    patterns.push({ key: "CAD", textFa: "الگوی نمره‌ای CAD دیده می‌شود: حساب، رمزگذاری و فراخنای ارقام هم‌زمان در تراز ۷ یا کمترند — حافظهٔ فعال و تمرکز در کار عددی فشار می‌بیند." });
+    patterns.push({ key: "CAD", textFa: "الگوی نمره‌ای CAD دیده می‌شود: حساب، رمزگذاری و فراخنای ارقام هم‌زمان در تراز ۷ یا کمترند — حافظه فعال و تمرکز در کار عددی فشار می‌بیند." });
   const validityNotes = (result.flags ?? []).map((f) => f.fa);
   const sentences = [];
   if (fsiq !== null && bandEntry)
@@ -1485,14 +1485,14 @@ function profileSignals(result) {
     const s = subScaled(c);
     return s !== null && s <= 7;
   })) {
-    push("academic", "profile.acid", patternValue(acidCodes), "الگوی ACID فعال است: حساب، رمزگردانی، اطلاعات و فراخنای ارقام هم‌زمان ضعیف‌اند — نشانهٔ کلاسیک فشار بر فرایند یادگیری.");
+    push("academic", "profile.acid", patternValue(acidCodes), "الگوی ACID فعال است: حساب، رمزگردانی، اطلاعات و فراخنای ارقام هم‌زمان ضعیف‌اند — نشانه کلاسیک فشار بر فرایند یادگیری.");
   }
   const cadCodes = ["AR", "CD", "DS"];
   if (cadCodes.every((c) => {
     const s = subScaled(c);
     return s !== null && s <= 7;
   })) {
-    push("attention", "profile.cad", patternValue(cadCodes), "الگوی CAD فعال است: حساب، رمزگردانی و فراخنای ارقام هم‌زمان ضعیف‌اند — نشانهٔ فشار بر حافظهٔ فعال و تمرکز در کار عددی.");
+    push("attention", "profile.cad", patternValue(cadCodes), "الگوی CAD فعال است: حساب، رمزگردانی و فراخنای ارقام هم‌زمان ضعیف‌اند — نشانه فشار بر حافظه فعال و تمرکز در کار عددی.");
   }
   for (const row of snap.s5rows ?? []) {
     if (row.strength !== WEAKNESS && row.strength !== STRENGTH)
@@ -1501,9 +1501,9 @@ function profileSignals(result) {
     const absDiff = Math.abs(num(row.diff));
     const intensity = absDiff / 10;
     if (row.strength === WEAKNESS) {
-      push("cognitive_level", `cog_level.step5_weak.${row.key}`, intensity, `گام ۵ پروفایل شخصی: ${faName} نسبت به میانگین شاخص‌های خود ${faNum3(absDiff)} نمره ضعف دارد (آستانهٔ ${faNum3(row.cut)}).`);
+      push("cognitive_level", `cog_level.step5_weak.${row.key}`, intensity, `گام ۵ پروفایل شخصی: ${faName} نسبت به میانگین شاخص‌های خود ${faNum3(absDiff)} نمره ضعف دارد (آستانه ${faNum3(row.cut)}).`);
     } else {
-      push("cognitive_level", `cog_level.step5_strong.${row.key}`, intensity, `گام ۵ پروفایل شخصی: ${faName} نسبت به میانگین شاخص‌های خود ${faNum3(absDiff)} نمره قوت دارد (آستانهٔ ${faNum3(row.cut)}).`);
+      push("cognitive_level", `cog_level.step5_strong.${row.key}`, intensity, `گام ۵ پروفایل شخصی: ${faName} نسبت به میانگین شاخص‌های خود ${faNum3(absDiff)} نمره قوت دارد (آستانه ${faNum3(row.cut)}).`);
     }
   }
   if (analysis?.gai && analysis.gai.validity === INVALID2) {
@@ -1699,7 +1699,7 @@ function applyWechslerEngineToPayload(payload, birthDateRaw, occurredAtIso) {
       ageLine: "",
       validation: {
         ok: false,
-        errors: [{ kind: "shape", message: "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u062F\u0631 \u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647\u0654 \u062E\u0648\u062F\u06A9\u0627\u0631\u060C \u0627\u0628\u062A\u062F\u0627 \u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0631\u0627 \u062F\u0631 \u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u06A9\u0646\u06CC\u062F." }],
+        errors: [{ kind: "shape", message: "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u062F\u0631 \u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647 \u062E\u0648\u062F\u06A9\u0627\u0631\u060C \u0627\u0628\u062A\u062F\u0627 \u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0631\u0627 \u062F\u0631 \u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u06A9\u0627\u0645\u0644 \u06A9\u0646\u06CC\u062F." }],
         warnings: [],
         computable: { VCI: false, PRI: false, WMI: false, PSI: false, FSIQ: false },
         raw: raw2,
@@ -1732,11 +1732,11 @@ function applyWechslerEngineToPayload(payload, birthDateRaw, occurredAtIso) {
     ageLine: result.ageLine
   };
   if (result.ok && snap) {
-    next["age_at_test"] = { value: result.ageLine, label: "\u0633\u0646 \u062F\u0631 \u0632\u0645\u0627\u0646 \u0622\u0632\u0645\u0648\u0646 (\u0645\u062D\u0627\u0633\u0628\u0647\u0654 \u062E\u0648\u062F\u06A9\u0627\u0631)" };
+    next["age_at_test"] = { value: result.ageLine, label: "\u0633\u0646 \u062F\u0631 \u0632\u0645\u0627\u0646 \u0622\u0632\u0645\u0648\u0646 (\u0645\u062D\u0627\u0633\u0628\u0647 \u062E\u0648\u062F\u06A9\u0627\u0631)" };
     const put = /* @__PURE__ */ __name2((k, v) => {
       if (v === null || v === void 0)
         return;
-      next[k] = { value: String(v), label: `${k.toUpperCase()} (\u0645\u062D\u0627\u0633\u0628\u0647\u0654 \u062E\u0648\u062F\u06A9\u0627\u0631)` };
+      next[k] = { value: String(v), label: `${k.toUpperCase()} (\u0645\u062D\u0627\u0633\u0628\u0647 \u062E\u0648\u062F\u06A9\u0627\u0631)` };
     }, "put");
     put("fsiq", computed.fsiq);
     put("vci", computed.vci);

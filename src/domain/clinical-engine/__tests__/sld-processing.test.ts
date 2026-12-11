@@ -3,8 +3,8 @@ import { runInference } from '../infer';
 import type { EvidenceEvent } from '../types';
 
 const SLD_READ_BANDS = [
-  { max: 10, label: 'در محدودهٔ انتظار', color: 'ok' },
-  { max: 9999, label: 'بالای برش — ناحیهٔ بالینی', color: 'danger' }
+  { max: 10, label: 'در محدوده انتظار', color: 'ok' },
+  { max: 9999, label: 'بالای برش — ناحیه بالینی', color: 'danger' }
 ] as const;
 
 function sldReadDanger(eventId: string): EvidenceEvent {
@@ -20,11 +20,11 @@ function sldReadDanger(eventId: string): EvidenceEvent {
     payload,
     analysis: {
       score: 14,
-      band: 'بالای برش — ناحیهٔ بالینی',
+      band: 'بالای برش — ناحیه بالینی',
       answered: 10,
       total: 10,
       maxScore: 20,
-      subscaleScores: [{ id: 'crita', name: 'ملاک A', score: 12, max: 12, band: 'بالای برش — ناحیهٔ بالینی', color: 'danger' }]
+      subscaleScores: [{ id: 'crita', name: 'ملاک A', score: 12, max: 12, band: 'بالای برش — ناحیه بالینی', color: 'danger' }]
     },
     bands: null,
     subscales: SLD_READ_BANDS.map((b) => ({ id: 'crita', name: 'ملاک A', excludeFromTotal: false, bands: [...SLD_READ_BANDS] })).slice(0, 1)
@@ -67,7 +67,7 @@ function idAdapt(color: 'ok' | 'warn' | 'danger'): EvidenceEvent {
   return {
     eventId: 'adapt',
     toolKey: 'ce-id-adapt-v1',
-    typeTitle: 'سنجهٔ انطباق روزمره',
+    typeTitle: 'سنجه انطباق روزمره',
     status: 'completed',
     occurredAt: '2026-10-03T08:00:00.000Z',
     payload: null,
@@ -94,31 +94,31 @@ describe('هم‌گرایی پردازشی SLD', () => {
     expect(h).toBeDefined();
     const ev = h!.evidenceFa.find((t) => t.includes('الگوی هم‌گرا با دشواری خواندن'));
     expect(ev).toBeDefined();
-    expect(ev!).toContain('حافظهٔ فعال و سرعت پردازش');
+    expect(ev!).toContain('حافظه فعال و سرعت پردازش');
     expect(ev!).toContain('درک کلامی');
     expect(ev!).toContain('رویکرد پردازش اطلاعات');
     const conv = (out.convergence ?? []).find((c) => c.targetKey === 'dyslexia');
     expect(conv?.state).toBe('هم‌گرا');
   });
 
-  it('هرگز از وکسلر تنها سناریو نمی‌سازد — پروفایل ضعیف بدون شواهد تحصیلی → بدون فرضیهٔ dyslexia', () => {
+  it('هرگز از وکسلر تنها سناریو نمی‌سازد — پروفایل ضعیف بدون شواهد تحصیلی → بدون فرضیه dyslexia', () => {
     const out = runInference([
       w4Profile({ fsiq: 95, vci: 100, pri: 98, wmi: 78, psi: 82, step5Weak: ['WMI', 'PSI'] })
     ]);
     expect(out.ranked.find((x) => x.targetKey === 'dyslexia')).toBeUndefined();
   });
 
-  it('بدون تقابل سالم: نیم‌رخ کلی ضعیف → شاهد همسو با جملهٔ تعبیر محدودتر', () => {
+  it('بدون تقابل سالم: نیم‌رخ کلی ضعیف → شاهد همسو با جمله تعبیر محدودتر', () => {
     const out = runInference([
       sldReadDanger('sld'),
       w4Profile({ fsiq: 76, vci: 80, pri: 78, wmi: 70, psi: 74, step5Weak: ['WMI'] })
     ]);
     const h = out.ranked.find((x) => x.targetKey === 'dyslexia');
     expect(h).toBeDefined();
-    const ev = h!.evidenceFa.find((t) => t.includes('حافظهٔ فعال'));
+    const ev = h!.evidenceFa.find((t) => t.includes('حافظه فعال'));
     expect(ev).toBeDefined();
     expect(ev!).toContain('تعبیر اختصاصی محدودتر');
-    expect(ev!).toContain('بازهٔ مرزی');
+    expect(ev!).toContain('بازه مرزی');
   });
 
   it('مسیر فعال ID بر تقویت SLD مقدم است — هیچ شاهد پردازشی اعمال نمی‌شود', () => {
@@ -143,14 +143,14 @@ describe('سناریوهای تکمیلی ID', () => {
     expect(out.referralFlags.some((f) => f.includes('خط قرمز — مسیر ناتوانی هوشی'))).toBe(false);
   });
 
-  it('FSIQ ≤۷۰ بدون سنجهٔ انطباق → اقدام بعدیِ ثبت انطباق (تفکیک ID از دیرآموزی)', () => {
+  it('FSIQ ≤۷۰ بدون سنجه انطباق → اقدام بعدیِ ثبت انطباق (تفکیک ID از دیرآموزی)', () => {
     const out = runInference([w4Profile({ fsiq: 63 })]);
-    expect(out.nextActions.some((a) => a.includes('سنجهٔ انطباق روزمره ثبت نشده'))).toBe(true);
+    expect(out.nextActions.some((a) => a.includes('سنجه انطباق روزمره ثبت نشده'))).toBe(true);
   });
 
   it('FSIQ نرمال → هیچ سناریوی ID جدیدی فعال نمی‌شود', () => {
     const out = runInference([w4Profile({ fsiq: 100, vci: 100, pri: 102, wmi: 98, psi: 96 })]);
     expect(out.referralFlags.some((f) => f.includes('۷۱–۷۵'))).toBe(false);
-    expect(out.nextActions.some((a) => a.includes('سنجهٔ انطباق روزمره ثبت نشده'))).toBe(false);
+    expect(out.nextActions.some((a) => a.includes('سنجه انطباق روزمره ثبت نشده'))).toBe(false);
   });
 });

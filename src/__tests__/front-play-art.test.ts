@@ -11,7 +11,7 @@ const sessionJs = read(join(PLAY, 'engine/session.js'));
 const fxJs = read(join(PLAY, 'fx.js'));
 const playCss = read(join(PLAY, 'play.css'));
 
-describe('گیت هنری M2 — کتابخانهٔ صحنه (scene.js)', () => {
+describe('گیت هنری M2 — کتابخانه صحنه (scene.js)', () => {
   it('شخصیت‌های چندحالته ماهی/خرچنگ با چهار حالت روایت حاضرند', () => {
     for (const state of ['idle', 'swim', 'happy', 'oops']) {
       expect(sceneJs.match(new RegExp(state + ':\\s*\\{', 'g'))?.length).toBeGreaterThanOrEqual(2);
@@ -30,10 +30,10 @@ describe('گیت هنری M2 — کتابخانهٔ صحنه (scene.js)', () => 
     expect(sceneJs).not.toMatch(/classifyTouch|machine|window_ms|rt_ms|correct/);
   });
 
-  it('گفتار صحنه از لینت واژهٔ ممنوع می‌گذرد — البته صحنه بی‌متن است (aria-hidden)', () => {
+  it('گفتار صحنه از لینت واژه ممنوع می‌گذرد — البته صحنه بی‌متن است (aria-hidden)', () => {
     expect(sceneJs).toContain('aria-hidden');
     for (const w of FORBIDDEN_TEXT_PATTERNS) {
-      expect(sceneJs.includes(w), `scene.js حاوی واژهٔ ممنوع «${w}» است`).toBe(false);
+      expect(sceneJs.includes(w), `scene.js حاوی واژه ممنوع «${w}» است`).toBe(false);
     }
   });
 
@@ -50,7 +50,7 @@ describe('گیت هنری M2 — کتابخانهٔ صحنه (scene.js)', () => 
     }
   });
 
-  it('قهرمان هر نوع‌بازی — هویت صحنهٔ آموزش از بازی می‌آید (پوستهٔ اختصاصی)', () => {
+  it('قهرمان هر نوع‌بازی — هویت صحنه آموزش از بازی می‌آید (پوسته اختصاصی)', () => {
     expect(sceneJs).toContain('export function kindHero');
     for (const k of ['gonogo', 'numline', 'scan', 'stroop', 'flanker', 'nback']) {
       expect(sceneJs, k).toContain(k + ':');
@@ -66,7 +66,7 @@ describe('گیت هنری M2 — تک‌منبع شخصیت و هویت محرک
     expect(sceneJs).toContain('export const HERO_VECTORS = { fish: FISH.idle, crab: CRAB.idle }');
   });
 
-  it('تمرین تعاملی صحنهٔ پس‌زمینه می‌گیرد — ولی محرک همان stimSvg سرور می‌ماند', () => {
+  it('تمرین تعاملی صحنه پس‌زمینه می‌گیرد — ولی محرک همان stimSvg سرور می‌ماند', () => {
     expect(gonogoJs).toContain('decoratePractice');
     expect(gonogoJs.match(/decoratePractice\(stage\)/g)?.length).toBeGreaterThanOrEqual(5);
     expect(gonogoJs.match(/stimSvg\(hint\./g)?.length).toBeGreaterThanOrEqual(4);
@@ -74,14 +74,14 @@ describe('گیت هنری M2 — تک‌منبع شخصیت و هویت محرک
 });
 
 describe('گیت هنری M2 — مرز اندازه‌گیری (RT پاک)', () => {
-  it('صحنه فقط در چهار لحظهٔ تشریفاتی session.js می‌آید — نه در هیچ شاخهٔ آزمون', () => {
+  it('صحنه فقط در چهار لحظه تشریفاتی session.js می‌آید — نه در هیچ شاخه آزمون', () => {
     expect(sessionJs).toContain("import { sceneMarkup, kindHero } from '../scene.js'");
     expect(sessionJs).toContain('decorateScene');
     const trialBranches = sessionJs.split("item.type === ").slice(1);
     expect(trialBranches.length).toBeGreaterThanOrEqual(5);
     for (const src of trialBranches) {
       const body = src.split('continue;')[0];
-      expect(body, 'شاخهٔ آزمون نباید صحنه ببیند').not.toMatch(/decorateScene|sceneMarkup|fishPuppet|crabPuppet/);
+      expect(body, 'شاخه آزمون نباید صحنه ببیند').not.toMatch(/decorateScene|sceneMarkup|fishPuppet|crabPuppet/);
     }
     expect(sessionJs).toContain("if (!isAssessment) decorateScene(stage, 'end', { svg: kindHero(kindOf(root)) });");
     const tail = sessionJs.slice(sessionJs.indexOf('runTrial('), sessionJs.indexOf("decorateScene(stage, 'end'"));

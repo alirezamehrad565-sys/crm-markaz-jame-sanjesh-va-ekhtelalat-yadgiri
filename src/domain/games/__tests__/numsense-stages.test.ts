@@ -45,7 +45,7 @@ describe('حس‌عدد کامل — دو نوع‌بازی تازه در رجی
     expect(GAME_KINDS.mathfacts.engine_metrics).toEqual([]);
   });
 
-  it('قاعدهٔ گذار هر دو ACCURACY_STAGE_RULE است — ۶۵ گذار، ۷۸ دوستاره، ۸۸ سه‌ستاره', () => {
+  it('قاعده گذار هر دو ACCURACY_STAGE_RULE است — ۶۵ گذار، ۷۸ دوستاره، ۸۸ سه‌ستاره', () => {
     const kinds = ['numcompare', 'mathfacts'] as const;
     for (const kind of kinds) {
       const rule = GAME_KINDS[kind].stage_rule;
@@ -72,7 +72,7 @@ describe('حس‌عدد کامل — دو نوع‌بازی تازه در رجی
     expect(bandCapOf('mathfacts', '7-12')).toBeNull();
   });
 
-  it('پیش‌ماندهٔ آیتم: پروب همه‌جا، باند train طبق جدول، آیتم بی‌باند همه‌جا', () => {
+  it('پیش‌مانده آیتم: پروب همه‌جا، باند train طبق جدول، آیتم بی‌باند همه‌جا', () => {
     const banded = (band: string, phase = 'train'): StageItemLike => ({ stim: { band }, phase });
     const kinds = ['numcompare', 'mathfacts'] as const;
     for (const kind of kinds) {
@@ -88,10 +88,10 @@ describe('حس‌عدد کامل — دو نوع‌بازی تازه در رجی
   });
 });
 
-describe('خط گزارش و امتیاز باندی دو بازی تازه — هرگز به شاخهٔ شولته نمی‌افتند', () => {
+describe('خط گزارش و امتیاز باندی دو بازی تازه — هرگز به شاخه شولته نمی‌افتند', () => {
   it('خط فعالیت numcompare با دقت و هویت فارسی خودش', () => {
     const line = activityLineFa(agedOf('numcompare', [metric('accuracy_numcompare', 90)]));
-    expect(line).toContain('مقایسهٔ گله‌ها');
+    expect(line).toContain('مقایسه گله‌ها');
     expect(line).toContain('دقت ۹۰٪');
     expect(line).not.toContain('شولته');
     expect(line).not.toContain('undefined');
@@ -105,7 +105,7 @@ describe('خط گزارش و امتیاز باندی دو بازی تازه — 
     expect(line).not.toContain('undefined');
   });
 
-  it('امتیاز اصلی از دقت همان بازی می‌آید — سنجهٔ بیگانه نمره را صفر نمی‌کند', () => {
+  it('امتیاز اصلی از دقت همان بازی می‌آید — سنجه بیگانه نمره را صفر نمی‌کند', () => {
     const nc = agedOf('numcompare', [metric('accuracy_numcompare', 90)]);
     expect(nc.band_score).toBe(91.67);
     const mf = agedOf('mathfacts', [metric('accuracy_facts_math', 82)]);
@@ -115,7 +115,7 @@ describe('خط گزارش و امتیاز باندی دو بازی تازه — 
 
   it('بی‌سنجه: خط فعالیت «تعریف‌نشده» با نام فارسی خود بازی — نه شولته', () => {
     const line = activityLineFa(agedOf('numcompare', []));
-    expect(line).toContain('سنجه‌های مقایسهٔ گله‌ها تعریف‌نشده');
+    expect(line).toContain('سنجه‌های مقایسه گله‌ها تعریف‌نشده');
     const lineMf = activityLineFa(agedOf('mathfacts', []));
     expect(lineMf).toContain('سنجه‌های قطار حساب تعریف‌نشده');
   });

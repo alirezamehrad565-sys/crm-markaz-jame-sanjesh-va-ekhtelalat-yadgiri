@@ -1,17 +1,17 @@
 /*
-  child-motivation.js — کارت «کارنامهٔ تلاش کودک» (لایهٔ انگیزشی §۱۰ سند نقد کاپیتان‌لاگ — W159)
-  فقط لایهٔ ۱: مشتق از همان گزارش پیشرفت پرونده (ChildProgressReportPayload)؛ صفر مایگریشن، صفر قرارداد تازه.
-  مرزهای لحن §۱۰-۳: جمله‌ها خودبا-خود («نسبت به روند خودش»)؛ بی‌رتبهٔ اجتماعی، بی‌واژهٔ شکست و عقب‌ماندگی؛
+  child-motivation.js — کارت «کارنامه تلاش کودک» (لایه انگیزشی §۱۰ سند نقد کاپیتان‌لاگ — W159)
+  فقط لایه ۱: مشتق از همان گزارش پیشرفت پرونده (ChildProgressReportPayload)؛ صفر مایگریشن، صفر قرارداد تازه.
+  مرزهای لحن §۱۰-۳: جمله‌ها خودبا-خود («نسبت به روند خودش»)؛ بی‌رتبه اجتماعی، بی‌واژه شکست و عقب‌ماندگی؛
   flags[] به‌کلی نادیده گرفته می‌شود — پرچم‌ها کار پنل درمانگر است، نه کارت خانواده.
   خط مرزی همیشه روی کارت: «این کارنامه برای انگیزه است؛ گزارش بالینی با درمانگر است.»
-  قاعدهٔ قلم مرزی: effortSummaryFa خالص خط مرزی را تنها به‌عنوان آخرین خطِ شاخهٔ داده می‌دهد؛
-  کلاس «gmk-effort__line--boundary» (قاعدهٔ موجود views.css — جداساز نقطه‌چین و رنگ کم‌رنگ) را
-  رندرکننده روی همان آخرین خط می‌نشاند تا متن‌ساز خالص و بدون DOM بماند؛ شاخهٔ بی‌سابقه هرگز
+  قاعده قلم مرزی: effortSummaryFa خالص خط مرزی را تنها به‌عنوان آخرین خطِ شاخه داده می‌دهد؛
+  کلاس «gmk-effort__line--boundary» (قاعده موجود views.css — جداساز نقطه‌چین و رنگ کم‌رنگ) را
+  رندرکننده روی همان آخرین خط می‌نشاند تا متن‌ساز خالص و بدون DOM بماند؛ شاخه بی‌سابقه هرگز
   کلاس مرزی نمی‌گیرد.
   متن‌ساز خالص (faNumOf/effortSummaryFa/titleResolverOf) بدون هیچ ایمپورتی است تا جداگانه آزمون‌پذیر بماند
   (الگوی helperهای محلی progress-lines.js)؛ این ماژول فقط DOM و واکشی را می‌افزاید.
-  چاپ: دکمهٔ چاپ در این موج نیست — printProgressPanel سربرگ ثابت «گزارش پیشرفت» (پنل درمانگر) را
-  می‌سازد و برای برگ روبه‌خانواده کافی نیست؛ چاپ اختصاصی کارت انگیزه در W160 (نسخهٔ A5) می‌آید.
+  چاپ: دکمه چاپ در این موج نیست — printProgressPanel سربرگ ثابت «گزارش پیشرفت» (پنل درمانگر) را
+  می‌سازد و برای برگ روبه‌خانواده کافی نیست؛ چاپ اختصاصی کارت انگیزه در W160 (نسخه A5) می‌آید.
 */
 
 import { api } from './api.js';
@@ -24,7 +24,7 @@ const BOUNDARY_LINE = 'این کارنامه برای انگیزه است؛ گز
 const EMPTY_LINE = 'هنوز تمرینی ثبت نشده است؛ اولین جلسه در راه است.';
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-/* ارقام فارسی — کپیِ محلیِ ایمن‌شدهٔ fa در format.js (تهی/نامعتبر → «۰») تا ماژول خالص بی‌ایمپورت بماند */
+/* ارقام فارسی — کپیِ محلیِ ایمن‌شده fa در format.js (تهی/نامعتبر → «۰») تا ماژول خالص بی‌ایمپورت بماند */
 export function faNumOf(n) {
   return String(n ?? 0).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
@@ -37,7 +37,7 @@ function catalog() {
   return catalogPromise;
 }
 
-/* حل‌گر عنوان بازی — helper خالص خودبسنده (بدون ایمپورت، همان قاعدهٔ progress-panel.js):
+/* حل‌گر عنوان بازی — helper خالص خودبسنده (بدون ایمپورت، همان قاعده progress-panel.js):
    اسلاگ تهی → «—»؛ سپس عنوان میراث از LEGACY_ARCADE_TITLES؛ سپس titleFa از ARCADE_GAMES؛
    کاتالوگ در دسترس نبود (R تهی) یا اسلاگ ناشناخته بود → خود اسلاگ خام برمی‌گردد */
 export function titleResolverOf(R) {
@@ -61,7 +61,7 @@ function orderedSeriesOf(game) {
     .map((x) => x.p);
 }
 
-/* مقدار سنجهٔ اصلی یک اجرا — عین قاعدهٔ primaryValueOf گزارش: score_raw از ستون ردیف، بقیه از metrics؛
+/* مقدار سنجه اصلی یک اجرا — عین قاعده primaryValueOf گزارش: score_raw از ستون ردیف، بقیه از metrics؛
    فقط اجرای کامل صاحب مقدار است */
 function valueOfPoint(point, key) {
   if (!point || point.end_state !== 'completed') return null;
@@ -78,7 +78,7 @@ function selfSpanOf(game) {
   return { first: vals[0], last: vals[vals.length - 1] };
 }
 
-/* بهبود خودبا-خود — فقط مقایسهٔ آخرین اجرای کودک با اولین اجرای خودش در جهت سنجه؛ برابر → هیچ.
+/* بهبود خودبا-خود — فقط مقایسه آخرین اجرای کودک با اولین اجرای خودش در جهت سنجه؛ برابر → هیچ.
    (value_best در این قضاوت نمی‌آید — کارت «تلاش» است نه «رکورد») */
 function selfImprovedOf(game) {
   const span = selfSpanOf(game);
@@ -87,7 +87,7 @@ function selfImprovedOf(game) {
   return span.last > span.first;
 }
 
-/* پلهٔ فعلی — level_index فقط از آخرین نقطهٔ سری خوانده می‌شود، نه بهترین پلهٔ تاریخچه */
+/* پله فعلی — level_index فقط از آخرین نقطه سری خوانده می‌شود، نه بهترین پله تاریخچه */
 function latestLevelOf(game) {
   const series = orderedSeriesOf(game);
   if (series.length === 0) return null;
@@ -104,16 +104,16 @@ function rankedGamesOf(report) {
     .map((x) => x.g);
 }
 
-/* خط هر بازی — «{عنوان} — {n} جلسه» + پلهٔ فعلی (اگر هست) + جملهٔ بهبود خودبا-خود (اگر هست) */
+/* خط هر بازی — «{عنوان} — {n} جلسه» + پله فعلی (اگر هست) + جمله بهبود خودبا-خود (اگر هست) */
 function gameLineFa(game, titleOf) {
   let line = `${titleOf(game?.slug)} — ${faNumOf(game?.runs ?? 0)} جلسه`;
   const level = latestLevelOf(game);
-  if (level !== null) line += ` (پلهٔ ${faNumOf(level)})`;
+  if (level !== null) line += ` (پله ${faNumOf(level)})`;
   if (selfImprovedOf(game)) line += IMPROVE_CLAUSE;
   return line;
 }
 
-/* متن‌ساز خالص کارنامه — ورودی همان ChildProgressReportPayload؛ خروجی خط‌های آمادهٔ کارت.
+/* متن‌ساز خالص کارنامه — ورودی همان ChildProgressReportPayload؛ خروجی خط‌های آماده کارت.
    flags[] عمداً خوانده نمی‌شود؛ بازی‌ها بیشترین‌جلسه‌اول و سقف ۶ خط + «و n تمرین دیگر». */
 export function effortSummaryFa(report, opts = {}) {
   const totals = report?.totals ?? {};
@@ -125,7 +125,7 @@ export function effortSummaryFa(report, opts = {}) {
   const games = rankedGamesOf(report);
   const shown = games.slice(0, MAX_GAME_LINES);
   const lines = [
-    `در ${faNumOf(weeks)} هفتهٔ اخیر، ${faNumOf(runs)} جلسهٔ تمرین با حدود ${faNumOf(minutes)} دقیقه انجام شد.`,
+    `در ${faNumOf(weeks)} هفته اخیر، ${faNumOf(runs)} جلسه تمرین با حدود ${faNumOf(minutes)} دقیقه انجام شد.`,
     ...shown.map((g) => gameLineFa(g, titleOf))
   ];
   const rest = games.length - shown.length;
@@ -138,14 +138,14 @@ export function effortSummaryFa(report, opts = {}) {
    همان skeleton/errorState. opts.childName برای چاپ W160 نگه داشته شده؛ عنوان بازی‌ها به‌طور
    پیش‌فرض از کاتالوگ (rehacom.js) با titleResolverOf حل می‌شود — واکشی کاتالوگ موازی با گزارش
    (Promise.allSettled) و شکست کاتالوگ بی‌خط به خود اسلاگ خام می‌ریزد؛ opts.titleOf همچنان
-   به‌عنوان نشانهٔ صریحِ بازنویسی می‌آید (قرارداد پیشین دست‌نخورده) */
+   به‌عنوان نشانه صریحِ بازنویسی می‌آید (قرارداد پیشین دست‌نخورده) */
 export async function renderEffortCard(box, childId, opts = {}) {
   const id = String(childId ?? '');
   box.replaceChildren(skeletonState('list', 2));
   const bodyEl = el('div', { class: 'card__body gmk-effort__body' });
-  const section = el('section', { class: 'card gmk-effort', role: 'region', 'aria-label': 'کارنامهٔ تلاش کودک' },
+  const section = el('section', { class: 'card gmk-effort', role: 'region', 'aria-label': 'کارنامه تلاش کودک' },
     el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, 'کارنامهٔ تلاش کودک'),
+      el('div', { class: 'card__title' }, 'کارنامه تلاش کودک'),
       el('span', { class: 'gmk-fact' }, 'همراه خانواده')),
     bodyEl);
   box.replaceChildren(section);
@@ -156,7 +156,7 @@ export async function renderEffortCard(box, childId, opts = {}) {
   ]);
   if (prog.status === 'rejected') {
     const err = prog.reason;
-    const safeErr = (err instanceof Error && err.message) ? err : new Error('دریافت کارنامهٔ تلاش ناموفق بود');
+    const safeErr = (err instanceof Error && err.message) ? err : new Error('دریافت کارنامه تلاش ناموفق بود');
     bodyEl.replaceChildren(errorState(safeErr, () => renderEffortCard(box, childId, opts)));
     return;
   }
@@ -164,9 +164,9 @@ export async function renderEffortCard(box, childId, opts = {}) {
   const R = cat.status === 'fulfilled' ? cat.value : null;
   const titleOf = (typeof opts.titleOf === 'function') ? opts.titleOf : titleResolverOf(R);
   const summary = effortSummaryFa(report, { titleOf });
-  /* قلم مرزی — قاعدهٔ سربرگ: کلاس اصلاحی فقط اینجا می‌نشیند تا effortSummaryFa خالص بماند؛
-     در شاخهٔ داده آخرین خط همان خط مرزی است و کلاس «gmk-effort__line--boundary» قاعدهٔ موجود
-     views.css (جداساز نقطه‌چین، رنگ کم‌رنگ) را زنده می‌کند؛ شاخهٔ بی‌سابقه تک‌خط خالی بی‌کلاس مرزی. */
+  /* قلم مرزی — قاعده سربرگ: کلاس اصلاحی فقط اینجا می‌نشیند تا effortSummaryFa خالص بماند؛
+     در شاخه داده آخرین خط همان خط مرزی است و کلاس «gmk-effort__line--boundary» قاعده موجود
+     views.css (جداساز نقطه‌چین، رنگ کم‌رنگ) را زنده می‌کند؛ شاخه بی‌سابقه تک‌خط خالی بی‌کلاس مرزی. */
   const lineClsOf = (i) => (summary.hasData && i === summary.lines.length - 1)
     ? 'gmk-effort__line gmk-effort__line--boundary'
     : 'gmk-effort__line';

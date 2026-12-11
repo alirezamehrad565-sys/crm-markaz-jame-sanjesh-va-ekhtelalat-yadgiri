@@ -36,7 +36,7 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
     expect(wechslerFromEvent(null)).toBeNull();
   });
 
-  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازهٔ مجاز', () => {
+  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازه مجاز', () => {
     expect(ageYearsFromBirthDate('2018-06-15')).toBe(8);
     expect(ageYearsFromBirthDate('2018-05-20')).toBe(8);
     expect(ageYearsFromBirthDate('2018-12-31')).toBe(7);

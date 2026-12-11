@@ -12,9 +12,9 @@ const TEMPLATE_LABELS = {
   staff_appointment_cancelled: 'لغو نوبت → همکار',
   teacher_appointment_created: 'ثبت نوبت → معلم کلاس',
   attendance_absent: 'غیبت دانش‌آموز',
-  digest_staff: 'خلاصهٔ روز → همکار',
-  digest_family: 'خلاصهٔ روز → خانواده',
-  digest_class: 'خلاصهٔ روز → معلم کلاس',
+  digest_staff: 'خلاصه روز → همکار',
+  digest_family: 'خلاصه روز → خانواده',
+  digest_class: 'خلاصه روز → معلم کلاس',
   followup_nudge: 'یادآور پیگیری',
   waitlist_slot_freed: 'نوبت خالی شد → دفتر',
   report_to_teacher: 'گزارش → معلم کلاس',
@@ -72,7 +72,7 @@ export async function renderOutbox(outlet) {
   const headBadge = el('span', { class: 'badge badge--neutral' });
   const sections = {};
 
-  const retryAllBtn = el('button', { class: 'btn btn--soft btn--sm', style: { marginInlineStart: 'auto' }, onclick: (e) => lockBtn(e.currentTarget, retryAll) }, icon('refresh', 15), 'تلاش دوبارهٔ همه');
+  const retryAllBtn = el('button', { class: 'btn btn--soft btn--sm', style: { marginInlineStart: 'auto' }, onclick: (e) => lockBtn(e.currentTarget, retryAll) }, icon('refresh', 15), 'تلاش دوباره همه');
 
   function makeSection(key, title, hint, extraHead) {
     const countBadge = el('span', { class: 'badge badge--neutral' });
@@ -107,8 +107,8 @@ export async function renderOutbox(outlet) {
 
   function emptySectionText(key) {
     if (key === 'drafts') return 'اعلانی در انتظار نیست — اعلان‌های ثبت نوبت تا «ساعت ارسال» اینجا می‌مانند.';
-    if (key === 'ready') return 'اعلانی آمادهٔ ارسال نیست — اعلان‌های بی‌درنگ پس از ثبت، در چرخهٔ بعدی همین‌جا رد می‌شوند.';
-    return 'اعلانی متوقف نشده — همهٔ ارسال‌ها در جریان‌اند.';
+    if (key === 'ready') return 'اعلانی آماده ارسال نیست — اعلان‌های بی‌درنگ پس از ثبت، در چرخه بعدی همین‌جا رد می‌شوند.';
+    return 'اعلانی متوقف نشده — همه ارسال‌ها در جریان‌اند.';
   }
   function emptySectionNode(key) {
     return el('div', { class: 'sanj-widget__empty', style: { padding: 'var(--sp-4)' } }, icon('check', 15), el('span', {}, emptySectionText(key)));
@@ -188,7 +188,7 @@ export async function renderOutbox(outlet) {
         'اعلان‌های ثبت نوبت تا «ساعت ارسال» (پیش‌فرض ۱۸:۰۰) پیش‌نویس می‌مانند؛ بقیه فوری می‌روند.')
     ),
     makeSection('drafts', 'پیش‌نویس‌ها (در انتظار ساعت ارسال)', 'ارسال پیش از موعد با «ارسال فوری».'),
-    makeSection('ready', 'آمادهٔ ارسال', 'در چرخهٔ بعدی (چند دقیقه) خودکار می‌رود.'),
+    makeSection('ready', 'آماده ارسال', 'در چرخه بعدی (چند دقیقه) خودکار می‌رود.'),
     makeSection('failed', 'ناموفق‌ها', 'پس از ۵ تلاش متوقف شده‌اند — علت در خطای ردیف.', retryAllBtn)
   );
   renderSections();

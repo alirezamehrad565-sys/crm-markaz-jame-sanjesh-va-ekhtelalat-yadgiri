@@ -58,10 +58,10 @@ describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونو�
     expect(GAME_KINDS.gonogo.itemInStage({}, 's6')).toBe(true);
   });
 
-  it('خط عددی: زنجیرهٔ سقف جاده ۱۰/۲۰/۵۰/۱۰۰/۱۰۰/۱۰۰۰ — s5 هم‌سقف s4 می‌ماند تا استخرش عیناً امروز بماند', () => {
+  it('خط عددی: زنجیره سقف جاده ۱۰/۲۰/۵۰/۱۰۰/۱۰۰/۱۰۰۰ — s5 هم‌سقف s4 می‌ماند تا استخرش عیناً امروز بماند', () => {
     expect(NUMLINE_STAGE_MAX).toEqual({ s1: 10, s2: 20, s3: 50, s4: 100, s5: 100, s6: 1000 });
     const s6 = stageByIndex('7-12', 6, 'numline')!;
-    expect(s6.title_fa).toBe('جادهٔ هزارها');
+    expect(s6.title_fa).toBe('جاده هزارها');
     expect(s6.difficulty).toBe(6);
     expect(s6.overrides).toEqual({});
     const ranged = (max: number) => ({ range: [0, max] as [number, number] });
@@ -88,7 +88,7 @@ describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونو�
     expect(bandCapOf('numline', '7-12')).toBeNull();
   });
 
-  it('نگهبان گشایش: گذر s5 در نوع‌بازی‌های بدون s6 در پلهٔ ۵ می‌ماند — نه جلسهٔ بی‌مرحله', () => {
+  it('نگهبان گشایش: گذر s5 در نوع‌بازی‌های بدون s6 در پله ۵ می‌ماند — نه جلسه بی‌مرحله', () => {
     const withoutS6: GameKind[] = ['scan', 'stroop', 'flanker', 'nback', 'corsi', 'span', 'simon', 'numcompare', 'mathfacts'];
     for (const kind of withoutS6) {
       const p = stageProgressOfKind(kind, accuracyRows(['s1', 's2', 's3', 's4', 's5']));

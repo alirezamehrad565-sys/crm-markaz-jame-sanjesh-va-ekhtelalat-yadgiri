@@ -49,7 +49,7 @@ describe('نمره‌دهی استروپ (۱.۲۵.۳۲)', () => {
     expect(miss.rtMs).toBeNull();
   });
 
-  it('کنگرنت از stim.congruent پرچم می‌خورد — مبنای سنجهٔ تداخل', () => {
+  it('کنگرنت از stim.congruent پرچم می‌خورد — مبنای سنجه تداخل', () => {
     const cong: MissionItem = { ...stroopItem, id: 'st2', stim: { ...stroopItem.stim, congruent: true, word: 'آبی', ink: 'blue' } };
     const s = scoreAttempt(cong, MISSION, { option: 0 }, 900);
     expect(s.congruent).toBe(true);
@@ -90,7 +90,7 @@ describe('سنجه‌های تداخل استروپ/فلانکر (۱.۲۵.۳۲)'
     itemId: id, phase: 'probe', correct, rtMs: rt, rtValid: rt === null || rt >= 200, congruent
   });
 
-  it('interference_ms = میانهٔ ناهم‌خوان − میانهٔ هم‌خوان؛ هر سمت ≥۲ RT', () => {
+  it('interference_ms = میانه ناهم‌خوان − میانه هم‌خوان؛ هر سمت ≥۲ RT', () => {
     const scored: ScoredAttempt[] = [
       mk('a1', true, 800, true), mk('a2', true, 1000, true),
       mk('b1', false, 1300, true), mk('b2', false, 1500, true)
@@ -98,7 +98,7 @@ describe('سنجه‌های تداخل استروپ/فلانکر (۱.۲۵.۳۲)'
     expect(interferenceMsOf(scored)).toBe(500);
   });
 
-  it('یک سمت کم‌داده = null (قاعدهٔ صادقانه)', () => {
+  it('یک سمت کم‌داده = null (قاعده صادقانه)', () => {
     expect(interferenceMsOf([mk('a1', true, 800, true), mk('b1', false, 1300, true)])).toBeNull();
     expect(interferenceMsOf([])).toBeNull();
   });
@@ -178,14 +178,14 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
 
 
 describe('scanStageWaveMs (۱.۲۵.۳۲)', () => {
-  // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی (دستور کارفرما «مراحل پیشرفته‌تر بشن»): سقف پنجرهٔ مرحله‌ای متناسب با نردبان تراکم
-  // سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود؛ قاعدهٔ min(authored, سقف) ثابت.
-  it('کمینهٔ زمان authored و سقف مرحله — کودک هرگز سریع‌تر از بانک نمی‌شود', () => {
+  // موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها محصول نهایی (دستور کارفرما «مراحل پیشرفته‌تر بشن»): سقف پنجره مرحله‌ای متناسب با نردبان تراکم
+  // سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود؛ قاعده min(authored, سقف) ثابت.
+  it('کمینه زمان authored و سقف مرحله — کودک هرگز سریع‌تر از بانک نمی‌شود', () => {
     expect(scanStageWaveMs(25000, 's1')).toBe(24000);
     expect(scanStageWaveMs(16000, 's1')).toBe(16000);
     expect(scanStageWaveMs(20000, 's5')).toBe(20000);
   });
-  it('بی‌مرحله/مرحلهٔ ناشناخته = null — عیناً آیتم authored', () => {
+  it('بی‌مرحله/مرحله ناشناخته = null — عیناً آیتم authored', () => {
     expect(scanStageWaveMs(20000, null)).toBeNull();
     expect(scanStageWaveMs(20000, 's9')).toBeNull();
   });
@@ -197,7 +197,7 @@ describe('buildEvidenceDossier (۱.۲۵.۳۲)', () => {
     { itemId: 'p1', phase: 'probe', correct: true, rtMs: 900, rtValid: true, isGo: true, commission: false, omission: false }
   ], [], 24);
 
-  it('نسخهٔ قواعد ثبت می‌شود و توصیهٔ گذار بی‌رقارت است', () => {
+  it('نسخه قواعد ثبت می‌شود و توصیه گذار بی‌رقارت است', () => {
     const d = buildEvidenceDossier('scan', baseSummary, true);
     expect(d.rules_version).toBe(EVIDENCE_RULES_VERSION);
     expect(d.recommendation.action).toBe('promote');
@@ -211,7 +211,7 @@ describe('buildEvidenceDossier (۱.۲۵.۳۲)', () => {
     expect(d.recommendation.reason_fa).not.toContain('شکست');
   });
 
-  it('افت دقت انتهای جلسه = پرچم خستگی و توصیهٔ تکرار آرام', () => {
+  it('افت دقت انتهای جلسه = پرچم خستگی و توصیه تکرار آرام', () => {
     const rows: ScoredAttempt[] = [];
     for (let i = 0; i < 24; i++) rows.push({ itemId: 'x' + i, phase: 'probe', correct: true, rtMs: 900, rtValid: true, isGo: true });
     for (let i = 24; i < 48; i++) rows.push({ itemId: 'x' + i, phase: 'probe', correct: false, rtMs: 950, rtValid: true, isGo: true });

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('صفحهٔ ورود و تم — ۱.۲۷.۷۴', () => {
+describe('صفحه ورود و تم — ۱.۲۷.۷۴', () => {
   const ui = read('public/assets/js/ui.js');
   const app = read('public/assets/js/app.js');
   const login = read('public/assets/js/login.js');
@@ -23,7 +23,7 @@ describe('صفحهٔ ورود و تم — ۱.۲۷.۷۴', () => {
     expect(html).toContain('class="btn btn--ghost btn--icon theme-toggle"');
   });
 
-  it('② دکمهٔ تم صفحهٔ ورود: append پس از replaceChildren', () => {
+  it('② دکمه تم صفحه ورود: append پس از replaceChildren', () => {
     expect(login).toContain("class: 'btn btn--ghost btn--icon login__theme theme-toggle'");
     const appendIdx = login.indexOf('root.append(loginThemeBtn);');
     const replaceIdx = login.indexOf('root.replaceChildren(');

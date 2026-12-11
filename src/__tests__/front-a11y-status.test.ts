@@ -17,7 +17,7 @@ describe('گیت ui-005 — اعلام وضعیت به فناوری یاری‌�
     expect(app).toContain("pill.setAttribute('aria-live', 'polite')");
   });
 
-  it('کارت «سرور محلی» پنل سلامت: منطقهٔ زندهٔ اعلام وضعیت', () => {
+  it('کارت «سرور محلی» پنل سلامت: منطقه زنده اعلام وضعیت', () => {
     expect(panel).toContain("body.setAttribute('role', 'status')");
     expect(panel).toContain("body.setAttribute('aria-live', 'polite')");
   });
@@ -28,7 +28,7 @@ describe('گیت ui-005 — اعلام وضعیت به فناوری یاری‌�
     expect(outbox).toContain("outlet.setAttribute('aria-busy', 'true')");
   });
 
-  it('ویزارد ابری: خط نتیجهٔ عملیات role=status دارد', () => {
+  it('ویزارد ابری: خط نتیجه عملیات role=status دارد', () => {
     expect(cloud).toContain("role: 'status'");
     expect(cloud).toContain("'aria-live': 'polite'");
   });

@@ -72,7 +72,7 @@ describe('رگرسیون نقد پرونده — حضور دانش‌آموز ب
     expect(out.status).toBe('late');
   });
 
-  it('۲) ثبت حضور برای جلسهٔ برگزارنشده رد می‌شود — پیام روشن (نقص ۲)', async () => {
+  it('۲) ثبت حضور برای جلسه برگزارنشده رد می‌شود — پیام روشن (نقص ۲)', async () => {
     const db = sqliteDb(dbPath);
     await seedAppointment(db, 'a-future', new Date(Date.now() + 5 * 86_400_000).toISOString());
     const svc = createAttendanceService({ db, audit: fakeAudit as never, logger: fakeLogger as never });

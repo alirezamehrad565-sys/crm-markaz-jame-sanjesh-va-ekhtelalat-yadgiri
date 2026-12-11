@@ -19,7 +19,7 @@ const EXISTING_TOOLS = new Set([
 ]);
 
 describe('باتری battery-v1 — اعتبار ساختاری', () => {
-  it('۲۱ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخهٔ ۳ کنار نسخهٔ ۲ — T5: SDQ والد + سنجهٔ انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هستهٔ خواندن)', () => {
+  it('۲۱ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخه ۳ کنار نسخه ۲ — T5: SDQ والد + سنجه انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هسته خواندن)', () => {
     const BATTERY_KEYS = BATTERY.map((d) => d.key);
     expect(BATTERY.length).toBe(21);
     expect(new Set(BATTERY_KEYS).size).toBe(21);
@@ -43,7 +43,7 @@ describe('باتری battery-v1 — اعتبار ساختاری', () => {
     }
   });
 
-  it('هر ابزار از اعتبارسنجی معنایی (باندها = بیشینهٔ ممکن) می‌گذرد', () => {
+  it('هر ابزار از اعتبارسنجی معنایی (باندها = بیشینه ممکن) می‌گذرد', () => {
     for (const def of BATTERY) {
       expect(() =>
         validateTypeDefinition({
@@ -88,14 +88,14 @@ describe('باتری battery-v1 — اعتبار ساختاری', () => {
   });
 });
 
-describe('شرح‌حال — نسخهٔ ۲ و نسخهٔ ۳ (T4 )', () => {
+describe('شرح‌حال — نسخه ۲ و نسخه ۳ (T4 )', () => {
   const V3_ENGINE_KEYS = [
     'sld_read_concern', 'sld_write_concern', 'sld_calc_concern', 'attention_concern', 'hyper_concern',
     'exam_anxiety', 'morning_somatic', 'crisis_event', 'sensory_concern', 'home_language',
     'decline_scope', 'absence_level', 'school_change', 'prev_intervention'
   ];
 
-  it('نسخهٔ ۲ دست‌نخورده است — ۳۴ فیلد، ۷ سربرگ، شکایت اصلی الزامی (پرونده‌های قدیمی)', () => {
+  it('نسخه ۲ دست‌نخورده است — ۳۴ فیلد، ۷ سربرگ، شکایت اصلی الزامی (پرونده‌های قدیمی)', () => {
     const v2 = batteryDef('ce-anamnesis-v2');
     expect(v2).toBeTruthy();
     expect(v2?.fields?.length).toBe(34);
@@ -105,7 +105,7 @@ describe('شرح‌حال — نسخهٔ ۲ و نسخهٔ ۳ (T4 )', () => {
     expect(v2?.subscales ?? null).toBeNull();
   });
 
-  it('نسخهٔ ۳ — جلسه، مخاطب خانواده، بدون باند، ≤۴۵ فیلد با کلیدهای ثابت موتور', () => {
+  it('نسخه ۳ — جلسه، مخاطب خانواده، بدون باند، ≤۴۵ فیلد با کلیدهای ثابت موتور', () => {
     const v3 = batteryDef('ce-anamnesis-v3');
     expect(v3).toBeTruthy();
     expect(v3?.category).toBe('session');
@@ -121,21 +121,21 @@ describe('شرح‌حال — نسخهٔ ۲ و نسخهٔ ۳ (T4 )', () => {
     expect(keys.has('weak_subjects')).toBe(true);
   });
 
-  it('گزینه‌های کلیدهای موتور نسخهٔ ۳ با جدول نگاشت موتور هم‌خوان است', () => {
+  it('گزینه‌های کلیدهای موتور نسخه ۳ با جدول نگاشت موتور هم‌خوان است', () => {
     const v3 = batteryDef('ce-anamnesis-v3');
     const opt = (k: string): string[] => v3?.fields?.find((f) => f.key === k)?.options ?? [];
     for (const k of ['sld_read_concern', 'sld_write_concern', 'sld_calc_concern', 'attention_concern', 'hyper_concern', 'exam_anxiety', 'sensory_concern']) {
       expect(opt(k), k).toEqual(['بدون نگرانی', 'کم', 'متوسط', 'زیاد — نگران‌کننده']);
     }
-    expect(opt('decline_scope')).toContain('همهٔ درس‌ها با هم افت کرده‌اند');
+    expect(opt('decline_scope')).toContain('همه درس‌ها با هم افت کرده‌اند');
     expect(opt('morning_somatic')).toEqual(['نه', 'گاهی', 'بیشتر روزها — بدون علت پزشکی']);
     expect(opt('absence_level')).toEqual(['ندارد', 'کمتر از یک ماه', 'یک تا سه ماه', 'بیش از سه ماه']);
     expect(opt('home_language')).toEqual(['فارسی', 'دوزبانه', 'غیرفارسی']);
   });
 });
 
-describe('T5 () — فرم جامع خانواده: SDQ والد رسمی + سنجهٔ انطباق + پکیج', () => {
-  it('SDQ والد: ۲۵ آیتم با همان کلید/ترتیب/لنگر نسخهٔ معلم، زیرمقیاس‌ها دقیقاً emo/cond/hyper/peer/pros، باندهای کل رسمی به‌تفکیک گزارش‌دهنده ()', () => {
+describe('T5 () — فرم جامع خانواده: SDQ والد رسمی + سنجه انطباق + پکیج', () => {
+  it('SDQ والد: ۲۵ آیتم با همان کلید/ترتیب/لنگر نسخه معلم، زیرمقیاس‌ها دقیقاً emo/cond/hyper/peer/pros، باندهای کل رسمی به‌تفکیک گزارش‌دهنده ()', () => {
     const p = batteryDef('ce-sdq-p-v1');
     const t = batteryDef('ce-sdq-t-v1');
     expect(p).toBeTruthy();
@@ -162,7 +162,7 @@ describe('T5 () — فرم جامع خانواده: SDQ والد رسمی + سن
     expect(resolveBandV2(19, tb)?.color).toBe('danger');
   });
 
-  it('سنجهٔ انطباق: ۱۲ آیتم ۰–۲، زیرمقیاس واحد id_adapt، نمرهٔ بالاتر = انطباق بهتر (باندهای پایین/مرزی/نرمال)', () => {
+  it('سنجه انطباق: ۱۲ آیتم ۰–۲، زیرمقیاس واحد id_adapt، نمره بالاتر = انطباق بهتر (باندهای پایین/مرزی/نرمال)', () => {
     const d = batteryDef('ce-id-adapt-v1');
     expect(d).toBeTruthy();
     expect(d?.familyFillable).toBe(true);
@@ -192,7 +192,7 @@ describe('T5 () — فرم جامع خانواده: SDQ والد رسمی + سن
 });
 
 describe('باتری — برش‌ها و باندها (شواهد منتشرشده)', () => {
-  it('SDQ معلم: برش کل ۱۲+ مرزی و ۱۶+ بالینی (Goodman) و بیشینهٔ ۲۰', () => {
+  it('SDQ معلم: برش کل ۱۲+ مرزی و ۱۶+ بالینی (Goodman) و بیشینه ۲۰', () => {
     const bands = batteryDef('ce-sdq-t-v1')?.bands as CaseEventBand[];
     expect(resolveBandV2(10, bands)?.color).toBe('ok');
     expect(resolveBandV2(13, bands)?.color).toBe('warn');
@@ -201,7 +201,7 @@ describe('باتری — برش‌ها و باندها (شواهد منتشرش�
     expect(last.max).toBeGreaterThanOrEqual(20);
   });
 
-  it('SCARED والد: برش کل ۲۵ (Birmaher) و بیشینهٔ ۸۲', () => {
+  it('SCARED والد: برش کل ۲۵ (Birmaher) و بیشینه ۸۲', () => {
     const bands = batteryDef('ce-scared-p-v1')?.bands as CaseEventBand[];
     expect(resolveBandV2(20, bands)?.color).toBe('ok');
     expect(resolveBandV2(25, bands)?.color).toBe('danger');
@@ -209,7 +209,7 @@ describe('باتری — برش‌ها و باندها (شواهد منتشرش�
     expect(last.max).toBeGreaterThanOrEqual(82);
   });
 
-  it('DCDQ: باندهای معکوس (نمرهٔ بالا = خوب) و بیشینهٔ ۶۰', () => {
+  it('DCDQ: باندهای معکوس (نمره بالا = خوب) و بیشینه ۶۰', () => {
     const bands = batteryDef('ce-dcdq-v1')?.bands as CaseEventBand[];
     expect(resolveBandV2(15, bands)?.color).toBe('danger');
     expect(resolveBandV2(35, bands)?.color).toBe('warn');
@@ -255,7 +255,7 @@ describe('باتری — برش‌ها و باندها (شواهد منتشرش�
   });
 });
 
-describe('لایهٔ DSM — ملاک‌های ۱۰ هدف بالینی', () => {
+describe('لایه DSM — ملاک‌های ۱۰ هدف بالینی', () => {
   it('هر ۱۰ هدف بالینی رکورد DSM با کد ICD دارد', () => {
     expect(CLINICAL_TARGETS.length).toBe(10);
     for (const t of CLINICAL_TARGETS) {
@@ -272,14 +272,14 @@ describe('لایهٔ DSM — ملاک‌های ۱۰ هدف بالینی', () => 
     }
   });
 
-  it('محیط IQ دیرآموزی ۷۰–۸۵ و قاعدهٔ ODD دست‌کم ۴ ملاک کامل', () => {
+  it('محیط IQ دیرآموزی ۷۰–۸۵ و قاعده ODD دست‌کم ۴ ملاک کامل', () => {
     expect(BIF_IQ_RANGE).toEqual({ min: 70, max: 85 });
     expect(ODD_MIN_FULL_CRITERIA).toBe(4);
   });
 });
 
 describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => {
-  it('هر هدف قاعده دارد، ۱۰ قاعدهٔ بالینی', () => {
+  it('هر هدف قاعده دارد، ۱۰ قاعده بالینی', () => {
     expect(RULES.length).toBe(10);
     for (const t of CLINICAL_TARGETS) {
       expect(rulesOf(t.key)?.targetKey, t.key).toBe(t.key);
@@ -315,7 +315,7 @@ describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => 
     }
   });
 
-  it('شناسهٔ ملاک‌های criteriaMap در رکورد DSM همان هدف تعریف شده‌اند', () => {
+  it('شناسه ملاک‌های criteriaMap در رکورد DSM همان هدف تعریف شده‌اند', () => {
     for (const r of RULES) {
       const dsm = DSM_RECORDS[r.targetKey];
       const ids = new Set(dsm.criteria.map((c) => c.id));
@@ -334,7 +334,7 @@ describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => 
     }
   });
 
-  it('آستانهٔ اطمینان صعودی و معقول', () => {
+  it('آستانه اطمینان صعودی و معقول', () => {
     expect(CONFIDENCE_THRESHOLDS.medium).toBeLessThan(CONFIDENCE_THRESHOLDS.high);
   });
 });
@@ -384,7 +384,7 @@ describe('پروب‌ها — هنجار و وضعیت', () => {
       occurredAt: '2026-10-03T08:00:00.000Z',
       payload: {
         ...(wcpm !== null ? { wcpm: { value: String(wcpm), label: 'WCPM' } } : {}),
-        ...(grade !== null ? { text_grade: { value: grade, label: 'پایهٔ متن' } } : {})
+        ...(grade !== null ? { text_grade: { value: grade, label: 'پایه متن' } } : {})
       },
       analysis: null,
       bands: null,

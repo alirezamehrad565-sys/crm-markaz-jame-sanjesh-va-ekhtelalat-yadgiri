@@ -155,8 +155,8 @@ function parseTagsInput(raw) {
 
 
 function openCreateDocModal({ onDone }) {
-  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', placeholder: 'مثلاً: بخشنامهٔ ارزشیابی بدو ورود', 'aria-label': 'عنوان سند' });
-  const catSelect = el('select', { class: 'select', 'aria-label': 'دستهٔ سند' },
+  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', placeholder: 'مثلاً: بخشنامه ارزشیابی بدو ورود', 'aria-label': 'عنوان سند' });
+  const catSelect = el('select', { class: 'select', 'aria-label': 'دسته سند' },
     DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
   catSelect.value = 'other';
   const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه سند (اختیاری)', 'aria-label': 'توضیح سند' });
@@ -211,7 +211,7 @@ function openCreateDocModal({ onDone }) {
                     await api.postForm(`/api/docs/${docId}/files`, form);
                   } catch (err) {
                     toastError(err);
-                    toast('سند ثبت شد ولی بارگذاری فایل‌ها ناموفق بود — از صفحهٔ خود سند دوباره تلاش کنید', 'warning', 6000);
+                    toast('سند ثبت شد ولی بارگذاری فایل‌ها ناموفق بود — از صفحه خود سند دوباره تلاش کنید', 'warning', 6000);
                     close();
                     onDone?.(docId);
                     return;
@@ -234,7 +234,7 @@ function openCreateDocModal({ onDone }) {
 
 function openEditDocModal(doc, { onDone }) {
   const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', value: doc.title, 'aria-label': 'عنوان سند' });
-  const catSelect = el('select', { class: 'select', 'aria-label': 'دستهٔ سند' },
+  const catSelect = el('select', { class: 'select', 'aria-label': 'دسته سند' },
     DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
   catSelect.value = doc.category ?? 'other';
   const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', 'aria-label': 'توضیح سند' }, doc.description ?? '');
@@ -298,8 +298,8 @@ function openAddFilesModal(doc, { onDone }) {
             if (dup.length > 0) {
               const ok = await confirmModal({
                 title: 'فایل هم‌نام از قبل روی این سند هست',
-                message: `«${dup.map((f) => f.name).join('، ')}» قبلاً بارگذاری شده. اگر این نسخهٔ تازهٔ همان فایل است، ادامه دهید — در فهرست، جدیدترین بالا می‌نشیند و زمان بارگذاری هر ردیف نشان داده می‌شود.`,
-                confirmLabel: 'بارگذاری نسخهٔ جدید'
+                message: `«${dup.map((f) => f.name).join('، ')}» قبلاً بارگذاری شده. اگر این نسخه تازه همان فایل است، ادامه دهید — در فهرست، جدیدترین بالا می‌نشیند و زمان بارگذاری هر ردیف نشان داده می‌شود.`,
+                confirmLabel: 'بارگذاری نسخه جدید'
               });
               if (!ok) return;
             }
@@ -441,7 +441,7 @@ export async function renderDocsList(container, ctx) {
       listArea.replaceChildren(emptyState({
         iconName: 'file',
         title: state.q || state.category !== 'all' ? 'سندی با این شرایط پیدا نشد' : 'هنوز سندی بارگذاری نشده است',
-        hint: 'با دکمهٔ «بارگذاری سند»، بخشنامه‌ها و فرم‌های اداری مرکز را با دسته و برچسب همین‌جا نگه دارید.',
+        hint: 'با دکمه «بارگذاری سند»، بخشنامه‌ها و فرم‌های اداری مرکز را با دسته و برچسب همین‌جا نگه دارید.',
         actionLabel: 'بارگذاری سند',
         onAction: () => openCreateDocModal({ onDone: () => refreshList() })
       }));

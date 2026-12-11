@@ -59,7 +59,7 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
+describe('پیوست فایل/تصویر مقاله دانش', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let secretary: Api;
@@ -101,8 +101,8 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
     expect(pub.find((k) => k.id === knId)?.attachments).toHaveLength(2);
   });
 
-  it('دانلود تکی پیوست — بایت به‌بایت درست + ۴۰۴ برای شناسهٔ غریبه', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ دانلود', body: 'متن مقاله' });
+  it('دانلود تکی پیوست — بایت به‌بایت درست + ۴۰۴ برای شناسه غریبه', async () => {
+    const created = await manager.post('/api/knowledge', { title: 'مقاله دانلود', body: 'متن مقاله' });
     const knId = dataOf<KnowledgeView>(created).id;
     const form = new FormData();
     form.append('files', makeFile(PDF_BYTES, 'gharardad.pdf', 'application/pdf'));
@@ -120,8 +120,8 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
     expect(bad.status).toBe(404);
   });
 
-  it('دانلود برای همهٔ همکاران احرازشده (درمانگر) آزاد است — مثل خواندن مقاله', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ مشترک', body: 'متن مقاله' });
+  it('دانلود برای همه همکاران احرازشده (درمانگر) آزاد است — مثل خواندن مقاله', async () => {
+    const created = await manager.post('/api/knowledge', { title: 'مقاله مشترک', body: 'متن مقاله' });
     const knId = dataOf<KnowledgeView>(created).id;
     const form = new FormData();
     form.append('files', makeFile(PNG_BYTES, 'aks.png', 'image/png'));
@@ -134,8 +134,8 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
     expect(await dl.text()).toBe('%PNG-fake-article-figure');
   });
 
-  it('حذف پیوست — قطعه‌های ذخیرهٔ همان فایل هم پاک می‌شوند', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ حذف پیوست', body: 'متن مقاله' });
+  it('حذف پیوست — قطعه‌های ذخیره همان فایل هم پاک می‌شوند', async () => {
+    const created = await manager.post('/api/knowledge', { title: 'مقاله حذف پیوست', body: 'متن مقاله' });
     const knId = dataOf<KnowledgeView>(created).id;
     const form = new FormData();
     form.append('files', makeFile(PNG_BYTES, 'yeki.png', 'image/png'));
@@ -176,7 +176,7 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
   });
 
   it('نوع نامجاز (اجرایی) رد می‌شود — همان مرز تمرین‌ها', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ نوع', body: 'متن مقاله' });
+    const created = await manager.post('/api/knowledge', { title: 'مقاله نوع', body: 'متن مقاله' });
     const knId = dataOf<KnowledgeView>(created).id;
     const form = new FormData();
     form.append('files', makeFile(EXE_BYTES, 'setup.exe', 'application/x-msdownload'));
@@ -186,7 +186,7 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
   });
 
   it('سقف تعداد فایل هر بار بارگذاری (۱۰) و هر مقاله (۲۰) — همان تمرین‌ها', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ سقف', body: 'متن مقاله' });
+    const created = await manager.post('/api/knowledge', { title: 'مقاله سقف', body: 'متن مقاله' });
     const knId = dataOf<KnowledgeView>(created).id;
 
     const many = new FormData();
@@ -216,8 +216,8 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
     ).rejects.toThrow('حداکثر 20 فایل');
   });
 
-  it('بارگذاری پیوستهٔ تکه‌ای فایل بزرگ (۴ مگابایت) — مونتاژ سالم و دانلود درست', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ فایل بزرگ', body: 'راهنمای چندصفحه‌ای' });
+  it('بارگذاری پیوسته تکه‌ای فایل بزرگ (۴ مگابایت) — مونتاژ سالم و دانلود درست', async () => {
+    const created = await manager.post('/api/knowledge', { title: 'مقاله فایل بزرگ', body: 'راهنمای چندصفحه‌ای' });
     const knId = dataOf<KnowledgeView>(created).id;
 
     const big = new Uint8Array(4 * 1024 * 1024);
@@ -265,7 +265,7 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
   });
 
   it('تکه‌های ناقص در complete رد می‌شوند (۴۰۹)', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ ناقص', body: 'متن' });
+    const created = await manager.post('/api/knowledge', { title: 'مقاله ناقص', body: 'متن' });
     const knId = dataOf<KnowledgeView>(created).id;
     const begin = await manager.post(`/api/knowledge/${knId}/files/begin`, { filename: 'nages.pdf', mime: 'application/pdf', size: 2 * 1024 * 1024 });
     const fileId = dataOf<{ fileId: string }>(begin).fileId;
@@ -282,7 +282,7 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
   });
 
   it('حذف مقاله — پیوست‌های آن هم از ذخیره‌ساز پاک می‌شوند', async () => {
-    const created = await manager.post('/api/knowledge', { title: 'مقالهٔ حذف کامل', body: 'متن' });
+    const created = await manager.post('/api/knowledge', { title: 'مقاله حذف کامل', body: 'متن' });
     const knId = dataOf<KnowledgeView>(created).id;
     const form = new FormData();
     form.append('files', makeFile(PDF_BYTES, 'hamrah.pdf', 'application/pdf'));

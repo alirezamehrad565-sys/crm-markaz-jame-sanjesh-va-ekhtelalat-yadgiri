@@ -7,7 +7,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const screening = read('public/assets/js/views/screening.js');
 
 describe('۱.۲۷.۱۶ — فلوی ویرایش سوابق در تب «ثبت روزانه»', () => {
-  it('ناوبری روز: روزِ انتخابی در state + دکمهٔ «روز قبل» با کلیک پشت‌سرهم عقب‌تر می‌رود', () => {
+  it('ناوبری روز: روزِ انتخابی در state + دکمه «روز قبل» با کلیک پشت‌سرهم عقب‌تر می‌رود', () => {
     expect(screening).toMatch(/dailyDay: ''/);
     expect(screening).toMatch(/const selected = state\.dailyDay && /);
     expect(screening).toMatch(/state\.dailyDay = addDaysYmd\(selected, -1\); rerenderDay\(\);/);
@@ -42,9 +42,9 @@ describe('۱.۲۷.۱۶ — کارت پیگیری فقط «ارجاع هوش»', 
     expect(screening).not.toMatch(/followUps = entries\.filter\(\(e\) => e\.tags\.some\(\(t\) => REFERRALS\.includes\(t\)\)\)/);
   });
 
-  it('KPI «ارجاع تخصصی» و چیپ فیلتر «همهٔ ارجاع‌ها» دست‌نخورده‌اند (فقط کارت تغییر کرد)', () => {
+  it('KPI «ارجاع تخصصی» و چیپ فیلتر «همه ارجاع‌ها» دست‌نخورده‌اند (فقط کارت تغییر کرد)', () => {
     expect(screening).toMatch(/sanjKpi\('ارجاع تخصصی'/);
-    expect(screening).toMatch(/'نیازمند پیگیری \(همهٔ ارجاع‌ها\)'/);
+    expect(screening).toMatch(/'نیازمند پیگیری \(همه ارجاع‌ها\)'/);
     expect(screening).toMatch(/const REFERRALS = PREDEFINED\.filter/);
   });
 });

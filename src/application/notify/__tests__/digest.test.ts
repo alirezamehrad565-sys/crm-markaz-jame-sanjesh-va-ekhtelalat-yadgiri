@@ -51,7 +51,7 @@ describe('groupFollowUpsForBot (pure) — گروه‌بندی §13.4', () => {
   });
 });
 
-describe('followupsNudgeBody (pure) — بدنهٔ پوش یادآور', () => {
+describe('followupsNudgeBody (pure) — بدنه پوش یادآور', () => {
   it('شمارش عقب‌افتاده/امروز + حداکثر ۸ آیتم + خط «و n پیگیری دیگر»', () => {
     const items = Array.from({ length: 10 }, (_, i) =>
       fu({ id: `o${i}`, title: `تماس ${i}`, dueAt: '2026-10-05T10:00:00.000Z' })

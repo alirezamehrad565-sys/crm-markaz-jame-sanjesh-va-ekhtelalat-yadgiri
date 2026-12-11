@@ -11,7 +11,7 @@ function consolePkgBody(pkgId: string) {
   return {
     package_id: pkgId,
     version: '1.0.0',
-    title_fa: `بستهٔ میز ${pkgId}`,
+    title_fa: `بسته میز ${pkgId}`,
     evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
     body: {
@@ -49,7 +49,7 @@ function todayIso(): string {
 interface RxRow { id: string; childId: string; childName: string | null; packageTitleFa: string | null; goalTitleFa: string | null; missionTotal: number; missionDone: number; missionLive: number; status: string }
 interface MissionRow { id: string; missionRef: string; title: string | null; status: string; link: { jti: string; expiresAt: string } | null }
 
-describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () => {
+describe('میز حلقه درمانگر بازی‌ها (۱.۲۵.۲۴)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let th: Api;
@@ -121,7 +121,7 @@ describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () =
     expect(list.length).toBe(2);
     const withMissions = list.find((r) => r.id === rx1.id)!;
     expect(withMissions.childName).toContain('خانواده');
-    expect(withMissions.packageTitleFa).toBe('بستهٔ میز console-pkg2');
+    expect(withMissions.packageTitleFa).toBe('بسته میز console-pkg2');
     expect(withMissions.goalTitleFa).toBe('بازداری پاسخ (console-pkg2)');
     expect(withMissions.missionTotal).toBe(1);
     expect(withMissions.missionDone).toBe(0);
@@ -141,7 +141,7 @@ describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () =
     })).status).toBe(403);
   });
 
-  it('فهرست مأموریت‌ها: عنوان از بدنهٔ بسته + لینک زنده (صدور/ابطال) در جا دیده می‌شود', async () => {
+  it('فهرست مأموریت‌ها: عنوان از بدنه بسته + لینک زنده (صدور/ابطال) در جا دیده می‌شود', async () => {
     const student = await createStudent(mgr);
     const rx = dataOf<{ id: string }>(await mgr.post('/api/games/prescriptions', {
       child_id: student.id, package_id: 'console-pkg2', package_version: '1.0.0', goal_id: 'inhibition_console_pkg2'
@@ -280,7 +280,7 @@ describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () =
     for (const r of rows) expect(r.reasons.length).toBeGreaterThan(0);
   });
 
-  it('سوییپ جلسهٔ رهاشده: in_progress با بی‌فعالیتی >۶ ساعت به pending برمی‌گردد؛ جلسهٔ تازه دست نمی‌خورد', async () => {
+  it('سوییپ جلسه رهاشده: in_progress با بی‌فعالیتی >۶ ساعت به pending برمی‌گردد؛ جلسه تازه دست نمی‌خورد', async () => {
     const st = await createStudent(mgr);
     const rx = dataOf<{ id: string }>(await mgr.post('/api/games/prescriptions', {
       child_id: st.id, package_id: 'console-pkg2', package_version: '1.0.0', goal_id: 'inhibition_console_pkg2'
@@ -306,7 +306,7 @@ describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () =
     expect(freshStatus).toBe('in_progress');
   });
 
-  it('ممیزی خروج داده: گزارش JSON/CSV با game_report_export در دفترچهٔ حسابرسی می‌ماند', async () => {
+  it('ممیزی خروج داده: گزارش JSON/CSV با game_report_export در دفترچه حسابرسی می‌ماند', async () => {
     const st = await createStudent(mgr);
     await mgr.get(`/api/games/children/${st.id}/report`);
     await mgr.get(`/api/games/children/${st.id}/report?format=csv`);
@@ -318,7 +318,7 @@ describe('میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)', () =
     expect(logs[1].changes).toContain('csv');
   });
 
-  it('بهداشت حذف: تجویز بازی حذفِ آزاد را می‌بندد؛ حذف با سابقهٔ مدیر آبشار کامل دادهٔ بازی را پاک می‌کند', async () => {
+  it('بهداشت حذف: تجویز بازی حذفِ آزاد را می‌بندد؛ حذف با سابقه مدیر آبشار کامل داده بازی را پاک می‌کند', async () => {
     const st = await createStudent(mgr);
     const rx = dataOf<{ id: string }>(await mgr.post('/api/games/prescriptions', {
       child_id: st.id, package_id: 'console-pkg2', package_version: '1.0.0', goal_id: 'inhibition_console_pkg2'

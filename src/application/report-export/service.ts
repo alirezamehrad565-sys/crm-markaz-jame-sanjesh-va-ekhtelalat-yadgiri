@@ -118,7 +118,7 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
           if (!String((err as Error)?.message ?? '').includes('UNIQUE')) throw err;
         }
       }
-      throw lastErr instanceof Error ? lastErr : new Error('صدور شمارهٔ گزارش سه تلاش ناموفق داشت');
+      throw lastErr instanceof Error ? lastErr : new Error('صدور شماره گزارش سه تلاش ناموفق داشت');
     },
 
     async list(studentId: string): Promise<ReportSnapshotRecord[]> {
@@ -144,7 +144,7 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
           WHERE student_id = ? AND id = ?`,
         [studentId, id]
       );
-      if (!row) throw new NotFoundError('نسخهٔ قطعی گزارش');
+      if (!row) throw new NotFoundError('نسخه قطعی گزارش');
       const rec = rowToRecord(row);
       rec.hashVerified = (await sha256Hex(row.sections_json)) === row.content_hash;
       return rec;

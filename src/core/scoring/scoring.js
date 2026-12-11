@@ -1,7 +1,7 @@
 export const CONTENT_FORMULA = {
   production: [
     { key: 'exercises', weight: 4, label: 'تمرین' },
-    { key: 'packages', weight: 8, label: 'بستهٔ تمرینی' },
+    { key: 'packages', weight: 8, label: 'بسته تمرینی' },
     { key: 'templates', weight: 8, label: 'قالب مسیر' },
     { key: 'forms', weight: 6, label: 'فرم دست‌ساز' }
   ],
@@ -11,16 +11,16 @@ export const CONTENT_FORMULA = {
     { key: 'formFills', weight: 3, label: 'تکمیل فرم' }
   ],
   reference: [
-    { key: 'exerciseRefs', weight: 20, label: 'استفادهٔ همکار از تمرین' },
+    { key: 'exerciseRefs', weight: 20, label: 'استفاده همکار از تمرین' },
     { key: 'templateRefs', weight: 30, label: 'ساخت مسیر توسط همکار' },
     { key: 'formRefs', weight: 14, label: 'تکمیل فرم توسط همکار' }
   ]
 };
 
 export const USAGE_FORMULA = [
-  ['student.create', 1, 'تشکیل پروندهٔ دانش‌آموز', 'پرونده'],
+  ['student.create', 1, 'تشکیل پرونده دانش‌آموز', 'پرونده'],
   ['appointment.create', 1, 'ثبت نوبت', 'نوبت‌دهی'],
-  ['appointment.copy_week', 1, 'کپی هفتهٔ کاری', 'نوبت‌دهی'],
+  ['appointment.copy_week', 1, 'کپی هفته کاری', 'نوبت‌دهی'],
   ['session_note.created', 1, 'ثبت گزارش جلسه', 'گزارش'],
   ['case_event.created', 1, 'ثبت رویداد پرونده', 'گزارش'],
   ['case_event.finalized', 1, 'جمع‌بندی رویداد پرونده', 'گزارش'],
@@ -29,7 +29,7 @@ export const USAGE_FORMULA = [
   ['waitlist.schedule', 1, 'نوبت‌دهی متقاضی', 'لیست انتظار'],
   ['waitlist.admitted', 1, 'پذیرش متقاضی', 'لیست انتظار'],
   ['screening.create', 1, 'ثبت غربال روزانه', 'سنجش'],
-  ['ot.session.saved', 1, 'ثبت جلسهٔ درمانی', 'درمان'],
+  ['ot.session.saved', 1, 'ثبت جلسه درمانی', 'درمان'],
   ['clinical_path.create', 1, 'ساخت مسیر بالینی', 'درمان'],
   ['followup.created', 1, 'ایجاد پیگیری', 'پیگیری'],
   ['todo.completed', 1, 'انجام کار واگذارشده', 'کار روزانه'],
@@ -143,7 +143,7 @@ export function rankRows(rows) {
 
 export function periodSinceUtc(periodKey, periods = PERIODS, now = new Date()) {
   const p = periods[periodKey];
-  if (!p) throw new Error(`دورهٔ نامعتبر: ${periodKey}`);
+  if (!p) throw new Error(`دوره نامعتبر: ${periodKey}`);
   if (p.key === 'all') return null;
   return new Date(now.getTime() - p.days * 24 * 60 * 60 * 1000)
     .toISOString()
@@ -338,14 +338,14 @@ async function requireAuth(request, env) {
   const header = request.headers.get('Authorization') ?? '';
   const bearerToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const fromCookie = !bearerToken;
-  // همان قرارداد میدل‌ور auth بقیهٔ API: Bearer یا کوکی سشن (cs_session)
+  // همان قرارداد میدل‌ور auth بقیه API: Bearer یا کوکی سشن (cs_session)
   const token = fromCookie ? readSessionCookie(request.headers.get('Cookie')) : bearerToken;
   if (!token) return null;
   const secret = await resolveSessionSecret(env);
   const payload = await verifySessionJwt(token, secret);
   if (!payload) return null;
   if (fromCookie) {
-    // نشست کوکی‌محور مثل بقیهٔ endpointها: کنترل ابطال/انقضا و تعلق نشست در auth_sessions
+    // نشست کوکی‌محور مثل بقیه endpointها: کنترل ابطال/انقضا و تعلق نشست در auth_sessions
     if (!payload.sid) return null;
     const nowIso = new Date().toISOString();
     const row = await env.DB
@@ -397,7 +397,7 @@ export async function scoringBoardForEnv(env, periodKey, now = new Date()) {
 
 export async function scoringBoardData(db, periodKey, now = new Date()) {
   if (!PERIODS[periodKey]) {
-    throw new Error(`دورهٔ نامعتبر است: ${periodKey}`);
+    throw new Error(`دوره نامعتبر است: ${periodKey}`);
   }
   const cfg = await readScoringConfig(db);
   const since = effectiveSince(periodKey, PERIODS, now, cfg.epoch ?? SCORING_EPOCH);
@@ -430,7 +430,7 @@ export async function handleScoring(request, env) {
   if (path === '/api/scoring/board' && request.method === 'GET') {
     const periodKey = url.searchParams.get('period') ?? 'all';
     if (!PERIODS[periodKey]) {
-      return json({ error: 'VALIDATION_ERROR', message: 'دورهٔ نامعتبر است' }, 400);
+      return json({ error: 'VALIDATION_ERROR', message: 'دوره نامعتبر است' }, 400);
     }
     return json({ data: await scoringBoardData(db, periodKey) });
   }
@@ -452,7 +452,7 @@ export async function handleScoring(request, env) {
     }
     const periodKey = url.searchParams.get('period') ?? 'all';
     if (!PERIODS[periodKey]) {
-      return json({ error: 'VALIDATION_ERROR', message: 'دورهٔ نامعتبر است' }, 400);
+      return json({ error: 'VALIDATION_ERROR', message: 'دوره نامعتبر است' }, 400);
     }
 
     const cfg = await readScoringConfig(db);

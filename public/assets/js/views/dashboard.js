@@ -22,7 +22,7 @@ import { sessionTypeChip } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
 import { session } from '../api.js';
 
-const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکتهٔ آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
+const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکته آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
 
 export async function renderDashboard(container) {
   const skel = skeletonState('cards', 4);
@@ -124,7 +124,7 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
       { class: 'tdash-quick' },
       quickTile('#/students', 'student', 'دانش‌آموزان من', 'پرونده‌ها'),
       quickTile('#/exercises', 'grid', 'کارت‌های آماده', 'بانک تمرین'),
-      quickTile('#/treatment-plans', 'clipboard', 'برنامهٔ درمان', 'طرح‌ها')
+      quickTile('#/treatment-plans', 'clipboard', 'برنامه درمان', 'طرح‌ها')
     ),
     'w6'
   );
@@ -204,7 +204,7 @@ function weekStripCard(rows) {
   const today = tehranTodayYmd();
   const days = weekDaysOf(today);
   return card({
-    title: 'هفتهٔ من',
+    title: 'هفته من',
     icon: 'calendar',
     hint: el('span', { class: 'cell-sub' }, `${fa(rows.length)} جلسه از ${formatJalaliShort(days[0])} تا ${formatJalaliShort(days[6])} — هر روز، تقویم همان روز را باز می‌کند`),
     body: el(
@@ -261,7 +261,7 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
     ? el(
         'div',
         { class: 'dash-hero__focus' },
-        el('div', { class: 'dash-hero__status' }, el('span', { class: `badge ${current ? 'badge--accent' : 'badge--neutral'}` }, current ? 'همین حالا — جلسهٔ در جریان' : 'جلسهٔ بعدی امروز')),
+        el('div', { class: 'dash-hero__status' }, el('span', { class: `badge ${current ? 'badge--accent' : 'badge--neutral'}` }, current ? 'همین حالا — جلسه در جریان' : 'جلسه بعدی امروز')),
         el(
           'div',
           { class: 'dash-hero__main' },
@@ -279,13 +279,13 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
     : el(
         'div',
         { class: 'dash-hero__focus' },
-        el('div', { class: 'dash-hero__status' }, el('span', { class: 'badge badge--neutral' }, later ? 'جلسهٔ بعدی' : 'امروز')),
+        el('div', { class: 'dash-hero__status' }, el('span', { class: 'badge badge--neutral' }, later ? 'جلسه بعدی' : 'امروز')),
         el(
           'div',
           { class: 'dash-hero__main' },
           later
             ? el('b', { class: 'dash-hero__time' }, `${relativeDayLabel(laterYmd) ?? formatJalaliNumeric(laterYmd)} — ${fa(tehranTimeOfIso(later.startAt))} تا ${fa(tehranTimeOfIso(later.endAt))}`)
-            : el('b', {}, rows.length ? 'همهٔ جلسه‌های امروز تمام شده است' : 'امروز جلسه‌ای ندارید'),
+            : el('b', {}, rows.length ? 'همه جلسه‌های امروز تمام شده است' : 'امروز جلسه‌ای ندارید'),
           el(
             'span',
             { class: 'cell-sub' },
@@ -324,7 +324,7 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
   const node = card({
     title: 'همین حالا',
     icon: 'clock',
-    hint: el('span', { class: 'cell-sub' }, rows.length ? `${fa(rows.length)} جلسه در برنامهٔ امروز` : 'برنامهٔ امروز و روز کاری شما در همین کاشی جمع است'),
+    hint: el('span', { class: 'cell-sub' }, rows.length ? `${fa(rows.length)} جلسه در برنامه امروز` : 'برنامه امروز و روز کاری شما در همین کاشی جمع است'),
     class: 'dash-hero',
     body: [head, line],
     bodyStyle: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' }
@@ -357,7 +357,7 @@ function sessionProgressBar(a) {
   const pct = Math.max(0, Math.min(100, Math.round(((Date.now() - st) / (en - st)) * 100)));
   return el(
     'div',
-    { class: 'dash-hero__bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': 'پیشرفت زمان جلسهٔ در جریان' },
+    { class: 'dash-hero__bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': 'پیشرفت زمان جلسه در جریان' },
     el('span', { style: { width: `${pct}%` } })
   );
 }
@@ -392,14 +392,14 @@ function refreshMissingNotesBadge(container) {
 
 function missingNotesCard(myStats, container) {
   return card({
-    title: 'گزارش جلسهٔ مانده',
+    title: 'گزارش جلسه مانده',
     icon: 'edit',
     badge: el('span', { class: 'badge badge--warning' }, fa(myStats.missingNotes)),
     dataset: { missingNotesTile: '1' },
     body: el(
       'div',
       { class: 'tdash-stack' },
-      el('span', { class: 'cell-sub' }, 'جلسه‌های برگزارشدهٔ این ماه که یادداشت جلسه ندارند — همین‌جا بنویسید؛ یادداشت روی خط زمانی پرونده هم ثبت می‌شود.'),
+      el('span', { class: 'cell-sub' }, 'جلسه‌های برگزارشده این ماه که یادداشت جلسه ندارند — همین‌جا بنویسید؛ یادداشت روی خط زمانی پرونده هم ثبت می‌شود.'),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { alignSelf: 'flex-start' }, onclick: () => openMissingNotes(container) }, icon('edit', 14), 'نوشتن گزارش‌ها')
     ),
     class: 'tdash-card--warning'
@@ -446,7 +446,7 @@ function openMissingNotes(container) {
               editorHost
             );
           })
-        : [emptyState({ iconName: 'check', title: 'گزارشِ مانده‌ای نمانده است', hint: 'همهٔ جلسه‌های برگزارشدهٔ این ماه یادداشت دارند.' })])
+        : [emptyState({ iconName: 'check', title: 'گزارشِ مانده‌ای نمانده است', hint: 'همه جلسه‌های برگزارشده این ماه یادداشت دارند.' })])
     );
   };
   const modal = openModal({
@@ -481,7 +481,7 @@ function noteEditor(host, target, onSaved) {
     rows: 3,
     maxlength: 2000,
     placeholder: 'نتیجه و مشاهده‌های این جلسه برای همین دانش‌آموز…',
-    'aria-label': `یادداشت جلسهٔ ${target.displayName}`,
+    'aria-label': `یادداشت جلسه ${target.displayName}`,
     style: { width: '100%', resize: 'vertical', minHeight: '56px', fontSize: 'var(--fs-sm)' }
   });
   const sel = el('select', { class: 'select', 'aria-label': 'اقدام بعدی', style: { width: 'auto', padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-xs)' } },
@@ -586,13 +586,13 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
       el(
         'div',
         { class: 'sess-tools', role: 'group', 'aria-label': `ابزارهای جلسه برای ${nameOf(s)}` },
-        tool('گزارش', 'edit', `نوشتن یادداشت جلسهٔ ${nameOf(s)}`, () => noteEditor(editorHost, { appointmentId: appt.id, studentId: s.studentId, displayName: nameOf(s) }, onNoteSaved)),
+        tool('گزارش', 'edit', `نوشتن یادداشت جلسه ${nameOf(s)}`, () => noteEditor(editorHost, { appointmentId: appt.id, studentId: s.studentId, displayName: nameOf(s) }, onNoteSaved)),
         tool('تکلیف', 'send', `ارسال تکلیف به ${nameOf(s)}`, () => {
           import('../exercise-send.js')
             .then((m) => m.openExerciseSendModal({ student: { id: s.studentId, firstName: nameMap.get(s.studentId)?.firstName ?? '', lastName: nameMap.get(s.studentId)?.lastName ?? '' } }))
             .catch((err) => toastError(err));
         }),
-        tool('فرم', 'file', `فرم رسمی گزارش جلسهٔ ${nameOf(s)} — روی خط زمانی پرونده می‌نشیند`, async () => {
+        tool('فرم', 'file', `فرم رسمی گزارش جلسه ${nameOf(s)} — روی خط زمانی پرونده می‌نشیند`, async () => {
           try {
             const prof = await api.get(`/api/students/${s.studentId}`);
             const m = await import('../case-events.js');
@@ -601,7 +601,7 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
             toastError(err);
           }
         }),
-        tool('پرونده', 'student', `پروندهٔ ${nameOf(s)}`, () => {
+        tool('پرونده', 'student', `پرونده ${nameOf(s)}`, () => {
           closeSheet();
           location.hash = `#/students/${s.studentId}?tab=sessions`;
         })
@@ -611,7 +611,7 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
   });
 
   const sheet = openModal({
-    title: `جلسهٔ ${fa(tehranTimeOfIso(appt.startAt))} — ${studs.map(nameOf).join('، ') || 'بدون دانش‌آموز'}`,
+    title: `جلسه ${fa(tehranTimeOfIso(appt.startAt))} — ${studs.map(nameOf).join('، ') || 'بدون دانش‌آموز'}`,
     body: el(
       'div',
       { class: 'tdash-stack' },
@@ -684,7 +684,7 @@ function recentCaseRow(c) {
   const open = () => { location.hash = `#/students/${c.studentId}`; };
   return el(
     'div',
-    { class: 'fu-row', style: { cursor: 'pointer' }, title: 'مشاهدهٔ پروندهٔ دانش‌آموز', onclick: open },
+    { class: 'fu-row', style: { cursor: 'pointer' }, title: 'مشاهده پرونده دانش‌آموز', onclick: open },
     el(
       'div',
       { class: 'fu-row__main' },
@@ -697,8 +697,8 @@ function recentCaseRow(c) {
       el('span', { class: 'cell-sub' }, relativeDayLabel(ymd) ?? formatJalaliNumeric(ymd)),
       el('button', {
         class: 'btn btn--ghost btn--sm', type: 'button',
-        'aria-label': `ورود به پروندهٔ ${c.displayName}`,
-        title: `ورود به پروندهٔ ${c.displayName}`,
+        'aria-label': `ورود به پرونده ${c.displayName}`,
+        title: `ورود به پرونده ${c.displayName}`,
         onclick: (e) => { e.stopPropagation(); open(); }
       }, 'ورود به پرونده', icon('chevL', 13))
     )
@@ -720,7 +720,7 @@ function pendingSurveysCard(stats) {
     icon: 'checklist',
     badge: count > 0 ? el('span', { class: 'badge badge--warning' }, fa(count)) : null,
     body: items.length === 0
-      ? emptyState({ iconName: 'checklist', title: 'پرسشنامهٔ در انتظاری ندارید' })
+      ? emptyState({ iconName: 'checklist', title: 'پرسشنامه در انتظاری ندارید' })
       : [...sorted.map(surveyRow), rest > 0 ? el('div', { class: 'cell-sub', style: { textAlign: 'center' } }, `و ${fa(rest)} مورد دیگر`) : null],
     bodyStyle: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' },
     style: { marginBottom: 'var(--sp-4)' },
@@ -746,10 +746,10 @@ function surveyRow(s) {
       { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap', marginTop: 'var(--sp-1)' } },
       el('button', {
         class: 'btn btn--soft btn--sm', type: 'button',
-        title: `بازکردن فرم‌های خانوادهٔ ${s.displayName} در پروندهٔ دانش‌آموز`,
+        title: `بازکردن فرم‌های خانواده ${s.displayName} در پرونده دانش‌آموز`,
         onclick: (e) => { e.stopPropagation(); location.hash = `#/students/${s.studentId}?tab=timeline&filter=case_events`; }
       }, icon('link', 13), 'فرم‌های خانواده در پرونده'),
-      el('span', {}, 'پیوند عمومی فرم فقط با ارسال بات ساخته می‌شود — ارسال دوباره و پاسخ‌ها در پروندهٔ همین دانش‌آموز')
+      el('span', {}, 'پیوند عمومی فرم فقط با ارسال بات ساخته می‌شود — ارسال دوباره و پاسخ‌ها در پرونده همین دانش‌آموز')
     )
   );
   const toggleBtn = el('button', {
@@ -764,7 +764,7 @@ function surveyRow(s) {
   }, icon('chevD', 13), 'جزئیات');
   return el(
     'div',
-    { class: 'fu-row', style: { cursor: 'pointer' }, title: 'مشاهدهٔ پروندهٔ دانش‌آموز', onclick: () => { location.hash = `#/students/${s.studentId}`; } },
+    { class: 'fu-row', style: { cursor: 'pointer' }, title: 'مشاهده پرونده دانش‌آموز', onclick: () => { location.hash = `#/students/${s.studentId}`; } },
     el(
       'div',
       { class: 'fu-row__main' },
@@ -808,7 +808,7 @@ function sldQuickStartCard(rows) {
   return card({
     title: 'شروع سریع طرح SLD',
     icon: 'zap',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در آغاز دورهٔ هر دانش‌آموز: یکی از شش طرح آمادهٔ اختلال یادگیری را باز کنید — در «طرح درمان» با «کپی» نسخهٔ قابل‌ویرایش همان طرح ساخته می‌شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در آغاز دوره هر دانش‌آموز: یکی از شش طرح آماده اختلال یادگیری را باز کنید — در «طرح درمان» با «کپی» نسخه قابل‌ویرایش همان طرح ساخته می‌شود.'),
     body: rows.map((t) =>
       el(
         'div',
@@ -821,7 +821,7 @@ function sldQuickStartCard(rows) {
         ),
         el('button', {
           class: 'btn btn--soft btn--sm', type: 'button',
-          title: `بازکردن «${t.title}» در طرح درمان — نسخهٔ دانش‌آموز با «کپی» ساخته می‌شود`,
+          title: `بازکردن «${t.title}» در طرح درمان — نسخه دانش‌آموز با «کپی» ساخته می‌شود`,
           onclick: () => { location.hash = '#/treatment-plans'; }
         }, icon('plus', 14), 'ایجاد طرح')
       )),
@@ -842,7 +842,7 @@ function heroScore(scoreRow, rows, since = null) {
     el(
       'div',
       { class: 'hero-score__rank-text' },
-      el('b', {}, isTop ? 'صدرنشین تابلوی پیشرفت' : `رتبهٔ ${fa(scoreRow.rank)}`),
+      el('b', {}, isTop ? 'صدرنشین تابلوی پیشرفت' : `رتبه ${fa(scoreRow.rank)}`),
       el('span', {}, isTop ? `با ${fa(scoreRow.total)} امتیاز` : `از ${fa(rows.length)} همکار`)
     )
   );
@@ -903,7 +903,7 @@ function scoreTiles(myStats) {
     { class: 'score-tiles', style: { marginBottom: 'var(--sp-4)' } },
     tile('جلسات برگزارشده', myStats.sessions, myStats.sessionsPrev, '#/reports'),
     tile('تمرین افزوده به بانک', myStats.exercises, myStats.exercisesPrev, '#/exercises'),
-    tile('رویداد پروندهٔ ثبت‌شده', myStats.events, myStats.eventsPrev, '#/reports'),
+    tile('رویداد پرونده ثبت‌شده', myStats.events, myStats.eventsPrev, '#/reports'),
     tile('پیگیری انجام‌شده', myStats.followups, myStats.followupsPrev, null)
   );
 }
@@ -1070,7 +1070,7 @@ function leaderboardCard(rows, title, meStaffId, since = null, linkTo = null) {
     title,
     icon: 'trophy',
     badge: el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' } }, headBadge, linkTo
-      ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهدهٔ همکاران', icon('chevL', 13))
+      ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهده همکاران', icon('chevL', 13))
       : null),
     body,
     style: { marginBottom: 'var(--sp-4)' }
@@ -1160,7 +1160,7 @@ function announcementsCard(announcements) {
     class: 'an-card',
     title: 'اطلاع‌رسانی مرکز',
     icon: 'bell',
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای همهٔ کاربران، در لحظهٔ ورود: چه خبر تعطیلی یا تغییر برنامه اعلام شده تا تصمیم فردی دربارهٔ حضورشان درست باشد.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای همه کاربران، در لحظه ورود: چه خبر تعطیلی یا تغییر برنامه اعلام شده تا تصمیم فردی درباره حضورشان درست باشد.'),
     body: anItems.length
       ? anItems.map((a) =>
           el(
@@ -1195,7 +1195,7 @@ function knowledgeCard(knowledge) {
     title: 'دانش‌افزایی',
     icon: 'file',
     badge: knItems.length ? el('span', { class: 'badge badge--neutral' }, `${fa(knowledge.length)} مقاله`) : null,
-    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در وقفهٔ بین جلسات: چه مطلب تازه‌ای منتشر شده تا تصمیم به‌روزرسانی دانش بالینی گرفته شود.'),
+    hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در وقفه بین جلسات: چه مطلب تازه‌ای منتشر شده تا تصمیم به‌روزرسانی دانش بالینی گرفته شود.'),
     body: knItems.length
       ? knItems.map((k) =>
           el(
@@ -1359,7 +1359,7 @@ function drawScreeningGoalCard(goal) {
           ? el(
               'button',
               { class: 'btn btn--soft btn--sm', onclick: () => { location.hash = '#/screening'; } },
-              'مشاهدهٔ سنجش روزانه'
+              'مشاهده سنجش روزانه'
             )
           : null
       ),
@@ -1384,7 +1384,7 @@ function validationCard(kpis, audits) {
       node.style.cursor = 'pointer';
       node.setAttribute('role', 'link');
       node.setAttribute('tabindex', '0');
-      node.title = `${hint || label} — مشاهدهٔ فهرست پشتِ این عدد`;
+      node.title = `${hint || label} — مشاهده فهرست پشتِ این عدد`;
       linkable(node, route);
     }
     return node;
@@ -1397,7 +1397,7 @@ function validationCard(kpis, audits) {
       el('div', {},
         el('div', { class: 'card__title' }, icon('compass', 16), 'آیا تشخیص‌های ما درست از آب درمی‌آیند؟'),
         el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } },
-          'اثبات اعتبار تصمیم‌های بالینی برای اعتماد خانواده و اداره — چهار شاخص از دادهٔ واقعی پرونده‌ها، حسابرسی دو-ارزیاب و پیگیری ۳–۶ماهه.')),
+          'اثبات اعتبار تصمیم‌های بالینی برای اعتماد خانواده و اداره — چهار شاخص از داده واقعی پرونده‌ها، حسابرسی دو-ارزیاب و پیگیری ۳–۶ماهه.')),
       !isTherapistView && canAudit
         ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openCaseAuditModal() },
             icon('clipboard', 14), 'حسابرسی موردی')
@@ -1409,29 +1409,29 @@ function validationCard(kpis, audits) {
         : null,
       kpis
         ? el('div', { class: 'pr-kpis' },
-            validationKpi(share(kpis.hypothesisConvergence), 'هم‌گرایی فرضیه با تصمیم', 'از مسیرهای تصمیم‌گرفته، سهمی که با اسنپ‌شات فرضیهٔ موتور تأیید شدند', '#/students'),
+            validationKpi(share(kpis.hypothesisConvergence), 'هم‌گرایی فرضیه با تصمیم', 'از مسیرهای تصمیم‌گرفته، سهمی که با اسنپ‌شات فرضیه موتور تأیید شدند', '#/students'),
             validationKpi(share(kpis.interventionResponse), 'پاسخ به مداخله', 'از مسیرهای دارای پراپ، سهمی که روند بهبود یا تسلط دارند', '#/reports'),
-            validationKpi(share(kpis.reassessOnTime), 'بازنگری به‌موعود', 'از مسیرهای با موعد بازنگری سرآمده، سهمی که جلسهٔ بازنگری‌شان ثبت شده', '#/appointments'),
-            validationKpi(kpis.startToIdentification.medianDays == null ? '—' : `${fa(Math.round(kpis.startToIdentification.medianDays))} روز`, 'شروع تا جمع‌بندی شناسایی', `میانهٔ فاصلهٔ ساخت پرونده تا اولین گزارش نتایج (${fa(kpis.startToIdentification.students)} پرونده)`, '#/students'))
+            validationKpi(share(kpis.reassessOnTime), 'بازنگری به‌موعود', 'از مسیرهای با موعد بازنگری سرآمده، سهمی که جلسه بازنگری‌شان ثبت شده', '#/appointments'),
+            validationKpi(kpis.startToIdentification.medianDays == null ? '—' : `${fa(Math.round(kpis.startToIdentification.medianDays))} روز`, 'شروع تا جمع‌بندی شناسایی', `میانه فاصله ساخت پرونده تا اولین گزارش نتایج (${fa(kpis.startToIdentification.students)} پرونده)`, '#/students'))
         : null,
       kpis?.followups
         ? el('div', { class: 'ob-row', style: { marginTop: 'var(--sp-3)' } },
             el('div', { class: 'ob-row__main' },
               el('div', { class: 'cell-main' }, 'شاهد پیامد واقعی — فرم پیگیری ۳–۶ماهه (خانواده)'),
               el('div', { class: 'cell-sub' },
-                `${fa(kpis.followups.sent)} فرم ارسال‌شده · ${fa(kpis.followups.filled)} پرشدهٔ خانواده — وعدهٔ مایگریشن ${fa('0082')}: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
+                `${fa(kpis.followups.sent)} فرم ارسال‌شده · ${fa(kpis.followups.filled)} پرشده خانواده — وعده مایگریشن ${fa('0082')}: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
             el('div', { class: 'ob-row__side' },
               el('button', { class: 'btn btn--ghost btn--sm', onclick: () => openFollowupSendModal() },
                 icon('send', 14), 'ارسال به خانواده')))
         : null,
       audits.length
         ? el('div', { class: 'clx-chips', style: { marginTop: 'var(--sp-3)' } },
-            ...audits.slice(0, 5).map((a) => el('span', { class: `badge ${a.agreed ? 'badge--success' : 'badge--warning'}`, title: a.note ? `${a.note} — مشاهدهٔ روایت بالینی پرونده` : 'مشاهدهٔ روایت بالینی پرونده', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, onclick: () => { location.hash = `#/students/${a.studentId}?tab=narrative`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students/${a.studentId}?tab=narrative`; } } },
+            ...audits.slice(0, 5).map((a) => el('span', { class: `badge ${a.agreed ? 'badge--success' : 'badge--warning'}`, title: a.note ? `${a.note} — مشاهده روایت بالینی پرونده` : 'مشاهده روایت بالینی پرونده', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, onclick: () => { location.hash = `#/students/${a.studentId}?tab=narrative`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students/${a.studentId}?tab=narrative`; } } },
               `${a.studentName} — ${a.reviewerA} / ${a.reviewerB} ${a.agreed ? '· توافق' : '· اختلاف'}`)))
         : el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)' } },
             isTherapistView
               ? 'برای پرونده‌های شما هنوز حسابرسی موردی ثبت نشده است.'
-              : 'حسابرسی موردی: مرور یک پرونده توسط دو ارزیاب و ثبت سادهٔ توافق — نتیجه‌ها همین‌جا آرشیو می‌شوند.')
+              : 'حسابرسی موردی: مرور یک پرونده توسط دو ارزیاب و ثبت ساده توافق — نتیجه‌ها همین‌جا آرشیو می‌شوند.')
     )
   );
   return card;
@@ -1480,14 +1480,14 @@ function openCaseAuditModal() {
     title: 'حسابرسی موردی — مرور دو-ارزیاب',
     submitLabel: 'ثبت حسابرسی',
     fields: [
-      { name: 'student_id', label: 'پرونده (شناسهٔ دانش‌آموز)', placeholder: 'شناسهٔ پرونده — از تب دانش‌آموزان کپی شود', required: true },
+      { name: 'student_id', label: 'پرونده (شناسه دانش‌آموز)', placeholder: 'شناسه پرونده — از تب دانش‌آموزان کپی شود', required: true },
       { name: 'reviewer_a', label: 'ارزیاب اول', placeholder: 'نام ارزیاب اول', required: true },
       { name: 'reviewer_b', label: 'ارزیاب دوم', placeholder: 'نام ارزیاب دوم', required: true },
       { name: 'agreed', type: 'switch', label: 'دو ارزیاب به یک جمع‌بندی رسیدند' },
       { name: 'note', type: 'textarea', label: 'یادداشت', rows: 2, placeholder: 'یادداشت کوتاه توافق/اختلاف (اختیاری)' }
     ],
     onSubmit: async (v) => {
-      if (v.student_id.length < 8) throw new Error('شناسهٔ پرونده را وارد کنید (از تب دانش‌آموزان کپی شود)');
+      if (v.student_id.length < 8) throw new Error('شناسه پرونده را وارد کنید (از تب دانش‌آموزان کپی شود)');
       if (v.reviewer_a.length < 2 || v.reviewer_b.length < 2) throw new Error('نام هر دو ارزیاب را وارد کنید');
       await api.post('/api/case-audits', {
         student_id: v.student_id,

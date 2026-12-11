@@ -27,7 +27,7 @@ function sqlStamp(iso: string): string {
 }
 
 
-describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخهٔ ۳ (موج ۱ + EXP-1)', () => {
+describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخه ۳ (موج ۱ + EXP-1)', () => {
   it('پاکت پیش‌فرض: دقیقاً همین دوازده فیلد با مقادیر خالی نرم', async () => {
     const api = await asRole(A, 'manager');
     const res = await api.get('/api/node-sync/status');
@@ -76,7 +76,7 @@ describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخ
 });
 
 
-describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت‌اند', () => {
+describe('POST /api/node-sync/status — آینه اسنپ‌شات فرانت‌اند', () => {
   const FOURTEEN_DAYS_AGO = new Date(Date.now() - 14 * 86_400_000).toISOString();
 
   function mirrorBody() {
@@ -122,7 +122,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect(body.version).toBeNull();
   });
 
-  it('موج ۱ — هندشیک نسخه/اختلاف ساعت/خلاصهٔ جبران در POST ذخیره و در GET دقیق بازتاب می‌یابد', async () => {
+  it('موج ۱ — هندشیک نسخه/اختلاف ساعت/خلاصه جبران در POST ذخیره و در GET دقیق بازتاب می‌یابد', async () => {
     const api = await asRole(A, 'manager');
     const post = await api.post('/api/node-sync/status', {
       ...mirrorBody(),
@@ -141,7 +141,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect(body.last_catchup).toEqual({ at: expect.any(String), pulled: 300, pushed: 500 });
   });
 
-  it('موج ۱ — آینهٔ قدیمیِ بدونِ فیلدهای تازه پذیرفته می‌شود؛ GET برای غایب‌ها پیش‌فرض نرم می‌گذارد (سازگاری عقب)', async () => {
+  it('موج ۱ — آینه قدیمیِ بدونِ فیلدهای تازه پذیرفته می‌شود؛ GET برای غایب‌ها پیش‌فرض نرم می‌گذارد (سازگاری عقب)', async () => {
     const api = await asRole(A, 'manager');
     const post = await api.post('/api/node-sync/status', mirrorBody());
     expect(post.status).toBe(200);
@@ -183,7 +183,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     });
   });
 
-  it('EXP-1 — آشتی‌ساز خراب (ردیف بیش از سقف ۵ یا شمارندهٔ منفی) → ۴۰۰ و آینهٔ قبلی باقی', async () => {
+  it('EXP-1 — آشتی‌ساز خراب (ردیف بیش از سقف ۵ یا شمارنده منفی) → ۴۰۰ و آینه قبلی باقی', async () => {
     const api = await asRole(A, 'manager');
     await api.post('/api/node-sync/status', mirrorBody());
     const tooMany = await api.post('/api/node-sync/status', {
@@ -205,7 +205,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect((res.body as { reconciliation: unknown }).reconciliation).toBeNull();
   });
 
-  it('موج ۱ — فیلد تازهٔ خراب (ناسازگار یا شمارندهٔ منفی) → ۴۰۰ و آینهٔ قبلی دست‌نخورده', async () => {
+  it('موج ۱ — فیلد تازه خراب (ناسازگار یا شمارنده منفی) → ۴۰۰ و آینه قبلی دست‌نخورده', async () => {
     const api = await asRole(A, 'manager');
     await api.post('/api/node-sync/status', mirrorBody());
     const badCount = await api.post('/api/node-sync/status', {
@@ -236,7 +236,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect((res.body as { pending_push: number }).pending_push).toBe(3);
   });
 
-  it('pending_push بدون watermark = همهٔ ردیف‌های client_errors محلی', async () => {
+  it('pending_push بدون watermark = همه ردیف‌های client_errors محلی', async () => {
     const api = await asRole(A, 'manager');
     await seedClientError('ce-all-1', sqlStamp(new Date(Date.now() - 86_400_000).toISOString()));
     await seedClientError('ce-all-2', sqlStamp(new Date(Date.now() - 86_400_000).toISOString()));
@@ -245,7 +245,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect(pending).toBeGreaterThanOrEqual(2);
   });
 
-  it('بدنهٔ خارج از قرارداد → ۴۰۰ VALIDATION_ERROR و آینهٔ قبلی دست‌نخورده', async () => {
+  it('بدنه خارج از قرارداد → ۴۰۰ VALIDATION_ERROR و آینه قبلی دست‌نخورده', async () => {
     const api = await asRole(A, 'manager');
     await api.post('/api/node-sync/status', mirrorBody());
     const bad = await api.post('/api/node-sync/status', { v: 1, mode: 'نه-مود', state: 'error' });
@@ -269,7 +269,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
 });
 
 
-describe('گات ۱۵دقیقه‌ای push — هدر X-CP-Node-Catchup فقط دورهٔ جبرانی را می‌گشاید', () => {
+describe('گات ۱۵دقیقه‌ای push — هدر X-CP-Node-Catchup فقط دوره جبرانی را می‌گشاید', () => {
   function nodeHeaders(code: string, key: string): Record<string, string> {
     return { 'x-cp-node-code': code, authorization: `Bearer ${key}` };
   }

@@ -28,7 +28,7 @@ function resolveBattery(defs: RawBatteryDef[]): BatteryDef[] {
   const byKey = new Map(defs.map((d) => [d.key, d]));
   return defs.map((d) => {
     if (!BATTERY_CATEGORIES.includes(d.batteryCategory as BatteryCategory)) {
-      throw new Error(`battery: batteryCategory نامعتبر برای ${d.key} — باید یکی از ۹ دستهٔ BATTERY_CATEGORIES باشد`);
+      throw new Error(`battery: batteryCategory نامعتبر برای ${d.key} — باید یکی از ۹ دسته BATTERY_CATEGORIES باشد`);
     }
     if (!d.sameItemsAs) return d;
     const src = byKey.get(d.sameItemsAs);

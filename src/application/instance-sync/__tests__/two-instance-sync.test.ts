@@ -106,8 +106,8 @@ describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () =
 });
 
 
-describe('رفتار triggerهای فقط-میز روی نمونهٔ واقعی (db تست local-triggers.sql را اعمال می‌کند)', () => {
-  it('درج بی‌مُهر → مُهر؛ به‌روزرسانی بی‌مُهر → مُهر تازه؛ مُهر صریح → حفظ (نویسندهٔ دستی و سینک)', () => {
+describe('رفتار triggerهای فقط-میز روی نمونه واقعی (db تست local-triggers.sql را اعمال می‌کند)', () => {
+  it('درج بی‌مُهر → مُهر؛ به‌روزرسانی بی‌مُهر → مُهر تازه؛ مُهر صریح → حفظ (نویسنده دستی و سینک)', () => {
     const A = createTriggeredApp();
     const id = 'it-trigger-stu-1';
     A.sql
@@ -174,7 +174,7 @@ describe('گیت Bearer runtime-secret + X-Device-Id', () => {
     expect(noDevice.status).toBe(401);
   });
 
-  it('state → cursorهای اپوک بذرشده برای همهٔ جداول دامنه', async () => {
+  it('state → cursorهای اپوک بذرشده برای همه جداول دامنه', async () => {
     const A = createTestApp();
     const { status, body } = await jsonOf(await syncReq(A, 'GET', '/api/instance-sync/state'));
     expect(status).toBe(200);
@@ -185,7 +185,7 @@ describe('گیت Bearer runtime-secret + X-Device-Id', () => {
 });
 
 
-describe('تداخل دو نمونه: B زودتر ساخته → برندهٔ B؛ conflict با loser_payload؛ echo همگرا', () => {
+describe('تداخل دو نمونه: B زودتر ساخته → برنده B؛ conflict با loser_payload؛ echo همگرا', () => {
   it('رفت‌وبرگشت کامل push دو سو روی همان pk', async () => {
     const A = createTestApp();
     const B = createTestApp();
@@ -296,14 +296,14 @@ describe('cursor: pull دوباره با همان since چیزی تکرار نم
 });
 
 
-describe('چانک‌سازی: ۵۲۰ ردیف با مُهر متمایز در دو صفحهٔ ۵۰۰+۲۰ بدون تکرار', () => {
+describe('چانک‌سازی: ۵۲۰ ردیف با مُهر متمایز در دو صفحه ۵۰۰+۲۰ بدون تکرار', () => {
   it('سقف ۵۰۰ با برش گروه مُهر', async () => {
     const A = createTestApp();
     const insert = A.sql.prepare(`INSERT INTO schools (id, name, updated_at) VALUES (?, ?, ?)`);
     const base = Date.parse('2026-01-01T00:00:00.000Z');
     A.sql.exec('BEGIN');
     for (let i = 0; i < 520; i++) {
-      insert.run(`it-chunk-${String(i).padStart(4, '0')}`, `مدرسهٔ ${i}`, new Date(base + i).toISOString());
+      insert.run(`it-chunk-${String(i).padStart(4, '0')}`, `مدرسه ${i}`, new Date(base + i).toISOString());
     }
     A.sql.exec('COMMIT');
 

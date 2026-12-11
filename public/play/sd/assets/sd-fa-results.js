@@ -1,17 +1,17 @@
 /*
-  sd-fa-results.js — ناظر نتیجهٔ وندور سیناپس‌دوجو برای موتور ثبت نتایج arcade (موج ۱.۲۷.۱۳۷)
+  sd-fa-results.js — ناظر نتیجه وندور سیناپس‌دوجو برای موتور ثبت نتایج arcade (موج ۱.۲۷.۱۳۷)
   صفر تغییر در اپ وندور؛ این اسکریپت فقط نوشتن‌های پروفایل localStorage «synapse-dojo/v1» را می‌بیند.
-  - توکن پل (?bridge=) از مسیر جلسهٔ درمانگر می‌آید؛ بدون توکن (اجرای مستقل) کاملاً منفعل است — صفر تماس arcade.
-  - هر «run» تازهٔ وندور ({ex, date, score, detail}) → ArcadeBridge.report با اسلاگ «sd-<ex>-fa»؛
+  - توکن پل (?bridge=) از مسیر جلسه درمانگر می‌آید؛ بدون توکن (اجرای مستقل) کاملاً منفعل است — صفر تماس arcade.
+  - هر «run» تازه وندور ({ex, date, score, detail}) → ArcadeBridge.report با اسلاگ «sd-<ex>-fa»؛
     duration را خود پل از begin() تا report() می‌سنجد و رکورد «ناتمام» را هم پل در pagehandle می‌فرستد.
   - سطح تمرین از levels[ex] پروفایل (بلافاصله پس از run ثبت می‌شود؛ گزارش ۶۰۰ms تعویق می‌خورد تا هر دو ذخیره برسند).
   - buildPayload خالص و صادره برای آزمون — همان الگوی هفت‌بازی موج ۱.۲۷.۱۳۳.
-  قراردادها: src/domain/games/arcade-schema.ts (شاخهٔ sd-) و docs/games/SD-RESULTS-BRIDGE.fa.md
-  موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شدهٔ سند بازبینی دور ۸، تصمیم D4):
+  قراردادها: src/domain/games/arcade-schema.ts (شاخه sd-) و docs/games/SD-RESULTS-BRIDGE.fa.md
+  موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شده سند بازبینی دور ۸، تصمیم D4):
   - age_years از بافت پل (کلید sd-fa-child-age با TTL ۲۴ ساعت؛ همان منبع پین بخش ۵ sd-fa-ui.js) پر می‌شود؛
     بیرون باند اسکیمای ۳..۱۵ امن افت می‌کند (نال) — صفر تغییر در اپ وندور.
   - sd_protocol_version=1 (پین‌مپ + سیاست حالت آرام اجباری + پین حساب سریع) و sd_relaxed
-    (شرط تفسیر پنجرهٔ آرام ×۱٫۴) به سنجه‌ها می‌آیند.
+    (شرط تفسیر پنجره آرام ×۱٫۴) به سنجه‌ها می‌آیند.
 */
 (function () {
   'use strict';
@@ -33,7 +33,7 @@
     return n;
   }
 
-  /** خالص: تبدیل run وندور به بارنامهٔ arcade؛ null یعنی «گزارش نکن» */
+  /** خالص: تبدیل run وندور به بارنامه arcade؛ null یعنی «گزارش نکن» */
   function buildPayload(input) {
     var data = input || {};
     var ex = typeof data.ex === 'string' ? data.ex.trim() : '';
@@ -132,9 +132,9 @@
     } catch (e) { return null; }
   }
 
-  /* موج ۱.۲۷.۱۷۷ — حالت آرام ثبت‌شدهٔ پروفایل وندور (شرط تفسیر پنجرهٔ ×۱٫۴):
+  /* موج ۱.۲۷.۱۷۷ — حالت آرام ثبت‌شده پروفایل وندور (شرط تفسیر پنجره ×۱٫۴):
      از موج ۱۷۶ بوت روی true می‌نویسد؛ اگر درمانگر/والد در تنظیمات خود وندور خاموشش کند،
-     نتیجهٔ همان نشست با sd_relaxed=false ثبت می‌شود — نه در گزارش بی‌مهر */
+     نتیجه همان نشست با sd_relaxed=false ثبت می‌شود — نه در گزارش بی‌مهر */
   function relaxedOf(profile) {
     try {
       var st = profile && profile.settings;
@@ -191,7 +191,7 @@
       if (key === PROFILE_KEY) scheduleCheck();
       return out;
     };
-  } catch (e) { /* iframes/حافظهٔ محدود — نظرسنجی جبران می‌کند */ }
+  } catch (e) { /* iframes/حافظه محدود — نظرسنجی جبران می‌کند */ }
 
   window.setInterval(checkNow, POLL_MS);
   try {

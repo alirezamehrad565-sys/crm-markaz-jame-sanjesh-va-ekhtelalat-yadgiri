@@ -28,10 +28,10 @@ export function registerInternalSyncRoutes(app: AppHono, deps: InternalSyncRoute
     requireDesktopEngine(c);
     const ctx = getAuthContext(c);
     const parsed = IngestBodySchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) throw new ValidationError('بدنهٔ استقرار نامعتبر است');
+    if (!parsed.success) throw new ValidationError('بدنه استقرار نامعتبر است');
     const { allowed, forbiddenDomains } = splitByWhitelist(parsed.data.items);
     if (forbiddenDomains.length > 0) {
-      return c.json({ error: 'NODE_DOMAIN_FORBIDDEN', message: 'دامنهٔ بیرون فهرست سفید سینک است' }, 403);
+      return c.json({ error: 'NODE_DOMAIN_FORBIDDEN', message: 'دامنه بیرون فهرست سفید سینک است' }, 403);
     }
     const counts = { inserted: 0, updated: 0, duplicates: 0 };
     const by_domain: Record<string, number> = {};

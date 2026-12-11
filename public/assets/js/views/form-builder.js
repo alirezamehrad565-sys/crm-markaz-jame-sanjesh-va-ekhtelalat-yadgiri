@@ -9,8 +9,8 @@ const KINDS = [
   { kind: 'phone', label: 'موبایل', icon: 'phone', hue: 4, hint: 'قالب ۰۹xx' },
   { kind: 'select', label: 'انتخاب تکی', icon: 'check', hue: 5, hint: 'یک گزینه از فهرست' },
   { kind: 'multi', label: 'انتخاب چندگانه', icon: 'grid', hue: 6, hint: 'چند گزینه هم‌زمان' },
-  { kind: 'yes_no', label: 'بله / خیر', icon: 'refresh', hue: 7, hint: 'دوگانهٔ سریع' },
-  { kind: 'note', label: 'صفحهٔ آگاهی', icon: 'info', hue: 8, hint: 'فقط اطلاعات — بدون پاسخ' }
+  { kind: 'yes_no', label: 'بله / خیر', icon: 'refresh', hue: 7, hint: 'دوگانه سریع' },
+  { kind: 'note', label: 'صفحه آگاهی', icon: 'info', hue: 8, hint: 'فقط اطلاعات — بدون پاسخ' }
 ];
 
 const KIND_LABEL = Object.fromEntries(KINDS.map((k) => [k.kind, k.label]));
@@ -100,7 +100,7 @@ function openBlockEditor(block, onSave) {
   formModal({
     title: `ویرایش بلوک — ${KIND_LABEL[block.kind]}`,
     wide: true,
-    submitLabel: 'ذخیرهٔ بلوک',
+    submitLabel: 'ذخیره بلوک',
     initial: {
       label: block.label ?? '',
       required: block.required ? '1' : '',
@@ -110,7 +110,7 @@ function openBlockEditor(block, onSave) {
     fields: [
       { name: 'label', label: 'پرسش / برچسب بلوک', required: true, value: block.label, hint: 'همان چیزی که پاسخ‌دهنده می‌بیند' },
       isNote
-        ? { name: 'note', label: 'متن صفحهٔ آگاهی', type: 'textarea', required: true, value: block.note ?? '', hint: 'متن فقط-اطلاعات — پاسخ نمی‌گیرد' }
+        ? { name: 'note', label: 'متن صفحه آگاهی', type: 'textarea', required: true, value: block.note ?? '', hint: 'متن فقط-اطلاعات — پاسخ نمی‌گیرد' }
         : { name: 'required', label: 'الزامی؟', type: 'select', options: [{ value: '', label: 'اختیاری' }, { value: '1', label: 'الزامی' }], value: block.required ? '1' : '' },
       needsOptions
         ? { name: 'options', label: 'گزینه‌ها (هر خط یک گزینه)', type: 'textarea', required: true, value: (block.options ?? []).map((o) => o.label).join('\n'), hint: 'حداقل دو گزینه — حداکثر ۱۲ خط' }
@@ -138,7 +138,7 @@ function openBlockEditor(block, onSave) {
       if (isNote) {
         const note = String(values.note ?? '').trim();
         if (note.length < 4) {
-          toastError(new Error('متن صفحهٔ آگاهی لازم است'));
+          toastError(new Error('متن صفحه آگاهی لازم است'));
           return false;
         }
         next.note = note;
@@ -265,7 +265,7 @@ function openResponses(form) {
             : null),
         ...visible.map(renderRow),
         visible.length === 0
-          ? el('div', { class: 'fb-zone-empty' }, 'همهٔ پاسخ‌های جدید خوانده شدند ✓')
+          ? el('div', { class: 'fb-zone-empty' }, 'همه پاسخ‌های جدید خوانده شدند ✓')
           : null
       );
     };
@@ -344,7 +344,7 @@ function openEditor(container, existing, backToList) {
       blocksZone.replaceChildren(
         el('div', { class: 'fb-zone-empty' },
           icon('layers', 24),
-          'هنوز بلوکی نیست — از پالت بالا نوع بلوک را انتخاب کنید؛ هر بلوک یک صفحهٔ مستقل در حالت تعاملی می‌شود.',
+          'هنوز بلوکی نیست — از پالت بالا نوع بلوک را انتخاب کنید؛ هر بلوک یک صفحه مستقل در حالت تعاملی می‌شود.',
           el('span', { style: { fontSize: 'var(--fs-2xs)' } }, 'بلوک‌ها را می‌توانید با درگ جابه‌جا کنید')
         ));
       return;
@@ -429,7 +429,7 @@ function openEditor(container, existing, backToList) {
   function addBlockOf(kind) {
     if (blocks.length >= 60) { toastError(new Error('حداکثر ۶۰ بلوک در هر فرم')); return; }
     const fresh = kind === 'note'
-      ? { kind: 'note', label: 'صفحهٔ آگاهی', required: false, note: 'متن توضیحی این صفحه…' }
+      ? { kind: 'note', label: 'صفحه آگاهی', required: false, note: 'متن توضیحی این صفحه…' }
       : { kind, label: KIND_LABEL[kind] ?? kind, required: false };
     openBlockEditor(fresh, (next) => { blocks.push(next); paintBlocks(); });
   }
@@ -514,7 +514,7 @@ function openEditor(container, existing, backToList) {
           if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(slug)) { toastError(new Error('اسلاگ فقط لاتین کوچک، رقم و خط‌تیره (۳ تا ۶۰)')); return; }
           await saveForm(existing, { title, slug, description: descIn.value.trim() || undefined, blocks, published }, () => backToList(true));
         }
-      }, icon('check', 15), 'ذخیرهٔ فرم')
+      }, icon('check', 15), 'ذخیره فرم')
     )
   );
 

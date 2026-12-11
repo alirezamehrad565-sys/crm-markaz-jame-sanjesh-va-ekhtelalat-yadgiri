@@ -199,7 +199,7 @@ export function buildRerunSection(doc: TutDocument, onRerun: () => void): TutEle
   const btn = doc.createElement('button');
   btn.className = 'btn btn--soft btn--sm';
   btn.setAttribute('type', 'button');
-  btn.textContent = 'اجرای دوبارهٔ راهنمای شروع';
+  btn.textContent = 'اجرای دوباره راهنمای شروع';
   btn.addEventListener('click', () => onRerun());
 
   section.appendChild(h);

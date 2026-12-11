@@ -16,7 +16,7 @@ function buttonsOf(doc: FakeDocument): FakeElement[] {
 
 function byText(doc: FakeDocument, text: string): FakeElement {
   const hit = buttonsOf(doc).find((b) => b.textContent === text);
-  if (!hit) throw new Error(`دکمهٔ «${text}» پیدا نشد`);
+  if (!hit) throw new Error(`دکمه «${text}» پیدا نشد`);
   return hit;
 }
 
@@ -70,7 +70,7 @@ describe('tutorial-overlay — ساخت و نمایش', () => {
 });
 
 describe('tutorial-overlay — کنترل‌ها', () => {
-  it('برچسب «بعدی» در گام اول، «پایان» در گام آخر + فوکوس روی دکمهٔ بعدی', () => {
+  it('برچسب «بعدی» در گام اول، «پایان» در گام آخر + فوکوس روی دکمه بعدی', () => {
     const ov = createTutorialOverlay(doc, STEPS, handlers());
     ov!.show(0);
     expect(byText(doc, 'بعدی')).toBeDefined();
@@ -98,7 +98,7 @@ describe('tutorial-overlay — کنترل‌ها', () => {
     expect(isTutorialOverlayOpen()).toBe(true);
   });
 
-  it('Escape = رد کردن تور (هر لحظه) و شنوندهٔ سند پس از بستن برداشته می‌شود', () => {
+  it('Escape = رد کردن تور (هر لحظه) و شنونده سند پس از بستن برداشته می‌شود', () => {
     const h = handlers();
     const ov = createTutorialOverlay(doc, STEPS, h);
     ov!.show(0);
@@ -109,7 +109,7 @@ describe('tutorial-overlay — کنترل‌ها', () => {
     expect(doc.listenerCount('keydown')).toBe(0);
   });
 
-  it('بستن همهٔ عناصر تور را از body پاک می‌کند و اورلی دوم، اولی را واقعاً می‌بندد', () => {
+  it('بستن همه عناصر تور را از body پاک می‌کند و اورلی دوم، اولی را واقعاً می‌بندد', () => {
     const ov1 = createTutorialOverlay(doc, STEPS, handlers());
     ov1!.show(0);
     const ov2 = createTutorialOverlay(doc, STEPS, handlers());

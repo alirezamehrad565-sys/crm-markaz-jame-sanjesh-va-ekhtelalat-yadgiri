@@ -25,7 +25,7 @@ function scanBody() {
   return {
     package_id: 'swarm1',
     version: '1.0.0',
-    title_fa: 'توجه و تمرکز — حملهٔ جاسوس‌ها',
+    title_fa: 'توجه و تمرکز — حمله جاسوس‌ها',
     evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 },
     body: {
@@ -36,7 +36,7 @@ function scanBody() {
       missions: [{
         id: 'scan_v1', game: 'scan', goal: 'scan_attention', metric: 'accuracy_scan',
         metrics: ['accuracy_scan', 'scan_fa_pct', 'scan_miss_pct', 'median_rt_scan'],
-        title: 'حملهٔ جاسوس‌ها',
+        title: 'حمله جاسوس‌ها',
         items: [
           wave('wa1', 'train', 3, 2, [0, 3], 1, 20000),
           wave('wa2', 'train', 3, 2, [1, 4], 4, 20000),
@@ -61,7 +61,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', () => {
+describe('حمله جاسوس‌ها — زنجیره کامل کودک', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -77,7 +77,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
 
     for (const metric of [
       { id: 'accuracy_scan', title_fa: 'دقت گرفتن جاسوس‌ها', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy' },
-      { id: 'median_rt_scan', title_fa: 'میانهٔ زمان نخستین لمس موج', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' }
+      { id: 'median_rt_scan', title_fa: 'میانه زمان نخستین لمس موج', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' }
     ]) {
       const r = await mgr.post('/api/games/metrics', metric);
       expect([200, 201, 409]).toContain(r.status);
@@ -99,7 +99,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('start: نوع‌بازی scan با مرحلهٔ «کاوش شب اول» و راهنمای قاعدهٔ موج — کلید هرگز نمی‌آید', async () => {
+  it('start: نوع‌بازی scan با مرحله «کاوش شب اول» و راهنمای قاعده موج — کلید هرگز نمی‌آید', async () => {
     const st = dataOf<Record<string, unknown>>(await anon.post(`/api/m/${link.token}/start`, {}));
     expect(st.playGame).toBe('scan');
     const stage = st.playStage as { id: string; title_fa: string };
@@ -113,12 +113,12 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(html).toContain('data-kind="scan"');
   });
 
-  it('nextItem: موج‌های بازهٔ مرحلهٔ ۱ (۶..۱۲ خانه) + هر چهار پروب — پروب خط‌کش ثابت در همهٔ مراحل (۱.۲۵.۴۷)', async () => {
+  it('nextItem: موج‌های بازه مرحله ۱ (۶..۱۲ خانه) + هر چهار پروب — پروب خط‌کش ثابت در همه مراحل (۱.۲۵.۴۷)', async () => {
     const first = dataOf<{ item: Record<string, unknown>; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link.token}/next-item`));
     expect(first.item?.id).toBe('wa1');
     expect(first.item?.type).toBe('scan');
-    // موج ۱.۲۷.۱۶۷ — پنجرهٔ مرحلهٔ ۱ بازهٔ ۶..۱۲ خانه شد (دستور کارفرما «تعداد کارت‌ها زیاد بشه») — موج‌های ۹خانه‌ای wb هم به استخر مرحلهٔ ۱ آمدند: ۴+۲+۴پروب = ۱۰.
+    // موج ۱.۲۷.۱۶۷ — پنجره مرحله ۱ بازه ۶..۱۲ خانه شد (دستور کارفرما «تعداد کارت‌ها زیاد بشه») — موج‌های ۹خانه‌ای wb هم به استخر مرحله ۱ آمدند: ۴+۲+۴پروب = ۱۰.
     expect(first.progress.total).toBe(10);
     const s = JSON.stringify(first);
     expect(s).not.toContain('correct');
@@ -134,7 +134,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     const ok = dataOf<{ message: string; correct: boolean; answer_display: string | null }>(
       await anon.post(`/api/m/${tk}/attempts`, { item_id: 'wa1', response: { hits: [0, 3], wave_used_ms: 4200, touch_count: 2 }, rt_ms: 700, idem_key: 'sc-ok-01' }));
     expect(ok.correct).toBe(true);
-    expect(ok.message).toBe('همهٔ جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
+    expect(ok.message).toBe('همه جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
     expect(ok.answer_display).toBeNull();
     const miss = dataOf<{ message: string; correct: boolean; answer_display: string | null }>(
       await anon.post(`/api/m/${tk}/attempts`, { item_id: 'wa2', response: { hits: [1], wave_used_ms: 6000, touch_count: 1 }, rt_ms: 800, idem_key: 'sc-miss-1' }));
@@ -155,10 +155,10 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     const again = dataOf<{ correct: boolean; message: string }>(
       await anon.post(`/api/m/${link.token}/attempts`, { item_id: 'wa1', response: { hits: [1], wave_used_ms: 3000, touch_count: 1 }, rt_ms: 500, idem_key: 'sc-ok-02' }));
     expect(again.correct).toBe(true);
-    expect(again.message).toBe('همهٔ جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
+    expect(again.message).toBe('همه جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
   });
 
-  it('finish: سنجه‌های اسکن + ستارهٔ مرحله + دعوت «گشت دوم» — از خلاصهٔ محاسبه‌شده', async () => {
+  it('finish: سنجه‌های اسکن + ستاره مرحله + دعوت «گشت دوم» — از خلاصه محاسبه‌شده', async () => {
     const tk = link.token;
     await anon.post(`/api/m/${tk}/attempts`, { item_id: 'wa4', response: { hits: [0, 5], wave_used_ms: 5000, touch_count: 2 }, rt_ms: 700, idem_key: 'sc-fin-wa4' });
     await anon.post(`/api/m/${tk}/attempts`, { item_id: 'wp2', response: { hits: [1, 4], wave_used_ms: 5200, touch_count: 2 }, rt_ms: 680, idem_key: 'sc-fin-wp2' });
@@ -176,7 +176,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(byId['scan_miss_pct']).toBe(0);
   });
 
-  it('جلسهٔ بعد: «گشت دوم» باز می‌شود — پنجرهٔ ۹..۱۵ خانه؛ موج‌های ۶خانه‌ای سبک کنار می‌روند و بازه متراکم‌تر می‌شود', async () => {
+  it('جلسه بعد: «گشت دوم» باز می‌شود — پنجره ۹..۱۵ خانه؛ موج‌های ۶خانه‌ای سبک کنار می‌روند و بازه متراکم‌تر می‌شود', async () => {
     const m2 = await mgr.post('/api/games/missions', {
       prescription_id: rxId, mission_ref: 'scan_v1', scheduled_for: todayYmd()
     });
@@ -188,7 +188,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(st.playStage?.title_fa).toBe('گشت دوم');
     const first = dataOf<{ item: { id: string }; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link2.token}/next-item`));
-    // موج ۱.۲۷.۱۶۷ — نردبان بازه‌ای: مرحلهٔ ۲ از ۹خانه‌ای شروع می‌شود (wb1) و مجموع = ۲موج train + ۴پروب = ۶؛ payload آیتم عیناً بانک است.
+    // موج ۱.۲۷.۱۶۷ — نردبان بازه‌ای: مرحله ۲ از ۹خانه‌ای شروع می‌شود (wb1) و مجموع = ۲موج train + ۴پروب = ۶؛ payload آیتم عیناً بانک است.
     expect(first.item?.id).toBe('wb1');
     expect(first.progress.total).toBe(6);
   });
@@ -207,10 +207,10 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
       body: JSON.stringify({ item_id: 'wa1', response: { hits: [0, 3] }, rt_ms: 800 })
     }, A.env as never)).json()) as { data: { message: string; correct: boolean } };
     expect(fb.data.correct).toBe(true);
-    expect(fb.data.message).toBe('همهٔ جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
+    expect(fb.data.message).toBe('همه جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.');
   });
 
-  it('گزارش درمانگر: خام/محاسبه‌شده جدا — خلاصهٔ اسکن با دقت موج‌ها و مرحله', async () => {
+  it('گزارش درمانگر: خام/محاسبه‌شده جدا — خلاصه اسکن با دقت موج‌ها و مرحله', async () => {
     const rep = dataOf<{ sessions: { computed: { summary: { scan?: { correct_waves_pct: number | null }; stage?: { stars: number } } } }[] }>(
       await mgr.get(`/api/games/children/${studentId}/report`));
     expect(rep.sessions.length).toBeGreaterThan(0);

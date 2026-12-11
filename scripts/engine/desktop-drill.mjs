@@ -135,7 +135,7 @@ const enginePort = await freePort();
 const gamesPort = await freePort();
 const dataDir = mkdtempSync(path.join(os.tmpdir(), 'desktop-drill-'));
 const base = `http://127.0.0.1:${enginePort}`;
-console.log(`[drill] پورت اپ=${enginePort} بازی‌ها=${gamesPort} | دادهٔ موقت: ${dataDir}`);
+console.log(`[drill] پورت اپ=${enginePort} بازی‌ها=${gamesPort} | داده موقت: ${dataDir}`);
 
 let engine = null;
 try {
@@ -176,7 +176,7 @@ try {
   check('/api/me با Bearer → نقش manager', me.status === 200 && me.text.includes('manager'), me.text.slice(0, 100));
 
   const logout = await getJson(`${base}/api/auth/logout`, { method: 'POST', token: roles.secretary });
-  check('logout → ۲۰۰ با data.ok (بستن حلقهٔ خروج + audit.auth.logout)', logout.status === 200 && logout.json?.data?.ok === true, logout.text.slice(0, 120));
+  check('logout → ۲۰۰ با data.ok (بستن حلقه خروج + audit.auth.logout)', logout.status === 200 && logout.json?.data?.ok === true, logout.text.slice(0, 120));
 
   console.log('\n[سفر ب] سینک ترکیبی — کلاینت واقعی vs ورکر ابر مک (HTTP واقعی)');
   const clientOut = path.join(dataDir, 'drill-node-sync-client.mjs');
@@ -224,12 +224,12 @@ try {
     items: [
       { id: 'u1', domain: 'usage_summary', payload: { n: 2 } },
       { id: 'c1', domain: 'client_errors', payload: { msg: 'x' } },
-      { id: 'b1', domain: 'students', payload: { name: 'دادهٔ بالینی ممنوع' } }
+      { id: 'b1', domain: 'students', payload: { name: 'داده بالینی ممنوع' } }
     ]
   });
   const pushCalls = cloud.calls.filter((c) => c.path.startsWith('/node/push'));
   const lastPush = pushCalls[pushCalls.length - 1];
-  check('push: دامنهٔ ممنوع (students) سمت کلاینت رد شد و هرگز ارسال نشد', push1.status === 'ok' && push1.rejectedDomains.includes('students') && JSON.stringify(lastPush?.body ?? {}).includes('usage_summary') && !JSON.stringify(lastPush?.body ?? {}).includes('students'), JSON.stringify(push1).slice(0, 160));
+  check('push: دامنه ممنوع (students) سمت کلاینت رد شد و هرگز ارسال نشد', push1.status === 'ok' && push1.rejectedDomains.includes('students') && JSON.stringify(lastPush?.body ?? {}).includes('usage_summary') && !JSON.stringify(lastPush?.body ?? {}).includes('students'), JSON.stringify(push1).slice(0, 160));
   check('push: ۲ آیتم مجاز accepted شد', push1.accepted === 2, JSON.stringify(push1).slice(0, 120));
 
   const push2 = await client.push({ items: [{ id: 'u2', domain: 'usage_summary', payload: { n: 3 } }] });
@@ -265,7 +265,7 @@ try {
   const outItems = Array.isArray(outbox.json?.data?.items) ? outbox.json.data.items : [];
   const pingItem = outItems.find((i) => i.domain === 'health_ping');
   const usageItem = outItems.find((i) => i.domain === 'usage_summary');
-  check('outbox موتور: health_ping با نسخهٔ اپ + usage_summary با شمارنده‌های عددی متناهی', outbox.status === 200 && Boolean(pingItem?.payload?.version) && Boolean(usageItem) && Object.values(usageItem?.payload ?? {}).every((v) => typeof v === 'number' && Number.isFinite(v)), JSON.stringify(outbox.json).slice(0, 220));
+  check('outbox موتور: health_ping با نسخه اپ + usage_summary با شمارنده‌های عددی متناهی', outbox.status === 200 && Boolean(pingItem?.payload?.version) && Boolean(usageItem) && Object.values(usageItem?.payload ?? {}).every((v) => typeof v === 'number' && Number.isFinite(v)), JSON.stringify(outbox.json).slice(0, 220));
   const outboxSince = await getJson(`${base}/api/internal/sync/outbox?since=${encodeURIComponent(new Date().toISOString())}`, { token: roles.manager });
   check('outbox با since=اکنون → خالی (پیشروی watermark کلاینت؛ بکت‌های usage/ping همیشه ≤ اکنون)', outboxSince.status === 200 && outboxSince.json?.data?.items?.length === 0, JSON.stringify(outboxSince.json).slice(0, 100));
 
@@ -335,7 +335,7 @@ const reportDir = path.join(REPO_ROOT, 'docs/reports');
 mkdirSync(reportDir, { recursive: true });
 const reportPath = path.join(reportDir, `desktop-drill-${stamp}.md`);
 const lines = [
-  `# گزارش drill یکپارچهٔ دسکتاپ — ${new Date().toISOString()}`,
+  `# گزارش drill یکپارچه دسکتاپ — ${new Date().toISOString()}`,
   '',
   `- نتیجه: **${pass} سبز، ${fail} سرخ** ${fail === 0 ? '— PASS' : '— FAIL'}`,
   `- سفر الف: موتور واقعی (workerd + D1 موقت) — بوت/احراز/لغو نشست/چانک‌های rust-f3 و rust-f7`,

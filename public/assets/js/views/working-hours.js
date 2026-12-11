@@ -246,8 +246,8 @@ export function weeklyEditor(opts) {
   const quickTo = el('select', { class: 'select sched-quick__time', 'aria-label': 'تا ساعت' },
     gridTimes('06:30', '21:00').map((t) => el('option', { value: t, selected: t === '21:00' }, fa(t)))
   );
-  const quickScope = el('select', { class: 'select sched-quick__scope', 'aria-label': 'دامنهٔ روزها' },
-    el('option', { value: 'all' }, 'همهٔ روزها (۷ روز)'),
+  const quickScope = el('select', { class: 'select sched-quick__scope', 'aria-label': 'دامنه روزها' },
+    el('option', { value: 'all' }, 'همه روزها (۷ روز)'),
     el('option', { value: 'sat_thu' }, 'شنبه تا پنجشنبه (۵ روز)'),
     el('option', { value: 'sat_wed' }, 'شنبه تا چهارشنبه (۴ روز)')
   );
@@ -261,8 +261,8 @@ export function weeklyEditor(opts) {
     }
     const days = QUICK_SCOPES[quickScope.value] ?? QUICK_SCOPES.all;
     const ok = await confirmModal({
-      title: 'تنظیم سریع بازهٔ کاری',
-      message: `برنامهٔ ${fa(days.length)} روز با بازهٔ ${fa(minuteToLabel(from))} تا ${fa(minuteToLabel(to))} جایگزین می‌شود — برنامهٔ فعلی همان روزها پاک می‌شود. ادامه می‌دهید؟`,
+      title: 'تنظیم سریع بازه کاری',
+      message: `برنامه ${fa(days.length)} روز با بازه ${fa(minuteToLabel(from))} تا ${fa(minuteToLabel(to))} جایگزین می‌شود — برنامه فعلی همان روزها پاک می‌شود. ادامه می‌دهید؟`,
       confirmLabel: 'اعمال'
     });
     if (!ok) return;
@@ -284,7 +284,7 @@ export function weeklyEditor(opts) {
 
   const hint = el('div', { class: 'wgrid__hint' },
     icon('info', 14),
-    `برای تعریف بازهٔ کاری روی شبکه بکشید — از ساعت ${fa(minuteToLabel(GRID_START_MINUTE))} تا ${fa(minuteToLabel(GRID_END_MINUTE))} (شیفت صبح و عصر). کشیدن روی خانه‌های پرشده، آن‌ها را پاک می‌کند. با «تنظیم سریع» هم می‌توانید یک بازهٔ یکسان (مثلاً ۰۶:۰۰ تا ۲۱:۰۰) را یک‌جا روی روزها اعمال کنید.`
+    `برای تعریف بازه کاری روی شبکه بکشید — از ساعت ${fa(minuteToLabel(GRID_START_MINUTE))} تا ${fa(minuteToLabel(GRID_END_MINUTE))} (شیفت صبح و عصر). کشیدن روی خانه‌های پرشده، آن‌ها را پاک می‌کند. با «تنظیم سریع» هم می‌توانید یک بازه یکسان (مثلاً ۰۶:۰۰ تا ۲۱:۰۰) را یک‌جا روی روزها اعمال کنید.`
   );
 
   const sched = el('div', { class: 'sched sched--visual' }, quick, hint, grid, chips);
@@ -324,7 +324,7 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
 
   if (!local.staffId) {
     container.replaceChildren(
-      emptyState({ iconName: 'clock', title: 'اول یک کارمند اضافه کنید', hint: 'بازهٔ کاری برای هر همکار جداگانه تعریف می‌شود.', actionLabel: 'رفتن به کارکنان', onAction: () => { location.hash = '#/staff'; } })
+      emptyState({ iconName: 'clock', title: 'اول یک کارمند اضافه کنید', hint: 'بازه کاری برای هر همکار جداگانه تعریف می‌شود.', actionLabel: 'رفتن به کارکنان', onAction: () => { location.hash = '#/staff'; } })
     );
     return;
   }
@@ -374,7 +374,7 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
       if (hasEdits) {
         const ok = await confirmModal({
           title: 'جابه‌جایی بدون ذخیره',
-          message: 'برنامهٔ هفتگی این همکار تغییر کرده ولی ذخیره نشده است — با جابه‌جایی، تغییرها از دست می‌رود. ادامه می‌دهید؟',
+          message: 'برنامه هفتگی این همکار تغییر کرده ولی ذخیره نشده است — با جابه‌جایی، تغییرها از دست می‌رود. ادامه می‌دهید؟',
           confirmLabel: 'جابه‌جایی بدون ذخیره',
           danger: true
         });

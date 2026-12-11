@@ -31,17 +31,17 @@ function sess(over: Partial<AdaptiveSessionInput>): AdaptiveSessionInput {
   };
 }
 
-describe('قاعدهٔ «هرگز بر یک خطا/یک جلسه»', () => {
-  it('کمتر از دو جلسهٔ معتبر: hold با دلیل شفاف', () => {
+describe('قاعده «هرگز بر یک خطا/یک جلسه»', () => {
+  it('کمتر از دو جلسه معتبر: hold با دلیل شفاف', () => {
     const d = decideAdaptive([sess({})], L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('hold');
     expect(d.change).toBeNull();
     expect(d.evidence.sessions_considered).toBe(1);
-    expect(d.reason).toContain('دادهٔ کافی نیست');
+    expect(d.reason).toContain('داده کافی نیست');
     expect(ADAPTIVE_MIN_SESSIONS).toBe(2);
   });
 
-  it('جلسهٔ partial/invalid در تصمیم شرکت نمی‌کند', () => {
+  it('جلسه partial/invalid در تصمیم شرکت نمی‌کند', () => {
     const hist = [sess({ session_id: 'p1', validity: 'partial' }), sess({ session_id: 'v1' })];
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.evidence.sessions_considered).toBe(1);
@@ -50,12 +50,12 @@ describe('قاعدهٔ «هرگز بر یک خطا/یک جلسه»', () => {
 });
 
 describe('سخت‌ترشدن — تسلط پایدار دو جلسه + RT پایدار', () => {
-  it('دو جلسهٔ عالی پیاپی → پنجره −۱۰۰ms، تک‌تغییر ثبت‌شده', () => {
+  it('دو جلسه عالی پیاپی → پنجره −۱۰۰ms، تک‌تغییر ثبت‌شده', () => {
     const hist = [sess({ session_id: 's1' }), sess({ session_id: 's2', median_rt: 640 })];
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('harder');
     expect(d.change).toEqual({ param: 'response_window_go_ms', from: 1500, to: 1400 });
-    expect(d.reason).toBe(`دو جلسهٔ پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`);
+    expect(d.reason).toBe(`دو جلسه پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`);
     expect(d.reason).toContain('خطای پاسخ به غیرهدف (کمیسیون)');
     expect(d.reason).toContain('زمان واکنش (RT) پایدار');
     expect(d.evidence.latest.length).toBe(2);
@@ -67,15 +67,15 @@ describe('سخت‌ترشدن — تسلط پایدار دو جلسه + RT پا�
     expect(d.action).toBe('hold');
   });
 
-  it('تسلط اما کمیسیون بالای سقف در جلسهٔ دوم → hold', () => {
+  it('تسلط اما کمیسیون بالای سقف در جلسه دوم → hold', () => {
     const hist = [sess({}), sess({ commission_pct: 15 })];
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('hold');
   });
 });
 
-describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلسهٔ پیاپی', () => {
-  it('دو جلسهٔ کمیسیون بالا → پنجره +۱۵۰ms', () => {
+describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلسه پیاپی', () => {
+  it('دو جلسه کمیسیون بالا → پنجره +۱۵۰ms', () => {
     const hist = [
       sess({ commission_pct: 30, correct_nogo_pct: 70, correct_go_pct: 75 }),
       sess({ session_id: 's2', commission_pct: 28, correct_nogo_pct: 65, correct_go_pct: 70 })
@@ -83,7 +83,7 @@ describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلس�
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('easier');
     expect(d.change).toEqual({ param: 'response_window_go_ms', from: 1500, to: 1650 });
-    expect(d.reason).toBe(`دو جلسهٔ پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجرهٔ پاسخ گشادتر شد`);
+    expect(d.reason).toBe(`دو جلسه پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجره پاسخ گشادتر شد`);
     expect(d.reason).toContain('خطای پاسخ به غیرهدف (کمیسیون)');
   });
 
@@ -93,7 +93,7 @@ describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلس�
     expect(d.action).toBe('easier');
   });
 
-  it('تک‌جلسهٔ بد هرگز آسان‌تر نمی‌کند — هرگز بر یک خطا', () => {
+  it('تک‌جلسه بد هرگز آسان‌تر نمی‌کند — هرگز بر یک خطا', () => {
     const hist = [sess({ commission_pct: 60 }), sess({ session_id: 'ok2' })];
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('hold');
@@ -101,7 +101,7 @@ describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلس�
 });
 
 describe('کلید خاموشی درمانگر و کران‌ها', () => {
-  it('خاموشی → hold با ثبت صریح — حتی با تاریخچهٔ عالی', () => {
+  it('خاموشی → hold با ثبت صریح — حتی با تاریخچه عالی', () => {
     const hist = [sess({}), sess({ session_id: 's2' })];
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: false });
     expect(d.action).toBe('hold');

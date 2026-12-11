@@ -5,10 +5,10 @@ import { buildReviewItems, REVIEW_RULES_VERSION, REVIEW_RULE, type ReportSession
 import { computeMetricValue, interferenceCongruentCountOf, INTERFERENCE_MIN_CONGRUENT_RT, type ScoredAttempt } from '../domain/games/pure';
 import { summarizeAttempts } from '../domain/games/scoring';
 
-/* موج ۱.۲۷.۱۵۴ — بستهٔ نقد افزودنی متخصص (G2..G5):
- *  · قاعدهٔ بازنگری تجویز با استثنای کالیبراسیون (G2/G3)
+/* موج ۱.۲۷.۱۵۴ — بسته نقد افزودنی متخصص (G2..G5):
+ *  · قاعده بازنگری تجویز با استثنای کالیبراسیون (G2/G3)
  *  · خستگی دوشرطی: افت دقت یا کشیدگی RT (G4)
- *  · گیت نمونهٔ سنجهٔ تداخل — «نامعتبر — نمونهٔ کم» (G5)
+ *  · گیت نمونه سنجه تداخل — «نامعتبر — نمونه کم» (G5)
  */
 
 function attempt(partial: Partial<ScoredAttempt> & { itemId: string; correct: boolean; rtMs: number | null }): ScoredAttempt {
@@ -52,7 +52,7 @@ function stagedSession(
   });
 }
 
-describe('قاعدهٔ بازنگری تجویز — دو جلسهٔ پیاپی زیر ملاک گذار (G2)', () => {
+describe('قاعده بازنگری تجویز — دو جلسه پیاپی زیر ملاک گذار (G2)', () => {
   it('دو شکست پایانی در یک پله → یک ردیف بازنگری با پیام فارسی و برچسب آموزشی', () => {
     const sessions = [
       stagedSession('c0', 'gonogo-fa', 'st1', false, '2026-11-30T10:00:00Z'),
@@ -68,7 +68,7 @@ describe('قاعدهٔ بازنگری تجویز — دو جلسهٔ پیاپی 
     expect(items[0].message_fa).toContain('آموزشی');
   });
 
-  it('استثنای کالیبراسیون: نخستین جلسهٔ کامل تمرین شمرده نمی‌شود — دو شکست با یک کالیبراسیون → بی‌ردیف', () => {
+  it('استثنای کالیبراسیون: نخستین جلسه کامل تمرین شمرده نمی‌شود — دو شکست با یک کالیبراسیون → بی‌ردیف', () => {
     const sessions = [
       stagedSession('c1', 'gonogo-fa', 'st1', false, '2026-12-01T10:00:00Z'),
       stagedSession('s2', 'gonogo-fa', 'st1', false, '2026-12-02T10:00:00Z')
@@ -77,7 +77,7 @@ describe('قاعدهٔ بازنگری تجویز — دو جلسهٔ پیاپی 
     expect(items.length).toBe(0);
   });
 
-  it('سه شکست پیاپی با کالیبراسیون حذف‌شده → ردیف با دنبالهٔ ۲', () => {
+  it('سه شکست پیاپی با کالیبراسیون حذف‌شده → ردیف با دنباله ۲', () => {
     const sessions = [
       stagedSession('c1', 'gonogo-fa', 'st1', false, '2026-12-01T10:00:00Z'),
       stagedSession('s2', 'gonogo-fa', 'st1', false, '2026-12-02T10:00:00Z'),
@@ -89,7 +89,7 @@ describe('قاعدهٔ بازنگری تجویز — دو جلسهٔ پیاپی 
     expect(items[0].session_ids).toEqual(['s2', 's3']);
   });
 
-  it('گذرِ موفق دنبالهٔ شکست را می‌بندد — شکست، گذر، شکست → بی‌ردیف', () => {
+  it('گذرِ موفق دنباله شکست را می‌بندد — شکست، گذر، شکست → بی‌ردیف', () => {
     const sessions = [
       stagedSession('c1', 'gonogo-fa', 'st1', false, '2026-12-01T10:00:00Z'),
       stagedSession('s2', 'gonogo-fa', 'st1', true, '2026-12-02T10:00:00Z'),
@@ -99,7 +99,7 @@ describe('قاعدهٔ بازنگری تجویز — دو جلسهٔ پیاپی 
     expect(items.length).toBe(0);
   });
 
-  it('جلسهٔ ناقص (partial) از شمارش بیرون است', () => {
+  it('جلسه ناقص (partial) از شمارش بیرون است', () => {
     const sessions = [
       stagedSession('s1', 'gonogo-fa', 'st1', false, '2026-12-01T10:00:00Z', 'partial'),
       stagedSession('s2', 'gonogo-fa', 'st1', false, '2026-12-02T10:00:00Z')
@@ -140,7 +140,7 @@ describe('خستگی دوشرطی — کشیدگی RT (G4)', () => {
     return summarizeAttempts(scored, [], 6);
   }
 
-  it('نسخهٔ قواعد به ۱.۱.۰ ارتقا یافت', () => {
+  it('نسخه قواعد به ۱.۱.۰ ارتقا یافت', () => {
     expect(EVIDENCE_RULES_VERSION).toBe('1.1.0');
   });
 
@@ -175,7 +175,7 @@ describe('خستگی دوشرطی — کشیدگی RT (G4)', () => {
   });
 });
 
-describe('گیت نمونهٔ سنجهٔ تداخل استروپ (G5/D3.1)', () => {
+describe('گیت نمونه سنجه تداخل استروپ (G5/D3.1)', () => {
   function stroopScored(congruentCorrect: number, congruentRt: number, incongruentCount: number, incRt: number): ScoredAttempt[] {
     const out: ScoredAttempt[] = [];
     for (let i = 0; i < congruentCorrect; i++) out.push(attempt({ itemId: `c${i}`, correct: true, rtMs: congruentRt, congruent: true }));
@@ -183,7 +183,7 @@ describe('گیت نمونهٔ سنجهٔ تداخل استروپ (G5/D3.1)', () 
     return out;
   }
 
-  it('شمار هم‌خوانِ سنجش‌پذیر به‌عنوان سنجهٔ پشتیبان محاسبه می‌شود', () => {
+  it('شمار هم‌خوانِ سنجش‌پذیر به‌عنوان سنجه پشتیبان محاسبه می‌شود', () => {
     const scored = stroopScored(10, 800, 6, 1300);
     expect(interferenceCongruentCountOf(scored)).toBe(10);
     expect(computeMetricValue('interference_congruent_n', scored)).toBe(10);
@@ -193,7 +193,7 @@ describe('گیت نمونهٔ سنجهٔ تداخل استروپ (G5/D3.1)', () 
     expect(INTERFERENCE_MIN_CONGRUENT_RT).toBe(8);
   });
 
-  it('نمونهٔ کم: خط گزارش «نامعتبر — نمونهٔ کم» می‌گیرد، نه عدد تداخل', () => {
+  it('نمونه کم: خط گزارش «نامعتبر — نمونه کم» می‌گیرد، نه عدد تداخل', () => {
     const scored = stroopScored(3, 800, 6, 1300);
     const agg = aggregateActivity({
       kind: 'stroop',
@@ -204,11 +204,11 @@ describe('گیت نمونهٔ سنجهٔ تداخل استروپ (G5/D3.1)', () 
       stage: null
     });
     const line = activityLineFa({ ...agg, band: '7-12' } as unknown as Parameters<typeof activityLineFa>[0]);
-    expect(line).toContain('نامعتبر — نمونهٔ کم');
-    expect(line).not.toContain('هزینهٔ تداخل ۵۰۰');
+    expect(line).toContain('نامعتبر — نمونه کم');
+    expect(line).not.toContain('هزینه تداخل ۵۰۰');
   });
 
-  it('نمونهٔ کافی (≥۸ هم‌خوان): عدد تداخل در گزارش می‌آید', () => {
+  it('نمونه کافی (≥۸ هم‌خوان): عدد تداخل در گزارش می‌آید', () => {
     const scored = stroopScored(10, 800, 6, 1300);
     const agg = aggregateActivity({
       kind: 'stroop',
@@ -219,7 +219,7 @@ describe('گیت نمونهٔ سنجهٔ تداخل استروپ (G5/D3.1)', () 
       stage: null
     });
     const line = activityLineFa({ ...agg, band: '7-12' } as unknown as Parameters<typeof activityLineFa>[0]);
-    expect(line).toContain('هزینهٔ تداخل');
+    expect(line).toContain('هزینه تداخل');
     expect(line).not.toContain('نامعتبر');
   });
 });

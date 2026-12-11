@@ -260,7 +260,7 @@ export function seedOutboxItems(count: number, domain = 'client_errors'): Outbox
       id: `${idPrefix}-${String(i).padStart(4, '0')}`,
       domain,
       at: new Date(SEED_BASE + i * 1000).toISOString(),
-      payload: domain === 'client_errors' ? { message: `خطای صفحهٔ ${i}`, app_version: '1.26.0' } : { ref: i, kind: domain }
+      payload: domain === 'client_errors' ? { message: `خطای صفحه ${i}`, app_version: '1.26.0' } : { ref: i, kind: domain }
     });
   }
   return items;

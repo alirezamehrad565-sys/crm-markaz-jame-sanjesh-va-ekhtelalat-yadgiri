@@ -3,8 +3,8 @@
   qa-browser-wave158-cards.mjs — اثبات مرورگری موج «دکمه‌های کارت موبایل» (بازخورد کارفرما:
   «دکمه ها زیادی بزرگه دکمه جزئیات روی کار ها از لبه کارت تو موبایل بیرون میزنه»)
   سرور استاتیک روی 8899؛ کروم بی‌سر با ویوپورت موبایل 360px:
-  برای هر چهار نوع کارت (بستهٔ بانک + arcade مستقل + باشگاه ذهن + معرفی باشگاه):
-  - getBoundingClientRect هر دکمهٔ ردیف کنش کاملاً داخل عرض کارت است (صفر بیرون‌زدگی «جزئیات»)
+  برای هر چهار نوع کارت (بسته بانک + arcade مستقل + باشگاه ذهن + معرفی باشگاه):
+  - getBoundingClientRect هر دکمه ردیف کنش کاملاً داخل عرض کارت است (صفر بیرون‌زدگی «جزئیات»)
   - ردیف کنش wrap می‌شود (nowrap حذف شده)، مین‌ارتفاع دکمه ۴۰px، قلم fs-xs، سه دکمه در دو ردیف مرتب
   - نوار معرفی باشگاه در یک ردیف جا می‌شود؛ سند کامل در 360px بدون بیرون‌زدگی افقی
   اجرا: node scripts/qa-browser-wave158-cards.mjs
@@ -36,7 +36,7 @@ const mark = (passed, label, evidence) => {
 };
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--directory', `${ROOT}/public`], { stdio: 'ignore' });
-/* کروم محلی: اگر نصب پیش‌فرض Playwright نبود (کش نسخهٔ پیشین)، مسیر شناختهٔ کش استفاده می‌شود */
+/* کروم محلی: اگر نصب پیش‌فرض Playwright نبود (کش نسخه پیشین)، مسیر شناخته کش استفاده می‌شود */
 const CACHED_CHROME = '/home/z/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell';
 const launch = async () => {
   try { return await chromium.launch({ headless: true }); }
@@ -64,8 +64,8 @@ try {
     body: { package_id: 'numline1', goals: ['numline'], mastery: { threshold: 85, sessions: 2 }, tone_rules: ['no_timer'] }
   };
 
-  /* serviceWorkers: block — سرویس‌ورکر درخواست‌ها را از مسیر روتینگ QA بیرون می‌برد و کش کهنهٔ dist را سرو می‌کند؛
-     اثبات باید روی فایل‌های تازهٔ همین مخزن باشد نه کش SW */
+  /* serviceWorkers: block — سرویس‌ورکر درخواست‌ها را از مسیر روتینگ QA بیرون می‌برد و کش کهنه dist را سرو می‌کند؛
+     اثبات باید روی فایل‌های تازه همین مخزن باشد نه کش SW */
   const context = await browser.newContext({ viewport: { width: 360, height: 780 }, serviceWorkers: 'block' });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + String(e).slice(0, 120)));
@@ -78,11 +78,11 @@ try {
     if (url.includes('/api/games/goals')) return json({ data: [] });
     return json({ data: [] });
   });
-  /* سرویس‌ورکر خاموش (لایهٔ دوم) */
+  /* سرویس‌ورکر خاموش (لایه دوم) */
   await page.route('**/sw.js', (route) => route.fulfill({ status: 204, contentType: 'application/javascript', body: '' }));
   /* شل بوت (فقط زیرساخت QA، بدون دست‌زدن به مخزن): index.html مُهر باندل بوت را با hash تازه ارجاع می‌دهد
      ولی dist کامیت‌شده مانیفست/فایل دیگری دارد — درخواست بوت به فایل مانیفست نگاشت می‌شود (bootFile از build-manifest).
-     chunk گیمز در dist کامیت‌شده کهنه است (سه‌گانهٔ «جزئیات» را ندارد) — به‌جای آن ماژول مبدأ games.js
+     chunk گیمز در dist کامیت‌شده کهنه است (سه‌گانه «جزئیات» را ندارد) — به‌جای آن ماژول مبدأ games.js
      با همان سه خروجی re-export می‌شود؛ CSS (base/components/views) در ران‌تایم مستقیم سرو می‌شود و
      دقیقاً همان قواعد موج ۱۵۸ سنجیده می‌شود. */
   await page.route('**/assets/dist/boot.*.js', async (route) => {
@@ -146,7 +146,7 @@ try {
   }, sel);
 
   const kinds = [
-    ['[data-pkg]', 'کارت بستهٔ بانک'],
+    ['[data-pkg]', 'کارت بسته بانک'],
     ['[data-arcade]', 'کارت arcade مستقل'],
     ['[data-sd-ex]', 'کارت باشگاه ذهن'],
     ['.gmk-sd__intro', 'کارت معرفی باشگاه']
@@ -158,7 +158,7 @@ try {
     if (!m) { mark(false, `${label}: یافت نشد`, sel); continue; }
     mark(m.n >= 2, `${label}: ردیف کنش دکمه دارد`, `n=${m.n}`);
     mark(m.wrap === 'wrap', `${label}: nowrap حذف شده — wrap طبیعی`, m.wrap);
-    mark(m.maxOut <= 0.6, `${label}: هیچ دکمه‌ای از لبهٔ کارت بیرون نمی‌زند`, `maxOut=${m.maxOut}px cardW=${m.cardW} rowW=${m.rowW}`);
+    mark(m.maxOut <= 0.6, `${label}: هیچ دکمه‌ای از لبه کارت بیرون نمی‌زند`, `maxOut=${m.maxOut}px cardW=${m.cardW} rowW=${m.rowW}`);
     mark(m.rowScroll <= m.rowClient + 1, `${label}: ردیف کنش سرریز افقی ندارد`, `scroll=${m.rowScroll} client=${m.rowClient}`);
     const expectedRows = sel === '.gmk-sd__intro' ? 1 : 2;
     mark(m.distinctRows === expectedRows, `${label}: چیدمان ${expectedRows} ردیفه مرتب`, `rows=${m.distinctRows}`);

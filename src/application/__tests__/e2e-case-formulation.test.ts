@@ -49,7 +49,7 @@ describe('/api/students/:id/case-formulation — احیای جمع‌بندی ت
     studentId = (await createStudent(ali)).id;
   });
 
-  it('پروندهٔ نو → ۲۰۰ با شکل کامل FormulationResult: سازه‌های بی‌شواهد همگی «پایین»', async () => {
+  it('پرونده نو → ۲۰۰ با شکل کامل FormulationResult: سازه‌های بی‌شواهد همگی «پایین»', async () => {
     const res = await ali.get(`/api/students/${studentId}/case-formulation`);
     expect(res.status).toBe(200);
     const f = dataOf<FormulationBody>(res);
@@ -68,7 +68,7 @@ describe('/api/students/:id/case-formulation — احیای جمع‌بندی ت
     expect(Array.isArray(f.inferenceConvergence)).toBe(true);
   });
 
-  it('ثبت شرح‌حال → گیت شناسایی سبز و پوشش داده بالا می‌رود (زمینهٔ OT تزریقی نفس می‌کشد)', async () => {
+  it('ثبت شرح‌حال → گیت شناسایی سبز و پوشش داده بالا می‌رود (زمینه OT تزریقی نفس می‌کشد)', async () => {
     const typeRow = await A.db.queryOne<{ id: string }>(`SELECT id FROM case_event_types WHERE key = 'ce-anamnesis-v2'`);
     expect(typeRow).toBeTruthy();
     const iso = new Date().toISOString();

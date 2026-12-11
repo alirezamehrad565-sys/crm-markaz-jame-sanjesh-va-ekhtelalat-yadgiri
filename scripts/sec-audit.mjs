@@ -40,11 +40,11 @@ for (const f of walk(ROOT)) {
       add('HIGH', 'S1', rel, n, 'راز جایگزین ثابت در کد اجرایی');
     }
     if (/(api[_-]?key|token|secret|password|passwd|bearer)\s*[:=]\s*['"][A-Za-z0-9+/_-]{24,}['"]/.test(line) && !/process\.env|env\.|EXAMPLE|example|placeholder|dummy|sample/i.test(line)) {
-      add('MED', 'S1', rel, n, 'رشتهٔ رازمانند هاردکد');
+      add('MED', 'S1', rel, n, 'رشته رازمانند هاردکد');
     }
 
     if (/\b(secret|webhookSecret|apiToken|apiKey|password)\w*\s*={2,3}\s*/.test(line) && /===|!==/.test(line) && !/length/.test(line) && isWorkerSrc(f) && !/test|__tests__/.test(f)) {
-      add('MED', 'S2', rel, n, 'مقایسهٔ راز با === — باید هم‌زمان‌ایمن باشد');
+      add('MED', 'S2', rel, n, 'مقایسه راز با === — باید هم‌زمان‌ایمن باشد');
     }
 
     if (/error:\s*(err|e|error)\s*instanceof\s*Error\s*\?\s*(err|e|error)\.message/.test(line) && /\/(routes|index|api-routing)\//.test(f)) {
@@ -66,7 +66,7 @@ for (const f of walk(ROOT)) {
     if (isWorkerSrc(f) && /JSON\.parse\(/.test(line) && !/__tests__|schema|migration|package\.json|tsconfig/.test(f) && !/__SEC_ACCEPT__/.test(line)) {
       const ctx = lines.slice(Math.max(0, i - 6), i + 6).join('\n');
       if (!/try|catch|safeJson|parseJson|__SAFE__/.test(ctx)) {
-        add('LOW', 'S6', rel, n, 'JSON.parse بدون try در پنجرهٔ ±۶ خط — بررسی ورودی نامعتبر');
+        add('LOW', 'S6', rel, n, 'JSON.parse بدون try در پنجره ±۶ خط — بررسی ورودی نامعتبر');
       }
     }
 
@@ -77,12 +77,12 @@ for (const f of walk(ROOT)) {
     if (isWorkerSrc(f) && /(logger|audit|pushHumanEvent|writeAuditRow)\w*\.\w*\(\s*['"][^'"]+['"]\s*,\s*\{/.test(line)) {
       const ctx = lines.slice(i, Math.min(lines.length, i + 4)).join('\n');
       if (/(national_id|nationalId|guardian_phone|password|secret|access_token|\btoken\s*:|file_id\s*:)/.test(ctx)) {
-        add('MED', 'S8', rel, n, 'متادیتای لاگ/audit شامل شناسهٔ حساس (PII/راز)');
+        add('MED', 'S8', rel, n, 'متادیتای لاگ/audit شامل شناسه حساس (PII/راز)');
       }
     }
 
     if (/public\/assets\/js\//.test(f) && /localStorage\.setItem\(['"][^'"]*(token|secret|pass|national|phone)/i.test(line)) {
-      add('MED', 'S9', rel, n, 'ذخیرهٔ دادهٔ حساس در localStorage');
+      add('MED', 'S9', rel, n, 'ذخیره داده حساس در localStorage');
     }
 
     if (isWorkerSrc(f) && /await\s+(req|request)\.json\(\)/.test(line) && /public|referral|preview|webhook|bug-report/.test(f)) {

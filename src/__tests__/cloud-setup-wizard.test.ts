@@ -187,12 +187,12 @@ describe('ویزار راه‌اندازی نخست', () => {
     });
     const r = await handle.deployCentral('tok');
     expect(r.ok).toBe(false);
-    expect(r.message).toContain('نسخهٔ میز');
+    expect(r.message).toContain('نسخه میز');
     const r2 = await handle.adminSetup('admin', 'secret1', 'مدیر');
     expect(r2.ok).toBe(false);
   });
 
-  it('آزمون اتصال موفق: پیام در ناحیهٔ وضعیت + بدون ذخیره', async () => {
+  it('آزمون اتصال موفق: پیام در ناحیه وضعیت + بدون ذخیره', async () => {
     const { doc } = fakeDoc();
     const store = fakeStore();
     const handle = openSetupWizard({
@@ -325,11 +325,11 @@ function stubTauriDeploy(results: Array<Record<string, unknown>>): { calls: () =
   return { calls: () => calls, restore: () => { if (previous) g.__TAURI_INTERNALS__ = previous; else delete g.__TAURI_INTERNALS__; } };
 }
 
-describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقرار مرکز', () => {
-  it('شکست قطعهٔ i/n: بلوک تلاش دوباره با متن «اجرای دوباره بی‌خطر است» نمایان می‌شود', async () => {
+describe('موج ۲ (۲-۳) — دکمه «تلاش دوباره» استقرار مرکز', () => {
+  it('شکست قطعه i/n: بلوک تلاش دوباره با متن «اجرای دوباره بی‌خطر است» نمایان می‌شود', async () => {
     const { doc } = fakeDoc();
     const stub = stubTauriDeploy([
-      { ok: false, message: 'اعمال «0030_quota.sql» در قطعهٔ ۵/۱۲ شکست خورد: قطع شبکه' }
+      { ok: false, message: 'اعمال «0030_quota.sql» در قطعه ۵/۱۲ شکست خورد: قطع شبکه' }
     ]);
     try {
       const handle = openSetupWizard({
@@ -343,12 +343,12 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
       expect(handle.deployRetryVisible()).toBe(false);
       const r = await handle.retryDeploy('tok');
       expect(r.ok).toBe(false);
-      expect(r.message).toContain('قطعهٔ ۵/۱۲');
+      expect(r.message).toContain('قطعه ۵/۱۲');
       expect(handle.deployRetryVisible()).toBe(true);
       handle.goTo(3);
       expect(findText(handle.refs.stepBody as never, 'تلاش دوباره')).toBe(true);
       expect(findText(handle.refs.stepBody as never, 'اجرای دوباره بی‌خطر است')).toBe(true);
-      expect(findText(handle.refs.stepBody as never, 'صفحهٔ توکن‌های کلادفلر')).toBe(true);
+      expect(findText(handle.refs.stepBody as never, 'صفحه توکن‌های کلادفلر')).toBe(true);
     } finally {
       stub.restore();
     }
@@ -357,7 +357,7 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
   it('تلاش دوباره با موفقیت: بلوک پنهان، پیام موفق، آدرس ورکر پر می‌شود', async () => {
     const { doc } = fakeDoc();
     const stub = stubTauriDeploy([
-      { ok: false, message: 'اعمال «0030_quota.sql» در قطعهٔ ۵/۱۲ شکست خورد: قطع شبکه' },
+      { ok: false, message: 'اعمال «0030_quota.sql» در قطعه ۵/۱۲ شکست خورد: قطع شبکه' },
       { ok: true, worker_url: 'https://center.example.workers.dev', admin_setup_token: 'setup-tok' }
     ]);
     try {
@@ -394,13 +394,13 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
     });
     const r = await handle.retryDeploy('tok');
     expect(r.ok).toBe(false);
-    expect(r.message).toContain('نسخهٔ میز');
+    expect(r.message).toContain('نسخه میز');
     expect(handle.deployRetryVisible()).toBe(true);
   });
 });
 
 describe('موج ۲ (۲-۴) — نگاشت خطای توکن کلادفلر', () => {
-  it('جدول نگاشت: ۴۰۱ → توکن نشناخته، ۴۰۳ → محدودهٔ ناقص، توکن نامعتبر، غیرخطای توکن → null', () => {
+  it('جدول نگاشت: ۴۰۱ → توکن نشناخته، ۴۰۳ → محدوده ناقص، توکن نامعتبر، غیرخطای توکن → null', () => {
     expect(mapCloudflareTokenError({ status: 401, message: '' })?.kind).toBe('unauthorized');
     expect(mapCloudflareTokenError({ message: 'فهرست حساب‌ها نگرفته شد: HTTP 401' })?.kind).toBe('unauthorized');
     expect(mapCloudflareTokenError({ status: 403, message: '' })?.kind).toBe('insufficient_scope');
@@ -411,7 +411,7 @@ describe('موج ۲ (۲-۴) — نگاشت خطای توکن کلادفلر', ()
     expect(mapCloudflareTokenError({})).toBeNull();
   });
 
-  it('راهنمای نگاشت: لینک مستقیم صفحهٔ توکن‌ها + نام صریح محدوده‌های لازم', () => {
+  it('راهنمای نگاشت: لینک مستقیم صفحه توکن‌ها + نام صریح محدوده‌های لازم', () => {
     const g = mapCloudflareTokenError({ status: 403, message: '' });
     expect(g).not.toBeNull();
     expect(g?.url).toBe(CF_TOKEN_GUIDE_URL);

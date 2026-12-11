@@ -206,7 +206,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
 
   app.get('/api/exercises/packages/:id', async (c) => {
     const pkg = await service.getPackageById(UuidSchema.parse(c.req.param('id')));
-    if (!pkg) throw new NotFoundError('بستهٔ تمرینی');
+    if (!pkg) throw new NotFoundError('بسته تمرینی');
     return c.json({ data: pkg }, 200);
   });
 

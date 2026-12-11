@@ -44,7 +44,7 @@ describe('تیک «منتظر دریافت خدمت»', () => {
     sec = await asRole(A, 'secretary');
   });
 
-  it('ورود به لیست انتظار با پروندهٔ متصل — هویت از خود پرونده + audit', async () => {
+  it('ورود به لیست انتظار با پرونده متصل — هویت از خود پرونده + audit', async () => {
     const st = await createStudent(sec);
     const res = await waitStatus(sec, st.id, true, { source: 'school', service_type: 'کاردرمانی', priority: 'urgent' });
     expect(res.status).toBe(200);
@@ -86,7 +86,7 @@ describe('تیک «منتظر دریافت خدمت»', () => {
     expect(open.length).toBe(1);
   });
 
-  it('پروندهٔ بدون تلفن ولیّ — 400 با پیام روشن', async () => {
+  it('پرونده بدون تلفن ولیّ — 400 با پیام روشن', async () => {
     const st = await createStudent(sec, { guardian_phone: undefined });
     const res = await waitStatus(sec, st.id, true, { source: 'self' });
     expect(res.status).toBe(400);
@@ -118,7 +118,7 @@ describe('تیک «منتظر دریافت خدمت»', () => {
   });
 });
 
-describe('پذیرش خودکار با اولین جلسهٔ واقعی', () => {
+describe('پذیرش خودکار با اولین جلسه واقعی', () => {
   let A: ReturnType<typeof createTestApp>;
   let sec: Api;
   let mgr: Api;
@@ -176,7 +176,7 @@ describe('پذیرش خودکار با اولین جلسهٔ واقعی', () => 
     expect(Array.isArray(notifCount)).toBe(true);
   });
 
-  it('مسیر نوبت‌دهی از لیست انتظار با ورودی متصل — پروندهٔ متصل مستقیم استفاده می‌شود', async () => {
+  it('مسیر نوبت‌دهی از لیست انتظار با ورودی متصل — پرونده متصل مستقیم استفاده می‌شود', async () => {
     const st = await createStudent(sec);
     const entry = entryOf(await waitStatus(sec, st.id, true, { source: 'self', service_type: 'گفتاردرمانی' }));
 

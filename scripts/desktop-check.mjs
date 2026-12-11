@@ -25,19 +25,19 @@ let conf = null;
 try {
   conf = JSON.parse(readFileSync(path.join(T, 'tauri.conf.json'), 'utf8'));
   conf.version === appVersion
-    ? ok(`نسخهٔ tauri.conf.json هم‌گام است (${appVersion})`)
-    : bad(`نسخهٔ tauri.conf.json (${conf.version}) با APP_VERSION (${appVersion}) هم‌گام نیست`);
+    ? ok(`نسخه tauri.conf.json هم‌گام است (${appVersion})`)
+    : bad(`نسخه tauri.conf.json (${conf.version}) با APP_VERSION (${appVersion}) هم‌گام نیست`);
 } catch { bad('tauri.conf.json پارس نشد'); }
 const cargo = readFileSync(path.join(T, 'Cargo.toml'), 'utf8');
 const cargoVer = cargo.match(/^version = "([^"]+)"/m)?.[1];
 cargoVer === appVersion
-  ? ok('نسخهٔ Cargo.toml هم‌گام است')
-  : bad(`نسخهٔ Cargo.toml (${cargoVer}) با APP_VERSION (${appVersion}) هم‌گام نیست`);
+  ? ok('نسخه Cargo.toml هم‌گام است')
+  : bad(`نسخه Cargo.toml (${cargoVer}) با APP_VERSION (${appVersion}) هم‌گام نیست`);
 
 if (conf) {
   conf.build?.frontendDist === 'boot-dist'
-    ? ok('frontendDist = boot-dist (صفحهٔ بوت — v1.26.0)')
-    : bad('frontendDist باید boot-dist باشد (صفحهٔ بوت؛ سایت از resources سرو می‌شود)');
+    ? ok('frontendDist = boot-dist (صفحه بوت — v1.26.0)')
+    : bad('frontendDist باید boot-dist باشد (صفحه بوت؛ سایت از resources سرو می‌شود)');
   const prod = typeof conf.productName === 'string' ? conf.productName : '';
   /^[\x20-\x7E]+$/.test(prod) && prod.length > 0
     ? ok(`productName ASCII است (${prod}) — مسیر نصب یونیکد workerd را می‌کشد`)
@@ -52,24 +52,24 @@ if (conf) {
 existsSync(path.join(ROOT, 'public', 'index.html'))
   ? ok('خروجی کلاینت (public/index.html) حاضر است')
   : bad('public/index.html نیست — build:client را اجرا کنید');
-mustExist(path.join(ROOT, 'desktop/src-tauri/boot-dist/index.html'), 'صفحهٔ بوت boot-dist/index.html');
+mustExist(path.join(ROOT, 'desktop/src-tauri/boot-dist/index.html'), 'صفحه بوت boot-dist/index.html');
 try {
   const boot = readFileSync(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'index.html'), 'utf8');
   boot.includes('desktop_status') && boot.includes('engine_retry')
-    ? ok('صفحهٔ بوت: قرارداد desktop_status/engine_retry سیم است')
-    : bad('صفحهٔ بوت: فرمان‌های desktop_status/engine_retry در آن نیست');
+    ? ok('صفحه بوت: قرارداد desktop_status/engine_retry سیم است')
+    : bad('صفحه بوت: فرمان‌های desktop_status/engine_retry در آن نیست');
   boot.includes('پیام به سازنده')
-    ? ok('صفحهٔ بوت: کنش «پیام به سازنده» هست')
-    : bad('صفحهٔ بوت: کنش «پیام به سازنده» غایب است');
+    ? ok('صفحه بوت: کنش «پیام به سازنده» هست')
+    : bad('صفحه بوت: کنش «پیام به سازنده» غایب است');
   boot.includes('@font-face') && boot.includes('Vazirmatn') && boot.includes('fonts/vazirmatn-fa-regular.woff2')
-    ? ok("صفحهٔ بوت: فونت وزیر متن (@font-face محلی) سیم است")
-    : bad('صفحهٔ بوت: فونت وزیر در صفحهٔ بوت نیست — فونت خام Tahoma ممنوع');
+    ? ok("صفحه بوت: فونت وزیر متن (@font-face محلی) سیم است")
+    : bad('صفحه بوت: فونت وزیر در صفحه بوت نیست — فونت خام Tahoma ممنوع');
   for (const f of ['vazirmatn-fa-regular.woff2', 'vazirmatn-fa-bold.woff2']) {
     existsSync(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'fonts', f))
-      ? ok(`صفحهٔ بوت: فونت ${f} باندل شده`)
-      : bad(`صفحهٔ بوت: فونت ${f} در boot-dist/fonts نیست`);
+      ? ok(`صفحه بوت: فونت ${f} باندل شده`)
+      : bad(`صفحه بوت: فونت ${f} در boot-dist/fonts نیست`);
   }
-} catch { bad('صفحهٔ بوت خوانده نشد'); }
+} catch { bad('صفحه بوت خوانده نشد'); }
 
 try {
   const ico = readFileSync(path.join(T, 'icons', 'icon.ico'));
@@ -83,7 +83,7 @@ try {
   const cap = JSON.parse(readFileSync(path.join(T, 'capabilities', 'default.json'), 'utf8'));
   cap.windows?.includes('main') && cap.permissions?.includes('core:default')
     ? ok('capabilities پیش‌فرض درست است')
-    : bad('capabilities: پنجرهٔ main یا core:default غایب است');
+    : bad('capabilities: پنجره main یا core:default غایب است');
 } catch { bad('capabilities/default.json پارس نشد'); }
 
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -98,7 +98,7 @@ gitignore.includes('desktop/src-tauri/target/')
 try {
   const installedW = JSON.parse(readFileSync(path.join(ROOT, 'node_modules', 'workerd', 'package.json'), 'utf8')).version;
   installedW === PINNED_WORKERD_VERSION
-    ? ok(`pin موتور توسعهٔ workerd هم‌گام است (${PINNED_WORKERD_VERSION})`)
+    ? ok(`pin موتور توسعه workerd هم‌گام است (${PINNED_WORKERD_VERSION})`)
     : bad(`pin workerd (${PINNED_WORKERD_VERSION}) با مخزن (${installedW}) ناهم‌گام است — npm i`);
   conf?.bundle?.externalBin?.includes('binaries/node')
     ? ok('externalBin = binaries/node در tauri.conf (موتور دسکتاپ = سایدکار node)')
@@ -118,7 +118,7 @@ try {
     ? ok('مونتاژ رانتایم: هش engineServer در manifest ثبت می‌شود')
     : bad('مونتاژ رانتایم: فیلد engineServer.sha256 در manifest نوشته نمی‌شود');
   birSrc.includes('nodeVersion: PINNED_NODE_VERSION')
-    ? ok('مونتاژ رانتایم: nodeVersion در manifest ثبت می‌شود (تطبیق نسخهٔ سایدکار در PRECHECK)')
+    ? ok('مونتاژ رانتایم: nodeVersion در manifest ثبت می‌شود (تطبیق نسخه سایدکار در PRECHECK)')
     : bad('مونتاژ رانتایم: فیلد nodeVersion در manifest نوشته نمی‌شود');
   mustExist(path.join(ROOT, 'scripts', 'desktop', 'build-installer-runtime.mjs'), 'build-installer-runtime.mjs');
   const libSrc = readFileSync(path.join(T, 'src', 'lib.rs'), 'utf8');
@@ -174,8 +174,8 @@ try {
   }
   const am = readFileSync(path.join(ROOT, 'scripts', 'engine', 'apply-migrations.mjs'), 'utf8');
   am.includes('existsSync(dir)')
-    ? ok('apply-migrations: نبود پوشهٔ migrations در نصاب تحمل می‌شود (d1-seed از پیش مایگریت است)')
-    : bad('apply-migrations بدون پوشهٔ migrations می‌میرد — نصاب بوت نمی‌شود');
+    ? ok('apply-migrations: نبود پوشه migrations در نصاب تحمل می‌شود (d1-seed از پیش مایگریت است)')
+    : bad('apply-migrations بدون پوشه migrations می‌میرد — نصاب بوت نمی‌شود');
   mustExist(path.join(ROOT, 'scripts/engine/engine-server.js'), 'باندل engine-server.js');
   const es = readFileSync(path.join(ROOT, 'scripts', 'engine', 'engine-server.js'), 'utf8');
   es.includes('startAdapterEngine') && es.includes('engine-config.json')
@@ -301,8 +301,8 @@ try {
   const bootA = readFileSync(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'index.html'), 'utf8');
   for (const t of ['engine:status', 'boot-server-pill']) {
     bootA.includes(t)
-      ? ok(`صفحهٔ بوت: ${t} سیم است (فاز A)`)
-      : bad(`صفحهٔ بوت: ${t} غایب است (فاز A — تا merge تغییر هم‌زمان عامل F در boot-dist)`);
+      ? ok(`صفحه بوت: ${t} سیم است (فاز A)`)
+      : bad(`صفحه بوت: ${t} غایب است (فاز A — تا merge تغییر هم‌زمان عامل F در boot-dist)`);
   }
   const hpA = readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'views', 'health-panel.js'), 'utf8');
   hpA.includes('serverStateView')
@@ -327,7 +327,7 @@ try {
     for (const t of tokens) {
       src.includes(t)
         ? ok(`${label}: ${t} سیم است (فاز B)`)
-        : bad(`${label}: رشتهٔ ${t} غایب است (فاز B — تا merge عامل موازی)`);
+        : bad(`${label}: رشته ${t} غایب است (فاز B — تا merge عامل موازی)`);
     }
   };
   const IS_DIR = path.join(ROOT, 'src', 'application', 'instance-sync');
@@ -362,12 +362,12 @@ try {
 
   pinB(path.join(T, 'src', 'lib.rs'), ['tauri_plugin_updater', 'check_updates', 'open_release_page'], 'lib.rs (فاز D — OTA)');
   pinB(path.join(T, 'Cargo.toml'), ['tauri-plugin-updater'], 'Cargo.toml (فاز D — updater)');
-  pinB(path.join(ROOT, 'public', 'assets', 'js', 'views', 'health-panel.js'), ['updateCheckView', 'بررسی نسخهٔ تازه'], 'health-panel (فاز D — کانال دستی)');
+  pinB(path.join(ROOT, 'public', 'assets', 'js', 'views', 'health-panel.js'), ['updateCheckView', 'بررسی نسخه تازه'], 'health-panel (فاز D — کانال دستی)');
   pinB(path.join(ROOT, 'src', '__tests__', 'front-updater.test.ts'), ['updateCheckView'], 'آزمون front-updater.test.ts');
   pinB(path.join(ROOT, 'scripts', 'make-latest-json.mjs'), ['latest.json', 'windows-x86_64'], 'make-latest-json.mjs');
   const updSrc = readFileSync(path.join(T, 'src', 'lib.rs'), 'utf8');
   const updFn = updSrc.slice(updSrc.indexOf('async fn check_updates'), updSrc.indexOf('pub fn run()'));
-  if (/data_dir|dataDir|DATA_DIR/i.test(updFn)) bad('قاعدهٔ سخت فاز D: کد ارتقا به dataDir اشاره دارد');
+  if (/data_dir|dataDir|DATA_DIR/i.test(updFn)) bad('قاعده سخت فاز D: کد ارتقا به dataDir اشاره دارد');
 } catch (e) {
   bad(`گیت پین‌های P2 خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
@@ -377,11 +377,11 @@ try {
   mustExist(path.join(ROOT, 'src', 'application', 'engine-capabilities', 'index.ts'), 'engine-capabilities/index.ts');
   const capsSrc = readFileSync(path.join(ROOT, 'src', 'application', 'engine-capabilities', 'routes.ts'), 'utf8');
   capsSrc.includes("'/api/engine/capabilities'") && capsSrc.includes('APP_VERSION')
-    ? ok('پایانهٔ قابلیت‌ها: مسیر عمومی با APP_VERSION منبع یکتا سیم است')
+    ? ok('پایانه قابلیت‌ها: مسیر عمومی با APP_VERSION منبع یکتا سیم است')
     : bad('engine-capabilities/routes.ts: مسیر/APP_VERSION غایب است');
   const routingSrc = readFileSync(path.join(ROOT, 'src', 'application', 'api-routing', 'routes.ts'), 'utf8');
   routingSrc.includes('registerEngineCapabilitiesRoutes')
-    ? ok('api-routing: ثبت پایانهٔ قابلیت‌ها سیم است (ناحیهٔ عمومی — پیش از گیت auth)')
+    ? ok('api-routing: ثبت پایانه قابلیت‌ها سیم است (ناحیه عمومی — پیش از گیت auth)')
     : bad('api-routing: registerEngineCapabilitiesRoutes غایب است');
   const workerBundle = readFileSync(path.join(ROOT, 'worker', 'bundle.js'), 'utf8');
   workerBundle.includes('/api/engine/capabilities')
@@ -390,11 +390,11 @@ try {
   mustExist(path.join(ROOT, 'src', 'application', '__tests__', 'e2e-engine-capabilities.test.ts'), 'آزمون e2e-engine-capabilities');
   const hpCaps = readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'views', 'health-panel.js'), 'utf8');
   hpCaps.includes("api.get('/api/engine/capabilities')") && hpCaps.includes('engineCapabilitiesVersionView')
-    ? ok('health-panel: مصرف پایانهٔ قابلیت‌ها با اولویت نسخه سیم است')
+    ? ok('health-panel: مصرف پایانه قابلیت‌ها با اولویت نسخه سیم است')
     : bad('health-panel: مصرف /api/engine/capabilities غایب است');
   mustExist(path.join(ROOT, 'src', '__tests__', 'front-engine-capabilities.test.ts'), 'آزمون front-engine-capabilities');
 } catch (e) {
-  bad(`گیت پایانهٔ قابلیت‌ها خطا داد: ${e instanceof Error ? e.message : String(e)}`);
+  bad(`گیت پایانه قابلیت‌ها خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
 try {
@@ -413,11 +413,11 @@ try {
   }
   const libSrc13 = readFileSync(path.join(T, 'src', 'lib.rs'), 'utf8');
   libSrc13.includes('engine_capabilities_version') && libSrc13.includes('engineVersion')
-    ? ok('lib.rs: خواندن نسخهٔ موتور از پایانهٔ قابلیت‌ها + فیلد engineVersion در قرارداد سیم است')
+    ? ok('lib.rs: خواندن نسخه موتور از پایانه قابلیت‌ها + فیلد engineVersion در قرارداد سیم است')
     : bad('lib.rs: engine_capabilities_version/engineVersion در قرارداد وضعیت غایب است');
   const boot13 = readFileSync(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'index.html'), 'utf8');
   boot13.includes('boot-gap') && boot13.includes('engineVersion')
-    ? ok('صفحهٔ بوت: یادداشت ناهم‌نسخه‌ای موتور/پوسته (boot-gap) سیم است')
+    ? ok('صفحه بوت: یادداشت ناهم‌نسخه‌ای موتور/پوسته (boot-gap) سیم است')
     : bad('boot-dist: بنر خودآزمایی ناهم‌نسخه‌ای غایب است');
 } catch (e) {
   bad(`گیت خودآزمایی بوت خطا داد: ${e instanceof Error ? e.message : String(e)}`);
@@ -430,7 +430,7 @@ try {
     ? ok('job_object.rs: FFI خالص Job Object با KILL_ON_JOB_CLOSE سیم است')
     : bad('job_object.rs: FFI/ثابت KILL_ON_JOB_CLOSE غایب است');
   jobSrc.includes('extern "system"') && !jobSrc.includes('windows-sys')
-    ? ok('job_object.rs: بدون crate تازه (قاعدهٔ Cargo — فقط FFI دستی kernel32)')
+    ? ok('job_object.rs: بدون crate تازه (قاعده Cargo — فقط FFI دستی kernel32)')
     : bad('job_object.rs: وابستگی تازه (windows-sys) بدون توجیه وارد شده است');
   const engineSrc14 = readFileSync(path.join(T, 'src', 'engine.rs'), 'utf8');
   engineSrc14.includes('EngineChild') && engineSrc14.includes('close_job') && engineSrc14.includes('JobGuard::assign')

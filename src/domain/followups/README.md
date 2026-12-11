@@ -4,7 +4,7 @@
 
 ## قواعد
 
-- **مقصد ساختاریافته:** هر پیگیری به یک موجودیت وصل است (`entity_type`/`entity_id`) + پروندهٔ اختیاری (`student_id`).
+- **مقصد ساختاریافته:** هر پیگیری به یک موجودیت وصل است (`entity_type`/`entity_id`) + پرونده اختیاری (`student_id`).
   `entity_type` در SQL بدون CHECK است (enum در `@core/shared` — الگوی D7) تا فازهای بعد بدون migration توسعه یابند.
 - **وضعیت:** `open → in_progress → done | cancelled` — ماتریس در `pure.ts`؛ پایان‌حالت‌ها بسته‌اند.
 - **overdue computed است:** باز ∧ `due_at < now` — هیچ ستون denormalized نداریم (مستند در REMAKE-PLAN).
@@ -18,7 +18,7 @@
 
 | هوک | مبدأ | مکانیزم |
 |-----|------|---------|
-| گزارش جلسه با `next_action=follow_up` | `application/session-notes` (PUT note) | `createWithinTx` در همان تراکنش — مسئول = نویسندهٔ گزارش، مهلت پیش‌فرض |
+| گزارش جلسه با `next_action=follow_up` | `application/session-notes` (PUT note) | `createWithinTx` در همان تراکنش — مسئول = نویسنده گزارش، مهلت پیش‌فرض |
 | رد/نیامدِ لیست انتظار | `domain/waitlist` (reject/noShow) | `createWithinTx` در همان تراکنش — مسئول = بازیگر، مهلت پیش‌فرض (پیشنهاد کاربر) |
 | «ایجاد پیگیری» بعد از ثبت غیبت | فرانت بورد منشی (`views/working-day.js`) | POST مستقیم با context پرشده — بدون مودال چندمرحله‌ای |
 

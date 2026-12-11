@@ -183,7 +183,7 @@ export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
 
   const corruptSnap = snapshotCorruptFile(dbPath);
   log(`پایگاه داده بررسی یکپارچگی را نگذراند (${firstError})`);
-  log(corruptSnap ? `نسخهٔ آسیب‌دیده به «${basename(corruptSnap)}» کپی شد — هیچ داده‌ای حذف نشد` : 'کپی نشانهٔ فایل آسیب‌دیده ممکن نشد');
+  log(corruptSnap ? `نسخه آسیب‌دیده به «${basename(corruptSnap)}» کپی شد — هیچ داده‌ای حذف نشد` : 'کپی نشانه فایل آسیب‌دیده ممکن نشد');
 
   const snap = newestVerifiedSnapshot(backupsDirOf(dataDir));
   if (!snap) {

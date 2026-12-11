@@ -19,10 +19,10 @@ export const REHACOM_GROUPS = [
     id: 'memory',
     title: 'حافظه',
     icon: 'brain',
-    // رنگ یکتا — d1 پیش‌تر با «سرعت پردازش» تصادم داشت؛ در این نقشه d1 تا d8 همه گرفته شده‌اند، پس hue تازهٔ d9
+    // رنگ یکتا — d1 پیش‌تر با «سرعت پردازش» تصادم داشت؛ در این نقشه d1 تا d8 همه گرفته شده‌اند، پس hue تازه d9
     cls: 'gmk-chip--d9',
     codes: 'WOME · VERB · WORT · GESI · BILD · MEMO',
-    desc: 'حافظهٔ فعال، کلامی، تجسمی، توپولوژیک و چهره'
+    desc: 'حافظه فعال، کلامی، تجسمی، توپولوژیک و چهره'
   },
   {
     id: 'executive',
@@ -70,7 +70,7 @@ export const REHACOM_GROUPS = [
     icon: 'heart',
     cls: 'gmk-chip--d4',
     codes: '',
-    desc: 'دستهٔ تکمیلی پایبندی خانواده'
+    desc: 'دسته تکمیلی پایبندی خانواده'
   },
   {
     id: 'general',
@@ -78,7 +78,7 @@ export const REHACOM_GROUPS = [
     icon: 'gamepad',
     cls: '',
     codes: '',
-    desc: 'فعالیت‌های فاقد دستهٔ مشخص'
+    desc: 'فعالیت‌های فاقد دسته مشخص'
   }
 ];
 
@@ -136,7 +136,7 @@ export const ROLE_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصل
 export const ROLE_RANK = { warmup: 0, main: 1, closing: 2 };
 
 export const AGE_BANDS = [
-  { id: 'all', label: 'همهٔ سن‌ها', min: null, max: null },
+  { id: 'all', label: 'همه سن‌ها', min: null, max: null },
   { id: '۴تا۶', label: `${faNum(4)} تا ${faNum(6)} سال`, min: 4, max: 6 },
   { id: '۷تا۹', label: `${faNum(7)} تا ${faNum(9)} سال`, min: 7, max: 9 },
   { id: '۱۰تا۱۲', label: `${faNum(10)} تا ${faNum(12)} سال`, min: 10, max: 12 },
@@ -144,7 +144,7 @@ export const AGE_BANDS = [
 ];
 
 /* موج ۱.۲۷.۱۷۶ — «برو / نرو» بانکی (gonogo) و «قطار حساب» (mathfacts) به حکم کارفرما از
-   عرضهٔ تازه کنار می‌روند: ردیف‌های game_packages با مایگریشن ۰۱۶۳ بازنشسته می‌شوند و
+   عرضه تازه کنار می‌روند: ردیف‌های game_packages با مایگریشن ۰۱۶۳ بازنشسته می‌شوند و
    ردیف‌های پیشنهاد مسیر هم برداشته شدند. موتور kind و نگاشت‌های نتایج قدیمی (MIND_BY_KIND،
    progress-lines) سر جایشان می‌مانند تا تجویزهای باز و تاریخچه دست‌نخورده بمانند. */
 export const KIND_TIER_ROLE = {
@@ -188,11 +188,11 @@ export function pkgMatchesKind(pkg, kindRef) {
   return goals.includes(kindRef);
 }
 
-/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی حذف شدند (نسخهٔ زندهٔ پارادایم در باشگاه ذهن:
+/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی حذف شدند (نسخه زنده پارادایم در باشگاه ذهن:
    sd-memoria/sd-towers/sd-tangram/sd-game2048). عناوین نتایجِ قدیمیِ ثبت‌شده با همین نقشه خوانده
    می‌شود تا خط نتایج پرونده گراسیا از بین نرود — داده‌های D1 هرگز پاک نمی‌شوند. */
-/* موج ۱.۲۷.۱۷۶ — چهار بازنشستگی به حکم کارفرما پس از بازی کامل همهٔ بازی‌ها: ترمز، بساط بازار،
-   ردیابی ماهی درخشان و نگاه مرکز/نشانهٔ پیرامون از کاتالوگ حذف شدند؛ ردیف‌های قدیمی
+/* موج ۱.۲۷.۱۷۶ — چهار بازنشستگی به حکم کارفرما پس از بازی کامل همه بازی‌ها: ترمز، بساط بازار،
+   ردیابی ماهی درخشان و نگاه مرکز/نشانه پیرامون از کاتالوگ حذف شدند؛ ردیف‌های قدیمی
    arcade_results با همین نقشه خوانده می‌شوند — داده‌ها هرگز پاک نمی‌شوند. */
 export const LEGACY_ARCADE_TITLES = {
   '2048-fa': 'عددخانه (بازنشسته)',
@@ -202,7 +202,7 @@ export const LEGACY_ARCADE_TITLES = {
   'stop-signal-fa': 'ترمز (بازنشسته)',
   'sd-resources-fa': 'بساط بازار (بازنشسته)',
   'fish-trace-fa': 'ردیابی ماهی درخشان (بازنشسته)',
-  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون (بازنشسته)'
+  'peripheral-speed-fa': 'نگاه مرکز، نشانه پیرامون (بازنشسته)'
 };
 
 export const ARCADE_GAMES = [
@@ -223,7 +223,7 @@ export const ARCADE_GAMES = [
     titleFa: 'نگهبان توجه',
     group: 'attention',
     reha: 'SUSA / VIG2 — توجه پایدار',
-    desc: 'به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود ۳ را بگذار بخوابد (پارادایم SART).',
+    desc: 'به همه ستاره‌ها ضربه بزن؛ فقط ستاره خواب‌آلود ۳ را بگذار بخوابد (پارادایم SART).',
     source: 'پورت مفهومی پارادایم توجه پایدار — پیاده‌سازی آزاد مرکز',
     tier: 1,
     roles: ['main'],
@@ -233,9 +233,9 @@ export const ARCADE_GAMES = [
   /* موج ۱.۲۷.۱۷۶ — «ترمز» (stop-signal-fa) به حکم کارفرما حذف شد؛ ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. */
   {
     slug: 'spatial-nback-fa',
-    titleFa: 'حافظهٔ مکان',
+    titleFa: 'حافظه مکان',
     group: 'memory',
-    reha: 'WOME — حافظهٔ فعال',
+    reha: 'WOME — حافظه فعال',
     desc: 'مکانِ محرکِ چند گامِ عقب را به خاطر بسپار و هنگام تکرار اعلام کن؛ سطح‌ها با موفقیت بالا می‌روند.',
     source: 'پورت پارادایم یادآوری به‌عقب — پیاده‌سازی آزاد مرکز',
     tier: null,
@@ -271,7 +271,7 @@ export const ARCADE_GAMES = [
     slug: 'pinball-recall-fa',
     titleFa: 'آینه‌های پنهان',
     group: 'memory',
-    reha: 'WOME — حافظهٔ فعال',
+    reha: 'WOME — حافظه فعال',
     desc: 'آینه‌ها را یک‌بار ببین و در ذهنت نگه دار؛ بعد مسیر توپ را دنبال کن و جای خروجش را پیش‌گویی کن.',
     source: 'open-pinball-recall (ISC) — پورت پارادایم',
     tier: null,
@@ -284,7 +284,7 @@ export const ARCADE_GAMES = [
     titleFa: 'قطار افکار: مسیرگردان',
     group: 'attention',
     reha: 'توجه تقسیم‌شده — قطارها',
-    desc: 'جریان پیوستهٔ قطارها همه‌بار بیشتر می‌شود؛ با کلیدهای راه‌آهن هر قطار را به ایستگاه هم‌رنگ خودش برسان.',
+    desc: 'جریان پیوسته قطارها همه‌بار بیشتر می‌شود؛ با کلیدهای راه‌آهن هر قطار را به ایستگاه هم‌رنگ خودش برسان.',
     source: 'پورت پارادایم تقسیم توجه — پیاده‌سازی آزاد مرکز',
     tier: null,
     roles: ['main'],
@@ -292,63 +292,63 @@ export const ARCADE_GAMES = [
     minutes: { min: 4, max: 10 }
   },
 /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین باشگاه ذهن؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
-   tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
+   tier = درجه شواهد علمی (A=1 پایه آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
    سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی این اسلاگ‌ها را به باشگاه ذهن واگذار می‌کند؛
    ages نال است چون ردیف‌های sd هم‌بایت با SESSION_ARCADE_GAMES می‌مانند؛ باند سنی واقعی این
    تمرین‌ها در نقشه SD_AGE_BANDS پایین صفحه است (فقط تمرین‌های با سند صریح؛ بقیه مرز باز) */
-  { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 4 } },
-  { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-reflex-fa', titleFa: 'واکنش انتخابی', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-binding-fa', titleFa: 'رنگ و شکل', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-flanker-fa', titleFa: 'آزمون فلنکر', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-gonogo-fa', titleFa: 'برو / نرو', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-msit-fa', titleFa: 'رقم فریبکار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
-  { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
-  { slug: 'sd-echo-fa', titleFa: 'پژواک مکان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
-  { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-stories-fa', titleFa: 'حافظهٔ داستان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 3, max: 7 } },
-  { slug: 'sd-vault-fa', titleFa: 'گنجینهٔ واژه‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-switch-fa', titleFa: 'تغییر قانون', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-matrix-fa', titleFa: 'ماتریس فضایی', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 3, max: 4 } },
-  { slug: 'sd-nonogram-fa', titleFa: 'نونوگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-rotate-fa', titleFa: 'چرخش‌ها', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-tangram-fa', titleFa: 'تانگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 4 } },
+  { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-reflex-fa', titleFa: 'واکنش انتخابی', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-binding-fa', titleFa: 'رنگ و شکل', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-flanker-fa', titleFa: 'آزمون فلنکر', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-gonogo-fa', titleFa: 'برو / نرو', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-msit-fa', titleFa: 'رقم فریبکار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
+  { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
+  { slug: 'sd-echo-fa', titleFa: 'پژواک مکان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-grid-fa', titleFa: 'شبکه نور', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
+  { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-stories-fa', titleFa: 'حافظه داستان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 3, max: 7 } },
+  { slug: 'sd-vault-fa', titleFa: 'گنجینه واژه‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-switch-fa', titleFa: 'تغییر قانون', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-matrix-fa', titleFa: 'ماتریس فضایی', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 3, max: 4 } },
+  { slug: 'sd-nonogram-fa', titleFa: 'نونوگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-rotate-fa', titleFa: 'چرخش‌ها', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-tangram-fa', titleFa: 'تانگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   /* موج ۱.۲۷.۱۷۶ — «بساط بازار» (sd-resources-fa) به حکم کارفرما حذف شد؛ ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. */
-  { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 7 } },
-  { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-fluency-fa', titleFa: 'شکار واژه', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-math-fa', titleFa: 'حساب سریع', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-reading-fa', titleFa: 'تندخوانی', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (loethen/freefocusgames، AGPL-3.0) —
+  { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 7 } },
+  { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-fluency-fa', titleFa: 'شکار واژه', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-math-fa', titleFa: 'حساب سریع', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-reading-fa', titleFa: 'تندخوانی', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانه دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-tapSeq-fa', titleFa: 'ضربه دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسه درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخه باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ پورت وفادار FreeFocusGames (loethen/freefocusgames، AGPL-3.0) —
      پیاده‌سازی پاک‌اسکریپت از مشخصات مکانیک (بدون کپی کد)، بدون تایمر به فرمان کارفرما،
-     ارقام با فونت فارسی وزیرمتن (واریانت FD). تایر ۲ = پارادایم شناخته‌شدهٔ جدول شولته (۱۹۵۷). */
+     ارقام با فونت فارسی وزیرمتن (واریانت FD). تایر ۲ = پارادایم شناخته‌شده جدول شولته (۱۹۵۷). */
   { slug: 'schulte-table-fa', titleFa: 'جدول شولته', group: 'attention', reha: 'شولته — جست‌وجوی دیداری', desc: 'جدول ۵×۵ شماره‌ها را به ترتیب از ۱ تا ۲۵ پیدا کن؛ بدون تایمر، با آرامش و تمرکز.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 2, max: 4 } },
-  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان', group: 'attention', reha: 'شولتهٔ چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقهٔ چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
-  { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظهٔ دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظهٔ بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
-  /* موج ۱.۲۷.۱۷۶ — «ردیابی ماهی درخشان» و «نگاه مرکز، نشانهٔ پیرامون» به حکم کارفرما حذف شدند؛
+  { slug: 'rotating-schulte-fa', titleFa: 'شولته چرخان', group: 'attention', reha: 'شولته چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقه چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
+  { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظه دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظه بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
+  /* موج ۱.۲۷.۱۷۶ — «ردیابی ماهی درخشان» و «نگاه مرکز، نشانه پیرامون» به حکم کارفرما حذف شدند؛
      ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. پرش قورباغه پابرجاست. */
-  { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظهٔ ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
+  { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظه ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها', group: 'numeric', reha: 'حس عددی — شمارش تصویری', desc: 'مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعدهٔ بی‌تایمر شولته تفاوت دارد */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعده بی‌تایمر شولته تفاوت دارد */
   { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه', group: 'general', reha: 'ادراک زمان — شمارش درونی', desc: 'زمان را در دل خودت بشمار و درست روی ده ثانیه متوقف کن؛ در حالت پنهان بدون نگاه کردن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 2, max: 4 } }
 ];
 
@@ -367,7 +367,7 @@ const SCHOOL_PATH_ROWS = [
   { slot: 'closing', type: 'arcade', ref: 'sd-tangram-fa', minutes: [2, 4] }
 ];
 
-/* موج بازنشستگی منطقی: چهار فعالیت بازنشستهٔ کاتالوگ (2048-fa، tangram-fa، tower-fa،
+/* موج بازنشستگی منطقی: چهار فعالیت بازنشسته کاتالوگ (2048-fa، tangram-fa، tower-fa،
    memory-match-fa) از پیشنهاد مسیر سشن حذف و به هم‌پارادایمِ باشگاه سیناپس‌دوجو
    بازنگاشت شدند: tower-fa → sd-towers-fa، tangram-fa → sd-tangram-fa،
    2048-fa → sd-game2048-fa، memory-match-fa → sd-memoria-fa — شامل SCHOOL_PATH_ROWS
@@ -412,9 +412,9 @@ export function pathwaySuggestOf(bandId) {
   return Array.isArray(rows) ? rows : PATHWAY_SUGGEST.all;
 }
 
-/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک (§۴-۹، §۵-۲، §۵-۶): سه تمرین باشگاه برای کودک ۶ تا ۷ سال
-   نامناسب است و در چیدمان پیش‌فرض کودک کنار می‌رود؛ نشان صادقانهٔ «از ۸ سالگی» روی کارت و انتخابگر
-   جلسه می‌نشیند. جانشین‌ها فقط همان‌هایی که سند گفته: تکلیف دوگانه → ضربهٔ دوطرفهٔ بدون قفل (tapSeq)،
+/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پله کودک (§۴-۹، §۵-۲، §۵-۶): سه تمرین باشگاه برای کودک ۶ تا ۷ سال
+   نامناسب است و در چیدمان پیش‌فرض کودک کنار می‌رود؛ نشان صادقانه «از ۸ سالگی» روی کارت و انتخابگر
+   جلسه می‌نشیند. جانشین‌ها فقط همان‌هایی که سند گفته: تکلیف دوگانه → ضربه دوطرفه بدون قفل (tapSeq)،
    تندخوانی → شکار واژه (fluency)؛ بساط بازار فقط حذف می‌شود و جایگزین ساختگی ممنوع است. برای ۸+
    هیچ چیز عوض نمی‌شود؛ هیچ عدد سختی تازه‌ای نیست — فقط برچسب و چیدمان. */
 const UNSUITABLE_UNDER8 = {
@@ -486,10 +486,10 @@ export function ageFitsBand(age, band) {
   return age.min <= band.max && band.min <= age.max;
 }
 
-/* موج ۱.۲۷.۱۴۴ — شناسنامهٔ شناختی هر بازی (دستور کارفرما: «برای هر بازی یه شناسنامه درست کن
+/* موج ۱.۲۷.۱۴۴ — شناسنامه شناختی هر بازی (دستور کارفرما: «برای هر بازی یه شناسنامه درست کن
    که داره چه چیزی از مغز رو هدف میگیره — توجه، حافظه، کدوم کارکرد اجرایی و …»).
-   واژگان واحد هدف‌های شناختی برای سه خانوادهٔ کاتالوگ: تمرین‌های باشگاه ذهن (شناسهٔ وندور)，
-   بانک بازی‌ها (نوع/kind) و شش بازی زندهٔ قدیمی (اسلاگ). شناسنامه روی کارت‌ها چیپ می‌شود و
+   واژگان واحد هدف‌های شناختی برای سه خانواده کاتالوگ: تمرین‌های باشگاه ذهن (شناسه وندور)，
+   بانک بازی‌ها (نوع/kind) و شش بازی زنده قدیمی (اسلاگ). شناسنامه روی کارت‌ها چیپ می‌شود و
    هم‌زمان در فیلتر «هدف تمرین» بانک+باشگاه به کار می‌رود. برچسب‌ها کودک‌درمان‌محور و بدون
    اصطلاح تشخیصی‌اند — شناسنامه ابزار انتخاب درمانگر است، نه برچسب کودک. */
 export const MIND_TARGETS = [
@@ -498,22 +498,22 @@ export const MIND_TARGETS = [
   { id: 'att-divided', title: 'توجه تقسیم‌شده', desc: 'پیگیری دو جریان هم‌زمان و جابه‌جایی به‌موقع.' },
   { id: 'att-visual', title: 'جست‌وجوی دیداری', desc: 'یافتن سریع هدف در شلوغی میدان بینایی.' },
   { id: 'inh-response', title: 'بازداری پاسخ', desc: 'جلوگیری از لمس شتاب‌زده؛ «نگرد» را رعایت کردن.' },
-  { id: 'inh-interference', title: 'مهار تداخل', desc: 'مقاومت در برابر محرک متعارض (حقهٔ رنگ یا همسایه‌ها).' },
-  { id: 'wm-visual', title: 'حافظهٔ کاری دیداری–فضایی', desc: 'نگه‌داشتن و کارکردن با تصویر و مکان در ذهن.' },
-  { id: 'wm-verbal', title: 'حافظهٔ کاری شنیداری', desc: 'نگه‌داشتن رقم و واژهٔ شنیده‌شده برای پردازش.' },
-  { id: 'wm-update', title: 'به‌روزرسانی حافظهٔ کاری', desc: 'تازه‌سازی پیوستهٔ محتوای ذهن با هر محرک تازه.' },
-  { id: 'mem-sequence', title: 'حافظهٔ توالی', desc: 'به‌خاطر سپردن ترتیب درست اجزا.' },
+  { id: 'inh-interference', title: 'مهار تداخل', desc: 'مقاومت در برابر محرک متعارض (حقه رنگ یا همسایه‌ها).' },
+  { id: 'wm-visual', title: 'حافظه کاری دیداری–فضایی', desc: 'نگه‌داشتن و کارکردن با تصویر و مکان در ذهن.' },
+  { id: 'wm-verbal', title: 'حافظه کاری شنیداری', desc: 'نگه‌داشتن رقم و واژه شنیده‌شده برای پردازش.' },
+  { id: 'wm-update', title: 'به‌روزرسانی حافظه کاری', desc: 'تازه‌سازی پیوسته محتوای ذهن با هر محرک تازه.' },
+  { id: 'mem-sequence', title: 'حافظه توالی', desc: 'به‌خاطر سپردن ترتیب درست اجزا.' },
   { id: 'mem-paired', title: 'یادگیری جفتی', desc: 'بستن و بازیابی جفت‌های نماد–واژه.' },
-  { id: 'mem-episodic', title: 'حافظهٔ رویدادی', desc: 'به‌خاطر سپردن آنچه کجا و در چه زمینه‌ای دید.' },
+  { id: 'mem-episodic', title: 'حافظه رویدادی', desc: 'به‌خاطر سپردن آنچه کجا و در چه زمینه‌ای دید.' },
   { id: 'exec-plan', title: 'برنامه‌ریزی و حل مسئله', desc: 'چیدن گام‌ها پیش از حرکت برای رسیدن به هدف.' },
   { id: 'exec-shift', title: 'انعطاف شناختی', desc: 'تغییر روان قاعده و مسیر وقتی قانون عوض می‌شود.' },
-  { id: 'exec-rule', title: 'کشف قاعده و دسته‌بندی', desc: 'استنتاج قاعدهٔ پنهان از بازخورد و رده‌بندی درست.' },
+  { id: 'exec-rule', title: 'کشف قاعده و دسته‌بندی', desc: 'استنتاج قاعده پنهان از بازخورد و رده‌بندی درست.' },
   { id: 'speed-processing', title: 'سرعت پردازش', desc: 'پردازش سریع و مطمئن اطلاعات دیداری.' },
   { id: 'speed-reaction', title: 'زمان واکنش', desc: 'پاسخ تند و دقیق به نشانه.' },
   { id: 'motor-coord', title: 'هماهنگی دیداری–حرکتی', desc: 'هم‌گامی چشم و دست؛ کنترل دقیق حرکت.' },
   { id: 'spatial-vis', title: 'تجسم فضایی و چرخش ذهنی', desc: 'چرخاندن و سرهم‌کردن شکل‌ها در ذهن.' },
-  { id: 'num-sense', title: 'حس عدد و خط عددی', desc: 'جایگاه عدد، مقایسهٔ اندازه و چگالی خط عددی.' },
-  { id: 'num-calc', title: 'محاسبهٔ ذهنی', desc: 'بازیابی واقعیت‌های حساب و حساب ذهنِ روان.' },
+  { id: 'num-sense', title: 'حس عدد و خط عددی', desc: 'جایگاه عدد، مقایسه اندازه و چگالی خط عددی.' },
+  { id: 'num-calc', title: 'محاسبه ذهنی', desc: 'بازیابی واقعیت‌های حساب و حساب ذهنِ روان.' },
   { id: 'lang-lit', title: 'روانی خواندن و واژگان', desc: 'دسترسی سریع به واژه و بازآرایی حروف.' }
 ];
 
@@ -585,34 +585,34 @@ const MIND_BY_ARCADE = {
   'pursuit-rotor-fa': ['motor-coord'],
   'pinball-recall-fa': ['wm-visual', 'spatial-vis'],
   'train-of-thoughts-fa': ['att-divided', 'att-sustained'],
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ شناسنامهٔ شناختی همان att-visual شولتهٔ قدیمی (حذف‌شده از MIND_BY_KIND) */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ شناسنامه شناختی همان att-visual شولته قدیمی (حذف‌شده از MIND_BY_KIND) */
   'schulte-table-fa': ['att-visual'],
   'rotating-schulte-fa': ['att-visual', 'att-sustained'],
   'baby-animal-fa': ['mem-episodic', 'wm-visual'],
   'frog-memory-fa': ['mem-sequence', 'wm-visual'],
-  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی */
   'counting-boxes-fa': ['num-sense', 'wm-visual'],
   /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ شمارش درونی در کشِ زمان + بازداری توقف شتاب‌زده */
   'challenge-10-seconds-fa': ['att-sustained', 'inh-response']
 };
 
-/** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */
+/** شناسنامه شناختی تمرین باشگاه ذهن بر اساس شناسه وندور (مثل 'flanker') */
 export function mindOfSd(exId) {
   return MIND_BY_SD[exId] ?? [];
 }
 
-/** شناسنامهٔ شناختی بستهٔ بانک بر اساس نوع/هدف آن (مثل 'numline') */
+/** شناسنامه شناختی بسته بانک بر اساس نوع/هدف آن (مثل 'numline') */
 export function mindOfKind(kindRef) {
   return MIND_BY_KIND[kindRef] ?? [];
 }
 
-/** شناسنامهٔ شناختی بازی قدیمی زنده بر اساس اسلاگ (مثل 'alertness-fa') */
+/** شناسنامه شناختی بازی قدیمی زنده بر اساس اسلاگ (مثل 'alertness-fa') */
 export function mindOfArcade(slug) {
   return MIND_BY_ARCADE[slug] ?? [];
 }
 
-/* ---------- موج ۱.۲۷.۱۶۶ — واژگان موضوعی واحد کاتالوگ (فاز ۱ حکم داوری مسابقهٔ طراحی) ----------
-   دادهٔ نگاشت در ماژول مستقل catalog-themes.js است (مرز LOC گیت کمپلکسیتی) و این‌جا فقط برای
+/* ---------- موج ۱.۲۷.۱۶۶ — واژگان موضوعی واحد کاتالوگ (فاز ۱ حکم داوری مسابقه طراحی) ----------
+   داده نگاشت در ماژول مستقل catalog-themes.js است (مرز LOC گیت کمپلکسیتی) و این‌جا فقط برای
    حفظ تک‌ایمپورت بازی‌ها re-export می‌شود؛ مأخذ چینش و قرارداد پاریتی در همان ماژول مستند است. */
 export {
   CATALOG_THEMES,
@@ -626,8 +626,8 @@ export {
 /* موج ۱.۲۷.۱۴۴ — بانک تک‌نسخه‌ای (دستور کارفرما: «از این‌ها فقط یک نسخه نگه دار»).
    بانک‌های نسخه‌دار (موج زمان کودک 0153..0159) نسخه‌های 1.0.0/1.1.0 را برای باز ماندن
    تجویزهای قفل‌برنسخه نگه داشتند و صفحه هر نسخه را یک کارت جدا می‌ساخت؛ از این پس در
-   همهٔ نمای درمانگر فقط «نمایندهٔ» هر بسته می‌آید: نسخهٔ منتشرِ تازه‌تر، وگرنه تازه‌ترین
-   نسخهٔ غیربازنشسته، وگرنه تازه‌ترین نسخهٔ موجود. پایگاه دست‌نخورده می‌ماند (صفر
+   همه نمای درمانگر فقط «نماینده» هر بسته می‌آید: نسخه منتشرِ تازه‌تر، وگرنه تازه‌ترین
+   نسخه غیربازنشسته، وگرنه تازه‌ترین نسخه موجود. پایگاه دست‌نخورده می‌ماند (صفر
    مایگریشن)؛ ارسال‌های قفل‌برنسخه و کنسول مدیریت به فهرست کامل سرور دست دارند. */
 const PACKAGE_STATUS_RANK = { published: 0, review: 1, draft: 2, retired: 3 };
 
@@ -647,7 +647,7 @@ function isNewerRepresentative(cand, cur) {
   return false;
 }
 
-/** فهرست همهٔ نسخه‌های سرور → یک نماینده به‌ازای هر شناسهٔ بسته */
+/** فهرست همه نسخه‌های سرور → یک نماینده به‌ازای هر شناسه بسته */
 export function latestPackageOf(packages) {
   const byId = new Map();
   for (const p of Array.isArray(packages) ? packages : []) {

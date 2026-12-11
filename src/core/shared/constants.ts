@@ -25,8 +25,8 @@ export const SESSION_TYPE_KEYS = ['individual', 'group', 'family_ed', 'teacher_e
 export type SessionTypeKey = (typeof SESSION_TYPE_KEYS)[number];
 
 export const SESSION_TYPES: readonly { key: SessionTypeKey; label: string; durationMin: number; hint: string }[] = [
-  { key: 'individual', label: 'مداخله فردی', durationMin: 45, hint: 'جلسهٔ یک‌به‌یک درمانگر با دانش‌آموز' },
-  { key: 'group', label: 'مداخله گروهی', durationMin: 60, hint: 'جلسهٔ گروهی — چند دانش‌آموز با هم' },
+  { key: 'individual', label: 'مداخله فردی', durationMin: 45, hint: 'جلسه یک‌به‌یک درمانگر با دانش‌آموز' },
+  { key: 'group', label: 'مداخله گروهی', durationMin: 60, hint: 'جلسه گروهی — چند دانش‌آموز با هم' },
   { key: 'family_ed', label: 'آموزش خانواده‌محور', durationMin: 60, hint: 'آموزش و توانمندسازی خانواده' },
   { key: 'teacher_ed', label: 'آموزش آموزگاران', durationMin: 50, hint: 'آموزش و توانمندسازی آموزگاران و کارکنان مدارس' },
   { key: 'mental_ot', label: 'کاردرمانی ذهنی', durationMin: 45, hint: 'توانبخشی شناختی با پروتکل کاردرمانی ذهنی' }

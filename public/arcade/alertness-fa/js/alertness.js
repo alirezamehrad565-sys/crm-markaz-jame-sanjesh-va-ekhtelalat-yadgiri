@@ -253,12 +253,12 @@
       node.appendChild(glyph);
       levelMap.appendChild(node);
     }
-    mapSr.textContent = "مسیر مراحل: مرحلهٔ " + faNum(playLevel) + " از " + faNum(LEVELS.length) + " امروز";
+    mapSr.textContent = "مسیر مراحل: مرحله " + faNum(playLevel) + " از " + faNum(LEVELS.length) + " امروز";
   }
 
   function refreshOpen() {
     var playLevel = playLevelNum();
-    openKicker.textContent = "مرحلهٔ امروز: " + LEVELS[playLevel - 1].title;
+    openKicker.textContent = "مرحله امروز: " + LEVELS[playLevel - 1].title;
     buildMapRow();
     refreshDeviceBestLine();
     showScreen("open");
@@ -422,7 +422,7 @@
       if (best === null || fastest < best) { writeBest(fastest); }
     }
 
-    finishKicker.textContent = "مرحلهٔ امروز: " + level().title;
+    finishKicker.textContent = "مرحله امروز: " + level().title;
     if (stars === 3) {
       finishMsg.textContent = "تمام شد؛ واکنش‌هایت هم تند بودند هم منظم.";
     } else if (stars === 2) {

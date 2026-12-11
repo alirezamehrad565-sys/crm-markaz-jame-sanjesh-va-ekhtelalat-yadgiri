@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
+describe('POLISH-3 M4 — برگه پیشرفت خانواده', () => {
   test('ماژول family-sheet: توکن HS256 با scope جدا + انقضای منطقی', () => {
     const sheet = read('src/domain/clinical-engine/family-sheet.ts');
     expect(sheet).toContain('export async function mintFamilySheetToken');
@@ -15,7 +15,7 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(sheet).toMatch(/FAMILY_SHEET_TTL_SECONDS = 15552000/);
   });
 
-  test('صفحهٔ برگه: HTML مستقل RTL با SVG سبک — بدون وب‌فونت و بدون اسکریپت', () => {
+  test('صفحه برگه: HTML مستقل RTL با SVG سبک — بدون وب‌فونت و بدون اسکریپت', () => {
     const sheet = read('src/domain/clinical-engine/family-sheet.ts');
     expect(sheet).toContain('export function renderFamilySheetPage');
     expect(sheet).toContain('export function sheetErrorPage');
@@ -27,7 +27,7 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(sheet).not.toMatch(/@import|fonts\.googleapis|<script/);
   });
 
-  test('روت‌ها: ساخت پیوند فقط نقش‌دار؛ صفحهٔ عمومی بدون auth ولی توکن‌سنجیده', () => {
+  test('روت‌ها: ساخت پیوند فقط نقش‌دار؛ صفحه عمومی بدون auth ولی توکن‌سنجیده', () => {
     const routes = read('src/domain/clinical-engine/routes.ts');
     expect(routes).toMatch(/app\.post\('\/api\/students\/:id\/progress-sheet-link', requireRole\('manager', 'secretary', 'therapist'\)/);
     expect(routes).toContain("app.get('/public/family/progress-sheet/:token'");
@@ -37,7 +37,7 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(routes).toContain("'X-Robots-Tag': 'noindex, nofollow'");
   });
 
-  test('سرویس: assertCanView فقط برای کارمند؛ دامنهٔ دادهٔ برگه فقط مسیر/جلسه/پراپ است', () => {
+  test('سرویس: assertCanView فقط برای کارمند؛ دامنه داده برگه فقط مسیر/جلسه/پراپ است', () => {
     const service = read('src/domain/clinical-engine/service.ts');
     expect(service).toContain('async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null)');
     expect(service).toContain('if (actor) assertCanView(student, actor);');
@@ -50,9 +50,9 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(body).toMatch(/masteryOf\(points[\s\S]{0,120}?\)\.achieved/);
   });
 
-  test('پروفایل: دکمهٔ ساخت پیوند + مودال کپی + ارسال با بات بله', () => {
+  test('پروفایل: دکمه ساخت پیوند + مودال کپی + ارسال با بات بله', () => {
     const profile = read('public/assets/js/views/student-profile.js');
-    expect(profile).toContain("'برگهٔ پیشرفت خانواده'");
+    expect(profile).toContain("'برگه پیشرفت خانواده'");
     expect(profile).toContain('openProgressSheetModal(student, { familyCode: pickActiveLinkCode(links), botUsername })');
     expect(profile).toContain("api.post(`/api/students/${student.id}/progress-sheet-link`)");
     expect(profile).toContain('readonly');
@@ -60,7 +60,7 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(profile).toContain('buildBotLink(botUsername, familyCode)');
   });
 
-  test('حریم خصوصی: صفحهٔ برگه هیچ اشارهٔ کمیته/حسابرسی/مالی ندارد', () => {
+  test('حریم خصوصی: صفحه برگه هیچ اشاره کمیته/حسابرسی/مالی ندارد', () => {
     const sheet = read('src/domain/clinical-engine/family-sheet.ts');
     expect(sheet).not.toContain('کمیته');
     expect(sheet).not.toContain('حسابرسی');

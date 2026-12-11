@@ -1323,7 +1323,7 @@
   max-width: 430px;
 }
 
-/* برچسب فارسی دکمه‌های گزینه — پایهٔ جهت درست، بدون چرخش ترتیب ردیف */
+/* برچسب فارسی دکمه‌های گزینه — پایه جهت درست، بدون چرخش ترتیب ردیف */
 .play-flanker__answers span { direction: rtl; unicode-bidi: isolate; }
 
 .play-flanker__btn {

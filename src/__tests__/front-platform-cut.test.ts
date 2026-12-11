@@ -9,7 +9,7 @@ describe('POLISH-4 M2 — قطع پلتفرمی پنل سلامت/ویزارد �
     expect(APP).toContain('function isDesktopShell()');
     expect(APP).toContain('return Boolean(globalThis.__TAURI__);');
     expect(APP).toContain('function desktopOnly(render)');
-    expect(APP).toContain('این بخش در نسخهٔ میز مرکز است');
+    expect(APP).toContain('این بخش در نسخه میز مرکز است');
   });
 
   test('هر دو مسیر (پنل سلامت و ویزارد ابری) با desktopOnly پیچیده شده‌اند', () => {
@@ -29,7 +29,7 @@ describe('POLISH-4 M2 — قطع پلتفرمی پنل سلامت/ویزارد �
     expect(APP.slice(armAt)).toContain(webCut);
   });
 
-  test('دکمهٔ سربرگ از قبل فقط-میز بوده و دست‌نخورده مانده', () => {
+  test('دکمه سربرگ از قبل فقط-میز بوده و دست‌نخورده مانده', () => {
     const pill = readFileSync(join(ROOT, 'public/assets/js/views/server-pill.js'), 'utf8');
     expect(pill).toContain('__TAURI__');
   });

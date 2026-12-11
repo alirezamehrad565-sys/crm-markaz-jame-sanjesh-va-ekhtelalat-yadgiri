@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   /* موج ۱.۲۷.۱۷۶ — حکم کارفرما «وسط رندر نمیشه»: محور اصلی هم وسط‌چین می‌شود تا
-     پرده‌ها و صفحهٔ بازی در قاب بلند گوشی در میانهٔ صفحه بنشینند، نه چسبیده به بالا؛
+     پرده‌ها و صفحه بازی در قاب بلند گوشی در میانه صفحه بنشینند، نه چسبیده به بالا؛
      در قاب‌های کوتاه wrap از min-height بزرگ‌تر می‌شود و رفتار اسکرول عین قبلاست. */
   justify-content: center;
   padding: 12px;
@@ -15,7 +15,7 @@
 
 /*
   پورت وفادار از components/GameClient.tsx و components/FlipCard.tsx
-  (baby-animal-matching @4b413da — AGPL-3.0). کلاس‌های ba-* ترجمهٔ یک‌به‌یک
+  (baby-animal-matching @4b413da — AGPL-3.0). کلاس‌های ba-* ترجمه یک‌به‌یک
   utilities تايلویند v4 منبع‌اند؛ مقادیر عیناً منتقل شده‌اند:
   perspective-[1000px] / transform-3d / rotate-y-180 / backface-hidden /
   transition-transform duration-500 / hover:scale-105 / rounded-xl / shadow-md /
@@ -23,7 +23,7 @@
   max-w-lg, max-w-2xl, max-w-sm / grid-cols-3, grid-cols-4 / gap-2 sm:gap-4.
 */
 
-/* ===== صفحهٔ بازی (GameClient container) ===== */
+/* ===== صفحه بازی (GameClient container) ===== */
 .ba-panel {
   position: relative;
   width: 100%;
@@ -110,7 +110,7 @@
   border: 0;
   border-radius: 8px; /* rounded-md */
   padding: 10px 16px;
-  min-height: 44px; /* قاعدهٔ لمس مرکز — کمی بزرگ‌تر از مبدأ */
+  min-height: 44px; /* قاعده لمس مرکز — کمی بزرگ‌تر از مبدأ */
   cursor: pointer;
   line-height: 1.3;
 }
@@ -304,7 +304,7 @@
   gap: 8px; /* gap-2 */
 }
 
-.ba-diff-btn { min-width: 80px; min-height: 44px; } /* min-w-[80px] + قاعدهٔ لمس مرکز */
+.ba-diff-btn { min-width: 80px; min-height: 44px; } /* min-w-[80px] + قاعده لمس مرکز */
 
 .ba-diff-btn.is-active {
   background: #18181b;
@@ -464,7 +464,7 @@
 
   .ba-difficulty { gap: 4px; }
 
-  .ba-diff-btn { min-width: 0; min-height: 30px; font-size: 10.5px; padding: 3px 6px; } /* دو ردیف فشرده؛ برچسب شامل اندازهٔ شبکه است */
+  .ba-diff-btn { min-width: 0; min-height: 30px; font-size: 10.5px; padding: 3px 6px; } /* دو ردیف فشرده؛ برچسب شامل اندازه شبکه است */
 
   .ba-btn { min-height: 34px; padding: 5px 10px; }
 
@@ -473,7 +473,7 @@
   .source-note { display: none; }
 }
 
-/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+/* صفحه همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
 html:root,
 html[data-sd-theme="dark"]:root {
   --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;

@@ -45,7 +45,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کودک از بانک مایگریشن 0151', () => {
+describe('قطار حساب mathfacts1@1.0.0 — زنجیره کامل کودک از بانک مایگریشن 0151', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -68,7 +68,7 @@ describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کود�
     const pkgs = dataOf<{ id: string; version: string; status: string }[]>(await mgr.get('/api/games/packages'));
     const seeded = pkgs.find((p) => p.id === 'mathfacts1' && p.version === '1.0.0');
     /* موج ۱.۲۷.۱۷۶ — بانک قطار حساب با مایگریشن 0163 بازنشسته شد؛ این زنجیره عین
-       «تجویز قفل‌برنسخهٔ در جریان» است: ردیف برای شبیه‌سازی تجویزِ پیش از بازنشستگی
+       «تجویز قفل‌برنسخه در جریان» است: ردیف برای شبیه‌سازی تجویزِ پیش از بازنشستگی
        به published بازگردانده می‌شود (قرارداد retire: تجویزهای موجود باز می‌مانند). */
     expect(seeded?.status).toBe('retired');
     A.sql.prepare(`UPDATE game_packages SET status = 'published' WHERE id = 'mathfacts1' AND version = '1.0.0'`).run();
@@ -92,7 +92,7 @@ describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کود�
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('start: مرحلهٔ s1 «ایستگاه کوچک» — کلاینت هیچ کلیدی نمی‌بیند', async () => {
+  it('start: مرحله s1 «ایستگاه کوچک» — کلاینت هیچ کلیدی نمی‌بیند', async () => {
     const st = dataOf<Record<string, unknown>>(await anon.post(`/api/m/${link.token}/start`, {}));
     expect(st.playGame).toBe('mathfacts');
     const stage = st.playStage as { id: string; title_fa: string } | undefined;
@@ -189,7 +189,7 @@ describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کود�
     expect(probeMetric?.probeCount).toBe(6);
   });
 
-  it('جلسهٔ بعد: ایستگاه دوم (s2) — باندهای a و b با پروب مشترک', async () => {
+  it('جلسه بعد: ایستگاه دوم (s2) — باندهای a و b با پروب مشترک', async () => {
     const m2 = await mgr.post('/api/games/missions', {
       prescription_id: rxId, mission_ref: 'mathfacts_m1', scheduled_for: todayYmd()
     });
@@ -227,7 +227,7 @@ describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کود�
     expect(fb.data.message).toBe('گرفتی!');
   });
 
-  it('گزارش درمانگر: خلاصهٔ محاسبه‌شده با دقت ۹۲.۳۱ (یک پاسخ نادرست عمدی) و سه‌ستارهٔ مرحله', async () => {
+  it('گزارش درمانگر: خلاصه محاسبه‌شده با دقت ۹۲.۳۱ (یک پاسخ نادرست عمدی) و سه‌ستاره مرحله', async () => {
     const rep = dataOf<{ sessions: { computed: { metrics: { metricId: string; value: number }[]; summary: { pct?: { accuracy?: number | null }; stage?: { stars: number; title_fa: string } } } }[] }>(
       await mgr.get(`/api/games/children/${studentId}/report`));
     expect(rep.sessions.length).toBeGreaterThan(0);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
   qa-browser-wave174-speed-attention.mjs — بازبینی مرورگری موج «سرعت و هماهنگی حرکتی + توجه و تمرکز»
-  چهار حکم کارفرما روی دستهٔ سرعت (روان‌سازی، وسط صفحه، زمان واکنش درست، گرافیک و مراحل) + حکم‌های ممیزی توجه:
-  ۱) رندر دقیقاً وسط صفحهٔ شش بازی خودی در ۳۹۰×۸۴۴ (الگوی موج ۱۶۱): دنبال‌رو، ردیابی ماهی، تصمیم دوگانه،
-     چراغ واکنش، نگهبان توجه، چالش ده ثانیه — مرکز صحنه == مرکز viewport با آستانهٔ سخت
+  چهار حکم کارفرما روی دسته سرعت (روان‌سازی، وسط صفحه، زمان واکنش درست، گرافیک و مراحل) + حکم‌های ممیزی توجه:
+  ۱) رندر دقیقاً وسط صفحه شش بازی خودی در ۳۹۰×۸۴۴ (الگوی موج ۱۶۱): دنبال‌رو، ردیابی ماهی، تصمیم دوگانه،
+     چراغ واکنش، نگهبان توجه، چالش ده ثانیه — مرکز صحنه == مرکز viewport با آستانه سخت
   ۲) تب مخفی: چالش ده ثانیه وسط شمارش بی‌ثبت به آغاز برمی‌گردد (اثبات رفتاری visibilitychange)
   ۳) وندور ریتم دوطرفه: طبل وکتور اطلس‌مانند روی پدها/دمو (بدون دست‌زدن به استخر محرک odd)
   ۴) وندور واکنش ساده: کنتراست متن پد waiting/active پس از تزریق F-B7
@@ -39,7 +39,7 @@ try {
     return page;
   };
 
-  /* ورود به اجرای وندور از کارت معرفی — دکمهٔ شروع برجستهٔ پین موج ۱۵۵ */
+  /* ورود به اجرای وندور از کارت معرفی — دکمه شروع برجسته پین موج ۱۵۵ */
   const startVendorExercise = async (page) => {
     const clicked = await page.evaluate(() => {
       const card = document.querySelector('.card.intro') || document.body;
@@ -70,7 +70,7 @@ try {
     mark(dx <= tolX && dy <= tolY, label + ': مرکز صحنه == مرکز viewport', `dx=${dx} dy=${dy} ${c.w}x${c.h}`);
   };
 
-  /* ---------- ۱) دنبال‌رو — رندر مرکز پردهٔ اجرا ---------- */
+  /* ---------- ۱) دنبال‌رو — رندر مرکز پرده اجرا ---------- */
   {
     const page = await newPage();
     await page.goto(`${BASE}/arcade/pursuit-rotor-fa/?bridge=qa-wave174-pr&ai=0&age=8`);
@@ -89,7 +89,7 @@ try {
     await page.waitForSelector('#ft-open .play-open__card');
     await page.click('#ft-start');
     await page.waitForTimeout(200);
-    await assertCenter(page, '#ft-stage', 'ردیابی ماهی: صحنهٔ برکه', 390, 844, 8, 14);
+    await assertCenter(page, '#ft-stage', 'ردیابی ماهی: صحنه برکه', 390, 844, 8, 14);
     const inStage = await page.evaluate(() => !!document.querySelector('#ft-stage #ft-progress'));
     mark(inStage, 'ردیابی ماهی: نوار پیشرفت چسبیده به صحنه', 'inStage=' + inStage);
     const barHidden = await page.evaluate(() => {
@@ -123,7 +123,7 @@ try {
     await page.close();
   }
 
-  /* ---------- ۴) چراغ واکنش — رندر مرکز (پایهٔ توجه) ---------- */
+  /* ---------- ۴) چراغ واکنش — رندر مرکز (پایه توجه) ---------- */
   {
     const page = await newPage();
     await page.goto(`${BASE}/arcade/alertness-fa/?bridge=qa-wave174-al&ai=0&age=8`);
@@ -135,7 +135,7 @@ try {
     await page.close();
   }
 
-  /* ---------- ۵) نگهبان توجه — رندر مرکز (پایهٔ توجه) ---------- */
+  /* ---------- ۵) نگهبان توجه — رندر مرکز (پایه توجه) ---------- */
   {
     const page = await newPage();
     await page.goto(`${BASE}/arcade/vigilance-fa/?bridge=qa-wave174-vg&ai=0&age=8`);
@@ -153,7 +153,7 @@ try {
     await page.waitForSelector('#c10-open');
     await page.click('#c10-start');
     await page.waitForTimeout(120);
-    await assertCenter(page, '.c10-board', 'چالش ده ثانیه: تختهٔ کرنومتر', 390, 844, 8, 14);
+    await assertCenter(page, '.c10-board', 'چالش ده ثانیه: تخته کرنومتر', 390, 844, 8, 14);
     await page.click('#c10-main');
     await page.waitForTimeout(400);
     const runningLabel = await page.textContent('#c10-main');
@@ -209,7 +209,7 @@ try {
         const pad = document.querySelector('.reaction-pad.waiting');
         return { color: getComputedStyle(pad).color, bg: getComputedStyle(pad).backgroundColor };
       });
-      mark(padProbe.color === 'rgb(69, 26, 3)', 'واکنش ساده: متن پد waiting تیرهٔ F-B7', padProbe.color + ' روی ' + padProbe.bg);
+      mark(padProbe.color === 'rgb(69, 26, 3)', 'واکنش ساده: متن پد waiting تیره F-B7', padProbe.color + ' روی ' + padProbe.bg);
     } catch (e) {
       mark(false, 'واکنش ساده: پد waiting دیده نشد', String(e).slice(0, 120));
     }
@@ -230,5 +230,5 @@ try {
 
 console.log('── QA مرورگری موج ۱۷۴ (سرعت + توجه) ──');
 for (const line of results) console.log(line);
-console.log(ok ? 'نتیجه: همهٔ نشان‌ها PASS' : 'نتیجه: ناکام — ردیف‌های FAIL بالا');
+console.log(ok ? 'نتیجه: همه نشان‌ها PASS' : 'نتیجه: ناکام — ردیف‌های FAIL بالا');
 process.exit(ok ? 0 : 1);

@@ -13,7 +13,7 @@ describe('SaveSessionNoteSchema (D7)', () => {
     expect(v.next_action).toBe('none');
   });
 
-  it('T2 — همهٔ مقادیر مجاز اقدام بعدی قبول می‌شوند', () => {
+  it('T2 — همه مقادیر مجاز اقدام بعدی قبول می‌شوند', () => {
     for (const v of NEXT_ACTION_VALUES) {
       expect(parse({ next_action: v }).next_action).toBe(v);
     }

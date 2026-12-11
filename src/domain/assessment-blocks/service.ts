@@ -115,7 +115,7 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
       actor: AuthContext
     ): Promise<AssessmentBlock[]> {
       if (input.endMinute <= input.startMinute) {
-        throw new ValidationError('پایان بازهٔ سنجش باید بعد از شروع آن باشد');
+        throw new ValidationError('پایان بازه سنجش باید بعد از شروع آن باشد');
       }
       const therapistIds = [...new Set(input.therapistIds)];
       if (therapistIds.length > 0) {
@@ -182,14 +182,14 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
       );
       if (!row) throw new NotFoundError('بلوک سنجش');
       if (row.version !== patch.version) {
-        throw new ConflictError('این بازهٔ سنجش همین الان توسط کاربر دیگری تغییر کرد.', row.version);
+        throw new ConflictError('این بازه سنجش همین الان توسط کاربر دیگری تغییر کرد.', row.version);
       }
 
       const date = patch.date ?? row.block_date;
       const startMinute = patch.startMinute ?? row.start_minute;
       const endMinute = patch.endMinute ?? row.end_minute;
       if (endMinute <= startMinute) {
-        throw new ValidationError('پایان بازهٔ سنجش باید بعد از شروع آن باشد');
+        throw new ValidationError('پایان بازه سنجش باید بعد از شروع آن باشد');
       }
       const prevIds = rowToBlock(row).therapistIds;
       const therapistIds = patch.staffId !== undefined ? [patch.staffId] : prevIds;
@@ -218,7 +218,7 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
           [id]
         );
         if (!fresh) throw new NotFoundError('بلوک سنجش');
-        throw new ConflictError('این بازهٔ سنجش همین الان توسط کاربر دیگری تغییر کرد.', fresh.version);
+        throw new ConflictError('این بازه سنجش همین الان توسط کاربر دیگری تغییر کرد.', fresh.version);
       }
       await audit.log({
         actorId: actor.staffId,

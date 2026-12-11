@@ -4,7 +4,7 @@ import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 import * as sd from './sdspan.js';
 
-// پوستهٔ Synapse-Dojo فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+// پوسته Synapse-Dojo فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
 const USE_SD = (() => {
   try {
     return new URLSearchParams(location.search).get('pres') === 'sd';
@@ -13,7 +13,7 @@ const USE_SD = (() => {
   }
 })();
 
-// واریانت صوتی echo فقط با &variant=echo — همان بانک/کلید سرور؛ فقط ارائهٔ شنیداری در child.
+// واریانت صوتی echo فقط با &variant=echo — همان بانک/کلید سرور؛ فقط ارائه شنیداری در child.
 const SD_VARIANT = (() => {
   try {
     return new URLSearchParams(location.search).get('variant') === 'echo' ? 'echo' : '';
@@ -154,9 +154,9 @@ export const intro = {
 };
 
 const SPAN_PRACTICE = {
-  step1: 'این عدد ۴ است؛ روی دکمهٔ ۴ لمس کن.',
+  step1: 'این عدد ۴ است؛ روی دکمه ۴ لمس کن.',
   step2: 'دو عدد می‌آیند؛ اول اولی، بعد دومی را به ترتیب وارد کن.',
-  success: 'آفرین! حافظهٔ عددی داری.',
+  success: 'آفرین! حافظه عددی داری.',
   retry: 'دوباره نگاه کن؛ اول عدد اول، بعد عدد دوم.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ عجله‌ای نیست.',
   practiceDone: 'تمرین تمام شد! حالا شبِ واقعی فانوس باز می‌شود.'

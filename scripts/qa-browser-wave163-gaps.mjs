@@ -1,7 +1,7 @@
 /* qa-browser-wave163-gaps.mjs — اثبات مرورگری موج ۱۶۳ (موبایل ۳۶۰×۷۴۰)
-   دو بازی تازهٔ میانهٔ §۸ سند ممیزی: بارگذاری پاک، صفحهٔ روشن در embed تیره (پینِ
-   همیشه‌روشن)، صحنهٔ اجرا/بایست، ارقام فارسی، صفر خطای کنسول واقعی؛ به‌همراه
-   بارگذاری سادهٔ هر دو صفحه بدون پارامتر. الگوی معماری: qa-browser-wave162-candidates.mjs
+   دو بازی تازه میانه §۸ سند ممیزی: بارگذاری پاک، صفحه روشن در embed تیره (پینِ
+   همیشه‌روشن)، صحنه اجرا/بایست، ارقام فارسی، صفر خطای کنسول واقعی؛ به‌همراه
+   بارگذاری ساده هر دو صفحه بدون پارامتر. الگوی معماری: qa-browser-wave162-candidates.mjs
    اجرا: node scripts/qa-browser-wave163-gaps.mjs */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -15,7 +15,7 @@ mkdirSync(SHOTS, { recursive: true });
 const URL_DARK = (slug) => `http://127.0.0.1:${PORT}/arcade/${slug}/?embed=1&theme=dark`;
 const URL_PLAIN = (slug) => `http://127.0.0.1:${PORT}/arcade/${slug}/`;
 
-/* نویز شبکهٔ بی‌اهمیت (favicon/دارایی شبکه) مثل قالب موج ۱۶۲ کنار گذاشته می‌شود */
+/* نویز شبکه بی‌اهمیت (favicon/دارایی شبکه) مثل قالب موج ۱۶۲ کنار گذاشته می‌شود */
 const NOISE_RE = /favicon|net::|Failed to load resource|ERR_(ABORTED|EMPTY_RESPONSE)/i;
 const FA_RE = /[\u06F0-\u06F9]/;
 
@@ -27,7 +27,7 @@ let pass = 0, fail = 0;
 function luminance(bg) {
   const m = (bg || '').match(/\d+/g) || [];
   if (m.length < 3) { return 0; }
-  /* درخشندگی نسبی تقریبی sRGB — قاعدهٔ مأموریت: > 0.5 یعنی روشن */
+  /* درخشندگی نسبی تقریبی sRGB — قاعده مأموریت: > 0.5 یعنی روشن */
   return (0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2])) / 255;
 }
 
@@ -80,12 +80,12 @@ try {
   const { ctx, page, res, errors } = await openPage(browser, URL_DARK('counting-boxes-fa'));
   const statusOk = res.status() === 200;
   const bg = await checkBackground(page);
-  const lightOk = bg.bodyLum > 0.5; /* قالب موج ۱۶۲: درخشندگی پس‌زمینهٔ بدنه؛ html شفاف است */
+  const lightOk = bg.bodyLum > 0.5; /* قالب موج ۱۶۲: درخشندگی پس‌زمینه بدنه؛ html شفاف است */
   const openOk = await page.locator('#cb-open').isVisible();
   const startOk = await page.locator('#cb-start').isVisible();
 
   await page.locator('#cb-start').click();
-  await page.waitForTimeout(1400); /* مشاهدهٔ مرحلهٔ ۱ (۸۰۰–۱۰۰۰ms) → فاز ورود شمارش */
+  await page.waitForTimeout(1400); /* مشاهده مرحله ۱ (۸۰۰–۱۰۰۰ms) → فاز ورود شمارش */
   const canvasBox = await page.locator('#cb-canvas').boundingBox();
   const sceneOk = await page.locator('#cb-canvas').isVisible()
     && !!canvasBox && canvasBox.width > 0 && canvasBox.height > 0
@@ -107,7 +107,7 @@ try {
   const { ctx, page, res, errors } = await openPage(browser, URL_DARK('challenge-10-seconds-fa'));
   const statusOk = res.status() === 200;
   const bg = await checkBackground(page);
-  const lightOk = bg.bodyLum > 0.5; /* قالب موج ۱۶۲: درخشندگی پس‌زمینهٔ بدنه؛ html شفاف است */
+  const lightOk = bg.bodyLum > 0.5; /* قالب موج ۱۶۲: درخشندگی پس‌زمینه بدنه؛ html شفاف است */
   const openOk = await page.locator('#c10-open').isVisible();
   const startOk = await page.locator('#c10-start').isVisible();
 
@@ -117,7 +117,7 @@ try {
   await page.locator('#c10-main').click(); /* شروع شمارش */
   await page.waitForTimeout(1500);
   const runningLabel = (await page.locator('#c10-main').textContent() || '').trim();
-  /* توقف — دکمهٔ اصلی در حالت اجرا تپش (animation) دارد؛ force برای پرش از بررسی پایداری */
+  /* توقف — دکمه اصلی در حالت اجرا تپش (animation) دارد؛ force برای پرش از بررسی پایداری */
   await page.locator('#c10-main').click({ force: true });
   await page.waitForTimeout(400);
 
@@ -144,7 +144,7 @@ try {
   record('case2 challenge-10-seconds-fa embed-dark', false, `exception: ${e}`);
 }
 
-/* ---------- حالت ۳ — بارگذاری سادهٔ هر دو صفحه بدون پارامتر ---------- */
+/* ---------- حالت ۳ — بارگذاری ساده هر دو صفحه بدون پارامتر ---------- */
 for (const slug of ['counting-boxes-fa', 'challenge-10-seconds-fa']) {
   try {
     const { ctx, page, res, errors } = await openPage(browser, URL_PLAIN(slug));

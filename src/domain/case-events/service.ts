@@ -333,7 +333,7 @@ function newTypeKey(): string {
 
 function assertNotSystemType(row: TypeRow, action: string): void {
   if (row.is_system === 1) {
-    throw new ConflictError(`این ابزار سیستمیِ باتری بالینی است و ${action} آن از پنل مجاز نیست — تغییر ملاک فقط با نسخهٔ جدید سامانه`);
+    throw new ConflictError(`این ابزار سیستمیِ باتری بالینی است و ${action} آن از پنل مجاز نیست — تغییر ملاک فقط با نسخه جدید سامانه`);
   }
 }
 
@@ -402,7 +402,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       typeId: SENSORY_CHIP_TYPE_ID,
       key: SENSORY_CHIP_KEY,
       title: 'چیپ غربالگری حسی — ثبت درمانگر',
-      description: 'سه مشاهدهٔ کوتاه حسی (صدا، نور، لمس و بافت) در سه سطح — ابزار میکروی دوکلیکی تب شناسایی؛ جایگزین ابزار استاندارد حسی نیست.',
+      description: 'سه مشاهده کوتاه حسی (صدا، نور، لمس و بافت) در سه سطح — ابزار میکروی دوکلیکی تب شناسایی؛ جایگزین ابزار استاندارد حسی نیست.',
       icon: 'گفت‌وگو',
       category: 'checklist',
       audience: 'family',
@@ -417,15 +417,15 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     return ensureTypeRow(READ_CORE_KEY, () => ({
       typeId: READ_CORE_TYPE_ID,
       key: READ_CORE_KEY,
-      title: 'چیپ هستهٔ خواندن — ثبت درمانگر',
-      description: 'پنج مؤلفهٔ هستهٔ خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — ابزار میکروی مرحلهٔ مهارت‌ها؛ پس از ثبت، پیشنهاد شرطی گام بعد بر پایهٔ الگوی مؤلفه‌ها ساخته می‌شود. جایگزین ارزیابی جامع خواندن نیست.',
+      title: 'چیپ هسته خواندن — ثبت درمانگر',
+      description: 'پنج مؤلفه هسته خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — ابزار میکروی مرحله مهارت‌ها؛ پس از ثبت، پیشنهاد شرطی گام بعد بر پایه الگوی مؤلفه‌ها ساخته می‌شود. جایگزین ارزیابی جامع خواندن نیست.',
       icon: 'آموزش',
       category: 'checklist',
       audience: 'family',
       fieldsJson: JSON.stringify(READ_CORE_FIELDS),
       bandsJson: JSON.stringify(READ_CORE_BANDS),
       subscalesJson: JSON.stringify(READ_CORE_SUBSCALES),
-      failMessage: 'ثبت type چیپ هستهٔ خواندن ممکن نشد'
+      failMessage: 'ثبت type چیپ هسته خواندن ممکن نشد'
     }));
   }
 
@@ -434,7 +434,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       typeId: REHAB_FX_TYPE_ID,
       key: REHAB_FX_KEY,
       title: 'ارزیابی عملکردی توانبخشی ذهنی — ثبت درمانگر',
-      description: 'شش حیطهٔ شناختی پایه (توجه پایدار، توجه انتخابی، حافظهٔ کاری، بازداری، انعطاف ذهنی، حل مسئله) با دادهٔ خام عددی و سطح راهنمای هر حیطه — آزمونِ درمانگر در مرکز حین جلسه؛ ملاک‌ها از معیار قبولی مهارت‌های چک‌لیست ۷ حیطه‌ای (رشدی-ملاکی). خط پایهٔ مسیر توانبخشی و مبنای مقایسهٔ جلسه‌به‌جلسه.',
+      description: 'شش حیطه شناختی پایه (توجه پایدار، توجه انتخابی، حافظه کاری، بازداری، انعطاف ذهنی، حل مسئله) با داده خام عددی و سطح راهنمای هر حیطه — آزمونِ درمانگر در مرکز حین جلسه؛ ملاک‌ها از معیار قبولی مهارت‌های چک‌لیست ۷ حیطه‌ای (رشدی-ملاکی). خط پایه مسیر توانبخشی و مبنای مقایسه جلسه‌به‌جلسه.',
       icon: 'شناختی',
       category: 'session',
       audience: 'staff',
@@ -658,7 +658,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         [id]
       );
       if ((used?.n ?? 0) > 0) {
-        throw new ConflictError('به این قالب رویداد ثبت شده — به‌جای حذف، غیرفعال‌سازی کنید (سابقهٔ پرونده حفظ می‌شود)');
+        throw new ConflictError('به این قالب رویداد ثبت شده — به‌جای حذف، غیرفعال‌سازی کنید (سابقه پرونده حفظ می‌شود)');
       }
       await db.execute(
         `UPDATE case_event_types SET deleted_at = ?, active = 0, updated_at = ? WHERE id = ?`,
@@ -842,12 +842,12 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       await assertStudent(studentId);
       const areaRaw = String(input.area ?? '').trim();
       if (!(areaRaw in PROBE_AREA_KEYS)) {
-        throw new ValidationError('حوزهٔ آزمون نامعتبر است — خواندن، نوشتن یا حساب');
+        throw new ValidationError('حوزه آزمون نامعتبر است — خواندن، نوشتن یا حساب');
       }
       const area = areaRaw as ProbeArea;
       const values = validateProbeValues(area, input.values);
       const typeRow = await loadTypeRowByKey(PROBE_AREA_KEYS[area]);
-      if (!typeRow) throw new ConflictError('ابزار آزمون عملکرد در کتابخانهٔ فرم نیست');
+      if (!typeRow) throw new ConflictError('ابزار آزمون عملکرد در کتابخانه فرم نیست');
       const type = typeRowToRecord(typeRow);
       const result = analyzeProbe(area, values);
       const payload = buildProbePayload(area, values, result);

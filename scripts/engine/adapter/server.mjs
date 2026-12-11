@@ -179,7 +179,7 @@ export function makeWebAssetsReader(publicDir) {
         if (e.name.startsWith('.')) continue;
         const abs = path.resolve(dir, e.name);
         if (!underBase(abs)) {
-          refused = 'مسیری بیرون از پوشهٔ public دیده شد';
+          refused = 'مسیری بیرون از پوشه public دیده شد';
           return;
         }
         if (e.isDirectory()) {
@@ -331,7 +331,7 @@ export async function startAdapterEngine(opts) {
 
   for (const url of bootUrlsOf(host, port)) log?.(`نشانی سرویس اصلی: ${url}`);
   if (host === '0.0.0.0' || host === '::') {
-    log?.('اگر از موبایل/دستگاه دیگر باز نشد: در فایروال ویندوز برای Node (یا پورت 8787) اجازهٔ ورودی بدهید');
+    log?.('اگر از موبایل/دستگاه دیگر باز نشد: در فایروال ویندوز برای Node (یا پورت 8787) اجازه ورودی بدهید');
   }
 
   return {

@@ -9,7 +9,7 @@ function bytesOf(s: string): Uint8Array {
   return new TextEncoder().encode(s);
 }
 
-describe('d1-store: چرخهٔ کامل بایت روی MockD1', () => {
+describe('d1-store: چرخه کامل بایت روی MockD1', () => {
   it('put → get → بازنویسی → delete → get null', async () => {
     const sql = createTestDb();
     const db = createDb(new MockD1(sql) as unknown as D1Database);

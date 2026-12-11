@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷.۵۷ (۱.۲۷.۷۱)', () => {
+describe('پوسته کلاسیک پروفایل — بازگشت به ۱.۲۷.۵۷ (۱.۲۷.۷۱)', () => {
   const view = read('public/assets/js/views/student-profile.js');
   const viewsCss = read('public/assets/css/views.css');
 
@@ -30,7 +30,7 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
     expect(view).not.toContain('RAIL_SHORT_LABEL');
   });
 
-  it('③ dispatch نقشهٔ رندر — بدون رجیستری و بدون ماژول ایستگاه', () => {
+  it('③ dispatch نقشه رندر — بدون رجیستری و بدون ماژول ایستگاه', () => {
     for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab', 'info: renderInfoTabContent', 'timeline: renderTimelineTabContent'])
       expect(view).toContain(k);
     expect(view).toContain('(renderer ?? buildStoryTab)(content);');
@@ -40,7 +40,7 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
       expect(view).not.toContain(sym);
   });
 
-  it('④ دیپ‌لینک کلاسیک ?tab=/?filter= — followups فیلتر تاریخچه می‌شود؛ برگهٔ جلسه خانهٔ خودش را دارد', () => {
+  it('④ دیپ‌لینک کلاسیک ?tab=/?filter= — followups فیلتر تاریخچه می‌شود؛ برگه جلسه خانه خودش را دارد', () => {
     expect(view).toContain('const requestedTab = ctx.query?.tab;');
     expect(view).toContain('const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === \'followups\' ? \'followups\' : null);');
     expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
@@ -48,7 +48,7 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
     expect(view).toContain("...(sheet ? [sheet] : []),");
   });
 
-  it('⑤ CSS: خانوادهٔ کلاسیک هست و خانواده‌های میانی پاک‌اند + پولیش ۱.۲۷.۷۰ حفظ', () => {
+  it('⑤ CSS: خانواده کلاسیک هست و خانواده‌های میانی پاک‌اند + پولیش ۱.۲۷.۷۰ حفظ', () => {
     expect(viewsCss).toContain('.tabs {');
     expect(viewsCss).toContain('.next-action {');
     expect(viewsCss).toContain('.profile-head {');

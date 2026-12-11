@@ -19,7 +19,7 @@ const CLEAN: QualityInput = {
 };
 
 describe('ماتریس سناریو ← پرچم (قواعد شفاف §۷)', () => {
-  it('جلسهٔ تمیز: explainable با پرچم all_clear', () => {
+  it('جلسه تمیز: explainable با پرچم all_clear', () => {
     const q = assessQuality(CLEAN);
     expect(q.verdict).toBe('explainable');
     expect(q.flags[0].rule).toBe('all_clear');
@@ -27,7 +27,7 @@ describe('ماتریس سناریو ← پرچم (قواعد شفاف §۷)', ()
     expect(q.thresholds).toEqual(DEFAULT_QUALITY_THRESHOLDS);
   });
 
-  it('جلسهٔ ناقص (تکمیل <۶۰٪) → incomplete_or_invalid با دلیل عددی', () => {
+  it('جلسه ناقص (تکمیل <۶۰٪) → incomplete_or_invalid با دلیل عددی', () => {
     const q = assessQuality({ ...CLEAN, done_items: 10 });
     expect(q.verdict).toBe('incomplete_or_invalid');
     expect(q.flags.some((f) => f.rule === 'completion' && f.detail.includes('42'))).toBe(true);
@@ -85,7 +85,7 @@ describe('ماتریس سناریو ← پرچم (قواعد شفاف §۷)', ()
     expect(q.flags.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('بدون دادهٔ مکث کلاینت (null): قاعدهٔ مکث ساکن می‌ماند — صفرِ ساختگی ندارد', () => {
+  it('بدون داده مکث کلاینت (null): قاعده مکث ساکن می‌ماند — صفرِ ساختگی ندارد', () => {
     const q = assessQuality({ ...CLEAN, pause_count: null, pause_total_ms: null });
     expect(q.flags.some((f) => f.rule === 'pause_total')).toBe(false);
   });
@@ -98,13 +98,13 @@ describe('ممنوعیت نتیجه‌گیری شناختی — گیت متنی'
     { ...CLEAN, validity: 'invalid' }
   ];
 
-  it('هیچ پرچم/حکمی واژهٔ ممنوع لحن یا برچسب شناختی دارد', () => {
+  it('هیچ پرچم/حکمی واژه ممنوع لحن یا برچسب شناختی دارد', () => {
     const COGNITIVE_LABELS = ['ADHD', 'بیش‌فعال', 'اوتیسم', 'اختلال', 'تشخیص', 'ضعف', 'ناتوان', 'کم‌هوش', 'تنبل'];
     for (const s of scenarios) {
       const q = assessQuality(s);
       const text = JSON.stringify(q);
       for (const w of FORBIDDEN_TEXT_PATTERNS) {
-        expect(text.includes(w), `واژهٔ ممنوع «${w}» در خروجی کیفیت`).toBe(false);
+        expect(text.includes(w), `واژه ممنوع «${w}» در خروجی کیفیت`).toBe(false);
       }
       for (const w of COGNITIVE_LABELS) {
         expect(text.includes(w), `برچسب شناختی «${w}» در خروجی کیفیت ممنوع است`).toBe(false);
@@ -112,7 +112,7 @@ describe('ممنوعیت نتیجه‌گیری شناختی — گیت متنی'
     }
   });
 
-  it('پرچم‌ها رفتار داده را توصیف می‌کنند، نه کودک را — همهٔ جزئیات عدد یا ثبت دارند', () => {
+  it('پرچم‌ها رفتار داده را توصیف می‌کنند، نه کودک را — همه جزئیات عدد یا ثبت دارند', () => {
     const q = assessQuality({ ...CLEAN, premature_total: 12 });
     const f = q.flags.find((x) => x.rule === 'premature_ratio')!;
     expect(f.detail).toMatch(/پاسخ زودتر از محرک/);

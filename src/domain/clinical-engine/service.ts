@@ -721,7 +721,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
     if (!targetKey) throw new ValidationError('هدف انتخابی لازم است — این قالب هدف پیش‌فرض ندارد');
     const target = targetOf(targetKey);
-    if (!target) throw new ValidationError('هدف انتخابی در فهرست شناخته‌شدهٔ سامانه نیست');
+    if (!target) throw new ValidationError('هدف انتخابی در فهرست شناخته‌شده سامانه نیست');
 
     const events = await loadEvidenceEvents(studentId);
     const result = runInference(events, { now });
@@ -808,7 +808,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       case 'edit':
         newStatus = 'reviewed';
         if (!input.targetKey) throw new ValidationError('اصلاح فرضیه بدون هدف جدید مجاز نیست');
-        if (!targetOf(input.targetKey)) throw new ValidationError('هدف جدید در فهرست شناخته‌شدهٔ سامانه نیست');
+        if (!targetOf(input.targetKey)) throw new ValidationError('هدف جدید در فهرست شناخته‌شده سامانه نیست');
         changes.target_key = { from: row.target_key, to: input.targetKey };
         targetKey = input.targetKey;
         break;
@@ -925,7 +925,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   async function upsertPathTemplate(input: PathTemplateUpsertInput, actor: AuthContext): Promise<PathwayTemplateSummary> {
     const key = input.key.trim();
     if (!PATHWAY_TEMPLATE_KEY_RE.test(key)) {
-      throw new ValidationError('کلید قالب باید ۴ تا ۶۰ نویسهٔ لاتین کوچک، رقم یا خط تیره باشد');
+      throw new ValidationError('کلید قالب باید ۴ تا ۶۰ نویسه لاتین کوچک، رقم یا خط تیره باشد');
     }
     const existing = await db.queryOne<TemplateRow>(
       `SELECT * FROM pathway_templates WHERE key = ?`,
@@ -947,7 +947,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       : existing?.protocol ?? null;
     const targetKey = input.targetKey !== undefined ? parseText(input.targetKey, 40) : existing?.target_key ?? null;
     if (targetKey && !targetOf(targetKey)) {
-      throw new ValidationError('هدف پیش‌فرض در فهرست شناخته‌شدهٔ سامانه نیست');
+      throw new ValidationError('هدف پیش‌فرض در فهرست شناخته‌شده سامانه نیست');
     }
     const steps = input.steps !== undefined ? sanitizeTemplateSteps(input.steps) : parseJson<PathwayTemplateStep[]>(existing?.steps ?? '[]', []);
     const sessions = input.sessions !== undefined
@@ -1005,7 +1005,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
     if (row.status === 'closed') {
-      throw new ConflictError('مسیر بسته‌شده جلسهٔ جدید نمی‌پذیرد');
+      throw new ConflictError('مسیر بسته‌شده جلسه جدید نمی‌پذیرد');
     }
     const count = await db.queryOne<{ n: number }>(
       `SELECT COUNT(*) AS n FROM pathway_sessions WHERE pathway_id = ?`,
@@ -1046,7 +1046,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
     );
-    if (!session) throw new NotFoundError('جلسهٔ برنامه');
+    if (!session) throw new NotFoundError('جلسه برنامه');
 
     const nextTitle = input.title !== undefined && input.title !== null
       ? (input.title.trim() ? input.title.trim().slice(0, PATHWAY_SESSION_TITLE_MAX) : session.title)
@@ -1099,7 +1099,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
     );
-    if (!session) throw new NotFoundError('جلسهٔ برنامه');
+    if (!session) throw new NotFoundError('جلسه برنامه');
     await db.execute(`DELETE FROM pathway_sessions WHERE id = ?`, [sessionId]);
     await audit.log({
       actorId: actor.staffId,
@@ -1123,14 +1123,14 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       [pathId]
     );
     if (orderedIds.length !== sessions.length) {
-      throw new ValidationError('فهرست ترتیب باید شامل همهٔ جلسات مسیر باشد');
+      throw new ValidationError('فهرست ترتیب باید شامل همه جلسات مسیر باشد');
     }
     if (new Set(orderedIds).size !== orderedIds.length) {
-      throw new ValidationError('شناسهٔ تکراری در فهرست ترتیب مجاز نیست');
+      throw new ValidationError('شناسه تکراری در فهرست ترتیب مجاز نیست');
     }
     const byId = new Map(sessions.map((s) => [s.id, s]));
     for (const id of orderedIds) {
-      if (!byId.has(id)) throw new NotFoundError('جلسهٔ برنامه');
+      if (!byId.has(id)) throw new NotFoundError('جلسه برنامه');
     }
     const beforeOrder = [...sessions].sort((a, b) => a.ord - b.ord).map((s) => s.id);
     const changed = orderedIds.some((id, i) => beforeOrder[i] !== id);
@@ -1182,7 +1182,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         `SELECT id FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
         [input.sessionId, pathId]
       );
-      if (!session) throw new NotFoundError('جلسهٔ برنامه');
+      if (!session) throw new NotFoundError('جلسه برنامه');
     }
     let takenAt = iso();
     if (input.takenAt) {
@@ -1287,7 +1287,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
           `SELECT id FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
           [input.sessionId, pathId]
         );
-        if (!session) throw new NotFoundError('جلسهٔ برنامه');
+        if (!session) throw new NotFoundError('جلسه برنامه');
         nextSessionId = input.sessionId;
       }
     }
@@ -1321,7 +1321,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const startAt = query.from ? tehranDayRange(query.from).start : null;
     const endAt = query.to ? tehranDayRange(query.to).end : null;
     if (startAt && endAt && startAt > endAt) {
-      throw new ValidationError('بازهٔ گزارش نامعتبر است — تاریخ «از» بعد از «تا» است');
+      throw new ValidationError('بازه گزارش نامعتبر است — تاریخ «از» بعد از «تا» است');
     }
     const conds = ['pathway_id = ?'];
     const params: string[] = [pathId];
@@ -1755,7 +1755,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
     const base = deps.publicBaseUrl?.trim() || null;
-    if (!base) throw new ValidationError('آدرس عمومی سامانه (PUBLIC_BASE_URL) تنظیم نشده است — ساخت پیوند برگهٔ خانواده ممکن نیست.');
+    if (!base) throw new ValidationError('آدرس عمومی سامانه (PUBLIC_BASE_URL) تنظیم نشده است — ساخت پیوند برگه خانواده ممکن نیست.');
     const { token, expiresAt } = await mintFamilySheetToken(studentId, secret);
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }

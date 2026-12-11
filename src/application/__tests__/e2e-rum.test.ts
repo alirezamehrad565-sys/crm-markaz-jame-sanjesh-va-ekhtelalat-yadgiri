@@ -46,7 +46,7 @@ describe('RUM — نوشتن عمومی /public/rum', () => {
     expect(res.status).toBe(200);
   });
 
-  it('سنجهٔ ناشناخته → ۴۰۰ VALIDATION_ERROR', async () => {
+  it('سنجه ناشناخته → ۴۰۰ VALIDATION_ERROR', async () => {
     const res = await anon.post('/public/rum', { events: [validEvent({ metric: 'SPAM' })] });
     expect(res.status).toBe(400);
     expect((res.body as { error: string }).error).toBe('VALIDATION_ERROR');
@@ -104,7 +104,7 @@ describe('RUM — جمع‌بندی /api/rum/summary', () => {
     expect(lcp?.poor_share).toBe(0.5);
   });
 
-  it('پنجرهٔ روزها گیره دارد — ۰→۱ و ۹۹۹→۹۰', async () => {
+  it('پنجره روزها گیره دارد — ۰→۱ و ۹۹۹→۹۰', async () => {
     const mgr = await asRole(A, 'manager');
     const low = await mgr.get('/api/rum/summary?days=0');
     expect(dataOf<{ window_days: number }>(low).window_days).toBe(1);
@@ -126,7 +126,7 @@ describe('RUM — جمع‌بندی /api/rum/summary', () => {
 });
 
 describe('RUM — توابع محض', () => {
-  it('صدک: آرایهٔ تهی صفر، میانهٔ فرد، درون‌یابی زوج', () => {
+  it('صدک: آرایه تهی صفر، میانه فرد، درون‌یابی زوج', () => {
     expect(percentile([], 0.75)).toBe(0);
     expect(percentile([1, 2, 3], 0.5)).toBe(2);
     expect(percentile([1000, 2000, 3000, 4000], 0.5)).toBe(2500);
@@ -134,7 +134,7 @@ describe('RUM — توابع محض', () => {
     expect(percentile([5], 0.9)).toBe(5);
   });
 
-  it('محدودکنندهٔ نرخ: پنجره پر می‌شود و با گذر زمان ریست می‌شود', () => {
+  it('محدودکننده نرخ: پنجره پر می‌شود و با گذر زمان ریست می‌شود', () => {
     const limiter = makeRateLimiter(2, 60_000);
     expect(limiter.allow()).toBe(true);
     expect(limiter.allow()).toBe(true);

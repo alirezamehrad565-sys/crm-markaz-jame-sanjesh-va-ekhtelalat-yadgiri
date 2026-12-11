@@ -81,7 +81,7 @@ function blobSvg(hex) {
 }
 
 function wordCardSvg(word, hex, inkFa) {
-  return '<svg class="play-stroop__card" viewBox="0 0 160 92" role="img" aria-label="واژهٔ ' + esc(word) + ' با جوهرِ ' + esc(inkFa) + '">' +
+  return '<svg class="play-stroop__card" viewBox="0 0 160 92" role="img" aria-label="واژه ' + esc(word) + ' با جوهرِ ' + esc(inkFa) + '">' +
     '<rect x="3" y="3" width="154" height="86" rx="18" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"/>' +
     '<text x="80" y="58" text-anchor="middle" font-size="34" font-weight="700" fill="' + hex + '" style="font-family:inherit">' + esc(word) + '</text>' +
     '</svg>';
@@ -106,10 +106,10 @@ export function stroopMarkup(item) {
     '<div class="play-stroop__trickrow">' + tricksterSvg() +
       '<p class="play-stroop__prompt">' + prompt + '</p>' +
     '</div>' +
-    '<div class="play-stroop__word" style="color:' + ink.hex + '" role="img" aria-label="واژهٔ ' + esc(word) +
+    '<div class="play-stroop__word" style="color:' + ink.hex + '" role="img" aria-label="واژه ' + esc(word) +
       ' نوشته‌شده با جوهرِ ' + esc(ink.fa) + '">' + esc(word) + '</div>' +
     '<div class="play-stroop__options" style="--stroop-cols:' + colsFor(opts.length) +
-      '" aria-label="' + faNum(opts.length) + ' لکهٔ رنگ">' +
+      '" aria-label="' + faNum(opts.length) + ' لکه رنگ">' +
       opts.map((k, i) => optionBtn(k, i)).join('') +
     '</div>' +
     '</div>';

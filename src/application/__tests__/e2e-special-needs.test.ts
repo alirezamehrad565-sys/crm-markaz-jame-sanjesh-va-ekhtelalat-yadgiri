@@ -226,7 +226,7 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     expect(body.metrics.admitted).toBe(0);
   });
 
-  it('overview — ۴۰۴ برای مدرسهٔ ناشناخته', async () => {
+  it('overview — ۴۰۴ برای مدرسه ناشناخته', async () => {
     expect((await mgr.get('/api/schools/99999999-9999-9999-9999-999999999999/overview')).status).toBe(404);
   });
 });

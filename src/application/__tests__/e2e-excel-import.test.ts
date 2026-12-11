@@ -73,10 +73,10 @@ describe('درون‌ریزی اکسل — اعتبارسنجی مدارس', () 
     manager = await asRole(A, 'manager');
   });
 
-  it('سطر تازه «افزودن» و مدرسهٔ موجود (نام هم‌نرمال) «ویرایش» است؛ ارقام فارسی نرمال می‌شود', async () => {
+  it('سطر تازه «افزودن» و مدرسه موجود (نام هم‌نرمال) «ویرایش» است؛ ارقام فارسی نرمال می‌شود', async () => {
     const res = await manager.post('/api/import/schools/validate', {
       rows: [
-        { name: 'دبستان نمونهٔ نو', kind: 'مهدکودک', phone: '۰۲۱-۱۲۳۴۵۶۷۸', code: '۴۴۹۹۰۰۱۰' },
+        { name: 'دبستان نمونه نو', kind: 'مهدکودک', phone: '۰۲۱-۱۲۳۴۵۶۷۸', code: '۴۴۹۹۰۰۱۰' },
         { name: 'دبستان شهید مطهری', phone: '02199998877' },
         { name: 'دبستان  شهید  مطهری' }
       ]
@@ -114,7 +114,7 @@ describe('درون‌ریزی اکسل — اعتبارسنجی مدارس', () 
     expect(v.summary.error).toBe(5);
   });
 
-  it('تعارض کد مدرسه با مدرسهٔ دیگر خطا می‌گیرد', async () => {
+  it('تعارض کد مدرسه با مدرسه دیگر خطا می‌گیرد', async () => {
     await manager.post('/api/schools', { name: 'مدرسه صاحب کد', code: '887766554' });
     const res = await manager.post('/api/import/schools/validate', {
       rows: [{ name: 'مدرسه دیگر', code: '887766554' }]
@@ -124,14 +124,14 @@ describe('درون‌ریزی اکسل — اعتبارسنجی مدارس', () 
     expect(v.rows[0].errors.join(' ')).toContain('قبلاً برای «مدرسه صاحب کد»');
   });
 
-  it('محدودیت سطر: بیش از ۵۰۰ ردیف ۴۰۰ و آرایهٔ خالی ۴۰۰ است', async () => {
+  it('محدودیت سطر: بیش از ۵۰۰ ردیف ۴۰۰ و آرایه خالی ۴۰۰ است', async () => {
     const many = Array.from({ length: 501 }, (_, i) => ({ name: `مدرسه شماره ${i}` }));
     expect((await manager.post('/api/import/schools/validate', { rows: many })).status).toBe(400);
     expect((await manager.post('/api/import/schools/validate', { rows: [] })).status).toBe(400);
   });
 });
 
-describe('درون‌ریزی اکسل — ثبت مدارس (upsert + خانهٔ خالی)', () => {
+describe('درون‌ریزی اکسل — ثبت مدارس (upsert + خانه خالی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
 
@@ -177,14 +177,14 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
     manager = await asRole(A, 'manager');
   });
 
-  it('اعتبارسنجی: افزودن/ویرایش (مدرسهٔ seed)، ارقام فارسی تلفن، مدرسهٔ ناشناخته، تکرار درون فایل', async () => {
+  it('اعتبارسنجی: افزودن/ویرایش (مدرسه seed)، ارقام فارسی تلفن، مدرسه ناشناخته، تکرار درون فایل', async () => {
     await manager.post('/api/classes', { school_id: '10000000-0000-0000-0000-000000000001', name: 'چهارم ب', teacher_name: 'خانم اکبری', teacher_phone: '09131112233' });
 
     const res = await manager.post('/api/import/school-classes/validate', {
       rows: [
         { school: 'دبستان شهید مطهری', class_name: 'پنجم الف', teacher_name: 'خانم رضایی', teacher_phone: '۰۹۱۳۱۲۳۴۵۶۷' },
         { school: 'دبستان  شهید مطهری', class_name: 'چهارم ب' },
-        { school: 'مدرسهٔ ناموجود', class_name: 'اول الف' },
+        { school: 'مدرسه ناموجود', class_name: 'اول الف' },
         { school: '', class_name: 'اول ب' },
         { school: 'دبستان شهید مطهری', class_name: '' },
         { school: 'دبستان شهید مطهری', class_name: 'پ', teacher_phone: 'تلفن معلوم نیست' },
@@ -211,7 +211,7 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
     expect((await therapist.post('/api/import/school-classes/commit', { rows: [{ school: 'م', class_name: 'ک' }] })).status).toBe(403);
   });
 
-  it('ثبت: افزودن با تلفن نرمال‌شده، ویرایش با خانهٔ خالی (حفظ معلم)، فعال‌سازی دوبارهٔ کلاس غیرفعال، audit', async () => {
+  it('ثبت: افزودن با تلفن نرمال‌شده، ویرایش با خانه خالی (حفظ معلم)، فعال‌سازی دوباره کلاس غیرفعال، audit', async () => {
     const made = dataOf<{ id: string }>(await manager.post('/api/classes', { school_id: '10000000-0000-0000-0000-000000000001', name: 'سوم ت', teacher_name: 'خانم سعیدی', teacher_phone: '09135556677' }));
     expect((await manager.post(`/api/classes/${made.id}/deactivate`)).status).toBe(200);
 
@@ -220,7 +220,7 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
         { school: 'دبستان شهید مطهری', class_name: 'پنجم الف', teacher_name: 'خانم رضایی', teacher_phone: '۰۹۱۳۱۲۳۴۵۶۷' },
         { school: 'دبستان شهید مطهری', class_name: 'چهارم ب', teacher_name: 'خانم اکبری‌نژاد' },
         { school: 'دبستان شهید مطهری', class_name: 'سوم ت' },
-        { school: 'مدرسهٔ ناموجود', class_name: 'اول الف' }
+        { school: 'مدرسه ناموجود', class_name: 'اول الف' }
       ]
     });
     expect(res.status).toBe(200);
@@ -259,9 +259,9 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
   it('اعتبارسنجی: تاریخ شمسی/فشرده، وضعیت فارسی، خطای بازه و تاریخ نامعتبر (اسفند ۳۰ سال غیرکابیسه)', async () => {
     const res = await manager.post('/api/import/clearbook-plans/validate', {
       rows: [
-        { title: 'هفتهٔ اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
+        { title: 'هفته اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
         { title: 'فاز فشرده', from_date: '14040801' },
-        { title: 'بازهٔ وارونه', from_date: '1404/07/10', to_date: '1404/07/01' },
+        { title: 'بازه وارونه', from_date: '1404/07/10', to_date: '1404/07/01' },
         { title: 'تاریخ نامعتبر', from_date: '1404/12/30' },
         { title: 'ماه نامعتبر', from_date: '1404/13/01' }
       ]
@@ -290,8 +290,8 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
     const res = await manager.post('/api/import/clearbook-plans/commit', {
       rows: [
         { title: 'فاز پیش از اکسل', from_date: '1404/07/01', to_date: '1404/07/07', status: 'تکمیل' },
-        { title: 'هفتهٔ اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
-        { title: 'آبان — غربالگری', from_date: '14040801', admin_actions: 'بخشنامهٔ غربالگری' }
+        { title: 'هفته اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
+        { title: 'آبان — غربالگری', from_date: '14040801', admin_actions: 'بخشنامه غربالگری' }
       ]
     });
     expect(res.status).toBe(200);
@@ -304,7 +304,7 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
     expect(edited.toDate).toBe(MEHR_7_1404);
     expect(edited.status).toBe('done');
 
-    const mehr = plans.find((p) => p.title === 'هفتهٔ اول مهر')!;
+    const mehr = plans.find((p) => p.title === 'هفته اول مهر')!;
     expect(mehr.fromDate).toBe(MEHR_1_1404);
     expect(mehr.toDate).toBe(MEHR_7_1404);
     expect(mehr.status).toBe('active');
@@ -312,7 +312,7 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
 
     const aban = plans.find((p) => p.title === 'آبان — غربالگری')!;
     expect(aban.fromDate).toBe(ABAN_1_1404);
-    expect(aban.adminActions).toBe('بخشنامهٔ غربالگری');
+    expect(aban.adminActions).toBe('بخشنامه غربالگری');
     expect(aban.sortOrder).toBeGreaterThan(edited.sortOrder);
 
     const audits = A.sql.prepare(`SELECT action FROM audit_log WHERE action LIKE 'import.%'`).all() as unknown as AuditRow[];

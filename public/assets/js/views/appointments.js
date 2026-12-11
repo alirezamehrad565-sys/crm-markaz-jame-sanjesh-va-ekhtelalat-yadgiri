@@ -121,7 +121,7 @@ export function dropTargetStaff(colStaff, fromStaffId) {
 export function undoCopyMessage(removed, blocked) {
   if (blocked > 0) {
     return {
-      message: `${fa(removed)} نوبت برگردانده شد — ${fa(blocked)} نوبت به دلیل سابقهٔ جلسه (گزارش، یادداشت یا ارجاع) دست‌نخورده ماند`,
+      message: `${fa(removed)} نوبت برگردانده شد — ${fa(blocked)} نوبت به دلیل سابقه جلسه (گزارش، یادداشت یا ارجاع) دست‌نخورده ماند`,
       type: 'warning',
       ttl: 8000
     };
@@ -332,7 +332,7 @@ export async function renderAppointments(container, ctx = {}) {
   }
 
   const staffSelect = isTherapist
-    ? el('span', { class: 'badge badge--neutral', style: { padding: 'var(--sp-2) var(--sp-3)' } }, `برنامهٔ من — ${staffName(session.user.staffId)}`)
+    ? el('span', { class: 'badge badge--neutral', style: { padding: 'var(--sp-2) var(--sp-3)' } }, `برنامه من — ${staffName(session.user.staffId)}`)
     : state.therapistList.length > 5
       ? buildStaffDropdown()
       : (staffChipsRoot = el(
@@ -464,7 +464,7 @@ export async function renderAppointments(container, ctx = {}) {
         emptyState({
           iconName: 'calendar',
           title: isDayNow ? 'امروز نوبتی ثبت نشده' : 'در این هفته نوبتی ثبت نشده',
-          hint: 'بازه را جابه‌جا کنید یا از دکمهٔ «نوبت جدید» نوار بالا استفاده کنید.',
+          hint: 'بازه را جابه‌جا کنید یا از دکمه «نوبت جدید» نوار بالا استفاده کنید.',
           ...(isSupervisor ? {} : { actionLabel: 'نوبت جدید', onAction: () => openCreateModal(container) })
         })
       );
@@ -589,12 +589,12 @@ function commCard(weekAppts) {
     }
   }
   if (rows.length === 0) {
-    return emptyState({ iconName: 'phone', title: 'این هفته جلسه‌ای ندارید', hint: 'با ثبت نوبت، ارتباط سریع با خانوادهٔ همان دانش‌آموز این‌جا می‌آید.' });
+    return emptyState({ iconName: 'phone', title: 'این هفته جلسه‌ای ندارید', hint: 'با ثبت نوبت، ارتباط سریع با خانواده همان دانش‌آموز این‌جا می‌آید.' });
   }
   return card({
     title: 'ارتباط با دانش‌آموز و خانواده',
     icon: 'phone',
-    hint: el('span', { class: 'cell-sub' }, `${fa(rows.length)} دانش‌آموز جلسهٔ این هفته را دارند — تماس با ولیّ، تکلیف و پروندهٔ هر کدام این‌جاست`),
+    hint: el('span', { class: 'cell-sub' }, `${fa(rows.length)} دانش‌آموز جلسه این هفته را دارند — تماس با ولیّ، تکلیف و پرونده هر کدام این‌جاست`),
     body: el(
       'div',
       { class: 'comm-list' },
@@ -883,7 +883,7 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
         version: payload.version
       });
       toast(
-        `بازهٔ سنجش به ${fa(minuteToLabel(snapped))} جابه‌جا شد${targetStaff ? ` — درمانگر: ${staffName(targetStaff)}` : ''}`,
+        `بازه سنجش به ${fa(minuteToLabel(snapped))} جابه‌جا شد${targetStaff ? ` — درمانگر: ${staffName(targetStaff)}` : ''}`,
         'success'
       );
       await reloadBlocks();
@@ -1057,7 +1057,7 @@ function openAssessmentBlockModal(container) {
   formModal({
     title: 'نوبت سنجش — رزرو بازه',
     wide: true,
-    submitLabel: 'ثبت بازهٔ سنجش',
+    submitLabel: 'ثبت بازه سنجش',
     fields: [
       { name: 'date', label: 'تاریخ', type: 'jalali-date', required: true, value: defaultYmd },
       { name: 'start', label: 'از ساعت', type: 'select', required: true, options: gridTimes('06:00', '21:45').map((t) => ({ value: t, label: fa(t) })), value: '10:00' },
@@ -1081,7 +1081,7 @@ function openAssessmentBlockModal(container) {
       toast(
         cards > 1
           ? `${fa(cards)} کارت نوبت سنجش ثبت شد — برای هر درمانگر یک کارت مستقل روی تقویم نشست`
-          : 'بازهٔ سنجش رزرو شد — در این زمان ثبت نوبتِ همکاران بسته است',
+          : 'بازه سنجش رزرو شد — در این زمان ثبت نوبتِ همکاران بسته است',
         'success'
       );
       await reloadBlocks();
@@ -1133,9 +1133,9 @@ function openAssessmentBlockDetailModal(blockId) {
     class: 'textarea',
     rows: 3,
     maxlength: 500,
-    placeholder: 'جزئیات بازهٔ سنجش (اختیاری — مثلاً ابزار، نام ارزیاب یا مهدکودک مبدأ)…',
+    placeholder: 'جزئیات بازه سنجش (اختیاری — مثلاً ابزار، نام ارزیاب یا مهدکودک مبدأ)…',
     style: { width: '100%', resize: 'vertical', minHeight: '56px' },
-    'aria-label': 'جزئیات بازهٔ سنجش'
+    'aria-label': 'جزئیات بازه سنجش'
   });
   noteTa.value = b.note ?? '';
 
@@ -1147,7 +1147,7 @@ function openAssessmentBlockDetailModal(blockId) {
       try {
         const res = await api.patch(`/api/assessment-blocks/${b.id}`, { note: noteTa.value || null, version: b.version });
         Object.assign(b, res.data);
-        toast('جزئیات بازهٔ سنجش ذخیره شد', 'success', 2200);
+        toast('جزئیات بازه سنجش ذخیره شد', 'success', 2200);
       } catch (err) {
         toastError(err);
         btn.disabled = false;
@@ -1179,14 +1179,14 @@ function openAssessmentBlockDetailModal(blockId) {
             class: 'btn btn--danger',
             onclick: async () => {
               if (!(await confirmModal({
-                title: 'حذف بازهٔ سنجش',
+                title: 'حذف بازه سنجش',
                 message: 'این بازه آزاد می‌شود و همکاران می‌توانند دوباره در آن نوبت بگیرند.',
                 confirmLabel: 'حذف کن',
                 danger: true
               }))) return;
               try {
                 await api.del(`/api/assessment-blocks/${b.id}`);
-                toast('بازهٔ سنجش حذف شد — کارت از تقویم برداشته شد', 'success');
+                toast('بازه سنجش حذف شد — کارت از تقویم برداشته شد', 'success');
                 closeRoot();
                 await reloadBlocks();
                 await VIEW?.refreshGrid?.();
@@ -1194,7 +1194,7 @@ function openAssessmentBlockDetailModal(blockId) {
                 toastError(err);
               }
             }
-          }, icon('trash', 16), 'حذف بازهٔ سنجش')
+          }, icon('trash', 16), 'حذف بازه سنجش')
         : null
     ].filter(Boolean)
   });
@@ -1461,7 +1461,7 @@ async function openDetailModal(appointmentId) {
               href: `#/students/${s.studentId}`,
               class: 'cell-main',
               style: { fontSize: 'var(--fs-sm)', color: 'var(--text-1)', textDecoration: 'none' },
-              title: 'مشاهده پروندهٔ دانش‌آموز',
+              title: 'مشاهده پرونده دانش‌آموز',
               onclick: () => close()
             }, state.studentNames.get(s.studentId) ?? s.studentId),
             el('span', { style: { marginInlineStart: 'auto' } },
@@ -1526,7 +1526,7 @@ async function openDetailModal(appointmentId) {
     const filtered = addPool.filter((s) => !existing.has(s.id) && (!q || `${s.firstName} ${s.lastName}`.includes(q)));
     addList.replaceChildren(
       ...(filtered.length === 0
-        ? [el('div', { style: { padding: 'var(--sp-2)', color: 'var(--text-3)', fontSize: 'var(--fs-sm)' } }, q ? 'دانش‌آموزی با این نام پیدا نشد — عبارت جستجو را کوتاه‌تر کنید' : (isTherapistHere ? 'دانش‌آموز دیگری در فهرست شما نیست' : 'همهٔ دانش‌آموزان فعال در این نوبت هستند'))]
+        ? [el('div', { style: { padding: 'var(--sp-2)', color: 'var(--text-3)', fontSize: 'var(--fs-sm)' } }, q ? 'دانش‌آموزی با این نام پیدا نشد — عبارت جستجو را کوتاه‌تر کنید' : (isTherapistHere ? 'دانش‌آموز دیگری در فهرست شما نیست' : 'همه دانش‌آموزان فعال در این نوبت هستند'))]
         : filtered.map((s) =>
             el('button', {
               type: 'button',

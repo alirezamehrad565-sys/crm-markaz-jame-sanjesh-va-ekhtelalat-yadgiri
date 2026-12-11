@@ -75,7 +75,7 @@ describe('لج فرضیه (اسنپ‌شات در رویداد پرونده)', (
     expect(rows).toHaveLength(1);
   });
 
-  it('دادهٔ بی‌اثر بر رتبه (رویداد سوم هم‌ارز) → رکورد جدید نمی‌سازد؛ تغییر رتبه (نارسانویسی تازه) → رکورد دوم', async () => {
+  it('داده بی‌اثر بر رتبه (رویداد سوم هم‌ارز) → رکورد جدید نمی‌سازد؛ تغییر رتبه (نارسانویسی تازه) → رکورد دوم', async () => {
     const values = { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2, rD1: 0 };
     await postAndFill(A, ali, studentId, sldReadTypeId, values);
     await ali.get(`/api/students/${studentId}/clinical-insights`);

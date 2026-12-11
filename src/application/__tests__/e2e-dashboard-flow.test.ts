@@ -80,7 +80,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect((await mgr.post('/api/appointments', apptBody(MARYAM_ID, pastOnGridIso(45), 45, [sForeign]))).status).toBe(201);
 
     const t = await mgr.post('/api/case-events/types', {
-      title: 'یادداشت مشاهدهٔ جریان',
+      title: 'یادداشت مشاهده جریان',
       category: 'session',
       fields: [{ key: 'note', label: 'یادداشت', type: 'text' }]
     });
@@ -139,7 +139,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
 
     const third = rc.find((r) => r.studentId === sMine3)!;
     expect(third.kind).toBe('event');
-    expect(third.brief).toContain('یادداشت مشاهدهٔ جریان');
+    expect(third.brief).toContain('یادداشت مشاهده جریان');
 
     const i1 = rc.indexOf(first);
     for (let i = i1 + 1; i < rc.length; i++) {
@@ -151,7 +151,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
   const upcomingIsToday = tehranYmdOf(upcomingStart) === tehranTodayYmd();
 
   it.skipIf(!upcomingIsToday)(
-    'جلسهٔ پیش‌روی امروز در پرونده‌های اخیر هست — kind=session با برچسب پیش‌رو',
+    'جلسه پیش‌روی امروز در پرونده‌های اخیر هست — kind=session با برچسب پیش‌رو',
     async () => {
       const sUp = (await createStudent(mgr, { first_name: 'ثمانیه', last_name: 'پیش‌رو' })).id;
       expect((await mgr.patch(`/api/students/${sUp}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
@@ -166,8 +166,8 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     }
   );
 
-  it('ویرایش جلسهٔ طرح درمان (pathway_sessions) در پرونده‌های اخیر هست — kind=plan', async () => {
-    const sPlan = (await createStudent(mgr, { first_name: 'چهارم', last_name: 'جلسهٔ طرح' })).id;
+  it('ویرایش جلسه طرح درمان (pathway_sessions) در پرونده‌های اخیر هست — kind=plan', async () => {
+    const sPlan = (await createStudent(mgr, { first_name: 'چهارم', last_name: 'جلسه طرح' })).id;
     expect((await mgr.patch(`/api/students/${sPlan}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
     await A.db.execute(
       `INSERT INTO intervention_paths (id, student_id, target_key, status, created_by, created_at, updated_at)
@@ -177,7 +177,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     await A.db.execute(
       `INSERT INTO pathway_sessions (id, pathway_id, ord, title, plan, status, items_json, created_by, created_at, updated_at)
        VALUES ('6f200000-0000-0000-0000-000000000009', '6f100000-0000-0000-0000-000000000009', 1,
-               'جلسهٔ اول — آهنگ‌سازی', 'ورم‌سازی هجاوایی', 'planned', ?, ?, ?, ?)`,
+               'جلسه اول — آهنگ‌سازی', 'ورم‌سازی هجاوایی', 'planned', ?, ?, ?, ?)`,
       [JSON.stringify([{ type: 'exercise', text: 'کاربرگ هجاوایی', done: false, linkId: 'ex-flowplan0001' }]), ALI_ID, new Date().toISOString(), new Date().toISOString()]
     );
 
@@ -185,7 +185,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     const row = (me.recentCases ?? []).find((r) => r.studentId === sPlan);
     expect(row).toBeDefined();
     expect(row!.kind).toBe('plan');
-    expect(row!.brief).toContain('جلسهٔ طرح درمان');
+    expect(row!.brief).toContain('جلسه طرح درمان');
   });
 
   it('pendingSurveys پیش از پاسخ — count=۱ و status=pending و sentAt=null', async () => {
@@ -225,7 +225,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect(item.sentAt).toBeNull();
   });
 
-  it('عزلت دامنه — جلسه/نظرسنجیِ مریم در کارنامهٔ علی نیست ولی در کارنامهٔ مریم هست', async () => {
+  it('عزلت دامنه — جلسه/نظرسنجیِ مریم در کارنامه علی نیست ولی در کارنامه مریم هست', async () => {
     const ali = dataOf<MePayload>(await ther.get('/api/dashboard/me'));
     expect((ali.pendingSurveys?.items ?? []).some((i) => i.studentId === sForeign)).toBe(false);
     expect((ali.recentCases ?? []).some((r) => r.studentId === sForeign)).toBe(false);

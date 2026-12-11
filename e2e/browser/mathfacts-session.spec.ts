@@ -217,7 +217,7 @@ function authHeaders(token: string): Record<string, string> {
 
 test.describe('قطار حساب (mathfacts) — زنجیره کامل کودک روی موتور واقعی', () => {
 
-  test('پیوند مأموریت → صفحه کودک با سه دکمه → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
+  test('پیوند مأموریت → صفحه کودک با سه دکمه → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازه والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
     test.setTimeout(420_000);
 
     // —— ورود مدیر از رابط واقعی (قرارداد پین ورود: manager/1234)
@@ -338,7 +338,7 @@ test.describe('قطار حساب (mathfacts) — زنجیره کامل کودک 
     await expect(page.locator('.stage-done')).toContainText(`مرحله بعدی: ${NEXT_STAGE_TITLE}`);
     await expect(page.locator('.stage-done')).toContainText('مجموع ستاره‌های تو: ۳');
 
-    // —— دروازهٔ والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
+    // —— دروازه والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
     await page.locator('#btn-gate-open').click();
     await expect(page.locator('h1')).toContainText('تأیید والد', { timeout: 15_000 });
     await expect(page.locator('#btn-gate-solve')).toBeVisible();

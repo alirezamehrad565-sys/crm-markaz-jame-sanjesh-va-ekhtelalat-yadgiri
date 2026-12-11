@@ -35,7 +35,7 @@ function rangeLabel() {
   if (state.from && state.to) return `${dateLabel(state.from)} تا ${dateLabel(state.to)}`;
   if (state.from) return `از ${dateLabel(state.from)}`;
   if (state.to) return `تا ${dateLabel(state.to)}`;
-  return 'همهٔ تاریخ‌ها';
+  return 'همه تاریخ‌ها';
 }
 function centerName() {
   if (state.clinicName) return state.clinicName;
@@ -120,10 +120,10 @@ function drawKpis() {
   const s = state.summary;
   const balanceTone = s.balance < 0 ? 'var(--danger)' : 'var(--success)';
   _kpis.replaceChildren(
-    kpiCard('بودجهٔ مصوب', s.budgetTotal, 'primary', `بودجهٔ مصوب مرکز: ${moneyLabel(s.budgetTotal)}`),
+    kpiCard('بودجه مصوب', s.budgetTotal, 'primary', `بودجه مصوب مرکز: ${moneyLabel(s.budgetTotal)}`),
     kpiCard('کمک‌های دریافتی', s.donationsTotal, 'success', `جمع کمک‌های دریافتی از خانواده‌ها: ${moneyLabel(s.donationsTotal)}`),
     kpiCard('فاکتورها (هزینه)', s.invoicesTotal, 'error', `جمع فاکتورهای هزینه: ${moneyLabel(s.invoicesTotal)}`),
-    kpiCard('ماندهٔ تراز', s.balance, s.balance < 0 ? 'error' : 'success', `ماندهٔ تراز بودجه: ${moneyLabel(s.balance)}`, balanceTone)
+    kpiCard('مانده تراز', s.balance, s.balance < 0 ? 'error' : 'success', `مانده تراز بودجه: ${moneyLabel(s.balance)}`, balanceTone)
   );
 }
 
@@ -141,11 +141,11 @@ function drawBar() {
   const realPct = s.budgetTotal > 0 ? Math.round((s.invoicesTotal / s.budgetTotal) * 100) : 0;
   const width = Math.max(0, Math.min(100, realPct));
   const text = s.budgetTotal > 0
-    ? `مصرف ${fa(realPct)}٪ از بودجهٔ مصوب`
+    ? `مصرف ${fa(realPct)}٪ از بودجه مصوب`
     : 'هنوز بودجه‌ای ثبت نشده است';
   _barBlock.replaceChildren(
     el('div', { class: 'fin-bar__meta' },
-      el('div', { class: 'fin-bar', role: 'img', 'aria-label': `مصرف ${fa(realPct)}٪ از بودجهٔ مصوب` },
+      el('div', { class: 'fin-bar', role: 'img', 'aria-label': `مصرف ${fa(realPct)}٪ از بودجه مصوب` },
         el('div', { class: 'fin-bar__fill', style: { width: `${width}%` } })),
       el('span', { class: 'fin-bar__text' }, text)
     )
@@ -200,7 +200,7 @@ function invoicesPanel() {
         el('tr', { class: 'fin-empty-row' },
           el('td', { colspan: 6 },
             state.invoices.length === 0
-              ? 'هنوز فاکتوری ثبت نشده است — با دکمهٔ «ثبت فاکتور» شروع کنید'
+              ? 'هنوز فاکتوری ثبت نشده است — با دکمه «ثبت فاکتور» شروع کنید'
               : 'نتیجه‌ای برای این جستجو نیست — عبارت را عوض کنید یا کادر جستجو را خالی کنید'))
       );
       return;
@@ -315,7 +315,7 @@ function openInvoiceModal(existing = null) {
   const amount = moneyInput(existing?.amount);
   const dateCtl = jalaliDateInput({ value: existing?.invoiceDate ?? '', allowClear: false });
   const datalist = el('datalist', { id: 'fin-cat-list' }, CATEGORIES.map((c) => el('option', { value: c })));
-  const category = el('input', { class: 'input', type: 'text', list: 'fin-cat-list', value: existing?.category ?? '', 'aria-label': 'دستهٔ هزینه', placeholder: 'اجاره، ملزومات، …' });
+  const category = el('input', { class: 'input', type: 'text', list: 'fin-cat-list', value: existing?.category ?? '', 'aria-label': 'دسته هزینه', placeholder: 'اجاره، ملزومات، …' });
   const description = el('input', { class: 'input', type: 'text', value: existing?.description ?? '', 'aria-label': 'توضیح فاکتور' });
   const fileInput = el('input', { type: 'file', accept: 'image/*,.pdf', 'aria-label': 'پیوست اسکن فاکتور', style: { display: 'none' } });
   const fileLabel = el('span', { class: 'field__hint', style: { margin: 0 } }, 'فایلی انتخاب نشده است');
@@ -345,7 +345,7 @@ function openInvoiceModal(existing = null) {
       el('div', { class: 'form-grid__bar' }, el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'عنوان فاکتور'), title)),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مبلغ (تومان)'), amount),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'تاریخ فاکتور'), dateCtl.root),
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دستهٔ هزینه'), category, datalist),
+      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دسته هزینه'), category, datalist),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح'), description),
       el('div', { class: 'form-grid__bar' }, fileField)
     ),
@@ -528,7 +528,7 @@ function donationsPanel() {
         el('tr', { class: 'fin-empty-row' },
           el('td', { colspan: 6 },
             state.donations.length === 0
-              ? 'کمکی ثبت نشده است — با دکمهٔ «ثبت کمک» شروع کنید'
+              ? 'کمکی ثبت نشده است — با دکمه «ثبت کمک» شروع کنید'
               : 'نتیجه‌ای برای این جستجو نیست — عبارت را عوض کنید یا کادر جستجو را خالی کنید'))
       );
       return;
@@ -595,7 +595,7 @@ function openDonationModal(existing = null) {
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مبلغ (تومان)'), amount),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'تاریخ کمک'), dateCtl.root),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'یادداشت'), note),
-      el('div', { class: 'form-grid__bar' }, field('اتصال به دانش‌آموز (اختیاری)', picker.root, 'با انتخاب، کمک به پروندهٔ دانش‌آموز گره می‌خورد'))
+      el('div', { class: 'form-grid__bar' }, field('اتصال به دانش‌آموز (اختیاری)', picker.root, 'با انتخاب، کمک به پرونده دانش‌آموز گره می‌خورد'))
     ),
     actions: [
       (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
@@ -649,7 +649,7 @@ function budgetsPanel() {
   function drawRows() {
     if (state.budgets.length === 0) {
       tbody.replaceChildren(
-        el('tr', { class: 'fin-empty-row' }, el('td', { colspan: 5 }, 'بودجه‌ای ثبت نشده است — بودجهٔ مصوب مرکز را وارد کنید'))
+        el('tr', { class: 'fin-empty-row' }, el('td', { colspan: 5 }, 'بودجه‌ای ثبت نشده است — بودجه مصوب مرکز را وارد کنید'))
       );
       return;
     }
@@ -671,7 +671,7 @@ function budgetsPanel() {
 
   return el('div', {},
     el('div', { class: 'fin-panel-head' },
-      el('span', { class: 'fin-bar__text' }, 'مرکز دولتی است و یک بودجهٔ مصوب دارد — جمع بودجه‌های فعال مبنای تراز است.'),
+      el('span', { class: 'fin-bar__text' }, 'مرکز دولتی است و یک بودجه مصوب دارد — جمع بودجه‌های فعال مبنای تراز است.'),
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn btn--primary btn--sm', onclick: () => openBudgetModal() }, icon('plus', 15), 'ثبت بودجه')
     ),
@@ -682,7 +682,7 @@ function budgetsPanel() {
 async function removeBudget(b) {
   const ok = await confirmModal({
     title: 'حذف بودجه',
-    message: `بودجهٔ «${b.title}» به مبلغ ${moneyLabel(b.amount)} حذف شود؟ از جمع بودجه خارج می‌شود.`,
+    message: `بودجه «${b.title}» به مبلغ ${moneyLabel(b.amount)} حذف شود؟ از جمع بودجه خارج می‌شود.`,
     confirmLabel: 'حذف',
     danger: true
   });
@@ -780,13 +780,13 @@ function buildReportSheet() {
       el('h2', { class: 'fin-report__title' }, `${centerName()} — گزارش بودجه و مالی`),
       el('div', {}, dateLabel(tehranTodayYmd()))
     ),
-    el('p', { class: 'fin-report__meta' }, `بازهٔ گزارش: ${rangeLabel()}`),
+    el('p', { class: 'fin-report__meta' }, `بازه گزارش: ${rangeLabel()}`),
     el('h3', {}, 'تراز بودجه'),
     reportTable(['شرح', 'مبلغ (تومان)'], [
-      ['بودجهٔ مصوب', money(s.budgetTotal)],
+      ['بودجه مصوب', money(s.budgetTotal)],
       ['کمک‌های دریافتی (در بازه)', money(s.donationsTotal)],
       ['فاکتورها — هزینه (در بازه)', money(s.invoicesTotal)],
-      ['ماندهٔ تراز', money(s.balance)]
+      ['مانده تراز', money(s.balance)]
     ]),
     el('h3', {}, `فاکتورها (${fa(invRows.length)} مورد)`),
     invRows.length > 0
@@ -797,7 +797,7 @@ function buildReportSheet() {
       ? reportTable(['اهداکننده', 'مبلغ (تومان)', 'تاریخ', 'دانش‌آموز', 'یادداشت'], donRows)
       : el('p', { class: 'fin-report__meta' }, 'کمکی در این بازه ثبت نشده است.'),
     el('div', { class: 'fin-report__foot' },
-      `تراز = بودجهٔ مصوب + کمک‌های دریافتی − فاکتورهای هزینه • ماندهٔ فعلی: ${moneyLabel(s.balance)} • این گزارش به‌صورت خودکار از سامانهٔ ${centerName()} تولید شده است.`)
+      `تراز = بودجه مصوب + کمک‌های دریافتی − فاکتورهای هزینه • مانده فعلی: ${moneyLabel(s.balance)} • این گزارش به‌صورت خودکار از سامانه ${centerName()} تولید شده است.`)
   );
 }
 
@@ -823,13 +823,13 @@ function exportCsv() {
   const s = state.summary;
   const rows = [];
   rows.push([`${centerName()} — گزارش بودجه و مالی`]);
-  rows.push([`بازهٔ گزارش: ${rangeLabel()}`]);
+  rows.push([`بازه گزارش: ${rangeLabel()}`]);
   rows.push([`تاریخ گزارش: ${dateLabel(tehranTodayYmd())}`]);
   rows.push([]);
-  rows.push(['بودجهٔ مصوب (تومان)', s.budgetTotal]);
+  rows.push(['بودجه مصوب (تومان)', s.budgetTotal]);
   rows.push(['کمک‌های دریافتی (تومان)', s.donationsTotal]);
   rows.push(['فاکتورها — هزینه (تومان)', s.invoicesTotal]);
-  rows.push(['ماندهٔ تراز (تومان)', s.balance]);
+  rows.push(['مانده تراز (تومان)', s.balance]);
   rows.push([]);
   rows.push(['فاکتورها (هزینه)']);
   rows.push(['عنوان', 'دسته', 'مبلغ (تومان)', 'تاریخ']);
@@ -908,7 +908,7 @@ export async function renderFinance(container, ctx) {
   const header = el('div', { class: 'page-head' },
     el('div', {},
       el('h2', { class: 'page-head__title' }, 'بودجه و مالی مرکز'),
-      el('p', { class: 'page-head__desc' }, 'فاکتور هزینه، کمک خانواده‌ها و تراز بودجهٔ مصوب — فقط مدیر')
+      el('p', { class: 'page-head__desc' }, 'فاکتور هزینه، کمک خانواده‌ها و تراز بودجه مصوب — فقط مدیر')
     ),
     el('div', { class: 'spacer' }),
     el('button', { class: 'btn btn--soft btn--sm', onclick: printReport }, icon('printer', 15), 'گزارش چاپی'),

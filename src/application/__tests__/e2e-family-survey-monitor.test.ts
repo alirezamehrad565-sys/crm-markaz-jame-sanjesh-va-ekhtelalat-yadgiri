@@ -153,7 +153,7 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
     expect(html).toContain('اختیاری');
   });
 
-  it('پر کردن کامل فرم پایان دوره: سه زیرمقیاس + NPS + ذخیرهٔ نظر', async () => {
+  it('پر کردن کامل فرم پایان دوره: سه زیرمقیاس + NPS + ذخیره نظر', async () => {
     const answers: Record<string, number | string> = {};
     for (let i = 1; i <= 3; i++) answers[`sv_cen${i}`] = 4;
     for (let i = 1; i <= 4; i++) answers[`sv_thr${i}`] = 3;
@@ -266,7 +266,7 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
   });
 });
 
-describe('پایش در خانهٔ نسخهٔ ۲ — کانون‌های جمع‌بندی در فرم خانواده', () => {
+describe('پایش در خانه نسخه ۲ — کانون‌های جمع‌بندی در فرم خانواده', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Awaited<ReturnType<typeof asRole>>;
   let studentId = '';
@@ -374,7 +374,7 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
     ...over
   } as EngineEvidenceEvent);
 
-  it('شرح‌حال v3: نگرانی ساخت‌یافته مستقیم به سازهٔ هم‌نام می‌نشیند', () => {
+  it('شرح‌حال v3: نگرانی ساخت‌یافته مستقیم به سازه هم‌نام می‌نشیند', () => {
     const anam = ev({
       toolKey: 'ce-anamnesis-v3',
       payload: {
@@ -396,14 +396,14 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
       toolKey: 'ce-rehab-fx-v1',
       analysis: {
         score: 2,
-        band: 'نیاز به مداخلهٔ همه‌جانبهٔ ذهنی',
+        band: 'نیاز به مداخله همه‌جانبه ذهنی',
         answered: 6,
         total: 6,
         maxScore: 6,
         flags: [
           { key: 'att_sus', label: 'توجه پایدار: ضعف آشکار — ۲ خط', value: 2 },
           { key: 'att_sel', label: 'توجه انتخابی: ضعف آشکار — ۱ خط', value: 1 },
-          { key: 'wm', label: 'حافظهٔ کاری: ضعف آشکار — ۲ خط', value: 2 },
+          { key: 'wm', label: 'حافظه کاری: ضعف آشکار — ۲ خط', value: 2 },
           { key: 'ps', label: 'حل مسئله: مرزی — ۴ گام', value: 4 }
         ]
       }
@@ -417,7 +417,7 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
     expect(cog.evidenceFa.some((e) => e.toolId === 'ce-rehab-fx-v1')).toBe(true);
   });
 
-  it('پایش خانهٔ v2: زیرمقیاس‌های هم‌نام سازه‌ها به جمع‌بندی می‌نشینند', () => {
+  it('پایش خانه v2: زیرمقیاس‌های هم‌نام سازه‌ها به جمع‌بندی می‌نشینند', () => {
     const mon = ev({
       toolKey: 'ce-home-monitor-v2',
       occurredAt: '2026-11-03T10:00:00.000Z',
@@ -440,7 +440,7 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
     expect(emo.evidenceFa.some((e) => e.toolId === 'ce-home-monitor-v2' && e.signal === 'home_mon_internalizing_warn')).toBe(true);
   });
 
-  it('SDQ والد: رویداد تازهٔ کلید جدید زیر قواعد قدیمی می‌نشیند و دوبارشماری ندارد', () => {
+  it('SDQ والد: رویداد تازه کلید جدید زیر قواعد قدیمی می‌نشیند و دوبارشماری ندارد', () => {
     const old = ev({
       toolKey: 'sdq-parent',
       occurredAt: '2026-10-01T10:00:00.000Z',

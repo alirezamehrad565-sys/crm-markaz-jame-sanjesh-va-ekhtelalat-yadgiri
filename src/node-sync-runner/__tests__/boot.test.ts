@@ -99,7 +99,7 @@ beforeEach(() => {
   resetNodeSyncBootCatchUpForTests();
 });
 
-describe('ماشهٔ بوت catch-up — یک‌بار، فوری بازگشت، مهار کامل خطا', () => {
+describe('ماشه بوت catch-up — یک‌بار، فوری بازگشت، مهار کامل خطا', () => {
   it('هماهنگ‌ساز شروع می‌شود و runCatchUp دقیقاً یک‌بار در پس‌زمینه اجرا می‌شود؛ فراخوانی بلافاصله برمی‌گردد', async () => {
     const gate = deferred();
     const coord = fakeCoordinator({

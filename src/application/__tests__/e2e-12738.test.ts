@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, WEBHOOK_SECRET } from '../../test/harness';
 
-describe('۱.۲۷.۳۸ — راهنمای عمومی + صفحهٔ تمرین‌ها + فلو بات کارت‌ها', () => {
+describe('۱.۲۷.۳۸ — راهنمای عمومی + صفحه تمرین‌ها + فلو بات کارت‌ها', () => {
   let A: ReturnType<typeof createTestApp>;
   beforeAll(() => {
     A = createTestApp();
@@ -13,7 +13,7 @@ describe('۱.۲۷.۳۸ — راهنمای عمومی + صفحهٔ تمرین‌�
       expect(res.status).toBe(200);
       const html = await res.text();
       expect(html).toContain('معرفی این دانش‌آموز به مرکز');
-      expect(html).toContain('همهٔ خدمات مرکز رایگانه');
+      expect(html).toContain('همه خدمات مرکز رایگانه');
       expect(html).not.toContain('تشخیص کار ماست');
       expect(html).not.toContain('تشخیصش کارِ ماست');
       expect(res.headers.get('cache-control')).toBe('no-store');
@@ -25,7 +25,7 @@ describe('۱.۲۷.۳۸ — راهنمای عمومی + صفحهٔ تمرین‌�
     expect(res.status).toBe(404);
   });
 
-  it('② صفحهٔ عمومی تمرین‌ها — بدون کلید فایل و بدون دادهٔ دانش‌آموز', async () => {
+  it('② صفحه عمومی تمرین‌ها — بدون کلید فایل و بدون داده دانش‌آموز', async () => {
     const res = await A.app.request('/public/activities', {}, A.env as never);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -37,7 +37,7 @@ describe('۱.۲۷.۳۸ — راهنمای عمومی + صفحهٔ تمرین‌�
     expect(res.headers.get('content-security-policy')).toContain("font-src 'self'");
   });
 
-  it('③ دکمهٔ «تمرین‌ها و کارت‌ها» مهمان → پیام با لینک صفحهٔ عمومی + فرم معرفی', async () => {
+  it('③ دکمه «تمرین‌ها و کارت‌ها» مهمان → پیام با لینک صفحه عمومی + فرم معرفی', async () => {
     const res = await A.app.request(
       `/webhook/bale/${WEBHOOK_SECRET}`,
       { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ update_id: 1, message: { chat: { id: 7801 }, text: 'تمرین‌ها و کارت‌ها' } }) },

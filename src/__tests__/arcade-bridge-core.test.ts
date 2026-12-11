@@ -326,7 +326,7 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(body.duration_ms).toBe(5000);
     expect(body.game_slug).toBe('stop-signal-fa');
     expect(body.score_raw).toBe(null);
-    /* موج ۱۷۷ — بدنهٔ ناتمام تازه هم مُهر بافت می‌گیرد */
+    /* موج ۱۷۷ — بدنه ناتمام تازه هم مُهر بافت می‌گیرد */
     expectCtxStamps(body.metrics as Record<string, unknown>);
   });
 
@@ -374,7 +374,7 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(sandboxIdle.beaconCalls).toHaveLength(0);
   });
 
-  test('شکست شبکه → رکورد معلق با هش SHA-256 توکن (بدون رشتهٔ خام) و تلاش دوباره در نخستین begin با همان توکن', async () => {
+  test('شکست شبکه → رکورد معلق با هش SHA-256 توکن (بدون رشته خام) و تلاش دوباره در نخستین begin با همان توکن', async () => {
     const expectedHex = sha256Hex(TOKEN);
     const store = new Map<string, string>();
     const failing = makeSandbox({
@@ -417,7 +417,7 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
   });
 
   test('پنهان‌شدن صفحه پس از شکست شبکه → بیکان، خودِ گزارش کاملِ صف‌شده را می‌فرستد نه برچسب رهاشده (موج ۱.۲۷.۱۶۵)', async () => {
-    /* پیش از این موج: report ناموفق صف می‌شد و سپس onIdleEnd بدنهٔ abandoned می‌فرستاد؛
+    /* پیش از این موج: report ناموفق صف می‌شد و سپس onIdleEnd بدنه abandoned می‌فرستاد؛
        سرور با upsert آخرین‌نویس، اجرای کامل کودک را «رهاشده» ثبت می‌کرد. */
     const store = new Map<string, string>();
     const beacon = makeSandbox({

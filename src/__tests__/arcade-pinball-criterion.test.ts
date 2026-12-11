@@ -72,24 +72,24 @@ const loadCore = (): PinballCoreApi => {
 
 const core = loadCore();
 
-describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pinball-recall)', () => {
+describe('آینه‌های پنهان — هسته خالص (پورت open-pinball-recall)', () => {
   test('معناشناسی چرخش آینه‌ها عین منبع است (کلید = جهت ورود)', () => {
-    /* آینهٔ "\" (diagonalDown) — جدول diagonalDownTurns منبع */
+    /* آینه "\" (diagonalDown) — جدول diagonalDownTurns منبع */
     expect(core.bumperTurn('diagonalDown', 'up')).toBe('right');
     expect(core.bumperTurn('diagonalDown', 'down')).toBe('left');
     expect(core.bumperTurn('diagonalDown', 'left')).toBe('down');
     expect(core.bumperTurn('diagonalDown', 'right')).toBe('up');
-    /* آینهٔ "/" (diagonalUp) — جدول diagonalUpTurns منبع */
+    /* آینه "/" (diagonalUp) — جدول diagonalUpTurns منبع */
     expect(core.bumperTurn('diagonalUp', 'up')).toBe('left');
     expect(core.bumperTurn('diagonalUp', 'down')).toBe('right');
     expect(core.bumperTurn('diagonalUp', 'left')).toBe('up');
     expect(core.bumperTurn('diagonalUp', 'right')).toBe('down');
-    /* خانهٔ خالی: عبور مستقیم */
+    /* خانه خالی: عبور مستقیم */
     expect(core.bumperTurn('empty', 'up')).toBe('down');
     expect(core.bumperTurn('empty', 'left')).toBe('right');
   });
 
-  test('آزمون بازتاب منبع: توپ از چپ به خانهٔ "/" می‌رسد و به بالا خارج می‌شود', () => {
+  test('آزمون بازتاب منبع: توپ از چپ به خانه "/" می‌رسد و به بالا خارج می‌شود', () => {
     const grid = [['diagonalUp', 'empty'], ['empty', 'empty']];
     const counter = { count: 0 };
     const trail = core.createTrail(2, { x: 0, y: 1, direction: 'right' }, grid, counter);
@@ -135,13 +135,13 @@ describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pi
     /* باخت: آینه‌ها −۳ و کف ۲، کوچک‌شدن تخته از ۴ به ۳ */
     const lose = core.resolveRound({ size: 4, bumperCount: 2, remaining: 0, score: 100 }, false);
     expect(lose).toEqual({ size: 3, bumperCount: 2, remaining: -1, score: 100, isGameOver: true });
-    /* توازن: تختهٔ ۵ با آینهٔ زیاد بزرگ و کم می‌شود */
+    /* توازن: تخته ۵ با آینه زیاد بزرگ و کم می‌شود */
     const rebalanced = core.resolveRound({ size: 5, bumperCount: 12, remaining: 4, score: 0 }, false);
     expect(rebalanced.size).toBe(5);
     expect(rebalanced.bumperCount).toBe(9);
   });
 
-  test('دست ۷ دور پیروزمند به تختهٔ بزرگ‌تر و امتیاز معنادار می‌رسد', () => {
+  test('دست ۷ دور پیروزمند به تخته بزرگ‌تر و امتیاز معنادار می‌رسد', () => {
     let state = { size: 4, bumperCount: 5, remaining: 7, score: 0 };
     for (let i = 0; i < 7; i++) {
       state = core.resolveRound(state, true);
@@ -151,7 +151,7 @@ describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pi
     expect(state.bumperCount).toBeGreaterThanOrEqual(5);
   });
 
-  test('زمان نمایش آینه‌ها عین منبع: پایهٔ ۲۰۰۰ + ۲۰۰ به‌ازای هر آینه', () => {
+  test('زمان نمایش آینه‌ها عین منبع: پایه ۲۰۰۰ + ۲۰۰ به‌ازای هر آینه', () => {
     expect(core.bumperViewTimeMs(5)).toBe(3000);
     expect(core.bumperViewTimeMs(2)).toBe(2400);
     expect(core.bumperViewTimeMs(9)).toBe(3800);
@@ -159,8 +159,8 @@ describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pi
   });
 });
 
-describe('پلهٔ کودک آینه‌های پنهان (CL-5) — شروع ۳ آینه و سرعت آرام برای سن ≤۷', () => {
-  test('شروع تختهٔ ۴×۴: سه آینه برای سن ≤۷ و پنج آینه برای سن >۷ یا نامعلوم', () => {
+describe('پله کودک آینه‌های پنهان (CL-5) — شروع ۳ آینه و سرعت آرام برای سن ≤۷', () => {
+  test('شروع تخته ۴×۴: سه آینه برای سن ≤۷ و پنج آینه برای سن >۷ یا نامعلوم', () => {
     expect(core.startBumperCountFor(4)).toBe(3);
     expect(core.startBumperCountFor(6)).toBe(3);
     expect(core.startBumperCountFor(7)).toBe(3);
@@ -184,7 +184,7 @@ describe('پلهٔ کودک آینه‌های پنهان (CL-5) — شروع ۳ 
     expect(core.cellsPerSecondFor(undefined)).toBe(6);
   });
 
-  test('نردبان سازگارشوی کودک با آغاز ۳ آینه: برد +۱ و باخت به تختهٔ کوچک‌تر با کف ۲ آینه می‌رسد', () => {
+  test('نردبان سازگارشوی کودک با آغاز ۳ آینه: برد +۱ و باخت به تخته کوچک‌تر با کف ۲ آینه می‌رسد', () => {
     const win = core.resolveRound({ size: 4, bumperCount: core.startBumperCountFor(6), remaining: core.DEFAULT_ROUND_COUNT, score: 0 }, true);
     expect(win.size).toBe(4);
     expect(win.bumperCount).toBe(4);
@@ -195,7 +195,7 @@ describe('پلهٔ کودک آینه‌های پنهان (CL-5) — شروع ۳ 
     expect(lose.bumperCount).toBeGreaterThanOrEqual(2);
   });
 
-  test('سیم‌کشی نمایش‌لایه: آینهٔ آغاز و سرعت از هسته با سن می‌آید و شمار دور پیش‌فرض ۷ می‌ماند', () => {
+  test('سیم‌کشی نمایش‌لایه: آینه آغاز و سرعت از هسته با سن می‌آید و شمار دور پیش‌فرض ۷ می‌ماند', () => {
     expect(coreJs).toContain('function startBumperCountFor(age)');
     expect(coreJs).toContain('function cellsPerSecondFor(age)');
     expect(appJs).toContain('var CELLS_PER_SECOND = 6;');
@@ -205,7 +205,7 @@ describe('پلهٔ کودک آینه‌های پنهان (CL-5) — شروع ۳ 
   });
 });
 
-describe('بارنامهٔ نتیجه و اسکما', () => {
+describe('بارنامه نتیجه و اسکما', () => {
   const baseInput: PinballPayloadInput = {
     rounds: 7,
     hits: 5,
@@ -217,7 +217,7 @@ describe('بارنامهٔ نتیجه و اسکما', () => {
     ageYears: 8
   };
 
-  test('بارنامهٔ کامل با اسکما می‌پذیرده و کلیدهای بیگانه حذف می‌شوند', () => {
+  test('بارنامه کامل با اسکما می‌پذیرده و کلیدهای بیگانه حذف می‌شوند', () => {
     const payload = { ...core.buildPayload(baseInput), duration_ms: 300000 };
     expect(payload.game_slug).toBe('pinball-recall-fa');
     expect(payload.end_state).toBe('completed');
@@ -230,7 +230,7 @@ describe('بارنامهٔ نتیجه و اسکما', () => {
     expect(Math.abs((parsed.metrics.pb_accuracy as number) - 5 / 7)).toBeLessThan(1e-9);
   });
 
-  test('مقادیر بیرون دامنه clamp می‌شوند (صفر دور، ضربهٔ بیشتر از دور، امتیاز غول)', () => {
+  test('مقادیر بیرون دامنه clamp می‌شوند (صفر دور، ضربه بیشتر از دور، امتیاز غول)', () => {
     const payload = core.buildPayload({
       rounds: 0,
       hits: 99,
@@ -251,7 +251,7 @@ describe('بارنامهٔ نتیجه و اسکما', () => {
     expect(() => ArcadeResultReportSchema.parse({ ...payload, duration_ms: 1000 })).not.toThrow();
   });
 
-  test('پایان موفق بدون سنجهٔ اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
+  test('پایان موفق بدون سنجه اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
     const payload = core.buildPayload(baseInput);
     const incomplete = { ...payload, metrics: { pb_rounds: 7 } };
     expect(() => ArcadeResultReportSchema.parse(incomplete)).toThrow();
@@ -267,7 +267,7 @@ describe('بارنامهٔ نتیجه و اسکما', () => {
   });
 
   test('امتیاز خام بالای سقف ۱۰۰٬۰۰۰ رد می‌شود', () => {
-    /* سقف بازی با clamp به ۱۰۰٬۰۰۰ می‌نشیند؛ گارد اسکما برای بارنامهٔ دست‌ساز/سرویس کهنه است */
+    /* سقف بازی با clamp به ۱۰۰٬۰۰۰ می‌نشیند؛ گارد اسکما برای بارنامه دست‌ساز/سرویس کهنه است */
     expect(core.buildPayload({ ...baseInput, score: 100001 }).score_raw).toBe(100000);
     const raw = { ...core.buildPayload(baseInput), duration_ms: 300000, score_raw: 100001 };
     expect(() => ArcadeResultReportSchema.parse(raw)).toThrow();
@@ -281,7 +281,7 @@ describe('سیم‌کشی ثبت‌نام و صفحه', () => {
     expect(rows[0].titleFa).toBe('آینه‌های پنهان');
   });
 
-  test('صفحهٔ استاتیک بازی حاضر است و پل/پوسته/تمام‌صفحه سیم است', () => {
+  test('صفحه استاتیک بازی حاضر است و پل/پوسته/تمام‌صفحه سیم است', () => {
     expect(existsSync(join(ROOT, 'public/arcade/pinball-recall-fa/index.html'))).toBe(true);
     expect(pageHtml).toContain('/assets/arcade/bridge/arcade-bridge.js');
     expect(pageHtml).toContain('/assets/arcade/sd-shell.css');
@@ -290,7 +290,7 @@ describe('سیم‌کشی ثبت‌نام و صفحه', () => {
     expect(existsSync(join(ROOT, 'public/arcade/pinball-recall-fa/LICENSE.txt'))).toBe(true);
   });
 
-  test('لایهٔ نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
+  test('لایه نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
     expect(appJs).toContain('ArcadeBridge.begin()');
     expect(appJs).toContain('ArcadeBridge.report(report)');
     expect(appJs).toContain('C.buildPayload(');
@@ -306,7 +306,7 @@ describe('سیم‌کشی ثبت‌نام و صفحه', () => {
   });
 });
 
-describe('موج ۱.۲۷.۱۷۰ — دستِ کامل هفت‌دوره و هدف لمسی حلقهٔ خروج', () => {
+describe('موج ۱.۲۷.۱۷۰ — دستِ کامل هفت‌دوره و هدف لمسی حلقه خروج', () => {
   test('رفع off-by-one: شروع remaining=DEFAULT_ROUND_COUNT+1 دقیقاً ۷ دور بازی می‌کند و pb_rounds=۷ می‌شود', () => {
     const box: { module: { exports: unknown } } = { module: { exports: {} } };
     new Function('module', 'window', coreJs)(box.module, undefined);
@@ -323,7 +323,7 @@ describe('موج ۱.۲۷.۱۷۰ — دستِ کامل هفت‌دوره و هد�
     expect(appJs).toContain('remaining: C.DEFAULT_ROUND_COUNT + 1');
   });
 
-  test('دایرهٔ هدف لمسی شفاف روی هر نشانگر حلقهٔ خروج + عرض تخته هم‌سنجیدهٔ قاب', () => {
+  test('دایره هدف لمسی شفاف روی هر نشانگر حلقه خروج + عرض تخته هم‌سنجیده قاب', () => {
     expect(appJs).toContain("'class': 'pb-indicator-hit'");
     expect(appJs).toContain("closest('.pb-indicator, .pb-indicator-hit')");
     const css = readFileSync(join(ROOT, 'public/arcade/pinball-recall-fa/style/pinball.css'), 'utf8');

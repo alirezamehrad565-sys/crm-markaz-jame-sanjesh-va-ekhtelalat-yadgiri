@@ -72,7 +72,7 @@ describe('catch-up: دو هفته آفلاین — همگرایی کامل دو�
     expect(lastMirror.v).toBe(1);
   });
 
-  it('دورهٔ دوم بعد از همگرایی — هیچ تازه‌ای نیست: صفر pull دوباره، صفر push، synced می‌ماند', async () => {
+  it('دوره دوم بعد از همگرایی — هیچ تازه‌ای نیست: صفر pull دوباره، صفر push، synced می‌ماند', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(300);
     world.engine.outbox = seedOutboxItems(500);
@@ -101,7 +101,7 @@ describe('catch-up: دو هفته آفلاین — همگرایی کامل دو�
 
 
 describe('catch-up: قطعی شبکه وسط راه — resume دقیق از همان نقطه', () => {
-  it('قطعی بعد از صفحهٔ ۳ pull و بعد از بستهٔ ۲ push → committedها می‌مانند → دورهٔ بعد همگرا', async () => {
+  it('قطعی بعد از صفحه ۳ pull و بعد از بسته ۲ push → committedها می‌مانند → دوره بعد همگرا', async () => {
     const world = makeWorld({ throwOnPullPage: 3, throwOnPushBatch: 2 });
     world.center.pullItems = seedPullItems(300);
     world.engine.outbox = seedOutboxItems(500);
@@ -179,7 +179,7 @@ describe('catch-up: قطعی شبکه وسط راه — resume دقیق از ه�
 
 
 describe('catch-up: سقف‌ها، اعتبار و قرارداد نرم', () => {
-  it('سقف صفحات در یک دوره — progress محفوظ می‌ماند و دورهٔ بعد ادامه می‌دهد', async () => {
+  it('سقف صفحات در یک دوره — progress محفوظ می‌ماند و دوره بعد ادامه می‌دهد', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(300);
     world.engine.outbox = [];
@@ -237,12 +237,12 @@ describe('catch-up: سقف‌ها، اعتبار و قرارداد نرم', () =
     expect(out.pull_done).toBe(false);
   });
 
-  it('پوش ۴۲۶/NODE_MIN_VERSION → version_error نرم (سیم قرنطینهٔ نسخه)', async () => {
+  it('پوش ۴۲۶/NODE_MIN_VERSION → version_error نرم (سیم قرنطینه نسخه)', async () => {
     let pushTries = 0;
     const gated = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.includes('/node/pull')) {
-        return new Response(JSON.stringify({ error: 'NODE_MIN_VERSION', message: 'نسخهٔ نود قدیمی است' }), { status: 426 });
+        return new Response(JSON.stringify({ error: 'NODE_MIN_VERSION', message: 'نسخه نود قدیمی است' }), { status: 426 });
       }
       if (url.includes('/node/push')) {
         pushTries += 1;
@@ -266,7 +266,7 @@ describe('catch-up: سقف‌ها، اعتبار و قرارداد نرم', () =
 });
 
 
-describe('هماهنگ‌ساز — runCatchUp: همان ماتریس خرابی روی دورهٔ جبرانی', () => {
+describe('هماهنگ‌ساز — runCatchUp: همان ماتریس خرابی روی دوره جبرانی', () => {
   function fakeCatchUpRunner(outcomes: CatchUpOutcome[]): NodeSyncRunner & { catchUpCalls: number } {
     const state = { calls: 0 };
     const runner = {
@@ -317,7 +317,7 @@ describe('هماهنگ‌ساز — runCatchUp: همان ماتریس خرابی
     };
   }
 
-  it('ok → بازگشت به auto و ریست شکست‌ها؛ آینهٔ وضعیت صدا خورد', async () => {
+  it('ok → بازگشت به auto و ریست شکست‌ها؛ آینه وضعیت صدا خورد', async () => {
     const runner = fakeCatchUpRunner([{ ...emptyOutcome('ok'), phase: 'done', pull_done: true, push_done: true }]);
     const store = memStore();
     const coord = createSyncCoordinator({ runner, progressStorage: store, now: () => new Date(0), jitter: () => 1, scheduleFn: () => () => undefined });
@@ -363,7 +363,7 @@ describe('هماهنگ‌ساز — runCatchUp: همان ماتریس خرابی
     expect(coord.state().mode).toBe('auto');
   });
 
-  it('push_failed با کد auth_error → قرنطینه حتی وقتی pull در دورهٔ جبرانی ok بوده', async () => {
+  it('push_failed با کد auth_error → قرنطینه حتی وقتی pull در دوره جبرانی ok بوده', async () => {
     const runner = fakeCatchUpRunner([{ ...emptyOutcome('push_failed'), code: 'auth_error', phase: 'push', pull_done: true }]);
     const store = memStore();
     const coord = createSyncCoordinator({ runner, progressStorage: store, now: () => new Date(0), jitter: () => 1, scheduleFn: () => () => undefined });
@@ -383,19 +383,19 @@ describe('هماهنگ‌ساز — runCatchUp: همان ماتریس خرابی
     const coord = createSyncCoordinator({ runner: bare, progressStorage: memStore(), now: () => new Date(0), scheduleFn: () => () => undefined });
     const r = await coord.runCatchUp();
     expect(r.catchup.status).toBe('network_error');
-    expect(r.catchup.message).toContain('دورهٔ جبرانی');
+    expect(r.catchup.message).toContain('دوره جبرانی');
   });
 });
 
 
-describe('موج ۱ — هندشیک نسخه و ساعت مرکز در دورهٔ جبرانی', () => {
+describe('موج ۱ — هندشیک نسخه و ساعت مرکز در دوره جبرانی', () => {
   function versionSeenOf(store: ReturnType<typeof memStore>): Record<string, unknown> {
     const raw = store.dump().get(NODE_VERSION_KEY);
     expect(raw).toBeTruthy();
     return JSON.parse(raw ?? '{}') as Record<string, unknown>;
   }
 
-  it('پاسخ‌های سازگار pull/push → هندشیک در انبار می‌نشیند و آینهٔ status آن را می‌برد (compatible=true، بی‌هشدار ساعت)', async () => {
+  it('پاسخ‌های سازگار pull/push → هندشیک در انبار می‌نشیند و آینه status آن را می‌برد (compatible=true، بی‌هشدار ساعت)', async () => {
     const world = makeWorld({ handshake: { centerVersion: '1.26.0', minNodeVersion: '1.26.0' } });
     world.center.pullItems = seedPullItems(3);
     world.engine.outbox = seedOutboxItems(2);
@@ -432,7 +432,7 @@ describe('موج ۱ — هندشیک نسخه و ساعت مرکز در دوره
 
     expect(r.catchup.status).toBe('version_error');
     expect(r.catchup.phase).toBe('pull');
-    expect(r.catchup.message).toContain('حداقل نسخهٔ مجاز مرکز');
+    expect(r.catchup.message).toContain('حداقل نسخه مجاز مرکز');
     expect(world.engine.ingestCalls).toBe(0);
     expect(world.center.pushCalls).toBe(0);
     expect(coord.state().mode).toBe('paused_version');
@@ -499,8 +499,8 @@ describe('موج ۱ — هندشیک نسخه و ساعت مرکز در دوره
   });
 });
 
-describe('موج ۱ — خلاصهٔ تکمیل جبران (بقیهٔ ۱-۱)', () => {
-  it('دورهٔ کامل با دستاورد → last_catchup {at, pulled, pushed} در وضعیت catch-up و آینهٔ status می‌نشیند', async () => {
+describe('موج ۱ — خلاصه تکمیل جبران (بقیه ۱-۱)', () => {
+  it('دوره کامل با دستاورد → last_catchup {at, pulled, pushed} در وضعیت catch-up و آینه status می‌نشیند', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(7);
     world.engine.outbox = seedOutboxItems(3);
@@ -521,7 +521,7 @@ describe('موج ۱ — خلاصهٔ تکمیل جبران (بقیهٔ ۱-۱)', 
     expect(mirror.last_catchup).toEqual({ at: st.last_catchup?.at, pulled: 7, pushed: 3 });
   });
 
-  it('دورهٔ دوم بی‌خبر (۰/۰) — synced می‌ماند ولی خلاصهٔ معنادار قبلی پاک نمی‌شود', async () => {
+  it('دوره دوم بی‌خبر (۰/۰) — synced می‌ماند ولی خلاصه معنادار قبلی پاک نمی‌شود', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(4);
     world.engine.outbox = seedOutboxItems(2);
@@ -541,7 +541,7 @@ describe('موج ۱ — خلاصهٔ تکمیل جبران (بقیهٔ ۱-۱)', 
     expect(st2.last_catchup).toEqual(first);
   });
 
-  it('دورهٔ خطاخورده خلاصهٔ قبلی را بازنویسی نمی‌کند', async () => {
+  it('دوره خطاخورده خلاصه قبلی را بازنویسی نمی‌کند', async () => {
     const world = makeWorld({ throwOnPullPage: 1, throwOnPushBatch: 1 });
     world.center.pullItems = seedPullItems(10);
     world.engine.outbox = seedOutboxItems(3);
@@ -568,8 +568,8 @@ describe('موج ۱ — خلاصهٔ تکمیل جبران (بقیهٔ ۱-۱)', 
 });
 
 
-describe('EXP-1 — آشتی‌ساز: مقایسهٔ فقط-گزارشی پس از دورهٔ کامل جبرانی', () => {
-  it('همگرایی کامل → هم‌خوانی: RECONCILE_KEY با ok=true می‌نشیند، بیشینهٔ محلی ثبت می‌شود و آینهٔ وضعیت reconciliation دارد', async () => {
+describe('EXP-1 — آشتی‌ساز: مقایسه فقط-گزارشی پس از دوره کامل جبرانی', () => {
+  it('همگرایی کامل → هم‌خوانی: RECONCILE_KEY با ok=true می‌نشیند، بیشینه محلی ثبت می‌شود و آینه وضعیت reconciliation دارد', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(120);
     world.engine.outbox = seedOutboxItems(30);
@@ -617,7 +617,7 @@ describe('EXP-1 — آشتی‌ساز: مقایسهٔ فقط-گزارشی پس �
     expect(rec.detail).toEqual([{ domain: 'announcements', center: 250, local: 300 }]);
   });
 
-  it('لغزش مُهر (شمارش برابر، بیشینهٔ updated_at متفاوت) → همان دامنه ناهم‌خوان گزارش می‌شود', async () => {
+  it('لغزش مُهر (شمارش برابر، بیشینه updated_at متفاوت) → همان دامنه ناهم‌خوان گزارش می‌شود', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(150);
     world.engine.outbox = [];
@@ -634,7 +634,7 @@ describe('EXP-1 — آشتی‌ساز: مقایسهٔ فقط-گزارشی پس �
     expect(rec.detail).toEqual([{ domain: 'announcements', center: 150, local: 150 }]);
   });
 
-  it('درگاه شمارش محلی/مرکز در دسترس نیست → نتیجهٔ قبلی دست‌نخورده می‌ماند و دورهٔ جبرانی سالم می‌ماند', async () => {
+  it('درگاه شمارش محلی/مرکز در دسترس نیست → نتیجه قبلی دست‌نخورده می‌ماند و دوره جبرانی سالم می‌ماند', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(60);
     const store = memStore();
@@ -678,7 +678,7 @@ describe('EXP-1 — آشتی‌ساز: مقایسهٔ فقط-گزارشی پس �
     expect(store.dump().get(RECONCILE_KEY)).toBe(firstRec);
   });
 
-  it('دورهٔ ناقص (سقف صفحات) آشتی‌ساز را نمی‌زند — فقط دورهٔ synced می‌زند', async () => {
+  it('دوره ناقص (سقف صفحات) آشتی‌ساز را نمی‌زند — فقط دوره synced می‌زند', async () => {
     const world = makeWorld();
     world.center.pullItems = seedPullItems(300);
     const store = memStore();

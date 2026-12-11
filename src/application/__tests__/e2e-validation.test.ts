@@ -23,7 +23,7 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-describe('اعتبارسنجی بیرونی (KPI از دادهٔ موجود + حسابرسی)', () => {
+describe('اعتبارسنجی بیرونی (KPI از داده موجود + حسابرسی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let ali: Api;
@@ -36,7 +36,7 @@ describe('اعتبارسنجی بیرونی (KPI از دادهٔ موجود + ح
     studentId = (await createStudent(ali)).id;
   });
 
-  it('KPIها روی پروندهٔ بی‌داده صفرِ سالم می‌دهند — بدون ورودی دستی', async () => {
+  it('KPIها روی پرونده بی‌داده صفرِ سالم می‌دهند — بدون ورودی دستی', async () => {
     const res = await mgr.get('/api/validation-kpis');
     expect(res.status).toBe(200);
     const k = dataOf<KpisBody>(res);
@@ -46,7 +46,7 @@ describe('اعتبارسنجی بیرونی (KPI از دادهٔ موجود + ح
     expect(k.startToIdentification.medianDays).toBeNull();
   });
 
-  it('با دادهٔ واقعی: مسیر موتور-تأییدشده + پراپ بهبود + موعد بازنگری + گزارش نتایج → هر چهار KPI عددی', async () => {
+  it('با داده واقعی: مسیر موتور-تأییدشده + پراپ بهبود + موعد بازنگری + گزارش نتایج → هر چهار KPI عددی', async () => {
     const types = dataOf<{ id: string; key: string }[]>(await ali.get('/api/case-events/types?active=true'));
     const sldRead = types.find((t) => t.key === 'ce-sld-read-v1')!.id;
     const values = { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2, rD1: 0 };
@@ -62,7 +62,7 @@ describe('اعتبارسنجی بیرونی (KPI از دادهٔ موجود + ح
     await ali.post(`/api/clinical-paths/${path.id}/decision`, { action: 'confirm' });
     A.sql.prepare(`UPDATE intervention_paths SET reassess_at = ? WHERE id = ?`)
       .run('2026-01-05T00:00:00.000Z', path.id);
-    const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ بازنگری' }));
+    const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه بازنگری' }));
     await ali.patch(`/api/clinical-paths/${path.id}/sessions/${ses.id}`, { status: 'done' });
     for (const [i, v] of [40, 48, 56].entries()) {
       await ali.post(`/api/clinical-paths/${path.id}/probes`, {
@@ -118,7 +118,7 @@ describe('اعتبارسنجی بیرونی (KPI از دادهٔ موجود + ح
     expect((await ali.get('/api/case-audits')).status).toBe(200);
   });
 
-  it('فرم پیگیری سه‌تا-شش‌ماهه در کتابخانهٔ فرم‌ها نشسته و خانواده‌پذیر است', async () => {
+  it('فرم پیگیری سه‌تا-شش‌ماهه در کتابخانه فرم‌ها نشسته و خانواده‌پذیر است', async () => {
     const types = dataOf<{ id: string; key: string; familyFillable: boolean; title: string }[]>(await ali.get('/api/case-events/types?active=true'));
     const fu = types.find((t) => t.key === 'ce-followup-3m-v1');
     expect(fu).toBeDefined();

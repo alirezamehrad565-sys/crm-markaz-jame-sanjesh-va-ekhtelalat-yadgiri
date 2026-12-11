@@ -5,7 +5,7 @@
       {
         "id": "cp-an-fixture-0001",
         "title": "اعلان شبکه‌ای — فیکسچر هم‌قراندی ۱.۲۵.۶۸",
-        "body": "شکل واقعی پاسخ GET /api/node/announcements/sync — فریز‌شده برای گیت CP-4. میدان scope و source اضافهٔ CP است و zod نود آن را می‌بُرد.",
+        "body": "شکل واقعی پاسخ GET /api/node/announcements/sync — فریز‌شده برای گیت CP-4. میدان scope و source اضافه CP است و zod نود آن را می‌بُرد.",
         "show_login": true,
         "show_panel": true,
         "active": true,
@@ -16,7 +16,7 @@
       },
       {
         "id": "cp-an-fixture-0002",
-        "title": "اعلان بایگانی‌شدهٔ شبکه",
+        "title": "اعلان بایگانی‌شده شبکه",
         "body": "active:false یعنی بایگانی — حذف فیزیکی ممنوع (قرارداد §۲ سند اعلان‌ها).",
         "show_login": false,
         "show_panel": true,

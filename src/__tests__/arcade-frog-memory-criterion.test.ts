@@ -22,13 +22,13 @@ const loadCore = (): FrogMemoryCoreApi => {
   const box: { module: { exports: unknown } } = { module: { exports: {} } };
   new Function('module', 'window', 'document', js)(box.module, undefined, undefined);
   const core = box.module.exports as FrogMemoryCoreApi;
-  if (typeof core.buildPayload !== 'function') { throw new Error('هستهٔ خالص صادر نشد'); }
+  if (typeof core.buildPayload !== 'function') { throw new Error('هسته خالص صادر نشد'); }
   return core;
 };
 
 const core = loadCore();
 
-describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجهٔ arcade — نردبان عین منبع', () => {
+describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجه arcade — نردبان عین منبع', () => {
   test('کلیدهای ریشه و metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ topLevel: 4, roundsDone: 4, wrongTaps: 2, ageYears: 6 });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -49,7 +49,7 @@ describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجه
     expect(core.MAX_LEVEL).toBe(9);
   });
 
-  test('دنباله: طول پرش+۱، بدون پرش تکراری پیاپی، همه در استخر نیلوفرها؛ گذر از مرحلهٔ ۳', () => {
+  test('دنباله: طول پرش+۱، بدون پرش تکراری پیاپی، همه در استخر نیلوفرها؛ گذر از مرحله ۳', () => {
     const ids = core.ALL_POSITIONS.map((p) => p.id);
     const seq = core.generateSequence(ids, 5);
     expect(seq).toHaveLength(6);
@@ -69,22 +69,22 @@ describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجه
   });
 });
 
-describe('موج ۱.۲۷.۱۷۰ — نردبان سرعت دمو و وقفهٔ تب مخفی', () => {
-  test('نردبان jumpDelay مردهٔ سورس به ریتم دمو وصل شد: مکث بین پرش‌ها از jumpDelay است، نه ثابت', () => {
+describe('موج ۱.۲۷.۱۷۰ — نردبان سرعت دمو و وقفه تب مخفی', () => {
+  test('نردبان jumpDelay مرده سورس به ریتم دمو وصل شد: مکث بین پرش‌ها از jumpDelay است، نه ثابت', () => {
     expect(js).toContain('at += durations[j] + params.jumpDelay;');
     expect(js).toContain('sum + d + params.jumpDelay');
     expect(js).not.toContain('PAUSE_BETWEEN');
     expect(js).toMatch(/var INTRO = 1500;\s*\n\s*var START_CUE = 500;/);
   });
 
-  test('وقفهٔ واقعی تب مخفی در دمو: بی‌ثبت لغو و بازپخش همان مرحله با همان توالی', () => {
+  test('وقفه واقعی تب مخفی در دمو: بی‌ثبت لغو و بازپخش همان مرحله با همان توالی', () => {
     expect(js).toContain('document.addEventListener("visibilitychange"');
     expect(js).toContain('session.interruptedDemo');
     expect(js).toContain('runDemo(session.level, session.demoCtx.params, session.demoCtx.pads, session.demoCtx.seq)');
     expect(js).toContain('session.demoCtx = { params: params, pads: pads, seq: seq }');
   });
 
-  test('هندسهٔ قاب کوتاه: بوم ۴/۳ و عرض وابسته به dvh در ارتفاع ≤۴۸۰px', () => {
+  test('هندسه قاب کوتاه: بوم ۴/۳ و عرض وابسته به dvh در ارتفاع ≤۴۸۰px', () => {
     const css = readFileSync(join(ROOT, 'public/arcade/frog-memory-fa/style/frog-memory.css'), 'utf8');
     expect(css).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?#fg-svg \{ aspect-ratio: 4 \/ 3; \}/);
     expect(css).toMatch(/\.fg-stage \{ width: min\(92vw, 58dvh\); \}/);

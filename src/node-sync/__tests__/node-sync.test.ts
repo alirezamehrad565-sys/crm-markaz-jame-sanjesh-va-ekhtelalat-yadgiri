@@ -85,7 +85,7 @@ async function seedPullFixtures(A: TestApp): Promise<void> {
   );
   await A.db.execute(
     `INSERT INTO network_content (id, kind, title, summary, body, tags, origin, status, source_center, active, updated_at)
-     VALUES ('cp-content-9', 'exercise', 'بستهٔ برگزیده', 'خلاصه', '{"steps":[1]}', '["دقت"]', 'cp', 'published', 'sanjesh-center', 1, '2026-11-03 10:00:00')`
+     VALUES ('cp-content-9', 'exercise', 'بسته برگزیده', 'خلاصه', '{"steps":[1]}', '["دقت"]', 'cp', 'published', 'sanjesh-center', 1, '2026-11-03 10:00:00')`
   );
 }
 
@@ -225,7 +225,7 @@ describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', ()
     }
   });
 
-  it('drill کلید غایب روی ۴۰۱ تمیز — هیچ مسیری نمی‌شکند (حکم م۲۱۰: نود فقط warn و دورهٔ بعد)', async () => {
+  it('drill کلید غایب روی ۴۰۱ تمیز — هیچ مسیری نمی‌شکند (حکم م۲۱۰: نود فقط warn و دوره بعد)', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     const res = await nodeReq(A, 'GET', '/node/pull', nodeHeaders(reg.code, reg.key));
@@ -235,7 +235,7 @@ describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', ()
     expect((bad.body as { error: string }).error).toBe('NODE_AUTH_FAILED');
   });
 
-  it('گیت سشن کارمندان روی مسیر نود ننشسته — زیراپ پیش از authMiddleware است (زنجیرهٔ §۵)', async () => {
+  it('گیت سشن کارمندان روی مسیر نود ننشسته — زیراپ پیش از authMiddleware است (زنجیره §۵)', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     const res = await nodeReq(A, 'GET', '/node/pull?domains=announcements', {
@@ -250,7 +250,7 @@ describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', ()
 
 
 describe('node-sync: pull سفیدفهرستی و پاکت', () => {
-  it('دامنهٔ بالینی patients → رد صریح ۴۰۳ با کد NODE_DOMAIN_FORBIDDEN', async () => {
+  it('دامنه بالینی patients → رد صریح ۴۰۳ با کد NODE_DOMAIN_FORBIDDEN', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     const res = await nodeReq(A, 'GET', '/node/pull?domains=patients', nodeHeaders(reg.code, reg.key));
@@ -263,7 +263,7 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
     expect((mixed.body as { details: { domains: string[] } }).details.domains).toEqual(['students']);
   });
 
-  it('pull پیش‌فرض هر سه دامنهٔ سفید با شکل پاکت درست', async () => {
+  it('pull پیش‌فرض هر سه دامنه سفید با شکل پاکت درست', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     await seedPullFixtures(A);
@@ -282,7 +282,7 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
     expect(pkg?.id).toBe('numsense@1.2.0');
     expect(pkg?.payload).toMatchObject({ title_fa: 'حس عدد', evidence_level: 'A', status: 'published' });
     expect((pkg?.payload.dose as Record<string, unknown>).days_per_week).toBe(3);
-    expect(lib?.payload).toMatchObject({ kind: 'exercise', title: 'بستهٔ برگزیده', source_center: 'sanjesh-center' });
+    expect(lib?.payload).toMatchObject({ kind: 'exercise', title: 'بسته برگزیده', source_center: 'sanjesh-center' });
     expect(lib?.payload.tags).toEqual(['دقت']);
     expect(data.next_cursor).toBeNull();
     expect(data.server_time).toBeTruthy();
@@ -442,7 +442,7 @@ describe('node-sync: push سفیدفهرستی و idempotency', () => {
     expect(rows).toHaveLength(3);
   });
 
-  it('دامنهٔ بالینی patients در push → ۴۰۳ صریح و صفر ردیف (fail-closed)', async () => {
+  it('دامنه بالینی patients در push → ۴۰۳ صریح و صفر ردیف (fail-closed)', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     const res = await nodeReq(A, 'POST', '/node/push', nodeHeaders(reg.code, reg.key), {
@@ -469,7 +469,7 @@ describe('node-sync: push سفیدفهرستی و idempotency', () => {
     expect((res.body as { error: string }).error).toBe('VALIDATION_ERROR');
   });
 
-  it('سقف بدنهٔ push → ۴۰۰ NODE_BODY_TOO_LARGE', async () => {
+  it('سقف بدنه push → ۴۰۰ NODE_BODY_TOO_LARGE', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     const res = await nodeReq(A, 'POST', '/node/push', {
@@ -549,7 +549,7 @@ describe('node-sync: مُهر تلاش push — زیر گات پاسخ صامت 
 
 
 describe('node-sync: ۴۰۴ کم‌دست و ابزارهای محض', () => {
-  it('مسیر ناشناختهٔ زیر /node → ۴۰۴ بدون هیچ جزئیات مسیر', async () => {
+  it('مسیر ناشناخته زیر /node → ۴۰۴ بدون هیچ جزئیات مسیر', async () => {
     const A = createTestApp();
     const res = await nodeReq(A, 'GET', '/node/definitely-not-here');
     expect(res.status).toBe(404);

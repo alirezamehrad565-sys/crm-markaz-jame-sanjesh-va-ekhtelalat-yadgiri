@@ -1,9 +1,9 @@
 /*
-  game-player.js — پخش‌کنندهٔ تمام‌صفحهٔ درون‌اپی تمرین‌ها (موج یکدست‌سازی کارت‌های بانک بازی‌ها)
+  game-player.js — پخش‌کننده تمام‌صفحه درون‌اپی تمرین‌ها (موج یکدست‌سازی کارت‌های بانک بازی‌ها)
   هر کارتِ قابل‌اجرا در بانک بازی‌ها با «شروع تمرین» همین لایه را روی خود اپ باز می‌کند؛
   لانچ بازی با window.open یا تب تازه حذف شده است (فقط مستندات راهنما استثناست).
   iframe هم‌مبدأ: /arcade/* و /m/:token و /play/sd با CSP frame-ancestors 'self' قابل فریم‌شدن‌اند.
-  کلاس‌های gplayer__* قرارداد با لایهٔ استایل است — بدون هماهنگی تغییر ندهید.
+  کلاس‌های gplayer__* قرارداد با لایه استایل است — بدون هماهنگی تغییر ندهید.
 */
 
 import { fa } from './format.js';
@@ -19,7 +19,7 @@ export function formatClock(totalSeconds) {
   return fa(`${mm}:${ss}`);
 }
 
-/** آدرس پخشِ فعالیت آرکید در قالب جاسازی‌شونده — اسلاگ سفارشی‌شدهٔ ASCII و خط‌تیره */
+/** آدرس پخشِ فعالیت آرکید در قالب جاسازی‌شونده — اسلاگ سفارشی‌شده ASCII و خط‌تیره */
 export function arcadePlayerSrc(slug) {
   if (typeof slug !== 'string' || !/^[a-z0-9-]+$/i.test(slug)) {
     throw new Error('اسلاگ نامعتبر');
@@ -30,7 +30,7 @@ export function arcadePlayerSrc(slug) {
 /** آدرس پخشِ تمرین سیناپس‌دوجو از مسیر پل استاندارد /arcade/sd-<id>-fa */
 export function sdPlayerSrc(id) {
   if (typeof id !== 'string' || !/^[a-zA-Z0-9]{1,32}$/.test(id)) {
-    throw new Error('شناسهٔ تمرین نامعتبر');
+    throw new Error('شناسه تمرین نامعتبر');
   }
   return `/arcade/sd-${id}-fa/?embed=1&theme=dark`;
 }
@@ -50,7 +50,7 @@ if (typeof document === 'undefined') {
   let prevFocus = null;
   let onCloseCb = null;
   let onKeydown = null;
-  /* شنوندهٔ ESC روی سند فریم (هم‌مبدأ) — مرجع سند و تابع برای برداشتن در بستن */
+  /* شنونده ESC روی سند فریم (هم‌مبدأ) — مرجع سند و تابع برای برداشتن در بستن */
   let frameDoc = null;
   let frameKeydown = null;
 
@@ -72,7 +72,7 @@ if (typeof document === 'undefined') {
       closePlayer();
       return;
     }
-    /* لمس نخست: دکمه به pill راهنما باز می‌شود و ناحیهٔ زنده همین حالا اعلام می‌کند */
+    /* لمس نخست: دکمه به pill راهنما باز می‌شود و ناحیه زنده همین حالا اعلام می‌کند */
     armedAt = Date.now();
     root.setAttribute('data-arm', '1');
     if (hintEl) hintEl.textContent = HINT_TEXT;
@@ -107,7 +107,7 @@ if (typeof document === 'undefined') {
 
   function openPlayer(opts = {}) {
     /* opts: { title, chip, chipCls, src, onOpen, onClose } — chip/chipCls برای سازگاری فراخوانی‌ها پذیرفته
-       می‌شوند اما دیگر در کروم نمایش داده نمی‌شوند (کروم آرام: فقط دکمهٔ بازگشت؛ بدون عنوان، چیپ و تایمر) */
+       می‌شوند اما دیگر در کروم نمایش داده نمی‌شوند (کروم آرام: فقط دکمه بازگشت؛ بدون عنوان، چیپ و تایمر) */
     const { title, src, onOpen, onClose } = opts;
     if (!title) throw new Error('عنوان تمرین لازم است');
     if (!src) throw new Error('آدرس تمرین لازم است');
@@ -122,7 +122,7 @@ if (typeof document === 'undefined') {
       onclick: onBackTap
     }, icon('chevR', 16));
 
-    /* ناحیهٔ زندهٔ اعلام خروج دومرتازه — متن فقط هنگام مسلح‌شدن ست می‌شود تا صفحه‌خوان همان لحظه اعلام کند */
+    /* ناحیه زنده اعلام خروج دومرتازه — متن فقط هنگام مسلح‌شدن ست می‌شود تا صفحه‌خوان همان لحظه اعلام کند */
     hintEl = el('span', { class: 'gplayer__backhint', role: 'status', 'aria-live': 'polite' });
 
     const frame = el('iframe', {
@@ -137,8 +137,8 @@ if (typeof document === 'undefined') {
       /* ESC داخل فریم هم‌مبدأ: تمرین‌ها فوکوس کیبورد را به داخل iframe می‌برند و Escape
          به سند والد نمی‌رسد — پس بعد از بارگذاری روی سند خودِ فریم هم گوش می‌دهیم.
          دسترسی به contentDocument فقط در فریم هم‌مبدأ ممکن است؛ با گارد null و try
-         (صفحهٔ خطای هم‌مبدأ هم سند دارد و بی‌خطر است). شنونده در closePlayer برداشته
-         می‌شود؛ بارگذاری مجدد فریم، شنوندهٔ سند قبلی را پیش از اتصال تازه برمی‌دارد. */
+         (صفحه خطای هم‌مبدأ هم سند دارد و بی‌خطر است). شنونده در closePlayer برداشته
+         می‌شود؛ بارگذاری مجدد فریم، شنونده سند قبلی را پیش از اتصال تازه برمی‌دارد. */
       try {
         if (frameDoc && frameKeydown) frameDoc.removeEventListener('keydown', frameKeydown);
         const fdoc = frame.contentDocument;
@@ -161,8 +161,8 @@ if (typeof document === 'undefined') {
     document.body.appendChild(root);
     document.documentElement.classList.add('gplayer-host'); /* قلاب قفل اسکرول در استایل */
 
-    /* تمام‌صفحهٔ خودکار — در جریان کلیک واقعی کاربر مجاز است؛ خطا بی‌صدا نادیده گرفته می‌شود
-       (مرورگر اجازه نداد پخش‌کننده داخل صفحهٔ عادی می‌ماند؛ ESC و دکمهٔ بازگشت مسیر خروج‌اند) */
+    /* تمام‌صفحه خودکار — در جریان کلیک واقعی کاربر مجاز است؛ خطا بی‌صدا نادیده گرفته می‌شود
+       (مرورگر اجازه نداد پخش‌کننده داخل صفحه عادی می‌ماند؛ ESC و دکمه بازگشت مسیر خروج‌اند) */
     try {
       if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
     } catch (e) { /* پشتیبانی تمام‌صفحه در دسترس نیست — بی‌اهمیت */ }
@@ -178,9 +178,9 @@ if (typeof document === 'undefined') {
   implClose = closePlayer;
 }
 
-/** بازکردن پخش‌کنندهٔ تمام‌صفحهٔ تمرین — opts: { title, chip, chipCls, src, onOpen, onClose } */
+/** بازکردن پخش‌کننده تمام‌صفحه تمرین — opts: { title, chip, chipCls, src, onOpen, onClose } */
 export function openGamePlayer(opts) {
-  if (!implOpen) throw new Error('پخش‌کنندهٔ تمرین فقط در مرورگر در دسترس است');
+  if (!implOpen) throw new Error('پخش‌کننده تمرین فقط در مرورگر در دسترس است');
   return implOpen(opts);
 }
 

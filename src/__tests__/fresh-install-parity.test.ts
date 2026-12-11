@@ -47,7 +47,7 @@ describe('گیت parity نصب از صفر (data-001) — ۱.۲۷.۷۹', () => {
     expect(dups.get('0101')).toBe(2);
   });
 
-  it('④ الگوی نام فایل NNNN_lowercase_snake_case.sql روی همهٔ فایل‌ها رعایت است', () => {
+  it('④ الگوی نام فایل NNNN_lowercase_snake_case.sql روی همه فایل‌ها رعایت است', () => {
     for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql'))) {
       expect(f).toMatch(/^[0-9]{4}_[a-z0-9_]+\.sql$/);
     }

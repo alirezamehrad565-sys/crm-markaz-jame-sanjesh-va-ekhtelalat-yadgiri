@@ -31,7 +31,7 @@ async function botUpdate(A: ReturnType<typeof createTestApp>, text: string, chat
   );
 }
 
-describe('چرخهٔ حیات نوبت + موتور تعارض', () => {
+describe('چرخه حیات نوبت + موتور تعارض', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let therapist: Api;
@@ -109,7 +109,7 @@ describe('چرخهٔ حیات نوبت + موتور تعارض', () => {
     expect(moved.startAt).toBe('2030-01-08T09:00:00.000Z');
   });
 
-  it('move خارج از شبکهٔ ۱۵ دقیقه‌ای — 400', async () => {
+  it('move خارج از شبکه ۱۵ دقیقه‌ای — 400', async () => {
     const created = await manager.post('/api/appointments', apptBody(ALI_ID, '2030-01-08T12:00:00.000Z', 30, [s1]));
     const appt = (created.body as { data: { id: string; version: number } }).data;
     const res = await manager.patch(`/api/appointments/${appt.id}/move`, {
@@ -156,7 +156,7 @@ describe('چرخهٔ حیات نوبت + موتور تعارض', () => {
     expect(rm.status).toBe(204);
   });
 
-  it('copy-week از شنبه به شنبهٔ بعد + undo آن (قرارداد ۱.۲۷.۴۸)', async () => {
+  it('copy-week از شنبه به شنبه بعد + undo آن (قرارداد ۱.۲۷.۴۸)', async () => {
     const c1 = await manager.post('/api/appointments', apptBody(ALI_ID, '2030-01-07T06:00:00.000Z', 30, [s1]));
     const c2 = await manager.post('/api/appointments', apptBody(MARYAM_ID, '2030-01-08T06:00:00.000Z', 30, [s2]));
     expect(c1.status).toBe(201);
@@ -192,7 +192,7 @@ describe('چرخهٔ حیات نوبت + موتور تعارض', () => {
     expect(afterItems.filter((x) => x.batchId === batchId)).toHaveLength(0);
   });
 
-  it('لیست نوبت‌ها با فیلتر staff_id و بازهٔ زمانی (نمای خود درمانگر)', async () => {
+  it('لیست نوبت‌ها با فیلتر staff_id و بازه زمانی (نمای خود درمانگر)', async () => {
     const res = await therapist.get(`/api/appointments?staff_id=${ALI_ID}&from=2030-01-07T00:00:00.000Z&to=2030-01-09T23:59:59.999Z`);
     expect(res.status).toBe(200);
     const items = (res.body as { data: Array<{ staffId: string; startAt: string }> }).data;
@@ -259,7 +259,7 @@ describe('حضور و غیاب دانش‌آموز + اعلان هوشمند غ�
     expect(res.status).toBe(400);
   });
 
-  it('غیبت → اعلان attendance_absent به خانوادهٔ متصل (prefs با channel bale)', async () => {
+  it('غیبت → اعلان attendance_absent به خانواده متصل (prefs با channel bale)', async () => {
     const s = await createStudent(manager);
     const prefs = await manager.put(`/api/notifications/prefs/${s.id}`, {
       channel: 'bale',

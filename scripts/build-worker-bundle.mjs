@@ -21,7 +21,7 @@ execFileSync(esbuild, args, { stdio: 'inherit' });
 const banner = `/**
  * بک‌اند کامل سامانه (Hono + D1) — ساخته‌شده از منبع با scripts/build-worker-bundle.mjs
  * هشدار این فایل را دستی ویرایش نکنید — تغییرها را در src/ بدهید و باندل را بازسازی کنید.
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
+ * سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
  */
 `;
 const body = readFileSync(out, 'utf8');
@@ -35,8 +35,8 @@ const html = readFileSync(htmlPath, 'utf8');
 const htmlSynced = html.replace(/([?&]v=)\d+\.\d+\.\d+/g, `$1${version}`);
 if (htmlSynced !== html) {
   writeFileSync(htmlPath, htmlSynced, 'utf8');
-  console.log(`✓ public/index.html — همهٔ «?v=» با نسخهٔ ${version} همگام شد`);
+  console.log(`✓ public/index.html — همه «?v=» با نسخه ${version} همگام شد`);
 }
 
 const size = Buffer.byteLength(body, 'utf8');
-console.log(`✓ worker/bundle.js بازسازی شد — نسخهٔ ${version} — ${(size / 1024 / 1024).toFixed(2)}MB`);
+console.log(`✓ worker/bundle.js بازسازی شد — نسخه ${version} — ${(size / 1024 / 1024).toFixed(2)}MB`);

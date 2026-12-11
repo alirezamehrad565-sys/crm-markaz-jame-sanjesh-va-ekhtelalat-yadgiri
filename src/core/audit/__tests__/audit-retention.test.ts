@@ -99,7 +99,7 @@ describe('نگه‌داری audit_log — تفسیر env اختیاری AUDIT_LO
     expect(AUDIT_RETENTION_DAYS_DEFAULT).toBe(180);
   });
 
-  it('رشتهٔ عددی env می‌پذیرد («۹۰» لاتین، با فاصله) — خروجی عدد صحیح', () => {
+  it('رشته عددی env می‌پذیرد («۹۰» لاتین، با فاصله) — خروجی عدد صحیح', () => {
     expect(parseAuditRetentionDays('90')).toBe(90);
     expect(parseAuditRetentionDays(' 90 ')).toBe(90);
     expect(parseAuditRetentionDays(90)).toBe(90);

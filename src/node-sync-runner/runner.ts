@@ -789,7 +789,7 @@ export function createNodeSyncRunner(opts: NodeSyncRunnerOptions): NodeSyncRunne
       }
       const box = parseOutbox(parsed);
       if (!box) {
-        recordPushError(`outbox: HTTP ${res.status} (بدنهٔ خارج از قرارداد)`);
+        recordPushError(`outbox: HTTP ${res.status} (بدنه خارج از قرارداد)`);
         return { status: 'outbox_error', http: res.status };
       }
 
@@ -944,7 +944,7 @@ export function createNodeSyncRunner(opts: NodeSyncRunnerOptions): NodeSyncRunne
             code: 'NODE_MIN_VERSION',
             message:
               hand.minNode !== null
-                ? `نسخهٔ نود ${APP_VERSION} کمتر از حداقل نسخهٔ مجاز مرکز (${hand.minNode}) است`
+                ? `نسخه نود ${APP_VERSION} کمتر از حداقل نسخه مجاز مرکز (${hand.minNode}) است`
                 : null
           };
           break;
@@ -1044,7 +1044,7 @@ export function createNodeSyncRunner(opts: NodeSyncRunnerOptions): NodeSyncRunne
             }
             const box = parseOutbox(boxParsed);
             if (!box) {
-              pushFailure = { status: 'push_failed', http: boxRes.status, code: 'outbox_error', message: 'outbox: بدنهٔ خارج از قرارداد' };
+              pushFailure = { status: 'push_failed', http: boxRes.status, code: 'outbox_error', message: 'outbox: بدنه خارج از قرارداد' };
               break;
             }
             if (box.items.length === 0) {
@@ -1104,7 +1104,7 @@ export function createNodeSyncRunner(opts: NodeSyncRunnerOptions): NodeSyncRunne
                   code: 'NODE_MIN_VERSION',
                   message:
                     hand.minNode !== null
-                      ? `نسخهٔ نود ${APP_VERSION} کمتر از حداقل نسخهٔ مجاز مرکز (${hand.minNode}) است`
+                      ? `نسخه نود ${APP_VERSION} کمتر از حداقل نسخه مجاز مرکز (${hand.minNode}) است`
                       : null
                 };
                 break;

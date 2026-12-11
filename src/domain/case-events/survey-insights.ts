@@ -337,7 +337,7 @@ export const SURVEY_CONCERN_MEDIUM_MIN = 20;
 export const SURVEY_CONCERN_HIGH_MIN = 50;
 
 const UNASSIGNED_DOMAIN_NAME = 'سایر موارد';
-const UNGROUPED_DOMAIN_NAME = 'همهٔ آیتم‌ها';
+const UNGROUPED_DOMAIN_NAME = 'همه آیتم‌ها';
 
 export function surveyConcernLevelOf(pct: number): SurveyConcernLevel {
   return pct >= SURVEY_CONCERN_HIGH_MIN ? 'high' : pct >= SURVEY_CONCERN_MEDIUM_MIN ? 'medium' : 'low';
@@ -429,9 +429,9 @@ function surveyInterpretationOf(
   domains: CaseEventSurveyDomain[], answered: number, concerning: number,
   concernPct: number, level: SurveyConcernLevel | null, flaggedCount: number
 ): string {
-  const lines: string[] = ['تحلیل توصیفی پاسخ خانواده بر پایهٔ ساختار همین فرم — بدون هنجار روان‌سنجی و بدون برچسب تشخیصی.'];
+  const lines: string[] = ['تحلیل توصیفی پاسخ خانواده بر پایه ساختار همین فرم — بدون هنجار روان‌سنجی و بدون برچسب تشخیصی.'];
   if (answered === 0 || level === null) return [...lines, 'هیچ آیتم نمره‌داری پاسخ داده نشده است.'].join('\n');
-  lines.push(`از ${faDigits(answered)} آیتمِ پاسخ‌گرفته، ${faDigits(concerning)} مورد نشانهٔ گزارش‌شده دارد (${faDigits(concernPct)}٪) — سطح کلی نشانه‌ها در گزارش خانواده: ${SURVEY_CONCERN_LEVEL_LABELS[level]}.`);
+  lines.push(`از ${faDigits(answered)} آیتمِ پاسخ‌گرفته، ${faDigits(concerning)} مورد نشانه گزارش‌شده دارد (${faDigits(concernPct)}٪) — سطح کلی نشانه‌ها در گزارش خانواده: ${SURVEY_CONCERN_LEVEL_LABELS[level]}.`);
   if (grouped_by === 'none') {
     lines.push('این فرم بخش‌بندی صریح ندارد؛ نرخ‌ها روی کل آیتم‌ها محاسبه شده است.');
   } else {
@@ -442,7 +442,7 @@ function surveyInterpretationOf(
     if (tops.length === 1) lines.push(`بیشترین نشانه‌ها در ${tops[0]} است.`);
     if (tops.length === 2) lines.push(`بیشترین نشانه‌ها در ${tops[0]} است و پس از آن ${tops[1]}.`);
   }
-  if (flaggedCount > 0) lines.push(`فهرست کامل ${faDigits(flaggedCount)} گویهٔ نشانه‌دار در بخش «گویه‌های نشانه‌دار» همین تحلیل آمده است.`);
+  if (flaggedCount > 0) lines.push(`فهرست کامل ${faDigits(flaggedCount)} گویه نشانه‌دار در بخش «گویه‌های نشانه‌دار» همین تحلیل آمده است.`);
   return lines.join('\n');
 }
 

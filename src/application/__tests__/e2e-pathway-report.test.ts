@@ -80,7 +80,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
       target_key: 'dyslexia',
       sessions: [
         {
-          title: 'جلسهٔ ۱ — خط‌مایه',
+          title: 'جلسه ۱ — خط‌مایه',
           plan: 'تفکیک آواهای اول واژه',
           criterion: 'حذف درست آوا در ۸۰٪ پراپ‌ها',
           items: [
@@ -88,17 +88,17 @@ describe('گزارش دوره‌ای طرح درمان', () => {
             { type: 'probe', text: 'پراپ: واژه در دقیقه — خط پایه' }
           ]
         },
-        { title: 'جلسهٔ ۲ — ادغام', plan: 'تثبیت با بازی', items: [{ type: 'game', text: 'بازی کارت‌های هم‌خانواده' }] },
+        { title: 'جلسه ۲ — ادغام', plan: 'تثبیت با بازی', items: [{ type: 'game', text: 'بازی کارت‌های هم‌خانواده' }] },
         {
-          title: 'جلسهٔ ۳ — روان‌خوانی',
+          title: 'جلسه ۳ — روان‌خوانی',
           plan: 'افزایش سرعت و دقت',
           criterion: '۹۰ واژه در دقیقه',
           items: [
-            { type: 'family', text: 'آموزش والدین: تمرین روزانهٔ خواندن' },
+            { type: 'family', text: 'آموزش والدین: تمرین روزانه خواندن' },
             { type: 'probe', text: 'پراپ: واژه در دقیقه — پیشروی' }
           ]
         },
-        { title: 'جلسهٔ ۴ — جمع‌بندی', plan: 'بازسنجی و جمع‌بندی دوره', items: [] }
+        { title: 'جلسه ۴ — جمع‌بندی', plan: 'بازسنجی و جمع‌بندی دوره', items: [] }
       ]
     });
     expect(tpl.status).toBe(201);
@@ -114,7 +114,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
     expect(sessions).toHaveLength(4);
     sessionIds.push(...sessions.map((s) => s.id));
 
-    const extra = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۵ — جبرانی', plan: 'جبران جلسهٔ عقب‌افتاده' });
+    const extra = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسه ۵ — جبرانی', plan: 'جبران جلسه عقب‌افتاده' });
     expect(extra.status).toBe(201);
     sessionIds.push(dataOf<{ id: string }>(extra).id);
 
@@ -126,7 +126,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
 
     const done1 = await ali.patch(`/api/clinical-paths/${pathId}/sessions/${sessionIds[0]}`, {
       status: 'done',
-      outcome: 'نتیجهٔ جلسهٔ یک — تفکیک آواها تثبیت شد',
+      outcome: 'نتیجه جلسه یک — تفکیک آواها تثبیت شد',
       items: baseItems.map((it) => ({ type: it.type, text: it.text, done: true, link_id: it.linkId }))
     });
     expect(done1.status).toBe(200);
@@ -139,7 +139,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
 
     const done3 = await ali.patch(`/api/clinical-paths/${pathId}/sessions/${sessionIds[2]}`, {
       status: 'done',
-      outcome: 'نتیجهٔ آخر — روان‌خوانی به ۹۰ واژه رسید'
+      outcome: 'نتیجه آخر — روان‌خوانی به ۹۰ واژه رسید'
     });
     expect(done3.status).toBe(200);
 
@@ -152,7 +152,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
     setDoneAt.run('2025-02-20T09:00:00.000Z', sessionIds[2]);
   });
 
-  it('گزارش کل دوره — تجمیع جلسات/کارت‌ها/پراپ/پوشش نتیجه + خلاصهٔ خانواده با اعداد فارسی', async () => {
+  it('گزارش کل دوره — تجمیع جلسات/کارت‌ها/پراپ/پوشش نتیجه + خلاصه خانواده با اعداد فارسی', async () => {
     const res = await mgr.get(`/api/clinical-paths/${pathId}/report`);
     expect(res.status).toBe(200);
     expect(res.cacheControl).toBe('no-store');
@@ -176,8 +176,8 @@ describe('گزارش دوره‌ای طرح درمان', () => {
     expect(s.probeCardsDone).toBe(1);
     expect(s.outcomeCoverage).not.toBeNull();
     expect(Math.abs((s.outcomeCoverage as number) - 2 / 3)).toBeLessThan(1e-9);
-    expect(s.firstOutcome).toBe('نتیجهٔ جلسهٔ یک — تفکیک آواها تثبیت شد');
-    expect(s.latestOutcome).toBe('نتیجهٔ آخر — روان‌خوانی به ۹۰ واژه رسید');
+    expect(s.firstOutcome).toBe('نتیجه جلسه یک — تفکیک آواها تثبیت شد');
+    expect(s.latestOutcome).toBe('نتیجه آخر — روان‌خوانی به ۹۰ واژه رسید');
     expect(s.doneDateFirst).toBe('2025-01-09T21:00:00.000Z');
     expect(s.doneDateLast).toBe('2025-02-20T09:00:00.000Z');
 
@@ -198,7 +198,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
     expect(report.familySummary).toContain('آخرین نتیجه‌ای که درمانگر ثبت کرده است');
   });
 
-  it('فیلتر بازه از/تا با مرز روز تهران — جلسهٔ ۰۰:۳۰ تهران جزو همان روز است', async () => {
+  it('فیلتر بازه از/تا با مرز روز تهران — جلسه ۰۰:۳۰ تهران جزو همان روز است', async () => {
     const dayRes = dataOf<PathwayReportBody>(
       (await mgr.get(`/api/clinical-paths/${pathId}/report?from=2025-01-10&to=2025-01-10`))
     );
@@ -225,7 +225,7 @@ describe('گزارش دوره‌ای طرح درمان', () => {
     expect(febRes.summary.sessionsTotal).toBe(1);
     expect(febRes.summary.sessionsDone).toBe(1);
     expect(febRes.summary.outcomeCoverage).toBe(1);
-    expect(febRes.summary.firstOutcome).toBe('نتیجهٔ آخر — روان‌خوانی به ۹۰ واژه رسید');
+    expect(febRes.summary.firstOutcome).toBe('نتیجه آخر — روان‌خوانی به ۹۰ واژه رسید');
     expect(febRes.familySummary).toContain('در این دوره ۱ جلسه برگزار شد');
 
     const bad = await mgr.get(`/api/clinical-paths/${pathId}/report?from=2025-03-01&to=2025-02-01`);

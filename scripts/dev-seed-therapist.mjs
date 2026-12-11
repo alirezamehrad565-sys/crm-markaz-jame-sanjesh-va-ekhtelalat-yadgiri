@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// بذر دادهٔ نمایشی برای بررسی دستی داشبورد درمانگر روی موتور محلی (فقط توسعه): BASE=http://127.0.0.1:8799 node scripts/dev-seed-therapist.mjs
+// بذر داده نمایشی برای بررسی دستی داشبورد درمانگر روی موتور محلی (فقط توسعه): BASE=http://127.0.0.1:8799 node scripts/dev-seed-therapist.mjs
 const BASE = process.env.BASE ?? 'http://127.0.0.1:8799';
 
 const call = async (token, method, path, body) => {

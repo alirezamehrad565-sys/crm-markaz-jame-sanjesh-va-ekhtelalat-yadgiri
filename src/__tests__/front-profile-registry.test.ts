@@ -55,7 +55,7 @@ describe('قرارداد اسکلت پرونده در student-profile.js (۱.۲�
   const view = read('public/assets/js/views/student-profile.js');
   const registry = read('public/assets/js/profile/registry.js');
 
-  it('dispatch نقشهٔ رندر مستقیم — رجیستری از پروفایل برداشته شد', () => {
+  it('dispatch نقشه رندر مستقیم — رجیستری از پروفایل برداشته شد', () => {
     expect(view).not.toContain("from '../profile/registry.js'");
     expect(view).toContain('function selectTab(key, { silent = false } = {})');
     for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab']) {

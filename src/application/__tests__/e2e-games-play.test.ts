@@ -45,7 +45,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی‌نشت و بازخورد گو/نوگو', () => {
+describe('پخش‌کننده کودک (M2) — صفحه، راهنمای بی‌نشت و بازخورد گو/نوگو', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -79,9 +79,9 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('صفحهٔ parent_pre دارایی بازی ندارد — پخش‌کننده فقط در حالت کودک سرو می‌شود', async () => {
+  it('صفحه parent_pre دارایی بازی ندارد — پخش‌کننده فقط در حالت کودک سرو می‌شود', async () => {
     const html = await pageHtml(link.token);
-    expect(html).toContain('آمادهٔ شروع هستیم');
+    expect(html).toContain('آماده شروع هستیم');
     expect(html).not.toContain('play-root');
     expect(html).not.toMatch(/assets\/play\/(?!page-boot\.js)/);
   });
@@ -101,7 +101,7 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     expect(st.playHint?.nogo?.label).toBe('خرچنگ آبی');
   });
 
-  it('شناسهٔ غیرهدف پروب به هیچ‌جای صفحه و state درز نمی‌کند', async () => {
+  it('شناسه غیرهدف پروب به هیچ‌جای صفحه و state درز نمی‌کند', async () => {
     const html = await pageHtml(link.token);
     const st = await anon.get(`/api/m/${link.token}/state`);
     expect(html).not.toContain('بنفش');
@@ -124,7 +124,7 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     expect(trNogoRows.n).toBe(1);
   });
 
-  it('پروب همچنان هیچ بازخوردی ندارد و پایان جلسه صفحهٔ کودک را عوض می‌کند', async () => {
+  it('پروب همچنان هیچ بازخوردی ندارد و پایان جلسه صفحه کودک را عوض می‌کند', async () => {
     const tk = link.token;
     const p1 = dataOf<Record<string, unknown>>(await anon.post(`/api/m/${tk}/attempts`, { item_id: 'pr-go', response: { touched: true }, rt_ms: 350, idem_key: 'm2-probe-1' }));
     expect(p1).not.toHaveProperty('message');
@@ -169,12 +169,12 @@ function gonogoAssessmentBody() {
           { id: 'a-n2', phase: 'probe', type: 'touch_report', stim: { shape: 'square', color: 'آبی' }, correct_touch: false }
         ]
       }],
-      parent_copy: { before: 'امروز جلسهٔ ارزیابی است، نه بازی تمرینی.', after: 'جلسهٔ ارزیابی امروز ثبت شد.' }
+      parent_copy: { before: 'امروز جلسه ارزیابی است، نه بازی تمرینی.', after: 'جلسه ارزیابی امروز ثبت شد.' }
     }
   };
 }
 
-describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دنبالهٔ seed-دار و شواهد نمایش', () => {
+describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دنباله seed-دار و شواهد نمایش', () => {
   let A2: ReturnType<typeof createTestApp>;
   let mgr2: Api;
   let anon2: Api;
@@ -208,7 +208,7 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
     await anon2.post(`/api/m/${link2.token}/start`, {});
   });
 
-  it('جلسهٔ ارزیابی: purpose=assessment و دنبالهٔ seed-دار ذخیره می‌شود', async () => {
+  it('جلسه ارزیابی: purpose=assessment و دنباله seed-دار ذخیره می‌شود', async () => {
     const sess = A2.sql.prepare(`SELECT purpose, sequence_json FROM game_sessions ORDER BY created_at DESC LIMIT 1`).get() as { purpose: string; sequence_json: string | null };
     expect(sess.purpose).toBe('assessment');
     expect(sess.sequence_json).toBeTruthy();
@@ -218,7 +218,7 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
     expect(seq.go_count).toBe(3);
   });
 
-  it('ترتیب nextItem از دنبالهٔ g/n می‌آید — بدون افشای کلید', async () => {
+  it('ترتیب nextItem از دنباله g/n می‌آید — بدون افشای کلید', async () => {
     const sess = A2.sql.prepare(`SELECT sequence_json FROM game_sessions ORDER BY created_at DESC LIMIT 1`).get() as { sequence_json: string };
     const kinds = (JSON.parse(sess.sequence_json) as { kinds: string }).kinds;
     const goIds = ['a-g1', 'a-g2', 'a-g3'];
@@ -295,7 +295,7 @@ describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', 
     await anon3.post(`/api/m/${lk.token}/finish`, { session_evidence: { pause_count: 1, pause_total_ms: 4000 } });
   });
 
-  it('پرسنلی: خلاصهٔ محاسبه‌شده + لایهٔ خام + مقایسهٔ سری زمانی — هیچ برچسب بالینی', async () => {
+  it('پرسنلی: خلاصه محاسبه‌شده + لایه خام + مقایسه سری زمانی — هیچ برچسب بالینی', async () => {
     const rep = dataOf<{
       child_id: string; session_count: number; disclaimer: string;
       sessions: Array<{ session_id: string; purpose: string; computed: { summary: { totals: Record<string, number>; pct: Record<string, number | null> } | null; quality_verdict: string }; raw: { attempt_count: number; attempts: unknown[] } }>;
@@ -334,7 +334,7 @@ describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', 
     const html = String(raw.body);
     expect(html).toContain('گزارش جلسه‌های تمرین');
     expect(html).toContain('تفسیر با درمانگر');
-    expect(html).toContain('مقایسهٔ جلسه‌ها');
+    expect(html).toContain('مقایسه جلسه‌ها');
   });
 
   it('ناشناس به گزارش دسترسی ندارد — توکن لینک جای احراز نمی‌نشیند', async () => {

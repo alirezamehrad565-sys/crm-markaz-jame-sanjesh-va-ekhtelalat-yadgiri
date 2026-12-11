@@ -33,7 +33,7 @@ function gonogoItems(prefix: string): Array<Record<string, unknown>> {
 
 function packageBody() {
   return {
-    package_id: 'results-train', version: '1.0.0', title_fa: 'بستهٔ موتور نتایج', evidence_level: 'B',
+    package_id: 'results-train', version: '1.0.0', title_fa: 'بسته موتور نتایج', evidence_level: 'B',
     dose: { days_per_week: 5, minutes: 20, max_missions_per_day: 8, min_weeks: 4 },
     body: {
       package_id: 'results-train', goals: ['inhibition_results'],
@@ -165,7 +165,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     sessionIds1 = group1.seq.map((a) => a.session_id);
   });
 
-  it('نتایج به ترتیب صف: تلاش‌ها، سنجهٔ هر تلاش، ستارهٔ مرحله و جمع ستاره‌ها', async () => {
+  it('نتایج به ترتیب صف: تلاش‌ها، سنجه هر تلاش، ستاره مرحله و جمع ستاره‌ها', async () => {
     const results = dataOf<ResultsBody>(await mgr.get(`/api/games/session-links/${group1.session_id}/results`));
     expect(results.items.length).toBe(2);
     expect(results.items.map((i) => i.mission_ref)).toEqual(['res_gng2', 'res_gng1']);
@@ -182,7 +182,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(nogoRow.metrics.find((m) => m.key === 'commission')!.value).toBe(0);
   });
 
-  it('خلاصهٔ جلسهٔ چندفعالیتی: composite، خطوط فارسی، ذخیرهٔ results_json و audit', async () => {
+  it('خلاصه جلسه چندفعالیتی: composite، خطوط فارسی، ذخیره results_json و audit', async () => {
     const res = await mgr.post('/api/games/sessions/summary', { session_ids: sessionIds1 });
     expect(res.status).toBe(200);
     const data = dataOf<SummaryBody>(res);
@@ -195,8 +195,8 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(data.activity_lines_fa.length).toBe(2);
     expect(data.activity_lines_fa[0]).toContain('۳ ستاره از ۳، گذر انجام شد');
     expect(data.session_line_fa).toContain('۲ فعالیت · ۱۲ آزمون');
-    expect(data.session_line_fa).toContain('امتیاز مقیاس‌شدهٔ جلسه ۹۷ از ۱۰۰ (تسلط پایدار)');
-    expect(data.session_line_fa).toContain('جلسهٔ نخستِ مقایسه‌پذیر این فعالیت‌ها');
+    expect(data.session_line_fa).toContain('امتیاز مقیاس‌شده جلسه ۹۷ از ۱۰۰ (تسلط پایدار)');
+    expect(data.session_line_fa).toContain('جلسه نخستِ مقایسه‌پذیر این فعالیت‌ها');
     expect(data.disclaimer_fa).toContain('ارزش تشخیصی ندارد');
     expect(/[0-9]/.test(data.session_line_fa)).toBe(false);
     const stored = A.sql.prepare(`SELECT results_json, results_version FROM game_sessions WHERE id = ?`).get(sessionIds1[0]) as { results_json: string | null; results_version: string | null };
@@ -209,7 +209,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(auditRow.n).toBeGreaterThanOrEqual(1);
   });
 
-  it('روند نسبت به جلسهٔ قبل: گروه دوم همان فعالیت‌ها خط روند و عبارت نسبت می‌گیرد', async () => {
+  it('روند نسبت به جلسه قبل: گروه دوم همان فعالیت‌ها خط روند و عبارت نسبت می‌گیرد', async () => {
     for (const ref of ['res_gng1', 'res_gng2']) {
       await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: ref, scheduled_for: todayYmd() });
     }
@@ -218,11 +218,11 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(res.status).toBe(200);
     const data = dataOf<SummaryBody>(res);
     expect(data.trend_lines_fa.length).toBeGreaterThan(0);
-    expect(data.session_line_fa).toContain('نسبت به جلسهٔ قبل');
+    expect(data.session_line_fa).toContain('نسبت به جلسه قبل');
     expect(/[0-9]/.test(data.trend_lines_fa[0])).toBe(false);
   });
 
-  it('خطای کودک ناهم‌سو و جلسهٔ ناتمام با پیام فارسی', async () => {
+  it('خطای کودک ناهم‌سو و جلسه ناتمام با پیام فارسی', async () => {
     const kid2 = (await createStudent(mgr, {
       birth_date: new Date(Date.now() - 7 * 365.2425 * 24 * 3600 * 1000).toISOString().slice(0, 10)
     })).id;

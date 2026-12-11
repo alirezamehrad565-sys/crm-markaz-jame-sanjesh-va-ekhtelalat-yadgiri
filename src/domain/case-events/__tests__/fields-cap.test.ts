@@ -4,13 +4,13 @@ import { familySectionsOf } from '@domain/case-events/public-form';
 
 function scaleDefinition(n: number) {
   return {
-    title: 'پرسش‌نامهٔ آزمایشی سقف آیتم',
+    title: 'پرسش‌نامه آزمایشی سقف آیتم',
     category: 'checklist',
     icon: null,
     familyFillable: true,
     fields: Array.from({ length: n }, (_, i) => ({
       key: `it_${i}`,
-      label: `آیتم شمارهٔ ${i + 1}`,
+      label: `آیتم شماره ${i + 1}`,
       type: 'scale' as const,
       scaleMax: 3
     })),
@@ -26,18 +26,18 @@ function scaleDefinition(n: number) {
 }
 
 describe('سقف آیتم قالب فرم‌ساز (۱.۲۵.۸۱ — خواست کارفرما)', () => {
-  it('ثابت سقف = ۱۲۰ — کلاس گزارش همکار (۱۰۰ ایتمی) با حاشیهٔ رشد بسته می‌شود', () => {
+  it('ثابت سقف = ۱۲۰ — کلاس گزارش همکار (۱۰۰ ایتمی) با حاشیه رشد بسته می‌شود', () => {
     expect(FIELDS_MAX).toBe(120);
     expect(FIELDS_MAX).toBeGreaterThanOrEqual(100);
   });
 
-  it('پرسش‌نامهٔ ۱۰۰ ایتمی به schema می‌گذرد — همان سناریوی همکار', () => {
+  it('پرسش‌نامه ۱۰۰ ایتمی به schema می‌گذرد — همان سناریوی همکار', () => {
     const parsed = CaseEventTypeInputSchema.safeParse(scaleDefinition(100));
     expect(parsed.success).toBe(true);
     if (parsed.success) expect(parsed.data.fields).toHaveLength(100);
   });
 
-  it('پرسش‌نامهٔ ۱۰۰ ایتمی از validateTypeDefinition هم می‌گذرد — عین مسیر ذخیره', () => {
+  it('پرسش‌نامه ۱۰۰ ایتمی از validateTypeDefinition هم می‌گذرد — عین مسیر ذخیره', () => {
     const def = scaleDefinition(100);
     expect(() => validateTypeDefinition({
       category: def.category,
@@ -91,7 +91,7 @@ describe('familySectionsOf — بخش‌بندی مشترک فرم واقعی و
     expect(withTeacher[0].items[0].teacherLabel).toBe('گویه معلم');
   });
 
-  it('بدون زیرمقیاس همهٔ آیتم‌های قابل نمایش یک بخش بی‌عنوان می‌شوند', () => {
+  it('بدون زیرمقیاس همه آیتم‌های قابل نمایش یک بخش بی‌عنوان می‌شوند', () => {
     const sections = familySectionsOf(fields, null);
     expect(sections).toHaveLength(1);
     expect(sections[0].title).toBeNull();

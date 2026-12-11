@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave172-numeric.mjs — اثبات مرورگری دستهٔ «عدد، حساب و استدلال» (موج ۱.۲۷.۱۷۲)
+  qa-browser-wave172-numeric.mjs — اثبات مرورگری دسته «عدد، حساب و استدلال» (موج ۱.۲۷.۱۷۲)
   پذیرش‌ها:
     ۱) بانک «شمارش مکعب‌ها» در ۳۷۵×۶۶۷ — rtl، اسکرول صفر، صفر خطای کنسول واقعی، صفر ارقام
-       لاتین، صفر ایموجی خام، کنتراست تازهٔ intro (#64748b)، aria-live نتیجه.
+       لاتین، صفر ایموجی خام، کنتراست تازه intro (#64748b)، aria-live نتیجه.
     ۲) F-A12 (بحرانی) — مکعب‌ها در فاز مشاهده واقعاً رندر می‌شوند: پیکسل‌سنجی رنگ وجه
-       کناری (0xe1eaf0) در ناحیهٔ بوم زیر قرص؛ در فاز ورود هم‌مقدار می‌افتد (پنهان‌شدن
+       کناری (0xe1eaf0) در ناحیه بوم زیر قرص؛ در فاز ورود هم‌مقدار می‌افتد (پنهان‌شدن
        عین منبع) و در نتیجه برمی‌گردد — تفاوت پیکسلی فازها = دیده‌شدن محرک اثباتی.
-    ۳) F-A1 — وقفهٔ تب مخفی در فاز مشاهده: لغو بی‌ثبت و بازپخش همان مرحله؛ فاز ورود در
-       تب مخفی باز نمی‌شود و شمارهٔ مرحله نمی‌لغزد.
+    ۳) F-A1 — وقفه تب مخفی در فاز مشاهده: لغو بی‌ثبت و بازپخش همان مرحله؛ فاز ورود در
+       تب مخفی باز نمی‌شود و شماره مرحله نمی‌لغزد.
     ۴) F-A2 — بی‌WebGL: پیام فارسی «نمایش سه‌بعدی روی این دستگاه در دسترس نیست» و بدون
        ورود کورکورانه به فاز پاسخ.
     ۵) F-A3 — قاب کوتاه ۳۷۵×۳۹۰: لمسِ «توقف» در هر سه فاز (مشاهده/ورود/نتیجه) خودش را
        می‌گیرد (elementFromPoint)، اسکرول صفر، قرص روی نشان مرحله نمی‌نشیند.
-    ۶) F-A4 — بارنامهٔ پایان دور شامل cb_detail شش‌آیتمی {l,u,a,ok,rt} عددی/بولی خالص.
-    ۷) پنج وندور t-numeric — ریدایرکت ex=، متن معرفی بی‌ایموجی خام (اطلس)، صحنهٔ تعاملی
+    ۶) F-A4 — بارنامه پایان دور شامل cb_detail شش‌آیتمی {l,u,a,ok,rt} عددی/بولی خالص.
+    ۷) پنج وندور t-numeric — ریدایرکت ex=، متن معرفی بی‌ایموجی خام (اطلس)، صحنه تعاملی
        داخل دید، صفر خطای کنسول واقعی؛ و اثبات رفتاری پچ‌های بایتی: مثال dots با پیشوند
        «مثال:»، دکمه‌های dots با وکتور اطلس (بی‌ایموجی خام)، کی‌پد مشترک «پاک»، معرفی
-       رمزگشایی «چرخه‌های قفل» (بی‌«قرص»)، رمزگشایی در ۶۶۷ بی‌سرریز stage، ۲۰۴۸ دکمهٔ
+       رمزگشایی «چرخه‌های قفل» (بی‌«قرص»)، رمزگشایی در ۶۶۷ بی‌سرریز stage، ۲۰۴۸ دکمه
        جهت‌نما ≥۴۴px در عرض ۳۷۵، حساب سریع در ۳۹۰ با کی‌پد در دید.
   اجرا: node scripts/qa-browser-wave172-numeric.mjs
 */
@@ -46,7 +46,7 @@ const launch = async () => {
 
 const NOISY_CONSOLE = /net::|Failed to load resource|favicon|api\/stats|404|THREE.WebGLRenderer: Error creating WebGL context/;
 
-/* پیکسل‌سنجی مکعب‌ها — باکت «خاکستری تیرهٔ خنثی»: وجوه کناری مکعب زیر نور وندور
+/* پیکسل‌سنجی مکعب‌ها — باکت «خاکستری تیره خنثی»: وجوه کناری مکعب زیر نور وندور
    خاکستری تیره رندر می‌شوند (اثبات تصویری موج ۱۷۲) و با شبکه/خط هم‌خانواده‌اند؛
    تفاوت مشاهده − ورود همان سهم مکعب‌هاست */
 const cubePixels = async (page, clip) => {
@@ -89,9 +89,9 @@ try {
     mark(base.rtl, 'شمارش مکعب‌ها ۶۶۷ — dir=rtl', String(base.rtl));
     mark(base.scroll === 0, 'شمارش مکعب‌ها ۶۶۷ — اسکرول صفر', `scroll=${base.scroll}`);
     mark(errors.length === 0, 'شمارش مکعب‌ها ۶۶۷ — صفر خطای کنسول واقعی', errors.join(' | ') || 'clean');
-    mark((base.curtain.match(/[0-9]/g) || []).length === 0, 'شمارش مکعب‌ها ۶۶۷ — صفر ارقام لاتین در پردهٔ شروع', `latin=${(base.curtain.match(/[0-9]/g) || []).length}`);
+    mark((base.curtain.match(/[0-9]/g) || []).length === 0, 'شمارش مکعب‌ها ۶۶۷ — صفر ارقام لاتین در پرده شروع', `latin=${(base.curtain.match(/[0-9]/g) || []).length}`);
     mark((base.curtain.match(/[\u{1F300}-\u{1FAFF}]/gu) || []).length === 0, 'شمارش مکعب‌ها ۶۶۷ — صفر ایموجی خام', 'clean');
-    mark(base.introColor === 'rgb(100, 116, 139)', 'شمارش مکعب‌ها — کنتراست تازهٔ intro (F-A6)', base.introColor);
+    mark(base.introColor === 'rgb(100, 116, 139)', 'شمارش مکعب‌ها — کنتراست تازه intro (F-A6)', base.introColor);
     mark(base.live === 'polite', 'شمارش مکعب‌ها — aria-live نتیجه (F-A9)', String(base.live));
 
     /* F-A12 — مکعب‌ها در مشاهده دیده می‌شوند؛ در ورود پنهان می‌شوند */
@@ -107,7 +107,7 @@ try {
     mark(inputPx < obsPx - 400, 'شمارش مکعب‌ها — پنهان‌شدن عین منبع در فاز ورود', `input=${inputPx} obs=${obsPx}`);
   }
 
-  /* ---------- بخش ۲: F-A1 — وقفهٔ تب مخفی: لغو بی‌ثبت و بازپخش همان مرحله ---------- */
+  /* ---------- بخش ۲: F-A1 — وقفه تب مخفی: لغو بی‌ثبت و بازپخش همان مرحله ---------- */
   {
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, locale: 'fa' });
     await page.goto(`${BASE}/arcade/counting-boxes-fa/`, { waitUntil: 'load', timeout: 20000 });
@@ -120,7 +120,7 @@ try {
       Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    await page.waitForTimeout(1200); /* بیش از بیشینهٔ مشاهدهٔ سطح ۱ — تایمر باید لغو شده باشد */
+    await page.waitForTimeout(1200); /* بیش از بیشینه مشاهده سطح ۱ — تایمر باید لغو شده باشد */
     const mid = await page.evaluate(() => ({
       ask: !document.getElementById('cb-ask').hidden,
       pill: document.getElementById('cb-phase').hidden ? null : document.getElementById('cb-phase').textContent
@@ -137,7 +137,7 @@ try {
       lvl: document.getElementById('cb-level').textContent
     }));
     mark(back.pill === 'در حال مشاهده…', 'شمارش مکعب‌ها — بازپخش همان مرحله با بازگشت تب', `pill=${back.pill}`);
-    mark(back.lvl === lvl0, 'شمارش مکعب‌ها — شمارهٔ مرحله نمی‌لغزد', `${lvl0} → ${back.lvl}`);
+    mark(back.lvl === lvl0, 'شمارش مکعب‌ها — شماره مرحله نمی‌لغزد', `${lvl0} → ${back.lvl}`);
     await page.close();
   }
 
@@ -208,7 +208,7 @@ try {
     await page.close();
   }
 
-  /* ---------- بخش ۵: F-A4 — دور کامل شش‌سطحی و بارنامهٔ cb_detail ---------- */
+  /* ---------- بخش ۵: F-A4 — دور کامل شش‌سطحی و بارنامه cb_detail ---------- */
   {
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, locale: 'fa' });
     await page.goto(`${BASE}/arcade/counting-boxes-fa/`, { waitUntil: 'load', timeout: 20000 });
@@ -341,7 +341,7 @@ try {
     });
     mark(dotsReady && dotsBtns.n >= 2 && dotsBtns.svg >= 2 && dotsBtns.raw === 0, 'dots — دکمه‌های پاسخ با وکتور اطلس و بی‌ایموجی خام (رفع F-B4.2)', `ready=${dotsReady} ${JSON.stringify(dotsBtns)}`);
 
-    /* F-B25 — ۲۰۴۸ دکمهٔ جهت‌نما ≥۴۴px در عرض ۳۷۵ */
+    /* F-B25 — ۲۰۴۸ دکمه جهت‌نما ≥۴۴px در عرض ۳۷۵ */
     await page.goto(`${BASE}/play/sd/?ex=game2048`, { waitUntil: 'load', timeout: 20000 });
     await page.waitForTimeout(1400);
     await page.evaluate(() => {
@@ -354,7 +354,7 @@ try {
       const btns = [...document.querySelectorAll('.game2048-dbtn')];
       return { n: btns.length, h: btns.length ? Math.round(btns[0].getBoundingClientRect().height) : -1 };
     });
-    mark(g2048Ready && g2048.n > 0 && g2048.h >= 44, '۲۰۴۸ — دکمهٔ جهت‌نما ≥۴۴px در عرض ۳۷۵ (رفع F-B25)', `grid=${g2048Ready} n=${g2048.n} h=${g2048.h}`);
+    mark(g2048Ready && g2048.n > 0 && g2048.h >= 44, '۲۰۴۸ — دکمه جهت‌نما ≥۴۴px در عرض ۳۷۵ (رفع F-B25)', `grid=${g2048Ready} n=${g2048.n} h=${g2048.h}`);
     await page.close();
   }
 

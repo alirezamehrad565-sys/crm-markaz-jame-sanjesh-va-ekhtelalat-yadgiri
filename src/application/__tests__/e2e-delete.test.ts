@@ -55,7 +55,7 @@ describe('حذف کامل نوبت (ثبت اشتباه/تکراری)', () => {
     expect(del.status).toBe(204);
   });
 
-  it('نوبت گذشته با سابقهٔ جلسه (present) → ۴۰۹ — تاریخچهٔ بالینی حذف نمی‌شود', async () => {
+  it('نوبت گذشته با سابقه جلسه (present) → ۴۰۹ — تاریخچه بالینی حذف نمی‌شود', async () => {
     const st = await createStudent(mgr);
     const created = await mgr.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(-2880), 45, [st.id]));
     const appt = (created.body as { data: ApptJson }).data;
@@ -70,7 +70,7 @@ describe('حذف کامل نوبت (ثبت اشتباه/تکراری)', () => {
     expect(back.status).toBe(200);
   });
 
-  it('نوبت لغوشدهٔ بدون سابقه قابل حذف است — پاک‌شدن از تقویم', async () => {
+  it('نوبت لغوشده بدون سابقه قابل حذف است — پاک‌شدن از تقویم', async () => {
     const st = await createStudent(mgr);
     const created = await mgr.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [st.id]));
     const appt = (created.body as { data: ApptJson }).data;
@@ -142,7 +142,7 @@ describe('حذف کامل نوبت (ثبت اشتباه/تکراری)', () => {
     expect((reopen.body as { data: { status: string } }).data.status).toBe('waiting');
   });
 
-  it('ارجاع کهنهٔ لیست انتظار (غیر-scheduled، دادهٔ پیش از مایگریشن 0033) حذف نوبت را نمی‌بندد — ۲۰۴', async () => {
+  it('ارجاع کهنه لیست انتظار (غیر-scheduled، داده پیش از مایگریشن 0033) حذف نوبت را نمی‌بندد — ۲۰۴', async () => {
     const entry = await mgr.post('/api/waitlist', {
       first_name: 'متقاضی',
       last_name: 'یتیم‌نوبت',
@@ -221,7 +221,7 @@ describe('حذف ورودی لیست انتظار', () => {
     expect(back.status).toBe(404);
   });
 
-  it('درمانگر اجازهٔ حذف ورودی لیست انتظار ندارد — ۴۰۳', async () => {
+  it('درمانگر اجازه حذف ورودی لیست انتظار ندارد — ۴۰۳', async () => {
     const ther = await asRole(A, 'therapist');
     const entry = await sec.post('/api/waitlist', {
       first_name: 'محرمانه',
@@ -245,8 +245,8 @@ describe('حذف مدرسه و کلاس', () => {
     mgr = await asRole(A, 'manager');
   });
 
-  it('مدرسهٔ خالی حذف می‌شود — مدرسهٔ دانش‌آموزدار → ۴۰۹', async () => {
-    const empty = await mgr.post('/api/schools', { name: 'مدرسهٔ اشتباه ', kind: 'school' });
+  it('مدرسه خالی حذف می‌شود — مدرسه دانش‌آموزدار → ۴۰۹', async () => {
+    const empty = await mgr.post('/api/schools', { name: 'مدرسه اشتباه ', kind: 'school' });
     expect(empty.status).toBe(201);
     const emptyId = (empty.body as { data: { id: string } }).data.id;
     const delEmpty = await mgr.delete(`/api/schools/${emptyId}`);
@@ -259,7 +259,7 @@ describe('حذف مدرسه و کلاس', () => {
   });
 
   it('کلاس خالی حذف می‌شود — کلاس دانش‌آموزدار → ۴۰۹', async () => {
-    const school = await mgr.post('/api/schools', { name: 'مدرسهٔ کلاس ', kind: 'school' });
+    const school = await mgr.post('/api/schools', { name: 'مدرسه کلاس ', kind: 'school' });
     const schoolId = (school.body as { data: { id: string } }).data.id;
 
     const cls = await mgr.post('/api/classes', { school_id: schoolId, name: 'کلاس اشتباه' });
@@ -277,9 +277,9 @@ describe('حذف مدرسه و کلاس', () => {
     expect(delBusy.status).toBe(409);
   });
 
-  it('منشی اجازهٔ حذف مدرسه ندارد — ۴۰۳', async () => {
+  it('منشی اجازه حذف مدرسه ندارد — ۴۰۳', async () => {
     const sec = await asRole(A, 'secretary');
-    const school = await mgr.post('/api/schools', { name: 'مدرسهٔ محرمانه ', kind: 'school' });
+    const school = await mgr.post('/api/schools', { name: 'مدرسه محرمانه ', kind: 'school' });
     const id = (school.body as { data: { id: string } }).data.id;
     const del = await sec.delete(`/api/schools/${id}`);
     expect(del.status).toBe(403);
@@ -328,7 +328,7 @@ describe('حذف همکار', () => {
     expect(del.status).toBe(409);
   });
 
-  it('حذف حساب خود بازیگر → خطا؛ درمانگر اجازهٔ حذف ندارد → ۴۰۳', async () => {
+  it('حذف حساب خود بازیگر → خطا؛ درمانگر اجازه حذف ندارد → ۴۰۳', async () => {
     const managerId = '00000000-0000-0000-0000-000000000001';
     const selfDel = await mgr.delete(`/api/staff/${managerId}`);
     expect(selfDel.status).toBe(409);
@@ -347,7 +347,7 @@ describe('حذف همکار', () => {
   });
 });
 
-describe('حذف پروندهٔ دانش‌آموز', () => {
+describe('حذف پرونده دانش‌آموز', () => {
   let A: ReturnType<typeof createTestApp>;
   let sec: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
 
@@ -356,7 +356,7 @@ describe('حذف پروندهٔ دانش‌آموز', () => {
     sec = await asRole(A, 'secretary');
   });
 
-  it('پروندهٔ بدون سابقه حذف می‌شود و کد ملی‌اش برای ثبت مجدد آزاد می‌شود', async () => {
+  it('پرونده بدون سابقه حذف می‌شود و کد ملی‌اش برای ثبت مجدد آزاد می‌شود', async () => {
     const nid = makeNationalId();
     const st = await createStudent(sec, { national_id: nid });
     const del = await sec.delete(`/api/students/${st.id}`);
@@ -375,7 +375,7 @@ describe('حذف پروندهٔ دانش‌آموز', () => {
     await sec.delete(`/api/students/${(again.body as { data: { id: string } }).data.id}`);
   });
 
-  it('پروندهٔ سابقه‌دار (نوبت دارد) → ۴۰۹ با راهنمای آرشیو', async () => {
+  it('پرونده سابقه‌دار (نوبت دارد) → ۴۰۹ با راهنمای آرشیو', async () => {
     const appt = await sec.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [STUDENT1_ID]));
     expect(appt.status).toBe(201);
 
@@ -383,7 +383,7 @@ describe('حذف پروندهٔ دانش‌آموز', () => {
     expect(del.status).toBe(409);
   });
 
-  it('درمانگر اجازهٔ حذف پرونده ندارد — ۴۰۳', async () => {
+  it('درمانگر اجازه حذف پرونده ندارد — ۴۰۳', async () => {
     const ther = await asRole(A, 'therapist');
     const st = await createStudent(sec);
     const del = await ther.delete(`/api/students/${st.id}`);
@@ -403,7 +403,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     sec = await asRole(A, 'secretary');
   });
 
-  it('پیش‌شمارش delete-check سابقهٔ نوبت را دقیق اعلام می‌کند', async () => {
+  it('پیش‌شمارش delete-check سابقه نوبت را دقیق اعلام می‌کند', async () => {
     const st = await createStudent(mgr);
     const created = await mgr.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [st.id]));
     expect(created.status).toBe(201);
@@ -420,7 +420,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     expect(data.hardBlocks).toHaveLength(0);
   });
 
-  it('حذف معمولی پروندهٔ سابقه‌دار → ۴۰۹ با پیام فارسی و راهنمای مدیر', async () => {
+  it('حذف معمولی پرونده سابقه‌دار → ۴۰۹ با پیام فارسی و راهنمای مدیر', async () => {
     const st = await createStudent(mgr);
     await mgr.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [st.id]));
     const del = await mgr.delete(`/api/students/${st.id}`);
@@ -430,7 +430,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     expect(msg).toContain('حذف با سابقه');
   });
 
-  it('مدیر با force پروندهٔ سابقه‌دار را کامل حذف می‌کند — نوبت یتیم هم از تقویم پاک می‌شود و کد ملی آزاد', async () => {
+  it('مدیر با force پرونده سابقه‌دار را کامل حذف می‌کند — نوبت یتیم هم از تقویم پاک می‌شود و کد ملی آزاد', async () => {
     const nid = makeNationalId();
     const st = await createStudent(mgr, { national_id: nid });
     const created = await mgr.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [st.id]));
@@ -455,7 +455,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     await mgr.delete(`/api/students/${(again.body as { data: { id: string } }).data.id}`);
   });
 
-  it('منشی اجازهٔ «حذف با سابقه» ندارد — ۴۰۳ و پرونده دست‌نخورده', async () => {
+  it('منشی اجازه «حذف با سابقه» ندارد — ۴۰۳ و پرونده دست‌نخورده', async () => {
     const st = await createStudent(sec);
     await sec.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(240), 45, [st.id]));
     const del = await sec.delete(`/api/students/${st.id}?force=true`);
@@ -464,7 +464,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     expect(back.status).toBe(200);
   });
 
-  it('سد سخت: پروندهٔ دارای گزارش ارزیابی رسمی حتی با force حذف نمی‌شود — ۴۰۹', async () => {
+  it('سد سخت: پرونده دارای گزارش ارزیابی رسمی حتی با force حذف نمی‌شود — ۴۰۹', async () => {
     const st = await createStudent(mgr);
     A.sql.prepare(
       `INSERT INTO assessments (id, student_id, kind, title, performed_at, status, created_by) VALUES (?, ?, 'initial', 'ارزیابی آزمایشی', '1403-08-01', 'draft', ?)`

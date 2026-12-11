@@ -12,21 +12,21 @@ const playJs = read(join(ROOT, 'public/assets/play/play.js'));
 const previewJs = read(join(ROOT, 'public/assets/play/preview.js'));
 const pageSrc = read(join(ROOT, 'src/domain/games/page.ts'));
 
-describe('گیت G7 — پوستهٔ اختصاصی هر نوع‌بازی', () => {
-  it('هر هفت نوع‌بازی فایل پوستهٔ موجود و زیر سقف حجم دارد', () => {
+describe('گیت G7 — پوسته اختصاصی هر نوع‌بازی', () => {
+  it('هر هفت نوع‌بازی فایل پوسته موجود و زیر سقف حجم دارد', () => {
     for (const k of KINDS) {
       const p = join(SKINS, `${k}.css`);
       expect(existsSync(p), `${k}: skins/${k}.css موجود نیست`).toBe(true);
       const size = statSync(p).size;
       expect(size, `${k}: پوسته ${size} بایت — بالای سقف ${SKIN_CEILING_BYTES}`).toBeLessThanOrEqual(SKIN_CEILING_BYTES);
-      expect(size, `${k}: پوسته تقریباً خالی است — پوستهٔ واقعی نیست`).toBeGreaterThan(1200);
+      expect(size, `${k}: پوسته تقریباً خالی است — پوسته واقعی نیست`).toBeGreaterThan(1200);
     }
   });
 
   it('هر پوسته کلاس ماندگار خودش را هدف می‌گیرد و گارد کاهش‌جنبش دارد', () => {
     for (const k of KINDS) {
       const src = read(join(SKINS, `${k}.css`));
-      expect(src, `${k}: سلکتور ریشهٔ پوسته`).toContain(`.play-skin--${k}`);
+      expect(src, `${k}: سلکتور ریشه پوسته`).toContain(`.play-skin--${k}`);
       expect(src, `${k}: بلوک prefers-reduced-motion الزامی است`).toContain('prefers-reduced-motion');
     }
   });
@@ -38,11 +38,11 @@ describe('گیت G7 — پوستهٔ اختصاصی هر نوع‌بازی', () 
       const strippedAnim = src.replace(/animation\s*:\s*none/g, '');
       expect(strippedAnim, `${k}: animation: ممنوع — جنبش فقط از fx.js`).not.toMatch(/animation\s*:/);
       expect(src, `${k}: @import ممنوع`).not.toContain('@import');
-      expect(src, `${k}: URL بیرونی ممنوع — قاعدهٔ {d,ink}`).not.toMatch(/https?:\/\//);
+      expect(src, `${k}: URL بیرونی ممنوع — قاعده {d,ink}`).not.toMatch(/https?:\/\//);
     }
   });
 
-  it('کف فونت ۱۲px در همهٔ پوسته‌ها — هم‌قرارداد گیت کف فونت کل دارایی‌ها', () => {
+  it('کف فونت ۱۲px در همه پوسته‌ها — هم‌قرارداد گیت کف فونت کل دارایی‌ها', () => {
     for (const k of KINDS) {
       const src = read(join(SKINS, `${k}.css`));
       const sizes = [...src.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => parseFloat(m[1]));

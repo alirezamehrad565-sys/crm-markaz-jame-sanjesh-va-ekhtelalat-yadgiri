@@ -41,7 +41,7 @@ describe('نمره‌دهی هم‌صداها (simon — ۱.۲۵.۵۲)', () => {
     expect(scoreAttempt(simonItem, MISSION, { order: [0, 3, 2, 0] }, 900).correct).toBe(false);
   });
 
-  it('بی‌لمس = اُمیشن صریح؛ دنبالهٔ ناقص = نادرست', () => {
+  it('بی‌لمس = اُمیشن صریح؛ دنباله ناقص = نادرست', () => {
     const empty = scoreAttempt(simonItem, MISSION, { order: [], timed_out: true }, null);
     expect(empty.correct).toBe(false);
     expect(empty.omission).toBe(true);
@@ -56,11 +56,11 @@ describe('نمره‌دهی هم‌صداها (simon — ۱.۲۵.۵۲)', () => {
     expect(fast.rtValid).toBe(false);
   });
 
-  it('answer_display — دنبالهٔ درست به شکل CSV (فقط بازخورد تمرین)', () => {
+  it('answer_display — دنباله درست به شکل CSV (فقط بازخورد تمرین)', () => {
     expect(answerDisplayOf(simonItem)).toBe('0,2,3,0');
   });
 
-  it('کلید پاسخ هرگز به نمای کلاینت نمی‌رود — دنبالهٔ نمایش (محرک) می‌رود', () => {
+  it('کلید پاسخ هرگز به نمای کلاینت نمی‌رود — دنباله نمایش (محرک) می‌رود', () => {
     const view = toItemView(simonItem);
     expect(view.stim).toHaveProperty('seq');
     expect((view as unknown as Record<string, unknown>).correct).toBeUndefined();
@@ -76,11 +76,11 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('mathfacts');
   });
 
-  it('نردبان سقف طول — ۲/۳/۴/۵/null (مرحلهٔ پایانی همهٔ دنباله‌ها تا ۶)', () => {
+  it('نردبان سقف طول — ۲/۳/۴/۵/null (مرحله پایانی همه دنباله‌ها تا ۶)', () => {
     expect(SIMON_STAGE_MAX_SPAN).toEqual({ s1: 2, s2: 3, s3: 4, s4: 5, s5: null });
   });
 
-  it('پیش‌ماندهٔ مرحله — سقف فقط تمرین؛ پروب در همهٔ مراحل (خط‌کش ثابت سنجش)', () => {
+  it('پیش‌مانده مرحله — سقف فقط تمرین؛ پروب در همه مراحل (خط‌کش ثابت سنجش)', () => {
     const probeLen6: MissionItem = { ...simonItem, phase: 'probe', stim: { ...simonItem.stim, seq: [0, 1, 2, 3, 0, 2] } };
     const trainLen6: MissionItem = { ...simonItem, phase: 'train' };
     expect(simonItemInStage(probeLen6, 's1')).toBe(true);
@@ -90,7 +90,7 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(simonItemInStage(trainLen2, 's5')).toBe(true);
   });
 
-  it('آستانهٔ مشترک SEQ_MEMORY (۶۵/۷۸/۸۸) و گذار دقت‌محور — هم‌پلهٔ کرسی و بازهٔ عدد', () => {
+  it('آستانه مشترک SEQ_MEMORY (۶۵/۷۸/۸۸) و گذار دقت‌محور — هم‌پله کرسی و بازه عدد', () => {
     const rule = GAME_KINDS.simon.stage_rule;
     expect(rule.shape).toBe('accuracy');
     if (rule.shape !== 'accuracy') return;
@@ -102,7 +102,7 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(out.stars).toBe(2);
   });
 
-  it('سنجهٔ موتور simon_span_max از فرمول span_max می‌آید — فرمول موتور-فقط تازه‌ای معرفی نمی‌شود', () => {
+  it('سنجه موتور simon_span_max از فرمول span_max می‌آید — فرمول موتور-فقط تازه‌ای معرفی نمی‌شود', () => {
     const metric = ENGINE_METRICS.find((m) => m.id === 'simon_span_max');
     expect(metric).toBeDefined();
     expect(metric?.formula).toBe('span_max');
@@ -110,12 +110,12 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(ENGINE_ONLY_FORMULAS.filter((f) => f === 'span_max').length).toBe(1);
   });
 
-  it('قفل نسخهٔ قواعد — ۱.۹.۲ (نردبان شش‌مرحله‌ای؛ simon پنج‌مرحله‌ای می‌ماند)', () => {
+  it('قفل نسخه قواعد — ۱.۹.۲ (نردبان شش‌مرحله‌ای؛ simon پنج‌مرحله‌ای می‌ماند)', () => {
     expect(STAGE_RULES_VERSION).toBe('1.9.2');
   });
 });
 
-describe('فرمول span_max برای هم‌صداها — قاعدهٔ دامنهٔ صفر', () => {
+describe('فرمول span_max برای هم‌صداها — قاعده دامنه صفر', () => {
   it('بلندترین آواز کاملِ درست؛ پاسخ نادرست هرگز به فرمول نمی‌رسد', () => {
     const rows: ScoredAttempt[] = [
       { itemId: 'a', phase: 'probe', correct: true, rtMs: 900, rtValid: true, spanLen: 3 },
@@ -126,7 +126,7 @@ describe('فرمول span_max برای هم‌صداها — قاعدهٔ دام
     expect(computeMetricValue('span_max', rows)).toBe(5);
   });
 
-  it('جلسهٔ بدون هیچ دنبالهٔ درست = null — نه صفرِ ساختگی', () => {
+  it('جلسه بدون هیچ دنباله درست = null — نه صفرِ ساختگی', () => {
     const rows: ScoredAttempt[] = [
       { itemId: 'a', phase: 'probe', correct: false, rtMs: 900, rtValid: true, spanLen: 2 }
     ];

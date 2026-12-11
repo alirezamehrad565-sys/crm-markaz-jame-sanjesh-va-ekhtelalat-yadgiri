@@ -14,7 +14,7 @@ describe('گیت B3 — جستجوی هوشمند و کارت ۱.۲۷.۷۷', () 
   const format = read('public/assets/js/format.js');
   const students = read('public/assets/js/views/students.js');
 
-  it('① قواعد فارسی در هستهٔ مشترک است و pure فقط سازگاری re-export می‌کند', () => {
+  it('① قواعد فارسی در هسته مشترک است و pure فقط سازگاری re-export می‌کند', () => {
     expect(faSearch).toContain("replace(/[يى]/g, 'ی')");
     expect(faSearch).toContain("replace(/ك/g, 'ک')");
     expect(faSearch).toContain("replace(/[أإآ]/g, 'ا')");
@@ -37,7 +37,7 @@ describe('گیت B3 — جستجوی هوشمند و کارت ۱.۲۷.۷۷', () 
     expect(globalService).toMatch(/\$\{faHaystackExpr\('full_name'\)\}/);
   });
 
-  it('④ آینهٔ کلاینت هم‌قواعد است', () => {
+  it('④ آینه کلاینت هم‌قواعد است', () => {
     expect(format).toContain("replace(/[يى]/g, 'ی')");
     expect(students).toContain("import { fa, faNormalize, gradeLabel, isPlaceholderNid } from '../format.js'");
     expect(students).toContain('const q = faNormalize(local.query);');

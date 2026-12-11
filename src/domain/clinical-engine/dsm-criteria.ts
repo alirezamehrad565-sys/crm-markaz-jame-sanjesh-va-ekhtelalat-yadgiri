@@ -11,7 +11,7 @@ function sldRecord(areaFa: string, areaEn: string, icd: string, aCriteria: { id:
       { id: 'sld.c', group: 'C', textFa: 'دشواری از سال‌های اول آموزش رسمی شروع شده؛ البته ممکن است با راهکارهای جبرانی تا بالاتر از آن آشکار نشده باشد.' },
       { id: 'sld.d', group: 'D', textFa: 'بهتر است با نارسایی فکری، اختلال حسی (بینایی/شنوایی)، نبود آموزش کافی یا زبان دوم توضیح داده نشود.' }
     ],
-    durationFa: 'دشواری حداقل ۶ ماه است و با مداخلهٔ هدفمند هم باقی می‌ماند.',
+    durationFa: 'دشواری حداقل ۶ ماه است و با مداخله هدفمند هم باقی می‌ماند.',
     onsetFa: 'از سال‌های اول آموزش مدرسه (شروعی — حتی اگر جبران کرده باشد).',
     exclusionsFa: ['نارسایی فکری', 'اختلال حسی تشخیص‌داده‌شده', 'آموزش ناکافی یا فرصت کم'],
     referralFa: ['ارزیابی تخصصی روان‌سنجی (هوش + عملکرد تحصیلی) برای قطعیت', 'در صورت شک به مشکل حسی: ارجاع چشم‌پزشکی/شنوایی']
@@ -21,7 +21,7 @@ function sldRecord(areaFa: string, areaEn: string, icd: string, aCriteria: { id:
 export const DSM_RECORDS: Record<string, DsmRecord> = {
   dyslexia: sldRecord('خواندن', 'Specific Learning Disorder with Impairment in Reading (Dyslexia)', 'F81.0', [
     { id: 'dyslexia.a1', group: 'A', textFa: 'خواندن واژه ناقص یا پرتلاش است: کند، پرخطا، حدس‌زدنی یا حرف‌جابه‌جایی.' },
-    { id: 'dyslexia.a2', group: 'A', textFa: 'دشواری در فهم رابطهٔ حرف و صدا، کدگشایی واژه و مهارت‌های آوایی زبان.' },
+    { id: 'dyslexia.a2', group: 'A', textFa: 'دشواری در فهم رابطه حرف و صدا، کدگشایی واژه و مهارت‌های آوایی زبان.' },
     { id: 'dyslexia.a3', group: 'A', textFa: 'املا ضعیف است — در نوشتن واژه‌ها خطاهای فراوان دارد.' }
   ]),
   dysgraphia: sldRecord('بیان نوشتاری', 'Specific Learning Disorder with Impairment in Written Expression', 'F81.81', [
@@ -32,15 +32,15 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
   dyscalculia: sldRecord('ریاضی', 'Specific Learning Disorder with Impairment in Mathematics', 'F81.2', [
     { id: 'dyscalculia.a1', group: 'A', textFa: 'حس عدد، مقدار و اندازه ضعیف است (مقایسه، برآورد، خط عددی).' },
     { id: 'dyscalculia.a2', group: 'A', textFa: 'حفظ و یادآوری حقایق حسابی و دقت محاسبه دشوار است.' },
-    { id: 'dyscalculia.a3', group: 'A', textFa: 'استدلال کمی و حل مسئلهٔ کلامی مشکل دارد.' }
+    { id: 'dyscalculia.a3', group: 'A', textFa: 'استدلال کمی و حل مسئله کلامی مشکل دارد.' }
   ]),
   adhd: {
     nameFa: 'اختلال بیش‌فعالی/کم‌توجهی',
     nameEn: 'Attention-Deficit/Hyperactivity Disorder',
     icd: 'F90.x',
     criteria: [
-      { id: 'adhd.a1', group: 'A', textFa: 'الگوی پایدار کم‌توجهی (۹ نشانهٔ سازگار با محیط رشد — از SNAP-IV).' },
-      { id: 'adhd.a2', group: 'A', textFa: 'الگوی پایدار بیش‌فعالی و تکانشگری (۹ نشانهٔ سازگار با محیط رشد — از SNAP-IV).' },
+      { id: 'adhd.a1', group: 'A', textFa: 'الگوی پایدار کم‌توجهی (۹ نشانه سازگار با محیط رشد — از SNAP-IV).' },
+      { id: 'adhd.a2', group: 'A', textFa: 'الگوی پایدار بیش‌فعالی و تکانشگری (۹ نشانه سازگار با محیط رشد — از SNAP-IV).' },
       { id: 'adhd.b', group: 'B', textFa: 'چند نشانه پیش از ۱۲ سالگی وجود داشته است.' },
       { id: 'adhd.c', group: 'C', textFa: 'نشانه‌ها در دو محیط یا بیشتر (خانه و مدرسه) دیده می‌شود.' },
       { id: 'adhd.d', group: 'D', textFa: 'شواهد روشن از اختلال عملکرد در تحصیل، روابط اجتماعی یا خانواده.' },
@@ -62,13 +62,13 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
       { id: 'autism.b1', group: 'B', textFa: 'گفتار/حرکت/استفاده از اشیا به‌صورت تکراری یا یکنواخت.' },
       { id: 'autism.b2', group: 'B', textFa: 'پایبندی افراطی به یکنواختی، آیین‌ها یا مقاومت در برابر تغییر.' },
       { id: 'autism.b3', group: 'B', textFa: 'علایق شدید، محدود و غیرمعمول.' },
-      { id: 'autism.b4', group: 'B', textFa: 'واکنش بیش‌ازحد یا کم‌تر از حد به محرک حسی یا علاقهٔ دیداری به اجزای اشیا.' },
-      { id: 'autism.c', group: 'C', textFa: 'نشانه‌ها از دورهٔ ابتدایی رشد وجود داشته (حتی اگر کامل تا مطالبهٔ اجتماعی آشکار نشده باشد).' },
+      { id: 'autism.b4', group: 'B', textFa: 'واکنش بیش‌ازحد یا کم‌تر از حد به محرک حسی یا علاقه دیداری به اجزای اشیا.' },
+      { id: 'autism.c', group: 'C', textFa: 'نشانه‌ها از دوره ابتدایی رشد وجود داشته (حتی اگر کامل تا مطالبه اجتماعی آشکار نشده باشد).' },
       { id: 'autism.d', group: 'D', textFa: 'نشانه‌ها عملکرد روزانه را ملموس مختل کرده‌اند.' },
       { id: 'autism.e', group: 'E', textFa: 'بهتر با نارسایی فکری یا اختلال زبانی به‌تنهایی توضیح داده نشود.' }
     ],
     durationFa: 'پایدار در طول رشد.',
-    onsetFa: 'از دورهٔ ابتدایی رشد.',
+    onsetFa: 'از دوره ابتدایی رشد.',
     exclusionsFa: ['نارسایی فکری به‌تنهایی', 'اختلال زبانی به‌تنهایی'],
     referralFa: ['ارزیابی تخصصی اتیسم همیشه خط قرمز است — چک‌لیست فقط غربال است', 'در صورت شک شنوایی: ارجاع شنوایی‌شناس']
   },
@@ -77,15 +77,15 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
     nameEn: 'Language Disorder / Speech Sound Disorder / Childhood-Onset Fluency Disorder',
     icd: 'F80.2 / F80.0 / F80.81',
     criteria: [
-      { id: 'speech.a1', group: 'A', textFa: 'دشواری ماندگار در کسب و استفادهٔ زبان (فهم یا بیان) کمتر از انتظار سن.' },
+      { id: 'speech.a1', group: 'A', textFa: 'دشواری ماندگار در کسب و استفاده زبان (فهم یا بیان) کمتر از انتظار سن.' },
       { id: 'speech.a2', group: 'A', textFa: 'تولید اصوات گفتار مشکل دارد (جایگزینی/حذف صدا) یا روانی گفتار (کنده‌گویی) مختل است.' },
       { id: 'speech.b', group: 'B', textFa: 'توانایی کم از انتظار سن و فرصت آموزش است و با موقعیت محدود نمی‌شود.' },
-      { id: 'speech.c', group: 'C', textFa: 'شروع در دورهٔ ابتدایی رشد.' },
+      { id: 'speech.c', group: 'C', textFa: 'شروع در دوره ابتدایی رشد.' },
       { id: 'speech.d', group: 'D', textFa: 'دشواری، عملکرد ارتباطی و اجتماعی/تحصیلی را مختل کرده است.' },
       { id: 'speech.e', group: 'E', textFa: 'بهتر با مشکل حسی (کم‌شنوایی)، نارسایی حرکتی گفتار یا نارسایی فکری توضیح داده نشود.' }
     ],
     durationFa: 'پایدار و ماندگار در سال‌های رشد.',
-    onsetFa: 'دورهٔ ابتدایی رشد.',
+    onsetFa: 'دوره ابتدایی رشد.',
     exclusionsFa: ['کم‌شنوایی', 'نارسایی فکری', 'اختلال حرکتی دهان'],
     referralFa: ['ارزیابی گفتار-زبان توسط گفتاردرمانگر الزامی است', 'آیتم بحرانی کم‌شنوایی → ارجاع شنوایی‌شناس قبل از هر مداخله']
   },
@@ -104,7 +104,7 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
     durationFa: 'حداقل ۶ ماه (فراگیر/جدایی/اجتماعی کودکان).',
     onsetFa: 'متغیر — اغلب سال‌های دبستان.',
     exclusionsFa: ['اثر ماده/دارو', 'اختلال جسمی (تیروئید و مشابه)', 'اضطراب فقط در موقعیت امتحان'],
-    referralFa: ['ارزیابی بالینی اضطراب و آموزش والدگریِ همراهِ آرام', 'در صورت نشانهٔ جسمانی شدید: بررسی پزشکی']
+    referralFa: ['ارزیابی بالینی اضطراب و آموزش والدگریِ همراهِ آرام', 'در صورت نشانه جسمانی شدید: بررسی پزشکی']
   },
   motor_coordination: {
     nameFa: 'اختلال رشدی هماهنگی حرکتی',
@@ -113,11 +113,11 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
     criteria: [
       { id: 'dcd.a', group: 'A', textFa: 'فراگیری و اجرای مهارت‌های حرکتی هماهنگ، ملموس کمتر از انتظار سن/فرصت آموزش است.' },
       { id: 'dcd.b', group: 'B', textFa: 'این کمبود، فعالیت‌های روزانه (بازی، خودمراقبتی، نوشتن/ورزش) را مختل کرده است.' },
-      { id: 'dcd.c', group: 'C', textFa: 'شروع در دورهٔ ابتدایی رشد.' },
+      { id: 'dcd.c', group: 'C', textFa: 'شروع در دوره ابتدایی رشد.' },
       { id: 'dcd.d', group: 'D', textFa: 'بهتر با نارسایی فکری یا اختلال بینایی توضیح داده نشود.' }
     ],
     durationFa: 'پایدار مگر مداخله شود.',
-    onsetFa: 'دورهٔ ابتدایی رشد.',
+    onsetFa: 'دوره ابتدایی رشد.',
     exclusionsFa: ['نارسایی فکری', 'اختلال بینایی', 'بیماری عصبی-عضلانی'],
     referralFa: ['ارزیابی کاردرمانی حرکتی', 'در صورت شک بیماری عصبی-عضلانی: ارجاع نورولوژی']
   },
@@ -148,12 +148,12 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
     nameEn: 'Borderline Intellectual Functioning (educational status, not a DSM disorder)',
     icd: 'R41.83',
     criteria: [
-      { id: 'bif.a', group: 'A', textFa: 'هوشبهر کلی در محدودهٔ مرزی (۷۰ تا ۸۵) — وکسلر.' },
-      { id: 'bif.b', group: 'B', textFa: 'یادگیری کندتر از انتظار سن در همهٔ درس‌ها با تکرار زیاد؛ دشواری تعمیم به موقعیت تازه.' },
+      { id: 'bif.a', group: 'A', textFa: 'هوشبهر کلی در محدوده مرزی (۷۰ تا ۸۵) — وکسلر.' },
+      { id: 'bif.b', group: 'B', textFa: 'یادگیری کندتر از انتظار سن در همه درس‌ها با تکرار زیاد؛ دشواری تعمیم به موقعیت تازه.' },
       { id: 'bif.c', group: 'C', textFa: 'افت تحصیلی تدریجی و همه‌درسی با وجود تلاش واقعی.' },
       { id: 'bif.d', group: 'D', textFa: 'سازگاری اجتماعی روزمره نسبتاً سالم است — تفاوت اصلی با نارسایی فکری.' }
     ],
-    durationFa: 'پایدار — برنامهٔ آموزشی تطبیقی لازم دارد.',
+    durationFa: 'پایدار — برنامه آموزشی تطبیقی لازم دارد.',
     onsetFa: 'از سال‌های اول مدرسه آشکار می‌شود.',
     exclusionsFa: ['نارسایی فکری (IQ زیر ۷۰)', 'فقر فرصت آموزشی (استدلال سالم)', 'اختلال یادگیری خاص (افت مختص یک حوزه)'],
     referralFa: ['پروتکل ۵ گامی دیرآموز مرکز', 'ارزیابی روان‌سنجی کامل (وکسلر) برای تعیین بهره']

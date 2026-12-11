@@ -90,10 +90,10 @@ export function typeMatchesFilter(t, f) {
     && (!q || String(t.title ?? '').includes(q));
 }
 const ICON_LABELS = {
-  clipboard: 'برگهٔ فرم', puzzle: 'پازل', note: 'یادداشت', book: 'کتاب', edit: 'ویرایش',
+  clipboard: 'برگه فرم', puzzle: 'پازل', note: 'یادداشت', book: 'کتاب', edit: 'ویرایش',
   calculator: 'ماشین‌حساب', zap: 'برق', speech: 'گفتار', heart: 'قلب', activity: 'فعالیت',
   shield: 'سپر', brain: 'مغز', star: 'ستاره', target: 'هدف', users: 'افراد', calendar: 'تقویم',
-  trophy: 'جام', medal: 'مدال', sparkles: 'درخشش', compass: 'قطب‌نما', board: 'تخته', gamepad: 'دستهٔ بازی'
+  trophy: 'جام', medal: 'مدال', sparkles: 'درخشش', compass: 'قطب‌نما', board: 'تخته', gamepad: 'دسته بازی'
 };
 const AUDIENCE_LABELS = { family: 'خانواده', teacher: 'معلم کلاس', both: 'خانواده و معلم' };
 const FIELD_TYPE_LABELS = {
@@ -135,9 +135,9 @@ function batteryLibrarySection(types) {
   return el('section', { class: 'card', dataset: { zone: 'battery-library' }, style: { margin: '0 0 var(--sp-4)' } },
     el('div', { class: 'card__body' },
       el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-        el('b', { style: { fontSize: 'var(--fs-md)' } }, 'کتابخانهٔ باتری'),
+        el('b', { style: { fontSize: 'var(--fs-md)' } }, 'کتابخانه باتری'),
         el('span', { class: 'badge badge--accent' }, `${fa(items.length)} ابزار سیستمی`),
-        el('span', { class: 'cell-sub' }, 'فقط-خواندنی — شناسنامهٔ ابزارهای سیستمی در ۹ دستهٔ ممیزی روان‌سنجی؛ «مبدأ» و «هنجار» هر ابزار از خودِ همان قالب می‌آید.')),
+        el('span', { class: 'cell-sub' }, 'فقط-خواندنی — شناسنامه ابزارهای سیستمی در ۹ دسته ممیزی روان‌سنجی؛ «مبدأ» و «هنجار» هر ابزار از خودِ همان قالب می‌آید.')),
       groups.length === 0
         ? emptyState({ iconName: 'book', title: 'باتری در دسترس نیست', hint: 'هنوز ابزار سیستمیِ باتری ثبت نشده است.' })
         : el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--sp-4)', marginTop: 'var(--sp-3)' } },
@@ -181,7 +181,7 @@ export function typeIdentityRows(t) {
   const rows = [{ label: 'تعداد گزاره‌ها', value: `${fa(fields.length)} گزاره` }];
   if (isChecklist) {
     const max = totalMax(fields, subscales);
-    rows.push({ label: 'نمره‌گذاری', value: max > 0 ? `تا ${fa(max)} نمره — تحلیل خودکار` : 'بدون نمرهٔ خودکار' });
+    rows.push({ label: 'نمره‌گذاری', value: max > 0 ? `تا ${fa(max)} نمره — تحلیل خودکار` : 'بدون نمره خودکار' });
   } else {
     rows.push({ label: 'نمره‌گذاری', value: 'بدون نمره — یادداشت بالینی درمانگر' });
   }
@@ -195,7 +195,7 @@ export function typeIdentityRows(t) {
   });
   if (t?.toolSource) rows.push({ label: 'مرجع ابزار', value: String(t.toolSource) });
   if (t?.toolNorm) rows.push({ label: 'هنجار و روایی', value: String(t.toolNorm) });
-  if (t?.batteryCategory) rows.push({ label: 'دستهٔ باتری', value: String(t.batteryCategory) });
+  if (t?.batteryCategory) rows.push({ label: 'دسته باتری', value: String(t.batteryCategory) });
   return rows;
 }
 
@@ -227,7 +227,7 @@ export async function renderCaseEventTypes(container) {
     el('div', {},
       el('div', { class: 'page-head__title' }, 'فرم‌ها و پرسش‌نامه‌ها — رویدادساز'),
       el('div', { class: 'page-head__desc' },
-        'فرم و پرسش‌نامهٔ استاندارد بسازید — با نمره‌گذاری، زیرمقیاس و تفسیر خودکار — و چک‌لیست را با یک کلیک برای خانواده و معلم در بله بفرستید.'
+        'فرم و پرسش‌نامه استاندارد بسازید — با نمره‌گذاری، زیرمقیاس و تفسیر خودکار — و چک‌لیست را با یک کلیک برای خانواده و معلم در بله بفرستید.'
       )
     ),
     el('button', { class: 'btn btn--primary', onclick: () => openTypeForm({ tagName, onSaved: () => ctl.quietSync() }) },
@@ -235,7 +235,7 @@ export async function renderCaseEventTypes(container) {
   );
 
   const tabBtns = {
-    library: tabBtn('library', `کتابخانهٔ فرم‌ها (${fa(types.filter((t) => t.active).length)})`),
+    library: tabBtn('library', `کتابخانه فرم‌ها (${fa(types.filter((t) => t.active).length)})`),
     pending: tabBtn('pending', `در انتظار پاسخ (${fa(pending.length)})`),
     builder: tabBtn('builder', 'فرم‌ساز تعاملی')
   };
@@ -262,12 +262,12 @@ export async function renderCaseEventTypes(container) {
   }
 
   let libraryFiltersPaint = null;
-  // جست‌وجوی کتابخانهٔ فرم‌ها — همان الگوی نماهای سالم (family-surveys/docs): نودی که پیش از ساخت فیلترها ساخته می‌شود
+  // جست‌وجوی کتابخانه فرم‌ها — همان الگوی نماهای سالم (family-surveys/docs): نودی که پیش از ساخت فیلترها ساخته می‌شود
   const searchInput = el('input', {
     class: 'input',
     type: 'search',
     placeholder: 'جستجو در عنوان فرم…',
-    'aria-label': 'جستجو در کتابخانهٔ فرم‌ها',
+    'aria-label': 'جستجو در کتابخانه فرم‌ها',
     style: { maxWidth: '260px' }
   });
   let searchDebounce = null;
@@ -311,7 +311,7 @@ export async function renderCaseEventTypes(container) {
   }
 
   function updateCounts() {
-    tabBtns.library.textContent = `کتابخانهٔ فرم‌ها (${fa(state.types.filter((t) => t.active).length)})`;
+    tabBtns.library.textContent = `کتابخانه فرم‌ها (${fa(state.types.filter((t) => t.active).length)})`;
     tabBtns.pending.textContent = `در انتظار پاسخ (${fa(state.pending.length)})`;
   }
 
@@ -427,7 +427,7 @@ export async function renderCaseEventTypes(container) {
       pendingZone.replaceChildren(emptyState({
         iconName: 'check',
         title: 'صف خالی است',
-        hint: 'چک‌لیست در انتظاری وجود ندارد — از پروندهٔ دانش‌آموز یا دکمهٔ «ارسال» قالب‌ها، چک‌لیست جدید برای خانواده/معلم بفرستید.'
+        hint: 'چک‌لیست در انتظاری وجود ندارد — از پرونده دانش‌آموز یا دکمه «ارسال» قالب‌ها، چک‌لیست جدید برای خانواده/معلم بفرستید.'
       }));
       return;
     }
@@ -526,7 +526,7 @@ export async function renderCaseEventTypes(container) {
           rowMenu({
             label: `اقدامات بیشتر برای چک‌لیست ${p.studentName}`,
             items: [
-              { icon: 'student', label: 'پروندهٔ دانش‌آموز', onclick: () => { location.hash = `#/students/${p.studentId}`; } },
+              { icon: 'student', label: 'پرونده دانش‌آموز', onclick: () => { location.hash = `#/students/${p.studentId}`; } },
               { icon: 'x', label: 'لغو چک‌لیست', danger: true, onclick: async () => {
                   const ok = await confirmModal({ title: 'لغو چک‌لیست', message: `چک‌لیست «${p.typeTitle}» برای «${p.studentName}» لغو شود؟`, confirmLabel: 'لغو', danger: true });
                   if (!ok) return;
@@ -783,7 +783,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
   function v(text) { return String(text ?? '').trim(); }
 
   function identitySection() {
-    const titleInput = el('input', { class: 'input', type: 'text', value: st.title, placeholder: 'مثلاً: پرسش‌نامهٔ رفتار کودک — فرم خانواده', style: { width: '100%' } });
+    const titleInput = el('input', { class: 'input', type: 'text', value: st.title, placeholder: 'مثلاً: پرسش‌نامه رفتار کودک — فرم خانواده', style: { width: '100%' } });
     titleInput.addEventListener('input', () => { st.title = titleInput.value; });
     const descInput = el('textarea', {
       class: 'input', rows: 3, maxlength: String(TYPE_DESCRIPTION_MAX), style: { width: '100%' },
@@ -815,7 +815,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
 
     const rows = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--sp-3)' } },
       fieldWrap('عنوان قالب', titleInput),
-      fieldWrap('دستهٔ رویداد', catSelect)
+      fieldWrap('دسته رویداد', catSelect)
     );
     rows.appendChild(el('div', { style: { gridColumn: '1 / -1' } }, fieldWrap('توضیح قالب (اختیاری — برای خانواده و همکار)', descInput)));
 
@@ -823,13 +823,13 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
       const ff = el('input', { type: 'checkbox', checked: st.familyFillable, onchange: (e) => { st.familyFillable = e.target.checked; } });
       const audSelect = el('select', { class: 'input', style: { width: '100%' }, onchange: (e) => { st.audience = e.target.value; } },
         ...Object.entries(AUDIENCE_LABELS).map(([value, label]) => el('option', { value, selected: st.audience === value }, label)));
-      rows.appendChild(fieldWrap('گیرنده می‌تواند خودش پر کند (وب‌فرم/بات)', ff, 'فقط دستهٔ چک‌لیست — نتیجهٔ پر شدن خودکار تحلیل می‌شود'));
+      rows.appendChild(fieldWrap('گیرنده می‌تواند خودش پر کند (وب‌فرم/بات)', ff, 'فقط دسته چک‌لیست — نتیجه پر شدن خودکار تحلیل می‌شود'));
       rows.appendChild(fieldWrap('مخاطب پیش‌فرض ارسال', audSelect, 'خانواده = ولیّ‌های متصل بله — معلم = چت متصل کلاس'));
       rows.appendChild(el('div', { class: 'cell-sub', style: { gridColumn: '1 / -1' } },
-        `پرکنندهٔ این فرم: خانواده/معلم با پیام بله (لینک امن وب‌فرم) — در انتخابگر پروفایل زیر گروه «${AUDIENCE_LABELS[st.audience] ?? 'خانواده'}» دیده می‌شود.`));
+        `پرکننده این فرم: خانواده/معلم با پیام بله (لینک امن وب‌فرم) — در انتخابگر پروفایل زیر گروه «${AUDIENCE_LABELS[st.audience] ?? 'خانواده'}» دیده می‌شود.`));
     } else {
       rows.appendChild(el('div', { class: 'cell-sub', style: { gridColumn: '1 / -1' } },
-        'پرکنندهٔ این فرم: درمانگر — در پروندهٔ دانش‌آموز، همین‌جا در سایت باز و پر می‌شود (ثبت روی تایم‌لاین پرونده).'));
+        'پرکننده این فرم: درمانگر — در پرونده دانش‌آموز، همین‌جا در سایت باز و پر می‌شود (ثبت روی تایم‌لاین پرونده).'));
     }
 
     const tagChips = availableTags.length === 0
@@ -848,24 +848,24 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
           }, `#${t.name}`)));
 
     const batteryRow = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', fontSize: 'var(--fs-2xs)', color: 'var(--muted)', gridColumn: '1 / -1' } },
-      'دستهٔ باتری (ممیزی روان‌سنجی)',
+      'دسته باتری (ممیزی روان‌سنجی)',
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-xs)', fontWeight: '600', color: 'var(--ink)' } },
-        st.batteryCategory ? st.batteryCategory : 'خارج از کتابخانهٔ باتری'),
+        st.batteryCategory ? st.batteryCategory : 'خارج از کتابخانه باتری'),
       el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } },
         st.batteryCategory
           ? 'این قالب جزو ابزارهای سیستمی باتری است؛ دسته‌اش با کلید قالب در رجیستری ممیزی روان‌سنجی سامانه تعیین می‌شود.'
           : 'این قالب جزو ابزارهای باتری نیست — دسته‌بندی باتری فقط برای ابزارهای سیستمی سامانه تعریف می‌شود.'));
 
     return el('div', {},
-      sectionTitle('۱) شناسنامهٔ پرسشنامه', readOnly ? 'مرور فقط‌خواندنی' : null),
+      sectionTitle('۱) شناسنامه پرسشنامه', readOnly ? 'مرور فقط‌خواندنی' : null),
       rows,
       tagChips,
       el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, 'قالب برای دانش‌آموزانی که همین برچسب‌ها را دارند پیشنهاد خودکار می‌شود.'),
       el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--sp-3)', marginTop: 'var(--sp-2)' } },
         fieldWrap('مرجع ابزار (اختیاری — از کجا آمده؟)',
-          el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً اداپتهٔ رسمی فارسی SDQ — یا «ساخت درون‌مرکزی»', oninput: (e) => { st.toolSource = e.target.value; } }, st.toolSource ?? '')),
+          el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً اداپته رسمی فارسی SDQ — یا «ساخت درون‌مرکزی»', oninput: (e) => { st.toolSource = e.target.value; } }, st.toolSource ?? '')),
         fieldWrap('هنجار سنی و روایی (اختیاری — برای چه سنی، چه اعتباری؟)',
-          el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً هنجار ۶–۱۱ سال؛ روایی سازه در مطالعهٔ داخلی ۱۴۰۲', oninput: (e) => { st.toolNorm = e.target.value; } }, st.toolNorm ?? ''))),
+          el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً هنجار ۶–۱۱ سال؛ روایی سازه در مطالعه داخلی ۱۴۰۲', oninput: (e) => { st.toolNorm = e.target.value; } }, st.toolNorm ?? ''))),
       batteryRow,
       fieldWrap('آیکون قالب (وکتوری — در کتابخانه و بات نمایش داده می‌شود)', iconPicker)
     );
@@ -875,7 +875,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     return el('div', { style: { background: 'var(--accent-soft)', border: '1px solid var(--accent)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-3)' } },
       el('b', { style: { fontSize: 'var(--fs-xs)' } }, 'ابزار سیستمی باتری بالینی — مرور ساختار'),
       el('p', { class: 'cell-sub', style: { margin: '2px 0 0' } },
-        'ملاک‌ها و گویه‌های این قالب فقط با نسخهٔ جدید سامانه تغییر می‌کنند؛ این پنجره برای مرور ساختار است و دکمهٔ ذخیره ندارد.')
+        'ملاک‌ها و گویه‌های این قالب فقط با نسخه جدید سامانه تغییر می‌کنند؛ این پنجره برای مرور ساختار است و دکمه ذخیره ندارد.')
     );
   }
 
@@ -884,14 +884,14 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     const list = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', margin: 'var(--sp-2) 0' } });
     if (subs.length === 0) {
       list.appendChild(el('p', { class: 'cell-sub' },
-        'زیرمقیاسی تعریف نشده است — نمرهٔ کل از جمع همهٔ آیتم‌ها حساب می‌شود. برای چک‌لیست‌های چندبعدی (مثل SDQ) زیرمقیاس بسازید تا نمرهٔ هر بُعد جدا و با باند مستقل تفسیر شود.'));
+        'زیرمقیاسی تعریف نشده است — نمره کل از جمع همه آیتم‌ها حساب می‌شود. برای چک‌لیست‌های چندبعدی (مثل SDQ) زیرمقیاس بسازید تا نمره هر بُعد جدا و با باند مستقل تفسیر شود.'));
     }
     subs.forEach((s, i) => {
       const dot = el('span', { style: { width: '10px', height: '10px', borderRadius: '50%', background: SUBSCALE_DOT_COLORS[i % SUBSCALE_DOT_COLORS.length], display: 'inline-block', flexShrink: '0' } });
       list.appendChild(el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap', background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-2) var(--sp-3)' } },
         dot,
         el('b', { style: { fontSize: 'var(--fs-xs)' } }, s.name),
-        s.excludeFromTotal ? el('span', { class: 'badge badge--neutral' }, 'خارج از نمرهٔ کل (نقطهٔ قوت)') : null,
+        s.excludeFromTotal ? el('span', { class: 'badge badge--neutral' }, 'خارج از نمره کل (نقطه قوت)') : null,
         el('span', { class: 'cell-sub' }, `ماکسیمم ${fa(subscaleMax(st.fields, s.id))} نمره`),
         (s.bands?.length ?? 0) > 0 ? el('span', { class: 'badge badge--accent' }, `${fa(s.bands.length)} باند مستقل`) : el('span', { class: 'cell-sub' }, 'بدون باند مستقل'),
         el('span', { style: { flex: 1 } }),
@@ -903,7 +903,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
             const hasItems = st.fields.some((f) => f.subscaleId === s.id);
             const ok = await confirmModal({
               title: 'حذف زیرمقیاس',
-              message: hasItems ? `آیتم‌های متصل به «${s.name}» بی‌زیرمقیاس می‌شوند و در نمرهٔ کل جمع می‌شوند. ادامه؟` : `«${s.name}» حذف شود؟`,
+              message: hasItems ? `آیتم‌های متصل به «${s.name}» بی‌زیرمقیاس می‌شوند و در نمره کل جمع می‌شوند. ادامه؟` : `«${s.name}» حذف شود؟`,
               confirmLabel: 'حذف', danger: true
             });
             if (!ok) return;
@@ -956,7 +956,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     });
     const stats = st.fields.length > 0 && (st.category === 'checklist')
       ? el('div', { class: 'cell-sub', style: { margin: 'var(--sp-2) var(--sp-1)' } },
-          `جمع: ${fa(st.fields.length)} آیتم — ماکسیمم نمرهٔ کل: ${fa(totalMax(st.fields, st.subscales))}`)
+          `جمع: ${fa(st.fields.length)} آیتم — ماکسیمم نمره کل: ${fa(totalMax(st.fields, st.subscales))}`)
       : null;
     return el('div', {},
       sectionTitle('۳) آیتم‌های فرم', `${fa(st.fields.length)} آیتم`),
@@ -968,7 +968,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
           ? el('button', {
               class: 'btn btn--ghost btn--sm',
               onclick: async () => {
-                const ok = await confirmModal({ title: 'پاک کردن همهٔ آیتم‌ها', message: 'همهٔ آیتم‌ها حذف شوند؟', confirmLabel: 'پاک کن', danger: true });
+                const ok = await confirmModal({ title: 'پاک کردن همه آیتم‌ها', message: 'همه آیتم‌ها حذف شوند؟', confirmLabel: 'پاک کن', danger: true });
                 if (!ok) return;
                 st.fields = [];
                 rerender();
@@ -988,7 +988,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
             title: b.advice ?? ''
           }, `تا ${b.max === 9999 ? '∞' : fa(b.max)}: ${b.label}`)))
       : el('p', { class: 'cell-sub', style: { margin: 'var(--sp-2) 0' } },
-          'بدون باند — نتیجه فقط به‌صورت جمع نمره گزارش می‌شود. با باندها، سامانه به‌طور خودکار تفسیر و توصیهٔ بالینی تولید می‌کند.');
+          'بدون باند — نتیجه فقط به‌صورت جمع نمره گزارش می‌شود. با باندها، سامانه به‌طور خودکار تفسیر و توصیه بالینی تولید می‌کند.');
     const rows = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
       el('button', { class: 'btn btn--soft btn--sm', onclick: () => openBandsEditor(st.bands, maxTotal, (nb) => { st.bands = nb; rerender(); }) },
         st.bands?.length ? 'ویرایش باندها' : 'تعریف باندهای تحلیل'),
@@ -1074,7 +1074,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         }
       }
       if (st.bands?.length && st.bands[st.bands.length - 1].max < totalMax(st.fields, st.subscales)) {
-        toast('سقف آخرین باند باید برابر ماکسیمم نمرهٔ کل باشد', 'error');
+        toast('سقف آخرین باند باید برابر ماکسیمم نمره کل باشد', 'error');
         return;
       }
     }
@@ -1101,7 +1101,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
       submitLabel: 'ثبت',
       fields: [
         { name: 'name', label: 'نام زیرمقیاس (مثلاً: هیجانی و اضطرابی)', type: 'text', required: true, span: 2, value: initial?.name ?? '' },
-        { name: 'excludeFromTotal', label: 'خارج از نمرهٔ کل باشد (نقطهٔ قوت — مثل رفتار اجتماعی SDQ)', type: 'switch', value: initial?.excludeFromTotal ?? false }
+        { name: 'excludeFromTotal', label: 'خارج از نمره کل باشد (نقطه قوت — مثل رفتار اجتماعی SDQ)', type: 'switch', value: initial?.excludeFromTotal ?? false }
       ],
       onSubmit: async (vals) => {
         const name = v(vals.name);
@@ -1120,7 +1120,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
   function openBandsEditor(initial, expectedMax, onSave) {
     let rows = (initial && initial.length > 0)
       ? JSON.parse(JSON.stringify(initial))
-      : [{ max: Math.max(1, Math.floor(expectedMax / 2)), label: 'در محدودهٔ مطلوب', color: 'ok', advice: '' },
+      : [{ max: Math.max(1, Math.floor(expectedMax / 2)), label: 'در محدوده مطلوب', color: 'ok', advice: '' },
          { max: Math.max(2, Math.floor(expectedMax * 0.7)), label: 'مرزی — نیاز به توجه', color: 'warn', advice: '' },
          { max: Math.max(3, expectedMax), label: 'قابل توجه — نیاز به ارزیابی تخصصی', color: 'danger', advice: '' }];
     if (rows.length && rows[rows.length - 1].max < expectedMax) rows[rows.length - 1].max = expectedMax;
@@ -1147,7 +1147,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         labelInput.addEventListener('input', () => { b.label = labelInput.value; });
         const colorSelect = el('select', { class: 'input', style: { width: '160px' }, onchange: (e) => { b.color = e.target.value; } },
           ...Object.entries(BAND_COLOR_LABELS).map(([value, label]) => el('option', { value, selected: b.color === value }, label)));
-        const adviceInput = el('input', { class: 'input', type: 'text', value: b.advice ?? '', placeholder: 'توصیهٔ خودکار این باند (نمایش در تفسیر نتیجه)', style: { width: '100%', marginTop: 'var(--sp-2)' } });
+        const adviceInput = el('input', { class: 'input', type: 'text', value: b.advice ?? '', placeholder: 'توصیه خودکار این باند (نمایش در تفسیر نتیجه)', style: { width: '100%', marginTop: 'var(--sp-2)' } });
         adviceInput.addEventListener('input', () => { b.advice = adviceInput.value; });
         list.appendChild(el('div', { style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-3)' } },
           el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
@@ -1162,7 +1162,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
       });
       slot.replaceChildren(
         el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-2)' } },
-          `باندها صعودی‌اند؛ سقف آخرین باند باید برابر ماکسیمم (${fa(expectedMax)}) باشد. رنگ هر باند و توصیهٔ آن در تفسیر خودکار نتیجه می‌آید.`),
+          `باندها صعودی‌اند؛ سقف آخرین باند باید برابر ماکسیمم (${fa(expectedMax)}) باشد. رنگ هر باند و توصیه آن در تفسیر خودکار نتیجه می‌آید.`),
         list,
         rows.length < 5
           ? el('button', { class: 'btn btn--soft btn--sm', style: { marginTop: 'var(--sp-2)' }, onclick: () => { rows.push({ max: expectedMax, label: 'باند جدید', color: 'warn', advice: '' }); rerender(); } }, icon('plus', 14), 'باند جدید')
@@ -1243,14 +1243,14 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         const reverseCheck = el('input', { type: 'checkbox', checked: Boolean(f.reverse), onchange: (e) => { f.reverse = e.target.checked; rerender(); } });
         parts.push(el('div', { style: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--sp-3)', alignItems: 'end' } },
           fieldWrap('سقف نمره (۰ تا سقف)', maxInput, 'پاسخ عددی از ۰ تا سقف — برچسب هرگز/گاهی/اغلب/همیشه برای سقف ۳'),
-          fieldWrap('آیتم معکوس (جملهٔ مثبت — نمره برعکس محاسبه می‌شود)', reverseCheck)
+          fieldWrap('آیتم معکوس (جمله مثبت — نمره برعکس محاسبه می‌شود)', reverseCheck)
         ));
       }
 
       if (f.type === 'single') {
         const optsList = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', margin: 'var(--sp-2) 0' } });
         (f.scoredOptions ?? []).forEach((o, i) => {
-          const labelIn = el('input', { class: 'input', type: 'text', value: o.label, placeholder: `برچسب گزینهٔ ${fa(i + 1)}`, style: { flex: '1', minWidth: '160px' } });
+          const labelIn = el('input', { class: 'input', type: 'text', value: o.label, placeholder: `برچسب گزینه ${fa(i + 1)}`, style: { flex: '1', minWidth: '160px' } });
           labelIn.addEventListener('input', () => { o.label = labelIn.value; });
           const scoreIn = el('input', { class: 'input', type: 'number', min: '0', max: String(SCALE_MAX_LIMIT), value: o.score, style: { width: '90px' } });
           scoreIn.addEventListener('input', () => { o.score = Number(scoreIn.value); });
@@ -1263,10 +1263,10 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         });
         parts.push(el('div', {},
           el('div', { style: { fontWeight: '600', fontSize: 'var(--fs-xs)', margin: 'var(--sp-2) 0 var(--sp-1)' } },
-            `گزینه‌های نمره‌دار — نمرهٔ هر گزینه فقط برای جمع‌بندی بالینی است و به گیرنده نمایش داده نمی‌شود`),
+            `گزینه‌های نمره‌دار — نمره هر گزینه فقط برای جمع‌بندی بالینی است و به گیرنده نمایش داده نمی‌شود`),
           optsList,
           (f.scoredOptions?.length ?? 0) < FIELD_OPTIONS_MAX
-            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => { f.scoredOptions.push({ label: '', score: (f.scoredOptions.length * 1) }); rerender(); } }, icon('plus', 14), 'گزینهٔ جدید')
+            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => { f.scoredOptions.push({ label: '', score: (f.scoredOptions.length * 1) }); rerender(); } }, icon('plus', 14), 'گزینه جدید')
             : null
         ));
       }
@@ -1285,7 +1285,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         if (f.critical) {
           const critMinInput = el('input', { class: 'input', type: 'number', min: '0', max: String(SCALE_MAX_LIMIT), value: f.criticalMin ?? itemMax(f), style: { width: '110px' } });
           critMinInput.addEventListener('input', () => { f.criticalMin = Number(critMinInput.value); });
-          critRow.push(fieldWrap('آستانهٔ پرچم (نمرهٔ مؤثر ≥ این آستانه)', critMinInput));
+          critRow.push(fieldWrap('آستانه پرچم (نمره مؤثر ≥ این آستانه)', critMinInput));
         }
         parts.push(el('div', { style: { display: 'grid', gridTemplateColumns: f.critical ? '1fr auto' : '1fr', gap: 'var(--sp-3)', alignItems: 'end' } }, ...critRow));
       }
@@ -1294,7 +1294,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         const subSelect = el('select', { class: 'input', style: { width: '100%' }, onchange: (e) => { f.subscaleId = e.target.value || null; } },
           el('option', { value: '', selected: !f.subscaleId }, 'بدون زیرمقیاس'),
           ...(st.subscales ?? []).map((s) => el('option', { value: s.id, selected: f.subscaleId === s.id }, s.name)));
-        parts.push(fieldWrap('زیرمقیاس (نمرهٔ این آیتم در نمرهٔ همان زیرمقیاس جمع می‌شود)', subSelect));
+        parts.push(fieldWrap('زیرمقیاس (نمره این آیتم در نمره همان زیرمقیاس جمع می‌شود)', subSelect));
       }
 
       slot.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } }, ...parts));

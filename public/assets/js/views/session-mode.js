@@ -69,7 +69,7 @@ const ARCADE_FALLBACK = {
 const SESSION_TEMPLATES = [
   { id: 'focus-mini', title: 'توجه کوتاه', slots: { warmup: ['alertness-fa'], main: [], closing: ['pursuit-rotor-fa'] } },
   { id: 'attention', title: 'توجه و تمرکز', slots: { warmup: ['alertness-fa'], main: ['vigilance-fa', 'train-of-thoughts-fa'], closing: ['pursuit-rotor-fa'] } },
-  { id: 'memory', title: 'حافظهٔ کاری', slots: { warmup: [], main: ['spatial-nback-fa', 'pinball-recall-fa'], closing: ['trail-fa'] } },
+  { id: 'memory', title: 'حافظه کاری', slots: { warmup: [], main: ['spatial-nback-fa', 'pinball-recall-fa'], closing: ['trail-fa'] } },
   { id: 'speed', title: 'سرعت و هماهنگی', slots: { warmup: [], main: ['sd-glance-fa', 'sd-reaction-fa'], closing: ['pursuit-rotor-fa'] } }
 ];
 
@@ -309,12 +309,12 @@ function stageListForAct(act) {
 function stageChipsOf(act, onChange) {
   const list = stageListForAct(act);
   if (!list) return null;
-  const row = el('div', { class: 'gmk-sess__stages', role: 'group', 'aria-label': `انتخاب پلهٔ ${act.title}` });
+  const row = el('div', { class: 'gmk-sess__stages', role: 'group', 'aria-label': `انتخاب پله ${act.title}` });
   row.appendChild(el('button', {
     class: `gmk-sess__stage${act.stage_id ? '' : ' gmk-sess__stage--on'}`,
     type: 'button',
     'aria-pressed': act.stage_id ? 'false' : 'true',
-    'aria-label': `پلهٔ خودکار از پیشرفت کودک برای ${act.title}`,
+    'aria-label': `پله خودکار از پیشرفت کودک برای ${act.title}`,
     onclick: () => {
       act.stage_id = null;
       onChange();
@@ -325,12 +325,12 @@ function stageChipsOf(act, onChange) {
       class: `gmk-sess__stage${act.stage_id === st.id ? ' gmk-sess__stage--on' : ''}`,
       type: 'button',
       'aria-pressed': act.stage_id === st.id ? 'true' : 'false',
-      'aria-label': `پلهٔ ${fa(st.index)} — ${st.title_fa} برای ${act.title}`,
+      'aria-label': `پله ${fa(st.index)} — ${st.title_fa} برای ${act.title}`,
       onclick: () => {
         act.stage_id = st.id;
         onChange();
       }
-    }, `پلهٔ ${fa(st.index)} · ${st.title_fa}`));
+    }, `پله ${fa(st.index)} · ${st.title_fa}`));
   }
   return row;
 }
@@ -431,7 +431,7 @@ function activityMinutesOf(item) {
 }
 
 function rangeLabel(range) {
-  if (!range || range.length !== 2 || range[0] == null || range[1] == null) return 'بازهٔ سنی ثبت نشده';
+  if (!range || range.length !== 2 || range[0] == null || range[1] == null) return 'بازه سنی ثبت نشده';
   return `سن ${fa(range[0])} تا ${fa(range[1])}`;
 }
 
@@ -820,7 +820,7 @@ function renderStudents(container) {
 
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__head' },
-      el('span', { class: 'gmk-sess__crumb' }, icon('user', 15), 'جلسهٔ درمانی — گام ۱ از ۲')),
+      el('span', { class: 'gmk-sess__crumb' }, icon('user', 15), 'جلسه درمانی — گام ۱ از ۲')),
     state.childId && !state.childName
       ? el('p', { class: 'gmk-sess__note' }, icon('alert', 14), 'نام این دانش‌آموز پیدا نشد — از فهرست انتخاب کنید.')
       : el('p', { class: 'gmk-sess__note' }, icon('info', 14), 'دانش‌آموز این جلسه را انتخاب کنید؛ سپس یک تا شش فعالیت در سه اسلات می‌چینید.'),
@@ -854,7 +854,7 @@ function slotBlock(slotKey, onChange) {
     const picked = el('div', { class: 'gmk-sess__picked' },
       el('b', {}, act.title),
       el('span', { class: 'badge badge--neutral' }, act.type === 'arcade' ? 'مستقل' : 'بسته'),
-      act.stage_id ? el('span', { class: 'badge badge--accent' }, `پلهٔ ${fa(Number(act.stage_id.slice(1)))}`) : null,
+      act.stage_id ? el('span', { class: 'badge badge--accent' }, `پله ${fa(Number(act.stage_id.slice(1)))}`) : null,
       el('button', {
         class: 'gmk-sess__picked__rm',
         type: 'button',
@@ -912,7 +912,7 @@ function renderSlots(container) {
       validateLine.replaceChildren(
         icon('info', 15),
         n === 0
-          ? 'برای شروع، یک یا چند فعالیت به خط جلسه اضافه کنید — حتی یک گرم‌کنندهٔ تنها قابل ارسال است.'
+          ? 'برای شروع، یک یا چند فعالیت به خط جلسه اضافه کنید — حتی یک گرم‌کننده تنها قابل ارسال است.'
           : v.msg
       );
     }
@@ -933,7 +933,7 @@ function renderSlots(container) {
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__head' },
       el('span', { class: 'gmk-sess__crumb' }, icon('user', 15),
-        `جلسهٔ درمانی — گام ۲ از ۲ · دانش‌آموز: ${state.childName || '—'}`),
+        `جلسه درمانی — گام ۲ از ۲ · دانش‌آموز: ${state.childName || '—'}`),
       el('button', {
         class: 'btn btn--ghost btn--sm',
         type: 'button',
@@ -970,7 +970,7 @@ function openAddModal(slotKey, onChange) {
   let roleFilter = slotKey;
   const select = el('select', { class: 'select gmk-sess__pickfilter', 'aria-label': 'فیلتر نقش جلسه' },
     el('option', { value: slotKey }, `نقش: ${SLOT_LABELS[slotKey]}`),
-    el('option', { value: 'all' }, 'همهٔ نقش‌ها'));
+    el('option', { value: 'all' }, 'همه نقش‌ها'));
   select.addEventListener('change', () => { roleFilter = select.value; paint(); });
   const list = el('div', { class: 'gmk-sess__picklist' });
 
@@ -989,7 +989,7 @@ function openAddModal(slotKey, onChange) {
       list.replaceChildren(emptyState({
         iconName: 'search',
         title: 'فعالیت هم‌نقشی برای این اسلات نیست',
-        hint: 'فیلتر را روی همهٔ نقش‌ها بگذارید یا از کاتالوگ تمرین‌ها فعالیت تازه منتشر کنید.'
+        hint: 'فیلتر را روی همه نقش‌ها بگذارید یا از کاتالوگ تمرین‌ها فعالیت تازه منتشر کنید.'
       }));
       return;
     }
@@ -1003,7 +1003,7 @@ function openAddModal(slotKey, onChange) {
       ageFact ? el('span', { class: 'gmk-fact gmk-fact--age8', title: ageFact.title }, ageFact.chip) : null,
       el('span', { class: 'gmk-fact' }, rangeLabel(a.ages)),
       a.minutes ? el('span', { class: 'gmk-fact' }, minutesLabel(a.minutes)) : null,
-      a.type === 'pkg' && alreadyIn ? el('span', { class: 'gmk-fact' }, 'در جلسه — برش دوم با پلهٔ دیگر') : null,
+      a.type === 'pkg' && alreadyIn ? el('span', { class: 'gmk-fact' }, 'در جلسه — برش دوم با پله دیگر') : null,
       el('button', {
         class: 'btn btn--primary btn--sm',
         type: 'button',
@@ -1052,7 +1052,7 @@ function paintSuggestRow() {
     tmplRow.appendChild(el('button', {
       class: 'gmk-sess__band',
       type: 'button',
-      'aria-label': `قالب آمادهٔ ${t.title} — چیدن سه اسلات با همین قالب`,
+      'aria-label': `قالب آماده ${t.title} — چیدن سه اسلات با همین قالب`,
       onclick: (e) => lockBtn(e.currentTarget, () => runTemplateFill(t))
     }, t.title));
   }
@@ -1061,13 +1061,13 @@ function paintSuggestRow() {
     tmplRow.appendChild(el('button', {
       class: 'gmk-sess__band gmk-sess__tmplrow',
       type: 'button',
-      'aria-label': `کپی جلسهٔ قبل با ${fa(last.length)} فعالیت — ویرایش و سپس شروع`,
+      'aria-label': `کپی جلسه قبل با ${fa(last.length)} فعالیت — ویرایش و سپس شروع`,
       onclick: (e) => lockBtn(e.currentTarget, () => runLastQueueFill(last))
-    }, icon('copy', 14), `کپی جلسهٔ قبل (${fa(last.length)})`));
+    }, icon('copy', 14), `کپی جلسه قبل (${fa(last.length)})`));
   }
   suggestRowEl.replaceChildren(
     controls,
-    tmplRow.childElementCount ? el('p', { class: 'gmk-sess__tmplcap' }, 'قالب آماده یا کپی جلسهٔ قبل؛ پس از چیدن، دستی ویرایش کنید.') : null,
+    tmplRow.childElementCount ? el('p', { class: 'gmk-sess__tmplcap' }, 'قالب آماده یا کپی جلسه قبل؛ پس از چیدن، دستی ویرایش کنید.') : null,
     tmplRow.childElementCount ? tmplRow : null
   );
 }
@@ -1094,7 +1094,7 @@ function openBandChooser() {
     onclick: () => paintSuggestRow()
   }, icon('x', 14), 'انصراف'));
   suggestRowEl.replaceChildren(
-    el('p', { class: 'gmk-sess__bandcap' }, 'باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.'),
+    el('p', { class: 'gmk-sess__bandcap' }, 'باند سنی کودک را انتخاب کنید تا سه اسلات بر پایه جدول توصیه جلسه پر شود.'),
     row
   );
 }
@@ -1173,14 +1173,14 @@ function openEngineReasons(reasons, draft) {
     el('div', { class: 'gmk-sess__reason-head' },
       el('span', { class: 'gmk-sess__reason-slot' }, SLOT_LABELS[r.slot] ?? r.slot),
       el('strong', {}, r.title),
-      r.stage ? el('span', { class: 'badge badge--accent' }, `پلهٔ ${fa(Number(r.stage.slice(1)))}`) : null
+      r.stage ? el('span', { class: 'badge badge--accent' }, `پله ${fa(Number(r.stage.slice(1)))}`) : null
     ),
     el('p', { class: 'gmk-sess__reason-text' }, r.reason)
   ));
   openModal({
     title: 'چرا این پیشنهاد؟',
     body: el('div', {},
-      el('p', { class: 'gmk-sess__reason-cap' }, `ترکیب موتور جلسه (نسخهٔ ${fa(draft.version)}) — تشخیص نهایی با درمانگر است.`),
+      el('p', { class: 'gmk-sess__reason-cap' }, `ترکیب موتور جلسه (نسخه ${fa(draft.version)}) — تشخیص نهایی با درمانگر است.`),
       rows.length ? rows : el('p', { class: 'muted' }, 'دلیل ثبت نشد.')
     )
   });
@@ -1302,7 +1302,7 @@ function runTemplateFill(t) {
   };
   if (allItems().length > 0) {
     confirmModal({
-      title: `قالب آمادهٔ ${t.title}`,
+      title: `قالب آماده ${t.title}`,
       message: 'اسلات‌های فعلی با همین قالب جایگزین می‌شود.',
       confirmLabel: 'چیدن قالب'
     }).then((ok) => { if (ok) fill(); });
@@ -1315,13 +1315,13 @@ function runLastQueueFill(last) {
   const fill = () => {
     const { placed, skipped } = fillSlotsFromQueue(last);
     renderSlots(host);
-    if (skipped > 0) toast(`جلسهٔ قبل با ${fa(placed)} فعالیت کپی شد — ${fa(skipped)} آیتم در بانک زنده نبود.`, 'warning');
-    else toast(`جلسهٔ قبل با ${fa(placed)} فعالیت کپی شد — ویرایش و شروع.`, 'success');
+    if (skipped > 0) toast(`جلسه قبل با ${fa(placed)} فعالیت کپی شد — ${fa(skipped)} آیتم در بانک زنده نبود.`, 'warning');
+    else toast(`جلسه قبل با ${fa(placed)} فعالیت کپی شد — ویرایش و شروع.`, 'success');
   };
   if (allItems().length > 0) {
     confirmModal({
-      title: 'کپی جلسهٔ قبل',
-      message: 'اسلات‌های فعلی با صف جلسهٔ قبل همین دانش‌آموز جایگزین می‌شود.',
+      title: 'کپی جلسه قبل',
+      message: 'اسلات‌های فعلی با صف جلسه قبل همین دانش‌آموز جایگزین می‌شود.',
       confirmLabel: 'کپی کن'
     }).then((ok) => { if (ok) fill(); });
     return;
@@ -1396,7 +1396,7 @@ function familyLinkRowOf(url) {
     dir: 'ltr',
     readonly: true,
     value: url,
-    'aria-label': 'نشانی یکپارچهٔ جلسه برای خانواده',
+    'aria-label': 'نشانی یکپارچه جلسه برای خانواده',
     onclick: (e) => e.target.select()
   });
   const copyBtn = el('button', {
@@ -1419,7 +1419,7 @@ function openFamilyLinkModal(live) {
   const hasChild = Boolean(live.childId);
   const body = el('div', { class: 'gmk-sess__linkbody' },
     el('p', { class: 'gmk-sess__linkhint' },
-      'یک پیوند واحد برای همهٔ فعالیت‌ها — بازی‌ها به‌ترتیب پشت‌سرهم اجرا می‌شوند.'),
+      'یک پیوند واحد برای همه فعالیت‌ها — بازی‌ها به‌ترتیب پشت‌سرهم اجرا می‌شوند.'),
     familyLinkRowOf(familyShareUrlOf(live)),
     hasChild ? null : el('p', { class: 'gmk-sess__linknote' },
       'ارسال با بات پس از انتخاب دانش‌آموز جلسه فعال می‌شود.')
@@ -1737,7 +1737,7 @@ function renderPauseStep(container, live, idx) {
       class: 'btn btn--primary',
       type: 'button',
       onclick: (e) => lockBtn(e.currentTarget, () => renderRun(container, idx, { skipPause: true }))
-    }, icon('play', 15), 'ادامهٔ جلسه'));
+    }, icon('play', 15), 'ادامه جلسه'));
   const now = el('span', { class: 'gmk-sess__now' }, `مکث آرام — سپس: ${titleOf(idx)}`);
   const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, card);
   const { familyBtn, fsBtn, endBtn } = runRailButtonsOf(container, live, idx);
@@ -1852,7 +1852,7 @@ function summaryCardOf(it, i, results) {
   const title = it.title || legacyArcadeTitleOf(it.ref);
   const isArcade = it.type === 'arcade';
   const countable = !isArcade && typeof stars === 'number' ? stars : 0;
-  const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
+  const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بسته ثبت‌شده')];
   if (isArcade) {
     meta.push(el('span', { class: 'cell-sub' }, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
   } else if (typeof stars === 'number') {
@@ -1860,7 +1860,7 @@ function summaryCardOf(it, i, results) {
       ...starsRow(stars),
       el('span', {}, `${fa(stars)} ستاره از ۳`)));
     if (passed && typeof stage === 'number' && stage > 0) {
-      meta.push(el('span', { class: 'badge badge--success' }, `گذر از مرحلهٔ ${fa(stage)}`));
+      meta.push(el('span', { class: 'badge badge--success' }, `گذر از مرحله ${fa(stage)}`));
     }
   } else {
     meta.push(el('span', {}, 'بدون ثبت نتیجه'));
@@ -1917,7 +1917,7 @@ async function renderSummary(container, sid, opts = {}) {
 
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__sumhead' },
-      el('b', {}, 'خلاصهٔ جلسه'),
+      el('b', {}, 'خلاصه جلسه'),
       el('span', {}, `دانش‌آموز: ${state.childName || '—'}`),
       el('span', {}, `مجموع ستاره‌های این جلسه: ${fa(totalStars)}`)),
     el('div', { class: 'gmk-sess__summary' }, cards),
@@ -1934,7 +1934,7 @@ async function renderSummary(container, sid, opts = {}) {
           for (const key of SLOT_ORDER) state.slots[key] = [];
           renderSlots(host);
         })
-      }, icon('plus', 15), 'جلسهٔ تازه برای همین دانش‌آموز'),
+      }, icon('plus', 15), 'جلسه تازه برای همین دانش‌آموز'),
       el('button', {
         class: 'btn btn--ghost',
         type: 'button',

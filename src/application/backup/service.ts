@@ -253,7 +253,7 @@ export function createBackupService(deps: {
         );
       }
       const id = typeof d.id === 'string' && d.id.length > 0 ? d.id : crypto.randomUUID();
-      if (seenIds.has(id)) throw new ValidationError('شناسهٔ مقصد تکراری است');
+      if (seenIds.has(id)) throw new ValidationError('شناسه مقصد تکراری است');
       seenIds.add(id);
       if (seenChats.has(chatId)) {
         throw new ValidationError(`آیدی «${chatId}» دوبار وارد شده است`);
@@ -305,7 +305,7 @@ export function createBackupService(deps: {
     const bytes = new Uint8Array(buf);
     if (bytes.byteLength > BACKUP_MAX_SEND_BYTES) {
       throw new ValidationError(
-        'حجم فایل پشتیبان برای ارسال به بله زیاد است (سقف ۴۸ مگابایت) — گزینهٔ «همراه‌کردن فایل‌های پیوستی» را خاموش کنید'
+        'حجم فایل پشتیبان برای ارسال به بله زیاد است (سقف ۴۸ مگابایت) — گزینه «همراه‌کردن فایل‌های پیوستی» را خاموش کنید'
       );
     }
     return { bytes, filename: `backup-${backupStamp()}.json` };
@@ -313,7 +313,7 @@ export function createBackupService(deps: {
 
   function buildCaption(): string {
     const when = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    return `پشتیبان سامانه — ${when} (UTC) — نسخهٔ ${APP_VERSION}`;
+    return `پشتیبان سامانه — ${when} (UTC) — نسخه ${APP_VERSION}`;
   }
 
   async function sendToDestinations(
@@ -411,7 +411,7 @@ export function createBackupService(deps: {
       throw new ValidationError('این فایل پشتیبان سامانه نیست (قالب gh-backup نیست)');
     }
     if (e.format_version !== BACKUP_FORMAT_VERSION) {
-      throw new ValidationError(`نسخهٔ قالب پشتیبان پشتیبانی نمی‌شود: ${String(e.format_version)}`);
+      throw new ValidationError(`نسخه قالب پشتیبان پشتیبانی نمی‌شود: ${String(e.format_version)}`);
     }
     if (!e.tables || typeof e.tables !== 'object' || Array.isArray(e.tables)) {
       throw new ValidationError('بخش جداول فایل پشتیبان ناقص است');
@@ -420,7 +420,7 @@ export function createBackupService(deps: {
       assertIdent(name);
       const t = (e.tables as Record<string, unknown>)[name];
       if (!t || typeof t !== 'object' || !Array.isArray((t as BackupTableData).rows)) {
-        throw new ValidationError(`دادهٔ جدول «${name}» در فایل پشتیبان ناقص است`);
+        throw new ValidationError(`داده جدول «${name}» در فایل پشتیبان ناقص است`);
       }
     }
     return wrapped as unknown as BackupEnvelope;
@@ -440,7 +440,7 @@ export function createBackupService(deps: {
       problems.push(`این جدول‌ها در فایل پشتیبان نیستند: ${missingInFile.join('، ')}`);
     }
     if (unknownInFile.length > 0) {
-      problems.push(`این جدول‌ها در پایگاه دادهٔ فعلی وجود ندارند (نسخهٔ اسکیما تفاوت دارد): ${unknownInFile.join('، ')}`);
+      problems.push(`این جدول‌ها در پایگاه داده فعلی وجود ندارند (نسخه اسکیما تفاوت دارد): ${unknownInFile.join('، ')}`);
     }
     for (const name of fileTables) {
       if (SKIP_RESTORE_TABLES.has(name) || !current.includes(name)) continue;
@@ -457,7 +457,7 @@ export function createBackupService(deps: {
       }
       if (missing.size > 0) {
         problems.push(
-          `جدول «${name}»: این ستون‌های الزامی در ردیف‌های فایل نیست (${[...missing].join('، ')}) — فایل از نسخهٔ قدیمی‌تری است`
+          `جدول «${name}»: این ستون‌های الزامی در ردیف‌های فایل نیست (${[...missing].join('، ')}) — فایل از نسخه قدیمی‌تری است`
         );
       }
     }
@@ -494,7 +494,7 @@ export function createBackupService(deps: {
       for (const k of Object.keys(row)) if (!cols.includes(k)) fileExtra.add(k);
     }
     if (fileExtra.size > 0) {
-      warnings.push(`جدول «${table}»: ستون‌های ناشناختهٔ فایل نادیده گرفته شد (${[...fileExtra].join('، ')})`);
+      warnings.push(`جدول «${table}»: ستون‌های ناشناخته فایل نادیده گرفته شد (${[...fileExtra].join('، ')})`);
     }
     if (data.rows.length === 0) return { restoredRows: 0, skippedColumns: [...fileExtra] };
 
@@ -652,7 +652,7 @@ export function createBackupService(deps: {
       const summary = await buildSummary(input);
       if (!summary.schemaCompatible) {
         throw new ValidationError(
-          'این فایل پشتیبان با نسخهٔ فعلی پایگاه داده هم‌خوان نیست — بازیابی متوقف شد',
+          'این فایل پشتیبان با نسخه فعلی پایگاه داده هم‌خوان نیست — بازیابی متوقف شد',
           { problems: summary.problems }
         );
       }

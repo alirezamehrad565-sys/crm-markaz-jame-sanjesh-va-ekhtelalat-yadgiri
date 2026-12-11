@@ -63,7 +63,7 @@ describe('موج ۲ / D4 — گیت وب پنل سلامت بن‌بست نیس�
   });
 });
 
-describe('موج ۲ / D4 — برچسب فارسی آیتم‌های جلسهٔ طرح درمان (P3 — رفتاری)', () => {
+describe('موج ۲ / D4 — برچسب فارسی آیتم‌های جلسه طرح درمان (P3 — رفتاری)', () => {
   it('نوع شناخته‌شده → برچسب خودش؛ کلید رویداد → عنوان فارسی ابزار؛ کلید ناشناخته → برچسب عمومی', () => {
     expect(sessionItemLabel({ type: 'probe' })).toBe('پراپ جلسه‌ای');
     expect(sessionItemLabel({ type: 'ce-probe-read-v1' })).toBe('آزمون کوتاه روان‌خوانی');
@@ -76,8 +76,8 @@ describe('موج ۲ / D4 — برچسب فارسی آیتم‌های جلسهٔ 
     const out = sessionItemText({ type: 'probe', text: 'اجرای ce-probe-read-v1 — ثبت WCPM و دقت به‌عنوان مبنا.' });
     expect(out).toContain('اجرای آزمون کوتاه روان‌خوانی — ثبت WCPM');
     expect(out).not.toContain('ce-probe-read-v1');
-    expect(sessionItemText({ type: 'event', text: 'مرور نتیجهٔ ce-sld-read-v1 و چک‌لیست معلم' })).toBe(
-      'مرور نتیجهٔ چک‌لیست مهارت خواندن و چک‌لیست معلم'
+    expect(sessionItemText({ type: 'event', text: 'مرور نتیجه ce-sld-read-v1 و چک‌لیست معلم' })).toBe(
+      'مرور نتیجه چک‌لیست مهارت خواندن و چک‌لیست معلم'
     );
     expect(sessionItemText({ type: 'exercise', text: 'تمرین آگاهی واجی' })).toBe('تمرین آگاهی واجی');
     expect(sessionItemText({ type: 'exercise', text: null })).toBe('');
@@ -85,8 +85,8 @@ describe('موج ۲ / D4 — برچسب فارسی آیتم‌های جلسهٔ 
 });
 
 describe('موج ۲ / D4 — پولیش ارقام فارسی داشبورد (P3)', () => {
-  it('شمارهٔ مایگریشن با fa() فارسی شده — ۰۰۸۲ نه 0082', () => {
+  it('شماره مایگریشن با fa() فارسی شده — ۰۰۸۲ نه 0082', () => {
     const dash = read('public/assets/js/views/dashboard.js');
-    expect(dash).toMatch(/وعدهٔ مایگریشن \$\{fa\('0082'\)\}/);
+    expect(dash).toMatch(/وعده مایگریشن \$\{fa\('0082'\)\}/);
   });
 });

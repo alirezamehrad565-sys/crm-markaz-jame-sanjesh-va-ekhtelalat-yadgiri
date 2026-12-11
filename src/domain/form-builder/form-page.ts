@@ -4,7 +4,7 @@ const PAGE_STYLES = `
 :root{--bg:#f6f7fb;--card:#ffffff;--ink:#1f2430;--muted:#6b7280;--brand:#2563eb;--brand-soft:#eef2ff;
 --ok:#16a34a;--err:#dc2626;--line:#e5e7eb;--r:14px}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-/* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شدهٔ خودی (بدون وب‌فونت بیرونی) — واقعاً لود می‌شود */
+/* ۱.۲۷.۴۲ — فونت وزیر متن باندل‌شده خودی (بدون وب‌فونت بیرونی) — واقعاً لود می‌شود */
 @font-face{font-family:Vazirmatn;src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
 font-weight:100 900;font-style:normal;font-display:swap}
 body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,'Segoe UI',sans-serif;
@@ -54,7 +54,7 @@ textarea.i{min-height:110px;resize:vertical}
 font-size:13px;font-weight:700;padding:2px 4px}
 .aware{font-size:15.5px;line-height:2.2;white-space:pre-wrap}
 .done{text-align:center}.done .big{font-size:46px;margin-bottom:6px}
-/* ۱.۲۷.۳۵ — افکت فید و جریان پیوسته: هر صفحهٔ تازه با فیدین نرم می‌نشیند؛ کاهش-حرکت رعایت می‌شود */
+/* ۱.۲۷.۳۵ — افکت فید و جریان پیوسته: هر صفحه تازه با فیدین نرم می‌نشیند؛ کاهش-حرکت رعایت می‌شود */
 .app>.card{animation:fadein .3s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .choice,.btn{transition:transform .12s ease,border-color .15s,background .15s}
@@ -73,7 +73,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function normDigits(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});}
 function normPhone(s){var v=normDigits(s).replace(/[\\s\\-().]/g,'');if(v.indexOf('+98')===0){v='0'+v.slice(3);}else if(v.indexOf('98')===0&&v.length===12){v='0'+v.slice(2);}return v;}
 function validPhone(s){return /^09\\d{9}$/.test(normPhone(s));}
-/* صفحات تعاملی = بلوک‌های غیر note + صفحهٔ مشخصات + مرور */
+/* صفحات تعاملی = بلوک‌های غیر note + صفحه مشخصات + مرور */
 var interactive = [];
 for (var i=0;i<F.blocks.length;i++){ if(F.blocks[i].kind!=='note') interactive.push(i); }
 var TOTAL = interactive.length + 3; // خوش‌آمد + بلوک‌ها + مشخصات + مرور

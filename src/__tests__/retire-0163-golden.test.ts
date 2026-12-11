@@ -27,7 +27,7 @@ const DDL = `CREATE TABLE game_packages (
   PRIMARY KEY (id, version)
 );`;
 
-/** عکس واقعی D1 تولیدی در لحظهٔ ممیزی — ردیف‌ها عیناً از AUDIT_ROWS مولد می‌آیند */
+/** عکس واقعی D1 تولیدی در لحظه ممیزی — ردیف‌ها عیناً از AUDIT_ROWS مولد می‌آیند */
 const SEED_ROWS: Array<[string, string, string]> = AUDIT_ROWS.map(
   (r) => [r.id, r.version, r.status] as [string, string, string],
 );

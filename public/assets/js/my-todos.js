@@ -124,7 +124,7 @@ export function renderMyTodosCard() {
     tabApi = tabs(
       [
         { key: 'inbox', label: 'دریافتی', icon: 'check', onSelect: switchBox },
-        { key: 'outbox', label: 'واگذارشدهٔ من', icon: 'edit', onSelect: switchBox }
+        { key: 'outbox', label: 'واگذارشده من', icon: 'edit', onSelect: switchBox }
       ],
       box
     );

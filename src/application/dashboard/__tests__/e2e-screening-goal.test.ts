@@ -32,7 +32,7 @@ describe('شاخص سنجش و تحقق هدفگذاری', () => {
     expect((goal.months as unknown[]).length).toBe(j.jm);
   });
 
-  it('ذخیرهٔ شاخص سنجش فقط توسط مدیر + خواندن از GET /api/settings', async () => {
+  it('ذخیره شاخص سنجش فقط توسط مدیر + خواندن از GET /api/settings', async () => {
     expect((await sec.put('/api/settings', { screening_targets: [{ year: j.jy, month: null, target: 400 }] })).status).toBe(403);
 
     const res = await mgr.put('/api/settings', { screening_targets: [{ year: j.jy, month: null, target: 400 }] });
@@ -113,7 +113,7 @@ describe('شاخص سنجش و تحقق هدفگذاری', () => {
   });
 });
 
-describe('بازهٔ زمانی سفارشی و چند هدف همزمان', () => {
+describe('بازه زمانی سفارشی و چند هدف همزمان', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
@@ -128,7 +128,7 @@ describe('بازهٔ زمانی سفارشی و چند هدف همزمان', () 
     sec = await asRole(A, 'secretary');
   });
 
-  it('ذخیرهٔ سه هدف همزمان (سال + ماه + بازهٔ سفارشی همپوشان) و محاسبهٔ مستقل هرکدام', async () => {
+  it('ذخیره سه هدف همزمان (سال + ماه + بازه سفارشی همپوشان) و محاسبه مستقل هرکدام', async () => {
     const monthStart = jalaliToGregorianYmd(j.jy, j.jm, 1);
     const put = await mgr.put('/api/settings', {
       screening_targets: [
@@ -154,7 +154,7 @@ describe('بازهٔ زمانی سفارشی و چند هدف همزمان', () 
     expect(custom!.periodLabel).toContain('کمپین این ماه');
   });
 
-  it('ثبت سنجش امروز → همهٔ اهداف فعالِ شامل امروز همزمان به‌روز می‌شوند', async () => {
+  it('ثبت سنجش امروز → همه اهداف فعالِ شامل امروز همزمان به‌روز می‌شوند', async () => {
     expect((await mgr.post('/api/screening', { name: ' تستی', tags: [] })).status).toBe(201);
 
     const goal = data<{ goals: { mode: string; done: number; percent: number; remaining: number; status: string }[]; yearDone: number }>(

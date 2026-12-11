@@ -58,7 +58,7 @@ export function registerFormBuilderRoutes(app: AppHono, service: FormBuilderServ
     try {
       parsedBody = JSON.parse(raw);
     } catch {
-      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ درخواست JSON معتبر نیست' }, 400);
+      return c.json({ error: 'VALIDATION_ERROR', message: 'بدنه درخواست JSON معتبر نیست' }, 400);
     }
     const body = FormResponseSubmitSchema.parse(parsedBody);
     formRateGuard(clientIp(c));

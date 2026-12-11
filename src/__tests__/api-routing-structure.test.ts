@@ -20,7 +20,7 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
     expect(index).toContain('__services');
   });
 
-  it('② composition root: سرویس‌های دو-ناقلهٔ سابق و تجمیع KPI این‌جا ساخته می‌شوند', () => {
+  it('② composition root: سرویس‌های دو-ناقله سابق و تجمیع KPI این‌جا ساخته می‌شوند', () => {
     expect(composition).toContain('export function createServices');
     expect(composition).toContain('createDashboardService({');
     expect(composition).toContain('createAssessmentBlockService({');
@@ -46,7 +46,7 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
     expect(iProtected).toBeGreaterThan(iGate);
   });
 
-  it('⑤ رجیستری: زنجیرهٔ عمومی بازی و subappها پیش از گیت‌اند و KPI به سرویس رفته', () => {
+  it('⑤ رجیستری: زنجیره عمومی بازی و subappها پیش از گیت‌اند و KPI به سرویس رفته', () => {
     expect(routes).toContain('registerGamesPublicRoutes(app');
     expect(routes).toContain("app.route('/node'");
     expect(routes).toContain("app.route('/api/instance-sync'");
@@ -58,7 +58,7 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
     expect(routes).toContain('registerClientErrorsRoutes(app');
   });
 
-  it('⑥ import scoring از لایهٔ مسیریابی بیرون کشیده شد — فقط در kpi-source است', () => {
+  it('⑥ import scoring از لایه مسیریابی بیرون کشیده شد — فقط در kpi-source است', () => {
     expect(read('src/application/dashboard/kpi-source.ts')).toContain("from '@core/scoring/scoring.js'");
     expect(read('src/application/dashboard/kpi-source.ts')).toContain('scoringBoardForEnv');
     expect(index + routes + composition + middleware).not.toContain('worker/scoring');

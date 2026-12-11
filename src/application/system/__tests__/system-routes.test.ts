@@ -85,8 +85,8 @@ describe('POST /api/system/restart — مُهر خروج عمدی', () => {
   });
 });
 
-describe('GET /api/support/error-package — بستهٔ zip سبک', () => {
-  it('سازندهٔ zip امضاهای PK و ساختار درست دارد', () => {
+describe('GET /api/support/error-package — بسته zip سبک', () => {
+  it('سازنده zip امضاهای PK و ساختار درست دارد', () => {
     const bytes = buildStoreZip([
       { name: 'a.txt', data: zipText('سلام دنیا') },
       { name: 'status.json', data: zipText(JSON.stringify({ ok: true })) }
@@ -101,7 +101,7 @@ describe('GET /api/support/error-package — بستهٔ zip سبک', () => {
     expect(bytes.length).toBeGreaterThan(100);
   });
 
-  it('بستهٔ خطا: status.json با نسخه‌ها + دم رویدادها + readme فارسی', async () => {
+  it('بسته خطا: status.json با نسخه‌ها + دم رویدادها + readme فارسی', async () => {
     const db = fakeDb({
       mirror: { version: { client: '1.26.4', center: '9.9.9-center', compatible: true }, push_watermark: null },
       humanEvents: [{ ts: '2026-11-14T00:00:00Z', source: 'engine', msg: 'رویداد آزمونی' }],

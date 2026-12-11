@@ -120,7 +120,7 @@ export function buildWizardShell(doc: CsDocument, initial: CloudConnRecord): Wiz
     node_code: csInput(doc, 'text', 'DESKTOP:…', 'cloud-input'),
     node_key: csInput(doc, 'password', 'کلید نود — فقط یک‌بار نمایش داده می‌شود', 'cloud-input'),
     cf_token: csInput(doc, 'password', 'توکن API کلادفلر — اختیاری', 'cloud-input'),
-    cf_account: csInput(doc, 'text', 'شناسهٔ حساب کلادفلر — فقط اگر چند حساب دارید', 'cloud-input')
+    cf_account: csInput(doc, 'text', 'شناسه حساب کلادفلر — فقط اگر چند حساب دارید', 'cloud-input')
   };
   if (initial.worker_url) inputs.worker_url.value = initial.worker_url;
   if (initial.node_code) inputs.node_code.value = initial.node_code;
@@ -154,7 +154,7 @@ export function renderWizardStep(refs: WizardRefs, stepIndex: number, slides: Cs
 }
 
 export function buildCloudSection(doc: CsDocument, record: CloudConnRecord, insecure: boolean): CsElement {  const box = csEl(doc, 'div', 'cloud-setup-section');
-  box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'اتصال ابر (نسخهٔ میز)'));
+  box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'اتصال ابر (نسخه میز)'));
   box.appendChild(csRow(doc, 'آدرس ورکر', record.worker_url ?? '— تنظیم نشده'));
   box.appendChild(csRow(doc, 'کد نود', record.node_code ?? '—'));
   box.appendChild(
@@ -168,7 +168,7 @@ export function buildCloudSection(doc: CsDocument, record: CloudConnRecord, inse
         doc,
         'p',
         'cloud-warn',
-        'هشدار: مخزن امن سیستم در دسترس نبود و رازها در حافظهٔ محلی نگه‌داری شده‌اند. پس از راه‌اندازی کامل پوسته، اتصال را دوباره ذخیره کنید.'
+        'هشدار: مخزن امن سیستم در دسترس نبود و رازها در حافظه محلی نگه‌داری شده‌اند. پس از راه‌اندازی کامل پوسته، اتصال را دوباره ذخیره کنید.'
       )
     );
   }
@@ -206,7 +206,7 @@ export function buildReportBlock(doc: CsDocument, reportLines: readonly string[]
     })
   );
   box.appendChild(
-    csButton(doc, 'صفحهٔ گزارش سازنده', 'cloud-btn cloud-btn-secondary', () => {
+    csButton(doc, 'صفحه گزارش سازنده', 'cloud-btn cloud-btn-secondary', () => {
       try {
         const g = globalThis as { open?: (url: string) => unknown };
         g.open?.(REPORT_ISSUES_URL);

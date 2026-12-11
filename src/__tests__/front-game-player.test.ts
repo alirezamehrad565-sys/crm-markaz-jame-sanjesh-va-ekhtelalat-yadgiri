@@ -14,15 +14,15 @@ beforeAll(async () => {
   P = await import(PLAYER_SPEC);
 });
 
-describe('پخش‌کنندهٔ درون‌اپی تمرین‌ها (game-player.js) — توابع خالص در Node', () => {
+describe('پخش‌کننده درون‌اپی تمرین‌ها (game-player.js) — توابع خالص در Node', () => {
   it('ایمپورت ماژول در Node بدون DOM خطا نمی‌دهد؛ توابع مرورگری با نگهبان محفوظ می‌مانند', () => {
     expect(typeof P.formatClock).toBe('function');
     expect(typeof P.arcadePlayerSrc).toBe('function');
     expect(typeof P.sdPlayerSrc).toBe('function');
-    /* شاخهٔ document هرگز اجرا نشده — openGamePlayer نگهبان مرورگری پرتاب می‌کند
+    /* شاخه document هرگز اجرا نشده — openGamePlayer نگهبان مرورگری پرتاب می‌کند
        و closeGamePlayer وقتی پخش‌کننده‌ای باز نیست بی‌اثر است */
     expect(() => P.openGamePlayer({ title: 'تمرین آزمایشی', src: '/arcade/alertness-fa/?embed=1&theme=dark' }))
-      .toThrow('پخش‌کنندهٔ تمرین فقط در مرورگر در دسترس است');
+      .toThrow('پخش‌کننده تمرین فقط در مرورگر در دسترس است');
     expect(() => P.closeGamePlayer()).not.toThrow();
   });
 
@@ -37,7 +37,7 @@ describe('پخش‌کنندهٔ درون‌اپی تمرین‌ها (game-player
     expect(P.formatClock(65.9)).toBe('۰۱:۰۵');
   });
 
-  it('arcadePlayerSrc: قالب جاسازی‌شوندهٔ استاندارد با تم تیره و نگهبان اسلاگ ASCII/خط‌تیره', () => {
+  it('arcadePlayerSrc: قالب جاسازی‌شونده استاندارد با تم تیره و نگهبان اسلاگ ASCII/خط‌تیره', () => {
     expect(P.arcadePlayerSrc('alertness-fa')).toBe('/arcade/alertness-fa/?embed=1&theme=dark');
     expect(() => P.arcadePlayerSrc('bad slug!')).toThrow('اسلاگ نامعتبر');
     expect(() => P.arcadePlayerSrc('../x')).toThrow('اسلاگ نامعتبر');
@@ -45,21 +45,21 @@ describe('پخش‌کنندهٔ درون‌اپی تمرین‌ها (game-player
     expect(() => P.arcadePlayerSrc(null)).toThrow('اسلاگ نامعتبر');
   });
 
-  it('sdPlayerSrc: مسیر پل استاندارد /arcade/sd-<id>-fa و نگهبان شناسهٔ لاتین', () => {
+  it('sdPlayerSrc: مسیر پل استاندارد /arcade/sd-<id>-fa و نگهبان شناسه لاتین', () => {
     expect(P.sdPlayerSrc('glance')).toBe('/arcade/sd-glance-fa/?embed=1&theme=dark');
-    expect(() => P.sdPlayerSrc('bad id!')).toThrow('شناسهٔ تمرین نامعتبر');
-    expect(() => P.sdPlayerSrc('')).toThrow('شناسهٔ تمرین نامعتبر');
-    expect(() => P.sdPlayerSrc('../x')).toThrow('شناسهٔ تمرین نامعتبر');
-    expect(() => P.sdPlayerSrc(42)).toThrow('شناسهٔ تمرین نامعتبر');
+    expect(() => P.sdPlayerSrc('bad id!')).toThrow('شناسه تمرین نامعتبر');
+    expect(() => P.sdPlayerSrc('')).toThrow('شناسه تمرین نامعتبر');
+    expect(() => P.sdPlayerSrc('../x')).toThrow('شناسه تمرین نامعتبر');
+    expect(() => P.sdPlayerSrc(42)).toThrow('شناسه تمرین نامعتبر');
   });
 });
 
 /* ------------------------------------------------------------------ */
-/* رفتار مرورگری کروم آرام — DOM شبهٔ کمینه (بدون jsdom؛ محیط Node است)  */
+/* رفتار مرورگری کروم آرام — DOM شبه کمینه (بدون jsdom؛ محیط Node است)  */
 /* ------------------------------------------------------------------ */
 
-/* زنجیرهٔ ایمپورت ui.js در سطح ماژول به document/window دست نمی‌زند (فقط داخل توابع)؛
-   پس با شیم زیر شاخهٔ مرورگرِ game-player.js در Node قابل اجراست. */
+/* زنجیره ایمپورت ui.js در سطح ماژول به document/window دست نمی‌زند (فقط داخل توابع)؛
+   پس با شیم زیر شاخه مرورگرِ game-player.js در Node قابل اجراست. */
 
 let fsCalls: any[] = [];
 
@@ -230,9 +230,9 @@ function hasRole(node: FakeNode, role: string): boolean {
 
 describe('کروم آرام پخش‌کننده — رفتار مرورگری با DOM شبه', () => {
   let doc: any;
-  let PD: AnyModule; /* نمونهٔ تازهٔ ماژول با document تعریف‌شده (کوئری کش‌شکن) */
+  let PD: AnyModule; /* نمونه تازه ماژول با document تعریف‌شده (کوئری کش‌شکن) */
 
-  /* ریشهٔ پخش‌کنندهٔ باز — با فیلتر کلاس تا عناصر دیگر body گیج‌کننده نشوند */
+  /* ریشه پخش‌کننده باز — با فیلتر کلاس تا عناصر دیگر body گیج‌کننده نشوند */
   function rootEl(): FakeNode {
     const roots = (doc.body.children as FakeNode[]).filter((c: FakeNode) => c.className === 'gplayer');
     expect(roots).toHaveLength(1);
@@ -275,7 +275,7 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     return opened;
   }
 
-  it('بازکردن: فقط کروم شناور بازگشت — بدون نوار، عنوان، چیپ و تایمر؛ تمام‌صفحهٔ خودکار صدا خورده است', () => {
+  it('بازکردن: فقط کروم شناور بازگشت — بدون نوار، عنوان، چیپ و تایمر؛ تمام‌صفحه خودکار صدا خورده است', () => {
     const cb = open('دقت دیداری');
 
     const root = rootEl();
@@ -285,20 +285,20 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     expect(root.getAttribute('aria-label')).toBe('تمرین — دقت دیداری'); /* عنوان فقط برچسب گفتار */
     expect(doc.documentElement.classList.contains('gplayer-host')).toBe(true);
 
-    /* عناصر حذف‌شدهٔ کروم آرام دیگر در DOM نیستند */
+    /* عناصر حذف‌شده کروم آرام دیگر در DOM نیستند */
     for (const dead of ['gplayer__bar', 'gplayer__meta', 'gplayer__title', 'gplayer__timer', 'gplayer__time', 'gplayer__fs']) {
       expect(q(root, dead)).toBeNull();
     }
     expect(hasRole(root, 'timer')).toBe(false);
 
-    /* دکمهٔ بازگشت شناور با برچسب دسترس‌پذیری کوتاه */
+    /* دکمه بازگشت شناور با برچسب دسترس‌پذیری کوتاه */
     const back = q(root, 'gplayer__back') as FakeNode;
     expect(back).toBeTruthy();
     expect(back.tag).toBe('button');
     expect(back.getAttribute('aria-label')).toBe('بازگشت');
     expect(back.getAttribute('type')).toBe('button');
 
-    /* ناحیهٔ زندهٔ اعلام خروج دومرتازه */
+    /* ناحیه زنده اعلام خروج دومرتازه */
     const hint = q(root, 'gplayer__backhint') as FakeNode;
     expect(hint).toBeTruthy();
     expect(hint.getAttribute('aria-live')).toBe('polite');
@@ -320,12 +320,12 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     expect(loading).toBeTruthy();
     expect(loading.children.some((c: FakeNode) => c.textContent === 'در حال بارگذاری تمرین…')).toBe(true);
 
-    /* تمام‌صفحهٔ خودکار دقیقاً یک‌بار روی ریشه صدا خورده است */
+    /* تمام‌صفحه خودکار دقیقاً یک‌بار روی ریشه صدا خورده است */
     expect(fsCalls).toHaveLength(1);
     expect(fsCalls[0]).toBe(root);
     expect(doc.fullscreenElement).toBe(root);
 
-    /* مدیریت فوکوس: دکمهٔ بازگشت فوکوس می‌گیرد؛ بازوبند onOpen یک‌بار */
+    /* مدیریت فوکوس: دکمه بازگشت فوکوس می‌گیرد؛ بازوبند onOpen یک‌بار */
     expect(doc.activeElement).toBe(back);
     expect(cb.onOpen).toBe(1);
     expect(cb.onClose).toBe(0);
@@ -371,7 +371,7 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     expect(doc.body.children).toHaveLength(1); /* فقط trigger — ریشه حذف شده */
     expect(root.parent).toBeNull();
     expect(doc.documentElement.classList.contains('gplayer-host')).toBe(false);
-    expect(doc.exitFullscreenCalls).toBe(1); /* تمام‌صفحهٔ فعال با بستن خروج می‌شود */
+    expect(doc.exitFullscreenCalls).toBe(1); /* تمام‌صفحه فعال با بستن خروج می‌شود */
     expect(doc.activeElement).toBe(trigger); /* بازگردانی فوکوس پیشین */
     expect(cb.onClose).toBe(1);
     expect(cb.onOpen).toBe(1);
@@ -416,7 +416,7 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     expect(doc.documentElement.classList.contains('gplayer-host')).toBe(false);
   });
 
-  it('تک‌نمونه‌بودن: بازکردن دوباره، نمونهٔ قبلی را می‌بندد (onClose قبلی و مهلت مسلح او لغو می‌شود)', () => {
+  it('تک‌نمونه‌بودن: بازکردن دوباره، نمونه قبلی را می‌بندد (onClose قبلی و مهلت مسلح او لغو می‌شود)', () => {
     const first = open('نخست');
     const root1 = rootEl();
     const back1 = q(root1, 'gplayer__back') as FakeNode;
@@ -430,12 +430,12 @@ describe('کروم آرام پخش‌کننده — رفتار مرورگری ب
     expect(roots).toHaveLength(1);
     expect(roots[0].getAttribute('aria-label')).toBe('تمرین — دوم');
 
-    /* مهلت نمونهٔ اول نباید نمونهٔ جدید را بی‌اثر کند */
+    /* مهلت نمونه اول نباید نمونه جدید را بی‌اثر کند */
     vi.advanceTimersByTime(3000);
     expect(doc.body.children.filter((c: FakeNode) => c.className === 'gplayer')).toHaveLength(1);
   });
 
-  it('نگهبان‌ها در شاخهٔ مرورگر هم برقرارند: بدون عنوان یا بدون آدرس خطا می‌دهد و چیزی به DOM نمی‌افزاید', () => {
+  it('نگهبان‌ها در شاخه مرورگر هم برقرارند: بدون عنوان یا بدون آدرس خطا می‌دهد و چیزی به DOM نمی‌افزاید', () => {
     expect(() => PD.openGamePlayer({ src: '/x' })).toThrow('عنوان تمرین لازم است');
     expect(() => PD.openGamePlayer({ title: 'بدون آدرس' })).toThrow('آدرس تمرین لازم است');
     expect(doc.body.children).toHaveLength(0);

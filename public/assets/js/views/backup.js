@@ -103,7 +103,7 @@ function drawDelivery(delivery) {
 
     box.appendChild(el('h3', {}, icon('send', 18), ' ', 'ارسال پشتیبان به بله (آیدی انتخابی)'));
     box.appendChild(el('p', { class: 'hint-text' },
-      'فایل پشتیبان با ربات مرکز مستقیماً به آیدی بلهٔ انتخابی‌تان فرستاده می‌شود — لازم نیست چیزی دانلود و جابه‌جا کنید. اول آیدی‌های موردنظر را در «مدیریت مقصدها» ذخیره کنید؛ بعد هر بار مقصدهای همان ارسال را تیک بزنید. فایل پشتیبان اطلاعات حساس دارد — آیدی گرو‌ه‌ها را فقط به افراد مطمئن بدهید.'));
+      'فایل پشتیبان با ربات مرکز مستقیماً به آیدی بله انتخابی‌تان فرستاده می‌شود — لازم نیست چیزی دانلود و جابه‌جا کنید. اول آیدی‌های موردنظر را در «مدیریت مقصدها» ذخیره کنید؛ بعد هر بار مقصدهای همان ارسال را تیک بزنید. فایل پشتیبان اطلاعات حساس دارد — آیدی گرو‌ه‌ها را فقط به افراد مطمئن بدهید.'));
     if (!botReady) {
       box.appendChild(el('div', { style: { color: 'var(--error)', fontWeight: 600, marginTop: 'var(--sp-2)' } },
         icon('alert', 16), ' توکن ربات بله هنوز روی سرور تنظیم نشده است — تا وقتی «BALE_BOT_TOKEN» ست نشود، ارسال انجام نمی‌شود.'));
@@ -145,7 +145,7 @@ function drawDelivery(delivery) {
     } }, icon('plus', 16), ' افزودن مقصد');
 
     const saveBtn = el('button', { class: 'btn btn--primary', style: { marginTop: 'var(--sp-2)' } },
-      icon('save', 16), ' ذخیرهٔ مقصدها و تنظیمات');
+      icon('save', 16), ' ذخیره مقصدها و تنظیمات');
     saveBtn.addEventListener('click', async () => {
       saveBtn.disabled = true;
       try {
@@ -193,7 +193,7 @@ function drawDelivery(delivery) {
           )
         );
         if (report.failed === 0) {
-          toast('فایل پشتیبان به همهٔ مقصدهای انتخابی ارسال شد', 'success');
+          toast('فایل پشتیبان به همه مقصدهای انتخابی ارسال شد', 'success');
         } else {
           toast('ارسال انجام شد اما برخی مقصدها خطا داشتند — پایین همین کارت را ببینید', 'info');
         }
@@ -288,13 +288,13 @@ export async function renderBackup(container) {
 
   wrap.appendChild(el('div', { class: 'page-head' },
     el('h2', { class: 'page-head__title' }, 'پشتیبان‌گیری و بازیابی'),
-    el('p', { class: 'page-head__desc' }, 'یک فایل از همهٔ اطلاعات مرکز بگیرید، به آیدی بله بفرستید یا روز نیاز دوباره برنشانید — هر گام حساس با تأیید فارسی همراه است.')
+    el('p', { class: 'page-head__desc' }, 'یک فایل از همه اطلاعات مرکز بگیرید، به آیدی بله بفرستید یا روز نیاز دوباره برنشانید — هر گام حساس با تأیید فارسی همراه است.')
   ));
 
   wrap.appendChild(section('پشتیبان‌گیری چیست؟', 'info',
-    'این بخش از همهٔ اطلاعات مرکز (دانش‌آموزها، جلسه‌ها، فرم‌ها، اعلان‌ها و…) یک نسخهٔ ذخیره به شکل یک فایل می‌گیرد. اگر روزی چیزی خراب شد یا اشتباهی پاک شد، همان فایل را دوباره داخل سامانه برمی‌گردانید و همه‌چیز به جای خودش برمی‌گردد.',
+    'این بخش از همه اطلاعات مرکز (دانش‌آموزها، جلسه‌ها، فرم‌ها، اعلان‌ها و…) یک نسخه ذخیره به شکل یک فایل می‌گیرد. اگر روزی چیزی خراب شد یا اشتباهی پاک شد، همان فایل را دوباره داخل سامانه برمی‌گردانید و همه‌چیز به جای خودش برمی‌گردد.',
     el('p', { class: 'hint-text' },
-      'پیشنهاد: هفته‌ای یک‌بار (و همیشه قبل از تغییرهای بزرگ) پشتیبان بگیرید و فایل را جای امنی مثل رایانهٔ شخصی یا حافظهٔ جدا نگه دارید. فایل پشتیبان اطلاعات حساس دارد — جایی نگذارید که دیگران ببینند.')
+      'پیشنهاد: هفته‌ای یک‌بار (و همیشه قبل از تغییرهای بزرگ) پشتیبان بگیرید و فایل را جای امنی مثل رایانه شخصی یا حافظه جدا نگه دارید. فایل پشتیبان اطلاعات حساس دارد — جایی نگذارید که دیگران ببینند.')
   ));
 
   const lastAt = localStorage.getItem(LAST_BACKUP_KEY);
@@ -308,7 +308,7 @@ export async function renderBackup(container) {
 
   wrap.appendChild(section('وضعیت داده‌ها', 'dashboard', null,
     el('div', { class: 'chip-row' },
-      el('span', { class: 'chip' }, `نسخهٔ سامانه: ${fa(status.version)}`),
+      el('span', { class: 'chip' }, `نسخه سامانه: ${fa(status.version)}`),
       el('span', { class: 'chip' }, `${fa(status.tableCount)} جدول داده`),
       el('span', { class: 'chip' }, `${fmtNum(status.totalRows)} ردیف اطلاعات`),
       lastChip
@@ -344,7 +344,7 @@ export async function renderBackup(container) {
     }
   });
   wrap.appendChild(section('دریافت پشتیبان', 'save',
-    'یک فایل از همهٔ داده‌ها دانلود می‌شود. اگر فایل‌های پیوستی (تمرین‌ها و مدارک) را هم می‌خواهید، تیک پایین را بزنید — حجم فایل بیشتر می‌شود.',
+    'یک فایل از همه داده‌ها دانلود می‌شود. اگر فایل‌های پیوستی (تمرین‌ها و مدارک) را هم می‌خواهید، تیک پایین را بزنید — حجم فایل بیشتر می‌شود.',
     el('label', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginTop: 'var(--sp-3)', cursor: 'pointer' } },
       filesCheck, ' همراه‌کردن فایل‌های پیوستی (حجم بیشتر)'),
     downloadBtn
@@ -480,11 +480,11 @@ export async function renderBackup(container) {
         safe
           ? null
           : el('div', { style: { color: 'var(--error)', fontWeight: 600, marginTop: 'var(--sp-2)' } },
-              'این فایل با نسخهٔ فعلی سامانه هم‌خوان نیست و بازیابی انجام نمی‌شود: ',
+              'این فایل با نسخه فعلی سامانه هم‌خوان نیست و بازیابی انجام نمی‌شود: ',
               ...(summary.problems ?? []).flatMap((p, i) => [i > 0 ? '؛ ' : '', p]),
-              '. اگر فایل پشتیبان از نسخهٔ خیلی قدیمی سامانه است، با مدیر فنی سامانه تماس بگیرید.'),
+              '. اگر فایل پشتیبان از نسخه خیلی قدیمی سامانه است، با مدیر فنی سامانه تماس بگیرید.'),
         el('ul', { style: { margin: 'var(--sp-2) 0 0', paddingRight: 'var(--sp-4)', fontSize: 'var(--fs-sm)', lineHeight: 'var(--lh-relaxed)' } },
-          el('li', {}, `نسخهٔ سامانهٔ وقت پشتیبان: ${summary.app_version}`),
+          el('li', {}, `نسخه سامانه وقت پشتیبان: ${summary.app_version}`),
           el('li', {}, `زمان گرفتن پشتیبان: ${summary.created_at && summary.created_at !== '—' ? formatJalaliDateTime(summary.created_at) : '—'}`),
           el('li', {}, `${fa(summary.tableCount)} جدول، ${fmtNum(summary.totalRows)} ردیف`),
           summary.include_files

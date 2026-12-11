@@ -35,12 +35,12 @@ describe('toUtcIso (نرمال‌ساز ضد-TZ)', () => {
   });
 });
 
-describe('tehranTimeOfIso با همهٔ قالب‌ها یکسان است', () => {
+describe('tehranTimeOfIso با همه قالب‌ها یکسان است', () => {
   test('ISO کامل → ۰۹:۳۰ تهران', () => {
     expect(tehranTimeOfIso('2026-10-08T06:00:00.000Z')).toBe('09:30');
   });
 
-  test('SQLite naive (فاصله) → همان نتیجهٔ ISO کامل', () => {
+  test('SQLite naive (فاصله) → همان نتیجه ISO کامل', () => {
     expect(tehranTimeOfIso('2026-10-08 06:00:00')).toBe('09:30');
   });
 
@@ -84,7 +84,7 @@ describe('enDigits (نرمال‌سازی رقم کاربر)', () => {
 });
 
 describe('parseJalaliInput (ورودی آزاد تاریخ تقویم فرم‌ها)', () => {
-  test('خالی/فقط فاصله → رشتهٔ خالی (نه خطا)', () => {
+  test('خالی/فقط فاصله → رشته خالی (نه خطا)', () => {
     expect(parseJalaliInput('')).toBe('');
     expect(parseJalaliInput('   ')).toBe('');
     expect(parseJalaliInput(null)).toBe('');
@@ -124,8 +124,8 @@ describe('parseJalaliInput (ورودی آزاد تاریخ تقویم فرم‌�
   });
 });
 
-describe('jalaliMonthLength (کبیسهٔ واقعی)', () => {
-  test('نیمهٔ اول ۳۱ روز، نیمهٔ دوم ۳۰ روز', () => {
+describe('jalaliMonthLength (کبیسه واقعی)', () => {
+  test('نیمه اول ۳۱ روز، نیمه دوم ۳۰ روز', () => {
     expect(jalaliMonthLength(1404, 1)).toBe(31);
     expect(jalaliMonthLength(1404, 6)).toBe(31);
     expect(jalaliMonthLength(1404, 7)).toBe(30);

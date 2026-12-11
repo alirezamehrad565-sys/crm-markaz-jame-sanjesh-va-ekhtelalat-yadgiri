@@ -64,13 +64,13 @@ describe('مدیریت قالب‌های مسیر (CRUD /api/pathway-templates)'
 
   const SESSIONS = [
     {
-      title: 'جلسهٔ ۱ — آشنایی و ارزیابی پایه',
+      title: 'جلسه ۱ — آشنایی و ارزیابی پایه',
       items: [
         { type: 'exercise', text: 'تمرین آگاهی واجی — حذف صدای اول واژه' },
         { type: 'event', text: 'پروب خواندن کلمات' }
       ]
     },
-    { title: 'جلسهٔ ۲ — تمرین ساختمان واژه', items: [{ type: 'homework', text: 'برگهٔ تمرین خانواده + ثبت زمان' }] }
+    { title: 'جلسه ۲ — تمرین ساختمان واژه', items: [{ type: 'homework', text: 'برگه تمرین خانواده + ثبت زمان' }] }
   ];
 
   it('فهرست بدون قالب کاربری → ۲۰۰ (فقط قالب‌های سیستمی 0128 می‌نشینند)', async () => {
@@ -82,11 +82,11 @@ describe('مدیریت قالب‌های مسیر (CRUD /api/pathway-templates)'
   it('ساخت قالب با جلسات → ۲۰۱ + summary کامل؛ RBAC منشی ۴۰۳؛ درمانگر دیگر ۲۰۱', async () => {
     const res = await ali.post('/api/pathway-templates', {
       key: 'tpl-reading-cycle-8',
-      title: 'چرخهٔ هشت‌جلسه‌ای خواندن',
-      description: 'گام‌ها + پروتکل جلسه به جلسهٔ خواندن',
+      title: 'چرخه هشت‌جلسه‌ای خواندن',
+      description: 'گام‌ها + پروتکل جلسه به جلسه خواندن',
       protocol: 'learning',
       target_key: 'dyslexia',
-      steps: [{ key: 'observe', title: 'مشاهدهٔ پایه' }, { key: 'assess', title: 'ارزیابی دقیق' }],
+      steps: [{ key: 'observe', title: 'مشاهده پایه' }, { key: 'assess', title: 'ارزیابی دقیق' }],
       sessions: SESSIONS
     });
     expect(res.status).toBe(201);
@@ -101,10 +101,10 @@ describe('مدیریت قالب‌های مسیر (CRUD /api/pathway-templates)'
 
     const byOther = await maryam.post('/api/pathway-templates', {
       key: 'tpl-attention-loop',
-      title: 'حلقهٔ توجه — شش جلسه',
+      title: 'حلقه توجه — شش جلسه',
       protocol: 'mental_ot',
       target_key: 'adhd',
-      sessions: [{ title: 'جلسهٔ ۱ — بازی توجه', items: [] }]
+      sessions: [{ title: 'جلسه ۱ — بازی توجه', items: [] }]
     });
     expect(byOther.status).toBe(201);
 
@@ -126,19 +126,19 @@ describe('مدیریت قالب‌های مسیر (CRUD /api/pathway-templates)'
 
   it('ویرایش قالب (عنوان/جلسات) → ۲۰۰ + ماندگاری؛ حذف با active:false → از فهرست می‌افتد؛ قالب غایب ۴۰۴', async () => {
     const upd = await ali.patch('/api/pathway-templates/tpl-reading-cycle-8', {
-      title: 'چرخهٔ هشت‌جلسه‌ای خواندن (ویرایش‌شده)',
-      sessions: [...SESSIONS, { title: 'جلسهٔ ۳ — روان‌خوانی', items: [] }]
+      title: 'چرخه هشت‌جلسه‌ای خواندن (ویرایش‌شده)',
+      sessions: [...SESSIONS, { title: 'جلسه ۳ — روان‌خوانی', items: [] }]
     });
     expect(upd.status).toBe(200);
     const updBody = dataOf<TemplateBody>(upd);
     expect(updBody.title).toContain('ویرایش‌شده');
     expect(updBody.sessions).toHaveLength(3);
-    const keep = await ali.patch('/api/pathway-templates/tpl-reading-cycle-8', { title: 'چرخهٔ خواندن — نهایی' });
+    const keep = await ali.patch('/api/pathway-templates/tpl-reading-cycle-8', { title: 'چرخه خواندن — نهایی' });
     expect(dataOf<TemplateBody>(keep).sessions).toHaveLength(3);
 
     expect((await ali.patch('/api/pathway-templates/tpl-nope', { title: 'ناموجود' })).status).toBe(404);
 
-    const off = await ali.patch('/api/pathway-templates/tpl-attention-loop', { title: 'حلقهٔ توجه — شش جلسه', active: false });
+    const off = await ali.patch('/api/pathway-templates/tpl-attention-loop', { title: 'حلقه توجه — شش جلسه', active: false });
     expect(off.status).toBe(200);
     expect(dataOf<TemplateBody>(off).active).toBe(false);
     const list = dataOf<TemplateBody[]>(await mgr.get('/api/pathway-templates'));
@@ -178,10 +178,10 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
       title: 'مسیر نارساخوانی — ده جلسه',
       protocol: 'learning',
       target_key: 'dyslexia',
-      steps: [{ key: 'observe', title: 'مشاهدهٔ پایه' }, { key: 'intervene', title: 'مداخلهٔ ساختارشکن' }],
+      steps: [{ key: 'observe', title: 'مشاهده پایه' }, { key: 'intervene', title: 'مداخله ساختارشکن' }],
       sessions: [
-        { title: 'جلسهٔ ۱ — ارزیابی پایه', items: [{ type: 'exercise', text: 'آگاهی واجی' }, { type: 'game', text: 'کارت‌های هم‌خانواده' }] },
-        { title: 'جلسهٔ ۲ — شروع مداخله', items: [{ type: 'homework', text: 'تمرین خانگی' }] }
+        { title: 'جلسه ۱ — ارزیابی پایه', items: [{ type: 'exercise', text: 'آگاهی واجی' }, { type: 'game', text: 'کارت‌های هم‌خانواده' }] },
+        { title: 'جلسه ۲ — شروع مداخله', items: [{ type: 'homework', text: 'تمرین خانگی' }] }
       ]
     });
     expect(tpl.status).toBe(201);
@@ -198,14 +198,14 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
     expect(path.status).toBe('suggested');
     expect(path.steps.map((s) => s.key)).toEqual(['observe', 'intervene']);
     expect(path.sessions).toHaveLength(2);
-    expect(path.sessions[0].title).toBe('جلسهٔ ۱ — ارزیابی پایه');
+    expect(path.sessions[0].title).toBe('جلسه ۱ — ارزیابی پایه');
     expect(path.sessions[0].status).toBe('planned');
     expect(path.sessions[0].items.map((i) => i.type)).toEqual(['exercise', 'game']);
     expect(path.sessions.map((s) => s.ord)).toEqual([1, 2]);
   });
 
   it('قالب بی‌هدف → بدون target_key خطا؛ با target_key هدف انتخابی می‌نشیند؛ قالب ناموجود ۴۰۰', async () => {
-    await ali.post('/api/pathway-templates', { key: 'tpl-no-target', title: 'قالب بی‌هدف', sessions: [{ title: 'جلسهٔ ۱', items: [] }] });
+    await ali.post('/api/pathway-templates', { key: 'tpl-no-target', title: 'قالب بی‌هدف', sessions: [{ title: 'جلسه ۱', items: [] }] });
 
     const studentId = (await createStudent(ali)).id;
     const noTarget = await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl-no-target' });
@@ -225,13 +225,13 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
     const path = dataOf<PathBody>(created);
 
     const badItems = await ali.post(`/api/clinical-paths/${path.id}/sessions`, {
-      title: 'جلسهٔ نامعتبر',
+      title: 'جلسه نامعتبر',
       items: [{ type: 'nope', text: 'دور انداخته شود' }]
     });
     expect(badItems.status).toBe(400);
 
     const add = await ali.post(`/api/clinical-paths/${path.id}/sessions`, {
-      title: 'جلسهٔ ۳ — جمع‌بندی',
+      title: 'جلسه ۳ — جمع‌بندی',
       plan: 'بازبینی پیشرفت',
       items: [{ type: 'instruction', text: 'متن جلسه آماده شود' }]
     });
@@ -249,7 +249,7 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
     expect(dataOf<SessionBody>(undo).doneAt).toBeNull();
 
     const edit = await ali.patch(`/api/clinical-paths/${path.id}/sessions/${added.id}`, {
-      title: 'جلسهٔ ۳ — جمع‌بندی و گزارش',
+      title: 'جلسه ۳ — جمع‌بندی و گزارش',
       items: [{ type: 'event', text: 'پروب خواندن متن' }]
     });
     expect(dataOf<SessionBody>(edit).title).toContain('گزارش');
@@ -259,8 +259,8 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
     const list = dataOf<PathBody[]>(await ali.get(`/api/students/${studentId}/clinical-paths`));
     expect(list[0].sessions).toHaveLength(3);
 
-    expect((await sec.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ منشی' })).status).toBe(403);
-    expect((await maryam.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ درمانگر دیگر' })).status).toBe(403);
+    expect((await sec.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه منشی' })).status).toBe(403);
+    expect((await maryam.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه درمانگر دیگر' })).status).toBe(403);
     expect((await maryam.patch(`/api/clinical-paths/${path.id}/sessions/${added.id}`, { status: 'done' })).status).toBe(403);
     expect((await mgr.patch(`/api/clinical-paths/${path.id}/sessions/${added.id}`, { status: 'done' })).status).toBe(200);
     expect((await ali.delete(`/api/clinical-paths/${path.id}/sessions/${added.id}`)).status).toBe(200);
@@ -268,13 +268,13 @@ describe('ساخت مسیر از قالب + پروتکل جلسه‌به‌جل�
 
     const p2 = dataOf<PathBody>(await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl-dsl-path' }));
     await ali.post(`/api/clinical-paths/${p2.id}/decision`, { action: 'reject', note: 'بستن برای آزمون' });
-    expect((await ali.post(`/api/clinical-paths/${p2.id}/sessions`, { title: 'جلسهٔ ممنوع' })).status).toBe(409);
+    expect((await ali.post(`/api/clinical-paths/${p2.id}/sessions`, { title: 'جلسه ممنوع' })).status).toBe(409);
   });
 
   it('audit — session_add/session_update/session_delete روی مسیر', async () => {
     const studentId = (await createStudent(ali)).id;
     const path = dataOf<PathBody>(await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl-dsl-path' }));
-    const s = dataOf<SessionBody>(await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ آزمایشی' }));
+    const s = dataOf<SessionBody>(await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه آزمایشی' }));
     await ali.patch(`/api/clinical-paths/${path.id}/sessions/${s.id}`, { status: 'done' });
     await ali.delete(`/api/clinical-paths/${path.id}/sessions/${s.id}`);
     const rows = A.sql

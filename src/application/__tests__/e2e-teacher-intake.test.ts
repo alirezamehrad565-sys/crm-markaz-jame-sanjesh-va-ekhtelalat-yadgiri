@@ -46,7 +46,7 @@ describe('مدیریت کدهای اتصال معلم‌ها (مشاهده بد�
     manager = await asRole(A, 'manager');
   });
 
-  it('GET بدون class_id → همهٔ کدها با نام کلاس/مدرسه (فهرست مدیریت)', async () => {
+  it('GET بدون class_id → همه کدها با نام کلاس/مدرسه (فهرست مدیریت)', async () => {
     const school = ((await manager.post('/api/schools', { name: 'دبستان مدیریت ', kind: 'school', gender_type: 'female' })).body as { data: { id: string } }).data;
     const cls = ((await manager.post('/api/classes', { school_id: school.id, name: 'دوم ب' })).body as { data: { id: string } }).data;
     await manager.post('/api/notifications/class-links', { class_id: cls.id });
@@ -60,7 +60,7 @@ describe('مدیریت کدهای اتصال معلم‌ها (مشاهده بد�
     expect(mine!.schoolName).toBe('دبستان مدیریت ');
   });
 
-  it('مشاهدهٔ کد فقط GET است — شمارش کدها تغییر نمی‌کند (بدون تولید خودکار)', async () => {
+  it('مشاهده کد فقط GET است — شمارش کدها تغییر نمی‌کند (بدون تولید خودکار)', async () => {
     const school = ((await manager.post('/api/schools', { name: 'دبستان مشاهده', kind: 'school', gender_type: 'mixed' })).body as { data: { id: string } }).data;
     const cls = ((await manager.post('/api/classes', { school_id: school.id, name: 'سوم الف' })).body as { data: { id: string } }).data;
     await manager.post('/api/notifications/class-links', { class_id: cls.id });

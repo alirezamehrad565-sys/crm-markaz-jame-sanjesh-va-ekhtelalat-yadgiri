@@ -66,11 +66,11 @@ export function assessQuality(input: QualityInput, thresholds: QualityThresholds
 
   if (input.validity === 'invalid' || input.validity === 'partial') {
     flags.push(flag('base_validity', 'incomplete_or_invalid',
-      `حکم اعتبار پایهٔ جلسه «${input.validity}» است — جلسهٔ کامل یکنواخت ثبت نشده`));
+      `حکم اعتبار پایه جلسه «${input.validity}» است — جلسه کامل یکنواخت ثبت نشده`));
   }
   if (completionRatio !== null && completionRatio < thresholds.min_completion_ratio) {
     flags.push(flag('completion', 'incomplete_or_invalid',
-      `فقط ${Math.round(completionRatio * 100)}٪ آیتم‌ها انجام شد — زیر آستانهٔ ${Math.round(thresholds.min_completion_ratio * 100)}٪`));
+      `فقط ${Math.round(completionRatio * 100)}٪ آیتم‌ها انجام شد — زیر آستانه ${Math.round(thresholds.min_completion_ratio * 100)}٪`));
   }
   if (input.pause_total_ms !== null && input.pause_total_ms > thresholds.pause_total_max_ms) {
     flags.push(flag('pause_total', 'needs_caution',
@@ -78,7 +78,7 @@ export function assessQuality(input: QualityInput, thresholds: QualityThresholds
   }
   if (input.idle_gap_max_ms !== null && input.idle_gap_max_ms > thresholds.idle_gap_max_ms) {
     flags.push(flag('idle_gap', 'needs_caution',
-      `شکاف بی‌فعالیتی تا ${Math.round(input.idle_gap_max_ms / 1000)} ثانیه — قطع/ادامه در میانهٔ جلسه`));
+      `شکاف بی‌فعالیتی تا ${Math.round(input.idle_gap_max_ms / 1000)} ثانیه — قطع/ادامه در میانه جلسه`));
   }
   if (input.out_of_surface_total > thresholds.out_of_surface_max) {
     flags.push(flag('out_of_surface', 'needs_caution',
@@ -107,7 +107,7 @@ export function assessQuality(input: QualityInput, thresholds: QualityThresholds
     if (f.verdict === 'needs_caution') verdict = 'needs_caution';
   }
   if (flags.length === 0) {
-    flags.push(flag('all_clear', 'ok', 'هیچ نشانهٔ ناهم‌خوانی در ثبت/زمان/لمس دیده نشد'));
+    flags.push(flag('all_clear', 'ok', 'هیچ نشانه ناهم‌خوانی در ثبت/زمان/لمس دیده نشد'));
   }
 
   return { verdict, flags, rules_version: QUALITY_RULES_VERSION, thresholds: { ...thresholds } };

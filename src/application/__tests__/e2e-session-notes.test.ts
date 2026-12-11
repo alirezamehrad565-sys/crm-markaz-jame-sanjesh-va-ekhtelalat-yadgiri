@@ -69,7 +69,7 @@ describe('فاز ۲ — قواعد نویسنده و خواندن', () => {
     expect(st.nextAction).toBe('next_appointment');
   });
 
-  it('قاعدهٔ نویسنده — منشی 403؛ درمانگرِ غیرمالک 403؛ مدیر مجاز', async () => {
+  it('قاعده نویسنده — منشی 403؛ درمانگرِ غیرمالک 403؛ مدیر مجاز', async () => {
     const appt = await createAppt(mgr, ALI_ID);
 
     const bySec = await sec.put(URL(appt.id), { session_note: 'منشی نمی‌نویسد', next_action: 'none' });
@@ -169,7 +169,7 @@ describe('فاز ۲ — audit، idempotent و پاک کردن', () => {
 
   it('audit created/updated — بدون متن گزارش (PII §20)؛ همان محتوا no-op', async () => {
     const appt = await createAppt(mgr);
-    const text = 'متن محرمانهٔ گزارش که نباید در audit بیاید';
+    const text = 'متن محرمانه گزارش که نباید در audit بیاید';
 
     await mgr.put(URL(appt.id), { session_note: text, next_action: 'follow_up' });
     await mgr.put(URL(appt.id), { session_note: text + ' ادامه', next_action: 'follow_up' });

@@ -24,9 +24,9 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-/* موج ۱.۲۷.۱۷۹ — مُهر لایهٔ زمان سروری (ctx_server_elapsed_ms/ctx_timing_ok و دوقلوهای sd_)
-   از بدنهٔ سنجه‌های خودِ بازی جدا می‌شود تا ادعای تساوی دقیق فقط سنجه‌ها را بپوشاند؛
-   خودِ مُهر در describe اختصاصی «لایهٔ زمان سروری» ادعا می‌شود. */
+/* موج ۱.۲۷.۱۷۹ — مُهر لایه زمان سروری (ctx_server_elapsed_ms/ctx_timing_ok و دوقلوهای sd_)
+   از بدنه سنجه‌های خودِ بازی جدا می‌شود تا ادعای تساوی دقیق فقط سنجه‌ها را بپوشاند؛
+   خودِ مُهر در describe اختصاصی «لایه زمان سروری» ادعا می‌شود. */
 function stripTimingStamp(metrics: Record<string, unknown>): Record<string, unknown> {
   const { ctx_server_elapsed_ms, ctx_timing_ok, sd_ctx_server_elapsed_ms, sd_ctx_timing_ok, ...rest } = metrics;
   return rest;
@@ -155,7 +155,7 @@ function vigilancePayload(overrides: Record<string, unknown> = {}, metricsOverri
   };
 }
 
-describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزارش نتیجه، انقضا، ابطال و upsert (ARCADE-BRIDGE-DESIGN بند ۳)', () => {
+describe('پل نتیجه arcade سمت سرور: صدور توکن، گزارش نتیجه، انقضا، ابطال و upsert (ARCADE-BRIDGE-DESIGN بند ۳)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -218,7 +218,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(ttlMs).toBeLessThanOrEqual(121 * 60000);
   });
 
-  it('POST موفق بارنامهٔ مسیر پیوند نتیجه را ثبت می‌کند، audit می‌نویسد و در sessionGroupResults با فیلد result ظاهر می‌شود', async () => {
+  it('POST موفق بارنامه مسیر پیوند نتیجه را ثبت می‌کند، audit می‌نویسد و در sessionGroupResults با فیلد result ظاهر می‌شود', async () => {
     const res = await anon.post(`/api/arcade/${token0}/results`, trailPayload());
     expect(res.status).toBe(200);
     expect(res.cacheControl).toBe('no-store');
@@ -332,7 +332,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(body.message).toContain('باطل');
   });
 
-  it('POST در سقف مرحلهٔ مسیر پیوند با metrics کامل ثبت می‌شود: level_index تا ۵ (سقف قاعدهٔ زندهٔ trail)', async () => {
+  it('POST در سقف مرحله مسیر پیوند با metrics کامل ثبت می‌شود: level_index تا ۵ (سقف قاعده زنده trail)', async () => {
     const { token, session_id } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, trailPayload());
     expect(res.status).toBe(200);
@@ -347,7 +347,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(row?.end_state).toBe('completed');
   });
 
-  it('POST abandoned حداقلی پل (level_index null و metrics {}) ثبت می‌شود؛ سنجهٔ جزئی همان دامنهٔ قبلی (رفع S2)', async () => {
+  it('POST abandoned حداقلی پل (level_index null و metrics {}) ثبت می‌شود؛ سنجه جزئی همان دامنه قبلی (رفع S2)', async () => {
     const { token, session_id } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload());
     expect(res.status).toBe(200);
@@ -359,13 +359,13 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     const firstMetrics = JSON.parse(saved.metrics_json) as Record<string, unknown>;
     expect(stripTimingStamp(firstMetrics)).toEqual({});
     expect(typeof stampOf(saved.metrics_json).elapsed).toBe('number');
-    expect(stampOf(saved.metrics_json).ok).toBe(false); /* duration ۹۰s در برابر پنجرهٔ چندمیلی‌ثانیه‌ای آزمون — مُهر صادقانه ناسازگار */
+    expect(stampOf(saved.metrics_json).ok).toBe(false); /* duration ۹۰s در برابر پنجره چندمیلی‌ثانیه‌ای آزمون — مُهر صادقانه ناسازگار */
     const partial = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ metrics: { stars: 2, passed: 1 } }));
     expect(partial.status).toBe(200);
     const partialSaved = dataOf<ArcadeResultData>(partial);
     expect(partialSaved.id).toBe(saved.id);
     expect(stripTimingStamp(JSON.parse(partialSaved.metrics_json) as Record<string, unknown>)).toEqual({ stars: 2, passed: 1 });
-    /* موج ۱.۲۷.۱۷۶ — کلید بیرون از دامنهٔ مسیر پیوند: st_wrong_taps در اسکیمای مشترک هست اما در فهرست حذف trail نیست */
+    /* موج ۱.۲۷.۱۷۶ — کلید بیرون از دامنه مسیر پیوند: st_wrong_taps در اسکیمای مشترک هست اما در فهرست حذف trail نیست */
     const outOfDomain = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ metrics: { st_wrong_taps: 9999 } }));
     expect(outOfDomain.status).toBe(400);
     expect((outOfDomain.body as { error: string }).error).toBe('VALIDATION_ERROR');
@@ -407,7 +407,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(row.n).toBe(0);
   });
 
-  it('بارنامهٔ طلایی مسیر پیوند عیناً مانند قبل پارس می‌شود و قواعد سخت trail پابرجاست', async () => {
+  it('بارنامه طلایی مسیر پیوند عیناً مانند قبل پارس می‌شود و قواعد سخت trail پابرجاست', async () => {
     const { token } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, trailPayload());
     expect(res.status).toBe(200);
@@ -425,7 +425,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(body.details.some((d) => d.path === 'score_raw' && /[\u0600-\u06FF]/.test(d.message))).toBe(true);
   });
 
-  it('عدم‌پذیرش score_raw در abandoned (قرارداد §5-۴ — برچهٔ ترمز به trail منتقل شد): ۴۰۰ با path score_raw و پیام فارسی', async () => {
+  it('عدم‌پذیرش score_raw در abandoned (قرارداد §5-۴ — برچه ترمز به trail منتقل شد): ۴۰۰ با path score_raw و پیام فارسی', async () => {
     const { token } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ score_raw: 4 }));
     expect(res.status).toBe(400);
@@ -496,7 +496,7 @@ describe('مسیر خواندن نتیجه‌های arcade کودک برای پ�
     expect(rows.some((r) => r.end_state === 'abandoned')).toBe(true);
   });
 
-  it('نقش‌های مشاهدهٔ پروفایل مجازند: منیجر و منشی ۲۰۰؛ بدون احراز ۴۰۱؛ کودک ناشناس ۴۰۴', async () => {
+  it('نقش‌های مشاهده پروفایل مجازند: منیجر و منشی ۲۰۰؛ بدون احراز ۴۰۱؛ کودک ناشناس ۴۰۴', async () => {
     const okSec = await sec.get(`/api/games/children/${kid}/arcade-results`);
     expect(okSec.status).toBe(200);
     expect(dataOf<ArcadeResultData[]>(okSec).length).toBe(50);
@@ -647,7 +647,7 @@ for (const suite of FIVE_GAME_SUITES) {
       const goldenMetrics = JSON.parse(saved.metrics_json) as Record<string, unknown>;
       expect(stripTimingStamp(goldenMetrics)).toEqual(suite.payload().metrics);
       expect(typeof goldenMetrics.ctx_server_elapsed_ms).toBe('number');
-      expect(goldenMetrics.ctx_timing_ok).toBe(false); /* دوز بزرگ بارنامهٔ طلایی در پنجرهٔ آزمون ناسازگار است */
+      expect(goldenMetrics.ctx_timing_ok).toBe(false); /* دوز بزرگ بارنامه طلایی در پنجره آزمون ناسازگار است */
       const auditRow = A.sql
         .prepare(`SELECT action, actor_id FROM audit_log WHERE action = 'game_arcade_result_report' AND resource_id = ?`)
         .get(saved.id) as { action: string; actor_id: string } | undefined;
@@ -707,7 +707,7 @@ for (const suite of FIVE_GAME_SUITES) {
       expect(atCap.status).toBe(200);
     });
 
-    it('ناهم‌خوانی اسلاگ/توکن سه‌ضلعی: بارنامهٔ بازی روی توکن بازی دیگر ۴۰۰ با پیام «هم‌خوان» می‌دهد و ردیفی نمی‌نویسد', async () => {
+    it('ناهم‌خوانی اسلاگ/توکن سه‌ضلعی: بارنامه بازی روی توکن بازی دیگر ۴۰۰ با پیام «هم‌خوان» می‌دهد و ردیفی نمی‌نویسد', async () => {
       const other = await issueGameToken(suite.slug === 'vigilance-fa' ? 'trail-fa' : 'vigilance-fa');
       const own = await issueGameToken();
       const before = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
@@ -716,7 +716,7 @@ for (const suite of FIVE_GAME_SUITES) {
       const body = mismatched.body as { error: string; message: string };
       expect(body.error).toBe('VALIDATION_ERROR');
       expect(body.message).toContain('هم‌خوان');
-      /* موج ۱.۲۷.۱۷۶ — جهت دوم ناهم‌خوانی: بارنامهٔ بازیِ دیگر روی توکن خودِ suite */
+      /* موج ۱.۲۷.۱۷۶ — جهت دوم ناهم‌خوانی: بارنامه بازیِ دیگر روی توکن خودِ suite */
       const reverse = await anon.post(`/api/arcade/${own.token}/results`, suite.slug === 'vigilance-fa' ? trailPayload() : vigilancePayload());
       expect(reverse.status).toBe(400);
       expect((reverse.body as { message: string }).message).toContain('هم‌خوان');
@@ -770,7 +770,7 @@ for (const suite of FIVE_GAME_SUITES) {
       expect(stripTimingStamp(JSON.parse(saved.metrics_json) as Record<string, unknown>)).toEqual({});
     });
 
-    it('حذف کلید بیگانه (قرارداد §5-۱۲): هر کلید سنجهٔ بازی دیگر پیش از ذخیره حذف می‌شود و فقط کلیدهای خود بازی می‌مانند', async () => {
+    it('حذف کلید بیگانه (قرارداد §5-۱۲): هر کلید سنجه بازی دیگر پیش از ذخیره حذف می‌شود و فقط کلیدهای خود بازی می‌مانند', async () => {
       const { token, session_id } = await issueGameToken();
       const foreignMetrics: Record<string, unknown> = {};
       for (const key of foreignKeys) foreignMetrics[key] = FIVE_GAME_FOREIGN_VALUE_OF[key];
@@ -788,7 +788,7 @@ for (const suite of FIVE_GAME_SUITES) {
     });
 
     if (suite.chain) {
-      it('زنجیرهٔ کامل: نتیجه در خلاصهٔ نشست و پروفایل کودک می‌آید و پس از ابطال POST رد می‌شود', async () => {
+      it('زنجیره کامل: نتیجه در خلاصه نشست و پروفایل کودک می‌آید و پس از ابطال POST رد می‌شود', async () => {
         const { token, session_id } = await issueGameToken();
         const posted = await anon.post(`/api/arcade/${token}/results`, suite.payload());
         expect(posted.status).toBe(200);
@@ -819,11 +819,11 @@ for (const suite of FIVE_GAME_SUITES) {
   });
 }
 
-/* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور از صدور توکن پل
+/* موج ۱.۲۷.۱۷۹ — لایه زمان سروری (W2 دور ۸، قلم ۵): پنجره مشاهده‌شده سرور از صدور توکن پل
    تا وصول گزارش، کنار زمان ادعایی کلاینت می‌نشیند؛ صلاحیت فقط با ctx_timing_ok ثبت می‌شود —
-   هیچ گزارشی به‌دلیل زمان رد نمی‌شود (فقط-افزودنی). شولتهٔ جدولی/چرخان و دنبال‌رو با این پشتوانه
+   هیچ گزارشی به‌دلیل زمان رد نمی‌شود (فقط-افزودنی). شولته جدولی/چرخان و دنبال‌رو با این پشتوانه
    به باتری خط پایه می‌آیند. */
-describe('لایهٔ زمان سروری (موج ۱.۲۷.۱۷۹ — W2 قلم ۵)', () => {
+describe('لایه زمان سروری (موج ۱.۲۷.۱۷۹ — W2 قلم ۵)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -846,7 +846,7 @@ describe('لایهٔ زمان سروری (موج ۱.۲۷.۱۷۹ — W2 قلم ۵
     kid = (await createStudent(mgr)).id;
   });
 
-  it('زمان ادعایی درون پنجرهٔ سرور: ctx_timing_ok=true و elapsed عدد نامنفی است', async () => {
+  it('زمان ادعایی درون پنجره سرور: ctx_timing_ok=true و elapsed عدد نامنفی است', async () => {
     const { token } = await issueTokenFor('trail-fa');
     const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({
       duration_ms: 0,
@@ -859,7 +859,7 @@ describe('لایهٔ زمان سروری (موج ۱.۲۷.۱۷۹ — W2 قلم ۵
     expect(metrics.ctx_server_elapsed_ms as number).toBeGreaterThanOrEqual(0);
   });
 
-  it('زمان ادعایی بزرگ‌تر از پنجرهٔ سرور: گزارش رد نمی‌شود — صادقانه ctx_timing_ok=false', async () => {
+  it('زمان ادعایی بزرگ‌تر از پنجره سرور: گزارش رد نمی‌شود — صادقانه ctx_timing_ok=false', async () => {
     const { token } = await issueTokenFor('trail-fa');
     const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({
       duration_ms: 55000,

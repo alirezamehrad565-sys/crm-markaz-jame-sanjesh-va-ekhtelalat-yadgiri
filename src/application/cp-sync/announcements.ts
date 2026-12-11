@@ -254,7 +254,7 @@ export async function syncCpAnnouncements(deps: {
              show_panel = excluded.show_panel,
              active = excluded.active,
              updated_at = excluded.updated_at
-           -- گارد طلایی: هرگز اعلان‌های محلی (بدون پیشوند cp-) را بازنویسی نکن (لایهٔ دفاع دوم)
+           -- گارد طلایی: هرگز اعلان‌های محلی (بدون پیشوند cp-) را بازنویسی نکن (لایه دفاع دوم)
            WHERE announcements.id LIKE 'cp-%'`,
           [
             it.id,

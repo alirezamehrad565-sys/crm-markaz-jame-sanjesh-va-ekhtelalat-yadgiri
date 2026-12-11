@@ -87,7 +87,7 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
     studentId = (await createStudent(ali)).id;
   });
 
-  it('پروندهٔ بی‌داده → ۲۰۰ با باتری پایهٔ سبک (SDQ والد+معلم) و پلن تکی + پانویس', async () => {
+  it('پرونده بی‌داده → ۲۰۰ با باتری پایه سبک (SDQ والد+معلم) و پلن تکی + پانویس', async () => {
     const res = await ali.get(`/api/students/${studentId}/checklist-plan`);
     expect(res.status).toBe(200);
     const plan = dataOf<PlanBody>(res);
@@ -106,13 +106,13 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
     expect((await ali.get('/api/students/99999999-0000-0000-0000-000000000002/checklist-plan')).status).toBe(404);
   });
 
-  it('قطعیت — دو فراخوانی پیاپی روی همان پرونده → پاسخ یکسان (محاسبهٔ زنده، بدون ذخیره)', async () => {
+  it('قطعیت — دو فراخوانی پیاپی روی همان پرونده → پاسخ یکسان (محاسبه زنده، بدون ذخیره)', async () => {
     const a = await ali.get(`/api/students/${studentId}/checklist-plan`);
     const b = await ali.get(`/api/students/${studentId}/checklist-plan`);
     expect(JSON.stringify(dataOf<PlanBody>(a))).toBe(JSON.stringify(dataOf<PlanBody>(b)));
   });
 
-  it('سناریوی دیرآموز (FSIQ ۷۸) → پلن جامع: سه پروب + سنجهٔ انطباق + باتری رفتاری؛ بدون چک‌لیست ملاکی ()', async () => {
+  it('سناریوی دیرآموز (FSIQ ۷۸) → پلن جامع: سه پروب + سنجه انطباق + باتری رفتاری؛ بدون چک‌لیست ملاکی ()', async () => {
     const bif = (await createStudent(ali)).id;
     await insertEvent(A, bif, 'ce-wechsler-w4-v1', {
       engine_output: { value: JSON.stringify(uniformEngine(78)), label: 'خروجی موتور تفسیر' }

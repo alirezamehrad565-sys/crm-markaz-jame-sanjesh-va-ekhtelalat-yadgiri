@@ -21,13 +21,13 @@ const loadCore = (): BabyAnimalCoreApi => {
   const box: { module: { exports: unknown } } = { module: { exports: {} } };
   new Function('module', 'window', 'document', js)(box.module, undefined, undefined);
   const core = box.module.exports as BabyAnimalCoreApi;
-  if (typeof core.buildPayload !== 'function') { throw new Error('هستهٔ خالص صادر نشد'); }
+  if (typeof core.buildPayload !== 'function') { throw new Error('هسته خالص صادر نشد'); }
   return core;
 };
 
 const core = loadCore();
 
-describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) به پل نتیجهٔ arcade — هستهٔ خالص', () => {
+describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) به پل نتیجه arcade — هسته خالص', () => {
   test('کلیدهای ریشه و metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ moves: 9, levelIndex: 2, ageYears: 6 });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -46,7 +46,7 @@ describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) 
     expect(payload.age_years).toBeNull();
   });
 
-  test('قاعدهٔ بازده: حرکت برابر جفت = ۱۰۰ و سقف ۱۰۰؛ نردبان ۳/۴/۶/۸ جفت با پین ۴/۴/۶/۷', () => {
+  test('قاعده بازده: حرکت برابر جفت = ۱۰۰ و سقف ۱۰۰؛ نردبان ۳/۴/۶/۸ جفت با پین ۴/۴/۶/۷', () => {
     expect(core.efficiencyOf(3, 3)).toBe(100);
     expect(core.efficiencyOf(8, 40)).toBe(20);
     expect(core.LEVELS.map((l) => l.pairs)).toEqual([3, 4, 6, 8]);
@@ -60,7 +60,7 @@ describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) 
 });
 
 describe('موج ۱.۲۷.۱۷۰ — passed معنادار و کنتراست متن گیم‌پلی', () => {
-  test('قاعدهٔ عبور: حرکت ≤ دو برابر جفت = ۱؛ بیشتر = صفر — طلایی ۷/۴ پابرجا', () => {
+  test('قاعده عبور: حرکت ≤ دو برابر جفت = ۱؛ بیشتر = صفر — طلایی ۷/۴ پابرجا', () => {
     expect(core.passedOf(3, 6)).toBe(1);
     expect(core.passedOf(3, 7)).toBe(0);
     expect(core.passedOf(4, 8)).toBe(1);

@@ -49,7 +49,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('G3/U7 — ادامهٔ نرم جلسهٔ نیمه‌تمام (فرادادهٔ playResume)', () => {
+describe('G3/U7 — ادامه نرم جلسه نیمه‌تمام (فراداده playResume)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -83,7 +83,7 @@ describe('G3/U7 — ادامهٔ نرم جلسهٔ نیمه‌تمام (فراد
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('جلسهٔ تازه: data-resume خالی است — کارت خوش‌برگشتی هرگز برای شروع تازه نمی‌آید', async () => {
+  it('جلسه تازه: data-resume خالی است — کارت خوش‌برگشتی هرگز برای شروع تازه نمی‌آید', async () => {
     const st = dataOf<StateBody>(await anon.get(`/api/m/${link.token}/state`));
     expect(st.state).toBe('parent_pre');
     expect(st.parentCopyBefore).toBe('این بازی تمرین مهارت است، نه درمان.');
@@ -92,7 +92,7 @@ describe('G3/U7 — ادامهٔ نرم جلسهٔ نیمه‌تمام (فراد
     expect(html).toContain('data-resume="null"');
   });
 
-  it('جلسهٔ نیمه‌تمام (یک پاسخ ثبت‌شده): playResume با done/total واقعی از سرور می‌آید', async () => {
+  it('جلسه نیمه‌تمام (یک پاسخ ثبت‌شده): playResume با done/total واقعی از سرور می‌آید', async () => {
     await anon.post(`/api/m/${link.token}/attempts`, {
       item_id: 'tr-go', response: { touched: true }, rt_ms: 420, idem_key: 'g3-resume-1'
     });
@@ -138,7 +138,7 @@ describe('G3/U8 — پس‌گفت والد با محتوای واقعی (parent_
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('زنجیرهٔ کامل: پنج پاسخ → finish → parent-gate → parent_post با خلاصهٔ هفته/امروز + جملهٔ فردا', async () => {
+  it('زنجیره کامل: پنج پاسخ → finish → parent-gate → parent_post با خلاصه هفته/امروز + جمله فردا', async () => {
     const tk = link.token;
     await anon.post(`/api/m/${tk}/start`, {});
     for (const [i, id] of ['tr-go', 'tr-nogo', 'pr-go', 'pr-nogo', 'pr-go2'].entries()) {

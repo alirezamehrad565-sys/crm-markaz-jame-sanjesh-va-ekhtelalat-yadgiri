@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { APP_VERSION, NODE_MIN_VERSION, compareSemver } from '../version';
 
-describe('compareSemver — مقایسهٔ سه‌بخشی عددی نسخه', () => {
-  it('مقایسهٔ کامل: جدیدتر/قدیمی‌تر/برابر', () => {
+describe('compareSemver — مقایسه سه‌بخشی عددی نسخه', () => {
+  it('مقایسه کامل: جدیدتر/قدیمی‌تر/برابر', () => {
     expect(compareSemver('1.26.0', '1.26.0')).toBe(0);
     expect(compareSemver('1.26.1', '1.26.0')).toBe(1);
     expect(compareSemver('1.25.9', '1.26.0')).toBe(-1);
@@ -23,7 +23,7 @@ describe('compareSemver — مقایسهٔ سه‌بخشی عددی نسخه', (
 });
 
 describe('ثابت‌های هندشیک نسخه — هم‌قراردادی مرکز و نود', () => {
-  it('NODE_MIN_VERSION سه‌بخشی معتبر است و نسخهٔ جاری نود با آن سازگار است', () => {
+  it('NODE_MIN_VERSION سه‌بخشی معتبر است و نسخه جاری نود با آن سازگار است', () => {
     expect(NODE_MIN_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
     expect(compareSemver(APP_VERSION, NODE_MIN_VERSION)).toBeGreaterThanOrEqual(0);
   });

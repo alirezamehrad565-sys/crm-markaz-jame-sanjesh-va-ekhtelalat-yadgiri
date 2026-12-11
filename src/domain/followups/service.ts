@@ -190,7 +190,7 @@ export function createFollowUpsService(deps: FollowUpDeps): FollowUpsService {
     async create(input: NewFollowUpInput, actor: AuthContext): Promise<FollowUp> {
       const title = input.title.trim();
       if (title.length < 2) throw new ValidationError('عنوان پیگیری حداقل ۲ نویسه است');
-      if (!input.entityId) throw new ValidationError('شناسهٔ موجودیت لازم است');
+      if (!input.entityId) throw new ValidationError('شناسه موجودیت لازم است');
 
       const dueAt = normalizeDueAt(input.dueAt, new Date());
       const assignee = await db.queryOne<{ id: string }>(`SELECT id FROM staff WHERE id = ? AND active = 1`, [
@@ -292,7 +292,7 @@ export function createFollowUpsService(deps: FollowUpDeps): FollowUpsService {
     async createWithinTx(tx: DbClient, input: NewFollowUpInput, actor: AuthContext): Promise<FollowUp> {
       const title = input.title.trim();
       if (title.length < 2) throw new ValidationError('عنوان پیگیری حداقل ۲ نویسه است');
-      if (!input.entityId) throw new ValidationError('شناسهٔ موجودیت لازم است');
+      if (!input.entityId) throw new ValidationError('شناسه موجودیت لازم است');
       const dueAt = normalizeDueAt(input.dueAt, new Date());
       const id = crypto.randomUUID();
       const created = await insertWithinTx(tx, id, { ...input, title }, dueAt, actor);

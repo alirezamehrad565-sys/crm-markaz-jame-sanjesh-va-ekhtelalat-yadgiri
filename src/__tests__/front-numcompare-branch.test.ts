@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // فیک DOM مینیمال برای محیط Node — الگو از sd-bridge-relay.test.ts.
-// هدف: اثبات dispatch موتور جلسه برای آیتم‌های «حس عدد» — برنچ گلهٔ گارددار پیش از برنچ عام choice.
+// هدف: اثبات dispatch موتور جلسه برای آیتم‌های «حس عدد» — برنچ گله گارددار پیش از برنچ عام choice.
 const SESSION_SPEC = ['../../public/assets/play/engine/session.js'].join('');
 
 type Listener = (ev: any) => void;
@@ -133,7 +133,7 @@ const HERD_ITEM = {
   phase: 'train',
   type: 'choice',
   prompt: 'کدام گله بزرگ‌تر است؟',
-  options: [{ label: 'گلهٔ اول' }, { label: 'گلهٔ دوم' }],
+  options: [{ label: 'گله اول' }, { label: 'گله دوم' }],
   stim: {
     band: 'a',
     ratio: 3.4,
@@ -157,7 +157,7 @@ const EMPTY_HERD_ITEM = {
   phase: 'train',
   type: 'choice',
   prompt: 'کدام گله بزرگ‌تر است؟',
-  options: [{ label: 'گلهٔ اول' }, { label: 'گلهٔ دوم' }],
+  options: [{ label: 'گله اول' }, { label: 'گله دوم' }],
   stim: { band: 'a', ratio: 2, herd: [] }
 };
 
@@ -228,7 +228,7 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 
-describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های حس عدد (numcompare) و برنچ عام choice', () => {
+describe('برنچ گله موتور جلسه — dispatch آیتم‌های حس عدد (numcompare) و برنچ عام choice', () => {
   it('آیتم choice با stim.herd به markupFor.numcompare می‌رود؛ آیتم choice سه‌گزینه‌ای بی‌herd به برنچ عام choice', async () => {
     const stage = makeStage();
     const submits: any[] = [];
@@ -236,7 +236,7 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     const revealSpy = vi.fn((_item: any, _stage: any, _answer: any) => {});
     const kind = { previewSteps: () => [], markupFor: { numcompare: markupSpy }, revealFor: { numcompare: revealSpy } };
     const api = makeApi(submits, [
-      { correct: false, phase: 'train', message: 'یک نگاه دیگر بینداز.', answer_display: 'گلهٔ دوم' },
+      { correct: false, phase: 'train', message: 'یک نگاه دیگر بینداز.', answer_display: 'گله دوم' },
       { correct: true, phase: 'train', message: 'آفرین!' }
     ], [HERD_ITEM, CHOICE_ITEM, null]);
     let result: any = null;
@@ -255,7 +255,7 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     await pumpUntil(() => revealSpy.mock.calls.length === 1 || failed !== null);
     expect(failed).toBeNull();
     expect(revealSpy.mock.calls[0][0].id).toBe(HERD_ITEM.id);
-    expect(revealSpy.mock.calls[0][2]).toBe('گلهٔ دوم');
+    expect(revealSpy.mock.calls[0][2]).toBe('گله دوم');
     expect(submits.length).toBe(1);
     expect(submits[0].response.option).toBe(1);
     expect(submits[0].response.timed_out).toBe(false);
@@ -281,7 +281,7 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     await p;
   });
 
-  it('بدون ماژول kind (GENERIC) — گلهٔ سالم با رندر عام SVG دوکارته می‌ماند و بازی هیچ‌گاه unsupported نمی‌شود', async () => {
+  it('بدون ماژول kind (GENERIC) — گله سالم با رندر عام SVG دوکارته می‌ماند و بازی هیچ‌گاه unsupported نمی‌شود', async () => {
     const stage = makeStage();
     const submits: any[] = [];
     const kind = { previewSteps: () => [] };
@@ -300,8 +300,8 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     expect(herdHtml).toContain('play-herd__card');
     expect(herdHtml).toContain('<circle');
     expect(herdHtml).toContain('dir="ltr"');
-    expect(herdHtml).toContain('aria-label="گلهٔ اول"');
-    expect(herdHtml).toContain('aria-label="گلهٔ دوم"');
+    expect(herdHtml).toContain('aria-label="گله اول"');
+    expect(herdHtml).toContain('aria-label="گله دوم"');
     tapOption(stage, 1);
 
     await pumpUntil(() => result !== null || failed !== null);
@@ -312,7 +312,7 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     await p;
   });
 
-  it('گلهٔ ناسالم (بدون داده) — فالبک متنی گزینه‌ها رندر می‌شود، نه unsupported_kind', async () => {
+  it('گله ناسالم (بدون داده) — فالبک متنی گزینه‌ها رندر می‌شود، نه unsupported_kind', async () => {
     const stage = makeStage();
     const submits: any[] = [];
     const kind = { previewSteps: () => [] };
@@ -328,7 +328,7 @@ describe('برنچ گلهٔ موتور جلسه — dispatch آیتم‌های �
     expect(failed).toBeNull();
     const fallbackHtml = stage.htmlLog.at(-1) ?? '';
     expect(fallbackHtml).toContain('play-options');
-    expect(fallbackHtml).toContain('گلهٔ اول');
+    expect(fallbackHtml).toContain('گله اول');
     expect(fallbackHtml).not.toContain('play-herd__card');
     tapOption(stage, 0);
 

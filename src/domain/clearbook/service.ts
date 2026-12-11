@@ -249,7 +249,7 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
   }
 
   function assertPlanRange(fromDate: string, toDate: string | null): void {
-    if (toDate && toDate < fromDate) throw new ValidationError('بازهٔ زمانی فاز نامعتبر است — «تا» نباید قبل از «از» باشد');
+    if (toDate && toDate < fromDate) throw new ValidationError('بازه زمانی فاز نامعتبر است — «تا» نباید قبل از «از» باشد');
   }
 
   const attachments = createAttachmentSuite<ClearbookEntryRecord>({

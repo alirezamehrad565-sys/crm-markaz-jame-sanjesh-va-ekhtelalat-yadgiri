@@ -19,14 +19,14 @@ beforeAll(async () => {
 function catalogActivities(rehacom: AnyModule): any[] {
   return [
     ...rehacom.ARCADE_GAMES.map((g: any) => ({ type: 'arcade', ref: g.slug, title: g.titleFa, status: 'published', kinds: [] })),
-    { type: 'pkg', ref: 'pkg-gonogo', title: 'بستهٔ گونوگو', status: 'published', kinds: ['gonogo'] },
-    { type: 'pkg', ref: 'pkg-simon', title: 'بستهٔ سیمون', status: 'published', kinds: ['simon'] },
-    { type: 'pkg', ref: 'pkg-corsi', title: 'بستهٔ کورسی', status: 'published', kinds: ['corsi'] },
-    { type: 'pkg', ref: 'pkg-draft', title: 'بستهٔ پیش‌نویس گونوگو', status: 'draft', kinds: ['gonogo'] }
+    { type: 'pkg', ref: 'pkg-gonogo', title: 'بسته گونوگو', status: 'published', kinds: ['gonogo'] },
+    { type: 'pkg', ref: 'pkg-simon', title: 'بسته سیمون', status: 'published', kinds: ['simon'] },
+    { type: 'pkg', ref: 'pkg-corsi', title: 'بسته کورسی', status: 'published', kinds: ['corsi'] },
+    { type: 'pkg', ref: 'pkg-draft', title: 'بسته پیش‌نویس گونوگو', status: 'draft', kinds: ['gonogo'] }
   ];
 }
 
-describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — دو نما از یک ثابت rehacom.js', () => {
+describe('تک‌منبع‌سازی توصیه مسیر جلسه (P2-3) — دو نما از یک ثابت rehacom.js', () => {
   it('کلیدهای باند لاتین قراردادی: band4_6 / band7_12 / band13_15 / all', () => {
     expect(Object.keys(R.PATHWAY_SUGGEST)).toEqual(['band4_6', 'band7_12', 'band13_15', 'all']);
     expect(R.pathwaySuggestOf('۴تا۶')).toBe(R.PATHWAY_SUGGEST.band4_6);
@@ -66,7 +66,7 @@ describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — �
     const acts = catalogActivities(R);
     const rows = R.PATHWAY_SUGGEST.band7_12;
     const original = rows[0].ref;
-    /* هم‌گام موج ۱.۲۷.۱۴۱: «tower-fa» از کاتالوگ حذف شد؛ جهش ردیف به اسلاگ زندهٔ هم‌گروه (نگهبان توجه) می‌رود */
+    /* هم‌گام موج ۱.۲۷.۱۴۱: «tower-fa» از کاتالوگ حذف شد؛ جهش ردیف به اسلاگ زنده هم‌گروه (نگهبان توجه) می‌رود */
     rows[0].ref = 'vigilance-fa';
     try {
       expect(S.suggestQueueFor('۷تا۹', acts).queue[0]).toMatchObject({ slot: 'warmup', type: 'arcade', ref: 'vigilance-fa' });
@@ -96,12 +96,12 @@ describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — �
 });
 
 describe('پیشنهاد خودکار حالت جلسه — چینش با ظرفیت اسلات‌ها از منبع یگانه', () => {
-  it('چینش باند ۴تا۶: ظرفیت ۱/۲/۱ رعایت می‌شود و بستهٔ پیش‌نویس هرگز چیده نمی‌شود', () => {
+  it('چینش باند ۴تا۶: ظرفیت ۱/۲/۱ رعایت می‌شود و بسته پیش‌نویس هرگز چیده نمی‌شود', () => {
     const res = S.suggestQueueFor('۴تا۶', catalogActivities(R));
     expect(res.missing).toEqual([]);
     expect(res.queue.map((i: any) => [i.slot, i.type, i.ref])).toEqual([
       ['warmup', 'arcade', 'alertness-fa'],
-      /* بازنگاشت موج بازنشستگی: جای جفت‌یابِ بازنشسته، کارت‌های حافظهٔ باشگاه سیناپس‌دوجو */
+      /* بازنگاشت موج بازنشستگی: جای جفت‌یابِ بازنشسته، کارت‌های حافظه باشگاه سیناپس‌دوجو */
       ['main', 'arcade', 'sd-memoria-fa'],
       ['main', 'pkg', 'pkg-corsi'],
       ['closing', 'arcade', 'pursuit-rotor-fa']
@@ -115,10 +115,10 @@ describe('پیشنهاد خودکار حالت جلسه — چینش با ظرف
     expect(res.missing).toEqual(['گرم‌کردن', 'بلوک اصلی', 'خاتمه‌کننده']);
   });
 
-  it('تکرار فعالیت در دو اسلات ممنوع: کارت‌های حافظه در بلوک اصلی، خاتمه‌کنندهٔ جایگزین می‌نشیند', () => {
+  it('تکرار فعالیت در دو اسلات ممنوع: کارت‌های حافظه در بلوک اصلی، خاتمه‌کننده جایگزین می‌نشیند', () => {
     /* قصد کهن گیت حفظ شده: مسیر ۴تا۶ sd-memoria-fa را هم در بلوک اصلی و هم در خاتمه
        پیشنهاد می‌کند، اما جفت‌یابِ اسلات فعالیتِ دواسلاتی را فقط یک‌بار می‌چیند
-       و اسلات خاتمه به خاتمه‌کنندهٔ جایگزین (دنبال‌رو) می‌رسد */
+       و اسلات خاتمه به خاتمه‌کننده جایگزین (دنبال‌رو) می‌رسد */
     const acts = [
       { type: 'arcade', ref: 'sd-memoria-fa', title: 'کارت‌های حافظه', status: 'published', kinds: [] },
       { type: 'arcade', ref: 'pursuit-rotor-fa', title: 'دنبال‌رو', status: 'published', kinds: [] }
@@ -131,7 +131,7 @@ describe('پیشنهاد خودکار حالت جلسه — چینش با ظرف
   });
 });
 
-describe('صداقت برچسب باند نوجوان (P2-4) — منبع یگانهٔ برچسب‌ها rehacom.js است', () => {
+describe('صداقت برچسب باند نوجوان (P2-4) — منبع یگانه برچسب‌ها rehacom.js است', () => {
   it('برچسب باند ۱۳+ روی نردبان ۷ تا ۱۲ است و هیچ برچسبی «۱۳ تا ۱۵» نمی‌گوید', () => {
     expect(R.AGE_BANDS[4]).toMatchObject({ id: '۱۳تا۱۵', min: 13, max: 15 });
     expect(R.AGE_BANDS[4].label).toBe('۱۳+ — روی نردبان ۷ تا ۱۲');
@@ -142,7 +142,7 @@ describe('صداقت برچسب باند نوجوان (P2-4) — منبع یگا
     expect(R.AGE_BANDS[1].label).toBe('۴ تا ۶ سال');
     expect(R.AGE_BANDS[2].label).toBe('۷ تا ۹ سال');
     expect(R.AGE_BANDS[3].label).toBe('۱۰ تا ۱۲ سال');
-    expect(R.AGE_BANDS[0].label).toBe('همهٔ سن‌ها');
+    expect(R.AGE_BANDS[0].label).toBe('همه سن‌ها');
   });
 
   it('پنل مسیر بانک برای باند نوجوان سه اسلات از همان نردبان می‌سازد', () => {

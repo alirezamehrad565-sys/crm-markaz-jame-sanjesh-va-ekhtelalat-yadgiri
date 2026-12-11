@@ -6,7 +6,7 @@ import { session } from './api.js';
 export function openStudentDelete(student, { onDeleted } = {}) {
   openModalAsync({
     title: 'حذف کامل پرونده',
-    loadingText: 'در حال شمارش سابقهٔ پرونده…',
+    loadingText: 'در حال شمارش سابقه پرونده…',
     load: async () => {
       let check = null;
       try {
@@ -30,15 +30,15 @@ export function openStudentDelete(student, { onDeleted } = {}) {
         return {
           title: 'حذف با سابقه — فقط مدیر مرکز',
           body: el('p', { style: { margin: '0', lineHeight: '1.9' } },
-            `«${name}»: سابقهٔ ${blocks.map((b) => b.label).join('، ')} دارد — حذف کامل فقط با تأیید مدیر مرکز است. برای حفظ سابقه «انتقال به آرشیو» را استفاده کنید.`),
+            `«${name}»: سابقه ${blocks.map((b) => b.label).join('، ')} دارد — حذف کامل فقط با تأیید مدیر مرکز است. برای حفظ سابقه «انتقال به آرشیو» را استفاده کنید.`),
           actions: [(close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'متوجه شدم')]
         };
       }
 
       const purgeLine = blocks.length > 0
-        ? ` سابقه‌ای که همراه پرونده پاک می‌شود: ${blocks.map((b) => `${fa(b.count)} ${b.label}`).join('، ')}؛ نوبت‌های یتیم‌شدهٔ همین پرونده هم از تقویم برداشته می‌شود.`
+        ? ` سابقه‌ای که همراه پرونده پاک می‌شود: ${blocks.map((b) => `${fa(b.count)} ${b.label}`).join('، ')}؛ نوبت‌های یتیم‌شده همین پرونده هم از تقویم برداشته می‌شود.`
         : '';
-      const message = `پروندهٔ «${name}» به‌کلی پاک می‌شود — فقط برای ثبت‌های اشتباه (مثلاً نام غلط که اجازهٔ ثبت مجدد با همان کد ملی نمی‌دهد).${purgeLine} اگر سابقهٔ پرونده ارزشمند است «انتقال به آرشیو» را انتخاب کنید. برگشت ندارد.`;
+      const message = `پرونده «${name}» به‌کلی پاک می‌شود — فقط برای ثبت‌های اشتباه (مثلاً نام غلط که اجازه ثبت مجدد با همان کد ملی نمی‌دهد).${purgeLine} اگر سابقه پرونده ارزشمند است «انتقال به آرشیو» را انتخاب کنید. برگشت ندارد.`;
       return {
         title: blocks.length > 0 ? 'حذف با سابقه — مدیر مرکز' : 'حذف کامل پرونده',
         body: el('p', { style: { margin: '0', lineHeight: '1.9' } }, message),

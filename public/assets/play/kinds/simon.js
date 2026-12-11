@@ -77,7 +77,7 @@ function buddySvg(idx) {
     '</svg>';
 }
 
-const BUDDY_NAMES = ['ماهی', 'خرچنگ', 'ستارهٔ دریایی', 'عروس دریایی'];
+const BUDDY_NAMES = ['ماهی', 'خرچنگ', 'ستاره دریایی', 'عروس دریایی'];
 
 function gridHtml() {
   let html = '<div class="play-simon__grid" aria-label="چهار دوست هم‌صدا">';

@@ -34,7 +34,7 @@ describe('منطق خالص بانک تمرین (exercises.js — behavioral)', 
     expect(previewable({ mime: '', filename: 'x.xyz' })).toBe(false);
   });
 
-  it('matchesFilterCore — آینهٔ قرارداد فیلتر سرور: نوع/انتشار/جستجوی نرمال‌شدهٔ فارسی', () => {
+  it('matchesFilterCore — آینه قرارداد فیلتر سرور: نوع/انتشار/جستجوی نرمال‌شده فارسی', () => {
     const ex = { format: 'homework', published: true, title: 'بیبی', description: 'تمرین گفتاری' };
     expect(matchesFilterCore(ex, 'homework', 'all', '')).toBe(true);
     expect(matchesFilterCore(ex, 'worksheet', 'all', '')).toBe(false);
@@ -53,17 +53,17 @@ describe('منطق خالص بانک تمرین (exercises.js — behavioral)', 
     expect(EXT_MIME_FALLBACK.xlsx).toContain('spreadsheetml');
   });
 
-  it('shortDescOf — قاعدهٔ متن کوتاه کارت (سند §۳): برش در مرز جمله؛ کوتاه دست‌نخورده؛ تهی خالی', () => {
+  it('shortDescOf — قاعده متن کوتاه کارت (سند §۳): برش در مرز جمله؛ کوتاه دست‌نخورده؛ تهی خالی', () => {
     expect(shortDescOf(' بچه با کارت واژه بازی می‌کند. ')).toBe('بچه با کارت واژه بازی می‌کند.');
-    const long = 'مقدمهٔ بلند اینجا نوشته می‌شود و جملهٔ اول همین‌جا تمام می‌شود. ادامهٔ متن بعد از جملهٔ اول می‌آید و طولانی است.';
+    const long = 'مقدمه بلند اینجا نوشته می‌شود و جمله اول همین‌جا تمام می‌شود. ادامه متن بعد از جمله اول می‌آید و طولانی است.';
     const cut = shortDescOf(long, 60);
     expect(cut.endsWith('…')).toBe(true);
-    expect(cut.startsWith('مقدمهٔ بلند')).toBe(true);
+    expect(cut.startsWith('مقدمه بلند')).toBe(true);
     expect(shortDescOf(null)).toBe('');
   });
 
   it('identitySectionsOf — بخش بی‌محتوا رندر نمی‌شود؛ ترتیب سند §۴', () => {
-    const rec = { description: 'دربارهٔ تمرین', method: '۱) آماده کن', materials: null, easier: '', harder: 'سخت‌تر با تعداد بیشتر', executionNote: '  ' };
+    const rec = { description: 'درباره تمرین', method: '۱) آماده کن', materials: null, easier: '', harder: 'سخت‌تر با تعداد بیشتر', executionNote: '  ' };
     expect(identitySectionsOf(rec).map((s: { key: string }) => s.key)).toEqual(['about', 'method', 'harder']);
     expect(identitySectionsOf({}).length).toBe(0);
   });

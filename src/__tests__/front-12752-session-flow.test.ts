@@ -39,12 +39,12 @@ describe('موج ۲ — کلاینت', () => {
     expect(view).toContain("'ثبت نتیجه'");
   });
 
-  it('برگهٔ جلسه: سه‌سؤالِ قبل از جلسه با صفر fetch تازه و بدون حالت ساختگی', () => {
+  it('برگه جلسه: سه‌سؤالِ قبل از جلسه با صفر fetch تازه و بدون حالت ساختگی', () => {
     expect(view).toContain('function buildSessionSheet()');
     expect(view).toContain('if (!canCreateCaseEvents()) return null;');
     expect(view).toContain('if (!upcoming && missingReports.length === 0 && !openFollowup) return null;');
     expect(view).toContain("'معلقی نیست — گزارش جلسات و پیگیری‌های این پرونده به‌روز است.'");
-    expect(view).toContain('ادامه از جلسهٔ قبل — ');
+    expect(view).toContain('ادامه از جلسه قبل — ');
     expect(view).toContain('...(sheet ? [sheet] : []),');
   });
 

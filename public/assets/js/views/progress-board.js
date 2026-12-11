@@ -60,7 +60,7 @@ function boardRow(row, meId, period) {
   detail.replaceChildren(
     el('div', { class: 'pb-detail-tools' },
       explainBtn,
-      el('span', { class: 'cell-sub' }, 'اقلام شمرده‌شده و محاسبهٔ امتیاز همین دوره')),
+      el('span', { class: 'cell-sub' }, 'اقلام شمرده‌شده و محاسبه امتیاز همین دوره')),
     el('div', { class: 'pb-detail-grid' },
       el('div', { class: 'pb-detail-cell' },
         el('div', { class: 'cell-sub' }, 'محتوا — تولید'),
@@ -166,7 +166,7 @@ function renderExplain(d) {
 
   const totals = el('div', { class: 'pb-explain__totals' },
     el('div', { class: 'pb-explain__total' }, el('span', { class: 'cell-sub' }, 'مجموع محتوا'), el('b', {}, faScore(t.contentScore ?? 0))),
-    el('div', { class: 'pb-explain__total' }, el('span', { class: 'cell-sub' }, 'استفادهٔ سامانه'), el('b', {}, faScore(t.usagePoints ?? 0))),
+    el('div', { class: 'pb-explain__total' }, el('span', { class: 'cell-sub' }, 'استفاده سامانه'), el('b', {}, faScore(t.usagePoints ?? 0))),
     el('div', { class: 'pb-explain__total pb-explain__total--sum' }, el('span', { class: 'cell-sub' }, 'کل امتیاز'), el('b', {}, faScore(t.total ?? 0))),
     el('div', { class: 'pb-explain__total' }, el('span', { class: 'cell-sub' }, 'رتبه'), el('b', {}, t.rank ? fa(t.rank) : '—')));
 
@@ -198,7 +198,7 @@ function openExplainModal(row, period) {
 }
 
 export function renderProgressBoardCard(container) {
-  const tabs = el('div', { class: 'pb-tabs', role: 'tablist', 'aria-label': 'بازهٔ تابلوی پیشرفت' },
+  const tabs = el('div', { class: 'pb-tabs', role: 'tablist', 'aria-label': 'بازه تابلوی پیشرفت' },
     PERIOD_TABS.map((t) =>
       el('button', { class: 'btn btn--sm pb-tab', type: 'button', role: 'tab', 'aria-selected': 'false', 'data-period': t.key, onclick: () => load(t.key) }, t.label)
     ));
@@ -247,7 +247,7 @@ export function renderProgressBoardCard(container) {
       ...(podiumEl ? [podiumEl] : [emptyState({ iconName: 'trendingUp', title: 'هنوز امتیازی ثبت نشده', hint: 'با ثبت نوبت، پرونده، گزارش یا محتوا امتیاز جمع می‌کند' })]),
       board,
       el('div', { class: 'cell-sub', style: { margin: 'var(--sp-3) 0 var(--sp-4)' } },
-        `محاسبهٔ زنده از فعالیت واقعی سامانه${sinceNote ? ` — ${sinceNote}` : ''} — ${updatedAt}`)
+        `محاسبه زنده از فعالیت واقعی سامانه${sinceNote ? ` — ${sinceNote}` : ''} — ${updatedAt}`)
     );
   }
 

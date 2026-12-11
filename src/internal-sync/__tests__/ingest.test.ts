@@ -57,7 +57,7 @@ describe('/api/internal/sync — استقرار سینک میز (rust-f9)', () =
       expect((r.body as { data: { updated: number } }).data.updated).toBe(1);
     });
 
-    it('دامنهٔ بیرون فهرست سفید (students) → ۴۰۳ NODE_DOMAIN_FORBIDDEN و هیچ رکوردی ثبت نمی‌شود', async () => {
+    it('دامنه بیرون فهرست سفید (students) → ۴۰۳ NODE_DOMAIN_FORBIDDEN و هیچ رکوردی ثبت نمی‌شود', async () => {
       const api = new Api(A).withToken(managerToken);
       const r = await api.post('/api/internal/sync/ingest', { items: [item('s1', 'students', undefined, { name: 'ممنوع' })] });
       expect(r.status).toBe(403);
@@ -67,7 +67,7 @@ describe('/api/internal/sync — استقرار سینک میز (rust-f9)', () =
       expect(by.students).toBeUndefined();
     });
 
-    it('سه دامنهٔ مجاز با هم — packages/library/announcements یکجا', async () => {
+    it('سه دامنه مجاز با هم — packages/library/announcements یکجا', async () => {
       const api = new Api(A).withToken(managerToken);
       const r = await api.post('/api/internal/sync/ingest', {
         items: [
@@ -98,7 +98,7 @@ describe('/api/internal/sync — استقرار سینک میز (rust-f9)', () =
       expect(r.status).toBe(400);
     });
 
-    it('بدنهٔ خراب (id نامعتبر) → ۴۰۰', async () => {
+    it('بدنه خراب (id نامعتبر) → ۴۰۰', async () => {
       const api = new Api(A).withToken(managerToken);
       const r = await api.post('/api/internal/sync/ingest', { items: [{ id: '', domain: 'announcements', updated_at: 'x', payload: {} }] });
       expect(r.status).toBe(400);
@@ -214,7 +214,7 @@ describe('rust-f12-A — نگاشت نمایشی اطلاعیه‌ها به sync
     expect(data.total).toBe(2);
   });
 
-  it('دامنهٔ غیر announcements (library) → رفتار قبلی: صندوق می‌نشیند و شمارش synced تغییری نمی‌کند', async () => {
+  it('دامنه غیر announcements (library) → رفتار قبلی: صندوق می‌نشیند و شمارش synced تغییری نمی‌کند', async () => {
     const api = new Api(A).withToken(managerToken);
     const r = await api.post('/api/internal/sync/ingest', {
       items: [item('k-f12', 'library', '2026-11-12T12:00:00Z', { kind: 'article', title: 'راهنمای کتابخانه' })]

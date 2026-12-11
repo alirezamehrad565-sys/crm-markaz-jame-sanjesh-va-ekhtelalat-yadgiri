@@ -16,7 +16,7 @@ import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 import * as sdf from './sdflanker.js';
 
-// پوستهٔ SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+// پوسته SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
 const USE_SD = (() => {
   try {
     return new URLSearchParams(location.search).get('pres') === 'sd';
@@ -191,7 +191,7 @@ export function previewSteps(hint) {
 
 
 export const intro = {
-  name: 'گلهٔ فریبکار',
+  name: 'گله فریبکار',
   rule: (hint) => {
     const h = hint && hint.flanker && typeof hint.flanker.label === 'string' ? hint.flanker.label.trim() : '';
     return h !== '' ? h : 'فقط نگاهِ گرگِ وسط را دنبال کن؛ گرگ‌های کناری داستان خودشان را دارند.';
@@ -201,10 +201,10 @@ export const intro = {
 const FLANKER_PRACTICE = {
   step1: 'گرگِ وسط به کدام‌سو نگاه می‌کند؟ همان دکمه را لمس کن.',
   step2: 'حالا گرگ‌های کناری به آن‌سو نگاه می‌کنند؛ تو فقط به گرگِ وسط نگاه کن.',
-  success: 'آفرین! گلهٔ فریبکار تو را فریب نداد.',
+  success: 'آفرین! گله فریبکار تو را فریب نداد.',
   retry: 'فقط نگاهِ گرگِ وسط مهم است؛ گرگ‌های کناری را نادیده بگیر.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ عجله‌ای نیست.',
-  practiceDone: 'تمرین تمام شد! حالا گلهٔ واقعی شروع می‌شود.'
+  practiceDone: 'تمرین تمام شد! حالا گله واقعی شروع می‌شود.'
 };
 
 const PRACTICE_WINDOW_MS = 15000;

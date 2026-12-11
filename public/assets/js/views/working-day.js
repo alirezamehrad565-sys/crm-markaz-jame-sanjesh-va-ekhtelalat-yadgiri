@@ -122,7 +122,7 @@ function refreshApptChips() {
     ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
     ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
     ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
-    currentBoard.assessmentsToday > 0 ? chip(currentBoard.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
+    currentBoard.assessmentsToday > 0 ? chip(currentBoard.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسه ثبت‌شده امروز') : null
   ].filter(Boolean));
 }
 
@@ -576,11 +576,11 @@ function attCard(board) {
   const body = rows.length > 0
     ? el('div', { class: 'wd-att' }, rows)
     : el('div', { class: 'wd-att' },
-        emptyState({ iconName: 'users', title: 'امروز شیفت‌داری ثبت نشده', hint: 'برنامهٔ هفتگی همکاران از ماژول «ساعات کاری» تنظیم می‌شود.' })
+        emptyState({ iconName: 'users', title: 'امروز شیفت‌داری ثبت نشده', hint: 'برنامه هفتگی همکاران از ماژول «ساعات کاری» تنظیم می‌شود.' })
       );
 
   const offLine = off.length > 0
-    ? el('div', { class: 'wd-att__off', title: 'این همکاران در برنامهٔ هفتگی امروز بازهٔ کاری ندارند و در فرایند حضور و غیاب نیستند' },
+    ? el('div', { class: 'wd-att__off', title: 'این همکاران در برنامه هفتگی امروز بازه کاری ندارند و در فرایند حضور و غیاب نیستند' },
         icon('moon', 13),
         el('span', {}, `امروز شیفت ندارند (${fa(off.length)}): `, el('b', {}, off.map((c) => c.fullName).join('، ')))
       )
@@ -637,7 +637,7 @@ function attRow(col, board, canMark) {
     : null;
 
   const hoursChip = col.dayHours.length > 0
-    ? el('span', { class: 'wd-hours', title: 'بازهٔ کاری این روز از برنامهٔ هفتگی' },
+    ? el('span', { class: 'wd-hours', title: 'بازه کاری این روز از برنامه هفتگی' },
         icon('clock', 13),
         col.dayHours.map((h) => `${fa(minuteToLabel(h.startMinute))}–${fa(minuteToLabel(h.endMinute))}`).join(' ، ')
       )
@@ -708,7 +708,7 @@ function apptsCard(board) {
         title: isTherapist() ? 'امروز برای شما نوبتی ثبت نشده است' : 'امروز نوبتی ثبت نشده است',
         hint: isTherapist()
           ? 'نوبت‌های شما از «تقویم من» یا دفتر مرکز ثبت می‌شود.'
-          : 'برای ثبت نوبت از پروندهٔ دانش‌آموز یا «تقویم نوبت‌ها» استفاده کنید.'
+          : 'برای ثبت نوبت از پرونده دانش‌آموز یا «تقویم نوبت‌ها» استفاده کنید.'
       })
     : el('div', { class: 'wd-blocks' }, staffBlocks, otherBlock);
 
@@ -720,7 +720,7 @@ function apptsCard(board) {
       ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
       ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
       ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
-      board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
+      board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسه ثبت‌شده امروز') : null
     ),
     class: 'wd-appts-card',
     body
@@ -730,11 +730,11 @@ function apptsCard(board) {
 function staffBlock(col, board) {
   const st = col.attendance?.status;
   const hoursChip = col.dayHours.length > 0
-    ? el('span', { class: 'wd-hours', title: 'بازهٔ کاری این روز از برنامهٔ هفتگی' },
+    ? el('span', { class: 'wd-hours', title: 'بازه کاری این روز از برنامه هفتگی' },
         icon('clock', 13),
         col.dayHours.map((h) => `${fa(minuteToLabel(h.startMinute))}–${fa(minuteToLabel(h.endMinute))}`).join(' ، ')
       )
-    : el('span', { class: 'wd-hours wd-hours--off' }, 'بدون بازهٔ کاری');
+    : el('span', { class: 'wd-hours wd-hours--off' }, 'بدون بازه کاری');
 
   return el('div', { class: `wd-block ${hueClass(col.staffId)}${st === 'absent' ? ' wd-block--absent' : ''}`, dataset: { staffId: col.staffId } },
     el('div', { class: 'wd-block__head' },

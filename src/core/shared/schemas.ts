@@ -161,7 +161,7 @@ export const AssessmentBlockCreateSchema = z
     therapist_ids: z.array(UuidSchema).max(30).default([])
   })
   .refine((v) => v.end_minute > v.start_minute, {
-    message: 'پایان بازهٔ سنجش باید بعد از شروع آن باشد',
+    message: 'پایان بازه سنجش باید بعد از شروع آن باشد',
     path: ['end_minute']
   });
 
@@ -176,7 +176,7 @@ export const AssessmentBlockPatchSchema = z
   })
   .refine(
     (v) => v.start_minute === undefined || v.end_minute === undefined || v.end_minute > v.start_minute,
-    { message: 'پایان بازهٔ سنجش باید بعد از شروع آن باشد', path: ['end_minute'] }
+    { message: 'پایان بازه سنجش باید بعد از شروع آن باشد', path: ['end_minute'] }
   );
 
 export const UpdateAppointmentSchema = z.object({
@@ -498,7 +498,7 @@ export const UpdateSettingsSchema = z.object({
     .optional(),
   bot_about: z
     .string()
-    .max(BOT_ABOUT_MAX, `متن «دربارهٔ مرکز» حداکثر ${BOT_ABOUT_MAX} نویسه است`)
+    .max(BOT_ABOUT_MAX, `متن «درباره مرکز» حداکثر ${BOT_ABOUT_MAX} نویسه است`)
     .optional(),
   notify_batch_hour: z
     .number()
@@ -530,14 +530,14 @@ export const UpdateSettingsSchema = z.object({
           }
           if (hasFrom && hasTo) {
             if (v.month !== null && v.month !== undefined) {
-              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'بازهٔ سفارشی با «ماه» جمع‌شدنی نیست — یکی را انتخاب کنید' });
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'بازه سفارشی با «ماه» جمع‌شدنی نیست — یکی را انتخاب کنید' });
             }
             if (v.from! > v.to!) {
               ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد' });
             }
             const fy = Number(v.from!.slice(0, 4));
             if (!Number.isInteger(fy) || fy < 1900 || fy > 2100) {
-              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'سال بازهٔ سفارشی خارج از محدودهٔ مجاز است' });
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'سال بازه سفارشی خارج از محدوده مجاز است' });
             }
           }
         })
@@ -875,7 +875,7 @@ export const FollowUpEntityTypeSchema = z.enum(FOLLOWUP_ENTITY_TYPES);
 
 export const NewFollowUpSchema = z.object({
   entity_type: FollowUpEntityTypeSchema,
-  entity_id: z.string().min(1, 'شناسهٔ موجودیت لازم است').max(64),
+  entity_id: z.string().min(1, 'شناسه موجودیت لازم است').max(64),
   student_id: UuidSchema.nullable().optional(),
   title: z
     .string()
@@ -891,7 +891,7 @@ export const UpdateFollowUpSchema = z
     status: FollowUpStatusSchema.optional(),
     assignee_id: UuidSchema.optional(),
     due_at: IsoDateTimeSchema.nullable().optional(),
-    result: z.string().trim().max(500, 'نتیجهٔ پیگیری حداکثر ۵۰۰ نویسه است').optional()
+    result: z.string().trim().max(500, 'نتیجه پیگیری حداکثر ۵۰۰ نویسه است').optional()
   })
   .refine(
     (v) => v.status !== undefined || v.assignee_id !== undefined || v.due_at !== undefined || v.result !== undefined,
@@ -1046,7 +1046,7 @@ const ExerciseBaseShape = {
   materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
   easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
   harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
-  execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
+  execution_note: z.string().trim().max(1000, 'نکته اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
 };
 
 export const NewExerciseSchema = z.object({
@@ -1157,7 +1157,7 @@ export const CreateExerciseBatchSchema = z
       .optional()
   })
   .refine((v) => Boolean(v.package_id) || v.exercise_ids.length > 0, {
-    message: 'یا بستهٔ آماده را انتخاب کنید یا حداقل یک تمرین'
+    message: 'یا بسته آماده را انتخاب کنید یا حداقل یک تمرین'
   });
 
 export const SCREENING_NAME_MAX = 80;
@@ -1178,9 +1178,9 @@ const ScreeningBirthDateSchema = z
 
 const ScreeningReadinessSchema = z
   .number()
-  .int('نمرهٔ آمادگی تحصیلی باید عدد صحیح باشد')
-  .min(SCREENING_READINESS_MIN, 'نمرهٔ آمادگی تحصیلی نمی‌تواند منفی باشد')
-  .max(SCREENING_READINESS_MAX, 'نمرهٔ آمادگی تحصیلی حداکثر ۳۴ است');
+  .int('نمره آمادگی تحصیلی باید عدد صحیح باشد')
+  .min(SCREENING_READINESS_MIN, 'نمره آمادگی تحصیلی نمی‌تواند منفی باشد')
+  .max(SCREENING_READINESS_MAX, 'نمره آمادگی تحصیلی حداکثر ۳۴ است');
 
 const ScreeningNoteSchema = z
   .string()
@@ -1231,13 +1231,13 @@ export const ScreeningQuerySchema = z.object({
 export const IqEvaluationCreateSchema = z.object({
   result_option: z
     .number()
-    .int('گزینهٔ نتیجه باید عدد صحیح باشد')
+    .int('گزینه نتیجه باید عدد صحیح باشد')
     .min(1, 'یکی از گزینه‌های ۱ تا ۷ را انتخاب کنید')
     .max(7, 'یکی از گزینه‌های ۱ تا ۷ را انتخاب کنید'),
   autism_referral: z.boolean().optional().default(false),
-  leiter_score: z.number().finite('نمرهٔ لی‌تر باید عدد باشد').nullish(),
-  wechsler_verbal_score: z.number().finite('نمرهٔ وکسلر باید عدد باشد').nullish(),
-  goodenough_score: z.number().finite('نمرهٔ گودیناف باید عدد باشد').nullish(),
+  leiter_score: z.number().finite('نمره لی‌تر باید عدد باشد').nullish(),
+  wechsler_verbal_score: z.number().finite('نمره وکسلر باید عدد باشد').nullish(),
+  goodenough_score: z.number().finite('نمره گودیناف باید عدد باشد').nullish(),
   clinical_observations: z.string().max(2000, 'مشاهدات بالینی حداکثر ۲۰۰۰ نویسه است').optional()
 });
 
@@ -1322,13 +1322,13 @@ export const FormBlockSchema = z
       )
       .max(12, 'حداکثر ۱۲ گزینه')
       .optional(),
-    note: z.string().trim().max(2000, 'متن صفحهٔ آگاهی حداکثر ۲۰۰۰ نویسه است').optional()
+    note: z.string().trim().max(2000, 'متن صفحه آگاهی حداکثر ۲۰۰۰ نویسه است').optional()
   })
   .refine((b) => (b.kind === 'select' || b.kind === 'multi' ? (b.options?.length ?? 0) >= 2 : true), {
     message: 'برای بلوک انتخاب، حداقل دو گزینه لازم است'
   })
   .refine((b) => (b.kind === 'note' ? Boolean(b.note && b.note.trim().length >= 4) : true), {
-    message: 'برای صفحهٔ آگاهی، متن لازم است'
+    message: 'برای صفحه آگاهی، متن لازم است'
   });
 
 export const FormUpsertSchema = z.object({

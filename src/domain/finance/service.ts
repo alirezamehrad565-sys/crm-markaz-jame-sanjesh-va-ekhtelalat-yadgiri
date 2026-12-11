@@ -123,7 +123,7 @@ export function assertNonEmpty(value: string, label: string): void {
 
 export function assertBudgetRange(from: string | null, to: string | null): void {
   if (from && to && to < from) {
-    throw new ValidationError('بازهٔ بودجه نامعتبر است — «تا» نباید قبل از «از» باشد');
+    throw new ValidationError('بازه بودجه نامعتبر است — «تا» نباید قبل از «از» باشد');
   }
 }
 

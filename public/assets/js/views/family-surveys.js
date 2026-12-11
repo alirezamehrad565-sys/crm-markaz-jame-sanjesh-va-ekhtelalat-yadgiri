@@ -7,8 +7,8 @@ import { fetchAllStudents } from '../student-fetch.js';
 
 
 const KIND_META = {
-  discharge: { label: 'پایان دوره', hint: 'ترخیص و اتمام جلسه‌ها — تجربهٔ کل دوره', badge: 'badge--primary' },
-  progress: { label: 'حین درمان', hint: 'میانهٔ دوره — نگاه کوتاه و سریع', badge: 'badge--accent' },
+  discharge: { label: 'پایان دوره', hint: 'ترخیص و اتمام جلسه‌ها — تجربه کل دوره', badge: 'badge--primary' },
+  progress: { label: 'حین درمان', hint: 'میانه دوره — نگاه کوتاه و سریع', badge: 'badge--accent' },
   general: { label: 'تاریخی', hint: 'نظرسنجی عمومی نسخه‌های پیشین', badge: 'badge--neutral' }
 };
 
@@ -45,10 +45,10 @@ const npsTone = (v) => (v === null || v === undefined ? 'neutral' : v >= 50 ? 's
 function deltaLine(cur, prev, key, { suffix = '' } = {}) {
   const c = cur?.[key];
   const p = prev?.[key];
-  if (c === null || c === undefined || p === null || p === undefined) return 'دادهٔ دورهٔ قبل برای مقایسه نیست';
+  if (c === null || c === undefined || p === null || p === undefined) return 'داده دوره قبل برای مقایسه نیست';
   const d = Math.round((c - p) * 10) / 10;
-  if (Math.abs(d) < 0.5) return 'هم‌سطح دورهٔ قبل';
-  return `${d > 0 ? '▲' : '▼'} ${fa(Math.abs(d))}${suffix} نسبت به دورهٔ قبل`;
+  if (Math.abs(d) < 0.5) return 'هم‌سطح دوره قبل';
+  return `${d > 0 ? '▲' : '▼'} ${fa(Math.abs(d))}${suffix} نسبت به دوره قبل`;
 }
 
 function sectionCard(title, desc, body, { extra = null } = {}) {
@@ -79,21 +79,21 @@ async function renderBoard(zone) {
     alerts.push({ tone: 'warning', text: `نرخ پاسخ پایین است (${pct(Math.round(cur.response_rate * 100))}؛ هدف ≥ ${pct(40)}). یادآوری با «ارسال با بله» در تب نظرسنجی‌ها بیشترین اثر را دارد.` });
   }
   if (cur.filled >= 3 && cur.center_avg !== null && cur.center_avg < SAT_WARN) {
-    alerts.push({ tone: 'error', text: `رضایت از مرکز ${pct(Math.round(cur.center_avg))} است (زیر آستانهٔ ${pct(SAT_WARN)}) — جزئیات پاسخ‌ها و تم‌های «صدای خانواده» را ببینید.` });
+    alerts.push({ tone: 'error', text: `رضایت از مرکز ${pct(Math.round(cur.center_avg))} است (زیر آستانه ${pct(SAT_WARN)}) — جزئیات پاسخ‌ها و تم‌های «صدای خانواده» را ببینید.` });
   }
   if (cur.filled >= 3 && cur.therapist_avg !== null && cur.therapist_avg < SAT_WARN) {
-    alerts.push({ tone: 'warning', text: `رضایت از درمانگر ${pct(Math.round(cur.therapist_avg))} است — کارنامهٔ درمانگران پایین همین صفحه.` });
+    alerts.push({ tone: 'warning', text: `رضایت از درمانگر ${pct(Math.round(cur.therapist_avg))} است — کارنامه درمانگران پایین همین صفحه.` });
   }
   if ((bk.discharge.filled ?? 0) >= 3 && (bk.progress.filled ?? 0) >= 3
     && bk.discharge.center_avg !== null && bk.progress.center_avg !== null
     && bk.discharge.center_avg - bk.progress.center_avg >= 15) {
-    alerts.push({ tone: 'info', text: `شکاف رضایت «پایان دوره» با «حین درمان» ≥ ${fa(15)} واحد است — مشکلات میانهٔ دوره ممکن است تا ترخیص حل شده باشند؛ نگاهی به حین درمان بیندازید.` });
+    alerts.push({ tone: 'info', text: `شکاف رضایت «پایان دوره» با «حین درمان» ≥ ${fa(15)} واحد است — مشکلات میانه دوره ممکن است تا ترخیص حل شده باشند؛ نگاهی به حین درمان بیندازید.` });
   }
   if (ins.notes_negative_count > 0) {
-    alerts.push({ tone: 'error', text: `${fa(ins.notes_negative_count)} نظر با نشانهٔ منفی برای پیگیری — در تب «صدای خانواده».` });
+    alerts.push({ tone: 'error', text: `${fa(ins.notes_negative_count)} نظر با نشانه منفی برای پیگیری — در تب «صدای خانواده».` });
   }
   if (ins.pending_expired > 0) {
-    alerts.push({ tone: 'warning', text: `${fa(ins.pending_expired)} نظرسنجی مهلت‌گذشتهٔ بی‌پاسخ دارید — در تب «نظرسنجی‌ها» فیلتر «لغو/مهلت‌گذشته» و سپس لغو کنید تا فهرست تمیز بماند.` });
+    alerts.push({ tone: 'warning', text: `${fa(ins.pending_expired)} نظرسنجی مهلت‌گذشته بی‌پاسخ دارید — در تب «نظرسنجی‌ها» فیلتر «لغو/مهلت‌گذشته» و سپس لغو کنید تا فهرست تمیز بماند.` });
   }
 
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-4)' } },
@@ -156,13 +156,13 @@ async function renderBoard(zone) {
     kindBar('پیشرفت از نگاه خانواده — پایان دوره', bk.discharge, 'progress_avg'),
     kindBar('پیشرفت از نگاه خانواده — حین درمان', bk.progress, 'progress_avg')
   ].filter(Boolean);
-  const kindSec = sectionCard('مقایسهٔ دو فرم', 'پایان دوره (تجربهٔ کل دوره) در برابر حین درمان (میانهٔ دوره)',
+  const kindSec = sectionCard('مقایسه دو فرم', 'پایان دوره (تجربه کل دوره) در برابر حین درمان (میانه دوره)',
     kindItems.length
       ? hbars({ items: kindItems, valueFormatter: (v) => `${fa(v)}٪` })
-      : emptyState({ iconName: 'clipboard', title: 'در این بازه پاسخی برای تفکیک نیست', hint: 'با ارسال نظرسنجی تازه، دادهٔ مقایسه ساخته می‌شود.' })
+      : emptyState({ iconName: 'clipboard', title: 'در این بازه پاسخی برای تفکیک نیست', hint: 'با ارسال نظرسنجی تازه، داده مقایسه ساخته می‌شود.' })
   );
 
-  const thSec = sectionCard('کارنامهٔ درمانگران', 'رضایت از درمانگر فقط از پاسخ‌های همین بازه',
+  const thSec = sectionCard('کارنامه درمانگران', 'رضایت از درمانگر فقط از پاسخ‌های همین بازه',
     dataTable({
       columns: [
         { key: 'name', label: 'درمانگر مورد ارزیابی' },
@@ -185,7 +185,7 @@ async function renderBoard(zone) {
         nps: t.nps_avg === null ? '—' : fa(t.nps_avg),
         last: t.last_filled_at ? formatJalaliDateTime(t.last_filled_at) : '—'
       })),
-      empty: { iconName: 'users', title: 'در این بازه نظرسنجی ثبت نشده', hint: 'پس از ارسال نظرسنجی و پاسخ خانواده‌ها، کارنامهٔ هر درمانگر اینجا می‌نشیند.' }
+      empty: { iconName: 'users', title: 'در این بازه نظرسنجی ثبت نشده', hint: 'پس از ارسال نظرسنجی و پاسخ خانواده‌ها، کارنامه هر درمانگر اینجا می‌نشیند.' }
     }),
     { extra: el('span', { class: 'cell-sub' }, 'نظرسنجیِ بدون درمانگر انتخابی به نام ثبت‌کننده می‌نشیند') }
   );
@@ -196,7 +196,7 @@ async function renderBoard(zone) {
     dayChip(30, '۳۰ روز'),
     dayChip(90, '۹۰ روز'),
     el('span', { class: 'cell-sub', style: { marginInlineStart: 'auto' } },
-      `${formatJalaliShort(ins.window.from_ymd)} تا ${formatJalaliShort(ins.window.to_ymd)} · مقایسه با دورهٔ قبلی`)
+      `${formatJalaliShort(ins.window.from_ymd)} تا ${formatJalaliShort(ins.window.to_ymd)} · مقایسه با دوره قبلی`)
   );
 
   const alertBand = alerts.length
@@ -267,7 +267,7 @@ async function renderVoice(zone) {
     }
     listZone.replaceChildren(
       ins.themes.length > 1
-        ? sectionCard('فراوانی تم‌ها', 'متن‌ها با کلیدواژه به تم تقسیم شده‌اند — جهت برنامهٔ بهبود',
+        ? sectionCard('فراوانی تم‌ها', 'متن‌ها با کلیدواژه به تم تقسیم شده‌اند — جهت برنامه بهبود',
             hbars({ items: ins.themes.map((t) => ({ label: t.label, value: t.count, tone: t.negative_count > 0 ? 'warning' : 'accent', hint: t.negative_count > 0 ? `${fa(t.negative_count)} متن نیازمند پیگیری` : null })) }))
         : null,
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
@@ -385,7 +385,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
         iconName: 'clipboard',
         title: (state.surveys ?? []).length === 0 ? 'هنوز نظرسنجی‌ای ارسال نشده' : 'نظرسنجی‌ای در این فیلتر نیست',
         hint: (state.surveys ?? []).length === 0
-          ? 'با «نظرسنجی جدید» از خانواده‌های فعال دعوت کنید — هر خانواده لینک امن ۷روزهٔ خودش را می‌گیرد و نتیجه در تابلوی شاخص‌ها می‌نشیند.'
+          ? 'با «نظرسنجی جدید» از خانواده‌های فعال دعوت کنید — هر خانواده لینک امن ۷روزه خودش را می‌گیرد و نتیجه در تابلوی شاخص‌ها می‌نشیند.'
           : 'فیلتر فرم/وضعیت را عوض کنید یا عبارت جستجو را خالی کنید.'
       }));
       return;
@@ -563,8 +563,8 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
       return btn;
     };
     const kindRow = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-      kindCard('discharge', 'پایان دوره', 'ترخیص و اتمام جلسه‌ها — تجربهٔ کل دوره + پیشرفت', '۴'),
-      kindCard('progress', 'حین درمان', 'میانهٔ دوره — کوتاه‌تر برای نرخ پاسخ بالاتر', '۲')
+      kindCard('discharge', 'پایان دوره', 'ترخیص و اتمام جلسه‌ها — تجربه کل دوره + پیشرفت', '۴'),
+      kindCard('progress', 'حین درمان', 'میانه دوره — کوتاه‌تر برای نرخ پاسخ بالاتر', '۲')
     );
 
     const studentNameOf = (s) => {
@@ -589,7 +589,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
     searchStudent.addEventListener('input', () => paintStudentList(searchStudent.value));
     const syncFooter = () => {
       const n = [...checked.values()].filter(Boolean).length;
-      footNote.textContent = n === 0 ? 'حداقل یک خانواده را انتخاب کنید' : `${fa(n)} خانواده انتخاب شده — هرکدام لینک امن ۷روزهٔ خودش را می‌گیرد.`;
+      footNote.textContent = n === 0 ? 'حداقل یک خانواده را انتخاب کنید' : `${fa(n)} خانواده انتخاب شده — هرکدام لینک امن ۷روزه خودش را می‌گیرد.`;
       submitBtn.disabled = n === 0;
     };
     const submitBtn = el('button', { class: 'btn btn--primary', disabled: true, onclick: async () => {
@@ -602,7 +602,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
           kind
         });
         const createdN = res.data?.created?.length ?? 0;
-        toast(`نظرسنجی «${kind === 'discharge' ? 'پایان دوره' : 'حین درمان'}» برای ${fa(createdN)} خانواده ساخته شد — لینک‌ها آمادهٔ کپی/ارسال‌اند`, 'success');
+        toast(`نظرسنجی «${kind === 'discharge' ? 'پایان دوره' : 'حین درمان'}» برای ${fa(createdN)} خانواده ساخته شد — لینک‌ها آماده کپی/ارسال‌اند`, 'success');
         shell.close();
         await refresh({ flashId: null });
       } catch (err) {
@@ -617,11 +617,11 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
       onClose: () => { if (listZone.isConnected && !listZone.querySelector('[data-id]')) paintList(); },
       body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
         el('div', { class: 'field' },
-          el('label', { class: 'field__label' }, 'فرم نظرسنجی — ساخت‌یافتهٔ سیستمی'),
+          el('label', { class: 'field__label' }, 'فرم نظرسنجی — ساخت‌یافته سیستمی'),
           kindRow
         ),
         el('div', { class: 'field' },
-          el('label', { class: 'field__label' }, 'درمانگر مورد ارزیابی — اگر نظرسنجی دربارهٔ یک درمانگر خاص است انتخاب کنید'),
+          el('label', { class: 'field__label' }, 'درمانگر مورد ارزیابی — اگر نظرسنجی درباره یک درمانگر خاص است انتخاب کنید'),
           therapistSel
         ),
         el('div', { class: 'field' },
@@ -677,7 +677,7 @@ export async function renderFamilySurveys(container) {
     el('div', {},
       el('div', { class: 'page-head__title' }, 'نظرسنجی خانواده‌ها — تابلوی بازخورد و شاخص‌های مرکز'),
       el('div', { class: 'page-head__desc' },
-        'دو فرم سیستم («پایان دوره» و «حین درمان») را خانواده‌ها پر می‌کنند؛ پاسخ‌ها این‌جا به شاخص تبدیل می‌شود: نمره با مقایسهٔ دورهٔ قبل، روند زمانی، مقایسهٔ دو فرم، کارنامهٔ درمانگران و صدای خانواده. پاسخ‌ها بی‌نام جمع می‌شوند و فقط متن پیشنهاد با نام خانواده می‌آید.'
+        'دو فرم سیستم («پایان دوره» و «حین درمان») را خانواده‌ها پر می‌کنند؛ پاسخ‌ها این‌جا به شاخص تبدیل می‌شود: نمره با مقایسه دوره قبل، روند زمانی، مقایسه دو فرم، کارنامه درمانگران و صدای خانواده. پاسخ‌ها بی‌نام جمع می‌شوند و فقط متن پیشنهاد با نام خانواده می‌آید.'
       )
     ),
     el('button', { class: 'btn btn--primary', onclick: async () => { await mount('surveys', { openCreate: true }); } },

@@ -5,11 +5,11 @@
     ۱) هفت ریدایرکت /arcade/sd-<id>-fa/ → معرفی فارسی تمرین؛ صفر خطای کنسول واقعی.
     ۲) اثبات رفتاری پچ‌های بایتی در کارت معرفی: «مثال: » سه تمرین تجسم فضایی (F-A11..13)،
        «قو ✓» دموی تانگرام (F-A5)، «نوار خرگوش با سرعت هدف» (F-B6) و نبودِ ایموجی‌های
-       پچ‌شدهٔ رابط (U+1F9A2/U+1F407/U+2728/U+26A0/U+23F1/U+1F4CD/U+2797) در متن معرفی.
+       پچ‌شده رابط (U+1F9A2/U+1F407/U+2728/U+26A0/U+23F1/U+1F4CD/U+2797) در متن معرفی.
     ۳) F-B1 (مهم) — «حروف درهم»: ردیف کاشی/خانه/دکمه‌ها direction:rtl می‌گیرند تا نخستین
-       حرفِ واژهٔ فارسی راست بیفتد؛ کاشی‌ها حروف فارسی دارند.
+       حرفِ واژه فارسی راست بیفتد؛ کاشی‌ها حروف فارسی دارند.
     ۴) F-B2/F-A17 — جبران فونت: anagram-tile/slot، reading-text، matrix-status،
-       matrix-confirm و tangram-badge اندازهٔ وندور ÷۰٫۹ می‌گیرند.
+       matrix-confirm و tangram-badge اندازه وندور ÷۰٫۹ می‌گیرند.
     ۵) F-A18/F-B3 — اهداف لمسی ≥۴۴px: nonogram-tool-btn، tangram-control-btn، anagram-tile.
     ۶) F-A19 — سل نونوگرام ۷×۷ برابر ۳۸px (CSS روی عنصر هم‌کلاس سنجیده می‌شود).
     ۷) اثبات بایتی بیست پچ + دو مدخل اطلس از طریق fetch همان‌مبدأ باندل‌های سرو‌شده.
@@ -40,7 +40,7 @@ const launch = async () => {
 const NOISY_CONSOLE = /net::|Failed to load resource|favicon|api\/stats|404|THREE.WebGLRenderer|ERR_/;
 const BAD_RAW = /[\u23F1\u2797\u2728\u26A0\u{1F4CD}\u{1F9A2}\u{1F407}]/u;
 
-  /* آستانه‌های فونت — پایهٔ ۱rem = ۱۴٫۴px زیر html{font-size:90%}؛ مقدار جبران‌شده = مقدار وندور ÷ ۰٫۹ در همان پایه */
+  /* آستانه‌های فونت — پایه ۱rem = ۱۴٫۴px زیر html{font-size:90%}؛ مقدار جبران‌شده = مقدار وندور ÷ ۰٫۹ در همان پایه */
   const fsz = (page, sel) => page.evaluate((s) => {
     const el = document.querySelector(s);
     if (!el) return null;
@@ -62,7 +62,7 @@ const minW = (page, sel) => page.evaluate((s) => {
   return parseFloat(getComputedStyle(el).minWidth);
 }, sel);
 
-/* شروع تمرین از کارت معرفی — دکمهٔ primary پس از پنهان‌سازی جریان آزمایشی */
+/* شروع تمرین از کارت معرفی — دکمه primary پس از پنهان‌سازی جریان آزمایشی */
 const startExercise = async (page) => {
   await page.evaluate(() => {
     const card = document.querySelector('.card.intro');
@@ -119,7 +119,7 @@ try {
         b6_old: fa.includes('نوار \u{1F407} با سرعت هدف'),
         b7_new: fa.includes('از خرگوش جلو زدید!'),
         b7_old: fa.includes('\u{1F407} جلو زدید!'),
-        b8_new: fa.includes('دانهٔ کوارتز هم‌اندازه، با بسامدی یکسان به هم می‌خورند'),
+        b8_new: fa.includes('دانه کوارتز هم‌اندازه، با بسامدی یکسان به هم می‌خورند'),
         b9_new: fa.includes('از سکویاهای غول‌پیکر در برابر آتش‌سوزی محافظت می‌کند'),
         b10_new: fa.includes('از تنه در برابر گرمای شدید آتش‌سوزی‌های گاه‌به‌گاه جنگل محافظت می‌کند'),
         b4_atlas: ui.includes(`'\\u{23F1}':`),
@@ -136,14 +136,14 @@ try {
       ['a5_new', 'F-A5 دمو «قو ✓»'], ['!a5_old', 'F-A5 دموی کهن حذف'],
       ['!a6_old', 'F-A6 بَج فریبنده بی‌ایموجی'],
       ['!a7_old', 'F-A7 بنر زمان‌تمام تانگرام'], ['!a8_old', 'F-A8 بنر زمان‌تمام نونوگرام'],
-      ['!a9_old', 'F-A9 رتبهٔ معمولی بَج تایمر'], ['!a10_old', 'F-A10 رتبهٔ معمولی بنر حل'],
+      ['!a9_old', 'F-A9 رتبه معمولی بَج تایمر'], ['!a10_old', 'F-A10 رتبه معمولی بنر حل'],
       ['a11_new', 'F-A11 مثال ماتریس'], ['a12_new', 'F-A12 مثال نونوگرام'], ['a13_new', 'F-A13 مثال تانگرام'],
       ['a14_new', 'F-A14 کلید چرخ‌وفلک'], ['!a14_old', 'F-A14 کلید اشتراکی l6 حذف'], ['a15_new', 'F-A15 نام فارسی چرخ‌وفلک'],
       ['b6_new', 'F-B6 نوار خرگوش'], ['!b6_old', 'F-B6 ایموجی حذف'],
       ['b7_new', 'F-B7 بازخورد جلو زدن'], ['!b7_old', 'F-B7 ایموجی حذف'],
       ['b8_new', 'F-B8 نگارش کوارتز'], ['b9_new', 'F-B9 دستور سکویا (پرسش)'], ['b10_new', 'F-B10 دستور سکویا (نثر)'],
       ['b4_atlas', 'F-B4 مدخل اطلس U+23F1'], ['b5_atlas', 'F-B5 مدخل اطلس U+2797'],
-      ['fb1_css', 'F-B1 قاعدهٔ جهت حروف درهم'], ['fa19_css', 'F-A19 سل ۳۸px نونوگرام']
+      ['fb1_css', 'F-B1 قاعده جهت حروف درهم'], ['fa19_css', 'F-A19 سل ۳۸px نونوگرام']
     ];
     for (const [key, label] of checks) {
       const want = key.startsWith('!') ? false : true;
@@ -174,7 +174,7 @@ try {
       mark(url.includes(`/play/sd/`) && url.includes(`ex=${g.id}`), `ریدایرکت ${g.id}`, url.slice(0, 120));
       const introText = await page.evaluate(() => document.querySelector('.card.intro').innerText);
       mark(introText.includes(g.name), `معرفی ${g.id}: نام فارسی`, g.name);
-      mark(introText.includes(g.introProbe), `معرفی ${g.id}: پویهٔ پچ`, g.introProbe.slice(0, 40));
+      mark(introText.includes(g.introProbe), `معرفی ${g.id}: پویه پچ`, g.introProbe.slice(0, 40));
       if (g.probe2) mark(introText.includes(g.probe2), `معرفی ${g.id}: دموی پچ‌شده`, g.probe2);
       const raw = introText.match(BAD_RAW);
       mark(!raw, `معرفی ${g.id}: بی‌ایموجی خام رابط`, raw ? JSON.stringify([...new Set(raw)]) : 'پاک');
@@ -208,13 +208,13 @@ try {
       } else if (g.id === 'matrix') {
         await page.waitForSelector('.matrix-confirm', { timeout: 20000 }).catch(() => {});
         const fs = await fsz(page, '.matrix-confirm');
-        mark(fs !== null && fs >= 16.5, 'F-A17 فونت دکمهٔ تأیید ماتریس (۱٫۱۶۷rem=۱۶٫۸px)', String(fs));
+        mark(fs !== null && fs >= 16.5, 'F-A17 فونت دکمه تأیید ماتریس (۱٫۱۶۷rem=۱۶٫۸px)', String(fs));
         const hasCells = await page.evaluate(() => !!document.querySelector('.matrix-cell'));
         mark(hasCells, 'ماتریس: سلول‌های محرک رندر شدند', String(hasCells));
       } else if (g.id === 'nonogram') {
         await page.waitForSelector('.nonogram-board', { timeout: 15000 }).catch(() => {});
         const mh = await minH(page, '.nonogram-tool-btn');
-        mark(mh !== null && mh >= 44, 'F-A18 دکمهٔ ابزار نونوگرام ≥۴۴px', String(mh));
+        mark(mh !== null && mh >= 44, 'F-A18 دکمه ابزار نونوگرام ≥۴۴px', String(mh));
         const fs = await fsz(page, '.nonogram-tool-btn');
         mark(fs !== null && fs >= 15.0, 'F-A17 فونت ابزار نونوگرام (۱٫۰۵۶rem=۱۵٫۲px)', String(fs));
         const board = await page.evaluate(() => {
@@ -227,7 +227,7 @@ try {
       } else if (g.id === 'tangram') {
         await page.waitForSelector('.tangram-board, .tangram-stage, .tangram-piece', { timeout: 15000 }).catch(() => {});
         const mh = await minH(page, '.tangram-control-btn');
-        mark(mh !== null && mh >= 44, 'F-A18 دکمهٔ کنترل تانگرام ≥۴۴px', String(mh));
+        mark(mh !== null && mh >= 44, 'F-A18 دکمه کنترل تانگرام ≥۴۴px', String(mh));
         const fs = await fsz(page, '.tangram-badge');
         mark(fs !== null && fs >= 14.5, 'F-A17 فونت بَج تانگرام (۱٫۰۲۲rem=۱۴٫۷px)', String(fs));
       }
@@ -237,8 +237,8 @@ try {
     await page.close();
   }
 
-  mark(errors.length === 0, 'صفر خطای کنسول واقعی در همهٔ ناوبری‌ها', errors.slice(0, 3).join(' | '));
-  mark(notFound.length === 0, 'صفر دارایی ۴۰۴ در همهٔ ناوبری‌ها', notFound.slice(0, 4).join(' | '));
+  mark(errors.length === 0, 'صفر خطای کنسول واقعی در همه ناوبری‌ها', errors.slice(0, 3).join(' | '));
+  mark(notFound.length === 0, 'صفر دارایی ۴۰۴ در همه ناوبری‌ها', notFound.slice(0, 4).join(' | '));
   await browser.close();
 } catch (e) {
   mark(false, 'راه‌اندازی مرورگر/سرور', (e.message || '').slice(0, 200));

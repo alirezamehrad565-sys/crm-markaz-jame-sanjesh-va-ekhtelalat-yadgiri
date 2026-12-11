@@ -58,8 +58,8 @@ export function externalLinksView({ sync, cpLink, games, botUsername } = {}) {
   const st = syncStateView(sync?.state);
   const cloud = { short: st.short, badge: st.badge, note: st.label };
   const cp = cpLink?.configured
-    ? { short: 'متصل', badge: 'badge--success', note: `اتصال به شبکهٔ مراکز تنظیم شده — ${fa((cpLink.channels ?? []).length)} درگاه` }
-    : { short: 'مستقل', badge: 'badge--neutral', note: 'این مرکز مستقل است — اتصال به شبکهٔ مراکز تنظیم نشده' };
+    ? { short: 'متصل', badge: 'badge--success', note: `اتصال به شبکه مراکز تنظیم شده — ${fa((cpLink.channels ?? []).length)} درگاه` }
+    : { short: 'مستقل', badge: 'badge--neutral', note: 'این مرکز مستقل است — اتصال به شبکه مراکز تنظیم نشده' };
   const game = games?.ok
     ? { short: 'پاسخ می‌دهد', badge: 'badge--success', note: games.port ? `ورکر بازی‌ها سلامت است — پورت ${fa(games.port)}` : 'ورکر بازی‌ها سلامت است' }
     : { short: 'خاموش', badge: 'badge--neutral', note: 'بازی ابری تنظیم نشده یا پاسخ نمی‌دهد' };
@@ -68,7 +68,7 @@ export function externalLinksView({ sync, cpLink, games, botUsername } = {}) {
     : { short: 'نامشخص', badge: 'badge--neutral', note: 'نام کاربری بات بله دریافت نشد — کلید بات تنظیم نشده است' };
   const rows = [
     { title: 'مرکز ابری', ...cloud },
-    { title: 'شبکهٔ مراکز', ...cp },
+    { title: 'شبکه مراکز', ...cp },
     { title: 'بازی ابری', ...game },
     { title: 'بات بله', ...bot }
   ];
@@ -79,7 +79,7 @@ export function externalLinksView({ sync, cpLink, games, botUsername } = {}) {
     el('div', { class: 'card__body--flush' },
       el('div', { class: 'card__body' },
         el('p', { class: 'hint-text', style: { whiteSpace: 'normal' } },
-          'یک نگاه به همهٔ پیوندهای بیرونی سامانه — ابر، شبکهٔ مراکز، بازی و بات بله، همه با یک واژگان.')),
+          'یک نگاه به همه پیوندهای بیرونی سامانه — ابر، شبکه مراکز، بازی و بات بله، همه با یک واژگان.')),
       ...rows.map((r) => el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
           el('div', { class: 'cell-main' }, r.title),
@@ -121,7 +121,7 @@ export function versionNumbersView(version) {
   const client = typeof version.client === 'string' && version.client ? version.client : null;
   const center = typeof version.center === 'string' && version.center ? version.center : null;
   if (client === null && center === null) return null;
-  return `نسخهٔ نود ${client ?? '—'} · حداقل نسخهٔ مرکز ${center ?? '—'}`;
+  return `نسخه نود ${client ?? '—'} · حداقل نسخه مرکز ${center ?? '—'}`;
 }
 
 export function versionIncompatView(version) {
@@ -138,7 +138,7 @@ export function reconciliationView(recon, nowMs = Date.now()) {
   const age = nowMs - atMs;
   if (age > RECONCILE_WINDOW_MS || age < -60_000) return null;
   const diffs = Number(recon.differences);
-  if (recon.ok === true && diffs === 0) return { tone: 'ok', message: 'آشتی‌ساز: همهٔ دامنه‌ها هم‌شمار' };
+  if (recon.ok === true && diffs === 0) return { tone: 'ok', message: 'آشتی‌ساز: همه دامنه‌ها هم‌شمار' };
   if (recon.ok === false) {
     const k = Number.isFinite(diffs) && diffs > 0 ? diffs : null;
     return {
@@ -234,7 +234,7 @@ function syncSection(sync, syncError) {
       syncError
         ? el('div', { class: 'card__body' },
             el('p', { class: 'hint-text' },
-              `وضعیت هم‌گامی نامشخص — خواندن اطلاعات وضعیت ناموفق بود: ${syncError?.message ?? 'خطای نامشخص'}؛ بقیهٔ پنل سالم است.`))
+              `وضعیت هم‌گامی نامشخص — خواندن اطلاعات وضعیت ناموفق بود: ${syncError?.message ?? 'خطای نامشخص'}؛ بقیه پنل سالم است.`))
         : !sync
           ? el('div', { class: 'card__body' },
               el('p', { class: 'hint-text' },
@@ -362,7 +362,7 @@ export function installEngineWatchdogBanner() {
         await listen('engine:down', (ev) => {
           const attempts = ev?.payload?.attempts;
           const n = Number.isFinite(Number(attempts)) && Number(attempts) > 0 ? fa(Math.round(Number(attempts))) : null;
-          showEngineBanner('danger', `موتور پاسخ نمی‌دهد${n ? ` — پس از ${n} تلاش` : ''} — صفحهٔ بوت را باز کنید`, false);
+          showEngineBanner('danger', `موتور پاسخ نمی‌دهد${n ? ` — پس از ${n} تلاش` : ''} — صفحه بوت را باز کنید`, false);
         });
         await listen('engine:degraded', (ev) => {
           const msg = typeof ev?.payload?.message === 'string' && ev.payload.message
@@ -410,7 +410,7 @@ export function engineSignalView(data) {
   const version = typeof data?.version === 'string' && data.version ? data.version : null;
   const games = data?.games && typeof data.games === 'object' ? data.games : null;
   const parts = [];
-  if (version) parts.push(`نسخهٔ ${version}`);
+  if (version) parts.push(`نسخه ${version}`);
   if (games && games.ok === false) parts.push('بخش بازی‌ها در دسترس نیست');
   if (!dbOk) parts.unshift('پایگاه محلی پاسخ نمی‌دهد');
   let tone = dbOk ? 'ok' : 'error';
@@ -432,7 +432,7 @@ export function centerSignalView(sync, nowMs = Date.now()) {
     const lastOk = newestIso(sync.last_push_ok_at, sync.last_pull_ok_at);
     const ms = isoMsOf(lastOk);
     const age = ms !== null ? ` · آخرین هم‌گامی ${ageHuman(Math.max(0, Math.round((nowMs - ms) / 1000)))}` : '';
-    return { tone: 'ok', label: 'در دسترس', detail: `${centerV ? `نسخهٔ مرکز ${centerV}` : 'نسخهٔ مرکز هنوز دیده نشده'}${age}` };
+    return { tone: 'ok', label: 'در دسترس', detail: `${centerV ? `نسخه مرکز ${centerV}` : 'نسخه مرکز هنوز دیده نشده'}${age}` };
   }
   if (sync.state === 'error') {
     const kindText = syncErrorKindView(sync.last_error?.kind);
@@ -458,21 +458,21 @@ export function syncLagSignalView(sync) {
     return { tone: 'warn', label: `${fa(pendingSafe)} رکورد در انتظار`, detail: 'محفوظ است — با وصل شدن خط ارسال می‌شود' };
   }
   if (sync.state === 'synced') {
-    return { tone: 'ok', label: 'بی‌عقب‌ماندگی', detail: 'همهٔ ثبت‌ها به مرکز رسیده‌اند' };
+    return { tone: 'ok', label: 'بی‌عقب‌ماندگی', detail: 'همه ثبت‌ها به مرکز رسیده‌اند' };
   }
   return { tone: 'warn', label: 'خارج از خط', detail: 'ثبت‌های محلی صف شده‌اند — هیچ چیز گم نمی‌شود' };
 }
 
 export function quotaSignalView(quota) {
   if (!quota || typeof quota !== 'object') {
-    return { tone: 'unknown', label: 'دریافت نشد', detail: 'اطلاعات سهمیهٔ مرکز فعلاً در دسترس نیست — با اتصال شبکه دوباره بررسی کنید' };
+    return { tone: 'unknown', label: 'دریافت نشد', detail: 'اطلاعات سهمیه مرکز فعلاً در دسترس نیست — با اتصال شبکه دوباره بررسی کنید' };
   }
   const level = typeof quota.level === 'string' ? quota.level : '';
   const pct = quota.percent && typeof quota.percent === 'object' ? quota.percent.requests : null;
   const pctText = pct != null ? ` · درخواست‌ها ${pctNum(pct)}٪` : '';
   if (level === 'danger') return { tone: 'error', label: 'سقف رد شده', detail: 'پلن Workers Paid سقف روزانه را عملاً برمی‌دارد' + pctText };
-  if (level === 'warn') return { tone: 'warn', label: 'نزدیک سقف', detail: 'مصرف روزانهٔ رایگان کلادفلر نزدیک اتمام است' + pctText };
-  return { tone: 'ok', label: 'زیر سقف', detail: 'مصرف روزانه در محدودهٔ امن است' + pctText };
+  if (level === 'warn') return { tone: 'warn', label: 'نزدیک سقف', detail: 'مصرف روزانه رایگان کلادفلر نزدیک اتمام است' + pctText };
+  return { tone: 'ok', label: 'زیر سقف', detail: 'مصرف روزانه در محدوده امن است' + pctText };
 }
 
 const BACKUP_OK_DAYS = 7;
@@ -533,7 +533,7 @@ export function serverDiagnosticsText(status) {
   const games = Number(s?.gamesPort);
   return [
     'اطلاعات عیب‌یابی — سرور محلی مرکز جامع',
-    `نسخهٔ اپ: ${typeof s?.appVersion === 'string' && s.appVersion ? s.appVersion : '—'}`,
+    `نسخه اپ: ${typeof s?.appVersion === 'string' && s.appVersion ? s.appVersion : '—'}`,
     `وضعیت FSM: ${typeof s?.state === 'string' && s.state ? s.state : 'نامشخص'} — ${view.label}`,
     `دلیل ناتمامی: ${s?.state === 'Degraded' ? degradedReasonView(s?.degradedReason) : '—'}`,
     `پورت‌ها: اصلی ${Number.isFinite(port) && port > 0 ? port : '—'} · بازی‌ها ${Number.isFinite(games) && games > 0 ? games : '—'}`,
@@ -601,7 +601,7 @@ export function engineAppVersionGapView(engineVersion, appVersion) {
   return {
     engineVersion: ev,
     appVersion: av,
-    text: `موتور محلی (${ev}) قدیمی‌تر از برنامهٔ نمایش (${av}) است — آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود؛ اگر نصب گفت فایل اشغال است، برنامه را کامل ببندید و نصب را دوباره اجرا کنید.`
+    text: `موتور محلی (${ev}) قدیمی‌تر از برنامه نمایش (${av}) است — آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود؛ اگر نصب گفت فایل اشغال است، برنامه را کامل ببندید و نصب را دوباره اجرا کنید.`
   };
 }
 
@@ -675,7 +675,7 @@ export function makeServerCardPaint(body, ctx = {}) {
           el('div', { class: 'cell-sub' },
             status
               ? `${portLine} · آخرین رویداد: ${unixAgeView(status?.lastEventAtUnix)}`
-              : 'وضعیت هنوز از پوستهٔ برنامه نرسیده — با بازخوانی ۳۰ثانیه‌ای خودکار پُر می‌شود')
+              : 'وضعیت هنوز از پوسته برنامه نرسیده — با بازخوانی ۳۰ثانیه‌ای خودکار پُر می‌شود')
         ),
         el('div', { class: 'ob-row__side' },
           el('span', { class: `badge ${view.badge}` }, typeof status?.state === 'string' && status.state ? status.state : '—')
@@ -687,7 +687,7 @@ export function makeServerCardPaint(body, ctx = {}) {
       ...(ctx.stepsRow ? [ctx.stepsRow] : []),
       el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
-          el('div', { class: 'cell-main' }, 'نسخهٔ اپ · آخرین بوت'),
+          el('div', { class: 'cell-main' }, 'نسخه اپ · آخرین بوت'),
           el('div', { class: 'cell-sub' },
             `${typeof status?.appVersion === 'string' && status.appVersion ? status.appVersion : '—'} · ${unixJalaliView(status?.startedAtUnix)}`)
         )
@@ -695,9 +695,9 @@ export function makeServerCardPaint(body, ctx = {}) {
       el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__side' },
           el('button', { class: 'btn btn--primary', type: 'button', onclick: (e) => void ctx.engineRestartAction(e.currentTarget) }, 'راه‌اندازی دوباره'),
-          el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.openDataDirAction(e.currentTarget) }, 'بازکردن پوشهٔ داده'),
+          el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.openDataDirAction(e.currentTarget) }, 'بازکردن پوشه داده'),
           el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.copyDiagAction(e.currentTarget) }, 'کپی اطلاعات عیب‌یابی'),
-          el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.checkUpdatesAction(e.currentTarget) }, 'بررسی نسخهٔ تازه')
+          el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.checkUpdatesAction(e.currentTarget) }, 'بررسی نسخه تازه')
         )
       ),
       ...(typeof ctx.updaterState === 'function' && ctx.updaterState() ? [updaterRowView(ctx.updaterState(), ctx)] : []),
@@ -716,7 +716,7 @@ export function updateCheckView(res) {
   if (r.state === 'available') {
     return {
       badge: 'badge--warning',
-      label: `نسخهٔ تازه موجود است: ${typeof r.version === 'string' && r.version ? r.version : '—'}`,
+      label: `نسخه تازه موجود است: ${typeof r.version === 'string' && r.version ? r.version : '—'}`,
       sub: typeof r.notes === 'string' && r.notes.trim() ? r.notes.trim().slice(0, 160) : '',
       download: true
     };
@@ -725,7 +725,7 @@ export function updateCheckView(res) {
     return { badge: 'badge--neutral', label: typeof r.message === 'string' && r.message ? r.message : 'بررسی نشد — آفلاین؟ بعداً دوباره', sub: '', download: false };
   }
   if (r.state === 'latest') {
-    return { badge: 'badge--success', label: 'به‌روز است — نسخهٔ نصب‌شده جدیدترین ریلیز است', sub: '', download: false };
+    return { badge: 'badge--success', label: 'به‌روز است — نسخه نصب‌شده جدیدترین ریلیز است', sub: '', download: false };
   }
   return { badge: 'badge--neutral', label: 'وضعیت نامشخص', sub: '', download: false };
 }
@@ -746,7 +746,7 @@ function updaterRowView(state, ctx) {
   );
 }
 
-const UPDATER_BACKUP_HINT = 'پیش از نصب نسخهٔ تازه، از کارت «۵ — کارهای اضطراری» یک «پشتیبان فوری» بگیرید.';
+const UPDATER_BACKUP_HINT = 'پیش از نصب نسخه تازه، از کارت «۵ — کارهای اضطراری» یک «پشتیبان فوری» بگیرید.';
 
 export function makeCloudCardPaint(body, ctx = {}) {
   const { setupToggleBtn, advancedToggleBtn, advancedBody, resultLine } = ctx;
@@ -808,9 +808,9 @@ export function makeCloudCardPaint(body, ctx = {}) {
     const adv = cloudAdvancedView(status);
     advancedBody.replaceChildren(
       ...(vm.configured ? [
-        infoRow('نسخهٔ ساختار اطلاعات', adv.schemaText ?? '—'),
+        infoRow('نسخه ساختار اطلاعات', adv.schemaText ?? '—'),
         infoRow('تعارض اطلاعات', adv.conflictsText ?? '—'),
-        infoRow('تاریخچهٔ خطاها', adv.errorText ?? 'خطایی ثبت نشده است'),
+        infoRow('تاریخچه خطاها', adv.errorText ?? 'خطایی ثبت نشده است'),
         infoRow('آدرس مرکز ابری · دستگاه', el('span', { style: { direction: 'ltr', unicodeBidi: 'plaintext' } }, `${vm.urlText ?? '—'} · ${vm.deviceIdText ?? '—'}`)),
         infoRow('کلید اتصال', vm.secretPresent ? 'تنظیم شده' : '—')
       ] : []),
@@ -871,7 +871,7 @@ export function cloudSyncStateView(status) {
   if (status.configured !== true) {
     out = { badge: 'badge--neutral', dot: 'dot--neutral', label: 'اتصال ابری تنظیم نشده' };
   } else if (status.schema_match === false) {
-    out = { badge: 'badge--error', dot: 'dot--error', label: 'نسخهٔ ساختار اطلاعات متفاوت است — به‌روزرسانی لازم است' };
+    out = { badge: 'badge--error', dot: 'dot--error', label: 'نسخه ساختار اطلاعات متفاوت است — به‌روزرسانی لازم است' };
   } else if (status.running === true) {
     out = { badge: 'badge--warning', dot: 'dot--warning', label: 'هم‌گامی در جریان…' };
   } else {
@@ -1017,15 +1017,15 @@ export function cloudAdvancedView(status) {
   const s = status && typeof status === 'object' ? status : null;
   if (!s || s.configured !== true) return { schemaText: null, conflictsText: null, errorText: null };
   const schemaText = s.schema_match === true
-    ? 'نسخهٔ ساختار اطلاعات: یکسان است'
+    ? 'نسخه ساختار اطلاعات: یکسان است'
     : s.schema_match === false
-      ? 'نسخهٔ ساختار اطلاعات: متفاوت است — با به‌روزرسانی برنامه هم‌خوان می‌شود'
+      ? 'نسخه ساختار اطلاعات: متفاوت است — با به‌روزرسانی برنامه هم‌خوان می‌شود'
       : null;
   const conflicts = Number(s.conflicts_total);
   const conflictsText = Number.isFinite(conflicts) && conflicts >= 0
     ? (conflicts > 0
-        ? `${fa(Math.round(conflicts))} رکورد دو نسخه‌ای شدند — نسخهٔ قدیمی‌تر به‌عنوان مرجع است و نسخهٔ دیگر امن ذخیره شده`
-        : 'بدون تعارض — همهٔ رکوردها یک نسخه دارند')
+        ? `${fa(Math.round(conflicts))} رکورد دو نسخه‌ای شدند — نسخه قدیمی‌تر به‌عنوان مرجع است و نسخه دیگر امن ذخیره شده`
+        : 'بدون تعارض — همه رکوردها یک نسخه دارند')
     : null;
   const ls = s.last_sync && typeof s.last_sync === 'object' ? s.last_sync : null;
   let errorText = null;
@@ -1135,9 +1135,9 @@ const GUIDE_SECTIONS = [
   {
     title: 'روز اول — سه قدم',
     lines: [
-      '۱) نصب روی هر رایانهٔ شعبه: فایل نصب را اجرا کنید و «نصب» را بزنید — بقیه‌اش خودکار است.',
-      'اگر پیام «آنتی‌ویروس مانع شد» دیدید: «مشاهدهٔ راهنما» را بزنید و همان ۴ قدم تصویری را انجام دهید؛ به آنتی‌ویروس بگویید پوشهٔ نصب «مطمئن» است.',
-      '۲) ساختن مرکز مشترک (فقط یک‌بار، روی رایانهٔ ستاد): بخش «مرکز» ← نصب‌و‌راه‌اندازی مرکز؛ حساب رایگان کلادفلر و کلید کلادفلر لازم است. اگر وسطش اینترنت قطع شد، «تلاش دوباره» بی‌خطر است.',
+      '۱) نصب روی هر رایانه شعبه: فایل نصب را اجرا کنید و «نصب» را بزنید — بقیه‌اش خودکار است.',
+      'اگر پیام «آنتی‌ویروس مانع شد» دیدید: «مشاهده راهنما» را بزنید و همان ۴ قدم تصویری را انجام دهید؛ به آنتی‌ویروس بگویید پوشه نصب «مطمئن» است.',
+      '۲) ساختن مرکز مشترک (فقط یک‌بار، روی رایانه ستاد): بخش «مرکز» ← نصب‌و‌راه‌اندازی مرکز؛ حساب رایگان کلادفلر و کلید کلادفلر لازم است. اگر وسطش اینترنت قطع شد، «تلاش دوباره» بی‌خطر است.',
       '۳) دیدن وضعیت: «پنل سلامت» را باز کنید — هدف این است که پنج چراغ سبز باشد: موتور محلی، مرکز، سینک، سهمیه، پشتیبان.'
     ]
   },
@@ -1145,7 +1145,7 @@ const GUIDE_SECTIONS = [
     title: 'کارهای روزانه — کمتر از یک دقیقه',
     lines: [
       'صبح یک نگاه به پنل سلامت: همه سبز؟ تمام.',
-      'هفته‌ای یک‌بار پشتیبان بگیرید و فایل را روی فلش یا حافظهٔ جدا نگه دارید — نه روی همان رایانه، نه در ایمیل/پیام‌رسان عمومی (داخلش اطلاعات مراجعین است).',
+      'هفته‌ای یک‌بار پشتیبان بگیرید و فایل را روی فلش یا حافظه جدا نگه دارید — نه روی همان رایانه، نه در ایمیل/پیام‌رسان عمومی (داخلش اطلاعات مراجعین است).',
       'ماهی یک‌بار: سطر drill عملیاتی و آزمون بازیابی باید سبز باشد؛ اگر سرخ شد، به پشتیبانی بگویید.',
       'چیزی نصب یا پاک نکنید؛ به‌روزرسانی را فقط از پیام خودِ برنامه انجام دهید — اول ستاد، بعد شعبه‌ها.'
     ]
@@ -1153,12 +1153,12 @@ const GUIDE_SECTIONS = [
   {
     title: 'اگر مشکلی پیش آمد — جدول یاری',
     lines: [
-      'چراغ «موتور محلی» قرمز ماند؟ چند لحظه صبر کنید؛ بعد از دو دقیقه دکمهٔ «راه‌اندازی دوبارهٔ سامانه» را بزنید.',
+      'چراغ «موتور محلی» قرمز ماند؟ چند لحظه صبر کنید؛ بعد از دو دقیقه دکمه «راه‌اندازی دوباره سامانه» را بزنید.',
       'چراغ «مرکز» قرمز؟ اینترنت را چک کنید؛ اگر اینترنت سالم است مشکل از کلادفلر است — داده‌ها امن‌اند، چند ساعت بعد چک کنید.',
       'بنر «N رکورد در انتظار — محفوظ است»؟ هیچ کاری نکنید؛ با وصل شدن اینترنت خودش می‌فرستد.',
       '«ساعت این دستگاه تنظیم نیست»؟ ساعت ویندوز را روی «تنظیم خودکار زمان» بگذارید.',
       'چراغ «مصرف سهمیه» زرد/قرمز؟ به پشتیبانی بگویید «سهمیه زرد/قرمز شده» — احتمالاً باید پلن ۵ دلاری فعال شود.',
-      'پیام «اول مرکز را ارتقا دهید»؟ روی رایانهٔ ستاد اول برنامه را به‌روز کنید، بعد برگردید.',
+      'پیام «اول مرکز را ارتقا دهید»؟ روی رایانه ستاد اول برنامه را به‌روز کنید، بعد برگردید.',
       'هیچ‌کدام؟ «دریافت گزارش خطا (zip)» را بزنید و فایل را برای پشتیبانی بفرستید.'
     ]
   },
@@ -1166,31 +1166,31 @@ const GUIDE_SECTIONS = [
     title: 'کی زنگ بزنید و چه بگویید',
     lines: [
       'زنگ بزنید اگر: چراغی بیش از یک ساعت قرمز ماند · بازیابی سرخ شد · چیزی از دست رفت · پیامی دیدید که در جدول یاری نیست.',
-      'چهار چیز را آماده کنید: نسخهٔ برنامه (پایین همین پنل) · عکس از پنل سلامت · فایل گزارش خطا · یک جمله از «چه کاری می‌کردید و چه دیدید».'
+      'چهار چیز را آماده کنید: نسخه برنامه (پایین همین پنل) · عکس از پنل سلامت · فایل گزارش خطا · یک جمله از «چه کاری می‌کردید و چه دیدید».'
     ]
   },
   {
     title: 'این کارها را نکنید',
     lines: [
-      'پوشهٔ نصب یا فایل‌های سامانه را جابه‌جا، پاک یا تغییر نام ندهید.',
+      'پوشه نصب یا فایل‌های سامانه را جابه‌جا، پاک یا تغییر نام ندهید.',
       'فایل پشتیبان را در ایمیل/پیام‌رسان عمومی نفرستید و روی همان رایانه نگه ندارید.',
-      'چند نسخهٔ موازی نصب نکنید؛ آنتی‌ویروس را کامل خاموش نکنید — فقط استثنای پوشهٔ نصب را اضافه کنید.',
+      'چند نسخه موازی نصب نکنید؛ آنتی‌ویروس را کامل خاموش نکنید — فقط استثنای پوشه نصب را اضافه کنید.',
       'اطلاعات ورود مدیر را در گروه‌ها نفرستید؛ اگر مشکوک شدید رمز را عوض کنید.'
     ]
   },
   {
-    title: 'چند جملهٔ امنیت خاطر',
+    title: 'چند جمله امنیت خاطر',
     lines: [
       'برق رفت؟ ثبت‌های شما با سیستم امن‌نگه‌داری محفوظ‌اند و برنامه در اجرای بعدی خودش را ترمیم می‌کند.',
       'اینترنت یک هفته نیامد؟ شعبه‌ها محلی کامل کار می‌کنند؛ همه‌چیز صف می‌شود و بعد از وصل شدن یک‌جا می‌رود — چیزی گم نمی‌شود و چیزی دوبله ثبت نمی‌شود.',
-      'رایانهٔ ستاد سوخت؟ مرکز روی کلادفلر است و تاریخچهٔ خودش را نگه می‌دارد؛ ستاد فقط «کلید کنترل» است و با نصب دوباره برمی‌گردد.'
+      'رایانه ستاد سوخت؟ مرکز روی کلادفلر است و تاریخچه خودش را نگه می‌دارد؛ ستاد فقط «کلید کنترل» است و با نصب دوباره برمی‌گردد.'
     ]
   },
   {
-    title: 'واژه‌نامهٔ کوتاه',
+    title: 'واژه‌نامه کوتاه',
     lines: [
-      'موتور محلی: سرویس پشت‌صحنهٔ همین رایانه · مرکز: دستگاه اشتراک دادهٔ بین شعبه‌ها روی کلادفلر.',
-      'سینک: رفت‌وآمد خودکار داده بین شعبه‌ها و مرکز · پشتیبان: عکس لحظه‌ای از همهٔ داده‌ها برای روز نیاز.',
+      'موتور محلی: سرویس پشت‌صحنه همین رایانه · مرکز: دستگاه اشتراک داده بین شعبه‌ها روی کلادفلر.',
+      'سینک: رفت‌وآمد خودکار داده بین شعبه‌ها و مرکز · پشتیبان: عکس لحظه‌ای از همه داده‌ها برای روز نیاز.',
       'سهمیه: سقف رایگان کلادفلر برای مصرف روزانه · کلید کلادفلر: کلید مجوزی که کلادفلر برای نصب مرکز می‌خواهد.',
       'واچ‌داگ: نگهبان خودکار؛ اگر سرویس داخلی بمیرد، دوباره راهش می‌اندازد.'
     ]
@@ -1290,7 +1290,7 @@ export async function renderHealthPanel(outlet) {
   async function restartAction(btn, { title, message, resultLine } = {}) {
     await lockBtn(btn, async () => {
       const okGo = await confirmModal({
-        title: title ?? 'راه‌اندازی دوبارهٔ سامانه',
+        title: title ?? 'راه‌اندازی دوباره سامانه',
         message: message ?? 'سامانه چند ثانیه در دسترس نیست و بعد خودش بالا می‌آید؛ ثبت‌های باز شما محفوظ می‌ماند. راه‌اندازی دوباره انجام شود؟',
         confirmLabel: 'راه‌اندازی دوباره',
         danger: true
@@ -1317,8 +1317,8 @@ export async function renderHealthPanel(outlet) {
         const { blob, filename } = await api.downloadBlob('/api/backup/download');
         saveBlob(blob, filename || fallbackBackupName());
         try { localStorage.setItem('cs.lastBackupAt', new Date().toISOString()); } catch {}
-        toast('پشتیبان فوری دریافت شد — فایل را روی حافظهٔ جدا (نه همین رایانه) نگه دارید', 'success');
-        setResult(resultLine, 'پشتیبان فوری دریافت شد — روی حافظهٔ جدا نگه دارید', 'ok');
+        toast('پشتیبان فوری دریافت شد — فایل را روی حافظه جدا (نه همین رایانه) نگه دارید', 'success');
+        setResult(resultLine, 'پشتیبان فوری دریافت شد — روی حافظه جدا نگه دارید', 'ok');
       } catch (err) {
         toastError(err);
         setResult(resultLine, `دریافت پشتیبان ناموفق بود: ${err?.message ?? 'خطای نامشخص'}`, 'error');
@@ -1378,7 +1378,7 @@ export async function renderHealthPanel(outlet) {
     http_error: 'خطای مرکز',
     network_error: 'قطع شبکه',
     ingest_error: 'خطای استقرار در موتور محلی',
-    push_failed: 'ارسال ناموفق — ادامهٔ خودکار'
+    push_failed: 'ارسال ناموفق — ادامه خودکار'
   };
   async function syncCatchupAction(btn, resultLine) {
     await lockBtn(btn, async () => {
@@ -1407,10 +1407,10 @@ export async function renderHealthPanel(outlet) {
           const done = catchup.pull_done && catchup.push_done;
           const text = done
             ? `جبران کامل شد — ${fa(Number(catchup.items_pulled) || 0)} دریافت · ${fa(Number(catchup.items_pushed) || 0)} ارسال`
-            : `جبران بخشی رفت — ${fa(Number(catchup.items_pulled) || 0)} دریافت · ${fa(Number(catchup.items_pushed) || 0)} ارسال؛ ادامهٔ خودکار از همان نقطه`;
+            : `جبران بخشی رفت — ${fa(Number(catchup.items_pulled) || 0)} دریافت · ${fa(Number(catchup.items_pushed) || 0)} ارسال؛ ادامه خودکار از همان نقطه`;
           setResult(resultLine, text, done ? 'ok' : 'warn');
         } else {
-          setResult(resultLine, `جبران ناتمام: ${head} — رکوردها محفوظ‌اند و دورهٔ بعد ادامه می‌دهد`, 'warn');
+          setResult(resultLine, `جبران ناتمام: ${head} — رکوردها محفوظ‌اند و دوره بعد ادامه می‌دهد`, 'warn');
         }
       } catch (err) {
         setResult(resultLine, `جبران دوباره ممکن نشد: ${err?.message ?? 'خطای نامشخص'}`, 'error');
@@ -1459,21 +1459,21 @@ export async function renderHealthPanel(outlet) {
 
   function oneGlanceSection(data, sync, quota, lastBackupAt) {
     const cards = [
-      { title: 'موتور محلی', view: engineSignalView(data), actionLabel: 'راه‌اندازی دوبارهٔ موتور', onAction: (btn, line) => restartAction(btn, {
-          title: 'راه‌اندازی دوبارهٔ موتور',
+      { title: 'موتور محلی', view: engineSignalView(data), actionLabel: 'راه‌اندازی دوباره موتور', onAction: (btn, line) => restartAction(btn, {
+          title: 'راه‌اندازی دوباره موتور',
           message: 'موتور محلی چند ثانیه خاموش می‌شود و خودش بالا می‌آید؛ ثبت‌های باز محفوظ می‌ماند. راه‌اندازی دوباره انجام شود؟',
           resultLine: line
         }) },
       { title: 'مرکز', view: centerSignalView(sync), actionLabel: 'آزمایش اتصال', onAction: centerPingAction },
       { title: 'هم‌گامی', view: syncLagSignalView(sync), actionLabel: 'جبران دوباره', onAction: syncCatchupAction },
-      { title: 'سهمیهٔ مرکز', view: quotaSignalView(quota), actionLabel: 'بازخوانی سهمیه', onAction: quotaRefetchAction },
+      { title: 'سهمیه مرکز', view: quotaSignalView(quota), actionLabel: 'بازخوانی سهمیه', onAction: quotaRefetchAction },
       { title: 'پشتیبان', view: backupSignalView(lastBackupAt), actionLabel: 'دریافت پشتیبان', onAction: backupDownloadAction }
     ];
     return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
       el('div', { class: 'card__head' },
         el('h3', { style: { margin: 0 } }, '۱ — چراغ‌های وضعیت'),
         el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } },
-          'پنج چراغ: موتور محلی، مرکز، هم‌گامی، سهمیهٔ مرکز، پشتیبان — سبز یعنی سالم، زرد یعنی ناتمام ولی بی‌خطر، قرمز یعنی نیاز به اقدام. هر چراغ دکمهٔ اقدام خودش را دارد؛ نتیجهٔ هر اقدام زیر همان کارت می‌آید.')
+          'پنج چراغ: موتور محلی، مرکز، هم‌گامی، سهمیه مرکز، پشتیبان — سبز یعنی سالم، زرد یعنی ناتمام ولی بی‌خطر، قرمز یعنی نیاز به اقدام. هر چراغ دکمه اقدام خودش را دارد؛ نتیجه هر اقدام زیر همان کارت می‌آید.')
       ),
       el('div', { class: 'card__body', style: { display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' } },
         cards.map((c) => signalCardEl(c))
@@ -1508,7 +1508,7 @@ export async function renderHealthPanel(outlet) {
         el('div', { class: 'card__body--flush' },
           el('div', { class: 'card__body' },
             el('p', { class: 'hint-text', style: { whiteSpace: 'normal' } },
-              'حالت وب — سرور خارجی: این نسخه بدون پوستهٔ میز اجرا شده و فرمان‌های موتور محلی (engine_status / engine_restart) در دسترس نیستند؛ سلامت موتور همین‌جا از کارت «موتور محلی» بالای پنل خوانده می‌شود.'),
+              'حالت وب — سرور خارجی: این نسخه بدون پوسته میز اجرا شده و فرمان‌های موتور محلی (engine_status / engine_restart) در دسترس نیستند؛ سلامت موتور همین‌جا از کارت «موتور محلی» بالای پنل خوانده می‌شود.'),
             serverAddressRow(webAddr)
           ),
           gamesRow,
@@ -1525,7 +1525,7 @@ export async function renderHealthPanel(outlet) {
         el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
           el('h3', { style: { margin: 0 } }, '۲ — سرور محلی روی شبکه'),
           el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } },
-            'وضعیت زندهٔ سرور محلی و نشانی واقعی آن روی شبکه — پورت‌ها از همین بوت؛ هر ۳۰ ثانیه و با هر رویداد پوسته تازه می‌شود. موبایلِ همان وای‌فای نشانی «موبایل» را باز می‌کند.')
+            'وضعیت زنده سرور محلی و نشانی واقعی آن روی شبکه — پورت‌ها از همین بوت؛ هر ۳۰ ثانیه و با هر رویداد پوسته تازه می‌شود. موبایلِ همان وای‌فای نشانی «موبایل» را باز می‌کند.')
         )
       ),
       body
@@ -1534,7 +1534,7 @@ export async function renderHealthPanel(outlet) {
     async function engineRestartAction(btn) {
       await lockBtn(btn, async () => {
         const okGo = await confirmModal({
-          title: 'راه‌اندازی دوبارهٔ موتور محلی',
+          title: 'راه‌اندازی دوباره موتور محلی',
           message: 'موتور محلی چند ثانیه خاموش می‌شود و خودش بالا می‌آید؛ ثبت‌های باز شما محفوظ می‌ماند. راه‌اندازی دوباره انجام شود؟',
           confirmLabel: 'راه‌اندازی دوباره',
           danger: true
@@ -1546,7 +1546,7 @@ export async function renderHealthPanel(outlet) {
           toast(text, 'success');
           setResult(resultLine, text, 'warn');
         } else if (out.reason === 'no-tauri-channel') {
-          setResult(resultLine, 'پوستهٔ میز در دسترس نیست — فرمان راه‌اندازی دوباره اجرا نشد', 'error');
+          setResult(resultLine, 'پوسته میز در دسترس نیست — فرمان راه‌اندازی دوباره اجرا نشد', 'error');
         } else {
           toastError(new Error(out.reason));
           setResult(resultLine, `راه‌اندازی دوباره انجام نشد: ${out.reason ?? 'خطای نامشخص'}`, 'error');
@@ -1558,11 +1558,11 @@ export async function renderHealthPanel(outlet) {
       await lockBtn(btn, async () => {
         const out = await engineInvoke('open_data_dir');
         if (out.ok) {
-          setResult(resultLine, 'پوشهٔ داده در مدیریت فایل ویندوز باز شد', 'ok');
+          setResult(resultLine, 'پوشه داده در مدیریت فایل ویندوز باز شد', 'ok');
         } else if (out.reason === 'no-tauri-channel') {
-          setResult(resultLine, 'پوستهٔ میز در دسترس نیست — بازکردن پوشهٔ داده اجرا نشد', 'error');
+          setResult(resultLine, 'پوسته میز در دسترس نیست — بازکردن پوشه داده اجرا نشد', 'error');
         } else {
-          setResult(resultLine, `بازکردن پوشهٔ داده ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`, 'error');
+          setResult(resultLine, `بازکردن پوشه داده ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`, 'error');
         }
       });
     }
@@ -1586,12 +1586,12 @@ export async function renderHealthPanel(outlet) {
         if (out.ok) {
           updaterState = updateCheckView(out.value);
           paint(lastServerStatus(), false);
-          if (updaterState.download) toast(`نسخهٔ تازه ${out.value?.version ?? ''} موجود است — نصاب از مرورگر`, 'warn');
+          if (updaterState.download) toast(`نسخه تازه ${out.value?.version ?? ''} موجود است — نصاب از مرورگر`, 'warn');
           else if (updaterState.badge === 'badge--success') toast('برنامه به‌روز است', 'success');
         } else if (out.reason === 'no-tauri-channel') {
-          setResult(resultLine, 'بررسی نسخهٔ تازه فقط در برنامهٔ دسکتاپ (پوستهٔ میز) کار می‌کند — در حالت وب از صفحهٔ ریلیز گیت‌هاب استفاده کنید', 'error');
+          setResult(resultLine, 'بررسی نسخه تازه فقط در برنامه دسکتاپ (پوسته میز) کار می‌کند — در حالت وب از صفحه ریلیز گیت‌هاب استفاده کنید', 'error');
         } else {
-          setResult(resultLine, `بررسی نسخهٔ تازه ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`, 'error');
+          setResult(resultLine, `بررسی نسخه تازه ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`, 'error');
         }
       });
     }
@@ -1599,9 +1599,9 @@ export async function renderHealthPanel(outlet) {
       await lockBtn(btn, async () => {
         const out = await engineInvoke('open_release_page');
         if (out.ok) {
-          setResult(resultLine, 'صفحهٔ ریلیز گیت‌هاب در مرورگر باز شد — نصاب را دانلود و اجرا کنید', 'ok');
+          setResult(resultLine, 'صفحه ریلیز گیت‌هاب در مرورگر باز شد — نصاب را دانلود و اجرا کنید', 'ok');
         } else if (out.reason === 'no-tauri-channel') {
-          setResult(resultLine, 'پوستهٔ میز در دسترس نیست — آدرس ریلیز را دستی باز کنید', 'error');
+          setResult(resultLine, 'پوسته میز در دسترس نیست — آدرس ریلیز را دستی باز کنید', 'error');
         } else {
           setResult(resultLine, `بازکردن مرورگر ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`, 'error');
         }
@@ -1641,7 +1641,7 @@ export async function renderHealthPanel(outlet) {
         el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
           el('h3', { style: { margin: 0 } }, '۳ — سایت ابری (کلادفلر)'),
           el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } },
-            'با کلید کلادفلر، سرور مرکزی روی حساب خودتان ساخته می‌شود: پایگاه D1 + ورکر markaz-central + دامنهٔ workers.dev — و همین دستگاه با آن اطلاعات رد و بدل می‌کند. «دریافت اطلاعات» تازه‌ها را از ابر می‌گیرد و «ارسال اطلاعات» کارهای این دستگاه را می‌فرستد؛ وضعیت هر ۳۰ ثانیه تازه می‌شود.')
+            'با کلید کلادفلر، سرور مرکزی روی حساب خودتان ساخته می‌شود: پایگاه D1 + ورکر markaz-central + دامنه workers.dev — و همین دستگاه با آن اطلاعات رد و بدل می‌کند. «دریافت اطلاعات» تازه‌ها را از ابر می‌گیرد و «ارسال اطلاعات» کارهای این دستگاه را می‌فرستد؛ وضعیت هر ۳۰ ثانیه تازه می‌شود.')
         )
       ),
       body,
@@ -1692,7 +1692,7 @@ export async function renderHealthPanel(outlet) {
     }
 
     function configureAction() {
-      let secretHint = 'تنظیم کلید اتصال فقط در نسخهٔ دسکتاپ فعال است';
+      let secretHint = 'تنظیم کلید اتصال فقط در نسخه دسکتاپ فعال است';
       const openForm = () => {
         const { form } = formModal({
           title: 'پیکربندی اتصال ابری',
@@ -1713,7 +1713,7 @@ export async function renderHealthPanel(outlet) {
             await api.post('/api/instance-sync/config', configBody);
             if (desktopSecret && values.secret) {
               const out = await cloudSecretInvoke('cloud_secret_set', { secret: values.secret });
-              if (!out.ok) throw new Error(`پیکربندی ذخیره شد ولی ذخیرهٔ کلید اتصال در پوستهٔ میز ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`);
+              if (!out.ok) throw new Error(`پیکربندی ذخیره شد ولی ذخیره کلید اتصال در پوسته میز ناموفق بود: ${out.reason ?? 'خطای نامشخص'}`);
             }
             toast('پیکربندی اتصال ابری ذخیره شد', 'success');
             setResult(resultLine, 'پیکربندی اتصال ذخیره شد — وضعیت درجا تازه می‌شود', 'ok');
@@ -1732,7 +1732,7 @@ export async function renderHealthPanel(outlet) {
           const mask = cloudSecretMaskView(cur?.ok && typeof cur.value === 'string' ? cur.value : null);
           secretHint = mask !== '—'
             ? `کلید اتصال فعلی: ${mask} — برای تغییر، مقدار تازه بدهید`
-            : 'کلید اتصال — یک‌بار در حافظهٔ امن ویندوز ذخیره می‌شود';
+            : 'کلید اتصال — یک‌بار در حافظه امن ویندوز ذخیره می‌شود';
         } catch {}
         openForm();
       })();
@@ -1857,11 +1857,11 @@ export async function renderHealthPanel(outlet) {
       el('div', { class: 'card__head' },
         el('h3', { style: { margin: 0 } }, '۶ — کارهای اضطراری'),
         el('p', { class: 'hint-text', style: { margin: 'var(--sp-1) 0 0' } },
-          'سه کنش نجات با تأیید فارسی و حالت مشغول: راه‌اندازی دوبارهٔ سامانه (چند ثانیه قطع می‌شود)، پشتیبان فوری (فایل روی حافظهٔ جدا نگه دارید) و بستهٔ گزارش خطا برای پشتیبانی.')
+          'سه کنش نجات با تأیید فارسی و حالت مشغول: راه‌اندازی دوباره سامانه (چند ثانیه قطع می‌شود)، پشتیبان فوری (فایل روی حافظه جدا نگه دارید) و بسته گزارش خطا برای پشتیبانی.')
       ),
       el('div', { class: 'card__body' },
         el('div', { style: { display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' } },
-          el('button', { class: 'btn btn--primary', type: 'button', onclick: (e) => void restartAction(e.currentTarget, { resultLine: line }) }, 'راه‌اندازی دوبارهٔ سامانه'),
+          el('button', { class: 'btn btn--primary', type: 'button', onclick: (e) => void restartAction(e.currentTarget, { resultLine: line }) }, 'راه‌اندازی دوباره سامانه'),
           el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void backupDownloadAction(e.currentTarget, line) }, 'دریافت پشتیبان فوری'),
           el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void errorPackageAction(e.currentTarget, line) }, 'دریافت گزارش خطا (zip)')
         ),
@@ -1890,7 +1890,7 @@ export async function renderHealthPanel(outlet) {
       count === 0
         ? el('div', {}, el('div', { class: 'ob-row' },
             el('div', { class: 'ob-row__main' },
-              el('div', { class: 'cell-main' }, 'همهٔ چراغ‌ها زیر آستانه‌اند'),
+              el('div', { class: 'cell-main' }, 'همه چراغ‌ها زیر آستانه‌اند'),
               el('div', { class: 'cell-sub' }, 'اگر مشکلی پیش بیاید، همین‌جا و کانال بات خودش را نشان می‌دهد')))
           )
         : el('div', {}, (alerts ?? []).map((alert) => {
@@ -1959,7 +1959,7 @@ export async function renderHealthPanel(outlet) {
           el('span', { class: 'badge badge--neutral' }, 'نامشخص')
         ),
         el('div', { class: 'card__body' },
-          el('p', { class: 'hint-text' }, 'وضعیت هم‌گامی نامشخص — بقیهٔ پنل سالم است.'))
+          el('p', { class: 'hint-text' }, 'وضعیت هم‌گامی نامشخص — بقیه پنل سالم است.'))
       );
     }
 
@@ -1967,7 +1967,7 @@ export async function renderHealthPanel(outlet) {
       el('div', { class: 'page-head' },
         el('h2', { class: 'page-head__title' }, 'پنل نجات و سلامت'),
         el('p', { class: 'page-head__desc' },
-          `هفت بخش مرتب: چراغ‌ها · سرور محلی · سایت ابری · هم‌گامی · پیوندهای بیرون · کارهای اضطراری · هشدارها — بازخوانی خودکار هر ۶۰ ثانیه · نسخهٔ ${data?.version ?? '—'}${data?.env ? ` (${data.env})` : ''}`)
+          `هفت بخش مرتب: چراغ‌ها · سرور محلی · سایت ابری · هم‌گامی · پیوندهای بیرون · کارهای اضطراری · هشدارها — بازخوانی خودکار هر ۶۰ ثانیه · نسخه ${data?.version ?? '—'}${data?.env ? ` (${data.env})` : ''}`)
       ),
 
       oneGlanceSection(data, sync, quota, lastBackupAt),

@@ -43,7 +43,7 @@ export function createWorkingHoursService(deps: WorkingHoursDeps): WorkingHoursS
   function assertHoursScope(actor: AuthContext, staffId: string): void {
     if (actor.role === 'manager' || actor.role === 'secretary') return;
     if (actor.role === 'therapist' && actor.staffId === staffId) return;
-    throw new ForbiddenError('ویرایش ساعات کاری فقط برای برنامهٔ خودِ شما مجاز است');
+    throw new ForbiddenError('ویرایش ساعات کاری فقط برای برنامه خودِ شما مجاز است');
   }
 
   return {

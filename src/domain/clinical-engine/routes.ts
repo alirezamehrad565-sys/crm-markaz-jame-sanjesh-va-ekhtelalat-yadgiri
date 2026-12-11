@@ -55,7 +55,7 @@ export const PathSessionItemSchema = z.object({
   type: z.enum(PATHWAY_ITEM_TYPES),
   text: z.string().min(1).max(PATHWAY_SESSION_ITEM_TEXT_MAX),
   done: z.boolean().nullish(),
-  link_id: z.string().regex(/^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/, 'شناسهٔ تمرین نامعتبر است').nullish(),
+  link_id: z.string().regex(/^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/, 'شناسه تمرین نامعتبر است').nullish(),
 });
 
 export function itemInputsToDomain(items: z.infer<typeof PathSessionItemSchema>[] | null | undefined): PathSessionItem[] | null | undefined {
@@ -139,7 +139,7 @@ export const PathwayTemplateUpsertSchema = z.object({
 });
 
 export const PathwayTemplateCreateSchema = PathwayTemplateUpsertSchema.extend({
-  key: z.string().regex(PATHWAY_TEMPLATE_KEY_RE, 'کلید قالب: ۴ تا ۶۰ نویسهٔ لاتین کوچک، رقم یا خط تیره')
+  key: z.string().regex(PATHWAY_TEMPLATE_KEY_RE, 'کلید قالب: ۴ تا ۶۰ نویسه لاتین کوچک، رقم یا خط تیره')
 });
 
 export const PathwayReportQuerySchema = z
@@ -231,7 +231,7 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     try {
       model = await service.getFamilyProgressSheet(sid, null);
     } catch {
-      return c.html(sheetErrorPage('پروندهٔ این برگه پیدا نشد.'), 404);
+      return c.html(sheetErrorPage('پرونده این برگه پیدا نشد.'), 404);
     }
     return new Response(renderFamilySheetPage(model), {
       status: 200,

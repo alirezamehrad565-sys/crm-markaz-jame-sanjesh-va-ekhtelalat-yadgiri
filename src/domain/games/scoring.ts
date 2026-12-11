@@ -100,12 +100,12 @@ export function summarizeAttempts(
 ): SessionSummary {
   const t = Array.isArray(scored) ? scored : [];
   const zeroDenominator: string[] = [];
-  // گارد P3-1 (موج ۲): عنصر null/undefined یا غیرشیء در آرایهٔ شواهد نباید TypeError بسازد؛
+  // گارد P3-1 (موج ۲): عنصر null/undefined یا غیرشیء در آرایه شواهد نباید TypeError بسازد؛
   // به‌جای کرش، نادیده گرفته می‌شود و در zero_denominator صادقانه پرچم می‌خورد.
   const evRaw: unknown[] = Array.isArray(evidence) ? (evidence as unknown[]) : [];
   const ev = evRaw.filter((e): e is AttemptEvidence => e !== null && e !== undefined && typeof e === 'object');
   if (ev.length !== evRaw.length) {
-    zeroDenominator.push(`evidence: ${evRaw.length - ev.length} عنصر تهی/ناسازگار در آرایهٔ شواهد نادیده گرفته شد`);
+    zeroDenominator.push(`evidence: ${evRaw.length - ev.length} عنصر تهی/ناسازگار در آرایه شواهد نادیده گرفته شد`);
   }
 
   const go = t.filter((s) => s.isGo === true);

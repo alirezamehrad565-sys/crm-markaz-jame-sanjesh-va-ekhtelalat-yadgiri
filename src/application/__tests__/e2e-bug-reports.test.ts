@@ -25,7 +25,7 @@ describe('POST /api/bug-reports — صف محلی گزارش', () => {
     expect(res.status).toBe(401);
   });
 
-  it('ثبت سادهٔ درمانگر → 201 با وضعیت open و پاک‌سازی بخش ناشناخته', async () => {
+  it('ثبت ساده درمانگر → 201 با وضعیت open و پاک‌سازی بخش ناشناخته', async () => {
     const res = await therapist.post('/api/bug-reports', {
       areas: ['appointments', 'not-a-real-area'],
       severity: 'major',
@@ -47,12 +47,12 @@ describe('POST /api/bug-reports — صف محلی گزارش', () => {
     expect(body.error).toBe('VALIDATION_ERROR');
   });
 
-  it('بخش ناشناختهٔ تنها (بعد از پاک‌سازی خالی) و بی‌توضیح → 400', async () => {
+  it('بخش ناشناخته تنها (بعد از پاک‌سازی خالی) و بی‌توضیح → 400', async () => {
     const res = await api.post('/api/bug-reports', { areas: ['nope'], severity: 'minor' });
     expect(res.status).toBe(400);
   });
 
-  it('بخش ناشناختهٔ تنها با توضیح → 201 و پاک‌سازی کامل بخش‌ها', async () => {
+  it('بخش ناشناخته تنها با توضیح → 201 و پاک‌سازی کامل بخش‌ها', async () => {
     const res = await api.post('/api/bug-reports', { areas: ['nope'], severity: 'minor', description: 'توضیح کلی' });
     expect(res.status).toBe(201);
     expect(dataOf<{ areas: string[] }>(res).areas).toEqual([]);
@@ -67,7 +67,7 @@ describe('POST /api/bug-reports — صف محلی گزارش', () => {
   });
 });
 
-describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
+describe('چرخه ارسال به CP — runBugReportForward', () => {
   function envOf(app: TestApp): Record<string, string | undefined> {
     return (app.env ?? {}) as Record<string, string | undefined>;
   }
@@ -89,7 +89,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     expect(res).toEqual({ status: 'skipped' });
   });
 
-  it('ارسال موفق: بدنهٔ هم‌قرارداد + status sent + مُهر settings', async () => {
+  it('ارسال موفق: بدنه هم‌قرارداد + status sent + مُهر settings', async () => {
     await api.post('/api/bug-reports', { areas: ['games'], severity: 'critical', description: 'کارت بازی باز نمی‌شود' });
 
     const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -202,7 +202,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
                 {
                   id: target.id,
                   status: 'read',
-                  reply_text: 'بررسی شد — در نسخهٔ بعد رفع می‌شود',
+                  reply_text: 'بررسی شد — در نسخه بعد رفع می‌شود',
                   reply_by: 'پشتیبانی شبکه',
                   reply_at: '2026-11-10T11:30:00Z',
                   updated_at: '2026-11-10T11:30:00Z'
@@ -228,7 +228,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     const after = dataOf<Array<{ id: string; reply_text: string | null; reply_by: string | null; reply_at: string | null }>>(
       await api.get('/api/bug-reports')
     ).find((x) => x.id === target.id);
-    expect(after?.reply_text).toBe('بررسی شد — در نسخهٔ بعد رفع می‌شود');
+    expect(after?.reply_text).toBe('بررسی شد — در نسخه بعد رفع می‌شود');
     expect(after?.reply_by).toBe('پشتیبانی شبکه');
     expect(after?.reply_at).toBe('2026-11-10T11:30:00Z');
 
@@ -237,7 +237,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     expect(String(fetchMock.mock.calls[0][0]).startsWith('https://cp.example/api/node/feedback/replies')).toBe(true);
   });
 
-  it('۱.۲۵.۵۷ — گارد تازگی: پاسخ قدیمی‌تر از reply_at فعلی بازنویسی نمی‌شود و since پارامتر دورهٔ بعد است', async () => {
+  it('۱.۲۵.۵۷ — گارد تازگی: پاسخ قدیمی‌تر از reply_at فعلی بازنویسی نمی‌شود و since پارامتر دوره بعد است', async () => {
     const list = dataOf<Array<{ id: string; reply_at: string | null }>>(await api.get('/api/bug-reports'));
     const replied = list.find((i) => i.reply_at === '2026-11-10T11:30:00Z');
     expect(replied).toBeTruthy();
@@ -276,7 +276,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     const after = dataOf<Array<{ id: string; reply_text: string | null }>>(
       await api.get('/api/bug-reports')
     ).find((x) => x.id === replied!.id);
-    expect(after?.reply_text).toBe('بررسی شد — در نسخهٔ بعد رفع می‌شود');
+    expect(after?.reply_text).toBe('بررسی شد — در نسخه بعد رفع می‌شود');
   });
 
   it('۱.۲۵.۵۸ — Service Binding اولویت دارد: pull/push از binding.fetch می‌رود نه fetch عمومی (خطای ۱۰۴۲ هم‌زون)', async () => {

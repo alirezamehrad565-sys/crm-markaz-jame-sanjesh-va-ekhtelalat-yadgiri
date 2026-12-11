@@ -12,8 +12,8 @@
   var AGE_KEY = LS_PREFIX + 'age';
 
   var LEVELS = [
-    { title: 'دایرهٔ آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 30, star2: 45, star3: 58, minAge: 4 },
-    { title: 'دایرهٔ تندتر', kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1, pass: 26, star2: 41, star3: 54, minAge: 4 },
+    { title: 'دایره آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 30, star2: 45, star3: 58, minAge: 4 },
+    { title: 'دایره تندتر', kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1, pass: 26, star2: 41, star3: 54, minAge: 4 },
     { title: 'مربع آرام', kind: 'square', speed: 0.2, direction: 1, pathScale: 1, pass: 25, star2: 39, star3: 52, minAge: 6 },
     { title: 'مثلث آرام', kind: 'triangle', speed: 0.2, direction: 1, pathScale: 1, pass: 23, star2: 36, star3: 48, minAge: 7 },
     { title: 'مربع تند', kind: 'square', speed: 0.34, direction: -1, pathScale: 1, pass: 21, star2: 33, star3: 45, minAge: 7 },
@@ -359,12 +359,12 @@
         node.appendChild(glyph);
         levelMap.appendChild(node);
       }
-      mapSr.textContent = 'مسیر مراحل: مرحلهٔ ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
+      mapSr.textContent = 'مسیر مراحل: مرحله ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
     }
 
     function refreshOpen() {
       var playLevel = playLevelNum();
-      openKicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
+      openKicker.textContent = 'مرحله امروز: ' + LEVELS[playLevel - 1].title;
       buildMapRow();
       showScreen('open');
     }
@@ -521,7 +521,7 @@
           if (state === 'between') {
             state = 'ready';
             roundLabel.textContent = 'دور ' + faNum(roundIdx + 1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
-            setHint('برای شروع دور ' + faNum(roundIdx + 1) + '، نقطهٔ نورانی را با انگشت بگیر.');
+            setHint('برای شروع دور ' + faNum(roundIdx + 1) + '، نقطه نورانی را با انگشت بگیر.');
           }
         }, BETWEEN_MS);
         return;
@@ -562,7 +562,7 @@
           : 'بهترین همراهی تو تا امروز: ' + faNum(loadBest()) + '٪.';
       }
 
-      finishKicker.textContent = 'مرحلهٔ امروز: ' + lv.title;
+      finishKicker.textContent = 'مرحله امروز: ' + lv.title;
       if (stars === 3) {
         finishMsg.textContent = 'تمام شد؛ همراهی‌ات با نور عالی بود.';
       } else if (stars === 2) {
@@ -599,7 +599,7 @@
       activePointerId = null;
       trail.length = 0;
       roundLabel.textContent = 'دور ' + faNum(1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
-      setHint('نقطهٔ نورانی را با انگشت بگیر و نگه دار.');
+      setHint('نقطه نورانی را با انگشت بگیر و نگه دار.');
       showScreen('play');
     }
 
@@ -612,7 +612,7 @@
       activePointerId = null;
       trail.length = 0;
       roundLabel.textContent = 'دور ' + faNum(roundIdx + 1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
-      setHint('برای شروع دوبارهٔ این دور، نقطهٔ نورانی را با انگشت بگیر.');
+      setHint('برای شروع دوباره این دور، نقطه نورانی را با انگشت بگیر.');
     }
 
     function onVisibilityChange() {

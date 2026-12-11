@@ -90,7 +90,7 @@ describe('فاز ۳ — ساخت، خواندن و RBAC', () => {
     expect(fu.dueAt).toBe('2026-10-10T12:30:00.000Z');
   });
 
-  it('RBAC — درمانگر POST 403؛ خواندن برای همهٔ نقش‌های داخلی آزاد', async () => {
+  it('RBAC — درمانگر POST 403؛ خواندن برای همه نقش‌های داخلی آزاد', async () => {
     const denied = await ali.post('/api/followups', {
       entity_type: 'student',
       entity_id: STUDENT1_ID,
@@ -270,7 +270,7 @@ describe('فاز ۳ — گروه‌بندی §13.4، mine و فیلتر موجو
     expect(future).not.toContain(fWeek.id);
   });
 
-  it('group=open (پیش‌فرض بدون group) — همهٔ بازها از جمله بی‌مهلت‌ها', async () => {
+  it('group=open (پیش‌فرض بدون group) — همه بازها از جمله بی‌مهلت‌ها', async () => {
     for (const url of ['/api/followups?group=open', '/api/followups']) {
       const res = await mgr.get(url);
       expect(res.status).toBe(200);

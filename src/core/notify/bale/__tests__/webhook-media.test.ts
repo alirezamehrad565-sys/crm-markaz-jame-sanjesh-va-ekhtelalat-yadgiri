@@ -92,12 +92,12 @@ describe('پارس پیام رسانه‌ای در parseBotUpdate', () => {
 
   it('سند + کپشن → media_received با کپشن نرمال', () => {
     const cmd = parseBotUpdate(
-      docMsg({ file_id: 'd1', file_name: 'کار.pdf', mime_type: 'application/pdf' }, 7501, '  صفحهٔ   اول  ')
+      docMsg({ file_id: 'd1', file_name: 'کار.pdf', mime_type: 'application/pdf' }, 7501, '  صفحه   اول  ')
     );
     expect(cmd).toMatchObject({ kind: 'media_received', chatId: '7501' });
     if (cmd?.kind === 'media_received') {
       expect(cmd.media.fileName).toBe('کار.pdf');
-      expect(cmd.caption).toBe('صفحهٔ اول');
+      expect(cmd.caption).toBe('صفحه اول');
     }
   });
 

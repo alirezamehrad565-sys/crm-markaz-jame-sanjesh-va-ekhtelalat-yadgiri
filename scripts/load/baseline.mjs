@@ -133,7 +133,7 @@ function buildSeedSql() {
 function seedOnly() {
   const { stmts, appointments, links } = buildSeedSql();
   mkdirSync(OUT_DIR, { recursive: true });
-  say(`— دادهٔ حجمی فقط-محلی: ${SEED.students} دانش‌آموز · ${appointments} نوبت (${SEED.daysBack}+${SEED.daysFwd + 1} روز × ${SEED.perDay}) · ${links} سطر نوبت‌ـ‌دانش‌آموز`);
+  say(`— داده حجمی فقط-محلی: ${SEED.students} دانش‌آموز · ${appointments} نوبت (${SEED.daysBack}+${SEED.daysFwd + 1} روز × ${SEED.perDay}) · ${links} سطر نوبت‌ـ‌دانش‌آموز`);
   say(`— فایل‌های SQL در ${OUT_DIR} (خارج از مخزن)`);
   stmts.forEach((sql, i) => {
     const sqlPath = resolve(OUT_DIR, `seed-load-${String(i + 1).padStart(2, '0')}.sql`);
@@ -149,7 +149,7 @@ function seedOnly() {
     }
     say(`  ✓ چانک ${i + 1}/${stmts.length}`);
   });
-  say('✓ دادهٔ حجمی محلی ریخته شد — حالا npm run dev و سپس npm run load:baseline');
+  say('✓ داده حجمی محلی ریخته شد — حالا npm run dev و سپس npm run load:baseline');
 }
 
 async function waitForServer(baseUrl, budgetMs = 150_000) {
@@ -164,7 +164,7 @@ async function waitForServer(baseUrl, budgetMs = 150_000) {
       if (res.ok) {
         const body = await res.json();
         if (body?.ok === true) {
-          say(`✓ سرور آماده است (نسخهٔ ${body.version ?? '?'})`);
+          say(`✓ سرور آماده است (نسخه ${body.version ?? '?'})`);
           return body;
         }
       }
@@ -198,7 +198,7 @@ async function runLoad() {
   );
 
   if (!existsSync(exportPath)) {
-    say('✋ خروجی JSON خلاصهٔ k6 ساخته نشد — خروجی زندهٔ بالا را ببینید.');
+    say('✋ خروجی JSON خلاصه k6 ساخته نشد — خروجی زنده بالا را ببینید.');
     process.exit(r.status ?? 1);
   }
 
@@ -236,8 +236,8 @@ async function runLoad() {
   const canonical = resolve(OUT_DIR, `baseline-${ts}.json`);
   writeFileSync(canonical, JSON.stringify(out, null, 2) + '\n');
   say(`— JSON خام: ${exportPath}`);
-  say(`— JSON فشردهٔ مرجع: ${canonical}`);
-  say('— یادآوری: این اعداد برای مقایسهٔ رگرسیونی نسخه‌ها روی همین ماشین است؛ تأخیر لبهٔ کلادفلر را اندازه نمی‌گیرد.');
+  say(`— JSON فشرده مرجع: ${canonical}`);
+  say('— یادآوری: این اعداد برای مقایسه رگرسیونی نسخه‌ها روی همین ماشین است؛ تأخیر لبه کلادفلر را اندازه نمی‌گیرد.');
   if (r.status !== 0) say(`⚠ k6 با کد ${r.status} خارج شد (آستانه‌های نرمِ سناریوها یا خطای اجرا) — اعداد بالا را با احتیاط بخوانید.`);
 }
 

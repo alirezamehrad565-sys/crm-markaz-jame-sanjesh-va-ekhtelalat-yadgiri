@@ -7,7 +7,7 @@ const heroEl = document.getElementById('play-hero');
 
 const TOKEN = root ? root.dataset.token : '';
 const KIND = root ? (root.dataset.kind || '') : '';
-// موج ۱.۲۷.۱۶۷ — فقط kind=scan مکانیک ستاره/بازخورد را از دست می‌دهد؛ دیگر نوع‌بازی‌ها عین پوستهٔ پیشین.
+// موج ۱.۲۷.۱۶۷ — فقط kind=scan مکانیک ستاره/بازخورد را از دست می‌دهد؛ دیگر نوع‌بازی‌ها عین پوسته پیشین.
 const SCAN_MODE = KIND === 'scan';
 const API = '/api/m/' + encodeURIComponent(TOKEN);
 
@@ -30,7 +30,7 @@ function seqKicker() {
   const seq = root && typeof root.dataset.seq === 'string' ? root.dataset.seq.trim() : '';
   const m = seq.match(/^([0-9]+)\/([0-9]+)$/);
   if (m && Number(m[2]) > 0) return 'فعالیت ' + faNum(Number(m[1])) + ' از ' + faNum(Number(m[2]));
-  return 'مرحلهٔ امروز';
+  return 'مرحله امروز';
 }
 
 function dotsHtml(meta) {
@@ -45,7 +45,7 @@ function dotsHtml(meta) {
     dots += '<span class="' + cls + '"></span>';
   }
   return '<div class="play-dots" aria-hidden="true">' + dots + '</div>' +
-    '<span class="play-sr play-dots__sr">مرحلهٔ ' + faNum(cur) + ' از ' + faNum(total) + '</span>';
+    '<span class="play-sr play-dots__sr">مرحله ' + faNum(cur) + ' از ' + faNum(total) + '</span>';
 }
 
 const MAP_STAR_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
@@ -251,7 +251,7 @@ async function flushPendingAttempt() {
 function calmPanel() {
   stage.className = 'play-stage play-stage--teach';
   stage.innerHTML =
-    '<p class="play-line">اتصال قطع شد؛ نتیجهٔ این قسمت ثبت نشد.</p>' +
+    '<p class="play-line">اتصال قطع شد؛ نتیجه این قسمت ثبت نشد.</p>' +
     '<p class="play-muted">اشکالی نداره؛ هر وقت اینترنت آمد دوباره تلاش می‌کنیم.</p>' +
     '<p class="play-muted">مأموریت همین‌جا برایت مونده است؛ هر وقت برگردی از همین قدم ادامه پیدا می‌کند.</p>';
   const btn = document.createElement('button');

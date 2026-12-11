@@ -61,7 +61,7 @@ export async function parseMultipartStream(
   contentType: string
 ): Promise<ParsedMultipart> {
   const bm = /boundary=(?:"([^"]+)"|([^;,]+))/i.exec(contentType);
-  if (!bm) throw new ValidationError('بدنهٔ multipart بدون boundary است');
+  if (!bm) throw new ValidationError('بدنه multipart بدون boundary است');
   const boundary = (bm[1] ?? bm[2] ?? '').trim().replace(/^"|"$/g, '');
   if (!boundary) throw new ValidationError('boundary نامعتبر است');
 

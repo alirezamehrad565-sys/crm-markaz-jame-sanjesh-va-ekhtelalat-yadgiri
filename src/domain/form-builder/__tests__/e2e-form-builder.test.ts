@@ -72,7 +72,7 @@ describe('فرم‌ساز تعاملی عمومی (۱.۲۷.۳۴)', () => {
     expect(respList.status).toBe(200);
   });
 
-  it('صفحهٔ عمومی فرم منتشرشده → HTML با no-store/noindex/CSP؛ اسلاگ ناشناخته → صفحهٔ «یافت نشد» با ۴۰۴', async () => {
+  it('صفحه عمومی فرم منتشرشده → HTML با no-store/noindex/CSP؛ اسلاگ ناشناخته → صفحه «یافت نشد» با ۴۰۴', async () => {
     const res = await A.app.request('/public/form/spring-survey');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
@@ -110,7 +110,7 @@ describe('فرم‌ساز تعاملی عمومی (۱.۲۷.۳۴)', () => {
     expect(phoneAnswer?.value).toBe('09123456789');
   });
 
-  it('بلوک اجباری خالی → ۴۰۰؛ گزینهٔ ناشناخته → ۴۰۰؛ اندیس بیرون رنج → ۴۰۰؛ موبایل بد → ۴۰۰', async () => {
+  it('بلوک اجباری خالی → ۴۰۰؛ گزینه ناشناخته → ۴۰۰؛ اندیس بیرون رنج → ۴۰۰؛ موبایل بد → ۴۰۰', async () => {
     const noRequired = await new Api(A).post('/public/form/spring-survey/submit', {
       respondent_name: 'تست', answers: [{ index: 2, value: '۵' }, { index: 5, value: 'yes' }]
     });
@@ -194,7 +194,7 @@ describe('فرم‌ساز تعاملی عمومی (۱.۲۷.۳۴)', () => {
     expect(otherIp.status).toBe(201);
   });
 
-  it('حذف: منشی → ۴۰۳؛ مدیر → ۲۰۴ و صفحهٔ عمومی ۴۰۴', async () => {
+  it('حذف: منشی → ۴۰۳؛ مدیر → ۲۰۴ و صفحه عمومی ۴۰۴', async () => {
     const bySec = await sec.delete(`/api/forms/${formId}`);
     expect(bySec.status).toBe(403);
     const byMgr = await mgr.delete(`/api/forms/${formId}`);

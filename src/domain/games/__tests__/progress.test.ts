@@ -24,7 +24,7 @@ function row(slug: string, at: string, opts: Partial<ProgressRow> = {}): Progres
   };
 }
 
-describe('گزارش پیشرفت — پروندهٔ خالی', () => {
+describe('گزارش پیشرفت — پرونده خالی', () => {
   it('صفر اجرا: totals صفر، پرچم no_history با پیام دقیق، gap تهی، by_domain پوشش کامل گروه‌های زنده', () => {
     const report = buildProgressReport([], { now: NOW });
     expect(report.version).toBe(PROGRESS_VERSION);
@@ -46,7 +46,7 @@ describe('گزارش پیشرفت — پروندهٔ خالی', () => {
     expect(report.by_domain.every((d) => d.runs === 0 && d.minutes_total === 0 && d.last_run_at === null)).toBe(true);
   });
 
-  it('پارامتر weeks با گیرهٔ ۱..۲۶ حفاظت می‌شود', () => {
+  it('پارامتر weeks با گیره ۱..۲۶ حفاظت می‌شود', () => {
     expect(buildProgressReport([], { weeks: 40, now: NOW }).weeks).toBe(26);
     expect(buildProgressReport([], { weeks: 0, now: NOW }).weeks).toBe(1);
     expect(buildProgressReport([], { weeks: Number.NaN, now: NOW }).weeks).toBe(12);
@@ -54,7 +54,7 @@ describe('گزارش پیشرفت — پروندهٔ خالی', () => {
 });
 
 describe('گزارش پیشرفت — حساب پنجره و دوز', () => {
-  it('totals روی پنجرهٔ ۱۲ هفته: نرخ گردشده، دقیقهٔ گردشده، میانگین هفتگی یک‌اعشار، gap از آخرین اجرای مطلق', () => {
+  it('totals روی پنجره ۱۲ هفته: نرخ گردشده، دقیقه گردشده، میانگین هفتگی یک‌اعشار، gap از آخرین اجرای مطلق', () => {
     const rows = [
       row('alertness-fa', '2025-12-30T10:00:00.000Z', { duration_ms: 1_800_000, metrics_json: { srt_median_ms: 900 } }),
       row('alertness-fa', '2026-01-18 09:30:00', { end_state: 'abandoned', duration_ms: 900_000, metrics_json: { srt_median_ms: 820 } })
@@ -101,7 +101,7 @@ describe('گزارش پیشرفت — حساب پنجره و دوز', () => {
   });
 });
 
-describe('گزارش پیشرفت — سنجهٔ اصلی و جهت', () => {
+describe('گزارش پیشرفت — سنجه اصلی و جهت', () => {
   it('کمتر-بهتر (alertness): value_best = کمینه، value_last = آخرین', () => {
     const rows = [
       row('alertness-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { srt_median_ms: 900 } }),
@@ -112,7 +112,7 @@ describe('گزارش پیشرفت — سنجهٔ اصلی و جهت', () => {
     expect(game.primary).toEqual({ key: 'srt_median_ms', value_last: 950, value_best: 820, direction: 'lower' });
   });
 
-  it('بیشتر-بهتر (حافظهٔ مکان): value_best = بیشینه؛ level_index از nb_n_level درمی‌آید', () => {
+  it('بیشتر-بهتر (حافظه مکان): value_best = بیشینه؛ level_index از nb_n_level درمی‌آید', () => {
     const rows = [
       row('spatial-nback-fa', '2026-01-12T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.6, nb_n_level: 1 } }),
       row('spatial-nback-fa', '2026-01-16T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.4, nb_n_level: 1 } })
@@ -122,7 +122,7 @@ describe('گزارش پیشرفت — سنجهٔ اصلی و جهت', () => {
     expect(game.series.map((p) => p.level_index)).toEqual([1, 1]);
   });
 
-  it('sd: سنجهٔ اصلی score_raw از ستون خوانده می‌شود؛ sd_level به level_index می‌رود', () => {
+  it('sd: سنجه اصلی score_raw از ستون خوانده می‌شود؛ sd_level به level_index می‌رود', () => {
     const r = row('sd-digits-fa', '2026-01-15T10:00:00.000Z', { score_raw: 120, metrics_json: { sd_level: 3 } });
     const game = buildProgressReport([r], { now: NOW }).games[0];
     expect(game.primary).toEqual({ key: 'score_raw', value_last: 120, value_best: 120, direction: 'higher' });
@@ -198,7 +198,7 @@ describe('گزارش پیشرفت — پرچم‌ها و ترتیب', () => {
 
   it('metrics_json رشته‌ای و خراب: بدون استثنا به {} می‌رسد', () => {
     const rows = [
-      /* موج ۱.۲۷.۱۷۶ — ترمز بازنشسته شد؛ سنجهٔ خراب روی «مسیر پیوند» زنده آزموده می‌شود */
+      /* موج ۱.۲۷.۱۷۶ — ترمز بازنشسته شد؛ سنجه خراب روی «مسیر پیوند» زنده آزموده می‌شود */
       row('trail-fa', '2026-01-15T10:00:00.000Z', { metrics_json: '{"tr_wrong_taps":3}' }),
       row('trail-fa', '2026-01-16T10:00:00.000Z', { metrics_json: 'نه-جی‌سون' })
     ];

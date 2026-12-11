@@ -19,7 +19,7 @@ describe('GET /api/exercises?q= — نرمال‌سازی فارسی (۱.۲۷.۷
     A = createTestApp();
     manager = await asRole(A, 'manager');
     breathing = await create({ title: 'تمرین تنفسی آگاهی', description: 'ریتم نفس برای آرام‌سازی' });
-    storedArabic = await create({ title: 'کارت مهدي نوري', description: 'بستهٔ آموزشی' });
+    storedArabic = await create({ title: 'کارت مهدي نوري', description: 'بسته آموزشی' });
     karimi = await create({ title: 'کارت کریمی', description: 'آموزش خانواده' });
   });
 
@@ -64,7 +64,7 @@ describe('GET /api/exercises?q= — نرمال‌سازی فارسی (۱.۲۷.۷
     expect(ids).toEqual(expect.arrayContaining([breathing.id, storedArabic.id, karimi.id]));
   });
 
-  it('لیست و شمارش هم‌قراردادند — total با طول صفحهٔ یکتا برابر است', async () => {
+  it('لیست و شمارش هم‌قراردادند — total با طول صفحه یکتا برابر است', async () => {
     const r = await query('تنفسي');
     expect(r.data.total).toBe(r.data.items.length);
   });

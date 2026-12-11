@@ -91,7 +91,7 @@ export function registerSystemRoutes(app: AppHono, deps: SystemRoutesDeps): void
     } catch (err) {
       deps.logger.warn('system.restart.audit_failed', { error: err instanceof Error ? err.message : String(err) });
     }
-    await pushHumanEvent(deps.db, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'panel');
+    await pushHumanEvent(deps.db, 'راه‌اندازی دوباره سامانه از پنل', 'panel');
     return c.json(already ? { ok: true, scheduled: true, already: true } : { ok: true, scheduled: true }, 200, {
       'Cache-Control': 'no-store'
     });

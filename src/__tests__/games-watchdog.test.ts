@@ -4,8 +4,8 @@ import { nextAction, restartMessage, GAMES_WATCHDOG_POLICY, GAMES_FAIL_THRESHOLD
 
 const record = (at_ms: number, delay_ms: number) => ({ at_ms, delay_ms });
 
-describe('games-watchdog — آینهٔ ماشین وضعیت نگهبان', () => {
-  it('سیاست = بک‌آف ۲/۵/۱۰ ثانیه، کاپ ۳، پنجرهٔ ۱۰ دقیقه (هم‌مقادیر Rust)', () => {
+describe('games-watchdog — آینه ماشین وضعیت نگهبان', () => {
+  it('سیاست = بک‌آف ۲/۵/۱۰ ثانیه، کاپ ۳، پنجره ۱۰ دقیقه (هم‌مقادیر Rust)', () => {
     expect(GAMES_WATCHDOG_POLICY.backoffs_ms).toEqual([2_000, 5_000, 10_000]);
     expect(GAMES_WATCHDOG_POLICY.max_attempts).toBe(3);
     expect(GAMES_WATCHDOG_POLICY.window_ms).toBe(10 * 60_000);

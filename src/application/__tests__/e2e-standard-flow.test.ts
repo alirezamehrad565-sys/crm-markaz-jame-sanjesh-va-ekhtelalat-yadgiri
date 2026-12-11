@@ -46,7 +46,7 @@ function dataOf<T>(res: { body: unknown }): T {
 }
 
 describe('کاتالوگ انواع: seed مهاجرت + وکسلر', () => {
-  it('types شامل «ارزیابی بالینی (سند قدیم)» و «پروندهٔ وکسلر» است (فرم‌ساز بدون انتشار نسخه)', async () => {
+  it('types شامل «ارزیابی بالینی (سند قدیم)» و «پرونده وکسلر» است (فرم‌ساز بدون انتشار نسخه)', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const types = dataOf<Array<{ key: string; title: string; category: string; fields: Array<{ key: string }> }>>(
@@ -71,7 +71,7 @@ describe('کاتالوگ انواع: seed مهاجرت + وکسلر', () => {
   });
 });
 
-describe('چرخهٔ پیش‌نویس/نهایی‌سازی + هوک اقدام بعدی', () => {
+describe('چرخه پیش‌نویس/نهایی‌سازی + هوک اقدام بعدی', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
   let therapist: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
@@ -119,7 +119,7 @@ describe('چرخهٔ پیش‌نویس/نهایی‌سازی + هوک اقدام
     expect(early.status).toBe(400);
 
     const patch = await therapist.patch(`/api/case-events/${draft.id}`, {
-      values: { note: 'جلسهٔ نمونه', next_action: 'پیگیری' }
+      values: { note: 'جلسه نمونه', next_action: 'پیگیری' }
     });
     expect(patch.status).toBe(200);
 
@@ -146,7 +146,7 @@ describe('چرخهٔ پیش‌نویس/نهایی‌سازی + هوک اقدام
       await manager.get(`/api/students/${studentId}/case-events?limit=50`)
     );
     const evId = events[0]!.id;
-    const content = Buffer.from('پروندهٔ وکسلر نمونه').toString('base64');
+    const content = Buffer.from('پرونده وکسلر نمونه').toString('base64');
     const add = await therapist.post(`/api/case-events/${evId}/files`, {
       filename: 'wechsler.pdf',
       mime_type: 'application/pdf',

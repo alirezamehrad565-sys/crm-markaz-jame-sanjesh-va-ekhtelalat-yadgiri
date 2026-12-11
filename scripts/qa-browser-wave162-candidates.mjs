@@ -1,5 +1,5 @@
 /* qa-browser-wave162-candidates.mjs — اثبات مرورگری موج ۱.۲۷.۱۶۲ (موبایل ۳۶۰×۷۴۰)
-   چهار بازی تازهٔ §۸: بارگذاری پاک، صفحهٔ روشن در embed تیره، صحنهٔ اجرا، ارقام فارسی،
+   چهار بازی تازه §۸: بارگذاری پاک، صفحه روشن در embed تیره، صحنه اجرا، ارقام فارسی،
    صفر خطای کنسول واقعی. اجرا: node scripts/qa-browser-wave162-candidates.mjs */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';

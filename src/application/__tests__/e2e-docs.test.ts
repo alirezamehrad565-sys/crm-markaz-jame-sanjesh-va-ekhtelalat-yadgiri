@@ -91,14 +91,14 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
 
   it('ساخت سند توسط مدیر — فیلدها و برچسب‌های یکدست‌شده', async () => {
     const res = await manager.post('/api/docs', {
-      title: 'آیین‌نامهٔ ارزشیابی نوآموزان',
+      title: 'آیین‌نامه ارزشیابی نوآموزان',
       category: 'ayinnameha',
-      description: 'بخشنامهٔ اداره برای ارزشیابی بدو ورود',
+      description: 'بخشنامه اداره برای ارزشیابی بدو ورود',
       tags: ['ارزشیابی', 'ارزشیابی  ', 'بدو ورود']
     });
     expect(res.status).toBe(201);
     const doc = dataOf<DocRecord>(res);
-    expect(doc.title).toBe('آیین‌نامهٔ ارزشیابی نوآموزان');
+    expect(doc.title).toBe('آیین‌نامه ارزشیابی نوآموزان');
     expect(doc.category).toBe('ayinnameha');
     expect(doc.description).toContain('بدو ورود');
     expect(doc.tags).toEqual(['ارزشیابی', 'بدو ورود']);
@@ -106,54 +106,54 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
     expect(doc.createdByName).toBeTruthy();
   });
 
-  it('اعتبارسنجی — عنوان کوتاه و دستهٔ نامجاز رد می‌شوند (۴۰۰)', async () => {
+  it('اعتبارسنجی — عنوان کوتاه و دسته نامجاز رد می‌شوند (۴۰۰)', async () => {
     expect((await manager.post('/api/docs', { title: 'س' })).status).toBe(400);
     expect((await manager.post('/api/docs', { title: 'سند بی‌دسته', category: ' unknown ' })).status).toBe(400);
   });
 
   it('ویرایش جزئی (PATCH) — فقط فیلدهای فرستاده‌شده تغییر می‌کنند', async () => {
     const created = await manager.post('/api/docs', {
-      title: 'آیین‌نامهٔ نگارش گزارش',
+      title: 'آیین‌نامه نگارش گزارش',
       category: 'ayinnameha',
-      description: 'نسخهٔ اول'
+      description: 'نسخه اول'
     });
     const id = dataOf<DocRecord>(created).id;
 
     const patched = await manager.patch(`/api/docs/${id}`, {
-      description: 'نسخهٔ دوم مصوب هیئت مدیره',
+      description: 'نسخه دوم مصوب هیئت مدیره',
       tags: ['گزارش‌نویسی']
     });
     expect(patched.status).toBe(200);
     const doc = dataOf<DocRecord>(patched);
-    expect(doc.title).toBe('آیین‌نامهٔ نگارش گزارش');
+    expect(doc.title).toBe('آیین‌نامه نگارش گزارش');
     expect(doc.category).toBe('ayinnameha');
-    expect(doc.description).toBe('نسخهٔ دوم مصوب هیئت مدیره');
+    expect(doc.description).toBe('نسخه دوم مصوب هیئت مدیره');
     expect(doc.tags).toEqual(['گزارش‌نویسی']);
 
-    const renamed = await manager.patch(`/api/docs/${id}`, { title: 'آیین‌نامهٔ نگارش گزارش (اصلاحی)' });
-    expect(dataOf<DocRecord>(renamed).title).toBe('آیین‌نامهٔ نگارش گزارش (اصلاحی)');
+    const renamed = await manager.patch(`/api/docs/${id}`, { title: 'آیین‌نامه نگارش گزارش (اصلاحی)' });
+    expect(dataOf<DocRecord>(renamed).title).toBe('آیین‌نامه نگارش گزارش (اصلاحی)');
 
     expect((await secretary.patch(`/api/docs/${id}`, { category: 'bazdidha' })).status).toBe(200);
   });
 
   it('فهرست + فیلتر دسته + جستجو (عنوان/توضیح/برچسب) — تازه‌ترین اول', async () => {
     await manager.post('/api/docs', { title: 'نمون‌برگ سنجش همکاران', category: 'sanjesh', tags: ['منابع انسانی'] });
-    await manager.post('/api/docs', { title: 'گزارش مالی سه‌ماههٔ اول', category: 'hesabdari', description: 'ترازنامهٔ دوره', tags: ['مالی'] });
+    await manager.post('/api/docs', { title: 'گزارش مالی سه‌ماهه اول', category: 'hesabdari', description: 'ترازنامه دوره', tags: ['مالی'] });
 
     const all = dataOf<DocRecord[]>(await manager.get('/api/docs'));
     expect(all.length).toBeGreaterThanOrEqual(3);
-    expect(all[0].title).toBe('گزارش مالی سه‌ماههٔ اول');
+    expect(all[0].title).toBe('گزارش مالی سه‌ماهه اول');
 
     const forms = dataOf<DocRecord[]>(await manager.get('/api/docs?category=sanjesh'));
     expect(forms.every((d) => d.category === 'sanjesh')).toBe(true);
     expect(forms.map((d) => d.title)).toContain('نمون‌برگ سنجش همکاران');
-    expect(forms.map((d) => d.title)).not.toContain('گزارش مالی سه‌ماههٔ اول');
+    expect(forms.map((d) => d.title)).not.toContain('گزارش مالی سه‌ماهه اول');
 
     const byTitle = dataOf<DocRecord[]>(await manager.get('/api/docs?q=سنجش همکاران'));
     expect(byTitle.map((d) => d.title)).toEqual(['نمون‌برگ سنجش همکاران']);
 
     const byDesc = dataOf<DocRecord[]>(await manager.get('/api/docs?q=ترازنامه'));
-    expect(byDesc.map((d) => d.title)).toEqual(['گزارش مالی سه‌ماههٔ اول']);
+    expect(byDesc.map((d) => d.title)).toEqual(['گزارش مالی سه‌ماهه اول']);
 
     const byTag = dataOf<DocRecord[]>(await manager.get('/api/docs?q=منابع انسانی'));
     expect(byTag.map((d) => d.title)).toEqual(['نمون‌برگ سنجش همکاران']);
@@ -166,7 +166,7 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
     expect(allAgain.length).toBe(all.length);
   });
 
-  it('جزئیات سند — شامل آرایهٔ فایل‌ها؛ سند غریبه ۴۰۴', async () => {
+  it('جزئیات سند — شامل آرایه فایل‌ها؛ سند غریبه ۴۰۴', async () => {
     const created = await manager.post('/api/docs', { title: 'سند جزئیات', category: 'bazdidha' });
     const id = dataOf<DocRecord>(created).id;
     const detail = await manager.get(`/api/docs/${id}`);
@@ -386,7 +386,7 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(incomplete.status).toBe(409);
   });
 
-  it('حذف فایل — ردیف و قطعه‌های ذخیره‌ساز پاک می‌شوند؛ بقیهٔ فایل‌های سند سر جایشان', async () => {
+  it('حذف فایل — ردیف و قطعه‌های ذخیره‌ساز پاک می‌شوند؛ بقیه فایل‌های سند سر جایشان', async () => {
     const doc = await makeDoc('سند حذف فایل');
     const form = new FormData();
     form.append('files', makeFile(PDF_BYTES, 'yeki.pdf', 'application/pdf'));

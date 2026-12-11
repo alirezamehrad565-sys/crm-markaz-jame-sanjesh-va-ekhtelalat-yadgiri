@@ -164,7 +164,7 @@ export function createDocsService(deps: DocsDeps): DocsService {
 
   function validateCategory(category: string): DocCategory {
     if (!(DOC_CATEGORIES as readonly string[]).includes(category)) {
-      throw new ValidationError('دستهٔ سند نامعتبر است');
+      throw new ValidationError('دسته سند نامعتبر است');
     }
     return category as DocCategory;
   }

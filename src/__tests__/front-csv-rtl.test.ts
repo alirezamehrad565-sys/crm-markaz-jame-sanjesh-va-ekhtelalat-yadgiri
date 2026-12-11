@@ -17,7 +17,7 @@ describe('csv-rtl — سلول و ردیف (تابع خالص)', () => {
     expect(csvCell(NaN)).toBe('');
   });
 
-  it('عدد (number یا رشتهٔ عددی خالص) → بدون RLM تا اکسل عدد ببیند', () => {
+  it('عدد (number یا رشته عددی خالص) → بدون RLM تا اکسل عدد ببیند', () => {
     expect(csvCell(42)).toBe('42');
     expect(csvCell(-3.5)).toBe('-3.5');
     expect(csvCell('120')).toBe('120');
@@ -32,7 +32,7 @@ describe('csv-rtl — سلول و ردیف (تابع خالص)', () => {
   });
 });
 
-describe('csvTable — جدول هم‌عرض (۱.۲۷.۱۵ خواست کارفرما: عرض هر ستون = بزرگ‌ترین دادهٔ همان ستون)', () => {
+describe('csvTable — جدول هم‌عرض (۱.۲۷.۱۵ خواست کارفرما: عرض هر ستون = بزرگ‌ترین داده همان ستون)', () => {
   it('پرکردن هر خانه تا عرض ستون؛ RLM در عرض شمرده نمی‌شود؛ عدد هم تراز می‌شود', () => {
     const out = csvTable([['نام', 'مدت'], ['علی رضایی', 45], ['مریم', 120]]);
     expect(out[0]).toBe(`${RLM}نام${' '.repeat(6)},${RLM}مدت`);
@@ -40,14 +40,14 @@ describe('csvTable — جدول هم‌عرض (۱.۲۷.۱۵ خواست کارف�
     expect(out[2]).toBe(`${RLM}مریم${' '.repeat(5)},120`);
   });
 
-  it('ردیف کم‌ستون با خانهٔ خالیِ هم‌عرض کامل می‌شود (همهٔ ردیف‌ها یک عرض)', () => {
+  it('ردیف کم‌ستون با خانه خالیِ هم‌عرض کامل می‌شود (همه ردیف‌ها یک عرض)', () => {
     const out = csvTable([['الف', 'ب'], ['یک', 'دو'], ['سه']]);
     expect(out[0]).toBe(`${RLM}الف,${RLM}ب `);
     expect(out[1]).toBe(`${RLM}یک ,${RLM}دو`);
     expect(out[2]).toBe(`${RLM}سه ,  `);
   });
 
-  it('نقل‌قول نیاز هم‌چنان رعایت می‌شود (کاما داخل خانهٔ پددار)', () => {
+  it('نقل‌قول نیاز هم‌چنان رعایت می‌شود (کاما داخل خانه پددار)', () => {
     const out = csvTable([['الف'], ['دارای, کاما']]);
     expect(out[1]).toBe(`"${RLM}دارای, کاما"`);
   });
@@ -71,7 +71,7 @@ describe('پین‌های سیم‌کشی خروجی‌های CSV', () => {
     expect(src).not.toMatch(/new Blob\(\['\\uFEFF'/);
   });
 
-  it('تقویم (appointments.js): بلوک سنجش سیم است — سایهٔ گرید + گارد سلول/درگ/فرم بر پایهٔ درمانگرِ درگیر + مودال مدیر', () => {
+  it('تقویم (appointments.js): بلوک سنجش سیم است — سایه گرید + گارد سلول/درگ/فرم بر پایه درمانگرِ درگیر + مودال مدیر', () => {
     const src = read('public/assets/js/views/appointments.js');
     expect(src).toMatch(/api\.get\('\/api\/assessment-blocks'\)/);
     expect(src).toMatch(/openAssessmentBlockModal/);
@@ -82,7 +82,7 @@ describe('پین‌های سیم‌کشی خروجی‌های CSV', () => {
     expect(src).toMatch(/'نوبت سنجش'/);
   });
 
-  it('CSS گرید: سایهٔ کهربایی .grid-assess تعریف شده است', () => {
+  it('CSS گرید: سایه کهربایی .grid-assess تعریف شده است', () => {
     const css = read('public/assets/css/views.css');
     expect(css).toMatch(/\.grid-assess \{/);
   });

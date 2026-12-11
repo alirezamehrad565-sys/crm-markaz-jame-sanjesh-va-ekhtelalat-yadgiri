@@ -134,7 +134,7 @@ async function main() {
       const actual = sha256(abs);
       if (actual !== expected) throw new Error(`ناهم‌گامی هش: ${rel}`);
     }
-    console.log('[runtime] --check: همهٔ خروجی‌ها و هش‌ها معتبرند ✓');
+    console.log('[runtime] --check: همه خروجی‌ها و هش‌ها معتبرند ✓');
     return;
   }
 

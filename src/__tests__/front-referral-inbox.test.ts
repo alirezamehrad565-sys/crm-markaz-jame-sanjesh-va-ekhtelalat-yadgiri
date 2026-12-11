@@ -58,7 +58,7 @@ describe('گیت فرانت ۱.۲۷.۳۸ — صندوق ورودی در لیست
     expect(referralPage).toContain('انتظارِ واقع‌بینانه');
   });
 
-  it('⑤ جعبهٔ «لینک عمومی معرفی» برای اشتراک در گروه‌ها — مطلق، کپی‌پذیر، بدون توکن (۱.۲۷.۴۴)', () => {
+  it('⑤ جعبه «لینک عمومی معرفی» برای اشتراک در گروه‌ها — مطلق، کپی‌پذیر، بدون توکن (۱.۲۷.۴۴)', () => {
     expect(view).toContain('لینک عمومی معرفی به مرکز');
     expect(view).toContain("String(res.public_base_url ?? '').trim() || location.origin");
     expect(view).toContain('/public/referral');
@@ -75,7 +75,7 @@ describe('گیت فرانت ۱.۲۷.۳۸ — صندوق ورودی در لیست
     expect(botCommands).not.toMatch(/refWebLink[^\n]*token=/);
   });
 
-  it('⑥ دو فیلد وضعیت خانوادهٔ معلم + موقعیت صندوق + هماهنگی پالت فرم با سایت (۱.۲۷.۴۶)', () => {
+  it('⑥ دو فیلد وضعیت خانواده معلم + موقعیت صندوق + هماهنگی پالت فرم با سایت (۱.۲۷.۴۶)', () => {
     expect(referralPage).toContain('همکاری خانواده');
     expect(referralPage).toContain('سطح مالی و فرهنگی خانواده');
     expect(referralPage).toContain("famPills(FC_LEVELS,'fcp'");
@@ -100,10 +100,10 @@ describe('گیت فرانت ۱.۲۷.۳۸ — صندوق ورودی در لیست
     expect(guidePage).toContain("GUIDE_SLUGS = ['delayed', 'learning-disorder', 'intellectual']");
     expect(guidePage).toContain('/public/referral');
     expect(guidePage).not.toContain('تشخیص کار ماست');
-    expect(guidePage).toContain('همهٔ خدمات مرکز رایگانه');
+    expect(guidePage).toContain('همه خدمات مرکز رایگانه');
   });
 
-  it('④ بات: دکمهٔ «تمرین‌ها و کارت‌ها» + لینک صفحهٔ عمومی بانک محتوا', () => {
+  it('④ بات: دکمه «تمرین‌ها و کارت‌ها» + لینک صفحه عمومی بانک محتوا', () => {
     expect(webhook).toContain('ACTIVITIES_LABELS');
     expect(webhook).toContain("'تمرین‌ها و کارت‌ها'");
     expect(webhook).toContain("kind: 'activities'");
@@ -111,7 +111,7 @@ describe('گیت فرانت ۱.۲۷.۳۸ — صندوق ورودی در لیست
     expect(botCommands).toContain("case 'activities'");
     expect(botCommands).toContain('handleActivitiesCommand');
     expect(botCommands).toContain('/public/activities');
-    expect(botCommands).toContain('مرور تمرین‌ها و کارت‌های آمادهٔ مرکز');
+    expect(botCommands).toContain('مرور تمرین‌ها و کارت‌های آماده مرکز');
     expect(templates).toContain("case 'bot_activities'");
     expect(exbRoutes).toContain("app.get('/public/activities'");
     expect(exbRoutes).toContain('renderActivitiesPage');

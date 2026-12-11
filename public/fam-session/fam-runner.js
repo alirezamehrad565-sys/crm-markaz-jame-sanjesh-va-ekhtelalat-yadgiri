@@ -6,11 +6,11 @@ const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const MAX_ITEMS = 6;
 const LOAD_TIMEOUT_MS = 10000;
 
-export const INTRO_TITLE = 'جلسهٔ بازی برای خانواده';
-export const INTRO_HINT = 'هر بازی پس از پایان، خودبه‌خود به بازی بعدی می‌رود؛ اگر پیش رفتید، دکمهٔ «بعدی» را بزنید.';
+export const INTRO_TITLE = 'جلسه بازی برای خانواده';
+export const INTRO_HINT = 'هر بازی پس از پایان، خودبه‌خود به بازی بعدی می‌رود؛ اگر پیش رفتید، دکمه «بعدی» را بزنید.';
 export const EMPTY_MESSAGE = 'پیوند جلسه کامل نیست — از درمانگر بخواهید پیوند تازه بفرستد.';
 export const EXPIRED_MESSAGE = 'پیوند نشست منقضی شد — از درمانگر بخواهید پیوند تازه بفرستد.';
-export const FINISH_TITLE = 'همهٔ فعالیت‌ها انجام شد — خسته نباشید!';
+export const FINISH_TITLE = 'همه فعالیت‌ها انجام شد — خسته نباشید!';
 export const ACTIVITY_WORD = 'فعالیت';
 export const START_LABEL = 'شروع';
 export const NEXT_LABEL = 'بعدی';

@@ -54,7 +54,7 @@ function pathEvents(p) {
     badgeClass: PATH_STATUS_BADGE[p.status] ?? 'badge--neutral',
     body: p.engineHypothesis
       ? hypothesisBody(p.engineHypothesis)
-      : el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, 'هدف دستی درمانگر — بدون فرضیهٔ موتور (مسیر بدون اسنپ‌شات علمی ساخته شده است).')
+      : el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, 'هدف دستی درمانگر — بدون فرضیه موتور (مسیر بدون اسنپ‌شات علمی ساخته شده است).')
   });
   if (p.decision) {
     events.push({
@@ -82,7 +82,7 @@ function pathEvents(p) {
       at: t.lastAt,
       tone: mastered ? 'success' : t.improved === true ? 'success' : t.improved === false ? 'warning' : 'neutral',
       icon: 'zap',
-      title: `نتیجهٔ پراپ — ${t.metric}: ${fa(round1(t.last))}${t.unit ? ' ' + t.unit : ''}`,
+      title: `نتیجه پراپ — ${t.metric}: ${fa(round1(t.last))}${t.unit ? ' ' + t.unit : ''}`,
       badgeText: mastered ? 'ملاک تسلط' : null,
       badgeClass: 'badge--success',
       body: el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } },
@@ -97,7 +97,7 @@ function committeeEvent(c) {
     at: `${c.meetingDate}T12:00:00Z`,
     tone: c.decisionStatus === 'approved' ? 'success' : c.decisionStatus === 'rejected' ? 'error' : c.decisionStatus === 'pending' ? 'warning' : 'neutral',
     icon: 'users',
-    title: `مصوبهٔ کمیته: ${c.topic}`,
+    title: `مصوبه کمیته: ${c.topic}`,
     badgeText: DECISION_STATUS_LABEL[c.decisionStatus] ?? c.decisionStatus,
     badgeClass: DECISION_STATUS_BADGE[c.decisionStatus] ?? 'badge--neutral',
     sub: `${c.meetingTitle} · ${MEETING_STATUS_LABEL[c.meetingStatus] ?? c.meetingStatus}`,
@@ -122,7 +122,7 @@ export async function renderNarrativeTab(box, { student }) {
         emptyState({
           iconName: 'book',
           title: 'هنوز روایتی برای این پرونده ثبت نشده است',
-          hint: 'روایت بالینی از سه قطعه ساخته می‌شود: فرضیهٔ موتور و مسیر مداخله (از تب «تفسیر بالینی»)، مصوبه‌های کمیته، و نتیجهٔ پراپ‌ها. با ساختن اولین مسیر مداخله، همین‌جا خط زمانِ «از فرضیه تا نتیجه» شکل می‌گیرد.'
+          hint: 'روایت بالینی از سه قطعه ساخته می‌شود: فرضیه موتور و مسیر مداخله (از تب «تفسیر بالینی»)، مصوبه‌های کمیته، و نتیجه پراپ‌ها. با ساختن اولین مسیر مداخله، همین‌جا خط زمانِ «از فرضیه تا نتیجه» شکل می‌گیرد.'
         }))));
     return;
   }
@@ -134,7 +134,7 @@ export async function renderNarrativeTab(box, { student }) {
   const header = el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('book', 16), 'روایت بالینی — از فرضیه تا نتیجه')),
     el('div', { class: 'card__body' },
-      el('div', { class: 'cell-sub' }, `خط زمان فقط‌خواندنی پرونده — ${data.storyFrom ? `از ${formatJalaliNumeric(data.storyFrom)}` : ''}${data.storyTo ? ` تا ${formatJalaliNumeric(data.storyTo)}` : ''} · ${fa(paths.length)} مسیر مداخله · ${fa(committee.length)} مصوبهٔ کمیته`),
+      el('div', { class: 'cell-sub' }, `خط زمان فقط‌خواندنی پرونده — ${data.storyFrom ? `از ${formatJalaliNumeric(data.storyFrom)}` : ''}${data.storyTo ? ` تا ${formatJalaliNumeric(data.storyTo)}` : ''} · ${fa(paths.length)} مسیر مداخله · ${fa(committee.length)} مصوبه کمیته`),
       el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'این روایت همان چیزی است که در گزارش اداره و گفت‌وگو با خانواده روایت می‌شود: تشخیص چگونه ساخته شد، چه تصمیمی گرفته شد، و چه نتیجه‌ای داده است.')));
 
   const list = el('div', { class: 'tl-list' }, ...events.map(narEvent));

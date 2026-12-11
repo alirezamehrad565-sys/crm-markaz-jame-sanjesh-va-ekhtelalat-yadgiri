@@ -9,14 +9,14 @@ const EPOCH = '1970-01-01T00:00:00.000Z';
 const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
 const EXCLUDED = {
-  'audit_log': 'ممیزی سیستم — فقط-افزودنی و ویژهٔ هر نصب؛ همگام‌شدنی نیست',
+  'audit_log': 'ممیزی سیستم — فقط-افزودنی و ویژه هر نصب؛ همگام‌شدنی نیست',
   'case_audits': 'ردیف ممیزی رویداد بالینی — trace همان نمونه؛ همگام‌شدنی نیست',
-  'auth_sessions': 'نشست‌های احراز سمت‌سرور (0111) — ویژهٔ هر نمونه؛ هرگز سینک نمی‌شود',
+  'auth_sessions': 'نشست‌های احراز سمت‌سرور (0111) — ویژه هر نمونه؛ هرگز سینک نمی‌شود',
   'api_keys': 'کلیدهای API کارمندان — راز؛ همگام‌شدنی نیست',
   'login_throttle': 'گات تلاش ورود (0047) — وضعیت امنیتی لحظه‌ای هر نمونه',
   'game_preview_tokens': 'توکن پیش‌نمایش فقط-پرسنلی (0095) — راز کوتاه‌عمر',
   'settings': 'تنظیمات هر نصب شامل رازها (sys_auth_secret و…) — هرگز بین نمونه‌ها نمی‌رود',
-  'game_sessions': 'سطرهای جلسهٔ بازی — دادهٔ خام تله‌متری چانک‌بلند؛ خارج از قرارداد هستهٔ هم‌گامی',
+  'game_sessions': 'سطرهای جلسه بازی — داده خام تله‌متری چانک‌بلند؛ خارج از قرارداد هسته هم‌گامی',
   'notifications': 'لاگ اعلان‌های ارسالی — صف ارسال همان نمونه؛ همگام‌شدنی نیست',
   'client_errors': 'تله‌متری خطای مرورگر (0057) — فقط همان نمونه',
   'rum_events': 'تله‌متری کارایی (0086) — فقط همان نمونه',
@@ -25,23 +25,23 @@ const EXCLUDED = {
   'clearbook_attachments': 'پیوست باینری کلربوک — فایل‌ها همگام نمی‌شوند',
   'docs_files': 'پیوست باینری نمون‌برگ — فایل‌ها همگام نمی‌شوند',
   'exercise_attachments': 'پیوست باینری تمرین — فایل‌ها همگام نمی‌شوند',
-  'exercise_file_chunks': 'تکه‌های باینری ذخیرهٔ D1/R2 — حمل blob ممنوع در هم‌گامی',
-  'exercise_files': 'فرادادهٔ فایل تمرین — خانوادهٔ پیوست باینری؛ همگام نمی‌شود',
+  'exercise_file_chunks': 'تکه‌های باینری ذخیره D1/R2 — حمل blob ممنوع در هم‌گامی',
+  'exercise_files': 'فراداده فایل تمرین — خانواده پیوست باینری؛ همگام نمی‌شود',
   'finance_invoice_files': 'پیوست باینری صورتحساب — فایل‌ها همگام نمی‌شوند',
   'knowledge_attachments': 'پیوست باینری کتابخانه — فایل‌ها همگام نمی‌شوند',
-  'student_received_docs': 'رسید تحویل سند به دانش‌آموز — خانوادهٔ پیوست/اسناد؛ همگام نمی‌شود',
+  'student_received_docs': 'رسید تحویل سند به دانش‌آموز — خانواده پیوست/اسناد؛ همگام نمی‌شود',
   'sync_nodes': 'رجیستری نودهای سینک rust-f4 — bookkeeping قرارداد CP؛ جدا از instance-sync',
   'node_push_events': 'idempotency push نود (0109) — bookkeeping قرارداد CP',
   'node_sync_inbox': 'صندوق ورودی سینک میز (0110) — bookkeeping قرارداد CP',
   'synced_announcements': 'نگاشت اطلاعیه‌های سینک‌شده (0112) — bookkeeping قرارداد CP',
-  'quota_usage': 'شمارش سهمیهٔ روزانهٔ مرکز (0113) — bookkeeping زیرساخت',
+  'quota_usage': 'شمارش سهمیه روزانه مرکز (0113) — bookkeeping زیرساخت',
   'table_growth_snapshots': 'اسنپ‌شات رشد جدول‌ها (0107) — bookkeeping بهداشت داده',
   'schema_migrations': 'رهگیری مایگریشن‌ها (0001) — زیرساخت خود SQLite/D1',
   'central_records': 'دیتاست‌های پشتیبان مرکزی (0026 — با مرتب‌سازی لغوی فایل‌ها پس از ساخت drop می‌شود) — bookkeeping پشتیبان‌گیری',
-  'bot_links': 'سیم‌کشی بات تلگرام — chat_id ویژهٔ هر نصب؛ همگام‌شدنی نیست',
-  'bot_menu_state': 'وضعیت منوی بات بر chat_id — ویژهٔ هر نصب',
-  'class_bot_links': 'پیوند بات کلاس — ویژهٔ هر نصب',
-  'staff_bot_links': 'پیوند بات کارمند — ویژهٔ هر نصب'
+  'bot_links': 'سیم‌کشی بات تلگرام — chat_id ویژه هر نصب؛ همگام‌شدنی نیست',
+  'bot_menu_state': 'وضعیت منوی بات بر chat_id — ویژه هر نصب',
+  'class_bot_links': 'پیوند بات کلاس — ویژه هر نصب',
+  'staff_bot_links': 'پیوند بات کارمند — ویژه هر نصب'
 };
 
 function stripComments(sql) {
@@ -133,35 +133,35 @@ console.log('فاقد updated_at:', syncTables.filter((t) => !t.hasUpdatedAt).ma
 
 const num = '0114';
 const out = [];
-out.push(`-- ${num} — فاز B: هستهٔ هم‌گامی دوسویه instance-sync (docs/rust/server-cloud-update-design.md §۲-۴)
+out.push(`-- ${num} — فاز B: هسته هم‌گامی دوسویه instance-sync (docs/rust/server-cloud-update-design.md §۲-۴)
 -- قرار مأموریت SB2 (D1-clean): مایگریشن فقط-افزودنی با سه جزء — بدون هیچ trigger و بدون تراکنش
--- دستی (قاعدهٔ مخزن: گیت scripts/check-d1-compat.mjs ①/⑬ — D1 هر /query را batch اجرا می‌کند و
--- بدنهٔ چنددستوری trigger با جداکنندهٔ «;» در قطعه‌بندی همان‌جا می‌شکند):
+-- دستی (قاعده مخزن: گیت scripts/check-d1-compat.mjs ①/⑬ — D1 هر /query را batch اجرا می‌کند و
+-- بدنه چنددستوری trigger با جداکننده «;» در قطعه‌بندی همان‌جا می‌شکند):
 --   ① سه جدول bookkeeping سینک: _sync_deleted (تومب‌استون حذف‌ها با pk کانونی '|') · _sync_conflicts
 --      (دفتر داوری — «هیچ ردیفی بی‌سروصدا نمی‌افتد»: هر رقابت بازنده با payload کامل ثبت می‌شود) ·
 --      _sync_state (cursor هر جدول به‌ازای هر نمونه؛ pull_cursor/push_cursor = JSON {rows, deleted}).
---   ② ستون updated_at برای جداول دامنهٔ فاقد + پسافت COALESCE(created_at, '${BACKFILL_TS}').
---   ③ بذر cursor اپوک برای همهٔ جداول دامنه (پیش‌فرض نقطهٔ شروع pull/push هر نمونه؛ فهرست دامنه =
+--   ② ستون updated_at برای جداول دامنه فاقد + پسافت COALESCE(created_at, '${BACKFILL_TS}').
+--   ③ بذر cursor اپوک برای همه جداول دامنه (پیش‌فرض نقطه شروع pull/push هر نمونه؛ فهرست دامنه =
 --      خروجی همین مولد — هم‌منبع با SYNC_TABLES در src/application/instance-sync/tables.ts).
 -- انحراف مستند از §۲-۴ (SB2): triggerهای مُهر/تومب‌استون (۶۰ جدول × ۳) از مایگریشن خارج شدند —
 -- ابر بدون trigger کار می‌کند: سرویس‌ها مُهر را خودشان در SQL می‌نویسند (updated_at = datetime('now')
 -- و حذف نرم = deleted_at + updated_at — الگوی src/domain/finance/service.ts)؛ حذف نرمِ دارای
 -- deleted_at خودش از pull بیرون می‌آید و helper تومب‌استون فقط برای DELETEهای سخت است.
--- نسخهٔ فقط-میزِ همان triggerها در scripts/engine/local-triggers.sql است؛ بوت موتور محلی
+-- نسخه فقط-میزِ همان triggerها در scripts/engine/local-triggers.sql است؛ بوت موتور محلی
 -- (scripts/engine/engine.mjs) پس از مایگریشن‌ها آن را best-effort اعمال می‌کند — باندل ورکر و
 -- استقرار ابری (schema.sql/cf_deploy که فقط migrations/ را می‌بلعد) هرگز آن را نمی‌بینند.
 -- دود رفتاری هر دو حالت (با و بدون trigger): scripts/smoke-instance-sync.mjs.
--- قاعدهٔ داوری (تصمیم کارفرما ۱۴۰۴/۰۸/۲۴): first-write-wins با داور زمانی — پیاده‌سازی در
+-- قاعده داوری (تصمیم کارفرما ۱۴۰۴/۰۸/۲۴): first-write-wins با داور زمانی — پیاده‌سازی در
 -- src/application/instance-sync/winner.ts؛ این مایگریشن فقط زیرساخت bookkeeping است.
 -- فقط-افزودنی (additive-only)؛ بدون CHECK (الگوی D7)؛ باز-اجرای کل فایل در ALTER TABLE متوقف
 -- می‌شود (SQLite شکل IF NOT EXISTS برای ADD COLUMN ندارد) — دود آن در scripts/smoke-instance-sync.mjs.
--- مُهرها ISO با میلی‌ثانیه (strftime %f + Z) تا مقایسهٔ رشته‌ای = مقایسهٔ زمانی باشد.
+-- مُهرها ISO با میلی‌ثانیه (strftime %f + Z) تا مقایسه رشته‌ای = مقایسه زمانی باشد.
 
 CREATE TABLE IF NOT EXISTS _sync_deleted (
-  table_name TEXT NOT NULL,             -- جدول دامنهٔ مبدأ
+  table_name TEXT NOT NULL,             -- جدول دامنه مبدأ
   pk         TEXT NOT NULL,             -- pk کانونی: مقادیر pk (چندستونی با '|')
   deleted_at TEXT NOT NULL,             -- مُهر حذف — مبنای داوری تومب‌استون↔ردیف
-  device_id  TEXT,                      -- نمونهٔ حذف‌کننده (NULL = خود این نمونه با helper/حذف نرم)
+  device_id  TEXT,                      -- نمونه حذف‌کننده (NULL = خود این نمونه با helper/حذف نرم)
   PRIMARY KEY (table_name, pk)
 );
 
@@ -172,15 +172,15 @@ CREATE TABLE IF NOT EXISTS _sync_conflicts (
   winner_side        TEXT NOT NULL,     -- local | remote | tombstone | row
   winner_updated_at  TEXT,
   loser_updated_at   TEXT,
-  resolved_at        TEXT NOT NULL,     -- مُهر لحظهٔ داوری سمت گیرنده
-  detail             TEXT,              -- JSON زمینهٔ داوری (rule و دلیل)
+  resolved_at        TEXT NOT NULL,     -- مُهر لحظه داوری سمت گیرنده
+  detail             TEXT,              -- JSON زمینه داوری (rule و دلیل)
   loser_payload      TEXT,              -- JSON کامل ردیف بازنده (سقف ۶۴KB با نشان برش در سرویس)
-  device_id          TEXT               -- نمونهٔ فرستندهٔ payload
+  device_id          TEXT               -- نمونه فرستنده payload
 );
 
 CREATE TABLE IF NOT EXISTS _sync_state (
   table_name  TEXT PRIMARY KEY,
-  pull_cursor TEXT NOT NULL,            -- JSON {rows, deleted} — آخرین مُهرِ تحویل‌شده به نمونهٔ همتا
+  pull_cursor TEXT NOT NULL,            -- JSON {rows, deleted} — آخرین مُهرِ تحویل‌شده به نمونه همتا
   push_cursor TEXT NOT NULL             -- JSON {rows, deleted} — آخرین مُهرِ فرستاده‌شده از این نمونه
 );
 `);
@@ -199,7 +199,7 @@ for (const t of syncTables) {
 out.push('');
 
 const epochJson = `{"rows":"${EPOCH}","deleted":"${EPOCH}"}`;
-out.push('-- بذر cursor اپوک برای همهٔ جداول دامنه (پیش‌فرض نقطهٔ شروع pull/push هر نمونه)');
+out.push('-- بذر cursor اپوک برای همه جداول دامنه (پیش‌فرض نقطه شروع pull/push هر نمونه)');
 for (const t of syncTables) {
   out.push(`INSERT OR IGNORE INTO _sync_state (table_name, pull_cursor, push_cursor) VALUES ('${t.name}', '${epochJson}', '${epochJson}');`);
 }
@@ -225,16 +225,16 @@ trig.push(`-- local-triggers.sql — triggerهای فقط-میز هم‌گامی
 -- فقط-میز؛ D1 این فایل را هرگز نمی‌بیند — گیت check-d1-compat آن را نمی‌سنجد چون خارج از migrations/ است؛
 -- سیاست بدون-trigger فقط برای مایگریشن‌ها/ابر است.
 -- مولد: scripts/gen-instance-sync-migration.mjs (هم‌منبع با migrations/0114 و SYNC_TABLES در
--- src/application/instance-sync/tables.ts) — هرگز دستی ویرایش نشود؛ بازتولید = اجرای دوبارهٔ مولد.
+-- src/application/instance-sync/tables.ts) — هرگز دستی ویرایش نشود؛ بازتولید = اجرای دوباره مولد.
 -- اعمال: بوت موتور محلی (scripts/engine/engine.mjs) پس از پایان مایگریشن‌ها روی همان db محلی —
--- idempotent (همهٔ triggerها IF NOT EXISTS دارند؛ اجرای دوباره بی‌خطا)؛ شکست اعمال بوت را نمی‌کشد:
--- فقط هشدار فارسی و ادامهٔ بوت (بدون trigger هم هم‌گامی کار می‌کند — مُهر را سرویس‌ها خودشان
+-- idempotent (همه triggerها IF NOT EXISTS دارند؛ اجرای دوباره بی‌خطا)؛ شکست اعمال بوت را نمی‌کشد:
+-- فقط هشدار فارسی و ادامه بوت (بدون trigger هم هم‌گامی کار می‌کند — مُهر را سرویس‌ها خودشان
 -- می‌نویسند؛ این‌جا فقط مُهر خودکار و تومب‌استون خودکار حذف از دست می‌رود).
 -- مسیر فقط node-side است: باندل ورکر و استقرار ابری این فایل را import/exec نمی‌کنند و تولید
 -- schema.sql/cf_deploy فقط migrations/ را می‌بلعد (local-triggers.sql در scripts/engine/ است).
 -- سه trigger برای هر جدول دامنه (${syncTables.length} جدول → ${syncTables.length * 3} trigger):
---   INSERT  WHEN NEW.updated_at IS NULL → مُهر اکنون (نویسندهٔ سینک که مُهر می‌آورد دست‌نخورده)؛
---   UPDATE  WHEN NEW.updated_at IS OLD.updated_at → مُهر اکنون (نویسندهٔ دستیِ بدون مُهر مُهر می‌گیرد؛
+--   INSERT  WHEN NEW.updated_at IS NULL → مُهر اکنون (نویسنده سینک که مُهر می‌آورد دست‌نخورده)؛
+--   UPDATE  WHEN NEW.updated_at IS OLD.updated_at → مُهر اکنون (نویسنده دستیِ بدون مُهر مُهر می‌گیرد؛
 --           نویسنده‌ای که updated_at را صریح می‌فرستد — یعنی مسیر سینک — حفظ می‌شود)؛
 --   DELETE  → تومب‌استون در _sync_deleted با pk کانونی '|'.
 `);
@@ -276,13 +276,13 @@ console.log(`✓ ${trigFile} — trigger: ${trigCount} (فقط-میز؛ هرگز
 const metaLines = syncTables.map((t) => `  { table: '${t.name}', pk: [${t.pk.map((p) => `'${p}'`).join(', ')}], hasUpdatedAt: ${t.hasUpdatedAt} }`);
 const excludedComment = excludedLive.map((n) => `//   · ${n} — ${EXCLUDED[n]}`).join('\n');
 
-const tablesTs = `// فهرست جداول هم‌گامی instance-sync — تولیدشدهٔ deterministic با scripts/gen-instance-sync-migration.mjs
+const tablesTs = `// فهرست جداول هم‌گامی instance-sync — تولیدشده deterministic با scripts/gen-instance-sync-migration.mjs
 // منبع حقیقت: migrations/ پس از 0114 (اسکیمای زنده پس از CREATE/DROP/RENAME). برای افزودن جدول
 // دامنه، مایگریشنش را بسازید و مولد را دوباره اجرا کنید — هرگز این فایل را دستی ویرایش نکنید.
 // قرارداد: docs/rust/server-cloud-update-design.md §۲-۴ (فهرست جداول هم‌گامی = کانفیگ صریح
 // جدول + PK + ستون updated_at).
 //
-// استثناها (جداول زندهٔ غیر-دامنه با دلیل):
+// استثناها (جداول زنده غیر-دامنه با دلیل):
 ${excludedComment}
 
 export interface SyncTableMeta {
@@ -294,14 +294,14 @@ export interface SyncTableMeta {
   hasUpdatedAt: boolean;
 }
 
-/** جداول دامنهٔ مشمول هم‌گامی دوسویه — ${syncTables.length} جدول */
+/** جداول دامنه مشمول هم‌گامی دوسویه — ${syncTables.length} جدول */
 export const SYNC_TABLES: readonly SyncTableMeta[] = [
 ${metaLines.join(',\n')}
 ];
 
 const SYNC_TABLE_MAP: ReadonlyMap<string, SyncTableMeta> = new Map(SYNC_TABLES.map((t) => [t.table, t]));
 
-/** جدول خارج از قرارداد هم‌گامی؟ (مرز امنیتی push — نام از بدنهٔ درخواست نمی‌آید مگر با این گیت) */
+/** جدول خارج از قرارداد هم‌گامی؟ (مرز امنیتی push — نام از بدنه درخواست نمی‌آید مگر با این گیت) */
 export function isSyncTable(table: string): boolean {
   return SYNC_TABLE_MAP.has(table);
 }

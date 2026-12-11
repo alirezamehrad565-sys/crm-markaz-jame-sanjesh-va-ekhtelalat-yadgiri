@@ -308,12 +308,12 @@
       node.appendChild(glyph);
       el.map.appendChild(node);
     }
-    el.mapSr.textContent = 'مسیر مراحل: مرحلهٔ ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
+    el.mapSr.textContent = 'مسیر مراحل: مرحله ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
   }
 
   function refreshIntro() {
     var playLevel = playLevelNum();
-    el.kicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
+    el.kicker.textContent = 'مرحله امروز: ' + LEVELS[playLevel - 1].title;
     buildMapRow();
     showPanel('intro');
   }

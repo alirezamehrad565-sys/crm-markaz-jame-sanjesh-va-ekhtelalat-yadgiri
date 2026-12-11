@@ -22,7 +22,7 @@ const familyPayload = {
 };
 
 describe('PublicReferralSubmissionSchema — فیلدهای اختیاریِ خالیِ فرم عمومی (null)', () => {
-  it('ثبت خانواده با همهٔ فیلدهای اختیاری null پذیرفته می‌شود (گام آخر رفرال)', () => {
+  it('ثبت خانواده با همه فیلدهای اختیاری null پذیرفته می‌شود (گام آخر رفرال)', () => {
     const out = PublicReferralSubmissionSchema.safeParse(familyPayload);
     expect(out.success).toBe(true);
   });
@@ -49,7 +49,7 @@ describe('PublicReferralSubmissionSchema — فیلدهای اختیاریِ خ�
     expect(out.success).toBe(true);
   });
 
-  it('کامل‌خواندن دادهٔ سبز: مقدار واقعی از فرم دست‌نخورده می‌ماند', () => {
+  it('کامل‌خواندن داده سبز: مقدار واقعی از فرم دست‌نخورده می‌ماند', () => {
     const out = PublicReferralSubmissionSchema.safeParse({
       ...familyPayload,
       children: [

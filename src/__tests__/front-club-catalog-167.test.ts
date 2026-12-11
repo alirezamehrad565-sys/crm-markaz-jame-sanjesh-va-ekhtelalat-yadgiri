@@ -1,10 +1,10 @@
 /*
-  آزمون موج ۱.۲۷.۱۶۷ — کاتالوگ باشگاه روی پوستهٔ وندور (دو فرمان کارفرما):
+  آزمون موج ۱.۲۷.۱۶۷ — کاتالوگ باشگاه روی پوسته وندور (دو فرمان کارفرما):
     ۱) «تو کاتالوگ باشگاه بخش نرو اسکور و بخش چالش روزانه رو حذف کن» — لنگرهای
-       کارت‌های مردهٔ منو (MENU_DEAD_CARDS در sd-fa-ui.js بخش ۶).
+       کارت‌های مرده منو (MENU_DEAD_CARDS در sd-fa-ui.js بخش ۶).
     ۲) «باقی تمرین های بانک رو به باشگاه مغز بایند کن» — مانیفست ۱۶ تمرین خودی
        (BANK_GAMES) باید عین جدول ARCADE_GAMES ره‌آکام مرکز باشد (نام/مدت/اسلاگ)
-       و هر dom باید یک کلاس حوزهٔ وندور معتبر باشد؛ پوشهٔ هر بازی هم باید موجود
+       و هر dom باید یک کلاس حوزه وندور معتبر باشد؛ پوشه هر بازی هم باید موجود
        باشد تا لمس کارت در /arcade/<slug>/ به جایی زنده برسد.
   الگوی sd-fa-results/front-child-levels: خواندن از شیم module.exports — صفر پین سورس خام.
 */
@@ -57,21 +57,21 @@ describe('موج ۱.۲۷.۱۶۷ — بستن بانک به باشگاه (sd-fa-u
     }
   });
 
-  it('هر dom یک کلاس حوزهٔ وندور معتبر است و آیکون خالی نیست', () => {
+  it('هر dom یک کلاس حوزه وندور معتبر است و آیکون خالی نیست', () => {
     for (const g of BANK_GAMES) {
-      expect(VENDOR_DOMAIN_CLASSES.has(BANK_DOMAIN_CLASS[g.dom] ?? ''), `حوزهٔ ${g.slug} = ${g.dom}`).toBe(true);
+      expect(VENDOR_DOMAIN_CLASSES.has(BANK_DOMAIN_CLASS[g.dom] ?? ''), `حوزه ${g.slug} = ${g.dom}`).toBe(true);
       expect(g.icon, `آیکون ${g.slug}`).toContain('<');
       expect(g.icon, `ایموجی در آیکون ${g.slug}`).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     }
   });
 
-  it('پوشهٔ هر تمرین در /arcade/ موجود است — مقصد لمس کارت زنده می‌ماند', () => {
+  it('پوشه هر تمرین در /arcade/ موجود است — مقصد لمس کارت زنده می‌ماند', () => {
     for (const g of BANK_GAMES) {
-      expect(existsSync(join(ROOT, 'public/arcade', g.slug, 'index.html')), `پوشهٔ ${g.slug}`).toBe(true);
+      expect(existsSync(join(ROOT, 'public/arcade', g.slug, 'index.html')), `پوشه ${g.slug}`).toBe(true);
     }
   });
 
-  it('پوشش حوزه‌ها: هر بازی خودی در گروه حوزهٔ درست وندور نشسته است', () => {
+  it('پوشش حوزه‌ها: هر بازی خودی در گروه حوزه درست وندور نشسته است', () => {
     const domOf = Object.fromEntries(BANK_GAMES.map((g) => [g.slug, g.dom]));
     expect(domOf['alertness-fa']).toBe('attention');
     expect(domOf['vigilance-fa']).toBe('attention');
@@ -102,13 +102,13 @@ describe('موج ۱.۲۷.۱۶۷ — حذف «نرو اسکور» و «چالش �
     }
   });
 
-  it('ردیف binding→۱ در نقشهٔ پین از موج ۱۶۷ هست (هم‌بیت با §۲-۱۳ سند نقد)', () => {
+  it('ردیف binding→۱ در نقشه پین از موج ۱۶۷ هست (هم‌بیت با §۲-۱۳ سند نقد)', () => {
     expect(moduleShim.exports.PIN_START_LEVELS.binding).toBe(1);
   });
 });
 
 describe('موج ۱.۲۷.۱۶۸ — برگشت توتریال خلبان (معرفی کامل وندور)', () => {
-  it('نقشهٔ معرفی کوتاه خالی است — هیچ تمرینی یک‌خطی نمی‌شود و توتریال کامل خلبان برمی‌گردد', () => {
+  it('نقشه معرفی کوتاه خالی است — هیچ تمرینی یک‌خطی نمی‌شود و توتریال کامل خلبان برمی‌گردد', () => {
     expect(Object.keys(INTRO_SHORT_LINES)).toEqual([]);
   });
 });

@@ -58,8 +58,8 @@ function installSecurityAndCacheHeaders(app: AppHono): void {
     await next();
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
-    // صفحات فعالیت هم‌مبدأ فریم‌شدنی: مأموریت کودک /m/:token و پیش‌نمایش بستهٔ
-    // درمانگر /play/preview/:token (پخش‌کنندهٔ درون‌اپی بانک بازی‌ها)؛ بقیهٔ مسیرها DENY.
+    // صفحات فعالیت هم‌مبدأ فریم‌شدنی: مأموریت کودک /m/:token و پیش‌نمایش بسته
+    // درمانگر /play/preview/:token (پخش‌کننده درون‌اپی بانک بازی‌ها)؛ بقیه مسیرها DENY.
     const sameOriginFrameable = /^\/(m|play\/preview)\/[^/]+$/.test(c.req.path);
     c.header('X-Frame-Options', sameOriginFrameable ? 'SAMEORIGIN' : 'DENY');
     c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');

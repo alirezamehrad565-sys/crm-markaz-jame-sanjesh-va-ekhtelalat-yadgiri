@@ -68,7 +68,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         type: 'code',
         maxLength: 20,
         width: 14,
-        help: 'کد یکتای آموزش‌وپرورش؛ اگر همین کد برای مدرسهٔ دیگری ثبت باشد آن ردیف خطا می‌گیرد',
+        help: 'کد یکتای آموزش‌وپرورش؛ اگر همین کد برای مدرسه دیگری ثبت باشد آن ردیف خطا می‌گیرد',
         example: '44990002'
       },
       {
@@ -98,7 +98,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         type: 'phone',
         maxLength: 20,
         width: 16,
-        help: 'شمارهٔ همراه مدیر مدرسه',
+        help: 'شماره همراه مدیر مدرسه',
         example: '09121234567'
       },
       {
@@ -137,7 +137,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         required: true,
         maxLength: 200,
         width: 30,
-        help: 'دقیقاً همان نام مدرسهٔ ثبت‌شده در بخش مدارس — کلاس به آن وصل می‌شود؛ مدرسهٔ ناشناخته خطا می‌گیرد',
+        help: 'دقیقاً همان نام مدرسه ثبت‌شده در بخش مدارس — کلاس به آن وصل می‌شود؛ مدرسه ناشناخته خطا می‌گیرد',
         example: 'دبستان شهید مطهری'
       },
       {
@@ -168,7 +168,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         type: 'phone',
         maxLength: 20,
         width: 18,
-        help: 'شمارهٔ همراه معلم کلاس — سلول «متن» باشد تا صفر اول حذف نشود؛ خالی = بدون تغییر',
+        help: 'شماره همراه معلم کلاس — سلول «متن» باشد تا صفر اول حذف نشود؛ خالی = بدون تغییر',
         example: '09131234567'
       }
     ]
@@ -176,7 +176,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
   {
     key: 'clearbook-plans',
     title: 'تقویم اجرایی کلر بوک',
-    hint: 'فازهای تقویم اجرایی سالانهٔ مرکز را یک‌جا وارد کنید. فازی که «عنوان فاز» آن قبلاً ثبت شده باشد ویرایش می‌شود و فاز تازه در انتهای تقویم اضافه می‌شود. تاریخ‌ها شمسی وارد شوند.',
+    hint: 'فازهای تقویم اجرایی سالانه مرکز را یک‌جا وارد کنید. فازی که «عنوان فاز» آن قبلاً ثبت شده باشد ویرایش می‌شود و فاز تازه در انتهای تقویم اضافه می‌شود. تاریخ‌ها شمسی وارد شوند.',
     roles: ['manager', 'secretary'],
     listUrl: '/api/clearbook/plans',
     keyLabel: 'عنوان فاز',
@@ -190,7 +190,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         maxLength: 150,
         width: 36,
         help: 'کلید تشخیص ویرایش؛ اگر همین عنوان قبلاً ثبت شده باشد آن فاز ویرایش می‌شود',
-        example: 'هفتهٔ اول مهر — آماده‌سازی و توجیه'
+        example: 'هفته اول مهر — آماده‌سازی و توجیه'
       },
       {
         key: 'from_date',
@@ -199,7 +199,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         type: 'date',
         required: true,
         width: 14,
-        help: 'شروع بازهٔ اجرا — شمسی مثل 1404/07/01 یا 1404-7-1 یا 14040701 (میلادی 2025-09-23 هم پذیرفته می‌شود)',
+        help: 'شروع بازه اجرا — شمسی مثل 1404/07/01 یا 1404-7-1 یا 14040701 (میلادی 2025-09-23 هم پذیرفته می‌شود)',
         example: '1404/07/01'
       },
       {
@@ -208,7 +208,7 @@ export const IMPORT_ENTITIES: ImportRegistryEntity[] = [
         label: 'تا تاریخ',
         type: 'date',
         width: 14,
-        help: 'پایان بازهٔ اجرا — خالی یعنی رویداد یک‌روزه؛ نباید قبل از «از تاریخ» باشد',
+        help: 'پایان بازه اجرا — خالی یعنی رویداد یک‌روزه؛ نباید قبل از «از تاریخ» باشد',
         example: '1404/07/07'
       },
       {

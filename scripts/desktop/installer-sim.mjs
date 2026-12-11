@@ -26,10 +26,10 @@ if (!serverRel || !mainRel || !gamesRel || !publicRel) {
 } else {
   ok(`تیپل نصاب lib.rs استخراج شد: ${serverRel} | ${mainRel} | ${gamesRel} | ${publicRel}`);
   mainRel.startsWith('bundles/')
-    ? ok('باندل اصلی در شاخهٔ نصاب زیر bundles/ است')
+    ? ok('باندل اصلی در شاخه نصاب زیر bundles/ است')
     : bad(`باندل اصلی نصاب خارج از bundles/ است (${mainRel}) — عین رگرسیون ۱.۲۷.۰۴`);
   gamesRel.startsWith('bundles/')
-    ? ok('باندل بازی‌ها در شاخهٔ نصاب زیر bundles/ است')
+    ? ok('باندل بازی‌ها در شاخه نصاب زیر bundles/ است')
     : bad(`باندل بازی‌ها نصاب خارج از bundles/ است (${gamesRel})`);
 }
 
@@ -49,8 +49,8 @@ const verifyHashPair = (src, dst, label, sink = { ok, bad }) => {
     if (!existsSync(dst)) { sink.bad(`${label}: در resources مونت نشده (${dst}) — تیپل lib.rs با مونتاژ ناهم‌گام است`); return false; }
     const intact = sha256(src) === sha256(dst) && statSync(dst).size > 0;
     intact
-      ? sink.ok(`${label}: نسخهٔ مونت‌شده عین باندل تازه است (${statSync(dst).size}B)`)
-      : sink.bad(`${label}: هش نسخهٔ مونت‌شده با باندل تازه فرق دارد — مونتاژ کهنه است؛ mount را دوباره اجرا کنید`);
+      ? sink.ok(`${label}: نسخه مونت‌شده عین باندل تازه است (${statSync(dst).size}B)`)
+      : sink.bad(`${label}: هش نسخه مونت‌شده با باندل تازه فرق دارد — مونتاژ کهنه است؛ mount را دوباره اجرا کنید`);
     return intact;
   } catch (e) {
     sink.bad(`${label}: وارسی هش شکست خورد — ${e.message}`);
@@ -122,7 +122,7 @@ if (!CORRUPT && !failed) {
         const res = await fetchReady(`http://127.0.0.1:${cfg.port}/`);
         const text = await res.text();
         res.ok && text.length > 500
-          ? ok('پوستهٔ استاتیک از public سرو شد')
+          ? ok('پوسته استاتیک از public سرو شد')
           : bad(`سرو استاتیک ناموفق — status=${res.status} len=${text.length}`);
       } catch (e) {
         bad(`سرو استاتیک شکست خورد — ${e.message}`);
@@ -132,8 +132,8 @@ if (!CORRUPT && !failed) {
         const res = await fetchReady(`http://127.0.0.1:${cfg.port}/api/engine/capabilities`);
         const caps = await res.json();
         res.ok && caps?.ok === true && appVersion && caps.version === appVersion
-          ? ok(`/api/engine/capabilities ۲۰۰ داد و نسخهٔ موتور (${caps.version}) با APP_VERSION یکی است`)
-          : bad(`پایانهٔ قابلیت‌ها ناهم‌گام است — status=${res.status} version=${caps?.version} انتظار=${appVersion} (باندل worker/bundle.js کهنه است؟)`);
+          ? ok(`/api/engine/capabilities ۲۰۰ داد و نسخه موتور (${caps.version}) با APP_VERSION یکی است`)
+          : bad(`پایانه قابلیت‌ها ناهم‌گام است — status=${res.status} version=${caps?.version} انتظار=${appVersion} (باندل worker/bundle.js کهنه است؟)`);
       } catch (e) {
         bad(`/api/engine/capabilities در دسترس نیست — ${e.message} (باندل کهنه؟ build:worker را اجرا کنید)`);
       }
@@ -189,7 +189,7 @@ console.log(checks.join('\n'));
 console.log(
   CORRUPT
     ? drillCaught && !failed
-      ? '✅ drill خرابی سبز است — گیت هش، کپی خراب‌شدهٔ باندل را رد کرد (بدون بوت، طبق قرارداد)'
+      ? '✅ drill خرابی سبز است — گیت هش، کپی خراب‌شده باندل را رد کرد (بدون بوت، طبق قرارداد)'
       : '❌ drill خرابی قرمز است — گیت هش از خرابی گذشت یا قرارداد پیشین شکسته است'
     : failed
       ? '❌ شبیه‌ساز نصاب قرمز است — قرارداد مسیر lib.rs ↔ مونتاژ شکسته است'

@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const ms = process.argv[2];
 if (!ms || !/^m\d+$/.test(ms)) {
-  console.error('استفاده: node scripts/build-bundle.mjs mNN — با ZIP_OUT_DIR پوشهٔ خروجی را عوض کنید');
+  console.error('استفاده: node scripts/build-bundle.mjs mNN — با ZIP_OUT_DIR پوشه خروجی را عوض کنید');
   process.exit(1);
 }
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));

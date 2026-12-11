@@ -192,7 +192,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     const saved = dataOf<{ sessionId: string; saved: number; masteryConfirmed: number; summary: string }>(res);
     expect(saved.saved).toBe(2);
     expect(saved.masteryConfirmed).toBe(0);
-    expect(saved.summary).toContain('جلسهٔ کاردرمانی ذهنی');
+    expect(saved.summary).toContain('جلسه کاردرمانی ذهنی');
 
     const dup = await ali.post(`/api/students/${studentId}/ot/sessions`, {
       items: [
@@ -225,7 +225,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(s3.promptLevel).toBe('gestural');
 
     const events = dataOf<{ typeTitle?: string }[]>(await ali.get(`/api/students/${studentId}/case-events`));
-    expect(events.some((e) => e.typeTitle === 'گزارش جلسهٔ کاردرمانی ذهنی')).toBe(true);
+    expect(events.some((e) => e.typeTitle === 'گزارش جلسه کاردرمانی ذهنی')).toBe(true);
   });
 
   it('جلسهٔ دوم «بلد است» → تسلط دوجلسه‌ای تأیید و نقطهٔ ادامه جلو می‌رود', async () => {
@@ -303,7 +303,7 @@ describe('/ — نتیجهٔ نیاز ویژه و فعال‌سازی پروتک
       protocol_secondary: 'learning',
       evidence: 'وکسلر FSIQ=78 — ضعف پراکنده در حیطه‌های حرکتی',
       goals: 'پیمایش کامل حیطهٔ حرکات درشت تا جلسهٔ دهم',
-      session_plan: 'هفته‌ای ۲ جلسهٔ کاردرمانی ذهنی'
+      session_plan: 'هفته‌ای ۲ جلسه کاردرمانی ذهنی'
     });
     expect(res.status).toBe(201);
     const body = dataOf<{ protocol: string; needTypeLabel: string }>(res);

@@ -26,7 +26,7 @@ const SEQ: Seq = {
   items: [
     { n: 'گرم‌کردن بدن و ذهن', u: '/arcade/sd-reaction-fa/?bridge=tok123&ai=0' },
     { n: 'توجه پایدار', u: '/arcade/sd-vigilance-fa/?bridge=tok123&ai=1' },
-    { n: 'حافظهٔ فعال', u: '/arcade/sd-dualTask-fa/?bridge=tok123&ai=2' },
+    { n: 'حافظه فعال', u: '/arcade/sd-dualTask-fa/?bridge=tok123&ai=2' },
     { n: 'آرام‌سازی پایانی', u: '/arcade/sd-reading-fa/?bridge=tok123&ai=3' }
   ]
 };
@@ -39,7 +39,7 @@ function specUrl(seq: Seq): string {
   return `https://clinic.example/fam-session/?seq=${encodeURIComponent(specPayload(seq))}`;
 }
 
-describe('پاکت یکتای جلسهٔ خانواده (decodeSeq/encodeSeq — قرارداد تیم آ: base64url بدون padding از JSON UTF-8)', () => {
+describe('پاکت یکتای جلسه خانواده (decodeSeq/encodeSeq — قرارداد تیم آ: base64url بدون padding از JSON UTF-8)', () => {
   it('پاکت استاندارد تیم آ با متن فارسی بی‌کم‌وکاست باز می‌شود — v=1 و مسیرهای هم‌مبدأ', () => {
     const decoded = decode(specPayload(SEQ));
     expect(decoded).not.toBeNull();
@@ -47,12 +47,12 @@ describe('پاکت یکتای جلسهٔ خانواده (decodeSeq/encodeSeq —
     expect(decoded?.items).toEqual(SEQ.items);
   });
 
-  it('گردش کامل: encodeSeq روی خروجی decodeSeq همان رشتهٔ base64url را بازمی‌سازد', () => {
+  it('گردش کامل: encodeSeq روی خروجی decodeSeq همان رشته base64url را بازمی‌سازد', () => {
     const payload = specPayload(SEQ);
     expect(encode(decode(payload) as Seq)).toBe(payload);
   });
 
-  it('نشانی یگانهٔ خانواده از سر تا ته باز می‌شود — ?seq= با encodeURIComponent', () => {
+  it('نشانی یگانه خانواده از سر تا ته باز می‌شود — ?seq= با encodeURIComponent', () => {
     const url = specUrl(SEQ);
     expect(url).toContain('/fam-session/?seq=');
     const decoded = parse(url.slice(url.indexOf('?')));
@@ -70,7 +70,7 @@ describe('پاکت یکتای جلسهٔ خانواده (decodeSeq/encodeSeq —
     expect(parse('')).toBeNull();
   });
 
-  it('اعتبارسنجی قرارداد: v≠۱، items خالی، u خالی یا خارج از ریشهٔ هم‌مبدأ → null', () => {
+  it('اعتبارسنجی قرارداد: v≠۱، items خالی، u خالی یا خارج از ریشه هم‌مبدأ → null', () => {
     const wrap = (json: string) => Buffer.from(json, 'utf8').toString('base64url');
     expect(decode(wrap('{"v":2,"items":[{"n":"x","u":"/a/"}]}'))).toBeNull();
     expect(decode(wrap('{"v":1,"items":[]}'))).toBeNull();
@@ -126,7 +126,7 @@ describe('ساخت src فریم هر گام (frameSrcForItem — هم‌مبدأ
 });
 
 describe('ارقام فارسی و برچسب‌های گام (faDigits/stepCounterOf/railLabelOf)', () => {
-  it('شمارندهٔ «فعالیت ۲ از ۴» با ارقام فارسی — بدون رقم لاتین', () => {
+  it('شمارنده «فعالیت ۲ از ۴» با ارقام فارسی — بدون رقم لاتین', () => {
     expect(fa(12)).toBe('۱۲');
     expect(counter(1, 4)).toBe('فعالیت ۲ از ۴');
     expect(counter(0, 1)).toBe('فعالیت ۱ از ۱');
@@ -134,7 +134,7 @@ describe('ارقام فارسی و برچسب‌های گام (faDigits/stepCoun
     expect(counter(1, 4)).not.toMatch(/[0-9]/);
   });
 
-  it('دکمهٔ ریل: «بعدی» در گام‌های میانی، «پایان» روی آخرین گام', () => {
+  it('دکمه ریل: «بعدی» در گام‌های میانی، «پایان» روی آخرین گام', () => {
     expect(rail(0, 4)).toBe('بعدی');
     expect(rail(2, 4)).toBe('بعدی');
     expect(rail(3, 4)).toBe('پایان');
@@ -142,7 +142,7 @@ describe('ارقام فارسی و برچسب‌های گام (faDigits/stepCoun
   });
 
   it('متن‌های فارسی صفحه: مقدمه/پایان/خالی/منقضی — بدون ایموجی و عنوانِ جایگزین برای مورد بی‌نام', () => {
-    expect(INTRO_TITLE).toBe('جلسهٔ بازی برای خانواده');
+    expect(INTRO_TITLE).toBe('جلسه بازی برای خانواده');
     expect(INTRO_HINT).toContain('خودبه‌خود');
     expect(INTRO_HINT).toContain('«بعدی»');
     expect(START_LABEL).toBe('شروع');
@@ -151,7 +151,7 @@ describe('ارقام فارسی و برچسب‌های گام (faDigits/stepCoun
     expect(RESTART_LABEL).toBe('بازگشت به آغاز');
     expect(RETRY_LABEL).toBe('تلاش دوباره');
     expect(SKIP_LABEL).toBe('فعالیت بعدی');
-    expect(FINISH_TITLE).toContain('همهٔ فعالیت‌ها انجام شد');
+    expect(FINISH_TITLE).toContain('همه فعالیت‌ها انجام شد');
     expect(EXPIRED_MESSAGE).toContain('پیوند نشست منقضی شد');
     expect(EMPTY_MESSAGE).toContain('پیوند جلسه کامل نیست');
     expect(titleOf({ n: '  تمرین  ', u: '/a/' })).toBe('تمرین');
@@ -162,7 +162,7 @@ describe('ارقام فارسی و برچسب‌های گام (faDigits/stepCoun
   });
 });
 
-describe('پین سورس fam-runner.js — سیم‌کشی پیام و لایهٔ فریم', () => {
+describe('پین سورس fam-runner.js — سیم‌کشی پیام و لایه فریم', () => {
   it('پارس ?seq= و رمزگشایی base64url با TextDecoder در سورس هست', () => {
     expect(runnerJs).toContain('[?&]seq=');
     expect(runnerJs).toContain("replace(/-/g, '+')");
@@ -179,7 +179,7 @@ describe('پین سورس fam-runner.js — سیم‌کشی پیام و لایه
     expect(runnerJs).toContain("window.addEventListener('message', onWindowMessage)");
   });
 
-  it('پیشروی پشت‌سرهم: append embed=1&theme=dark، کلاس ready ریل، سگمنت ۱۰ ثانیهٔ ناکامی بارگذاری', () => {
+  it('پیشروی پشت‌سرهم: append embed=1&theme=dark، کلاس ready ریل، سگمنت ۱۰ ثانیه ناکامی بارگذاری', () => {
     expect(runnerJs).toContain('embed=1&theme=dark');
     expect(runnerJs).toContain('frs__rail-btn--ready');
     expect(runnerJs).toContain('LOAD_TIMEOUT_MS = 10000');
@@ -191,7 +191,7 @@ describe('پین سورس index.html — اسکلت RTL فارسی بدون اس
   it('اسکلت، عنوان، ریشه و ورودی‌های خارجی ماژول/استایل', () => {
     expect(runnerHtml).toMatch(/^<!DOCTYPE html>/);
     expect(runnerHtml).toContain('<html lang="fa" dir="rtl">');
-    expect(runnerHtml).toContain('<title>جلسهٔ بازی برای خانواده</title>');
+    expect(runnerHtml).toContain('<title>جلسه بازی برای خانواده</title>');
     expect(runnerHtml).toContain('<script type="module" src="./fam-runner.js"></script>');
     expect(runnerHtml).toContain('href="./fam-runner.css"');
     expect(runnerHtml).toContain('id="fam-root"');
@@ -205,8 +205,8 @@ describe('پین سورس index.html — اسکلت RTL فارسی بدون اس
   });
 });
 
-describe('پین سورس fam-runner.css — لایهٔ تمام‌صفحهٔ هم‌تراز اجراگر درمانگر و تم تیره', () => {
-  it('لایهٔ fixed inset 0، فریم تمام‌صفحه و جهت راست‌به‌چپ', () => {
+describe('پین سورس fam-runner.css — لایه تمام‌صفحه هم‌تراز اجراگر درمانگر و تم تیره', () => {
+  it('لایه fixed inset 0، فریم تمام‌صفحه و جهت راست‌به‌چپ', () => {
     expect(runnerCss).toContain('position: fixed;\n  inset: 0;');
     expect(runnerCss).toContain('.frs__frame');
     expect(runnerCss).toContain('direction: rtl');

@@ -69,7 +69,7 @@ describe('ساختار مدارس/کلاس‌ها فقط مدیر', () => {
 
   it('منشی/درمانگر — ساخت مدرسه و کلاس 403؛ خواندن آزاد', async () => {
     const ther = await asRole(A, 'therapist');
-    const schoolBody = { name: `مدرسهٔ ${Date.now()}`, kind: 'school' };
+    const schoolBody = { name: `مدرسه ${Date.now()}`, kind: 'school' };
 
     expect((await sec.post('/api/schools', schoolBody)).status).toBe(403);
     expect((await ther.post('/api/schools', schoolBody)).status).toBe(403);
@@ -84,7 +84,7 @@ describe('ساختار مدارس/کلاس‌ها فقط مدیر', () => {
   });
 
   it('مدیر — ساخت مدرسه و کلاس مجاز؛ ویرایش هم فقط مدیر', async () => {
-    const created = await mgr.post('/api/schools', { name: `مدرسهٔ مدیر ${Date.now()}`, kind: 'school' });
+    const created = await mgr.post('/api/schools', { name: `مدرسه مدیر ${Date.now()}`, kind: 'school' });
     expect(created.status).toBe(201);
     const school = (created.body as { data: { id: string } }).data;
 

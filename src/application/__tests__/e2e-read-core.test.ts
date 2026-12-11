@@ -15,7 +15,7 @@ const chipCount = (A: ReturnType<typeof createTestApp>): number =>
     `SELECT COUNT(*) AS c FROM case_events e JOIN case_event_types t ON t.id = e.event_type_id WHERE t.key = 'ce-read-core-v1'`
   ).get() as { c: number }).c;
 
-describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی دوکلیکی + پیشنهاد شرطی (T10/)', () => {
+describe('حلقه چیپ هسته خواندن — مسیر اختصاصی دوکلیکی + پیشنهاد شرطی (T10/)', () => {
   let A: ReturnType<typeof createTestApp>;
   let therapist: Api;
   let secretary: Api;
@@ -41,7 +41,7 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
     const ev = (res.body as { data: ChipEvent }).data;
 
     expect(ev.status).toBe('completed');
-    expect(ev.typeTitle).toContain('چیپ هستهٔ خواندن');
+    expect(ev.typeTitle).toContain('چیپ هسته خواندن');
     expect(ev.analysis?.score).toBe(4);
     expect(ev.analysis?.maxScore).toBe(10);
     expect(ev.analysis?.answered).toBe(5);
@@ -50,15 +50,15 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
     expect(ev.payload?.pa).toEqual({ value: 'ضعف آشکار', label: 'آگاهی واج‌شناختی (بخشیدن و ترکیب صدا، قافیه)' });
     expect(ev.payload?.dec.value).toBe('مرزی');
     expect(ev.payload?.comp.value).toBe('برقرار');
-    expect(ev.payload?.chip_total).toEqual({ value: '4', label: 'نمرهٔ کل' });
+    expect(ev.payload?.chip_total).toEqual({ value: '4', label: 'نمره کل' });
     expect(ev.payload?.chip_band.value).toBe('ضعف آشکار');
-    expect(ev.payload?.fa_summary.value).toContain('هستهٔ خواندن: ۴ از ۱۰');
+    expect(ev.payload?.fa_summary.value).toContain('هسته خواندن: ۴ از ۱۰');
 
     expect(ev.payload?.advice_1?.label).toContain('چک‌لیست دشواری خواندن');
     expect(ev.payload?.advice_1?.value).toContain('آگاهی واج‌شناختی');
     expect(ev.payload?.advice_1?.value).toContain('الگوی ضعف گسترده');
     expect(ev.payload?.advice_2?.label).toContain('آزمون کوتاه خواندن');
-    expect(ev.payload?.advice_2?.value).toContain('واژهٔ بی‌معنی');
+    expect(ev.payload?.advice_2?.value).toContain('واژه بی‌معنی');
     expect(ev.payload?.advice_3?.label).toContain('چک‌لیست زبان و گفتار');
     expect(ev.payload?.advice_3?.value).toContain('واژگان');
     expect(ev.payload?.advice_4).toBeUndefined();
@@ -91,7 +91,7 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
     expect(chipCount(A)).toBe(2);
   });
 
-  it('لبه‌های باند — ۱ = «بدون نشان» (مؤلفهٔ مرزی منفرد) و ۲ = شروع «گیر مرزی»', async () => {
+  it('لبه‌های باند — ۱ = «بدون نشان» (مؤلفه مرزی منفرد) و ۲ = شروع «گیر مرزی»', async () => {
     const one = await chip({ pa: 1, dec: 0, flu: 0, voc: 0, comp: 0 });
     expect(one.status).toBe(201);
     const evOne = (one.body as { data: ChipEvent }).data;
@@ -109,13 +109,13 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
     expect(evTen.analysis?.band).toBe('ضعف آشکار');
     expect(evTen.analysis?.score).toBe(10);
     expect(evTen.payload?.advice_1?.label).toContain('چک‌لیست دشواری خواندن');
-    expect(evTen.payload?.advice_2?.value).toContain('واژهٔ بی‌معنی');
+    expect(evTen.payload?.advice_2?.value).toContain('واژه بی‌معنی');
     expect(evTen.payload?.advice_2?.value).toContain('روانی');
     expect(evTen.payload?.advice_3?.value).toContain('واژگان');
     expect(evTen.payload?.advice_4).toBeUndefined();
   });
 
-  it('نمای سادهٔ خواندن — درک گیردار با رمزگشایی/روانی برقرار → فقط چک‌لیست زبان (الگوی درک زبانی)', async () => {
+  it('نمای ساده خواندن — درک گیردار با رمزگشایی/روانی برقرار → فقط چک‌لیست زبان (الگوی درک زبانی)', async () => {
     const res = await chip({ pa: 0, dec: 0, flu: 0, voc: 0, comp: 2 });
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ChipEvent }).data;
@@ -158,7 +158,7 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
   it('رویداد چیپ در تایم‌لاین دانش‌آموز با summary باندخورده ظاهر می‌شود', async () => {
     const list = await therapist.get(`/api/students/${studentId}/case-events`);
     expect(list.status).toBe(200);
-    const items = (list.body as { data: ChipEvent[] }).data.filter((e) => e.typeTitle.includes('چیپ هستهٔ خواندن'));
+    const items = (list.body as { data: ChipEvent[] }).data.filter((e) => e.typeTitle.includes('چیپ هسته خواندن'));
     expect(items.length).toBeGreaterThanOrEqual(5);
     expect(items.every((e) => e.status === 'completed' && e.analysis?.band)).toBe(true);
   });

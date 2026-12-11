@@ -65,7 +65,7 @@ describe('تفسیر بالینی (GET clinical-insights)', () => {
     studentId = (await createStudent(ali)).id;
   });
 
-  it('پروندهٔ بی‌داده → ۲۰۰ با خروجی خالیِ سالم + پانویس', async () => {
+  it('پرونده بی‌داده → ۲۰۰ با خروجی خالیِ سالم + پانویس', async () => {
     const res = await ali.get(`/api/students/${studentId}/clinical-insights`);
     expect(res.status).toBe(200);
     const body = dataOf<InsightsBody>(res);
@@ -74,7 +74,7 @@ describe('تفسیر بالینی (GET clinical-insights)', () => {
     expect(body.criteria).toHaveLength(0);
     expect('disclaimer' in body).toBe(false);
     expect(body.student.id).toBe(studentId);
-    expect(body.narrative).toContain('فرضیهٔ روشنی ساخته نشده');
+    expect(body.narrative).toContain('فرضیه روشنی ساخته نشده');
   });
 
   it('RBAC — مسئول ۲۰۰؛ مدیر/منشی ۲۰۰؛ درمانگرِ غیرمسئول ۴۰۳', async () => {
@@ -85,7 +85,7 @@ describe('تفسیر بالینی (GET clinical-insights)', () => {
     expect(other.status).toBe(403);
   });
 
-  it('با دو چک‌لیست ملاکی والد+معلم → فرضیهٔ نارساخوانی با هم‌رأیی + snapshot', async () => {
+  it('با دو چک‌لیست ملاکی والد+معلم → فرضیه نارساخوانی با هم‌رأیی + snapshot', async () => {
     const types = dataOf<{ id: string; key: string }[]>(await ali.get('/api/case-events/types?active=true'));
     const sldRead = types.find((t) => t.key === 'ce-sld-read-v1');
     expect(sldRead).toBeDefined();
@@ -208,7 +208,7 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(decided.targetKey).toBe('dysgraphia');
   });
 
-  it('هدف ناموجود در دانش‌نامه → ساخت ۴۰۰؛ مسیر پروندهٔ ناموجود ۴۰۴', async () => {
+  it('هدف ناموجود در دانش‌نامه → ساخت ۴۰۰؛ مسیر پرونده ناموجود ۴۰۴', async () => {
     expect((await ali.post(`/api/students/${studentId}/clinical-paths`, { target_key: 'nope' })).status).toBe(400);
     expect((await ali.get('/api/students/99999999-0000-0000-0000-000000000001/clinical-insights')).status).toBe(404);
   });
@@ -222,7 +222,7 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(rows.map((r) => r.action)).toEqual(['clinical_path.create', 'clinical_path.decision']);
   });
 
-  it('مسیر تکی حذف شده () → ۴۰۴ + دانش‌نامهٔ اهداف', async () => {
+  it('مسیر تکی حذف شده () → ۴۰۴ + دانش‌نامه اهداف', async () => {
     const { body } = await createPath(ali);
     expect((await ali.get(`/api/clinical-paths/${body.id}`)).status).toBe(404);
     const targets = dataOf<{ key: string; group: string }[]>(await ali.get('/api/clinical-targets'));

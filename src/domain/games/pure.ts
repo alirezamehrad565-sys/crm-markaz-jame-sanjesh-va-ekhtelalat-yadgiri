@@ -249,12 +249,12 @@ export function interferenceMsOf(scored: ScoredAttempt[]): number | null {
   return round2(incMed - congMed);
 }
 
-/* شمار پاسخ درستِ دارای RT معتبر در هر سمت — پایهٔ گیت پذیرش سنجهٔ تداخل (G5، سند متخصص D3.1):
+/* شمار پاسخ درستِ دارای RT معتبر در هر سمت — پایه گیت پذیرش سنجه تداخل (G5، سند متخصص D3.1):
  *  بانک تداخل از موج ۱۷۹ (0164) حداقل ۱۲ هم‌خوان و ۱۲ ناهم‌خوانِ پروب می‌دهد (flanker1@1.2.0 · stroop1@1.3.0 —
- *  پروب ۲۴ آیتمی) و آستانهٔ ۸ با حاشیهٔ خطا در نشست کامل در دسترس است؛ میانهٔ هر سمت برای گزارش درمانگر معتبر است.
+ *  پروب ۲۴ آیتمی) و آستانه ۸ با حاشیه خطا در نشست کامل در دسترس است؛ میانه هر سمت برای گزارش درمانگر معتبر است.
  *  نسخه‌های پیشین بانک (پروب ۱۲ آیتمی با ۶/۳ هم‌خوان) و نشست‌های ناقص هنوز زیر آستانه می‌روند و
- *  سنجه فقط با شمار هم‌خوان ≥ INTERFERENCE_MIN_CONGRUENT_RT به گزارش و نمرهٔ مرکب می‌رود؛
- *  کمتر از آن برچسب «نامعتبر — نمونهٔ کم» می‌گیرد. */
+ *  سنجه فقط با شمار هم‌خوان ≥ INTERFERENCE_MIN_CONGRUENT_RT به گزارش و نمره مرکب می‌رود؛
+ *  کمتر از آن برچسب «نامعتبر — نمونه کم» می‌گیرد. */
 export const INTERFERENCE_MIN_CONGRUENT_RT = 8;
 
 function interferenceRtCountOf(scored: ScoredAttempt[], congruent: boolean): number {
@@ -443,11 +443,11 @@ export function runPublishGates(
 
   for (const m of body.missions ?? []) {
     if (!ctx.metricIds.has(m.metric)) {
-      errors.push({ rule: 'metric', message: `سنجهٔ «${m.metric}» در مأموریت ${m.id} تعریف نشده است` });
+      errors.push({ rule: 'metric', message: `سنجه «${m.metric}» در مأموریت ${m.id} تعریف نشده است` });
     }
     const th = m.mastery?.threshold !== undefined ? m.mastery.threshold : body.mastery?.threshold;
     if (th === null || th === undefined || !Number.isFinite(Number(th))) {
-      errors.push({ rule: 'threshold', message: `آستانهٔ تسلط مأموریت ${m.id} تهی است — بالینی‌ساز باید پیش از انتشار تعیین کند` });
+      errors.push({ rule: 'threshold', message: `آستانه تسلط مأموریت ${m.id} تهی است — بالینی‌ساز باید پیش از انتشار تعیین کند` });
     }
     if (!Array.isArray(m.items) || m.items.length === 0) {
       errors.push({ rule: 'items', message: `مأموریت ${m.id} آیتم ندارد` });
@@ -460,12 +460,12 @@ export function runPublishGates(
     errors.push({ rule: 'evidence', message: 'برچسب شواهد A/B/C لازم است' });
   }
   if (!(dose.days_per_week > 0) || !(dose.minutes > 0) || !(dose.max_missions_per_day > 0) || !(dose.min_weeks > 0)) {
-    errors.push({ rule: 'dose', message: 'دوز ناقص است: تناوب، مدت، سقف روزانه و دورهٔ حداقلی لازم است' });
+    errors.push({ rule: 'dose', message: 'دوز ناقص است: تناوب، مدت، سقف روزانه و دوره حداقلی لازم است' });
   }
 
   const tones = new Set(body.tone_rules ?? []);
   for (const t of TONE_RULES_BASE) {
-    if (!tones.has(t)) errors.push({ rule: 'tone', message: `قاعدهٔ لحن «${t}» در بسته نیست` });
+    if (!tones.has(t)) errors.push({ rule: 'tone', message: `قاعده لحن «${t}» در بسته نیست` });
   }
 
   for (const v of lintTexts(body.parent_copy ?? {})) {
@@ -479,14 +479,14 @@ export function runPublishGates(
   if (mode === 'assessment') {
     const ref = body.protocol;
     if (!ref || typeof ref.id !== 'string' || ref.id.trim() === '') {
-      errors.push({ rule: 'protocol', message: 'بستهٔ ارزیابی بدون ارجاع پروتکل — سنجه‌های ارزیابی قابل استناد نیستند' });
+      errors.push({ rule: 'protocol', message: 'بسته ارزیابی بدون ارجاع پروتکل — سنجه‌های ارزیابی قابل استناد نیستند' });
     } else if (typeof ref.version !== 'string' || !isProtocolVersionSupported(ref.version)) {
-      errors.push({ rule: 'protocol', message: `نسخهٔ پروتکل ارزیابی با پروتکل جاری (${PROTOCOL_VERSION}) هم‌خوان نیست — بازسنجی غیرقابل‌تفسیر می‌شود` });
+      errors.push({ rule: 'protocol', message: `نسخه پروتکل ارزیابی با پروتکل جاری (${PROTOCOL_VERSION}) هم‌خوان نیست — بازسنجی غیرقابل‌تفسیر می‌شود` });
     }
     for (const m of body.missions ?? []) {
       for (const it of m.items ?? []) {
         if (it.phase !== 'probe') {
-          errors.push({ rule: 'assessment_items', message: `آیتم «${it.id}» در مأموریت ${m.id} فاز آموزشی دارد — بستهٔ ارزیابی فقط آیتم پروب می‌پذیرد` });
+          errors.push({ rule: 'assessment_items', message: `آیتم «${it.id}» در مأموریت ${m.id} فاز آموزشی دارد — بسته ارزیابی فقط آیتم پروب می‌پذیرد` });
         }
       }
     }
@@ -505,9 +505,9 @@ export function runPublishGates(
   }
 
   /* موج ۱.۲۷.۱۷۹ — dedup span kind (W2 دور ۸، قلم ۲): در مأموریت‌های span/corsi/simon
-     دو آیتم هم‌نوع و هم‌فاز با دنبالهٔ واحد، معیار مستقل دوم نیست — پروب دومِ کپی، فراخنای
+     دو آیتم هم‌نوع و هم‌فاز با دنباله واحد، معیار مستقل دوم نیست — پروب دومِ کپی، فراخنای
      یکسان را دوبار می‌شمارد و span_max/رکورد پله را متورم می‌کند. گیت انتشار چنین بسته‌ای را
-     رد می‌کند؛ دنبالهٔ واحد در فازهای متفاوت (train سپس probe) عین الگوی آموزش→سنجش است و مجاز می‌ماند. */
+     رد می‌کند؛ دنباله واحد در فازهای متفاوت (train سپس probe) عین الگوی آموزش→سنجش است و مجاز می‌ماند. */
   const SEQ_DUP_KINDS = new Set(['span', 'corsi', 'simon']);
   for (const m of body.missions ?? []) {
     const seenSeq = new Set<string>();
@@ -515,7 +515,7 @@ export function runPublishGates(
       if (!SEQ_DUP_KINDS.has(it.type) || !Array.isArray(it.correct)) continue;
       const key = it.type + '|' + it.phase + '|' + it.correct.filter((n) => Number.isInteger(n)).join(',');
       if (seenSeq.has(key)) {
-        errors.push({ rule: 'seq_dup', message: `مأموریت ${m.id} آیتم «${it.id}» دنبالهٔ تکراری دارد (${it.type}/${it.phase}) — سنجهٔ مستقل دوم نیست` });
+        errors.push({ rule: 'seq_dup', message: `مأموریت ${m.id} آیتم «${it.id}» دنباله تکراری دارد (${it.type}/${it.phase}) — سنجه مستقل دوم نیست` });
       }
       seenSeq.add(key);
     }

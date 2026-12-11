@@ -17,7 +17,7 @@ describe('request-id سراسری — هدر X-Request-Id (P2-13)', () => {
     mgr = await asRole(A, 'manager');
   });
 
-  it('هر پاسخ /api/* هدر X-Request-Id با فرمت req-<uuid> دارد و دو درخواست شناسهٔ متفاوت می‌گیرند', async () => {
+  it('هر پاسخ /api/* هدر X-Request-Id با فرمت req-<uuid> دارد و دو درخواست شناسه متفاوت می‌گیرند', async () => {
     const r1 = await mgr.get('/api/me');
     const r2 = await mgr.get('/api/me');
     expect(r1.status).toBe(200);

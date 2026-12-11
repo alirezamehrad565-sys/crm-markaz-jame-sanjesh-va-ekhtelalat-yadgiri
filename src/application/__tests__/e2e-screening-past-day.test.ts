@@ -21,13 +21,13 @@ describe('سنجش روزانه — فلوی سوابق روزهای گذشته 
       tags: ['ارجاع هوش'],
       day: yesterday,
       readiness_score: 27,
-      note: 'ثبت جاافتادهٔ دیروز'
+      note: 'ثبت جاافتاده دیروز'
     });
     expect(res.status).toBe(201);
     const entry = dataOf<{ id: string; day: string; tags: string[]; note: string | null }>(res);
     expect(entry.day).toBe(yesterday);
     expect(entry.tags).toContain('ارجاع هوش');
-    expect(entry.note).toBe('ثبت جاافتادهٔ دیروز');
+    expect(entry.note).toBe('ثبت جاافتاده دیروز');
 
     const list = await manager.get(`/api/screening?from=${yesterday}&to=${yesterday}`);
     expect(list.status).toBe(200);
@@ -35,7 +35,7 @@ describe('سنجش روزانه — فلوی سوابق روزهای گذشته 
     expect(items.some((e) => e.id === entry.id)).toBe(true);
   });
 
-  it('ویرایش سابقهٔ روزِ گذشته (PATCH) ۲۰۰ است — برچسب/جزئیات اصلاح می‌شود', async () => {
+  it('ویرایش سابقه روزِ گذشته (PATCH) ۲۰۰ است — برچسب/جزئیات اصلاح می‌شود', async () => {
     const yesterday = addDaysYmd(tehranTodayYmd(), -1);
     const created = await manager.post('/api/screening', { name: 'سینا رضایی', tags: [], day: yesterday });
     expect(created.status).toBe(201);
@@ -54,7 +54,7 @@ describe('سنجش روزانه — فلوی سوابق روزهای گذشته 
     expect(after.readinessScore).toBe(22);
   });
 
-  it('حذف سابقهٔ روزِ گذشته (DELETE) ۲۰۴ است و از فهرست روز می‌افتد', async () => {
+  it('حذف سابقه روزِ گذشته (DELETE) ۲۰۴ است و از فهرست روز می‌افتد', async () => {
     const yesterday = addDaysYmd(tehranTodayYmd(), -1);
     const created = await manager.post('/api/screening', { name: 'نیما احمدی', tags: ['ارجاع تخصصی بینایی'], day: yesterday });
     const id = dataOf<{ id: string }>(created).id;

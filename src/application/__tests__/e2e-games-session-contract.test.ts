@@ -32,7 +32,7 @@ function gonogoItems(prefix: string): Array<Record<string, unknown>> {
 
 function packageBody() {
   return {
-    package_id: 'session-contract', version: '1.0.0', title_fa: 'بستهٔ قرارداد جلسه', evidence_level: 'B',
+    package_id: 'session-contract', version: '1.0.0', title_fa: 'بسته قرارداد جلسه', evidence_level: 'B',
     dose: { days_per_week: 5, minutes: 20, max_missions_per_day: 8, min_weeks: 4 },
     body: {
       package_id: 'session-contract', goals: ['inhibition_session'],
@@ -66,7 +66,7 @@ function queueParam(items: Array<{ ref: string; slot: string; order: number; typ
 
 function pkgTokenOf(group: GroupBody): string {
   const addr = group.seq.find((a) => a.type === 'pkg');
-  if (!addr || typeof addr.token !== 'string' || addr.token === '') throw new Error('توکن بستهٔ نشست یافت نشد');
+  if (!addr || typeof addr.token !== 'string' || addr.token === '') throw new Error('توکن بسته نشست یافت نشد');
   return addr.token;
 }
 
@@ -95,7 +95,7 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     expect(res.status).toBe(201);
   };
 
-  it('اسلات رشته‌ای warmup/main/closing می‌پذیرد و فعالیت مستقل را با صفحهٔ /arcade/ و بدون توکن در صف می‌نشیند', async () => {
+  it('اسلات رشته‌ای warmup/main/closing می‌پذیرد و فعالیت مستقل را با صفحه /arcade/ و بدون توکن در صف می‌نشیند', async () => {
     await scheduleMission('ses_gng1');
     const res = await mgr.post('/api/games/session-links', {
       child_id: kid,
@@ -128,7 +128,7 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     expect(await playAll(anon, pkgToken, `slots-${pkgAddr.index}`)).toBe('child_done');
   });
 
-  it('اسلات کهنهٔ closer و اسلات عددی هر دو نرمال می‌شوند؛ اسلات ناشناخته ۴۰۰ می‌گیرد', async () => {
+  it('اسلات کهنه closer و اسلات عددی هر دو نرمال می‌شوند؛ اسلات ناشناخته ۴۰۰ می‌گیرد', async () => {
     await scheduleMission('ses_gng2');
     const legacy = await mgr.post('/api/games/session-links', {
       child_id: kid,
@@ -273,6 +273,6 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     const clientGames = R.ARCADE_GAMES;
     expect(SESSION_ARCADE_GAMES.map((g) => g.slug)).toEqual(clientGames.map((g: { slug: string }) => g.slug));
     expect(SESSION_ARCADE_GAMES.map((g) => g.titleFa)).toEqual(clientGames.map((g: { titleFa: string }) => g.titleFa));
-    expect(SESSION_ARCADE_GAMES.length).toBe(52); // هفت بازی زندهٔ قدیمی (موج ۱.۲۷.۱۳۳ + آینه‌های پنهان ۱.۲۷.۱۴۵ + قطار افکار ۱.۲۷.۱۴۷) + ۴۰ تمرین باشگاه ذهن — چهار تکراری بازنشسته شدند (موج ۱.۲۷.۱۴۱) + دو شولتهٔ تازه (موج ۱.۲۷.۱۶۰) + چهار بازی §۸ (موج ۱.۲۷.۱۶۲) + دو کاندید میانهٔ §۸ (موج ۱.۲۷.۱۶۳) — چهار بازی حکم کارفرما بازنشسته شدند (موج ۱.۲۷.۱۷۶)
+    expect(SESSION_ARCADE_GAMES.length).toBe(52); // هفت بازی زنده قدیمی (موج ۱.۲۷.۱۳۳ + آینه‌های پنهان ۱.۲۷.۱۴۵ + قطار افکار ۱.۲۷.۱۴۷) + ۴۰ تمرین باشگاه ذهن — چهار تکراری بازنشسته شدند (موج ۱.۲۷.۱۴۱) + دو شولته تازه (موج ۱.۲۷.۱۶۰) + چهار بازی §۸ (موج ۱.۲۷.۱۶۲) + دو کاندید میانه §۸ (موج ۱.۲۷.۱۶۳) — چهار بازی حکم کارفرما بازنشسته شدند (موج ۱.۲۷.۱۷۶)
   });
 });

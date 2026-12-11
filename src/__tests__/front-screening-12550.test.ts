@@ -6,7 +6,7 @@ const JS = join(__dirname, '../../public/assets/js');
 const CSS = join(__dirname, '../../public/assets/css');
 const read = (p: string): string => readFileSync(p, 'utf8');
 
-describe('گیت ۱.۲۵.۵۰ — هم‌اندازه‌شدن دو پنجرهٔ ثبت روزانه در دسکتاپ', () => {
+describe('گیت ۱.۲۵.۵۰ — هم‌اندازه‌شدن دو پنجره ثبت روزانه در دسکتاپ', () => {
   const css = read(join(CSS, 'components.css'));
 
   it('grid دسکتاپ دیگر ۵fr/۷fr نامتقارن نیست — دو ستون برابر', () => {
@@ -24,17 +24,17 @@ describe('گیت ۱.۲۵.۵۰ — دو فیلد اختیاری زیر ثبت س�
     expect(screening).toMatch(/birthInput\.root/);
   });
 
-  it('نمرهٔ آمادگی تحصیلی — عددی با سقف ۳۴ و کف صفر (۱.۲۵.۵۷)', () => {
-    expect(screening).toMatch(/نمرهٔ آمادگی تحصیلی/);
+  it('نمره آمادگی تحصیلی — عددی با سقف ۳۴ و کف صفر (۱.۲۵.۵۷)', () => {
+    expect(screening).toMatch(/نمره آمادگی تحصیلی/);
     expect(screening).toMatch(/const readinessInput = el\('input', \{[^}]*type: 'number'[^}]*min: '0'[^}]*max: '34'/s);
   });
 
   it('اعتبارسنجی سمت کلاینت: عدد صحیح ۰..۳۴ — خارج از رنج ثبت نمی‌شود (۱.۲۵.۵۷)', () => {
     expect(screening).toMatch(/Number\.isInteger\(score\) \|\| score < 0 \|\| score > 34/);
-    expect(screening).toMatch(/نمرهٔ آمادگی تحصیلی باید عددی بین ۰ تا ۳۴ باشد/);
+    expect(screening).toMatch(/نمره آمادگی تحصیلی باید عددی بین ۰ تا ۳۴ باشد/);
   });
 
-  it('بدنهٔ POST/PATCH هر دو فیلد را با قرارداد snake_case می‌فرستد', () => {
+  it('بدنه POST/PATCH هر دو فیلد را با قرارداد snake_case می‌فرستد', () => {
     expect(screening).toMatch(/birth_date: extra\.birthDate/);
     expect(screening).toMatch(/readiness_score: extra\.readinessScore/);
   });
@@ -50,7 +50,7 @@ describe('گیت ۱.۲۵.۵۰ — دو فیلد اختیاری زیر ثبت س�
     expect(screening).toMatch(/` • آمادگی \$\{fa\(e\.readinessScore\)\}/);
   });
 
-  it('۱.۲۵.۵۷ — فیلد اختیاری «توضیحات»: textarea در فرم، بدنهٔ API و ردیف', () => {
+  it('۱.۲۵.۵۷ — فیلد اختیاری «توضیحات»: textarea در فرم، بدنه API و ردیف', () => {
     expect(screening).toMatch(/const noteInput = el\('textarea'/);
     expect(screening).toMatch(/maxlength: 500/);
     expect(screening).toMatch(/note: extra\.note/);
@@ -61,7 +61,7 @@ describe('گیت ۱.۲۵.۵۰ — دو فیلد اختیاری زیر ثبت س�
 describe('گیت ۱.۲۵.۵۰ — CSV گزارش مدیر: هر برچسب یک ستون', () => {
   const screening = read(join(JS, 'views/screening.js'));
 
-  it('ستون‌های برچسب از دادهٔ همان خروجی ساخته می‌شوند (ثابت‌ها اول، آزادها بعداً)', () => {
+  it('ستون‌های برچسب از داده همان خروجی ساخته می‌شوند (ثابت‌ها اول، آزادها بعداً)', () => {
     expect(screening).toMatch(/PREDEFINED\.filter\(\(t\) => present\.has\(t\.label\)\)\.map\(\(t\) => t\.label\)/);
     expect(screening).toMatch(/\.filter\(\(t\) => !KIND_BY_LABEL\.has\(t\)\)/);
     expect(screening).toMatch(/counts\.get\(b\) \?\? 0\) - \(counts\.get\(a\)/);
@@ -73,7 +73,7 @@ describe('گیت ۱.۲۵.۵۰ — CSV گزارش مدیر: هر برچسب یک 
     expect(screening).toMatch(/\.\.\.tagColumns/);
   });
 
-  it('خانهٔ ستون هر برچسب: «دارد» برای حضور، خالی برای نبود — ستون «برچسب‌ها»ی چسبان حذف شده', () => {
+  it('خانه ستون هر برچسب: «دارد» برای حضور، خالی برای نبود — ستون «برچسب‌ها»ی چسبان حذف شده', () => {
     expect(screening).toMatch(/tagColumns\.map\(\(t\) => \(e\.tags\.includes\(t\) \? 'دارد' : ''\)\)/);
     expect(screening).not.toMatch(/e\.tags\.join\(' \| '\)/);
   });

@@ -1,12 +1,12 @@
 (function () {
   "use strict";
 
-  /* شمارش مکعب‌ها — هستهٔ خالص پورت وفادار از بازی Counting Boxes
+  /* شمارش مکعب‌ها — هسته خالص پورت وفادار از بازی Counting Boxes
      (https://github.com/loethen/freefocusgames @ 4b413da — AGPL-3.0).
-     این فایل فقط هستهٔ تست‌پذیر است: نردبان سطوح، مولدهای الگو، قواعد برج و
-     بارنامهٔ نتیجه — بدون هیچ DOM/نمایش. لایهٔ نمایش Three.js در js/counting-boxes-ui.js
-     است (پورت وفادار GameComponent.tsx). اقتباس کد از منبع AGPL-3.0 با اجازهٔ کارفرما
-     برای پروژهٔ آموزشی؛ مستند در docs/provenance/counting-boxes-fa-source.md. */
+     این فایل فقط هسته تست‌پذیر است: نردبان سطوح، مولدهای الگو، قواعد برج و
+     بارنامه نتیجه — بدون هیچ DOM/نمایش. لایه نمایش Three.js در js/counting-boxes-ui.js
+     است (پورت وفادار GameComponent.tsx). اقتباس کد از منبع AGPL-3.0 با اجازه کارفرما
+     برای پروژه آموزشی؛ مستند در docs/provenance/counting-boxes-fa-source.md. */
 
   var FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
@@ -21,7 +21,7 @@
   var FLY_IN_MS = 3000;
 
   /* نردبان سطوح — پایه از LEVEL_CONFIGS منبع؛ موج ۱.۲۷.۱۷۶ به حکم کارفرما «زمانش کمه»:
-     زمان مشاهده همهٔ مراحل بلندتر شد (سطح‌های پرشمار random_fill تا ۳ برابر) —
+     زمان مشاهده همه مراحل بلندتر شد (سطح‌های پرشمار random_fill تا ۳ برابر) —
      انحراف آگاهانه از مأخذ به دستور مالک؛ در سند منشأ ثبت شده است. */
   var LEVELS = [
     { blocks: [3, 4], patterns: ["corner"], observeMs: [1200, 1500], flyInChance: 0 },
@@ -41,9 +41,9 @@
   var SINGLE_PLACE_ATTEMPTS = 10;
 
   /* خانه‌های هر الگو — عین معنای PatternGenerators منبع:
-     corner = چهار ربع گوشهٔ ۲×۲ — خانه‌هایی که ردیف و ستون میانی را کنار می‌گذارند (۱۶ خانه)
+     corner = چهار ربع گوشه ۲×۲ — خانه‌هایی که ردیف و ستون میانی را کنار می‌گذارند (۱۶ خانه)
      line / cross = ردیف میانی ∪ ستون میانی (۹ خانه — در منبع هم‌بایت‌اند)
-     scattered / random_fill = همهٔ ۲۵ خانه */
+     scattered / random_fill = همه ۲۵ خانه */
   function patternCells(pattern) {
     var cells = [];
     for (var r = 0; r < GRID; r++) {
@@ -77,8 +77,8 @@
   }
 
   /* خانه‌های پشتِ سرِ برج از دید دوربین — تعبیر مستند انحراف: در نمای دوربین منبع (۱۰،۱۰،۱۰)
-     قطرِ دید راستای قطر اصلی شبکه است؛ برج در خانهٔ (r0,c0) تک‌مکعب خانه‌های (r0−k, c0−k) را می‌پوشاند.
-     (منبع با هندسهٔ پرتو دوربین همین راستای دید را می‌دهد.) */
+     قطرِ دید راستای قطر اصلی شبکه است؛ برج در خانه (r0,c0) تک‌مکعب خانه‌های (r0−k, c0−k) را می‌پوشاند.
+     (منبع با هندسه پرتو دوربین همین راستای دید را می‌دهد.) */
   function occludedCells(towers) {
     var blocked = {};
     for (var i = 0; i < towers.length; i++) {
@@ -129,7 +129,7 @@
         return;
       }
     }
-    /* بازگشت به امن منبع (fallback منبع): تک‌مکعب‌های تخت روی هر خانهٔ خالی */
+    /* بازگشت به امن منبع (fallback منبع): تک‌مکعب‌های تخت روی هر خانه خالی */
     var fallback = shuffled(empty, random);
     for (var j = 0; j < remaining && j < fallback.length; j++) {
       heightMap[fallback[j][0]][fallback[j][1]] = 1;
@@ -153,7 +153,7 @@
       var towerSum = 0;
       for (var t = 0; t < numTowers; t++) {
         /* ارتفاع هر برج ۲ تا ۳؛ در بندِ گنجایش شمار مکعبِ همان سطح کوتاه‌تر می‌شود
-           (قرارداد پین‌شدهٔ آزمون معیار: پاسخ همیشه برابر targetBlocks است). */
+           (قرارداد پین‌شده آزمون معیار: پاسخ همیشه برابر targetBlocks است). */
         var maxH = Math.min(TOWER_MAX_HEIGHT, targetBlocks - towerSum - 2 * (numTowers - 1 - t));
         if (maxH < TOWER_MIN_HEIGHT) { break; }
         var h = randInt(TOWER_MIN_HEIGHT, maxH, rnd);
@@ -201,8 +201,8 @@
     return value >= 3 && value <= 15 ? value : null;
   }
 
-  /* بارنامهٔ نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشتهٔ فارسی.
-     موج ۱۷۲ (F-A4): سنجهٔ خام دوره‌ای metrics.cb_detail — آرایهٔ حداکثر ۶ آیتم
+  /* بارنامه نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشته فارسی.
+     موج ۱۷۲ (F-A4): سنجه خام دوره‌ای metrics.cb_detail — آرایه حداکثر ۶ آیتم
      {l,u,a,ok,rt} عددی/بولی خالص؛ هر آیتم بی‌اعتبار دور ریخته می‌شود. */
   function normalizeDetail(raw) {
     if (!Array.isArray(raw)) { return []; }

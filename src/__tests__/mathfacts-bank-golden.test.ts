@@ -52,7 +52,7 @@ describe('گیت طلایی بانک قطار حساب — 0151_mathfacts_bank.s
     expect(a).not.toContain('new Date');
   });
 
-  it('سربرگ مایگریشن 0151 است — با توضیح ردیف آویزان 0087 و نقشهٔ تجویز math_facts', () => {
+  it('سربرگ مایگریشن 0151 است — با توضیح ردیف آویزان 0087 و نقشه تجویز math_facts', () => {
     const sql = buildMathfactsSeedSql();
     expect(sql.startsWith('-- 0151')).toBe(true);
     expect(sql).toContain('0151_mathfacts_bank.sql');
@@ -75,7 +75,7 @@ describe('گیت طلایی بانک قطار حساب — 0151_mathfacts_bank.s
     expect(JSON.parse(unescape(m![5]))).toEqual(bank.body);
   });
 
-  it('شناسنامهٔ بسته: mathfacts1@1.0.0 — عنوان، هدف math_facts، تسلط ۶۵/۲، دوز، لحن، سن ۶..۸', () => {
+  it('شناسنامه بسته: mathfacts1@1.0.0 — عنوان، هدف math_facts، تسلط ۶۵/۲، دوز، لحن، سن ۶..۸', () => {
     expect(bank.package_id).toBe('mathfacts1');
     expect(bank.version).toBe('1.0.0');
     expect(bank.title_fa).toBe('حس عدد — قطار حساب');
@@ -123,7 +123,7 @@ describe('گیت طلایی بانک قطار حساب — 0151_mathfacts_bank.s
     }
   });
 
-  it('قرارداد آیتم choice: پرامپت معادلهٔ فارسی، سه گزینهٔ رقم‌فارسی یکتا، پنجرهٔ ۶۰۰۰..۱۵۰۰۰', () => {
+  it('قرارداد آیتم choice: پرامپت معادله فارسی، سه گزینه رقم‌فارسی یکتا، پنجره ۶۰۰۰..۱۵۰۰۰', () => {
     for (const it of items) {
       const s = it.stim;
       expect(it.prompt).toBe(faOf(s.a) + ' ' + glyphOf(s.op) + ' ' + faOf(s.b) + ' = ؟');
@@ -137,7 +137,7 @@ describe('گیت طلایی بانک قطار حساب — 0151_mathfacts_bank.s
     }
   });
 
-  it('جواب درست از a/op/b — جایگاه پاسخ با گزینهٔ درست یکی است', () => {
+  it('جواب درست از a/op/b — جایگاه پاسخ با گزینه درست یکی است', () => {
     for (const it of items) {
       const ans = answerOf(it.stim.op, it.stim.a, it.stim.b);
       expect(labelToNumber(it.options[it.correct].label)).toBe(ans);
@@ -170,7 +170,7 @@ describe('گیت طلایی بانک قطار حساب — 0151_mathfacts_bank.s
     }
   });
 
-  it('قواعد پریشان‌ساز بر پایهٔ باند — متمایز، غیرمنفی، نابرابر با جواب، از خانوادهٔ مجاز', () => {
+  it('قواعد پریشان‌ساز بر پایه باند — متمایز، غیرمنفی، نابرابر با جواب، از خانواده مجاز', () => {
     for (const it of items) {
       const s = it.stim;
       const ans = answerOf(s.op, s.a, s.b);

@@ -164,7 +164,7 @@ export function createNetworkContentService(deps: {
     const rec = await getById(id);
     if (!rec) throw new NotFoundError('محتوای شبکه');
     if (rec.origin !== 'local') {
-      throw new ConflictError('این آیتم از شبکهٔ مراکز آمده و در مرکز قابل تغییر نیست');
+      throw new ConflictError('این آیتم از شبکه مراکز آمده و در مرکز قابل تغییر نیست');
     }
     return rec;
   }
@@ -313,7 +313,7 @@ export function createNetworkContentService(deps: {
       const attribution = [
         rec.authorName ? `طراح: ${rec.authorName}` : null,
         rec.coAuthorName ? `همکار طراح: ${rec.coAuthorName}` : null,
-        rec.sourceCenter ? `منبع: کتابخانهٔ شبکه (${rec.sourceCenter})` : 'منبع: کتابخانهٔ شبکه'
+        rec.sourceCenter ? `منبع: کتابخانه شبکه (${rec.sourceCenter})` : 'منبع: کتابخانه شبکه'
       ].filter(Boolean).join(' · ');
       const description = [rec.summary, rec.body, `— ${attribution}`].filter(Boolean).join('\n\n');
       const localId = `local-${crypto.randomUUID()}`;

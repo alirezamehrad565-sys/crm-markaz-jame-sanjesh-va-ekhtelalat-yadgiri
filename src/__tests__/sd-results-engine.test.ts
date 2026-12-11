@@ -1,7 +1,7 @@
 /*
   آزمون موج ۱.۲۷.۱۳۷ — اتصال ۴۰ تمرین سیناپس‌دوجو به موتور ثبت نتایج arcade
-  سه لایه: کور buildPayload ناظر وندور، شاخهٔ sd در ArcadeResultReportSchema (افزودنی خالص)،
-  و درستیِ جای‌دهی علمی (گروه‌های مرکز + درجهٔ شواهد + صفحات ریدایرکت).
+  سه لایه: کور buildPayload ناظر وندور، شاخه sd در ArcadeResultReportSchema (افزودنی خالص)،
+  و درستیِ جای‌دهی علمی (گروه‌های مرکز + درجه شواهد + صفحات ریدایرکت).
 */
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +32,7 @@ const BASE = {
 };
 
 describe('sd-fa-results.buildPayload', () => {
-  test('run کامل وندور → بارنامهٔ استاندارد arcade با اسلاگ sd-<ex>-fa', () => {
+  test('run کامل وندور → بارنامه استاندارد arcade با اسلاگ sd-<ex>-fa', () => {
     const p = buildPayload({ ex: 'span', score: 7, detail: '۸ از ۱۰ درست · فراخنای ۷', level: 7 });
     expect(p).not.toBeNull();
     expect(p!.game_slug).toBe('sd-span-fa');
@@ -88,12 +88,12 @@ describe('sd-fa-results.buildPayload', () => {
   });
 });
 
-describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
+describe('شاخه sd در ArcadeResultReportSchema', () => {
   function parse(p: Record<string, unknown>) {
     return ArcadeResultReportSchema.safeParse(p);
   }
 
-  test('بارنامهٔ معتبر sd — کلیدهای بیگانه در transform حذف می‌شوند', () => {
+  test('بارنامه معتبر sd — کلیدهای بیگانه در transform حذف می‌شوند', () => {
     const res = parse({
       ...BASE,
       game_slug: 'sd-clash-fa',
@@ -132,7 +132,7 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
     expect(res.success).toBe(true);
   });
 
-  test('بازی‌های زندهٔ پارادایم قدیمی: کلیدهای sd_* حذف می‌شوند — رفتار شش بازی دست‌نخورده', () => {
+  test('بازی‌های زنده پارادایم قدیمی: کلیدهای sd_* حذف می‌شوند — رفتار شش بازی دست‌نخورده', () => {
     const res = parse({
       ...BASE, game_slug: 'trail-fa', level_index: 2, score_raw: 2,
       duration_ms: 90_000,
@@ -144,7 +144,7 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
     }
   });
 
-  test('چهار تکراری بازنشسته شاخهٔ اختصاصی ندارند — اسلاگ ناشناخته قواعد مرحله‌محور نمی‌گیرد و درستی اسلاگ با توکن پل کنترل می‌شود', () => {
+  test('چهار تکراری بازنشسته شاخه اختصاصی ندارند — اسلاگ ناشناخته قواعد مرحله‌محور نمی‌گیرد و درستی اسلاگ با توکن پل کنترل می‌شود', () => {
     const legacy = parse({
       ...BASE, game_slug: 'tangram-fa', level_index: 2, score_raw: 2,
       duration_ms: 90_000, metrics: {}
@@ -160,7 +160,7 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
     expect(res.success).toBe(false);
   });
 
-  test('موج ۱۷۷ — کلیدهای نسخه و بافت در شاخهٔ sd زنده می‌مانند', () => {
+  test('موج ۱۷۷ — کلیدهای نسخه و بافت در شاخه sd زنده می‌مانند', () => {
     const res = parse({
       ...BASE, game_slug: 'sd-span-fa', level_index: 3, score_raw: 9, duration_ms: 50_000,
       metrics: {
@@ -218,7 +218,7 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
     return new Set(Object.keys(R_GROUPS?.REHACOM_GROUP_BY_ID ?? {}));
   }
 
-  test('هر ۳۹ تمرین گروه مرکز معتبر + درجهٔ شواهد A/B/C دارند (موج ۱۷۶: بساط بازار از بانک رفت)', () => {
+  test('هر ۳۹ تمرین گروه مرکز معتبر + درجه شواهد A/B/C دارند (موج ۱۷۶: بساط بازار از بانک رفت)', () => {
     expect(rows.length).toBe(39);
     const ids = groupIds();
     for (const [, , , , , , group, tier] of rows) {
@@ -227,7 +227,7 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
     }
   });
 
-  test('هشت گروه علمی مرکز پوشش داده شده‌اند — سرعت پردازش تازهٔ موج هم هست', () => {
+  test('هشت گروه علمی مرکز پوشش داده شده‌اند — سرعت پردازش تازه موج هم هست', () => {
     const groups = new Set(rows.map((r) => r[6]));
     for (const g of ['attention', 'speed', 'memory', 'executive', 'spatial', 'numeric', 'reading', 'visualmotor']) {
       expect(groups.has(g)).toBe(true);
@@ -235,7 +235,7 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
     expect(R_GROUPS?.REHACOM_GROUP_BY_ID?.speed?.title).toBe('سرعت پردازش');
   });
 
-  test('۳۹ صفحهٔ ریدایرکت /arcade/sd-<id>-fa/ با data-ex درست موجودند (بساط بازار بازنشسته — صفحه‌اش عیناً حذف شد)', () => {
+  test('۳۹ صفحه ریدایرکت /arcade/sd-<id>-fa/ با data-ex درست موجودند (بساط بازار بازنشسته — صفحه‌اش عیناً حذف شد)', () => {
     const ids = rows.map((r) => r[1]).filter((id) => id !== 'resources');
     for (const id of ids) {
       const file = join(ROOT, 'public/arcade', `sd-${id}-fa`, 'index.html');

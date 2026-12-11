@@ -126,7 +126,7 @@ describe('ماژول سنجش روزانه', () => {
     expect((await ali.patch(`/api/screening/${id}`, { tags: [] })).status).toBe(403);
   });
 
-  it('خلاصهٔ برچسب‌ها — ثابت با kind و آزاد با custom', async () => {
+  it('خلاصه برچسب‌ها — ثابت با kind و آزاد با custom', async () => {
     const seed = await sec.post('/api/screening', { name: 'هستی کریمی', tags: ['مهدکودک ستاره', 'عدم همکاری'] });
     expect(seed.status).toBe(201);
 
@@ -178,9 +178,9 @@ describe('ماژول سنجش روزانه', () => {
     expect(e.readinessScore).toBeNull();
   });
 
-  it('نمرهٔ بیرون از ۰..۱۰۰ و تاریخ بدقالب → ۴۰۰', async () => {
-    expect((await sec.post('/api/screening', { name: 'نمرهٔ ۳۵', readiness_score: 35 })).status).toBe(400);
-    expect((await sec.post('/api/screening', { name: 'نمرهٔ اعشاری', readiness_score: 12.5 })).status).toBe(400);
+  it('نمره بیرون از ۰..۱۰۰ و تاریخ بدقالب → ۴۰۰', async () => {
+    expect((await sec.post('/api/screening', { name: 'نمره ۳۵', readiness_score: 35 })).status).toBe(400);
+    expect((await sec.post('/api/screening', { name: 'نمره اعشاری', readiness_score: 12.5 })).status).toBe(400);
     expect((await sec.post('/api/screening', { name: 'تاریخ بدقالب', birth_date: '۱۴۰۲/۰۵/۱۲' })).status).toBe(400);
   });
 

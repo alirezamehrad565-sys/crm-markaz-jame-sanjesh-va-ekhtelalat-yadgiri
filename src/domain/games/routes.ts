@@ -95,7 +95,7 @@ const PreviewFeedbackSchema = z.object({
 const SessionSummaryRequestSchema = z.object({
   // موج ۱.۲۷.۱۷۵ — سقف خلاصه هم با سقف نرم شش نشست هم‌موج شد
   session_ids: z.array(z.string().trim().min(1).max(64)).min(1).max(6)
-    .refine((ids) => new Set(ids).size === ids.length, 'شناسهٔ جلسه تکراری است'),
+    .refine((ids) => new Set(ids).size === ids.length, 'شناسه جلسه تکراری است'),
   persist: z.boolean().optional()
 });
 
@@ -112,9 +112,9 @@ export const SessionLinkItemSchema = z.object({
   ref: SessionRefSchema.nullish(),
   mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
-  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پلهٔ اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
+  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پله اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
   order: z.number().int().min(0).max(5),
-  stage_id: z.string().trim().regex(STAGE_ID_PATTERN, 'پلهٔ فعالیت باید s1 تا s6 باشد').nullish()
+  stage_id: z.string().trim().regex(STAGE_ID_PATTERN, 'پله فعالیت باید s1 تا s6 باشد').nullish()
 });
 
 export function sessionItemRefOf(v: { ref?: string | null; mission_ref?: string | null }): string {
@@ -125,7 +125,7 @@ export const SessionQueueItemSchema = SessionLinkItemSchema
   .extend({ type: z.enum(['arcade', 'pkg', 'kind']).optional() })
   .transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type, stage_id: v.stage_id ?? undefined }));
 
-/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه)؛ حداقل یک از موج ۱.۲۷.۱۴۹ پابرجاست */
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پله اصلی + خاتمه)؛ حداقل یک از موج ۱.۲۷.۱۴۹ پابرجاست */
 export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(6);
 
 import { ArcadeResultReportSchema, sanitizeRtOutliers, stripServerOwnedMetrics } from './arcade-schema';
@@ -169,7 +169,7 @@ export function faZodIssueMessage(issue: ZodIssueLike): string {
     }
     if (leaf === 'slot') return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
     if (leaf === 'order') return 'ترتیب فعالیت باید ۰ تا ۵ باشد';
-    if (leaf === 'stage_id') return 'پلهٔ فعالیت باید s1 تا s6 باشد';
+    if (leaf === 'stage_id') return 'پله فعالیت باید s1 تا s6 باشد';
     /* موج ۱.۲۷.۱۶۵ — پیام پیش‌فرض انگلیسی zod به فارسی: کران عددی/متن‌ای با رقم فارسی */
     if (issue.origin === 'number') {
       const bound = boundNumber(issue, issue.code === 'too_big' ? 'maximum' : 'minimum');
@@ -179,7 +179,7 @@ export function faZodIssueMessage(issue: ZodIssueLike): string {
       const bound = boundNumber(issue, issue.code === 'too_big' ? 'maximum' : 'minimum');
       if (bound !== null) return issue.code === 'too_big' ? `متن باید حداکثر ${bound} نویسه باشد` : `متن باید دست‌کم ${bound} نویسه باشد`;
     }
-    return 'مقدار خارج از محدودهٔ مجاز است';
+    return 'مقدار خارج از محدوده مجاز است';
   }
   if ((issue.code === 'invalid_union' || issue.code === 'invalid_value') && leaf === 'slot') {
     return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
@@ -228,7 +228,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
       : '—';
     const cal = sum.calibration;
     const calCell = cal && typeof cal.title_fa === 'string' && cal.title_fa !== ''
-      ? esc(cal.title_fa) + (typeof cal.stage_index === 'number' ? ' · پلهٔ ' + faNumHtml(cal.stage_index) : '')
+      ? esc(cal.title_fa) + (typeof cal.stage_index === 'number' ? ' · پله ' + faNumHtml(cal.stage_index) : '')
       : '—';
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
@@ -243,14 +243,14 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   const compareRows = report.comparison.by_metric.map((m) =>
     `<tr><td>${esc(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(faNumHtml(p.value))).join(' → ') || '—'}</td></tr>`
   ).join('');
-  /* قاعدهٔ بازنگری تجویز (G2) — فقط وقتی ردیفی هست بخش ساخته می‌شود؛ برچسب «آموزشی، نه بالینی» اجباری است. */
+  /* قاعده بازنگری تجویز (G2) — فقط وقتی ردیفی هست بخش ساخته می‌شود؛ برچسب «آموزشی، نه بالینی» اجباری است. */
   const reviewSection = (report.review ?? []).length > 0
-    ? `<h2>پیشنهاد بازنگری تجویز (قاعدهٔ آموزشی)</h2>
-<table><thead><tr><th>تمرین</th><th>پله</th><th>دنبالهٔ ناکامی</th><th>پیام</th></tr></thead>
+    ? `<h2>پیشنهاد بازنگری تجویز (قاعده آموزشی)</h2>
+<table><thead><tr><th>تمرین</th><th>پله</th><th>دنباله ناکامی</th><th>پیام</th></tr></thead>
 <tbody>${(report.review ?? []).map((r) =>
       `<tr><td>${esc(r.mission_ref)}</td><td>${esc(r.stage_title ?? r.stage_id ?? '—')}</td><td>${esc(faNumHtml(r.failing_sessions))}</td><td>${esc(r.message_fa)}</td></tr>`
     ).join('')}</tbody></table>
-<p class="muted">قاعده: دو جلسهٔ پیاپیِ کاملِ آخر زیر ملاک گذارِ همان پله؛ نخستین جلسهٔ هر تمرین (کالیبراسیون) شمرده نمی‌شود — نسخهٔ قاعده ${esc(report.review_rules?.version ?? '')}، نسخهٔ گیت پله‌ها ${esc(report.review_rules?.stage_rules_version ?? '')}.</p>`
+<p class="muted">قاعده: دو جلسه پیاپیِ کاملِ آخر زیر ملاک گذارِ همان پله؛ نخستین جلسه هر تمرین (کالیبراسیون) شمرده نمی‌شود — نسخه قاعده ${esc(report.review_rules?.version ?? '')}، نسخه گیت پله‌ها ${esc(report.review_rules?.stage_rules_version ?? '')}.</p>`
     : '';
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
@@ -265,15 +265,15 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 </style></head><body>
 <h1>گزارش جلسه‌های تمرین — کودک ${esc(childId.slice(0, 8))}</h1>
 <p class="muted">${esc(faNumHtml(report.session_count))} جلسه · تولید ${dateFa(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
-<h2>خلاصهٔ محاسبه‌شدهٔ جلسه‌ها</h2>
-<table><thead><tr><th>مأموریت</th><th>تاریخ</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پلهٔ کالیبراسیون</th><th>پاسخ خام</th></tr></thead>
+<h2>خلاصه محاسبه‌شده جلسه‌ها</h2>
+<table><thead><tr><th>مأموریت</th><th>تاریخ</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پله کالیبراسیون</th><th>پاسخ خام</th></tr></thead>
 <tbody>${sessionRows || '<tr><td colspan="13">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
-<h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
+<h2>مقایسه جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">سنجه‌ای ثبت نشده</td></tr>'}</tbody></table>
 ${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
-<h2>لایهٔ خام</h2>
+<h2>لایه خام</h2>
 <p class="muted">${esc(faNumHtml(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0)))} پاسخ خام با شواهد نمایش (مُهر زمان/افت فریم/لمس‌ها) در خروجی JSON همین مسیر در دسترس است — تفکیک خام/محاسبه‌شده حفظ شده.</p>
 </body></html>`;
 }
@@ -297,9 +297,9 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: await service.listGoals() }, 200);
   });
 
-  /* موج ۱.۲۷.۱۷۵ — کاتالوگ پله‌ها برای انتخابگر مرحلهٔ بسته‌ساز (حکم دور ۴، مدل A):
-     فقط‌خواندنی از منبع یگانهٔ registry — هر kind با نردبان هر دو باند سنی؛ کلاینت چیپ‌های
-     «پلهٔ واقعی» را از همین می‌سازد تا نردبان هرگز بین دو سر دوگانه نشود. */
+  /* موج ۱.۲۷.۱۷۵ — کاتالوگ پله‌ها برای انتخابگر مرحله بسته‌ساز (حکم دور ۴، مدل A):
+     فقط‌خواندنی از منبع یگانه registry — هر kind با نردبان هر دو باند سنی؛ کلاینت چیپ‌های
+     «پله واقعی» را از همین می‌سازد تا نردبان هرگز بین دو سر دوگانه نشود. */
   app.get('/api/games/stages', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     return c.json({ data: stageCatalogOf() }, 200);
   });
@@ -506,8 +506,8 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
-  /* موتور جلسهٔ درمانی — پیش‌نویس ترکیب جلسه با چرخش ماژول و پیوستگی پله.
-     بدنهٔ اختیاری: last_queue_refs (حداکثر ۶ شناسهٔ جلسهٔ پیش از حافظهٔ کلاینت). صفر نوشتن در DB. */
+  /* موتور جلسه درمانی — پیش‌نویس ترکیب جلسه با چرخش ماژول و پیوستگی پله.
+     بدنه اختیاری: last_queue_refs (حداکثر ۶ شناسه جلسه پیش از حافظه کلاینت). صفر نوشتن در DB. */
   app.post('/api/games/children/:childId/session-engine', requireRole('manager', 'therapist'), async (c) => {
     let body: unknown = undefined;
     try {
@@ -642,11 +642,11 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
   app.post('/api/arcade/:token/results', async (c) => {
     try {
       const raw = await c.req.json<unknown>();
-      /* موج ۱.۲۷.۱۷۹ — مُهرهای لایهٔ زمان سروری و نگهبان RT فقط سمت سرور نوشته می‌شوند؛ هرچه کلاینت
+      /* موج ۱.۲۷.۱۷۹ — مُهرهای لایه زمان سروری و نگهبان RT فقط سمت سرور نوشته می‌شوند؛ هرچه کلاینت
          فرستاده باشد پیش از پارس کنار گذاشته می‌شود (حقیقت سرور، صفر اعتماد به مُهر کلاینت). */
       stripServerOwnedMetrics(raw);
-      /* موج ۱.۲۷.۱۷۹ — RT نگهبان: سنجهٔ زمانی بیرون بازه امن نال + مُهر ctx_rt_flag می‌شود
-         و بارنامهٔ کامل نشست می‌ماند؛ نگهبان کاری نداشت یا نال‌سازی پارس را نجات نداد →
+      /* موج ۱.۲۷.۱۷۹ — RT نگهبان: سنجه زمانی بیرون بازه امن نال + مُهر ctx_rt_flag می‌شود
+         و بارنامه کامل نشست می‌ماند؛ نگهبان کاری نداشت یا نال‌سازی پارس را نجات نداد →
          پارس اصلی با همان خطا (رفتار قبلی، fail-closed بی‌تغییر). */
       const guarded = sanitizeRtOutliers(raw);
       let body: ArcadeResultReportPayload;
@@ -659,7 +659,7 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
       } else {
         body = ArcadeResultReportSchema.parse(raw) as ArcadeResultReportPayload;
       }
-      // شاخهٔ abandoned حداقلی است؛ سرویس metrics را فقط serialize می‌کند و ستون‌های جدول nullable هستند
+      // شاخه abandoned حداقلی است؛ سرویس metrics را فقط serialize می‌کند و ستون‌های جدول nullable هستند
       return c.json({ data: await service.arcadeResultReport(c.req.param('token'), body as ArcadeResultReportPayload) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
@@ -679,7 +679,7 @@ function publicError(c: { json: (body: unknown, status: number, headers?: Record
     );
   }
   if (err instanceof SyntaxError) {
-    return c.json({ error: 'INVALID_JSON', message: 'بدنهٔ درخواست JSON معتبر نیست' }, 400, { 'Cache-Control': 'no-store' });
+    return c.json({ error: 'INVALID_JSON', message: 'بدنه درخواست JSON معتبر نیست' }, 400, { 'Cache-Control': 'no-store' });
   }
   return c.json({ error: 'INTERNAL_ERROR', message: 'خطای غیرمنتظره؛ لطفاً کمی بعد دوباره تلاش کنید' }, 500, { 'Cache-Control': 'no-store' });
 }

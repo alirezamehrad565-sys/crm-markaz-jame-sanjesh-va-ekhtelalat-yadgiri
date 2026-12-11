@@ -2,7 +2,7 @@
 /*
   qa-browser-wave157.mjs — دور ۲ بازبینی مرورگری موج «فلوی جلسه، اجراگر خانواده و همسان‌سازی کاتالوگ»
   سرور استاتیک روی 8898؛ کروم بی‌سر با ویوپورت موبایل 360px:
-  ۱) کاتالوگ در 360px: شمارنده‌های بانک/باشگاه، نبود هرگونه نشان درجهٔ شواهد، سه‌تایی یکسان دکمه‌ها، مودال جزئیات
+  ۱) کاتالوگ در 360px: شمارنده‌های بانک/باشگاه، نبود هرگونه نشان درجه شواهد، سه‌تایی یکسان دکمه‌ها، مودال جزئیات
   ۲) مودال افزودن بلوک اصلی در 360px: بدون بیرون‌زدگی افقی
   ۳) اجرای نشست: مکث آرام میان دو فعالیت بلوک اصلی + مودال خانواده با تک‌لینک اجراگر
   ۴) اجراگر /fam-session با پاکت آزمایشی: مقدمه → اجرا → بعدی → پایان + پاکت خراب
@@ -76,11 +76,11 @@ try {
     return { sdCount: cards.length, detailAria, tierNodes, dots, detailBtns, counters, clubDesc };
   });
   mark(cat.sdCount === 40, 'باشگاه ۴۰ کارت در مرورگر', `sd=${cat.sdCount}`);
-  mark(cat.detailAria >= 49, 'دکمهٔ جزئیات روی همهٔ کارت‌ها (۴۰ باشگاه + ۸ مستقل + ۱ بسته)', `aria=${cat.detailAria}`);
-  mark(cat.tierNodes === 0, 'صفر گره درجهٔ شواهد (A/B/C حذف)', `nodes=${cat.tierNodes}`);
-  mark(cat.dots === 0, 'صفر دکمهٔ سه‌نقطه در کاتالوگ', `dots=${cat.dots}`);
-  mark(cat.detailBtns >= 40, 'دکمهٔ «جزئیات» روی همهٔ کارت‌ها', `details=${cat.detailBtns}`);
-  mark(cat.clubDesc.includes('۴۰ تمرین') && !cat.clubDesc.includes('درجهٔ شواهد'), 'متن معرفی باشگاه با شمارش مشتق و بدون درجهٔ شواهد', cat.clubDesc.slice(0, 80));
+  mark(cat.detailAria >= 49, 'دکمه جزئیات روی همه کارت‌ها (۴۰ باشگاه + ۸ مستقل + ۱ بسته)', `aria=${cat.detailAria}`);
+  mark(cat.tierNodes === 0, 'صفر گره درجه شواهد (A/B/C حذف)', `nodes=${cat.tierNodes}`);
+  mark(cat.dots === 0, 'صفر دکمه سه‌نقطه در کاتالوگ', `dots=${cat.dots}`);
+  mark(cat.detailBtns >= 40, 'دکمه «جزئیات» روی همه کارت‌ها', `details=${cat.detailBtns}`);
+  mark(cat.clubDesc.includes('۴۰ تمرین') && !cat.clubDesc.includes('درجه شواهد'), 'متن معرفی باشگاه با شمارش مشتق و بدون درجه شواهد', cat.clubDesc.slice(0, 80));
   mark(cat.counters.some((c) => c.includes('تمرین باشگاه')) && cat.counters.some((c) => c.includes('تمرین بانک')) && !cat.counters.some((c) => c.trim() === '۱۵ تمرین'), 'شمارنده‌ها با برچسب دامنه', cat.counters.join(' | '));
   const ov1 = await overflowOf(p1);
   mark(ov1.sw <= ov1.cw + 1, 'کاتالوگ در 360px بدون بیرون‌زدگی افقی', `sw=${ov1.sw} cw=${ov1.cw}`);
@@ -106,7 +106,7 @@ try {
   const slotsView = await p2.evaluate(() => document.body.textContent.includes('بلوک اصلی'));
   mark(slotsView, 'نمای اسلات‌ها با پیش‌پُر باز می‌شود', 'draft=1');
   const addBtns = await p2.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.textContent.includes('افزودن')).length);
-  mark(addBtns >= 2, 'دکمهٔ افزودن روی هر اسلات', `add=${addBtns}`);
+  mark(addBtns >= 2, 'دکمه افزودن روی هر اسلات', `add=${addBtns}`);
   await p2.evaluate(() => {
     const blocks = [...document.querySelectorAll('.gmk-sess__slot, section, div')].filter((d) => d.textContent.includes('بلوک اصلی') && d.querySelector('button'));
     const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'افزودن' || b.textContent.trim().startsWith('افزودن'));
@@ -158,13 +158,13 @@ try {
   await p3.waitForTimeout(1500);
   await p3.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'بعدی')?.click(); });
   await p3.waitForTimeout(1200);
-  const pauseShown = await p3.evaluate(() => document.body.textContent.includes('مکث آرام') && Boolean([...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ادامهٔ جلسه')));
+  const pauseShown = await p3.evaluate(() => document.body.textContent.includes('مکث آرام') && Boolean([...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ادامه جلسه')));
   mark(pauseShown, 'مکث آرام میان دو فعالیت بلوک اصلی رندر می‌شود', 'pause card');
   await p3.screenshot({ path: `${OUT}/qa3-pause-360.png`, fullPage: false });
-  await p3.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ادامهٔ جلسه')?.click(); });
+  await p3.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'ادامه جلسه')?.click(); });
   await p3.waitForTimeout(1500);
   const famBtn = await p3.evaluate(() => Boolean([...document.querySelectorAll('button')].find((b) => b.textContent.includes('لینک خانواده'))));
-  mark(famBtn, 'دکمهٔ «لینک خانواده» روی ریل اجرا', 'rail');
+  mark(famBtn, 'دکمه «لینک خانواده» روی ریل اجرا', 'rail');
   await p3.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.includes('لینک خانواده'))?.click(); });
   await p3.waitForTimeout(800);
   const famState = await p3.evaluate(() => {
@@ -195,11 +195,11 @@ try {
   await p4.goto(runnerUrl, { waitUntil: 'domcontentloaded' });
   await p4.waitForTimeout(1200);
   const intro = await p4.evaluate(() => ({
-    title: document.body.textContent.includes('جلسهٔ بازی برای خانواده'),
+    title: document.body.textContent.includes('جلسه بازی برای خانواده'),
     list: [...document.querySelectorAll('li, .fam-runner__item, ol *')].map((x) => x.textContent.trim()).filter(Boolean).slice(0, 4),
     start: Boolean([...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'شروع'))
   }));
-  mark(intro.title && intro.start, 'اجراگر: مقدمه با فهرست و دکمهٔ شروع', intro.list.join(' | ').slice(0, 90));
+  mark(intro.title && intro.start, 'اجراگر: مقدمه با فهرست و دکمه شروع', intro.list.join(' | ').slice(0, 90));
   const ovIntro = await overflowOf(p4);
   mark(ovIntro.sw <= ovIntro.cw + 1, 'اجراگر در 360px بدون بیرون‌زدگی افقی', `sw=${ovIntro.sw} cw=${ovIntro.cw}`);
   await p4.screenshot({ path: `${OUT}/qa4-runner-intro-360.png`, fullPage: false });
@@ -223,8 +223,8 @@ try {
   mark(step2.src.includes('/arcade/vigilance-fa/') && step2.bar === 'فعالیت ۲ از ۲', 'اجراگر: گام ۲ با ریل «پایان»', `${step2.bar} ${step2.src.slice(0, 60)}`);
   await p4.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'پایان')?.click(); });
   await p4.waitForTimeout(800);
-  const finish = await p4.evaluate(() => document.body.textContent.includes('همهٔ فعالیت‌ها انجام شد'));
-  mark(finish, 'اجراگر: صفحهٔ پایان', 'finish');
+  const finish = await p4.evaluate(() => document.body.textContent.includes('همه فعالیت‌ها انجام شد'));
+  mark(finish, 'اجراگر: صفحه پایان', 'finish');
   await p4.screenshot({ path: `${OUT}/qa4-runner-finish-360.png`, fullPage: false });
   await p4.close();
 

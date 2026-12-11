@@ -20,7 +20,7 @@ const MISSION_REF = 'refnorm_m1';
 
 function packageBody() {
   return {
-    package_id: PACKAGE_ID, version: '1.0.0', title_fa: 'بستهٔ نرمال‌ساز ارجاع', evidence_level: 'B',
+    package_id: PACKAGE_ID, version: '1.0.0', title_fa: 'بسته نرمال‌ساز ارجاع', evidence_level: 'B',
     dose: { days_per_week: 5, minutes: 20, max_missions_per_day: 8, min_weeks: 4 },
     body: {
       package_id: PACKAGE_ID, goals: ['inhibition_refnorm'],
@@ -82,7 +82,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       expect(sch.status).toBe(201);
     });
 
-    it('قرارداد کلاینت امروز: ref با شناسهٔ بسته از طریق پرس‌وجوی بستهٔ ارسال به مأموریت می‌رسد', async () => {
+    it('قرارداد کلاینت امروز: ref با شناسه بسته از طریق پرس‌وجوی بسته ارسال به مأموریت می‌رسد', async () => {
       const res = await mgr.post('/api/games/session-links', {
         child_id: kid,
         items: [
@@ -124,7 +124,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       expect(group.seq[0].url).toContain('bridge=');
     });
 
-    it('پیام‌های خطای رایج zod این نقطهٔ API فارسی بایت‌به‌بایت و بدون ایموجی هستند — سقف نرم شش حکم دور ۴', async () => {
+    it('پیام‌های خطای رایج zod این نقطه API فارسی بایت‌به‌بایت و بدون ایموجی هستند — سقف نرم شش حکم دور ۴', async () => {
       const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
       const tooMany = await mgr.post('/api/games/session-links', {
         child_id: kid,
@@ -185,7 +185,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
         ]
       });
       expect(noRef.status).toBe(400);
-      expect((noRef.body as { message?: string }).message).toBe('شناسهٔ فعالیت نامعتبر است');
+      expect((noRef.body as { message?: string }).message).toBe('شناسه فعالیت نامعتبر است');
       for (const body of [tooManyBody, emptyBody, badSlotBody, badTypeBody]) {
         for (const d of body.details) {
           expect(d.message, 'پیام بدون ایموجی').not.toMatch(emoji);
@@ -194,7 +194,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       }
     });
 
-    it('پیام‌های خطای خلاصهٔ جلسه (سقف و کمینه) هم فارسی شده‌اند — سقف نرم شش حکم دور ۴', async () => {
+    it('پیام‌های خطای خلاصه جلسه (سقف و کمینه) هم فارسی شده‌اند — سقف نرم شش حکم دور ۴', async () => {
       const six = await mgr.post('/api/games/sessions/summary', {
         session_ids: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
       });

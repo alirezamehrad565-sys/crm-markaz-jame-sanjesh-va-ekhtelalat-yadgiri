@@ -39,7 +39,7 @@ const loadCore = (): CountingBoxesCoreApi => {
   const box: { module: { exports: unknown } } = { module: { exports: {} } };
   new Function('module', 'window', 'document', js)(box.module, undefined, undefined);
   const core = box.module.exports as CountingBoxesCoreApi;
-  if (typeof core.buildPayload !== 'function') { throw new Error('هستهٔ خالص صادر نشد'); }
+  if (typeof core.buildPayload !== 'function') { throw new Error('هسته خالص صادر نشد'); }
   return core;
 };
 
@@ -54,7 +54,7 @@ function seededRng(seed: number): () => number {
   };
 }
 
-describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل نتیجهٔ arcade — پارامترهای عین منبع', () => {
+describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل نتیجه arcade — پارامترهای عین منبع', () => {
   test('کلیدهای ریشه و metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ correct: 4, rounds: 6, blocks: 48, levelIndex: 6, ageYears: 7 });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -69,8 +69,8 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(core.buildPayload({ correct: 4, rounds: 6, blocks: 48, levelIndex: 6, ageYears: null }).age_years).toBeNull();
   });
 
-  test('موج ۱۷۲ — سنجهٔ خام دوره‌ای cb_detail: آرایهٔ حداکثر ۶ آیتم {l,u,a,ok,rt} عددی/بولی خالص', () => {
-    /* فراخوانی بدون detail — آرایهٔ خالی قراردادی */
+  test('موج ۱۷۲ — سنجه خام دوره‌ای cb_detail: آرایه حداکثر ۶ آیتم {l,u,a,ok,rt} عددی/بولی خالص', () => {
+    /* فراخوانی بدون detail — آرایه خالی قراردادی */
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 3, levelIndex: 1, ageYears: null }).metrics.cb_detail).toEqual([]);
     /* شش دور کامل — قالب و مرزها */
     const six = [
@@ -103,7 +103,7 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(dirtyPayload.metrics.cb_detail[1]).toEqual({ l: 1, u: 0, a: 4, ok: false, rt: 0 });
     expect(dirtyPayload.metrics.cb_detail[2]).toEqual({ l: 2, u: 4, a: 4, ok: false, rt: 56 });
     expect(dirtyPayload.metrics.cb_detail[3]).toEqual({ l: 3, u: 1, a: 1, ok: true, rt: 1 });
-    /* آرایهٔ بلند — سقف شش */
+    /* آرایه بلند — سقف شش */
     const long = Array.from({ length: 11 }, (_, i) => ({ level: i + 1, correct: true, userAnswer: 2, correctAnswer: 2, rt: 900 }));
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: long }).metrics.cb_detail).toHaveLength(6);
     /* غیرآرایه — خالی */
@@ -111,8 +111,8 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: undefined }).metrics.cb_detail).toEqual([]);
   });
 
-  test('پاسخ = مجموع ارتفاع برج‌ها برای نقشهٔ ارتفاع ثابت؛ نردبان شش سطح عین منبع', () => {
-    /* برج سه‌بلندی در مرکز، دو تک‌مکعب و دو بلند در گوشهٔ دیگر — مجموع = ۷ */
+  test('پاسخ = مجموع ارتفاع برج‌ها برای نقشه ارتفاع ثابت؛ نردبان شش سطح عین منبع', () => {
+    /* برج سه‌بلندی در مرکز، دو تک‌مکعب و دو بلند در گوشه دیگر — مجموع = ۷ */
     const fixed = [
       [0, 0, 0, 0, 0],
       [0, 0, 0, 1, 0],
@@ -144,7 +144,7 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     ]);
     expect(core.LEVELS.map((l) => l.flyInChance)).toEqual([0, 0.5, 0.5, 0.5, 0, 0]);
     expect(core.FLY_IN_MS).toBe(3000);
-    /* corner = چهار ربع گوشهٔ ۲×۲ — ردیف و ستون میانی کنار می‌رود */
+    /* corner = چهار ربع گوشه ۲×۲ — ردیف و ستون میانی کنار می‌رود */
     const corner = core.patternCells('corner');
     expect(corner).toHaveLength(16);
     expect(corner.every(([r, c]) => r !== 2 && c !== 2)).toBe(true);
@@ -158,7 +158,7 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(core.TOWER_MIN_HEIGHT).toBe(2);
     expect(core.TOWER_MAX_HEIGHT).toBe(3);
     expect(core.SINGLE_PLACE_ATTEMPTS).toBe(10);
-    /* در سطح برجی، برج روی خانهٔ گوشه می‌نشیند و تک‌مکعب هرگز پشتِ سرِ برج پنهان نیست */
+    /* در سطح برجی، برج روی خانه گوشه می‌نشیند و تک‌مکعب هرگز پشتِ سرِ برج پنهان نیست */
     for (let k = 0; k < 40; k++) {
       const built = core.buildLevel(2 + (k % 3), seededRng(5000 + k));
       if (built.pattern !== 'tower') { continue; }

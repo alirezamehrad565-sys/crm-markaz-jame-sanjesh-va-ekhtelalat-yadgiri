@@ -50,13 +50,13 @@ describe('POST /api/network-content — ساخت و صف همرسانی', () => 
   it('درمانگر (نقش غیرمدیر) → 403', async () => {
     const res = await therapist.post('/api/network-content', {
       kind: 'exercise',
-      title: 'بستهٔ تمرین دقت دیداری'
+      title: 'بسته تمرین دقت دیداری'
     });
     expect(res.status).toBe(403);
   });
 
   it('منشی فقط می‌خواند — نوشتن → 403', async () => {
-    const res = await secretary.post('/api/network-content', { kind: 'doc', title: 'آیین‌نامهٔ مرکز' });
+    const res = await secretary.post('/api/network-content', { kind: 'doc', title: 'آیین‌نامه مرکز' });
     expect(res.status).toBe(403);
     const res2 = await secretary.get('/api/network-content');
     expect(res2.status).toBe(200);
@@ -75,10 +75,10 @@ describe('POST /api/network-content — ساخت و صف همرسانی', () => 
   it('مدیر با queue_now=true می‌سازد → وضعیت queued و submitted_at ثبت می‌شود', async () => {
     const res = await api.post('/api/network-content', {
       kind: 'exercise',
-      title: 'بستهٔ تمرین تقویت دقت دیداری — پایهٔ دوم',
+      title: 'بسته تمرین تقویت دقت دیداری — پایه دوم',
       summary: 'ده کارت تمرین برای تقویت دقت دیداری در خانه',
-      body: 'مرحلهٔ اول: …\nمرحلهٔ دوم: …',
-      tags: ['دقت دیداری', 'پایهٔ دوم'],
+      body: 'مرحله اول: …\nمرحله دوم: …',
+      tags: ['دقت دیداری', 'پایه دوم'],
       queue_now: true
     });
     expect(res.status).toBe(201);
@@ -86,7 +86,7 @@ describe('POST /api/network-content — ساخت و صف همرسانی', () => 
     expect(rec.origin).toBe('local');
     expect(rec.status).toBe('queued');
     expect(rec.submittedAt).toBeTruthy();
-    expect(rec.tags).toEqual(['دقت دیداری', 'پایهٔ دوم']);
+    expect(rec.tags).toEqual(['دقت دیداری', 'پایه دوم']);
     expect(rec.kindLabel).toBe('تمرین / کارت آماده');
   });
 
@@ -135,7 +135,7 @@ describe('GET /api/network-content — فهرست، فیلتر و شمارنده
   it('گت ردیف‌های cp روی تغییر محلی — سرویس مستقیم: withdraw → 409 (ردیف cp ساختن با SQL مستقیم)', async () => {
     await app.db.execute(
       `INSERT INTO network_content (id, kind, title, summary, body, tags, origin, status, source_center, active, created_at, updated_at)
-       VALUES ('cp-content-11111111-1111-4111-8111-111111111111', 'plan', 'طرح برگزیدهٔ شبکه', 'خلاصه', 'متن', '[]', 'cp', 'published', 'sanjesh-center', 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`
+       VALUES ('cp-content-11111111-1111-4111-8111-111111111111', 'plan', 'طرح برگزیده شبکه', 'خلاصه', 'متن', '[]', 'cp', 'published', 'sanjesh-center', 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`
     );
     const list = await api.get('/api/network-content?origin=cp');
     const cpItems = dataOf<NcItem[]>(list);

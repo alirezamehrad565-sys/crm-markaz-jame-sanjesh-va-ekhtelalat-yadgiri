@@ -41,7 +41,7 @@ function cpItem(over: Partial<CpItem> = {}): CpItem {
   return {
     id: `${CP_ID_PREFIX}aaaa0001-0000-4000-8000-000000000001`,
     title: 'به‌روزرسانی شبکه امشب',
-    body: 'نسخهٔ ۱.۵ امشب روی نودها اعمال می‌شود.',
+    body: 'نسخه ۱.۵ امشب روی نودها اعمال می‌شود.',
     show_login: true,
     show_panel: true,
     active: true,
@@ -187,7 +187,7 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     expect(await listAnnouncements(A)).toHaveLength(0);
   });
 
-  it('اعلان محلی مدیر با UPSERT گارددار بازنویسی نمی‌شود (لایهٔ SQL)', async () => {
+  it('اعلان محلی مدیر با UPSERT گارددار بازنویسی نمی‌شود (لایه SQL)', async () => {
     const A = createTestApp();
     A.db.execute(
       `INSERT INTO announcements (id, title, body, show_login, show_panel, active, created_by, created_at, updated_at)
@@ -213,8 +213,8 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     const A = createTestApp();
     const id = 'cp-aaaa0003-0000-4000-8000-000000000003';
     const f = fetchReturning([
-      cpItem({ id, title: 'نسخهٔ جدیدتر', body: 'متن نهایی', updated_at: '2026-11-07T16:00:00.000Z' }),
-      cpItem({ id, title: 'نسخهٔ قدیمی‌تر', body: 'متن کهنه', updated_at: '2026-11-07T15:00:00.000Z' })
+      cpItem({ id, title: 'نسخه جدیدتر', body: 'متن نهایی', updated_at: '2026-11-07T16:00:00.000Z' }),
+      cpItem({ id, title: 'نسخه قدیمی‌تر', body: 'متن کهنه', updated_at: '2026-11-07T15:00:00.000Z' })
     ]);
     const res = await syncCpAnnouncements({
       db: A.db,
@@ -225,7 +225,7 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     expect(res.status).toBe('ok');
     expect(res.applied).toBe(2);
     const row = await A.db.queryOne<Record<string, unknown>>('SELECT * FROM announcements WHERE id = ?', [id]);
-    expect(row!.title).toBe('نسخهٔ جدیدتر');
+    expect(row!.title).toBe('نسخه جدیدتر');
     expect(row!.body).toBe('متن نهایی');
   });
 
@@ -270,7 +270,7 @@ describe('cp-sync: خطاها هرگز کرش نمی‌کنند', () => {
     expect(await listAnnouncements(A)).toHaveLength(0);
   });
 
-  it('خطای شبکه (fetch پرتاب) → error و دورهٔ بعد تلاش می‌شود', async () => {
+  it('خطای شبکه (fetch پرتاب) → error و دوره بعد تلاش می‌شود', async () => {
     const A = createTestApp();
     const boom = (async () => {
       throw new TypeError('fetch failed');
@@ -314,7 +314,7 @@ describe('cp-sync: خطاها هرگز کرش نمی‌کنند', () => {
   });
 });
 
-describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم روی پلن Free)', () => {
+describe('cp-sync: دروازه فرصت‌طلب (جای کرون پنجم روی پلن Free)', () => {
   it('env ناقص → skipped با صفر خواندنی (هیچ اثری در settings نمی‌گذارد)', async () => {
     const A = createTestApp();
     const res = await cpSyncOpportunistic({
@@ -343,7 +343,7 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
     expect(f.calls).toHaveLength(0);
   });
 
-  it('گذشتهٔ ۱۵ دقیقه → مُهر تلاش می‌خورد و سینک اجرا می‌شود', async () => {
+  it('گذشته ۱۵ دقیقه → مُهر تلاش می‌خورد و سینک اجرا می‌شود', async () => {
     const A = createTestApp();
     const now = new Date('2026-11-07T15:00:00.000Z');
     await stampCpSyncAttempt(A.db, new Date('2026-11-07T14:44:00.000Z'));
@@ -389,7 +389,7 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
     expect(rows).toHaveLength(1);
   });
 
-  it('خطای شبکه در دروازهٔ فرصت‌طلب هم مُهر می‌خورد (تا سیل تلاش نشود) و error برمی‌گردد', async () => {
+  it('خطای شبکه در دروازه فرصت‌طلب هم مُهر می‌خورد (تا سیل تلاش نشود) و error برمی‌گردد', async () => {
     const A = createTestApp();
     const boom = (async () => {
       throw new TypeError('fetch failed');

@@ -8,7 +8,7 @@ export const FORM_KIND_LABELS: Record<FormBlockKind, string> = {
   select: 'انتخاب تکی',
   multi: 'انتخاب چندگانه',
   yes_no: 'بله / خیر',
-  note: 'صفحهٔ آگاهی'
+  note: 'صفحه آگاهی'
 };
 
 export function normalizeLatinDigits(raw: string): string {
@@ -60,7 +60,7 @@ export function validateAnswers(blocks: FormBlock[], answers: { index: number; v
     if (block.kind === 'multi') {
       const arr = Array.isArray(raw) ? raw.map(String) : [String(raw)];
       if (arr.some((v) => !block.options?.some((o) => o.value === v))) {
-        return { ok: false, error: `پاسخ «${block.label}» گزینهٔ ناشناخته دارد`, normalized: [] };
+        return { ok: false, error: `پاسخ «${block.label}» گزینه ناشناخته دارد`, normalized: [] };
       }
       if (new Set(arr).size !== arr.length) {
         return { ok: false, error: `پاسخ «${block.label}» تکراری دارد`, normalized: [] };
@@ -87,7 +87,7 @@ export function validateAnswers(blocks: FormBlock[], answers: { index: number; v
     if (block.kind === 'phone') {
       const v = normalizePhone(String(raw));
       if (!/^09\d{9}$/.test(v)) {
-        return { ok: false, error: `شمارهٔ «${block.label}» معتبر نیست — باید ۱۱ رقم و با ۰۹ شروع شود`, normalized: [] };
+        return { ok: false, error: `شماره «${block.label}» معتبر نیست — باید ۱۱ رقم و با ۰۹ شروع شود`, normalized: [] };
       }
       normalized.push({ index: i, value: v });
       continue;

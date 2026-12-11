@@ -63,7 +63,7 @@ const gamesBase = `http://127.0.0.1:${gamesPort}`;
 
 const adapterMode = process.env.SMOKE_ENGINE === 'adapter';
 console.log(`[smoke] حالت موتور: ${adapterMode ? 'adapter (درون‌پروسه‌ای — بدون workerd)' : 'workerd (توسعه)'}`);
-console.log(`[smoke] پورت‌ها: اپ=${enginePort} بازی‌ها=${gamesPort} | دادهٔ موقت: ${dataDir}`);
+console.log(`[smoke] پورت‌ها: اپ=${enginePort} بازی‌ها=${gamesPort} | داده موقت: ${dataDir}`);
 
 check('دایرکتوری موقت داده ساخته شد', dataDir.startsWith(os.tmpdir()));
 
@@ -159,7 +159,7 @@ try {
       panel = await getJson(`${base}/api/health/panel`, { token: manager.token });
       gamesRow = panel.json?.data?.games ?? null;
     }
-    check('پنل سلامت: ردیف تازهٔ games با پورت واقعی (فقط-افزودنی)', panel.status === 200 && gamesRow?.ok === true && gamesRow?.port === gamesPort, JSON.stringify(gamesRow));
+    check('پنل سلامت: ردیف تازه games با پورت واقعی (فقط-افزودنی)', panel.status === 200 && gamesRow?.ok === true && gamesRow?.port === gamesPort, JSON.stringify(gamesRow));
     const download = await fetch(`${base}/api/backup/download`, { headers: { Authorization: `Bearer ${manager.token}` }, signal: AbortSignal.timeout(30_000) });
     const dlDisp = download.headers.get('content-disposition') ?? '';
     check('دریافت پشتیبان فوری: octet-stream + نام backup-<UTCts>.db', download.status === 200 && (download.headers.get('content-type') ?? '').includes('application/octet-stream') && /^attachment; filename="backup-\d{14}\.db"$/.test(dlDisp), `${download.status} ${dlDisp}`);
@@ -183,7 +183,7 @@ try {
     check('ناظر: ری‌استارت تمیز کامل شد و مُهر مصرف شد (restart-status سبز)', restarted);
     const eventsLog = path.join(dataDir, 'events-fa.log');
     let eventsOk = false;
-    try { eventsOk = readFileSync(eventsLog, 'utf8').includes('راه‌اندازی دوبارهٔ سامانه از پنل'); } catch { eventsOk = false; }
+    try { eventsOk = readFileSync(eventsLog, 'utf8').includes('راه‌اندازی دوباره سامانه از پنل'); } catch { eventsOk = false; }
     check('لاگ رویدادهای انسانی: events-fa.log با رویداد ری‌استارت پنل', eventsOk, eventsLog);
   } else {
     for (const name of ['/health', 'پوسته', 'sw.js', '۴۰۱', 'ورود غلط', 'ورود مدیر', 'ورود منشی', 'ورود درمانگر', '/api/me', 'kpis', 'بسته‌ها ۴۰۱', '۴۰۴ §۵', 'بازی‌ها health', 'توکن مشترک', 'سلامت بازی‌ها ENG-4', 'پنل games', 'دریافت پشتیبان', 'گزارش خطا zip', 'ری‌استارت پنل', 'already', 'ناظر ری‌استارت', 'رویدادهای انسانی']) {

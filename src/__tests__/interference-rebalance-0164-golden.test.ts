@@ -200,12 +200,12 @@ describe('گیت طلایی موج گسترش بانک تداخل — 0164_inter
       expect(interferenceAccepted(scored)).toBe(true);
       expect(computeMetricValue('interference_ms', scored)).not.toBeNull();
       const line = lineOf(kind, bank as unknown as AnyBank);
-      expect(line).toContain('هزینهٔ تداخل');
-      expect(line).not.toContain('نامعتبر — نمونهٔ کم');
+      expect(line).toContain('هزینه تداخل');
+      expect(line).not.toContain('نامعتبر — نمونه کم');
     }
   });
 
-  it('حاشیهٔ اطمینان: با چهار خطای هم‌خوان شمار سنجش‌پذیر دقیقاً ۸ می‌ماند و گیت هنوز پابرجاست', () => {
+  it('حاشیه اطمینان: با چهار خطای هم‌خوان شمار سنجش‌پذیر دقیقاً ۸ می‌ماند و گیت هنوز پابرجاست', () => {
     const scored = scoredOf('flanker', FLANKER_INTERFERENCE_BANK as unknown as AnyBank, { missCongruent: 4 });
     expect(interferenceCongruentCountOf(scored)).toBe(INTERFERENCE_MIN_CONGRUENT_RT);
     expect(interferenceAccepted(scored)).toBe(true);
@@ -214,7 +214,7 @@ describe('گیت طلایی موج گسترش بانک تداخل — 0164_inter
     expect(interferenceAccepted(over)).toBe(false);
   });
 
-  it('نشست کوتاه قدیمی روی نسخه‌های پیشین همچنان صادقانه «نامعتبر — نمونهٔ کم» می‌گیرد و تداخل از نمرهٔ مرکب حذف می‌ماند', () => {
+  it('نشست کوتاه قدیمی روی نسخه‌های پیشین همچنان صادقانه «نامعتبر — نمونه کم» می‌گیرد و تداخل از نمره مرکب حذف می‌ماند', () => {
     for (const [kind, bank, n] of [['flanker', FLANKER_DURATION_BANK, 6], ['stroop', STROOP_DURATION_BANK, 3]] as const) {
       const scored = scoredOf(kind, bank as unknown as AnyBank);
       expect(interferenceCongruentCountOf(scored)).toBe(n);
@@ -222,7 +222,7 @@ describe('گیت طلایی موج گسترش بانک تداخل — 0164_inter
       const aggregate = aggregateActivity({ kind, mission_ref: 'm1', mission_title_fa: null, scored, evidence: [], stage: null });
       const aged = scoreActivityForAge(aggregate, 8);
       const line = activityLineFa(aged);
-      expect(line).toContain('نامعتبر — نمونهٔ کم');
+      expect(line).toContain('نامعتبر — نمونه کم');
       const inter = aged.metrics.find((m) => m.metric_id === `${kind}_interference_ms`);
       expect(inter?.value).not.toBeNull();
       expect(aged.metrics.find((m) => m.metric_id === `${kind}_interference_congruent_n`)?.value).toBe(n);
@@ -231,7 +231,7 @@ describe('گیت طلایی موج گسترش بانک تداخل — 0164_inter
     expect(lineOf('stroop', STROOP_DURATION_BANK as unknown as AnyBank)).toContain('۳ هم‌خوانِ سنجش‌پذیر');
   });
 
-  it('اجرای واقعی روی SQLite — دو نسخهٔ تازه منتشر می‌شوند، نسخه‌های پیشین بایت‌به‌بیت می‌مانند', () => {
+  it('اجرای واقعی روی SQLite — دو نسخه تازه منتشر می‌شوند، نسخه‌های پیشین بایت‌به‌بیت می‌مانند', () => {
     const db = freshDb();
     const before = rowsOf(db);
     expect(before).toHaveLength(4);
@@ -264,7 +264,7 @@ describe('گیت طلایی موج گسترش بانک تداخل — 0164_inter
     expect(rowsOf(db)).toEqual(first);
   });
 
-  it('دوز هر دو بستهٔ تازه minutes:15 می‌گوید و خلاصهٔ بانک‌ها با نسخه‌های فعلی هم‌خوان است', () => {
+  it('دوز هر دو بسته تازه minutes:15 می‌گوید و خلاصه بانک‌ها با نسخه‌های فعلی هم‌خوان است', () => {
     expect(FLANKER_INTERFERENCE_BANK.dose.minutes).toBe(15);
     expect(STROOP_INTERFERENCE_BANK.dose.minutes).toBe(15);
     expect(INTERFERENCE_BANKS.map((b) => `${b.package_id}@${b.version}`)).toEqual(['flanker1@1.2.0', 'stroop1@1.3.0']);

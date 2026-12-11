@@ -14,7 +14,7 @@ const BASE = (opt('--base', '') || '').replace(/\/+$/, '');
 const USER = opt('--user', process.env.SEED_STAFF_ID || '');
 const PASS = opt('--pass', process.env.SEED_PASSWORD || '');
 if (!USER || !PASS) {
-  console.error('شناسهٔ کاربری/رمز لازم است — با --user/--pass یا SEED_STAFF_ID/SEED_PASSWORD بدهید (بدون مقدار پیش‌فرض).');
+  console.error('شناسه کاربری/رمز لازم است — با --user/--pass یا SEED_STAFF_ID/SEED_PASSWORD بدهید (بدون مقدار پیش‌فرض).');
   process.exit(1);
 }
 
@@ -73,7 +73,7 @@ async function api(path, { method = 'GET', token, body } = {}) {
 
 const line = '─'.repeat(64);
 console.log(line);
-console.log('🌱 seed-classes-teachers — کلاس‌های زیرمجموعهٔ مدارس + معلم روی', BASE);
+console.log('🌱 seed-classes-teachers — کلاس‌های زیرمجموعه مدارس + معلم روی', BASE);
 console.log(line);
 
 const login = await api('/api/auth/login', { method: 'POST', body: { username: USER, password: PASS } });

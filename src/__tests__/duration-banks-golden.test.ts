@@ -89,7 +89,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
     }
   });
 
-  it('همهٔ مایگریشن‌های موج فقط-افزودنی‌اند: سربرگ درست، یک INSERT OR REPLACE بسته، بدون حذف و بدون بازنشستگی', () => {
+  it('همه مایگریشن‌های موج فقط-افزودنی‌اند: سربرگ درست، یک INSERT OR REPLACE بسته، بدون حذف و بدون بازنشستگی', () => {
     for (const m of MIGRATIONS) {
       const sql = m.build();
       expect(sql.startsWith('-- ' + m.n)).toBe(true);
@@ -136,7 +136,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
       expect(keep!.tolerance).toBe(baseItem.tolerance);
       expect(keep!.range).toEqual(baseItem.range);
     }
-    // بی‌تکراری عدد درون باندهای b تا e؛ باند a تکرار با فاصلهٔ دست‌کم سه موقعیت
+    // بی‌تکراری عدد درون باندهای b تا e؛ باند a تکرار با فاصله دست‌کم سه موقعیت
     for (const band of ['b', 'c', 'd', 'e']) {
       const nums = dur.filter((it) => it.id[1] === band).map((it) => it.correct);
       expect(new Set(nums).size).toBe(nums.length);
@@ -213,7 +213,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
     expectGrowth(oldCounts, newCounts, 1.3);
   });
 
-  it('flanker1@1.1.0 — بانک ۵۴ آیتمی؛ پنجرهٔ محرک بلندتر و بار هر مرحله ۱٫۳+ برابر', () => {
+  it('flanker1@1.1.0 — بانک ۵۴ آیتمی؛ پنجره محرک بلندتر و بار هر مرحله ۱٫۳+ برابر', () => {
     expect(FLANKER_DURATION_BANK.version).toBe('1.1.0');
     const base = itemsOf(FLANKER_BANKS[0]) as Array<{ id: string; phase: string; correct: number; stim: { arrows: string[]; window_ms: number; band: string } }>;
     const dur = itemsOf(FLANKER_DURATION_BANK) as Array<{ id: string; phase: string; correct: number; stim: { arrows: string[]; window_ms: number; band: string } }>;
@@ -241,7 +241,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
     expectGrowth(oldCounts, newCounts, 1.3);
   });
 
-  it('stroop1@1.2.0 — بانک ۵۴ آیتمی؛ پنجرهٔ محرک بلندتر و بار هر مرحله ۱٫۵+ برابر', () => {
+  it('stroop1@1.2.0 — بانک ۵۴ آیتمی؛ پنجره محرک بلندتر و بار هر مرحله ۱٫۵+ برابر', () => {
     expect(STROOP_DURATION_BANK.version).toBe('1.2.0');
     const base = itemsOf(STROOP_BANKS[0]) as Array<{ id: string; phase: string; correct: number; options: string[]; stim: { word: string; ink: string; window_ms: number; band: string } }>;
     const dur = itemsOf(STROOP_DURATION_BANK) as Array<{ id: string; phase: string; correct: number; options: string[]; stim: { word: string; ink: string; window_ms: number; band: string } }>;
@@ -271,7 +271,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
     expectGrowth(oldCounts, newCounts, 1.5);
   });
 
-  it('swarm1@1.1.0 — بانک ۴۷ موجی؛ پنجرهٔ موج بلندتر یا برابر و بار هر مرحله ۱٫۲۵+ برابر', () => {
+  it('swarm1@1.1.0 — بانک ۴۷ موجی؛ پنجره موج بلندتر یا برابر و بار هر مرحله ۱٫۲۵+ برابر', () => {
     expect(SWARM_DURATION_BANK.version).toBe('1.1.0');
     const base = itemsOf(SWARM_BANKS[0]) as Array<{ id: string; phase: string; correct: number[]; stim: { tiles: number[]; wave_ms: number } }>;
     const dur = itemsOf(SWARM_DURATION_BANK) as Array<{ id: string; phase: string; correct: number[]; stim: { tiles: number[]; wave_ms: number } }>;
@@ -297,7 +297,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
     expectGrowth(oldCounts, newCounts, 1.25);
   });
 
-  it('attention2@1.3.0 — شش مأموریت پربارتر؛ ۱۴۸ آیتم 1.2.0 عیناً می‌ماند و پنجرهٔ سطوح ثابت است', () => {
+  it('attention2@1.3.0 — شش مأموریت پربارتر؛ ۱۴۸ آیتم 1.2.0 عیناً می‌ماند و پنجره سطوح ثابت است', () => {
     const baseMissions = ATTENTION2_BASE_BODY.missions;
     const durMissions = ATTENTION2_DURATION_BODY.missions;
     expect(durMissions.map((m) => m.id)).toEqual(baseMissions.map((m) => m.id));
@@ -319,7 +319,7 @@ describe('گیت طلایی موج افزایش زمان تمرین‌ها (0153
         expect(keep).toBeDefined();
         expect(JSON.stringify(keep)).toBe(JSON.stringify(baseItem));
       }
-      // پنجرهٔ سطح ثابت (اهرم سختی گو/نوگو بانک نیست که دست بخورد)
+      // پنجره سطح ثابت (اهرم سختی گو/نوگو بانک نیست که دست بخورد)
       const win = new Set(durMission.items.map((it) => it.stim.window_ms));
       expect(win.size).toBe(1);
       // نسبت گو در آموزش در نوار ~۷۵٪ می‌ماند

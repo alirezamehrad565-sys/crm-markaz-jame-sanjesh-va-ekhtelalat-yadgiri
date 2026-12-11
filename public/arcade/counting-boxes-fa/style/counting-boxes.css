@@ -1,7 +1,7 @@
 /*
   counting-boxes.css — شمارش مکعب‌ها (arcade/counting-boxes-fa)
   پورت وفادار از styles.css بازی Counting Boxes (FreeFocusGames @ 4b413da — AGPL-3.0)
-  با اقتباس کد به‌ازای اجازهٔ کارفرما برای استفادهٔ آموزشی؛ ظاهرِ صحنه/قرص/پنل پایان
+  با اقتباس کد به‌ازای اجازه کارفرما برای استفاده آموزشی؛ ظاهرِ صحنه/قرص/پنل پایان
   هم‌اصل منبع (counting-boxes-canvas-container، responsive-game-container، pill و
   پنل gameOver) با هم‌ارزهای vanilla. مستند: docs/provenance/counting-boxes-fa-source.md
 
@@ -11,8 +11,8 @@
 
 /* ---------- پین روشنِ همیشه‌گانه ----------
    دو انتخابگر با خاصیت بالاتر از توکن‌های پوسته (الگوی موج ۱۶۰/۱۶۲ — fish-trace.css):
-   · html:root (0,1,1) از :root پوسته (0,1,0) و از بلوک تیرهٔ prefers-color-scheme بالاتر است.
-   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیرهٔ embed پوسته (0,1,1) بالاتر است.
+   · html:root (0,1,1) از :root پوسته (0,1,0) و از بلوک تیره prefers-color-scheme بالاتر است.
+   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیره embed پوسته (0,1,1) بالاتر است.
    توکن‌ها همان مقادیر روشن پوسته‌اند. */
 html:root,
 html[data-sd-theme="dark"]:root {
@@ -34,7 +34,7 @@ html:root body {
   padding: 0;
   background: #f8fafc;
   color: #0f172a;
-  /* موج ۱۷۲ (F-A8): manipulation اجازهٔ pinch می‌دهد و user-scalable در iOS بی‌اثر است؛
+  /* موج ۱۷۲ (F-A8): manipulation اجازه pinch می‌دهد و user-scalable در iOS بی‌اثر است؛
      pan-x/pan-y اسکرول را می‌گذارد و زوم دو‌انگشتی را می‌بندد */
   touch-action: pan-x pan-y;
 }
@@ -44,8 +44,8 @@ html:root body {
 }
 
 /* ---------- چیدمان موج ۱۶۳ — بازی تنها عنصر جریان، دقیقاً وسط صفحه، اطراف کمرنگ ----------
-   الگوی schulte (موج ۱.۲۷.۱۶۱): صفحهٔ بازی flex در کل ارتفاع viewport؛ سربرگ/نوار وضعیت
-   fixed بالا و کنش‌ها/راهنما/مأخذ fixed پایین؛ همهٔ نوشته‌های اطراف خاکستری کم‌رنگ و کوچک. */
+   الگوی schulte (موج ۱.۲۷.۱۶۱): صفحه بازی flex در کل ارتفاع viewport؛ سربرگ/نوار وضعیت
+   fixed بالا و کنش‌ها/راهنما/مأخذ fixed پایین؛ همه نوشته‌های اطراف خاکستری کم‌رنگ و کوچک. */
 .wrap {
   max-width: 640px;
   margin: 0 auto;
@@ -135,7 +135,7 @@ html:root body {
   opacity: 1;
 }
 
-/* ---------- صحنهٔ مربعی ۱:۱ — هم‌ارز responsive-game-container منبع:
+/* ---------- صحنه مربعی ۱:۱ — هم‌ارز responsive-game-container منبع:
    max-width min(90vw,500px)، نسبت ۱، کمینه ۳۰۰px ---------- */
 .cb-stage {
   width: min(90vw, 500px);
@@ -184,7 +184,7 @@ html:root body {
   box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
 }
 
-/* ---------- لایهٔ رابط روی صحنه — عین overlay منبع: وسط‌چین، چسبیده به پایین ---------- */
+/* ---------- لایه رابط روی صحنه — عین overlay منبع: وسط‌چین، چسبیده به پایین ---------- */
 .cb-ui {
   position: absolute;
   inset: 0;
@@ -273,7 +273,7 @@ html:root body {
   outline-offset: 2px;
 }
 
-/* ---------- حالت نتیجه — آیکن ۳۲px + نوشتهٔ ۲۴px، عین بخش result منبع ---------- */
+/* ---------- حالت نتیجه — آیکن ۳۲px + نوشته ۲۴px، عین بخش result منبع ---------- */
 .cb-result {
   display: flex;
   align-items: center;
@@ -379,7 +379,7 @@ html:root body {
   outline-offset: 2px;
 }
 
-/* کانفتی vanilla — لایهٔ ثابت تمام‌صفحه، فقط نتیجهٔ تمام‌درست */
+/* کانفتی vanilla — لایه ثابت تمام‌صفحه، فقط نتیجه تمام‌درست */
 .cb-confetti {
   position: fixed;
   inset: 0;
@@ -441,10 +441,10 @@ html:root body {
 }
 
 /* ---------- قاب کوتاه لنداسکیپ — الگوی موج ۱۷۰ (F-A3) ----------
-   در ۳۷۵×۳۹۰ لایهٔ پاسخ/نتیجه روی پاصفحهٔ fixed «توقف» می‌افتاد و در فاز ورود و
+   در ۳۷۵×۳۹۰ لایه پاسخ/نتیجه روی پاصفحه fixed «توقف» می‌افتاد و در فاز ورود و
    نتیجه لمسِ توقف به پاسخ می‌خورد (elementFromPoint اثباتی) و قرص فاز روی نشان
    مرحله می‌نشست. صحنه هم‌سنجیده با ارتفاع بین دو نوار می‌نشیند تا ثبت بالای
-   پاصفحه بماند؛ پرترهٔ ۶۶۷ دست‌نخورده می‌ماند. */
+   پاصفحه بماند؛ پرتره ۶۶۷ دست‌نخورده می‌ماند. */
 @media (max-height: 480px) {
   .wrap {
     align-items: flex-start;

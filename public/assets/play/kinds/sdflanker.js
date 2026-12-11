@@ -1,6 +1,6 @@
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-// پل سمت والد — flanker با پوستهٔ Synapse-Dojo (موج R2) · قرارداد: docs/games/sd-map/PROTOCOL-V2.md
+// پل سمت والد — flanker با پوسته Synapse-Dojo (موج R2) · قرارداد: docs/games/sd-map/PROTOCOL-V2.md
 // فعال‌سازی فقط با ?pres=sd · موتور session.js و API دست‌نخورده؛ کلید فقط سرور؛ هر آیتم یک تلاش.
 
 const SD_FRAME_SRC = '/play/sd/game.html?ex=flanker&locale=fa&profile=clinic';
@@ -12,7 +12,7 @@ const state = {
   labels: null,    // واژگان native میزبان (PROTOCOL-V2.md §3)
   stage: null,
   ready: false,    // sd:ready رسید؟
-  armed: false,    // موتور وارد پنجرهٔ پاسخ شده (flankerResponsePoint)؟
+  armed: false,    // موتور وارد پنجره پاسخ شده (flankerResponsePoint)؟
   settled: false,  // relay انجام شده؟
   pending: null,   // sd:response زودرس که قبل از arm رسید
 };
@@ -43,8 +43,8 @@ function onMessage(ev) {
   if (m.type === 'sd:ready') {
     if (m.ex && m.ex !== 'flanker') return; // §1: فریم تمرین اشتباه بار شده — native ادامه می‌دهد
     state.ready = true;
-    // صحنهٔ زندهٔ آیتم همین‌جا گرفته می‌شود: flankerArm تنها «بعد از» پنجرهٔ پاسخ صدا زده می‌شود
-    // (session.js:1317) و اتکا به آن یعنی سوختن همهٔ آیتم‌ها — یافتهٔ QA موج R2.
+    // صحنه زنده آیتم همین‌جا گرفته می‌شود: flankerArm تنها «بعد از» پنجره پاسخ صدا زده می‌شود
+    // (session.js:1317) و اتکا به آن یعنی سوختن همه آیتم‌ها — یافته QA موج R2.
     state.stage = frame.closest('.sd-wrap') || state.stage;
     frame.style.opacity = '1';
     frame.style.pointerEvents = 'auto';
@@ -110,14 +110,14 @@ export function flankerMarkup(item, nativeHtml) {
   return '<div class="sd-wrap" style="position:relative">' + nativeHtml + iframe + '</div>';
 }
 
-// موتور این هوک را در آغاز پنجرهٔ پاسخ صدا می‌زند — tapهای relay حتماً بعد از فعال‌شدن
+// موتور این هوک را در آغاز پنجره پاسخ صدا می‌زند — tapهای relay حتماً بعد از فعال‌شدن
 // لیسنرهای موتور می‌رسند (PROTOCOL-V2.md §4).
 export function flankerArm(stage) {
   state.stage = stage || null;
   if (!stage) return;
   const frame = stage.querySelector('iframe.sd-frame');
   if (!frame || !state.ready || !state.arrows) {
-    // آماده نبود: حذف iframe و ادامهٔ کامل native — هیچ چیزی از تجربه نمی‌سوزد
+    // آماده نبود: حذف iframe و ادامه کامل native — هیچ چیزی از تجربه نمی‌سوزد
     if (frame) frame.remove();
     state.armed = false;
     return;
@@ -129,7 +129,7 @@ export function flankerArm(stage) {
   }
 }
 
-// بازخورد train (جهت درست) باید روی ناحیهٔ native دیده شود — iframe کنار می‌رود
+// بازخورد train (جهت درست) باید روی ناحیه native دیده شود — iframe کنار می‌رود
 export function flankerRevealTruth(stage) {
   const frame = stage && stage.querySelector ? stage.querySelector('iframe.sd-frame') : null;
   if (frame) frame.remove();

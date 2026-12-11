@@ -26,7 +26,7 @@ describe('progress-lines.js — آستانه‌ها و نوع واحد (قرار
     expect(TREND_THRESHOLDS).toEqual({ relPct: 0.05, msAbs: 25, numericAbs: 0.5 });
   });
 
-  it('metricUnitOf — قاعدهٔ پسوند روی کلیدهای §۴', () => {
+  it('metricUnitOf — قاعده پسوند روی کلیدهای §۴', () => {
     expect(unitOf('srt_median_ms')).toBe('ms');
     expect(unitOf('ssrt_ms')).toBe('ms');
     expect(unitOf('vg_inhib_rate')).toBe('pct');
@@ -38,12 +38,12 @@ describe('progress-lines.js — آستانه‌ها و نوع واحد (قرار
   });
 
   it('metricLabelFa — واژه‌گذاری هم‌واژه با arcade-lines.js', () => {
-    expect(labelOf('srt_median_ms')).toBe('میانهٔ زمان واکنش (RT)');
+    expect(labelOf('srt_median_ms')).toBe('میانه زمان واکنش (RT)');
     expect(labelOf('vg_inhib_rate')).toBe('نرخ مهار پاسخ نادرست');
     expect(labelOf('ssrt_ms')).toBe('زمان ایست پاسخ (SSRT)');
     expect(labelOf('nb_accuracy')).toBe('دقت ان‌بک');
     expect(labelOf('tr_wrong_taps')).toBe('خطای لمس نادرست مسیر');
-    expect(labelOf('pr_on_target_mean')).toBe('میانهٔ ماندن روی هدف');
+    expect(labelOf('pr_on_target_mean')).toBe('میانه ماندن روی هدف');
     expect(labelOf('score_raw')).toBe('امتیاز تمرین');
     expect(labelOf('pb_accuracy')).toBe('دقت پیش‌گویی مسیر');
     expect(labelOf('tt_accuracy')).toBe('دقت رساندن قطار');
@@ -51,8 +51,8 @@ describe('progress-lines.js — آستانه‌ها و نوع واحد (قرار
   });
 
   it('metricLabelFa — کلید ناشناخته هرگز خام برنمی‌گردد', () => {
-    expect(labelOf('unknown_metric')).toBe('سنجهٔ جانبی');
-    expect(labelOf(undefined)).toBe('سنجهٔ جانبی');
+    expect(labelOf('unknown_metric')).toBe('سنجه جانبی');
+    expect(labelOf(undefined)).toBe('سنجه جانبی');
   });
 });
 
@@ -94,7 +94,7 @@ describe('progress-lines.js — رندر مقدار اصلی با واحد فا�
     expect(kindTitles.gonogo).toBe('برو / نرو');
     expect(kindTitles.corsi).toBe('بلوک‌های مکان (کورسی)');
     expect(kindTitles.stroop).toBe('تداخل رنگ-واژه (استروپ)');
-    expect(kindTitles.nback).toBe('حافظهٔ کاری توالی (ان‌بک)');
+    expect(kindTitles.nback).toBe('حافظه کاری توالی (ان‌بک)');
   });
 });
 
@@ -109,7 +109,7 @@ describe('progress-lines.js — حکم روند و آستانه‌ها', () => {
     expect(verdictOf(series, { key: 'srt_median_ms', direction: 'lower' })).toEqual({ kind: 'up', deltaFa: '۱۶۰ میلی‌ثانیه' });
   });
 
-  it('مرز مطلق میلی‌ثانیه: ۲۵ معنادار، کمتر ثبات — افزایش روی سنجهٔ lower افت است', () => {
+  it('مرز مطلق میلی‌ثانیه: ۲۵ معنادار، کمتر ثبات — افزایش روی سنجه lower افت است', () => {
     const p = { key: 'srt_median_ms', direction: 'lower' } as Primary;
     expect(verdictOf([runAt({ srt_median_ms: 800 }, 'a'), runAt({ srt_median_ms: 824.9 }, 'b')], p).kind).toBe('flat');
     const sig = verdictOf([runAt({ srt_median_ms: 800 }, 'a'), runAt({ srt_median_ms: 825 }, 'b')], p);
@@ -125,7 +125,7 @@ describe('progress-lines.js — حکم روند و آستانه‌ها', () => {
     expect(verdictTextOf(flat)).toBe('ثبات');
   });
 
-  it('count/lower: افت و بهبود لمس نادرست با واژهٔ واحد', () => {
+  it('count/lower: افت و بهبود لمس نادرست با واژه واحد', () => {
     const p = { key: 'tr_wrong_taps', direction: 'lower' } as Primary;
     expect(verdictOf([runAt({ tr_wrong_taps: 2 }, 'a'), runAt({ tr_wrong_taps: 5 }, 'b')], p)).toEqual({ kind: 'down', deltaFa: '۳ لمس' });
     expect(verdictOf([runAt({ tr_wrong_taps: 5 }, 'a'), runAt({ tr_wrong_taps: 2 }, 'b')], p)).toEqual({ kind: 'up', deltaFa: '۳ لمس' });
@@ -137,7 +137,7 @@ describe('progress-lines.js — حکم روند و آستانه‌ها', () => {
     expect(verdictOf([runAt({ score_raw: 1240 }, 'a'), runAt({ score_raw: 1240 }, 'b')], p).kind).toBe('flat');
   });
 
-  it('ناتمام و مقدار null در میانهٔ سری نادیده گرفته می‌شوند', () => {
+  it('ناتمام و مقدار null در میانه سری نادیده گرفته می‌شوند', () => {
     const series = [
       runAt({ srt_median_ms: 980 }, '2025-08-01T00:00:00Z'),
       runAt({ srt_median_ms: 500 }, '2025-08-15T00:00:00Z', 'abandoned'),
@@ -147,7 +147,7 @@ describe('progress-lines.js — حکم روند و آستانه‌ها', () => {
     expect(verdictOf(series, { key: 'srt_median_ms', direction: 'lower' })).toEqual({ kind: 'up', deltaFa: '۱۶۰ میلی‌ثانیه' });
   });
 
-  it('کمتر از دو نقطهٔ معتبر → kind:null؛ سری خالی هم همین', () => {
+  it('کمتر از دو نقطه معتبر → kind:null؛ سری خالی هم همین', () => {
     expect(verdictOf([runAt({ srt_median_ms: 900 }, 'a')], { key: 'srt_median_ms', direction: 'lower' })).toEqual({ kind: null, deltaFa: null });
     expect(verdictOf([], { key: 'srt_median_ms', direction: 'lower' })).toEqual({ kind: null, deltaFa: null });
     expect(verdictOf([{ at: 'a', end_state: 'abandoned', metrics: { srt_median_ms: 1 } }], { key: 'srt_median_ms', direction: 'lower' })).toEqual({ kind: null, deltaFa: null });
@@ -170,7 +170,7 @@ describe('progress-lines.js — حکم روند و آستانه‌ها', () => {
 describe('progress-lines.js — نقاط اسپارک', () => {
   const p = { key: 'nb_accuracy', direction: 'higher' } as Primary;
 
-  it('فقط اجرای کامل معتبر، x صعودی از صفر، y در بازهٔ ۰..۱۰۰', () => {
+  it('فقط اجرای کامل معتبر، x صعودی از صفر، y در بازه ۰..۱۰۰', () => {
     const series = [
       runAt({ nb_accuracy: 0.62 }, '2025-08-01T00:00:00Z'),
       runAt({ nb_accuracy: 0.9 }, '2025-08-15T00:00:00Z', 'abandoned'),
@@ -194,14 +194,14 @@ describe('progress-lines.js — خط دوز', () => {
       weeks: 12,
       totals: { runs: 18, minutes_total: 42, runs_per_week_avg: 1.5, last_run_at: '2025-09-12T10:30:00.000Z' }
     };
-    expect(doseOf(report)).toBe('دوز: ۴۲ دقیقهٔ تمرین در ۱۲ هفتهٔ اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+    expect(doseOf(report)).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
   });
 
   it('میانگین صحیح، دوز صفر با شمار اجرا، و بی‌سابقه → null', () => {
     expect(doseOf({ weeks: 12, totals: { runs: 4, minutes_total: 42, runs_per_week_avg: 2, last_run_at: '2025-09-12T10:30:00.000Z' } }))
-      .toBe('دوز: ۴۲ دقیقهٔ تمرین در ۱۲ هفتهٔ اخیر · میانگین ۲ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+      .toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۲ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
     expect(doseOf({ weeks: 12, totals: { runs: 9, minutes_total: 0, runs_per_week_avg: 1, last_run_at: '2025-09-12T10:30:00.000Z' } }))
-      .toContain('دوز: ۹ اجرا در ۱۲ هفتهٔ اخیر');
+      .toContain('دوز: ۹ اجرا در ۱۲ هفته اخیر');
     expect(doseOf({ totals: { runs: 0 } })).toBeNull();
     expect(doseOf(null)).toBeNull();
   });
@@ -209,7 +209,7 @@ describe('progress-lines.js — خط دوز', () => {
 
 describe('progress-lines.js — جمله‌های روند و حالت‌های کم‌داده', () => {
   const GAME_CTX = {
-    gameTitleOf: (slug: string) => (slug === 'spatial-nback-fa' ? 'حافظهٔ مکان' : slug === 'alertness-fa' ? 'چراغ واکنش' : slug),
+    gameTitleOf: (slug: string) => (slug === 'spatial-nback-fa' ? 'حافظه مکان' : slug === 'alertness-fa' ? 'چراغ واکنش' : slug),
     slugGroupOf: (slug: string) => (slug === 'spatial-nback-fa' || slug === 'sd-digits-fa' ? 'memory' : 'attention'),
     groupTitleOf: (gid: string) => (gid === 'memory' ? 'حافظه' : 'توجه')
   };
@@ -219,7 +219,7 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
     runAt(metricsB, '2025-09-01T00:00:00Z')
   ];
 
-  it('بی‌سابقه — جملهٔ خالی دقیق', () => {
+  it('بی‌سابقه — جمله خالی دقیق', () => {
     expect(summaryOf({ totals: { runs: 0 } })).toEqual(['هنوز نتیجه‌ای ثبت نشده است؛ اولین جلسه را از «حالت جلسه» اجرا کنید.']);
     expect(summaryOf(null)).toEqual(['هنوز نتیجه‌ای ثبت نشده است؛ اولین جلسه را از «حالت جلسه» اجرا کنید.']);
   });
@@ -232,7 +232,7 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
     expect(summaryOf(report)).toEqual(['تنها یک اجرا ثبت شده است؛ پس از دومین اجرا، روند اینجا نشان داده می‌شود.']);
   });
 
-  it('فقط-ناتمام — جملهٔ دقیق با شمار اجراها', () => {
+  it('فقط-ناتمام — جمله دقیق با شمار اجراها', () => {
     const report = {
       totals: { runs: 3, completed: 0 },
       games: [{ slug: 'alertness-fa', primary: { key: 'srt_median_ms', direction: 'lower' }, series: [runAt({ srt_median_ms: 900 }, 'a', 'abandoned')] }]
@@ -241,17 +241,17 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
   });
 
   const TITLE_CTX = {
-    gameTitleOf: (slug: string) => (slug === 'spatial-nback-fa' ? 'حافظهٔ مکان' : slug === 'alertness-fa' ? 'چراغ واکنش' : slug)
+    gameTitleOf: (slug: string) => (slug === 'spatial-nback-fa' ? 'حافظه مکان' : slug === 'alertness-fa' ? 'چراغ واکنش' : slug)
   };
 
-  it('دو اجرا — جملهٔ بهبود با پسوند «بر پایهٔ دو اجرا» (lower: کاهش)', () => {
+  it('دو اجرا — جمله بهبود با پسوند «بر پایه دو اجرا» (lower: کاهش)', () => {
     const report = {
       weeks: 12,
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'alertness-fa', primary: { key: 'srt_median_ms', direction: 'lower' }, series: twoRuns({ srt_median_ms: 980 }, { srt_median_ms: 820 }) }]
     };
     expect(summaryOf(report, TITLE_CTX)).toEqual([
-      'در چراغ واکنش روند بهبود دیده می‌شود: میانهٔ زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است. (بر پایهٔ دو اجرا)'
+      'در چراغ واکنش روند بهبود دیده می‌شود: میانه زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است. (بر پایه دو اجرا)'
     ]);
   });
 
@@ -260,17 +260,17 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'spatial-nback-fa', primary: { key: 'nb_accuracy', direction: 'higher' }, series: twoRuns({ nb_accuracy: 0.62 }, { nb_accuracy: 0.78 }) }]
     };
-    expect(summaryOf(up, TITLE_CTX)[0]).toBe('در حافظهٔ مکان روند بهبود دیده می‌شود: دقت ان‌بک از ۶۲٪ به ۷۸٪ رسیده است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(up, TITLE_CTX)[0]).toBe('در حافظه مکان روند بهبود دیده می‌شود: دقت ان‌بک از ۶۲٪ به ۷۸٪ رسیده است. (بر پایه دو اجرا)');
     const down = {
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'spatial-nback-fa', primary: { key: 'nb_accuracy', direction: 'higher' }, series: twoRuns({ nb_accuracy: 0.78 }, { nb_accuracy: 0.62 }) }]
     };
-    expect(summaryOf(down, TITLE_CTX)[0]).toBe('در حافظهٔ مکان افت دیده می‌شود: دقت ان‌بک از ۷۸٪ به ۶۲٪ رسیده است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(down, TITLE_CTX)[0]).toBe('در حافظه مکان افت دیده می‌شود: دقت ان‌بک از ۷۸٪ به ۶۲٪ رسیده است. (بر پایه دو اجرا)');
     const lowerDown = {
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'trail-fa', primary: { key: 'tr_wrong_taps', direction: 'lower' }, series: twoRuns({ tr_wrong_taps: 3 }, { tr_wrong_taps: 7 }) }]
     };
-    expect(summaryOf(lowerDown, TITLE_CTX)[0]).toBe('در trail-fa افت دیده می‌شود: خطای لمس نادرست مسیر از ۳ به ۷ افزایش یافته است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(lowerDown, TITLE_CTX)[0]).toBe('در trail-fa افت دیده می‌شود: خطای لمس نادرست مسیر از ۳ به ۷ افزایش یافته است. (بر پایه دو اجرا)');
   });
 
   it('scope — یک بازی رونددار در گروه → عنوان گروه؛ دو بازی هم‌گروه → عنوان بازی', () => {
@@ -287,11 +287,11 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       ]
     };
     const sentences = summaryOf(two, GAME_CTX);
-    expect(sentences.some((s) => s.startsWith('در حافظهٔ مکان '))).toBe(true);
+    expect(sentences.some((s) => s.startsWith('در حافظه مکان '))).toBe(true);
     expect(sentences.some((s) => s.startsWith('در sd-digits-fa '))).toBe(true);
   });
 
-  it('همه‌ثبات — جملهٔ ج۵ وقتی هیچ حکمی تولید نشد', () => {
+  it('همه‌ثبات — جمله ج۵ وقتی هیچ حکمی تولید نشد', () => {
     const report = {
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'alertness-fa', primary: { key: 'srt_median_ms', direction: 'lower' }, series: twoRuns({ srt_median_ms: 900 }, { srt_median_ms: 905 }) }]
@@ -310,7 +310,7 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       games: [{ slug: 'sd-digits-fa', primary: { key: 'score_raw', direction: 'higher' }, series }]
     };
     expect(summaryOf(report, TITLE_CTX)).toEqual([
-      'در sd-digits-fa روند بهبود دیده می‌شود: امتیاز تمرین از ۱۰۰۰ به ۱۲۰۰ رسیده است. (بر پایهٔ دو اجرا)'
+      'در sd-digits-fa روند بهبود دیده می‌شود: امتیاز تمرین از ۱۰۰۰ به ۱۲۰۰ رسیده است. (بر پایه دو اجرا)'
     ]);
   });
 

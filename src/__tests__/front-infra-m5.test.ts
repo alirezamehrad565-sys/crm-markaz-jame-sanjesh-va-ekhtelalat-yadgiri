@@ -8,7 +8,7 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
   test('نمای واحد «پیوندهای بیرون»: چهار سطر با یک واژگان در پنل سلامت', () => {
     const hp = read('public/assets/js/views/health-panel.js');
     expect(hp).toContain('export function externalLinksView');
-    for (const title of ['مرکز ابری', 'شبکهٔ مراکز', 'بازی ابری', 'بات بله']) {
+    for (const title of ['مرکز ابری', 'شبکه مراکز', 'بازی ابری', 'بات بله']) {
       expect(hp).toContain(`{ title: '${title}'`);
     }
     expect(hp).toContain('externalLinksView({ sync, cpLink: data?.cp_link, games: data?.games, botUsername })');
@@ -19,7 +19,7 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     expect(hp).toContain('هفت بخش مرتب');
   });
 
-  test('یک‌واژه‌سازی: «کنترل‌پلین» در src/public/docs صفر شده — فقط «شبکهٔ مراکز»', () => {
+  test('یک‌واژه‌سازی: «کنترل‌پلین» در src/public/docs صفر شده — فقط «شبکه مراکز»', () => {
     for (const f of [
       'public/assets/js/app.js',
       'src/domain/network-content/service.ts',
@@ -32,10 +32,10 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     ]) {
       expect(read(f)).not.toContain('کنترل‌پلین');
     }
-    expect(read('src/domain/network-content/service.ts')).toContain('از شبکهٔ مراکز آمده');
+    expect(read('src/domain/network-content/service.ts')).toContain('از شبکه مراکز آمده');
   });
 
-  test('شناسنامهٔ ابزار: مایگریشن 0117 + zod + سرویس (ایجاد/ویرایش) هم‌راستا', () => {
+  test('شناسنامه ابزار: مایگریشن 0117 + zod + سرویس (ایجاد/ویرایش) هم‌راستا', () => {
     const mig = read('migrations/0117_tool_metadata.sql');
     expect(mig).toContain('ALTER TABLE case_event_types ADD COLUMN tool_source TEXT');
     expect(mig).toContain('ALTER TABLE case_event_types ADD COLUMN tool_norm TEXT');
@@ -65,6 +65,6 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     expect(decisions).toContain('GAMES_HEALTH_URL');
     expect(decisions).toContain('TAURI_UPDATER_PUBKEY');
     expect(decisions).toContain('TAURI_UPDATER_PRIVATE_KEY');
-    expect(decisions).toContain('چرخهٔ هدف');
+    expect(decisions).toContain('چرخه هدف');
   });
 });

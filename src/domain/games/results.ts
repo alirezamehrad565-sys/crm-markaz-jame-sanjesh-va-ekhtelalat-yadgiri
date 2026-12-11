@@ -180,7 +180,7 @@ export interface AgeScoredActivity extends ActivityAggregate {
   age_band: AgeBandId | null;
   age_assumed: boolean;
   age_clamped: boolean;
-  /** P2-3 (موج ۲): سنِ ثبت‌شدهٔ واقعی بیرون باند مرجع ۴-۱۲ (≥۱۳) — باند ۷-۱۲ به‌عنوان نزدیک‌ترین مرجع به‌کار رفت */
+  /** P2-3 (موج ۲): سنِ ثبت‌شده واقعی بیرون باند مرجع ۴-۱۲ (≥۱۳) — باند ۷-۱۲ به‌عنوان نزدیک‌ترین مرجع به‌کار رفت */
   age_out_of_band: boolean;
 }
 
@@ -215,7 +215,7 @@ export interface SessionResult {
   age_band: AgeBandId | null;
   age_assumed: boolean;
   age_clamped: boolean;
-  /** P2-3 (موج ۲): هم‌تراز با AgeScoredActivity — پرچم سنِ ثبت‌شدهٔ بیرون باند مرجع ۴-۱۲ */
+  /** P2-3 (موج ۲): هم‌تراز با AgeScoredActivity — پرچم سنِ ثبت‌شده بیرون باند مرجع ۴-۱۲ */
   age_out_of_band: boolean;
   purpose: 'training' | 'assessment';
   validity: SessionValidity;
@@ -325,16 +325,16 @@ const KIND_FA: Record<GameKind, string> = {
   scan: 'جست‌وجوی موج',
   stroop: 'تداخل رنگ-واژه (استروپ)',
   flanker: 'حذف مزاحم (فلانکر)',
-  nback: 'حافظهٔ کاری توالی (ان‌بک)',
+  nback: 'حافظه کاری توالی (ان‌بک)',
   corsi: 'بلوک‌های مکان (کورسی)',
-  span: 'بازهٔ عددی',
+  span: 'بازه عددی',
   simon: 'تقلید توالی (سیمون)',
-  numcompare: 'مقایسهٔ گله‌ها',
+  numcompare: 'مقایسه گله‌ها',
   mathfacts: 'قطار حساب'
 };
 
-/* شاخهٔ دقتِ خانوادهٔ استروپ/فلانکر/مقایسهٔ گله‌ها/قطار حساب — جدا شده از activityLineFa
- * تا تابع زیر آستانهٔ کمپلکسیتی بماند (الگوی موج ۱۵۳: شکستن، نه رِیچت). */
+/* شاخه دقتِ خانواده استروپ/فلانکر/مقایسه گله‌ها/قطار حساب — جدا شده از activityLineFa
+ * تا تابع زیر آستانه کمپلکسیتی بماند (الگوی موج ۱۵۳: شکستن، نه رِیچت). */
 function pushAccuracyInterferenceFa(
   kind: GameKind,
   v: (id: string) => number | null,
@@ -350,12 +350,12 @@ function pushAccuracyInterferenceFa(
   if (acc !== null) main.push(cong !== null && inc !== null ? `دقت ${acc} (هم‌خوان ${cong}، ناهم‌خوان ${inc})` : `دقت ${acc}`);
   if (main.length === 0) main.push(`سنجه‌های ${KIND_FA[kind]} تعریف‌نشده`);
   const inter = msFa(v(`${kind}_interference_ms`));
-  /* گیت پذیرش تداخل (G5/D3.1): با نمونهٔ کم برچسب صادقانه «نامعتبر — نمونهٔ کم» می‌نشیند؛
-   * بدون آستانهٔ مسکوت — سنجه یا پذیرفته یا صادقانه بی‌اعتبار است. */
+  /* گیت پذیرش تداخل (G5/D3.1): با نمونه کم برچسب صادقانه «نامعتبر — نمونه کم» می‌نشیند؛
+   * بدون آستانه مسکوت — سنجه یا پذیرفته یا صادقانه بی‌اعتبار است. */
   const congN = v(`${kind}_interference_congruent_n`);
   const smallSample = congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT;
-  if (inter !== null && !smallSample) quality.push(`هزینهٔ تداخل ${inter}`);
-  else if (smallSample) quality.push(`هزینهٔ تداخل: نامعتبر — نمونهٔ کم (${faCountOf(congN as number)} هم‌خوانِ سنجش‌پذیر)`);
+  if (inter !== null && !smallSample) quality.push(`هزینه تداخل ${inter}`);
+  else if (smallSample) quality.push(`هزینه تداخل: نامعتبر — نمونه کم (${faCountOf(congN as number)} هم‌خوانِ سنجش‌پذیر)`);
 }
 
 export function activityLineFa(activity: AgeScoredActivity): string {
@@ -404,19 +404,19 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     const spanId = activity.kind === 'corsi' ? 'corsi_span_max' : activity.kind === 'span' ? 'digitspan_span_max' : 'simon_span_max';
     const span = v(spanId);
     const acc = pct(v(`accuracy_${activity.kind}`));
-    if (span !== null) main.push(`بلندترین دنبالهٔ کامل ${faNumOf(span)}`);
-    if (acc !== null) main.push(`دقت دنبالهٔ کامل ${acc}`);
+    if (span !== null) main.push(`بلندترین دنباله کامل ${faNumOf(span)}`);
+    if (acc !== null) main.push(`دقت دنباله کامل ${acc}`);
     if (main.length === 0) main.push(`سنجه‌های ${KIND_FA[activity.kind]} تعریف‌نشده`);
   }
   const time: string[] = [];
   if (activity.rt.median !== null) {
-    let t = `میانهٔ زمان واکنش ${faCountOf(activity.rt.median)} میلی‌ثانیه`;
+    let t = `میانه زمان واکنش ${faCountOf(activity.rt.median)} میلی‌ثانیه`;
     if (activity.rt.cv !== null) t += `، پراکندگی نسبی ${faNumOf(activity.rt.cv)}`;
     time.push(t);
   }
   const segs = [...main, ...quality, ...time].join(' · ');
   const head = `فعالیت «${activity.mission_title_fa ?? activity.mission_ref}» (${KIND_FA[activity.kind]})`
-    + (activity.stage ? ` — مرحلهٔ «${activity.stage.title_fa}»` : '');
+    + (activity.stage ? ` — مرحله «${activity.stage.title_fa}»` : '');
   const tail = activity.stage
     ? ` — ${faCountOf(activity.stage.stars)} ستاره از ۳، ${activity.stage.passed ? 'گذر انجام شد' : 'ملاک گذار هنوز کامل نشده'}`
     : '';
@@ -428,12 +428,12 @@ export function sessionLineFa(result: SessionResult, dateFa: string | null, tren
   const qualityFa = result.quality_verdict === 'explainable'
     ? 'قابل اتکا'
     : result.quality_verdict === 'needs_caution' ? 'نیازمند احتیاط' : 'ناقص';
-  const head = dateFa ? `جلسهٔ ${dateFa}` : 'جلسهٔ بازی';
+  const head = dateFa ? `جلسه ${dateFa}` : 'جلسه بازی';
   const scorePart = result.composite_score === null
-    ? 'امتیاز مقیاس‌شدهٔ جلسه ثبت نشد'
-    : `امتیاز مقیاس‌شدهٔ جلسه ${faNumOf(result.composite_score)} از ۱۰۰ (${result.composite_label_fa ?? ''})`;
+    ? 'امتیاز مقیاس‌شده جلسه ثبت نشد'
+    : `امتیاز مقیاس‌شده جلسه ${faNumOf(result.composite_score)} از ۱۰۰ (${result.composite_label_fa ?? ''})`;
   const bandFa = result.age_band === '4-6' ? '۴ تا ۶' : '۷ تا ۱۲';
-  // P2-3 (موج ۲): سنِ ثبت‌شدهٔ بیرون باند مرجع ۴-۱۲ دیگر خاموش از نردبان ۷-۱۲ نمی‌گذرد — خط صادق فارسی
+  // P2-3 (موج ۲): سنِ ثبت‌شده بیرون باند مرجع ۴-۱۲ دیگر خاموش از نردبان ۷-۱۲ نمی‌گذرد — خط صادق فارسی
   const agePart = result.age_out_of_band
     ? `باند سنی ${bandFa} سال — سن ثبت‌شده خارج از باند مرجع ۴ تا ۱۲ است؛ نردبان ۷ تا ۱۲ به‌عنوان نزدیک‌ترین باند مرجع به‌کار رفت`
     : result.age_assumed && !result.age_clamped && result.age_band === '7-12'
@@ -441,7 +441,7 @@ export function sessionLineFa(result: SessionResult, dateFa: string | null, tren
       : result.age_clamped
         ? `باند سنی ${bandFa} سال — سن ثبت‌شده بیرون بازه بود و به همین باند کلمپ شد`
         : `باند سنی ${bandFa} سال`;
-  const trendPart = trendFa === undefined ? '' : trendFa === null ? ' جلسهٔ نخستِ مقایسه‌پذیر این فعالیت‌ها — روند از جلسهٔ بعد ساخته می‌شود.' : ` ${trendFa}`;
+  const trendPart = trendFa === undefined ? '' : trendFa === null ? ' جلسه نخستِ مقایسه‌پذیر این فعالیت‌ها — روند از جلسه بعد ساخته می‌شود.' : ` ${trendFa}`;
   return `${head} — ${faCountOf(result.activity_count)} فعالیت · ${faCountOf(result.attempt_count)} آزمون · اعتبار: ${validityFa} · کیفیت: ${qualityFa} — ${scorePart} ${agePart}.${trendPart}`;
 }
 
@@ -451,12 +451,12 @@ export function trendLineFa(delta: MetricDelta): string {
   const cur = isMs ? `${faCountOf(delta.current)} میلی‌ثانیه` : unitValueFa(delta.unit, delta.current);
   const diff = Math.abs(delta.change);
   if (delta.direction === 'declined' && delta.difficulty_shift === 'rose') {
-    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما تکلیف نسبت به جلسهٔ قبل در مرحلهٔ دشوارتری اجرا شد؛ مقایسهٔ روند فقط بین دو جلسهٔ هم‌مرحله معنا دارد.`;
+    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما تکلیف نسبت به جلسه قبل در مرحله دشوارتری اجرا شد؛ مقایسه روند فقط بین دو جلسه هم‌مرحله معنا دارد.`;
   }
-  // گارد P2-2 (موج ۲): مقایسهٔ بین‌مود/بی‌مرحله (shift=unknown) حق ادعای «افت» ندارد —
+  // گارد P2-2 (موج ۲): مقایسه بین‌مود/بی‌مرحله (shift=unknown) حق ادعای «افت» ندارد —
   // کاهش عدد می‌تواند صرفاً تغییر مود (تمرین مرحله‌دار → ارزیابی بی‌مرحله) باشد؛ خط خنثی صادق:
   if (delta.direction === 'declined' && delta.difficulty_shift === 'unknown') {
-    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما اجرا در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده بوده است؛ مقایسهٔ روند معنادار نیست.`;
+    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما اجرا در مرحله متفاوت یا بدون مرحله ثبت‌شده بوده است؛ مقایسه روند معنادار نیست.`;
   }
   if (delta.direction === 'stable') {
     return `${delta.title_fa} تقریباً ثابت ماند (${prev} به ${cur}).`;
@@ -468,7 +468,7 @@ export function trendLineFa(delta: MetricDelta): string {
   }
   if (isMs) return `${delta.title_fa} از ${prev} به ${cur} رسید (${faCountOf(diff)} میلی‌ثانیه کندتر) — با پرچم کیفیت جلسه بخوانید.`;
   if (delta.unit === 'score') return `${delta.title_fa} از ${prev} به ${cur} رسید (${diff === 1 ? 'یک' : faCountOf(diff)} گام پایین‌تر) — با پرچم کیفیت جلسه بخوانید.`;
-  return `${delta.title_fa} از ${prev} به ${cur} رسید (${faCountOf(diff)} واحد${delta.unit === 'percent' ? ' درصد' : ''} کمتر از جلسهٔ قبل) — با پرچم کیفیت جلسه بخوانید.`;
+  return `${delta.title_fa} از ${prev} به ${cur} رسید (${faCountOf(diff)} واحد${delta.unit === 'percent' ? ' درصد' : ''} کمتر از جلسه قبل) — با پرچم کیفیت جلسه بخوانید.`;
 }
 
 function stageShiftForActivity(current: SessionResult, previous: SessionResult, activity: AgeScoredActivity): StageDifficultyShift | null {
@@ -480,22 +480,22 @@ export function overallTrendFa(current: SessionResult, previous: SessionResult |
   if (!previous || previous.composite_score === null || current.composite_score === null) return null;
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
-  if (direction === 'stable') return 'نسبت به جلسهٔ قبل تقریباً بی‌تغییر';
+  if (direction === 'stable') return 'نسبت به جلسه قبل تقریباً بی‌تغییر';
   const shifts = current.activities
     .map((a) => stageShiftForActivity(current, previous, a))
     .filter((s): s is StageDifficultyShift => s !== null);
   const difficultyRose = shifts.some((s) => s === 'rose');
   if (direction === 'declined' && difficultyRose) {
-    return 'مرحلهٔ تکلیف نسبت به جلسهٔ قبل دشوارتر شد — مقایسهٔ عددی روند بی‌معناست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.';
+    return 'مرحله تکلیف نسبت به جلسه قبل دشوارتر شد — مقایسه عددی روند بی‌معناست؛ روند فقط بین دو جلسه هم‌مرحله خوانده می‌شود.';
   }
-  // گارد P2-2 (موج ۲): افت ترکیبی با جلسهٔ بی‌مرحله/بین‌مود ادعای «پایین‌تر» ندارد — خط خنثی صادق
+  // گارد P2-2 (موج ۲): افت ترکیبی با جلسه بی‌مرحله/بین‌مود ادعای «پایین‌تر» ندارد — خط خنثی صادق
   const difficultyUnknown = shifts.some((s) => s === 'unknown');
   if (direction === 'declined' && difficultyUnknown) {
-    return 'جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.';
+    return 'جلسه‌ها در مرحله متفاوت یا بدون مرحله ثبت‌شده اجرا شده‌اند — مقایسه عددی روند معنادار نیست؛ روند فقط بین دو جلسه هم‌مرحله خوانده می‌شود.';
   }
   return direction === 'improved'
-    ? `نسبت به جلسهٔ قبل ${faCountOf(diff)} واحد بالاتر`
-    : `نسبت به جلسهٔ قبل ${faCountOf(diff)} واحد پایین‌تر`;
+    ? `نسبت به جلسه قبل ${faCountOf(diff)} واحد بالاتر`
+    : `نسبت به جلسه قبل ${faCountOf(diff)} واحد پایین‌تر`;
 }
 
 export const RESULTS_DISCLAIMER_FA = 'امتیاز و برچسب، توصیف اجرا نسبت به نردبان همین فعالیت است و ارزش تشخیصی ندارد؛ تفسیر با درمانگر است.';
@@ -515,44 +515,44 @@ export interface ResultsAnchor {
 
 const A_ACCURACY_ANCHORS: ResultsAnchor[] = [
   { raw: 0, score: 0, rationale: 'کف نردبان دقت — بی‌پاسخ' },
-  { raw: 65, score: 60, rationale: 'آستانهٔ گذر ACCURACY_STAGE_RULE' },
-  { raw: 78, score: 75, rationale: 'آستانهٔ دوستارهٔ همان قاعده' },
-  { raw: 88, score: 90, rationale: 'آستانهٔ سه‌ستارهٔ همان قاعده' },
+  { raw: 65, score: 60, rationale: 'آستانه گذر ACCURACY_STAGE_RULE' },
+  { raw: 78, score: 75, rationale: 'آستانه دوستاره همان قاعده' },
+  { raw: 88, score: 90, rationale: 'آستانه سه‌ستاره همان قاعده' },
   { raw: 100, score: 100, rationale: 'سقف نردبان' }
 ];
 
 const A_GO_ANCHORS: ResultsAnchor[] = [
   { raw: 0, score: 0, rationale: 'کف نردبان گو' },
-  { raw: 70, score: 60, rationale: 'آستانهٔ گذر گو در GONOGO_STAGE_RULE' },
-  { raw: 80, score: 75, rationale: 'آستانهٔ دوستارهٔ گو' },
-  { raw: 90, score: 90, rationale: 'آستانهٔ سه‌ستارهٔ گو' },
+  { raw: 70, score: 60, rationale: 'آستانه گذر گو در GONOGO_STAGE_RULE' },
+  { raw: 80, score: 75, rationale: 'آستانه دوستاره گو' },
+  { raw: 90, score: 90, rationale: 'آستانه سه‌ستاره گو' },
   { raw: 100, score: 100, rationale: 'سقف نردبان گو' }
 ];
 
 const A_NOGO_ANCHORS: ResultsAnchor[] = [
   { raw: 0, score: 0, rationale: 'کف نردبان بازداری' },
-  { raw: 60, score: 60, rationale: 'آستانهٔ گذر بازداری در GONOGO_STAGE_RULE' },
-  { raw: 75, score: 75, rationale: 'آستانهٔ دوستارهٔ بازداری' },
-  { raw: 85, score: 90, rationale: 'آستانهٔ سه‌ستارهٔ بازداری' },
+  { raw: 60, score: 60, rationale: 'آستانه گذر بازداری در GONOGO_STAGE_RULE' },
+  { raw: 75, score: 75, rationale: 'آستانه دوستاره بازداری' },
+  { raw: 85, score: 90, rationale: 'آستانه سه‌ستاره بازداری' },
   { raw: 100, score: 100, rationale: 'سقف نردبان بازداری' }
 ];
 
 const B_PCT_ANCHORS: ResultsAnchor[] = [
-  { raw: 0, score: 90, rationale: 'بی‌خطا — آستانهٔ HARDER_COMMISSION_PCT در adaptive' },
+  { raw: 0, score: 90, rationale: 'بی‌خطا — آستانه HARDER_COMMISSION_PCT در adaptive' },
   { raw: 10, score: 75, rationale: 'مرز سخت‌ترشدن در adaptive' },
   { raw: 25, score: 50, rationale: 'مرز آسان‌ترشدن EASIER_COMMISSION_PCT در adaptive' },
-  { raw: 100, score: 0, rationale: 'کف — خطا در همهٔ موارد' }
+  { raw: 100, score: 0, rationale: 'کف — خطا در همه موارد' }
 ];
 
 const B_ERR_PCT_ANCHORS: ResultsAnchor[] = [
   { raw: 0, score: 95, rationale: 'صفرخطا از دقت کامل جدا می‌ماند' },
-  { raw: 10, score: 75, rationale: 'هم‌مقیاس با مجموعهٔ B درصدی' },
-  { raw: 25, score: 50, rationale: 'هم‌مقیاس با مجموعهٔ B درصدی' },
+  { raw: 10, score: 75, rationale: 'هم‌مقیاس با مجموعه B درصدی' },
+  { raw: 25, score: 50, rationale: 'هم‌مقیاس با مجموعه B درصدی' },
   { raw: 100, score: 0, rationale: 'کف — خطای کامل بازه' }
 ];
 
 const B_MS_ANCHORS: ResultsAnchor[] = [
-  { raw: 0, score: 90, rationale: 'بدون هزینهٔ تداخل' },
+  { raw: 0, score: 90, rationale: 'بدون هزینه تداخل' },
   { raw: 100, score: 75, rationale: 'پیشنهادی — با پیلوت مرکز قطعی می‌شود' },
   { raw: 300, score: 50, rationale: 'پیشنهادی — با پیلوت مرکز قطعی می‌شود' },
   { raw: 1000, score: 0, rationale: 'کف — تداخل سنگین' }
@@ -571,20 +571,20 @@ const B_CV_ANCHORS_YOUNG: ResultsAnchor[] = [
 ];
 
 const C_SPAN_ANCHORS: ResultsAnchor[] = [
-  { raw: 0, score: 20, rationale: 'بدون دنبالهٔ کامل' },
-  { raw: 2, score: 40, rationale: 'کف بانک کورسی/سیمون (مرحلهٔ ۱)' },
-  { raw: 3, score: 55, rationale: 'مرحلهٔ ۲ بانک' },
-  { raw: 4, score: 70, rationale: 'مرحلهٔ ۳ بانک' },
-  { raw: 5, score: 85, rationale: 'مرحلهٔ ۴ بانک' },
+  { raw: 0, score: 20, rationale: 'بدون دنباله کامل' },
+  { raw: 2, score: 40, rationale: 'کف بانک کورسی/سیمون (مرحله ۱)' },
+  { raw: 3, score: 55, rationale: 'مرحله ۲ بانک' },
+  { raw: 4, score: 70, rationale: 'مرحله ۳ بانک' },
+  { raw: 5, score: 85, rationale: 'مرحله ۴ بانک' },
   { raw: 6, score: 100, rationale: 'فراتر از سقف مراحل ۲ تا ۵' }
 ];
 
 const C_DIGITS_ANCHORS: ResultsAnchor[] = [
-  { raw: 0, score: 20, rationale: 'بدون دنبالهٔ کامل' },
-  { raw: 3, score: 40, rationale: 'کف بانک بازهٔ عددی (مرحلهٔ ۱)' },
-  { raw: 4, score: 55, rationale: 'مرحلهٔ ۲ بانک' },
-  { raw: 5, score: 70, rationale: 'مرحلهٔ ۳ بانک' },
-  { raw: 6, score: 85, rationale: 'مرحلهٔ ۴ بانک' },
+  { raw: 0, score: 20, rationale: 'بدون دنباله کامل' },
+  { raw: 3, score: 40, rationale: 'کف بانک بازه عددی (مرحله ۱)' },
+  { raw: 4, score: 55, rationale: 'مرحله ۲ بانک' },
+  { raw: 5, score: 70, rationale: 'مرحله ۳ بانک' },
+  { raw: 6, score: 85, rationale: 'مرحله ۴ بانک' },
   { raw: 7, score: 100, rationale: 'فراتر از سقف مراحل ۳ تا ۶' }
 ];
 
@@ -647,7 +647,7 @@ function meanOf(values: number[]): number | null {
 const SUPPLEMENT_METRICS: Record<GameKind, readonly { id: string; title_fa: string; unit: MetricUnit; higher_is_better: boolean; formula: Parameters<typeof computeMetricValue>[0] }[]> = {
   gonogo: [
     { id: 'accuracy_gonogo', title_fa: 'دقت کلی گو/نوگو', unit: 'percent', higher_is_better: true, formula: 'accuracy' },
-    { id: 'median_rt_gonogo', title_fa: 'میانهٔ زمان واکنش درست', unit: 'ms', higher_is_better: false, formula: 'median_rt' },
+    { id: 'median_rt_gonogo', title_fa: 'میانه زمان واکنش درست', unit: 'ms', higher_is_better: false, formula: 'median_rt' },
     { id: 'commission_gonogo', title_fa: 'پاسخ به غیرهدف', unit: 'count', higher_is_better: false, formula: 'commission' },
     { id: 'omission_gonogo', title_fa: 'از دست‌دادن هدف', unit: 'count', higher_is_better: false, formula: 'omission' }
   ],
@@ -660,27 +660,27 @@ const SUPPLEMENT_METRICS: Record<GameKind, readonly { id: string; title_fa: stri
   ],
   stroop: [
     { id: 'accuracy_stroop', title_fa: 'دقت کل استروپ', unit: 'percent', higher_is_better: true, formula: 'accuracy' },
-    /* شمار هم‌خوانِ سنجش‌پذیر — پایهٔ گیت پذیرش سنجهٔ تداخل (G5/D3.1) */
-    { id: 'stroop_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونهٔ سنجهٔ تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
+    /* شمار هم‌خوانِ سنجش‌پذیر — پایه گیت پذیرش سنجه تداخل (G5/D3.1) */
+    { id: 'stroop_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونه سنجه تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
   ],
   flanker: [
     { id: 'accuracy_flanker', title_fa: 'دقت کل فلانکر', unit: 'percent', higher_is_better: true, formula: 'accuracy' },
-    { id: 'flanker_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونهٔ سنجهٔ تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
+    { id: 'flanker_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونه سنجه تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
   ],
   nback: [
     { id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   corsi: [
-    { id: 'accuracy_corsi', title_fa: 'دقت دنبالهٔ کامل کورسی', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_corsi', title_fa: 'دقت دنباله کامل کورسی', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   span: [
-    { id: 'accuracy_span', title_fa: 'دقت دنبالهٔ کامل بازهٔ عددی', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_span', title_fa: 'دقت دنباله کامل بازه عددی', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   simon: [
-    { id: 'accuracy_simon', title_fa: 'دقت دنبالهٔ کامل سیمون', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_simon', title_fa: 'دقت دنباله کامل سیمون', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   numcompare: [
-    { id: 'accuracy_numcompare', title_fa: 'دقت مقایسهٔ گله‌ها', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_numcompare', title_fa: 'دقت مقایسه گله‌ها', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   mathfacts: [
     { id: 'accuracy_facts_math', title_fa: 'دقت قطار حساب', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
@@ -748,7 +748,7 @@ function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | n
   }
   if (kind === 'stroop' || kind === 'flanker') {
     const inter = value(`${kind}_interference_ms`);
-    /* گیت پذیرش (G5/D3.1): تداخل با نمونهٔ هم‌خوانِ کم از نمرهٔ مرکب حذف می‌شود */
+    /* گیت پذیرش (G5/D3.1): تداخل با نمونه هم‌خوانِ کم از نمره مرکب حذف می‌شود */
     const congN = value(`${kind}_interference_congruent_n`);
     if (inter === null || (congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT)) return null;
     return piecewiseScoreOf(inter, B_MS_ANCHORS);

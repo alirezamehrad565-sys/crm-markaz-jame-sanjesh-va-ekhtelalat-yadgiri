@@ -40,13 +40,13 @@ const ALLOW: Record<string, Record<string, string>> = {
     'font-size: 10px;': '.side-search kbd — کلید میان‌بر لاتین (Ctrl و…)',
   },
   'css/views.css': {
-    '.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; }': 'رقم شمارندهٔ «+N» تقویم روز کاری — کف رقم ',
-    '.ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 5px; line-height: 16px; }': 'رقم شمارندهٔ در انتظار چیپ دامنهٔ OT (۱.۲۵.۰۵: فال‌بک #fff پاکسازی شد)',
+    '.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; }': 'رقم شمارنده «+N» تقویم روز کاری — کف رقم ',
+    '.ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 5px; line-height: 16px; }': 'رقم شمارنده در انتظار چیپ دامنه OT (۱.۲۵.۰۵: فال‌بک #fff پاکسازی شد)',
     'position: absolute; top: 3px; inset-inline-start: 6px; font-size: 10px; line-height: 14px;': 'نماد «●» نشان درخت کارت — کف نماد ',
     ".rehab-fx-guide > summary::after, .science-guide > summary::after { content: '▾'; font-size: 10px; color: var(--text-3, var(--text-2)); }": 'نماد فلش ▾ جمع‌شونده — استثنای نماد ',
   },
   'js/views/progress-report.js': {
-    'w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${esc(v.headline)}</title><style>@page{size:A4;margin:18mm}body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;color:#1c1c1c;max-width:174mm;margin:0 auto}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px}p{margin:8px 0;text-align:justify}ul{padding-inline-start:22px}li{margin:6px 0;text-align:justify}.meta{color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:10px}.brand{font-size:11px;color:#777;margin-top:26px;border-top:1px solid #ddd;padding-top:8px}</style></head><body>${body}<div class="brand">سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — ${esc(formatJalaliNumeric(today))}</div></body></html>`);': 'برند پاورقیِ خروجی چاپ A4 — بلاک چاپ (استثنای شناختهٔ )؛ ۱۱px روی کاغذ معادل ~۸٫۳pt ریز است اما متن اصلی چاپ ۱۲px+ دارد',
+    'w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${esc(v.headline)}</title><style>@page{size:A4;margin:18mm}body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;color:#1c1c1c;max-width:174mm;margin:0 auto}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px}p{margin:8px 0;text-align:justify}ul{padding-inline-start:22px}li{margin:6px 0;text-align:justify}.meta{color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:10px}.brand{font-size:11px;color:#777;margin-top:26px;border-top:1px solid #ddd;padding-top:8px}</style></head><body>${body}<div class="brand">سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — ${esc(formatJalaliNumeric(today))}</div></body></html>`);': 'برند پاورقیِ خروجی چاپ A4 — بلاک چاپ (استثنای شناخته )؛ ۱۱px روی کاغذ معادل ~۸٫۳pt ریز است اما متن اصلی چاپ ۱۲px+ دارد',
   },
 };
 
@@ -66,7 +66,7 @@ describe('گیت کف ۱۲px متن فارسی (فاز ۳ ممیزی کیفیت 
     ).toEqual([]);
   });
 
-  it('همهٔ اندازه‌های استثنا بین ۱۰ و ۱۲px هستند (نه موضعِ تازه‌ساختهٔ زیر ۱۰)', () => {
+  it('همه اندازه‌های استثنا بین ۱۰ و ۱۲px هستند (نه موضعِ تازه‌ساخته زیر ۱۰)', () => {
     const offenders = HITS.filter((h) => h.size < 12).filter((h) => h.size < 10 || h.size >= 12);
     expect(offenders.map((h) => `${h.file}:${h.line} (${h.size}px)`)).toEqual([]);
   });
@@ -89,7 +89,7 @@ describe('گیت کف ۱۲px متن فارسی (فاز ۳ ممیزی کیفیت 
 
   const RAW_PX_EXEMPT_FILES = ['js/views/progress-report.js', 'js/feedback-sheet.js'];
 
-  it('ratchet ui-003: شمار font-size خام ≥۱۲px در صفحهٔ اپ فقط کاهشی است — مبنا ۱۴۳ (۱۳۴ پیشین + ۹ اعلان پوستهٔ دو kind تازهٔ numcompare/mathfacts؛ پوستهٔ مستقل کودک توکن مقیاس اپ را ندارد و ارقام داخل محدودهٔ کف ۱۲px گیت پوسته است)', () => {
+  it('ratchet ui-003: شمار font-size خام ≥۱۲px در صفحه اپ فقط کاهشی است — مبنا ۱۴۳ (۱۳۴ پیشین + ۹ اعلان پوسته دو kind تازه numcompare/mathfacts؛ پوسته مستقل کودک توکن مقیاس اپ را ندارد و ارقام داخل محدوده کف ۱۲px گیت پوسته است)', () => {
     const n = HITS.filter((h) => h.size >= 12 && !RAW_PX_EXEMPT_FILES.includes(h.file)).length;
     expect(
       n,
@@ -97,7 +97,7 @@ describe('گیت کف ۱۲px متن فارسی (فاز ۳ ممیزی کیفیت 
     ).toBeLessThanOrEqual(143);
   });
 
-  it('موقعیت‌های اصلاح‌شدهٔ ui-003 به توکن مقیاس وصل‌اند', () => {
+  it('موقعیت‌های اصلاح‌شده ui-003 به توکن مقیاس وصل‌اند', () => {
     const base = readFileSync(join(ASSETS, 'css/base.css'), 'utf8');
     const components = readFileSync(join(ASSETS, 'css/components.css'), 'utf8');
     const views = readFileSync(join(ASSETS, 'css/views.css'), 'utf8');
@@ -109,7 +109,7 @@ describe('گیت کف ۱۲px متن فارسی (فاز ۳ ممیزی کیفیت 
     expect(views).not.toMatch(/^\.wl-board-card__title\s*[,{]/m);
   });
 
-  it('S1-10 — کلاس مردهٔ hero-score__value حذف و --fs-display به هیروی واقعی وصل شده', () => {
+  it('S1-10 — کلاس مرده hero-score__value حذف و --fs-display به هیروی واقعی وصل شده', () => {
     const views = readFileSync(join(ASSETS, 'css/views.css'), 'utf8');
     expect(views).not.toMatch(/\.hero-score__value\s*[,{]/);
     expect(views).toMatch(/\.ring-center b\s*\{[^}]*var\(--fs-display\)/);

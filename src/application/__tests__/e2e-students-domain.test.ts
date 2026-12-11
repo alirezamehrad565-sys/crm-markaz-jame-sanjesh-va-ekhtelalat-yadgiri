@@ -65,7 +65,7 @@ describe('دانش‌آموزان: CRUD + اعتبارسنجی', () => {
     expect((dup.body as { error: string }).error).toBe('CONFLICT');
   });
 
-  it('پایهٔ تحصیلی خارج از لیست ثابت — 400', async () => {
+  it('پایه تحصیلی خارج از لیست ثابت — 400', async () => {
     const res = await manager.post('/api/students', {
       national_id: makeNationalId(),
       first_name: 'هفتمی',
@@ -179,7 +179,7 @@ describe('مدارس و کلاس‌ها', () => {
     expect((patch.body as { data: { notes: string } }).data.notes).toBe('یادداشت ویرایش‌شده');
   });
 
-  it('کد مدرسهٔ تکراری — 409', async () => {
+  it('کد مدرسه تکراری — 409', async () => {
     const first = await manager.post('/api/schools', { name: 'مدرسه کد الف m60', code: '44990002' });
     expect(first.status).toBe(201);
     const second = await manager.post('/api/schools', { name: 'مدرسه کد ب m60', code: '44990002' });
@@ -229,7 +229,7 @@ describe('مدارس و کلاس‌ها', () => {
     expect(((linked.body as { data: { classId: string } }).data).classId).toBe(classId);
   });
 
-  it('کلاس در مدرسهٔ ناموجود — 404/400', async () => {
+  it('کلاس در مدرسه ناموجود — 404/400', async () => {
     const res = await manager.post('/api/classes', {
       school_id: '10000000-0000-4000-8000-0000000000ff',
       name: 'کلاس خیالی'
@@ -314,7 +314,7 @@ describe('برچسب‌ها و جستجوی سراسری', () => {
   });
 });
 
-describe('پروندهٔ رویداد (جایگزین ارزیابی)', () => {
+describe('پرونده رویداد (جایگزین ارزیابی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let therapist: Api;
@@ -323,7 +323,7 @@ describe('پروندهٔ رویداد (جایگزین ارزیابی)', () => {
 
   const simpleType = async (): Promise<string> => {
     const created = await manager.post('/api/case-events/types', {
-      title: 'گزارش جلسهٔ آزمون m66',
+      title: 'گزارش جلسه آزمون m66',
       category: 'session',
       fields: [{ key: 'goal', label: 'هدف جلسه', type: 'text', required: true }]
     });
@@ -359,7 +359,7 @@ describe('پروندهٔ رویداد (جایگزین ارزیابی)', () => {
     expect(res.status).toBe(404);
   });
 
-  it('چرخهٔ نهایی‌سازی: draft→finalize مجاز؛ فیلد الزامی خالی → خطا؛ finalize دوباره → 409', async () => {
+  it('چرخه نهایی‌سازی: draft→finalize مجاز؛ فیلد الزامی خالی → خطا؛ finalize دوباره → 409', async () => {
     const created = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: typeId,
       draft: true,
@@ -383,7 +383,7 @@ describe('پروندهٔ رویداد (جایگزین ارزیابی)', () => {
   it('پیوست: افزودن فایل متنی + خواندن محتوا + سقف MIME', async () => {
     const created = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: typeId,
-      values: { goal: 'جلسهٔ پیوست' }
+      values: { goal: 'جلسه پیوست' }
     });
     const id = ((created.body as { data: { id: string } }).data).id;
 
@@ -495,7 +495,7 @@ describe('حذف پرونده با بقایای حذف‌نرم (کشف زنده
     expect((await manager.get(`/api/students/${studentId}`)).status).toBe(404);
   });
 
-  it('پرونده با مسیر مداخلهٔ فعال → گارد حذف هنوز محافظت می‌کند؟ — حذف مسیر با پرونده مجاز است (جریان آزمون )', async () => {
+  it('پرونده با مسیر مداخله فعال → گارد حذف هنوز محافظت می‌کند؟ — حذف مسیر با پرونده مجاز است (جریان آزمون )', async () => {
     const studentId = (await createStudent(therapist)).id;
     const p = await therapist.post(`/api/students/${studentId}/clinical-paths`, { target_key: 'dyslexia' });
     expect(p.status).toBe(201);

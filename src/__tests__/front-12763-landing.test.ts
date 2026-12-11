@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // @ts-expect-error
 import { resolveWorkshopLanding } from '../../public/assets/js/profile/landing.js';
 
-describe('resolveWorkshopLanding — فرود پوستهٔ کارگاه (موج ۲)', () => {
+describe('resolveWorkshopLanding — فرود پوسته کارگاه (موج ۲)', () => {
   const clinical = { canSeeClinical: true, canSeeGames: true };
   const clerk = { canSeeClinical: false, canSeeGames: false };
 

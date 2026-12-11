@@ -26,22 +26,22 @@ const routesSrc = read(join(__dirname, '../domain/games/routes.ts'));
 const allPlaySrc = playJs + previewJs + gonogoJs + scanKindJs + numlineKindJs + stroopKindJs + flankerKindJs + sceneJs + playCss + fxJs + engineJs;
 
 describe('گیت ۱.۲۵.۰۸ — لحن و امنیت متن کودک', () => {
-  it('متن‌های روبه‌کودک هیچ واژهٔ ممنوعی ندارند (لینت مشترک با بسته‌ها) — شامل همهٔ نوع‌بازی‌ها، صحنه، موتور و fx (G3)', () => {
+  it('متن‌های روبه‌کودک هیچ واژه ممنوعی ندارند (لینت مشترک با بسته‌ها) — شامل همه نوع‌بازی‌ها، صحنه، موتور و fx (G3)', () => {
     for (const [name, src] of [['play.js', playJs], ['kinds/gonogo.js', gonogoJs], ['kinds/scan.js', scanKindJs], ['kinds/numline.js', numlineKindJs], ['kinds/stroop.js', stroopKindJs], ['kinds/flanker.js', flankerKindJs], ['kinds/nback.js', nbackKindJs], ['scene.js', sceneJs], ['fx.js', fxJs], ['page.ts', pageSrc], ['engine/*', engineJs]] as const) {
       for (const w of FORBIDDEN_TEXT_PATTERNS) {
-        expect(src.includes(w), `${name} حاوی واژهٔ ممنوع «${w}» است`).toBe(false);
+        expect(src.includes(w), `${name} حاوی واژه ممنوع «${w}» است`).toBe(false);
       }
     }
   });
 
-  it('پخش‌کننده هیچ منبع بیرونی و هیچ ارزیابی پویا ندارد (§۱۱) — شامل همهٔ نوع‌بازی‌ها، صحنه، موتور، fx و پیش‌نمایش', () => {
+  it('پخش‌کننده هیچ منبع بیرونی و هیچ ارزیابی پویا ندارد (§۱۱) — شامل همه نوع‌بازی‌ها، صحنه، موتور، fx و پیش‌نمایش', () => {
     for (const [name, src] of [['play.js', playJs], ['preview.js', previewJs], ['kinds/gonogo.js', gonogoJs], ['kinds/scan.js', scanKindJs], ['kinds/numline.js', numlineKindJs], ['kinds/stroop.js', stroopKindJs], ['kinds/flanker.js', flankerKindJs], ['kinds/nback.js', nbackKindJs], ['scene.js', sceneJs], ['fx.js', fxJs], ['engine/*', engineJs]] as const) {
       expect(src, `${name} نباید URL مطلق بیرونی داشته باشد`).not.toMatch(/https?:\/\//);
       expect(src, `${name} نباید eval داشته باشد`).not.toMatch(/\beval\s*\(|new\s+Function/);
     }
   });
 
-  it('تک‌نقطهٔ شبکهٔ کل پخش‌کننده + پیش‌نمایش: فقط requestJson، هر مسیر با API خودش', () => {
+  it('تک‌نقطه شبکه کل پخش‌کننده + پیش‌نمایش: فقط requestJson، هر مسیر با API خودش', () => {
     const fetches = allJsFetches(playJs, engineJs, previewJs);
     expect(fetches.length).toBe(2);
     for (const f of fetches) expect(f).toContain('API + path');
@@ -53,7 +53,7 @@ describe('گیت ۱.۲۵.۰۸ — لحن و امنیت متن کودک', () => {
 });
 
 describe('گیت ۱.۲۵.۰۸ — قواعد حسی §۹', () => {
-  it('نسخهٔ کودک بی‌صداست — هیچ Audio یا صوتی در ماژول بازی و موتور نیست', () => {
+  it('نسخه کودک بی‌صداست — هیچ Audio یا صوتی در ماژول بازی و موتور نیست', () => {
     expect(gonogoJs).not.toMatch(/\bAudio\b|new Audio|<audio|\.play\s*\(|replay_audio/);
     expect(playJs + engineJs).not.toMatch(/\bAudio\b|new Audio|<audio/);
   });
@@ -76,7 +76,7 @@ describe('گیت ۱.۲۵.۰۸ — قواعد حسی §۹', () => {
     expect(playCss).not.toMatch(/@keyframes/);
   });
 
-  it('هدف لمسی سخاوتمند: دکمه و گزینه ۶۴px، صحنه ۲۴۰px (≥۴۸ قاعدهٔ کف)', () => {
+  it('هدف لمسی سخاوتمند: دکمه و گزینه ۶۴px، صحنه ۲۴۰px (≥۴۸ قاعده کف)', () => {
     expect(playCss).toMatch(/\.play-btn\s*\{[^}]*min-height:\s*64px/);
     expect(playCss).toMatch(/\.play-option\s*\{[^}]*min-height:\s*64px/);
     expect(playCss).toMatch(/\.play-stage\s*\{[^}]*min-height:\s*240px/);
@@ -84,7 +84,7 @@ describe('گیت ۱.۲۵.۰۸ — قواعد حسی §۹', () => {
 });
 
 describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده', () => {
-  it('دارایی‌های بازی در شاخه‌های child_active و child_done و شاخهٔ پیش‌نمایش فقط-پرسنلی سرو می‌شوند (css + js با نسخه)', () => {
+  it('دارایی‌های بازی در شاخه‌های child_active و child_done و شاخه پیش‌نمایش فقط-پرسنلی سرو می‌شوند (css + js با نسخه)', () => {
     const occurrences = pageSrc.match(/assets\/play\//g) ?? [];
     expect(occurrences.length).toBe(7);
     const childBranch = pageSrc.slice(
@@ -106,7 +106,7 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(previewBranch).not.toContain('play.js?');
   });
 
-  it('بازطراحی بصری کودک — نقطه‌های پیشرفت سروررندر، قهرمان پنهان و نقشهٔ مراحل روی کارت پایان (بخش ج سند UI)', () => {
+  it('بازطراحی بصری کودک — نقطه‌های پیشرفت سروررندر، قهرمان پنهان و نقشه مراحل روی کارت پایان (بخش ج سند UI)', () => {
     const childBranch = pageSrc.slice(
       pageSrc.indexOf("state === 'child_active'"),
       pageSrc.indexOf("state === 'child_done'")
@@ -137,7 +137,7 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(playCss).toMatch(/\.play-intro__row > \.play-intro__kicker/);
   });
 
-  it('توکن‌های رنگ جدول ۴-۵ و اجزای تازهٔ پوستهٔ کودک در play.css حاضرند', () => {
+  it('توکن‌های رنگ جدول ۴-۵ و اجزای تازه پوسته کودک در play.css حاضرند', () => {
     expect(playCss).toContain('--p-ok: #2F9E6E');
     expect(playCss).toContain('--p-ok-deep: #1E6B44');
     expect(playCss).toContain('--p-lock: #A9B4AC');
@@ -163,7 +163,7 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(playCss).toMatch(/\.play-map__node--cur\s*\{[^}]*box-shadow: 0 0 0 5px rgba\(67, 140, 137, \.25\)/);
   });
 
-  it('CSP صفحهٔ کودک/پیش‌نمایش بدون unsafe-inline اسکریپت است و از ثابت مشترک می‌آید (ADR-004 — ۱.۲۷.۸۲)', () => {
+  it('CSP صفحه کودک/پیش‌نمایش بدون unsafe-inline اسکریپت است و از ثابت مشترک می‌آید (ADR-004 — ۱.۲۷.۸۲)', () => {
     const cspSrc = read('src/core/shared/csp.ts');
     expect(cspSrc).toContain("script-src 'self'");
     expect(cspSrc).not.toMatch(/script-src[^;\n]*'unsafe-inline'/);
@@ -181,7 +181,7 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
 describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناسه، بی‌شمارش‌معکوس، اهرم ن‌پشت، باف پاسخ، ISI و کیبورد', () => {
   const sessionJs = read(join(PLAY, 'engine/session.js'));
 
-  it('شناسهٔ idempotency از هلپر مشترک با فالبک امن می‌آید — روی زمینهٔ غیرامن (HTTP لوکال) کرش نمی‌کند', () => {
+  it('شناسه idempotency از هلپر مشترک با فالبک امن می‌آید — روی زمینه غیرامن (HTTP لوکال) کرش نمی‌کند', () => {
     expect(sessionJs).toContain('function sessionIdemKey');
     expect(sessionJs).toContain('getRandomValues');
     expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(9);
@@ -196,12 +196,12 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
     expect(sessionJs).not.toMatch(/style\.width\s*=\s*['"]0%['"]/);
   });
 
-  it('اهرم L۴ ن‌پشت وصل است — پنجرهٔ مرحله‌ای سرور (۱۲۰۰..۸۰۰۰ms) اگر در snapshot باشد بر پنجرهٔ بانک مقدم است', () => {
+  it('اهرم L۴ ن‌پشت وصل است — پنجره مرحله‌ای سرور (۱۲۰۰..۸۰۰۰ms) اگر در snapshot باشد بر پنجره بانک مقدم است', () => {
     expect(sessionJs).toContain('response_window_ms:');
     expect(sessionJs).toMatch(/P\.response_window_ms !== null && P\.response_window_ms !== undefined/);
   });
 
-  it('پاسخ آخرین آیتم باف محلی دارد — localStorage فضانام‌دار + تلاش دوبارهٔ خودکار محدود، فقط از راه requestJson', () => {
+  it('پاسخ آخرین آیتم باف محلی دارد — localStorage فضانام‌دار + تلاش دوباره خودکار محدود، فقط از راه requestJson', () => {
     expect(playJs).toContain("'play-pending-attempt:v1:'");
     expect(playJs).toContain('function submitWithBuffer');
     expect(playJs).toContain('function flushPendingAttempt');
@@ -209,13 +209,13 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
     expect(allJsFetches(playJs).length).toBe(1);
   });
 
-  it('ISI واقعی ثبت می‌شود — فاصلهٔ پایان محرک تا شروع محرک بعدی بدون زمان مکث، در همهٔ شاخه‌های آزمون', () => {
+  it('ISI واقعی ثبت می‌شود — فاصله پایان محرک تا شروع محرک بعدی بدون زمان مکث، در همه شاخه‌های آزمون', () => {
     expect(sessionJs).toContain('const measureIsi');
     expect(sessionJs).toContain('const markStimEnd');
     expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(8);
   });
 
-  it('پاسخ‌ها با Enter/Space هم پذیرفته می‌شوند — keydown موازی pointerdown در موتور و تمرین kinds؛ جادهٔ خط عددی role=button دارد', () => {
+  it('پاسخ‌ها با Enter/Space هم پذیرفته می‌شوند — keydown موازی pointerdown در موتور و تمرین kinds؛ جاده خط عددی role=button دارد', () => {
     expect(sessionJs.match(/addEventListener\('keydown'/g)?.length).toBeGreaterThanOrEqual(8);
     for (const src of [stroopKindJs, flankerKindJs, corsiKindJs, simonKindJs, spanKindJs, scanKindJs, numlineKindJs, gonogoJs, nbackKindJs]) {
       expect(src).toContain("addEventListener('keydown'");
@@ -232,7 +232,7 @@ describe('گیت G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — 
   const sessionJs = read(join(PLAY, 'engine/session.js'));
   const observeJs = read(join(PLAY, 'engine/observe.js'));
 
-  it('شواهد صفر هاردکد ممنوع در پنج شاخهٔ خاص (P1-2) — همه از observe.js می‌آیند', () => {
+  it('شواهد صفر هاردکد ممنوع در پنج شاخه خاص (P1-2) — همه از observe.js می‌آیند', () => {
     expect(sessionJs).not.toMatch(/premature_count:\s*0[,}]/);
     expect(sessionJs).not.toMatch(/multiple_count:\s*0[,}]/);
     expect(sessionJs).not.toMatch(/out_of_surface_count:\s*0[,}]/);
@@ -243,7 +243,7 @@ describe('گیت G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — 
     expect(observeJs).toContain('classifyTouch');
   });
 
-  it('ساعت RT مکث‌پذیر در هر شاخهٔ خاص (P1-1) — هر شاخه ساعت خودش را دارد', () => {
+  it('ساعت RT مکث‌پذیر در هر شاخه خاص (P1-1) — هر شاخه ساعت خودش را دارد', () => {
     expect(sessionJs.match(/createPausableClock/g)?.length).toBeGreaterThanOrEqual(5);
     for (const clock of ['clockN', 'clockS', 'clockT', 'clockC']) {
       expect(sessionJs, clock).toMatch(new RegExp('const ' + clock + ' = createPausableClock()'));
@@ -253,7 +253,7 @@ describe('گیت G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — 
     expect(sessionJs.match(/trialHooks\.resume = null/g)?.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('پنجرهٔ پاسخ پروتکل‌محور برای خط عددی، choice و گله (P2-1) — بی‌پاسخ = اُمیشن نه گیر بی‌نهایت', () => {
+  it('پنجره پاسخ پروتکل‌محور برای خط عددی، choice و گله (P2-1) — بی‌پاسخ = اُمیشن نه گیر بی‌نهایت', () => {
     expect(sessionJs).toContain('response_window_extended_ms');
     const numlineBranch = sessionJs.split("item.type === 'numline'")[1]?.split('continue;')[0] ?? '';
     const herdBranch = sessionJs.split("item.type === 'choice' && item.stim && Array.isArray(item.stim.herd)")[1]?.split('continue;')[0] ?? '';
@@ -268,13 +268,13 @@ describe('گیت G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — 
     expect(choiceBranch).toContain('window_ms: winC');
   });
 
-  it('max_frame_delta در همهٔ شاخه‌ها ثبت می‌شود — ستون مایگریشن ۰۰۹۱ دیگر همیشه null نیست', () => {
+  it('max_frame_delta در همه شاخه‌ها ثبت می‌شود — ستون مایگریشن ۰۰۹۱ دیگر همیشه null نیست', () => {
     expect(sessionJs.match(/max_frame_delta:/g)?.length).toBeGreaterThanOrEqual(5);
   });
 });
 
 describe('گیت فاز ۳ بازطراحی — موتور ۱۴-حالته (۱.۲۵.۱۳)', () => {
-  it('ماشین ۱۴-حالته دفترچهٔ وظیفه در engine/machine.js حاضر است', () => {
+  it('ماشین ۱۴-حالته دفترچه وظیفه در engine/machine.js حاضر است', () => {
     for (const s of ['IDLE', 'INSTRUCTION', 'DEMONSTRATION', 'PRACTICE', 'READY', 'FIXATION',
       'STIMULUS', 'RESPONSE_WINDOW', 'INTER_TRIAL_INTERVAL', 'BREAK', 'COMPLETED',
       'PAUSED', 'INTERRUPTED', 'INVALID']) {
@@ -327,14 +327,14 @@ describe('گیت فاز ۹+۱۰ بازطراحی — پرهیز از نشت وا
     expect(engineJs).toMatch(/pause_count|pause_total_ms/);
   });
 
-  it('نظافت تک‌نقطهٔ شبکهٔ کل پخش‌کننده پس از موتور جدید', () => {
+  it('نظافت تک‌نقطه شبکه کل پخش‌کننده پس از موتور جدید', () => {
     expect(allJsFetches(playJs, engineJs).length).toBe(1);
     expect(engineJs).not.toMatch(/fetch\(/);
   });
 });
 
 describe('گیت فاز ۲ بازطراحی — پالت/فونت/پنج‌شِمال (۱.۲۵.۱۲)', () => {
-  it('پالت دفترچهٔ وظیفه §۲ در CSS و محرک‌ها حاضر است', () => {
+  it('پالت دفترچه وظیفه §۲ در CSS و محرک‌ها حاضر است', () => {
     expect(playCss).toContain('#153E50');
     expect(playCss).toContain('#438C89');
     expect(playCss).toContain('#E4AA46');
@@ -375,8 +375,8 @@ describe('گیت فاز ۲ بازطراحی — پالت/فونت/پنج‌شِ�
   });
 });
 
-describe('گیت لایهٔ حسی بازی — گیم‌فیل (۱.۲۵.۲۱)', () => {
-  it('همهٔ جنبش تزئینی فقط از fx.js است — با گارد کاهش‌جنبش و WAAPI، بدون ساعت اندازه‌گیری و بدون شبکه', () => {
+describe('گیت لایه حسی بازی — گیم‌فیل (۱.۲۵.۲۱)', () => {
+  it('همه جنبش تزئینی فقط از fx.js است — با گارد کاهش‌جنبش و WAAPI، بدون ساعت اندازه‌گیری و بدون شبکه', () => {
     expect(fxJs).toContain('prefers-reduced-motion');
     expect(fxJs).toMatch(/\.animate\(/);
     expect(fxJs).not.toMatch(/performance\.now|fetch\(|setInterval|Audio/);
@@ -392,7 +392,7 @@ describe('گیت لایهٔ حسی بازی — گیم‌فیل (۱.۲۵.۲۱)',
     expect(playCss).toMatch(/\.play-fx-star\s*\{[^}]*pointer-events:\s*none/);
   });
 
-  it('سرشت آزمون دست‌نخورده ماند: برداشت ITI فوری و پنجرهٔ پاسخ بدون تأخیر ادراکی', () => {
+  it('سرشت آزمون دست‌نخورده ماند: برداشت ITI فوری و پنجره پاسخ بدون تأخیر ادراکی', () => {
     expect(engineJs).toMatch(/pointerEvents = 'none'/);
     expect(engineJs).toMatch(/outThenRemove/);
     const trialsSrc = read(join(PLAY, 'engine/trials.js'));
@@ -400,10 +400,10 @@ describe('گیت لایهٔ حسی بازی — گیم‌فیل (۱.۲۵.۲۱)',
   });
 });
 
-describe('گیت جادهٔ عددها — مسیر ماشین و نمایش خط عددی (۱.۲۵.۲۸)', () => {
+describe('گیت جاده عددها — مسیر ماشین و نمایش خط عددی (۱.۲۵.۲۸)', () => {
   const sessionJs = read(join(PLAY, 'engine/session.js'));
 
-  it('شاخهٔ خط عددی و choice از مسیر اجباری ماشین می‌گذرند — FIXATION پیش از STIMULUS', () => {
+  it('شاخه خط عددی و choice از مسیر اجباری ماشین می‌گذرند — FIXATION پیش از STIMULUS', () => {
     const branches = sessionJs.split("if (item.type === '").slice(1);
     for (const src of branches) {
       const body = src.split('continue;')[0];

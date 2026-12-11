@@ -67,7 +67,7 @@ export function convergenceItemOf(
     return {
       targetKey,
       state: 'هم‌گرا',
-      implicationFa: `برای «${targetTitle}» چند منبع مستقل (${names}) هم‌جهت نشانه گزارش کرده‌اند؛ این فرضیه پشتوانهٔ چندجانبه دارد و در جمع‌بندی با اطمینان بالاتری طرح می‌شود.`
+      implicationFa: `برای «${targetTitle}» چند منبع مستقل (${names}) هم‌جهت نشانه گزارش کرده‌اند؛ این فرضیه پشتوانه چندجانبه دارد و در جمع‌بندی با اطمینان بالاتری طرح می‌شود.`
     };
   }
   const contradicting = withData.filter((s) => !pos.includes(s));
@@ -77,7 +77,7 @@ export function convergenceItemOf(
     return {
       targetKey,
       state: 'واگرا',
-      implicationFa: `دربارهٔ «${targetTitle}» منابع هم‌رأی نیستند — ${fa(pos[0])} نشانه می‌دهد ولی ${seen.join(' و ')} با وجود پاسخ‌دادن، نشانهٔ قابل توجهی گزارش نکرده است؛ جمع‌بندی به جلسهٔ بالینی موکول می‌شود.`
+      implicationFa: `درباره «${targetTitle}» منابع هم‌رأی نیستند — ${fa(pos[0])} نشانه می‌دهد ولی ${seen.join(' و ')} با وجود پاسخ‌دادن، نشانه قابل توجهی گزارش نکرده است؛ جمع‌بندی به جلسه بالینی موکول می‌شود.`
     };
   }
   return {

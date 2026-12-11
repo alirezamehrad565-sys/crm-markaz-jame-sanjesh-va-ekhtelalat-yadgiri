@@ -84,7 +84,7 @@ describe('مرزهای جدول نُرم وکسلر (testing-007 — ۱.۲۷.۸�
     expect(bdRows[bdRows.length - 1]).toEqual([50, 19]);
   });
 
-  it('validateWechslerInput — خام اعشاری/خارج بازه/خالی با بازهٔ rawRange', () => {
+  it('validateWechslerInput — خام اعشاری/خارج بازه/خالی با بازه rawRange', () => {
     const nonInt = validateWechslerInput({ raw: { BD: 1.5 }, testDate: [1405, 9, 4], birthDate: [1399, 6, 1] } as never);
     expect(nonInt.ok).toBe(false);
     expect(JSON.stringify(nonInt.errors)).toContain('raw_range');

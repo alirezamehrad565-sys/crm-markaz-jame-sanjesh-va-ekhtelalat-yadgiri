@@ -48,7 +48,7 @@ describe('buildEventPayload', () => {
     expect(long.note.value).toHaveLength(1500);
   });
 
-  it('buildSummary — معنادارترین متن ≥۱۰ نویسه + خلاصهٔ تحلیل', () => {
+  it('buildSummary — معنادارترین متن ≥۱۰ نویسه + خلاصه تحلیل', () => {
     const summary = buildSummary(buildEventPayload(FIELDS, { source: 'مادر', note: 'تأخیر در تکلم کودک مشاهده شد.' }), null);
     expect(summary).toContain('تأخیر در تکلم');
     const an = analyzeChecklist(FIELDS.filter((f) => f.type === 'scale'), BANDS, { part: 4 });
@@ -73,7 +73,7 @@ describe('analyzeChecklist و باندها', () => {
     expect(resolveBand(5, null)).toBeNull();
   });
 
-  it('نمرهٔ خارج از سقف → خطا؛ آیتم بی‌پاسخ answered کمتر', () => {
+  it('نمره خارج از سقف → خطا؛ آیتم بی‌پاسخ answered کمتر', () => {
     expect(() => analyzeChecklist(ITEMS, BANDS, { i1: 4 })).toThrow(/آیتم 1/);
     const partial = analyzeChecklist(ITEMS, BANDS, { i1: 1, i2: 2 });
     expect(partial.answered).toBe(2);
@@ -119,7 +119,7 @@ describe('validateTypeDefinition (فرم‌ساز)', () => {
       { key: 'i2', label: 'دو', type: 'scale', scaleMax: 3 }
     ];
     expect(() => validateTypeDefinition({ category: 'checklist', fields: items, familyFillable: true, bands: [{ max: 3, label: 'مطلوب' }] }))
-      .toThrow(/حداکثر نمرهٔ ممکن/);
+      .toThrow(/حداکثر نمره ممکن/);
     expect(() => validateTypeDefinition({ category: 'checklist', fields: items, familyFillable: true, bands: [{ max: 3, label: 'مطلوب' }, { max: 6, label: 'جدی' }] }))
       .not.toThrow();
   });
@@ -170,13 +170,13 @@ describe('سربرگ بخش (heading) و لنگرهای کلامی (scaleLabels)
   });
 });
 
-describe('حذف بستهٔ «فرم جامع»', () => {
+describe('حذف بسته «فرم جامع»', () => {
   it('قرارداد پکیج از pure حذف شده — هیچ کلیدی کامپوننت نمی‌دهد', () => {
     expect(() =>
       validateTypeDefinition({
         category: 'session',
         fields: [
-          { key: 'pkg_sec', label: 'زمینهٔ خانواده', type: 'heading' },
+          { key: 'pkg_sec', label: 'زمینه خانواده', type: 'heading' },
           { key: 'filled_by', label: 'پرکننده', type: 'select', options: ['مادر', 'پدر'], required: true }
         ],
         familyFillable: true

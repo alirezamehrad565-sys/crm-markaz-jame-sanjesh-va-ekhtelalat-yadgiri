@@ -177,13 +177,13 @@ describe('پل sdflanker (موج R2)', () => {
     expect(p.labels.left).toBe('چپ');
   });
 
-  it('بستهٔ فلش نامعتبر (طول زوج) هرگز present نمی‌رود', () => {
+  it('بسته فلش نامعتبر (طول زوج) هرگز present نمی‌رود', () => {
     sdf.flankerMarkup({ stim: { arrows: ['L', 'L'] } } as any, '<div>native</div>');
     fromChild({ type: 'sd:ready', ex: 'flanker' });
     expect(sent).toHaveLength(0);
   });
 
-  it('relay: dir=left ⇒ یک تاپ روی data-option="0" از صحنهٔ گرفته‌شده در ready', async () => {
+  it('relay: dir=left ⇒ یک تاپ روی data-option="0" از صحنه گرفته‌شده در ready', async () => {
     sdf.flankerMarkup(item as any, '<div>native</div>');
     fromChild({ type: 'sd:ready', ex: 'flanker' });
     fromChild({ type: 'sd:response', dir: 'left', rtMs: 340, timedOut: false, evidence: {} });

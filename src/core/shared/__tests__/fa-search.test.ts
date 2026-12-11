@@ -53,7 +53,7 @@ describe('likePattern / faHaystackExpr', () => {
     expect(likePattern('علی')).toBe('%علی%');
   });
 
-  it('زنجیرهٔ REPLACE همهٔ قواعد را روی ستون اعمال می‌کند و NULL-امن است', () => {
+  it('زنجیره REPLACE همه قواعد را روی ستون اعمال می‌کند و NULL-امن است', () => {
     const expr = faHaystackExpr('s.first_name');
     expect(expr.slice(0, 2)).toBe('RE');
     expect(expr).toContain("'\u064B'");

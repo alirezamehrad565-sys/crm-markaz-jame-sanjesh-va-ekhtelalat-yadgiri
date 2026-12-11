@@ -5,18 +5,18 @@ import { analyzeChecklist, buildSummary } from '@domain/case-events/pure';
 
 function previewDefinition(nItems = 6) {
   return {
-    title: 'پرسش‌نامهٔ پیش‌نمایش — رفتار کودک',
+    title: 'پرسش‌نامه پیش‌نمایش — رفتار کودک',
     category: 'checklist',
     icon: null,
     familyFillable: true,
     fields: Array.from({ length: nItems }, (_, i) => ({
       key: `it_${i}`,
-      label: `آیتم شمارهٔ ${i + 1}`,
+      label: `آیتم شماره ${i + 1}`,
       type: 'scale' as const,
       scaleMax: 3
     })),
     bands: [
-      { max: 6, label: 'مطلوب', color: 'ok' as const, advice: 'ادامهٔ روند فعلی' },
+      { max: 6, label: 'مطلوب', color: 'ok' as const, advice: 'ادامه روند فعلی' },
       { max: nItems * 3, label: 'نیاز به پیگیری', color: 'warn' as const, advice: 'ارزیابی هدفمند' }
     ],
     subscales: null,
@@ -66,13 +66,13 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('هیچ پاسخی جایی ذخیره نمی‌شود');
-    expect(html).toContain('پرسش‌نامهٔ پیش‌نمایش — رفتار کودک');
-    expect(html).toContain('آیتم شمارهٔ 1');
+    expect(html).toContain('پرسش‌نامه پیش‌نمایش — رفتار کودک');
+    expect(html).toContain('آیتم شماره 1');
     expect((html.match(/class="item"/g) ?? []).length).toBe(6);
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
-  it('①ب — پرسش‌نامهٔ ۱۰۰ ایتمی همکار: هر ۱۰۰ آیتم رندر می‌شود (سقف ۴۵ برداشته شد)', async () => {
+  it('①ب — پرسش‌نامه ۱۰۰ ایتمی همکار: هر ۱۰۰ آیتم رندر می‌شود (سقف ۴۵ برداشته شد)', async () => {
     const res = await formPost(A, new URLSearchParams({
       definition: JSON.stringify(previewDefinition(100)),
       token
@@ -80,7 +80,7 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
     expect(res.status).toBe(200);
     const html = await res.text();
     expect((html.match(/class="item"/g) ?? []).length).toBe(100);
-    expect(html).toContain('آیتم شمارهٔ 100');
+    expect(html).toContain('آیتم شماره 100');
   });
 
   it('② تحلیل پیش‌نمایش = دقیقاً همان شیء مسیر واقعی fillByFamily', async () => {
@@ -135,12 +135,12 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
 
   it('④ت — فرم درمانگری (غیرچک‌لیست): بدون تحلیل نمره‌ای، با پیش‌نمایش پاسخ‌ها', async () => {
     const def = {
-      title: 'فرم مشاهدهٔ درمانگر',
+      title: 'فرم مشاهده درمانگر',
       category: 'session' as const,
       icon: null,
       familyFillable: false,
       fields: [
-        { key: 'obs_1', label: 'مشاهدهٔ اول', type: 'longtext' as const },
+        { key: 'obs_1', label: 'مشاهده اول', type: 'longtext' as const },
         { key: 'obs_2', label: 'انتخاب درمانگر', type: 'select' as const, options: ['کم', 'زیاد'] }
       ],
       bands: null,

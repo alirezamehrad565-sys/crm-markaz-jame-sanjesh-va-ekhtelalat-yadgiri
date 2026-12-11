@@ -65,7 +65,7 @@ if (cmd === 'runs') {
   console.log(`success=${data.success} status=${data.result?.status} expires=${data.result?.expires_on ?? '-'} id=${data.result?.id ?? '-'} errors=${JSON.stringify(data.errors ?? [])}`);
 } else if (cmd === 'rerun') {
   await gh(`/actions/runs/${arg}/rerun`, { method: 'POST' });
-  console.log(`اجرای دوبارهٔ run ${arg} درخواست شد`);
+  console.log(`اجرای دوباره run ${arg} درخواست شد`);
 } else {
   console.error(`فرمان ناشناخته: ${cmd}`);
   process.exit(1);

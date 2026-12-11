@@ -26,7 +26,7 @@ function nbackE2eBody() {
   return {
     package_id: 'nback-e2e',
     version: '1.0.0',
-    title_fa: 'حافظهٔ کاری (آزمون ن‌پشت)',
+    title_fa: 'حافظه کاری (آزمون ن‌پشت)',
     evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 },
     body: {
@@ -58,7 +58,7 @@ function nbackE2eBody() {
   };
 }
 
-describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کودک (۱.۲۵.۴۰)', () => {
+describe('آلبوم خرچنگ (ن‌پشت) — زنجیره کامل کودک (۱.۲۵.۴۰)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -79,10 +79,10 @@ describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کود
     studentId = (await createStudent(mgr)).id;
 
     await mgr.post('/api/games/metrics', { id: 'accuracy_nback', title_fa: 'دقت حکم همسانی ن‌پشت', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy' });
-    await mgr.post('/api/games/metrics', { id: 'median_rt_nback', title_fa: 'میانهٔ زمان حکم همسانی', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' });
+    await mgr.post('/api/games/metrics', { id: 'median_rt_nback', title_fa: 'میانه زمان حکم همسانی', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' });
     await mgr.post('/api/games/packages', nbackE2eBody());
     await mgr.post('/api/games/goals', {
-      id: 'nback_working_memory_e2e', title_fa: 'حافظهٔ کاری (آزمون ن‌پشت)', package_id: 'nback-e2e', metric_id: 'accuracy_nback'
+      id: 'nback_working_memory_e2e', title_fa: 'حافظه کاری (آزمون ن‌پشت)', package_id: 'nback-e2e', metric_id: 'accuracy_nback'
     });
     const pub = await mgr.post('/api/games/packages/nback-e2e/1.0.0/publish', {});
     expect(pub.status).toBe(200);
@@ -99,7 +99,7 @@ describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کود
     await anon.post(`/api/m/${link.token}/start`, {});
   });
 
-  it('صفحهٔ کودک با data-kind="nback" سرو می‌شود و هیچ کلیدی در HTML نیست', async () => {
+  it('صفحه کودک با data-kind="nback" سرو می‌شود و هیچ کلیدی در HTML نیست', async () => {
     const html = await pageHtml(link.token);
     expect(html).toContain('id="play-root"');
     expect(html).toContain('data-kind="nback"');

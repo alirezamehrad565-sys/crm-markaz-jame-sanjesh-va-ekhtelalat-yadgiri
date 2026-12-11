@@ -8,7 +8,7 @@ import { EVENT_KEY_ITEM_LABELS, sessionItemLabel } from '../clinical-content.js'
 const PROTOCOL_LABELS = { rehab: 'توانبخشی', learning: 'اختلال یادگیری', slow_learner: 'دیرآموز', mental_ot: 'کاردرمانی ذهنی' };
 
 export { sessionItemLabel };
-// نمایش‌محور: کلید فنی ابزار داخل متنِ آیتم‌های نشستهٔ سیستمی با عنوان فارسی نشان داده شود
+// نمایش‌محور: کلید فنی ابزار داخل متنِ آیتم‌های نشسته سیستمی با عنوان فارسی نشان داده شود
 export function sessionItemText(it) {
   const raw = String(it?.text ?? '');
   return raw.replace(/ce-[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9]+/g, (k) => EVENT_KEY_ITEM_LABELS[k] ?? k);
@@ -37,15 +37,15 @@ function openEditor(tpl, targets, { onSaved }) {
   const sessionBlocks = el('div', { class: 'tpl-sessions' });
   let dragKey = null;
   const renumber = () => {
-    [...sessionBlocks.querySelectorAll('.tpl-session__num')].forEach((n, i) => { n.textContent = `جلسهٔ ${fa(i + 1)}`; });
+    [...sessionBlocks.querySelectorAll('.tpl-session__num')].forEach((n, i) => { n.textContent = `جلسه ${fa(i + 1)}`; });
   };
 
   const addSessionBlock = (data = {}, { open = false } = {}) => {
-    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: ارزیابی پایهٔ خواندن و تنظیم هدف', 'aria-label': 'عنوان جلسه' });
+    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: ارزیابی پایه خواندن و تنظیم هدف', 'aria-label': 'عنوان جلسه' });
     titleInput.value = data.title ?? '';
     const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه با ۸۰٪ درستی)', 'aria-label': 'هدف جلسه' });
     planTa.value = data.plan ?? '';
-    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ، دو جلسهٔ پیاپی)', 'aria-label': 'معیار تسلط جلسه' });
+    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ، دو جلسه پیاپی)', 'aria-label': 'معیار تسلط جلسه' });
     critTa.value = data.criterion ?? '';
     const cards = cardListEditor({ items: data.items ?? [], showDone: false, canEdit: true });
 
@@ -114,7 +114,7 @@ function openEditor(tpl, targets, { onSaved }) {
     renumber();
   };
 
-  const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: خواندن — چرخهٔ هشت‌جلسه‌ای آگاهی واجی', 'aria-label': 'عنوان طرح' });
+  const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: خواندن — چرخه هشت‌جلسه‌ای آگاهی واجی', 'aria-label': 'عنوان طرح' });
   titleInput.value = copyMode ? `${source.title} — کپی` : (editing?.title ?? '');
   const descTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'توضیح کوتاه طرح — برای انتخاب بین طرح‌های مشابه', 'aria-label': 'توضیح طرح' });
   descTa.value = source?.description ?? '';
@@ -153,9 +153,9 @@ function openEditor(tpl, targets, { onSaved }) {
     const skipped = collected.filter((s) => !s.title && (s.plan || s.criterion || s.items.length > 0));
     if (skipped.length > 0) {
       const go = await confirmModal({
-        title: 'جلسهٔ بی‌عنوان',
-        message: `${fa(skipped.length)} جلسهٔ بدون عنوان، ولی با متن یا کارتِ پرشده دارید — این جلسه‌ها در ذخیره نمی‌آیند. عنوانشان را بنویسید یا حذفشان کنید، یا ذخیرهٔ جلسه‌های عنوان‌دار ادامه یابد؟`,
-        confirmLabel: 'ذخیرهٔ جلسه‌های عنوان‌دار'
+        title: 'جلسه بی‌عنوان',
+        message: `${fa(skipped.length)} جلسه بدون عنوان، ولی با متن یا کارتِ پرشده دارید — این جلسه‌ها در ذخیره نمی‌آیند. عنوانشان را بنویسید یا حذفشان کنید، یا ذخیره جلسه‌های عنوان‌دار ادامه یابد؟`,
+        confirmLabel: 'ذخیره جلسه‌های عنوان‌دار'
       });
       if (!go) return;
     }
@@ -229,7 +229,7 @@ export async function renderTreatmentPlans(container) {
     el('div', {},
       el('div', { class: 'page-head__title' }, 'طرح درمان'),
       el('div', { class: 'page-head__desc' },
-        'طرح جلسه‌به‌جلسه با هدف و معیار تسلط — پایهٔ ساخت مسیر دانش‌آموز.'
+        'طرح جلسه‌به‌جلسه با هدف و معیار تسلط — پایه ساخت مسیر دانش‌آموز.'
       )
     ),
     el('button', { class: 'btn btn--primary', onclick: () => openEditor(null, targets, { onSaved: refresh }) },
@@ -280,14 +280,14 @@ function buildList(templates, targets, refresh) {
         t.description ? el('div', { class: 'cell-sub' }, t.description) : null,
         (t.sessions ?? []).length ? el('div', { class: 'tpl-card__sessions' },
           ...t.sessions.map((s, i) => el('div', { class: 'tpl-card__session' },
-            el('b', {}, `جلسهٔ ${fa(i + 1)} — ${s.title}`),
+            el('b', {}, `جلسه ${fa(i + 1)} — ${s.title}`),
             ...(s.items ?? []).map((it) => el('span', { class: `path-session__item path-session__item--${it.type}` },
               sessionItemLabel(it), sessionItemText(it)))))
         ) : null),
       el('div', { class: 'tpl-card__actions' },
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditor(t, targets, { onSaved: refresh }) },
           icon('edit', 13), 'ویرایش'),
-        el('button', { class: 'btn btn--soft btn--sm', title: 'ساخت طرح جدید بر پایهٔ این طرح — برای انتخاب بین نسخه‌های مشابه',
+        el('button', { class: 'btn btn--soft btn--sm', title: 'ساخت طرح جدید بر پایه این طرح — برای انتخاب بین نسخه‌های مشابه',
           onclick: () => openEditor({ ...t, __copy: true }, targets, { onSaved: refresh }) },
           icon('copy', 13), 'کپی'),
         el('button', {
@@ -295,7 +295,7 @@ function buildList(templates, targets, refresh) {
           onclick: async () => {
             const ok = await confirmModal({
               title: 'غیرفعال‌سازی طرح',
-              message: `«${t.title}» از فهرست طرح‌ها و ساخت مسیر حذف می‌شود. مسیرهای ساخته‌شدهٔ قبلی سالم می‌مانند.`,
+              message: `«${t.title}» از فهرست طرح‌ها و ساخت مسیر حذف می‌شود. مسیرهای ساخته‌شده قبلی سالم می‌مانند.`,
               confirmLabel: 'غیرفعال‌سازی',
               danger: true
             });

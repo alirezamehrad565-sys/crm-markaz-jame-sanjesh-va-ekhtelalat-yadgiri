@@ -15,7 +15,7 @@ const BASE = (opt('--base', '') || '').replace(/\/+$/, '');
 const USER = opt('--user', process.env.SEED_STAFF_ID || '');
 const PASS = opt('--pass', process.env.SEED_PASSWORD || '');
 if (!USER || !PASS) {
-  console.error('شناسهٔ کاربری/رمز لازم است — با --user/--pass یا SEED_STAFF_ID/SEED_PASSWORD بدهید (بدون مقدار پیش‌فرض).');
+  console.error('شناسه کاربری/رمز لازم است — با --user/--pass یا SEED_STAFF_ID/SEED_PASSWORD بدهید (بدون مقدار پیش‌فرض).');
   process.exit(1);
 }
 const csvPath = args.find((a) => !a.startsWith('--'));
@@ -103,11 +103,11 @@ if (dupCodes.length) {
   console.error('✘ کد تکراری در خود CSV:', [...new Set(dupCodes)].join('، '));
   process.exit(1);
 }
-console.log(`   ردیف‌های CSV: ${items.length} — همهٔ نام/کد معتبر ✓`);
+console.log(`   ردیف‌های CSV: ${items.length} — همه نام/کد معتبر ✓`);
 console.log(`   جنسیت: ${items.filter((x) => x.gender_type === 'mixed').length} مختلط / ${items.filter((x) => x.gender_type === 'female').length} دخترانه / ${items.filter((x) => x.gender_type === 'male').length} پسرانه`);
 
 if (DRY) {
-  console.log('\n— dry-run: نمونهٔ سه ردیف اول (هیچ درخواستی زده نشد) —');
+  console.log('\n— dry-run: نمونه سه ردیف اول (هیچ درخواستی زده نشد) —');
   for (const x of items.slice(0, 3)) console.log('  •', JSON.stringify(x));
   console.log('\nبرای اجرای واقعی: بدون --dry-run و با --yes (یا به‌صورت تعاملی)');
   process.exit(0);

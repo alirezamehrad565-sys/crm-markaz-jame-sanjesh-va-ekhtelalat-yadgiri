@@ -91,7 +91,7 @@ function navGroupsFor(role) {
       seen.add(item.hash);
       return true;
     });
-    return [{ label: 'مشاهدهٔ مرکز', items }];
+    return [{ label: 'مشاهده مرکز', items }];
   }
   const items = NAV.filter((item) => !item.roles || (role && item.roles.includes(role)));
   return GROUP_ORDER.map((label) => ({ label, items: items.filter((i) => i.group === label) })).filter((g) => g.items.length > 0);
@@ -335,8 +335,8 @@ function desktopOnly(render) {
     container.replaceChildren(
       emptyState({
         iconName: 'settings',
-        title: 'این بخش در نسخهٔ میز مرکز است',
-        hint: 'پنل سلامت و ویزارد پیکربندی ابری روی نسخهٔ وب/کلادفلر از رابط قطع شده‌اند؛ برای این بخش، نسخهٔ میز (دسکتاپ) مرکز را باز کنید. تنظیمات عمومی مرکز در همین نسخهٔ وب از «تنظیمات» در دسترس است.',
+        title: 'این بخش در نسخه میز مرکز است',
+        hint: 'پنل سلامت و ویزارد پیکربندی ابری روی نسخه وب/کلادفلر از رابط قطع شده‌اند؛ برای این بخش، نسخه میز (دسکتاپ) مرکز را باز کنید. تنظیمات عمومی مرکز در همین نسخه وب از «تنظیمات» در دسترس است.',
         actionLabel: 'رفتن به تنظیمات',
         onAction: () => { location.hash = '#/settings'; }
       })
@@ -376,7 +376,7 @@ function withCloudSetupBanner(dashboardRender) {
               onclick: () => {
                 if (!isDesktopShell()) {
                   location.hash = '#/settings';
-                  toast('پیکربندی ابری فقط در نسخهٔ میز مرکز فعال است — تنظیمات همین نسخهٔ وب همین‌جا در دسترس است', 'warning');
+                  toast('پیکربندی ابری فقط در نسخه میز مرکز فعال است — تنظیمات همین نسخه وب همین‌جا در دسترس است', 'warning');
                   return;
                 }
                 location.hash = '#/health-panel';
@@ -464,7 +464,7 @@ function roleOnly(roles, render, hint = 'این بخش فقط برای منشی 
 }
 
 register('#/dashboard', { title: 'داشبورد', render: withCloudSetupBanner(renderDashboard) });
-// مقصد واقعی گیت «از دست رفتن احراز» (api.js → '#/login') — فرم ورود اصلی، نه صفحهٔ ۴۰۴
+// مقصد واقعی گیت «از دست رفتن احراز» (api.js → '#/login') — فرم ورود اصلی، نه صفحه ۴۰۴
 register('#/login', { title: 'ورود به سامانه', render: (container) => {
   container.replaceChildren();
   if (session.user) { location.hash = '#/dashboard'; return; }
@@ -483,7 +483,7 @@ register('#/appointments', {
   render: roleOnly(
     ['manager', 'secretary', 'therapist', 'supervisor'],
     lazyView(() => import('./views/appointments.js'), 'renderAppointments', '#/appointments'),
-    'این بخش برای دفتر (کل مرکز) و درمانگر (فقط برنامهٔ خودش) فعال است.'
+    'این بخش برای دفتر (کل مرکز) و درمانگر (فقط برنامه خودش) فعال است.'
   )
 });
 register('#/my-scheduling', { title: 'تقویم من', render: (c) => { location.hash = '#/appointments'; } });
@@ -516,12 +516,12 @@ register('#/cloud-setup', { title: 'پیکربندی اتصال ابری', rende
 register('#/working-hours', { title: 'تنظیمات', render: lazyView(() => import('./views/settings.js'), 'renderSettings', '#/working-hours') });
 register('#/schools', { title: 'مدارس', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/schools.js'), 'renderSchools', '#/schools')) });
 register('#/students', { title: 'دانش‌آموزان', render: lazyView(() => import('./views/students.js'), 'renderStudents', '#/students') });
-register('#/students/:id', { title: 'پروندهٔ دانش‌آموز', render: lazyView(() => import('./views/student-profile.js'), 'renderStudentProfile', '#/students/') });
+register('#/students/:id', { title: 'پرونده دانش‌آموز', render: lazyView(() => import('./views/student-profile.js'), 'renderStudentProfile', '#/students/') });
 register('#/students/:id/progress-report', { title: 'گزارش پیشرفت', render: lazyView(() => import('./views/progress-report.js'), 'renderProgressReport', '#/students/') });
 register('#/waitlist', { title: 'لیست انتظار', render: roleOnly(['manager', 'secretary', 'therapist', 'supervisor'], lazyView(() => import('./waitlist.js'), 'renderWaitlistModule', '#/waitlist'), 'این بخش برای دفتر و ثبت متقاضی توسط درمانگر فعال است.') });
 register('#/archive', { title: 'آرشیو', render: roleOnly(['manager', 'secretary', 'supervisor'], lazyView(() => import('./views/archive.js'), 'renderArchive', '#/archive')) });
 register('#/exercises', { title: 'بانک تمرین‌ها', render: lazyView(() => import('./views/exercises.js'), 'renderExercises', '#/exercises') });
-register('#/exercises/:id', { title: 'شناسنامهٔ تمرین', render: lazyView(() => import('./views/exercises.js'), 'renderExerciseSheet', '#/exercises/') });
+register('#/exercises/:id', { title: 'شناسنامه تمرین', render: lazyView(() => import('./views/exercises.js'), 'renderExerciseSheet', '#/exercises/') });
 register('#/games', { title: 'بازی‌های تعاملی', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش بازی‌های تعاملی برای مدیر و درمانگر فعال است.') });
 register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') });
 register('#/outbox', { title: 'صندوق اعلان‌ها', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/outbox.js'), 'renderOutbox', '#/outbox')) });
@@ -611,6 +611,6 @@ loadCurrentUser().then((ok) => {
 
 document.getElementById('user-chip').addEventListener('click', () => {
   if (!session.user) return;
-  // تأیید یک‌باره داخل logout() است — پنجرهٔ دوم حذف شد (۱۲۷.۱۲۸: دو تأیید پشت‌سرهم)
+  // تأیید یک‌باره داخل logout() است — پنجره دوم حذف شد (۱۲۷.۱۲۸: دو تأیید پشت‌سرهم)
   logout();
 });

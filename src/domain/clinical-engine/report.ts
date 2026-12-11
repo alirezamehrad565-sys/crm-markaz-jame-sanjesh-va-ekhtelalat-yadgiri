@@ -137,7 +137,7 @@ export function familySummaryParagraph(
       );
       if (summary.probeCardsPlanned > 0) {
         parts.push(
-          `سنجش کوتاه پیشروی در ${faDigits(summary.probeCardsPlanned)} نقطهٔ برنامه‌ریزی‌شده ثبت شد` +
+          `سنجش کوتاه پیشروی در ${faDigits(summary.probeCardsPlanned)} نقطه برنامه‌ریزی‌شده ثبت شد` +
             (summary.probeCardsDone > 0 ? ` و ${faDigits(summary.probeCardsDone)} مورد آن انجام شده است.` : '.')
         );
       }
@@ -149,19 +149,19 @@ export function familySummaryParagraph(
   } else if (hasPeriod) {
     parts.push('در این بازه جلسه‌ای برگزار نشده است.');
     if (summary.sessionsSkipped > 0) {
-      parts.push(`${faDigits(summary.sessionsSkipped)} جلسهٔ برنامه‌ریزی‌شدهٔ این دوره اجرا نشده و در جلسهٔ بعد جبران می‌شود.`);
+      parts.push(`${faDigits(summary.sessionsSkipped)} جلسه برنامه‌ریزی‌شده این دوره اجرا نشده و در جلسه بعد جبران می‌شود.`);
     }
   } else if (summary.sessionsPlanned > 0 || summary.sessionsSkipped > 0) {
     parts.push('در این دوره هنوز جلسه‌ای انجام نشده است.');
     if (summary.sessionsPlanned > 0) {
-      parts.push(`${faDigits(summary.sessionsPlanned)} جلسه در برنامهٔ درمان ثبت شده و منتظر اجراست.`);
+      parts.push(`${faDigits(summary.sessionsPlanned)} جلسه در برنامه درمان ثبت شده و منتظر اجراست.`);
     }
     if (summary.sessionsSkipped > 0) {
-      parts.push(`${faDigits(summary.sessionsSkipped)} جلسه هم اجرا نشده و در جلسهٔ بعد جبران می‌شود.`);
+      parts.push(`${faDigits(summary.sessionsSkipped)} جلسه هم اجرا نشده و در جلسه بعد جبران می‌شود.`);
     }
   } else {
     parts.push('برای این طرح درمان هنوز جلسه‌ای ثبت نشده است.');
-    parts.push('پس از برگزاری جلسات، خلاصهٔ پیشرفت به‌طور خودکار همین‌جا نوشته می‌شود.');
+    parts.push('پس از برگزاری جلسات، خلاصه پیشرفت به‌طور خودکار همین‌جا نوشته می‌شود.');
   }
   return parts.join(' ');
 }
@@ -206,9 +206,9 @@ export function parentVariantOf(
   const name = path.studentName;
   const paragraphs: string[] = [];
   if (summary.sessionsDone > 0) {
-    paragraphs.push(`${name} در این دوره ${faDigits(summary.sessionsDone)} جلسه از برنامهٔ تمرین را انجام داده است.`);
+    paragraphs.push(`${name} در این دوره ${faDigits(summary.sessionsDone)} جلسه از برنامه تمرین را انجام داده است.`);
   } else {
-    paragraphs.push(`برای ${name} هنوز جلسه‌ای از برنامهٔ تمرین اجرا نشده است؛ به‌زودی جلسات آغاز می‌شود.`);
+    paragraphs.push(`برای ${name} هنوز جلسه‌ای از برنامه تمرین اجرا نشده است؛ به‌زودی جلسات آغاز می‌شود.`);
   }
   if (summary.cardsTotal > 0) {
     paragraphs.push(`از تمرین‌های برنامه‌ریزی‌شده، ${faDigits(summary.cardsDone)} کارت انجام شده است` + (summary.cardsDonePct != null ? ` (حدود ${faDigits(summary.cardsDonePct)} درصد).` : '.'));
@@ -219,20 +219,20 @@ export function parentVariantOf(
       : `در آخرین سنجش، عملکرد ${name} به حدود ${faDigits(monitoring.masteryPct)} درصد هدف رسیده است — مسیر پیشرفت ادامه دارد.`);
   }
   if (summary.latestOutcome) {
-    paragraphs.push(`آخرین نتیجهٔ ثبت‌شدهٔ درمانگر: «${summary.latestOutcome.slice(0, 140)}».`);
+    paragraphs.push(`آخرین نتیجه ثبت‌شده درمانگر: «${summary.latestOutcome.slice(0, 140)}».`);
   }
   const decisionTip: Record<string, string> = {
-    continue: 'پیشرفت خوب است — همین برنامهٔ تمرین در خانه هم به همان شکل ادامه یابد.',
+    continue: 'پیشرفت خوب است — همین برنامه تمرین در خانه هم به همان شکل ادامه یابد.',
     dose: 'پیشنهاد ما: مقدار و تناوب تمرین در خانه کمی بیشتر شود (مثلاً هر روز ده دقیقه).',
-    change: 'پیشنهاد ما: روش تمرین کمی تغییر می‌کند — در جلسهٔ بعد با شما هماهنگ می‌شود.',
-    none: 'هدف فعلی برآورده شده است — برنامهٔ تازه با هدف‌های بالاتر تنظیم می‌شود.'
+    change: 'پیشنهاد ما: روش تمرین کمی تغییر می‌کند — در جلسه بعد با شما هماهنگ می‌شود.',
+    none: 'هدف فعلی برآورده شده است — برنامه تازه با هدف‌های بالاتر تنظیم می‌شود.'
   };
   const tips = [
     monitoring.decision ? (decisionTip[monitoring.decision] ?? 'تمرین‌ها را کوتاه اما هر روز و بدون وقفه ادامه دهید.') : 'تمرین‌ها را کوتاه اما هر روز و بدون وقفه ادامه دهید.',
     'موفقیت‌های کوچک را ببینید و تشویق کنید — تشویق شما مهم‌ترین سوخت تمرین است.',
     monitoring.fidelityPct != null && monitoring.fidelityPct < 100
       ? 'شرکت در جلسات و هماهنگی با درمانگر را کامل نگه دارید؛ پیوستگی خانواده اثر درمان را چند برابر می‌کند.'
-      : 'اگر پرسشی دربارهٔ تمرین‌ها دارید، پیش از جلسهٔ بعد با مرکز در تماس باشید.'
+      : 'اگر پرسشی درباره تمرین‌ها دارید، پیش از جلسه بعد با مرکز در تماس باشید.'
   ];
   return { headline: `گزارش پیشرفت ${name} — برای خانواده`, paragraphs, tips };
 }
@@ -245,19 +245,19 @@ export function schoolVariantOf(
 ): ReportSchoolVariant {
   const name = path.studentName;
   const performance: string[] = [
-    `${name} در برنامهٔ مداخلهٔ «${path.targetTitle}» قرار دارد` + (path.goal ? ` با هدف: «${path.goal}».` : '.'),
-    `تاکنون ${faDigits(summary.sessionsDone)} جلسه از ${faDigits(summary.sessionsDone + summary.sessionsSkipped + summary.sessionsPlanned)} جلسهٔ برنامه‌ریزی‌شده برگزار شده است` + (monitoring.doseAdherencePct != null ? ` (پایبندی ${faDigits(monitoring.doseAdherencePct)} درصد).` : '.')
+    `${name} در برنامه مداخله «${path.targetTitle}» قرار دارد` + (path.goal ? ` با هدف: «${path.goal}».` : '.'),
+    `تاکنون ${faDigits(summary.sessionsDone)} جلسه از ${faDigits(summary.sessionsDone + summary.sessionsSkipped + summary.sessionsPlanned)} جلسه برنامه‌ریزی‌شده برگزار شده است` + (monitoring.doseAdherencePct != null ? ` (پایبندی ${faDigits(monitoring.doseAdherencePct)} درصد).` : '.')
   ];
   if (monitoring.trendKey) {
     const trendFa: Record<string, string> = {
       improving: 'روند عملکرد صعود روشن دارد',
       gradual: 'روند عملکرد صعود آرام اما پیوسته دارد',
       plateau: 'عملکرد در حال حاضر تقریباً ثابت است',
-      insufficient: 'دادهٔ سنجش هنوز برای قضاوت روند کافی نیست',
+      insufficient: 'داده سنجش هنوز برای قضاوت روند کافی نیست',
       slight_decline: 'افت خفیف در سنجش‌ها دیده می‌شود',
       regressed: 'افت روشن در سنجش‌ها دیده می‌شود'
     };
-    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} سنجش کوتاه روی سنجهٔ «${monitoring.metric}»).` : '.'));
+    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} سنجش کوتاه روی سنجه «${monitoring.metric}»).` : '.'));
   }
   if (summary.cardsTotal > 0) {
     performance.push(`انجام تکالیف جلسات: ${faDigits(summary.cardsDone)} از ${faDigits(summary.cardsTotal)} کارت تمرینی تکمیل شده است.`);
@@ -266,15 +266,15 @@ export function schoolVariantOf(
   const decisionAction: Record<string, string> = {
     continue: 'همکاری فعلی ادامه یابد؛ همان سنجش کوتاه هفتگی در کلاس تکرار شود.',
     dose: 'تناوب تمرین کوتاه در کلاس بیشتر شود (دو نوبت کوتاه در روز به‌جای یک نوبت بلند).',
-    change: 'جلسهٔ مشترک معلم و درمانگر برای بازنگری روش مداخله برگزار شود.',
+    change: 'جلسه مشترک معلم و درمانگر برای بازنگری روش مداخله برگزار شود.',
     none: 'هدف فعلی برآورده شده است — برای تعیین هدف بعدی با مرکز هماهنگ شود.'
   };
   if (monitoring.decision) actions.push(decisionAction[monitoring.decision] ?? 'هماهنگی هفتگی خانه-مدرسه ادامه یابد.');
-  actions.push('سنجهٔ کوتاه همان تمرین مرکز (مثلاً واژهٔ درست در دقیقه) هفته‌ای یک‌بار در کلاس ثبت شود تا مقایسه ممکن بماند.');
+  actions.push('سنجه کوتاه همان تمرین مرکز (مثلاً واژه درست در دقیقه) هفته‌ای یک‌بار در کلاس ثبت شود تا مقایسه ممکن بماند.');
   actions.push(monitoring.fidelityPct != null && monitoring.fidelityPct < 100
     ? 'پیوستگی اجرای تمرین‌ها بین جلسات تقویت شود — یادآوری تکلیف در کلاس اثر مستقیم دارد.'
-    : 'تکالیف تمرین خانگی از بانک تمرین مرکز تأمین می‌شود؛ پیشنهادها را در برنامهٔ شب دانش‌آموز بگنجانید.');
+    : 'تکالیف تمرین خانگی از بانک تمرین مرکز تأمین می‌شود؛ پیشنهادها را در برنامه شب دانش‌آموز بگنجانید.');
   const lastOutcome = sessions.filter((s) => s.status === 'done' && s.outcome).pop()?.outcome?.trim();
-  if (lastOutcome) actions.push(`آخرین مشاهدهٔ جلسهٔ مداخله برای هماهنگی کلاس: «${lastOutcome.slice(0, 160)}».`);
+  if (lastOutcome) actions.push(`آخرین مشاهده جلسه مداخله برای هماهنگی کلاس: «${lastOutcome.slice(0, 160)}».`);
   return { headline: `گزارش همکاری با مدرسه — ${name}`, performance, actions };
 }

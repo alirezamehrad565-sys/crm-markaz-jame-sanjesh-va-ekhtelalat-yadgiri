@@ -8,7 +8,7 @@ const app = read('app.js');
 const reports = read('views/reports.js');
 const centerKpi = read('views/center-kpi.js');
 
-describe('گیت فرانت ۱.۲۵.۵۶ — خواسته‌های چهارگانهٔ کارفرما', () => {
+describe('گیت فرانت ۱.۲۵.۵۶ — خواسته‌های چهارگانه کارفرما', () => {
   test('تب سوم «حضور و غیاب همکاران» در #/reports + مسیر در mountMode', () => {
     expect(reports).toMatch(/'data-mode':\s*'attendance'[^)]*«?[\s\S]{0,80}/);
     expect(reports).toContain("'حضور و غیاب همکاران'");
@@ -37,7 +37,7 @@ describe('گیت فرانت ۱.۲۵.۵۶ — خواسته‌های چهارگا�
     expect(centerKpi).toMatch(/opts\.embedded !== true/);
   });
 
-  test('قطع «کتابخانهٔ شبکه»: NAV/روت/چانک حذف — بدون دست‌زدگی به سینک سرور', () => {
+  test('قطع «کتابخانه شبکه»: NAV/روت/چانک حذف — بدون دست‌زدگی به سینک سرور', () => {
     expect(app).not.toMatch(/\{ hash: '#\/network-library'/);
     expect(app).not.toMatch(/register\('#\/network-library'/);
     expect(existsSync(join(JS, 'views/network-library.js'))).toBe(false);
@@ -46,14 +46,14 @@ describe('گیت فرانت ۱.۲۵.۵۶ — خواسته‌های چهارگا�
     expect(existsSync(join(__dirname, '../domain/content-score'))).toBe(true);
   });
 
-  test('جای «شبکهٔ مراکز» → «گزارش باگ»: لینک #/cp حذف، #/bug-report برای همهٔ همکاران', () => {
+  test('جای «شبکه مراکز» → «گزارش باگ»: لینک #/cp حذف، #/bug-report برای همه همکاران', () => {
     expect(app).not.toMatch(/\{ hash: '#\/cp'/);
     expect(app).toMatch(/\{ hash: '#\/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'سند و تنظیمات' \}/);
     expect(app).toMatch(/register\('#\/bug-report'/);
     expect(existsSync(join(JS, 'views/bug-report.js'))).toBe(true);
   });
 
-  test('پایهٔ ریورت: simon زنده، دو ماژول قطع‌شدهٔ ۱.۲۵.۵۳ در NAV نیستند', () => {
+  test('پایه ریورت: simon زنده، دو ماژول قطع‌شده ۱.۲۵.۵۳ در NAV نیستند', () => {
     expect(existsSync(join(JS, '../play/kinds/simon.js'))).toBe(true);
     expect(existsSync(join(JS, '../play/skins/simon.css'))).toBe(true);
   });

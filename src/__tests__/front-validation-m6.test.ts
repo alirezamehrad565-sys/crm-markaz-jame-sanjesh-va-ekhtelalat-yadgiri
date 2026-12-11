@@ -14,10 +14,10 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
 
   test('حفر چهار KPI: هر شاخص کلیک‌پذیر با مسیر صادقانه (الگوی M2)', () => {
     const dash = read('public/assets/js/views/dashboard.js');
-    expect(dash).toContain('مشاهدهٔ فهرست پشتِ این عدد');
+    expect(dash).toContain('مشاهده فهرست پشتِ این عدد');
     expect(dash).toContain("تأیید شدند', '#/students')");
     expect(dash).toContain("روند بهبود یا تسلط دارند', '#/reports')");
-    expect(dash).toContain("جلسهٔ بازنگری‌شان ثبت شده', '#/appointments')");
+    expect(dash).toContain("جلسه بازنگری‌شان ثبت شده', '#/appointments')");
     expect(dash).toContain('پرونده)`, \'#/students\')');
     expect(dash).toContain("node.setAttribute('role', 'link')");
     expect(dash).toContain("node.setAttribute('tabindex', '0')");

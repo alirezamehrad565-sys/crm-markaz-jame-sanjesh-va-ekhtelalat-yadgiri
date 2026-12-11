@@ -174,7 +174,7 @@ body{font-family:Vazirmatn,Vazirmatn RD,IRANSansX,IRANSans,Tahoma,"Segoe UI",san
 </head>
 <body>
 <main class="stage">
-<section class="phone" aria-label="نمونهٔ تعاملی داشبورد درمانگر">
+<section class="phone" aria-label="نمونه تعاملی داشبورد درمانگر">
 <header class="sbar"><b>۱۴:۱۰</b><span class="sb-i"><i></i><i></i></span></header>
 <div class="screen" id="screen"></div>
 <nav class="dock" id="dock" aria-label="ناوبری اصلی"></nav>
@@ -218,7 +218,7 @@ let MISS=[
 {stu:'نیکا احمدی',d:'امروز',t:'۱۰:۳۰ امروز — نیکا احمدی'},
 {stu:'آرتین رضایی',d:'۸ آذر',t:'یکشنبه ۸ آذر — آرتین رضایی، ۱۶:۰۰'},
 {stu:'ماهان شریفی',d:'۷ آذر',t:'شنبه ۷ آذر — ماهان شریفی، ۱۱:۰۰'}];
-let SURV=[{n:'پارسا کریمی',f:'پرسشنامهٔ پیگیری خانواده',s:'ارسال ۳ آذر',rem:1},{n:'ماهان شریفی',f:'شاخص تأثیر درمان بر خانواده',s:'ارسال ۷ آذر',rem:1}];
+let SURV=[{n:'پارسا کریمی',f:'پرسشنامه پیگیری خانواده',s:'ارسال ۳ آذر',rem:1},{n:'ماهان شریفی',f:'شاخص تأثیر درمان بر خانواده',s:'ارسال ۷ آذر',rem:1}];
 const EXS=[
 {t:'مسیر موزاییکی',d:'تنظیم حسی',meta:'۴–۷ سال · ۱۰ دقیقه'},
 {t:'دستور دو مرحله‌ای',d:'درک شنیداری',meta:'۵–۹ سال · ۸ دقیقه'},
@@ -237,40 +237,40 @@ const sessOf=n=>SESS.find(x=>x.stu===n);
 const av=n=>`<span class="av">${n[0]}</span>`;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function lineDots(n){const s=STU[n],a=sessOf(n);const t=a?(a.state==='done'?(a.report?'ok':'warn'):'plan'):'plan';return[...s.past.slice(-2).map(p=>p.ok?'ok':'warn'),t].map(d=>`<i class="ld ld-${d}"></i>`).join('')}
-function caseRow(n,extra){const s=STU[n];return`<button class="case-r" data-act="stu-open" data-n="${n}">${av(n)}<span class="cr-b"><b>${n}</b><span>${extra||`${s.age} · ${s.tag} · جلسهٔ ${fa(s.done)} از ${fa(s.total)}`}</span></span><span class="cr-dots">${lineDots(n)}</span><span class="chev">${ic('chev',15)}</span></button>`}
+function caseRow(n,extra){const s=STU[n];return`<button class="case-r" data-act="stu-open" data-n="${n}">${av(n)}<span class="cr-b"><b>${n}</b><span>${extra||`${s.age} · ${s.tag} · جلسه ${fa(s.done)} از ${fa(s.total)}`}</span></span><span class="cr-dots">${lineDots(n)}</span><span class="chev">${ic('chev',15)}</span></button>`}
 function renderHome(){
 const done=SESS.filter(s=>s.state==='done').length,left=SESS.length-done,next=SESS.find(s=>s.state==='next');
-const tl=SESS.map(s=>`<button class="tl-i is-${s.state==='next'?'next':s.state==='plan'?'plan':s.report?'done':'warn'}" data-act="sess" data-id="${s.id}" aria-label="جلسهٔ ${s.t} ${s.stu}"><span class="tl-d"><span class="tl-dot"></span></span><span class="tl-t">${s.t}</span></button>`).join('');
-const repTile=MISS.length?`<div class="tile t-rep" data-act="miss-open" role="button" tabindex="0"><span class="tt-l">${ic('pen',13)} گزارش‌های مانده</span><b class="tn">${fa(MISS.length)}</b><span class="ts">جلسهٔ برگزارشده بدون گزارش</span><ul>${MISS.slice(0,2).map(m=>`<li>${m.t}</li>`).join('')}${MISS.length>2?`<li>+ ${fa(MISS.length-2)} مورد دیگر</li>`:''}</ul><span class="tf">ثبت گزارش = امتیاز ${ic('chev',12)}</span></div>`:`<div class="tile t-rep" style="background:var(--ok-soft);border-color:#cfe6d6" data-act="miss-open"><span class="tt-l" style="color:var(--ok)">${ic('check',13)} گزارش‌ها کامل است</span><b class="tn" style="color:var(--ok)">${fa(0)}</b><span class="ts">جلسهٔ برگزارشده بدون گزارش</span><span class="tf" style="color:var(--ok)">عالی بود ${ic('chev',12)}</span></div>`;
+const tl=SESS.map(s=>`<button class="tl-i is-${s.state==='next'?'next':s.state==='plan'?'plan':s.report?'done':'warn'}" data-act="sess" data-id="${s.id}" aria-label="جلسه ${s.t} ${s.stu}"><span class="tl-d"><span class="tl-dot"></span></span><span class="tl-t">${s.t}</span></button>`).join('');
+const repTile=MISS.length?`<div class="tile t-rep" data-act="miss-open" role="button" tabindex="0"><span class="tt-l">${ic('pen',13)} گزارش‌های مانده</span><b class="tn">${fa(MISS.length)}</b><span class="ts">جلسه برگزارشده بدون گزارش</span><ul>${MISS.slice(0,2).map(m=>`<li>${m.t}</li>`).join('')}${MISS.length>2?`<li>+ ${fa(MISS.length-2)} مورد دیگر</li>`:''}</ul><span class="tf">ثبت گزارش = امتیاز ${ic('chev',12)}</span></div>`:`<div class="tile t-rep" style="background:var(--ok-soft);border-color:#cfe6d6" data-act="miss-open"><span class="tt-l" style="color:var(--ok)">${ic('check',13)} گزارش‌ها کامل است</span><b class="tn" style="color:var(--ok)">${fa(0)}</b><span class="ts">جلسه برگزارشده بدون گزارش</span><span class="tf" style="color:var(--ok)">عالی بود ${ic('chev',12)}</span></div>`;
 $('#screen').innerHTML=`
 <header class="hh"><div><b>سلام، سمیرا</b><span>کاردرمانگر · مرکز جامع توان‌بخشی کودک</span></div><div class="hh-l"><span class="hh-date">${DATE}</span><button class="hh-bell" data-act="fam-open" aria-label="خانواده‌ها">${ic('bell',16)}<i></i></button></div></header>
 <div class="bento">
 <div class="tile t-hero">
 <div class="th-top"><b>امروزِ درمانگر</b><span>۱۴:۱۰</span></div>
-<div class="th-n"><b>${fa(SESS.length)}</b><span>جلسهٔ امروز</span><span class="th-c">${fa(left)} مانده</span></div>
+<div class="th-n"><b>${fa(SESS.length)}</b><span>جلسه امروز</span><span class="th-c">${fa(left)} مانده</span></div>
 <div class="tl">${tl}</div>
 <button class="ns" data-act="sess" data-id="${next.id}"><span class="ns-time">${next.t}</span><span class="ns-b"><b>${next.stu}</b><span>${next.type} · ${fa(next.dur)} دقیقه</span></span><span class="ns-go">ورود</span></button>
 </div>
 ${repTile}
 <div class="tile t-att" data-act="att-open" role="button" tabindex="0"><span class="ic-b">${ic('user',17)}</span><span class="t-b"><b>حضور من</b><span>ثبت‌شده ${ME_ATT.at}</span></span><span class="chip ${ME_ATT.st==='حاضر'?'chip--ok':'chip--warn'}">${ME_ATT.st}</span></div>
-<div class="tile t-bank" data-act="bank-go" role="button" tabindex="0"><span class="ic-b">${ic('grid',17)}</span><span class="t-b"><b>کارت‌های آمادهٔ تمرین</b><span>${fa(EXS.length)} کارت برای ارسال تکلیف به خانواده‌ها</span></span><span class="btn-p">باز کردن</span></div>
-<div class="tile t-case"><div class="t-head"><b>پرونده‌های در جریان</b><span class="chip chip--teal">${fa(6)} پروندهٔ فعال</span></div>${Object.keys(STU).map(n=>caseRow(n)).join('')}</div>
-<div class="tile t-fam" data-act="fam-open" role="button" tabindex="0"><span class="tt-l">${ic('bell',13)} خانواده‌ها</span><b class="tn" style="font-size:24px">${fa(SURV.filter(s=>s.rem).length)}</b><span class="ts">پاسخ پرسشنامهٔ منتظر</span><ul>${SURV.map(s=>`<li>${s.n}<span>${s.rem?s.s:'پاسخ رسید'}</span></li>`).join('')}</ul><span class="chip chip--warn">یادآور بفرست</span></div>
-<div class="tile t-score" data-act="score-open" role="button" tabindex="0"><span class="tt-l" style="color:var(--teal-deep)">${ic('chart',13)} امتیاز من</span><b class="tn">${fa(SCORE.n)}</b><span class="ts">رتبهٔ ${SCORE.rank} مرکز · آذر</span><span class="bar"><i style="width:${SCORE.n}%"></i></span><span class="ts" style="margin-top:6px">از ۱۰۰ امتیاز</span></div>
+<div class="tile t-bank" data-act="bank-go" role="button" tabindex="0"><span class="ic-b">${ic('grid',17)}</span><span class="t-b"><b>کارت‌های آماده تمرین</b><span>${fa(EXS.length)} کارت برای ارسال تکلیف به خانواده‌ها</span></span><span class="btn-p">باز کردن</span></div>
+<div class="tile t-case"><div class="t-head"><b>پرونده‌های در جریان</b><span class="chip chip--teal">${fa(6)} پرونده فعال</span></div>${Object.keys(STU).map(n=>caseRow(n)).join('')}</div>
+<div class="tile t-fam" data-act="fam-open" role="button" tabindex="0"><span class="tt-l">${ic('bell',13)} خانواده‌ها</span><b class="tn" style="font-size:24px">${fa(SURV.filter(s=>s.rem).length)}</b><span class="ts">پاسخ پرسشنامه منتظر</span><ul>${SURV.map(s=>`<li>${s.n}<span>${s.rem?s.s:'پاسخ رسید'}</span></li>`).join('')}</ul><span class="chip chip--warn">یادآور بفرست</span></div>
+<div class="tile t-score" data-act="score-open" role="button" tabindex="0"><span class="tt-l" style="color:var(--teal-deep)">${ic('chart',13)} امتیاز من</span><b class="tn">${fa(SCORE.n)}</b><span class="ts">رتبه ${SCORE.rank} مرکز · آذر</span><span class="bar"><i style="width:${SCORE.n}%"></i></span><span class="ts" style="margin-top:6px">از ۱۰۰ امتیاز</span></div>
 </div>`;
 $('#screen').scrollTop=0}
 function renderFiles(){
 $('#screen').innerHTML=`<div class="ph"><b>پرونده‌های من</b><span>هر خط، وضعیت جلسات همان کودک است — بزن تا خطِ کامل باز شود</span></div>
-<div class="strip">${fa(6)} پروندهٔ فعال · ${fa(SESS.length)} جلسهٔ امروز · بعدی ۱۵:۰۰ هستی نوری</div>
+<div class="strip">${fa(6)} پرونده فعال · ${fa(SESS.length)} جلسه امروز · بعدی ۱۵:۰۰ هستی نوری</div>
 <div class="card" style="padding-block:var(--sp-2)">${Object.keys(STU).map(n=>caseRow(n)).join('')}</div>`;
 $('#screen').scrollTop=0}
 function renderEx(){
 $('#screen').innerHTML=`<div class="ph"><b>بانک تمرین‌ها</b><span>کارت‌های آماده — برای هر کودک از همین‌جا تکلیف بفرست</span></div>
-<div class="strip">تمرین ارسال‌شده این ماه: ${fa(9)} · تمرین‌ها با جلسهٔ کودک ثبت می‌شود</div>
+<div class="strip">تمرین ارسال‌شده این ماه: ${fa(9)} · تمرین‌ها با جلسه کودک ثبت می‌شود</div>
 <div class="card" style="padding-block:var(--sp-1)">${EXS.map((e,i)=>`<div class="ex-r">${av(e.t)}<span class="cr-b"><b>${e.t}</b><span>${e.meta}</span><i class="tag">${e.d}</i></span><button class="btn-p" data-act="stu-pick" data-ex="${i}">${ic('send',13)} ارسال</button></div>`).join('')}</div>`;
 $('#screen').scrollTop=0}
 function renderStats(){
-const W=['۵ هفته','۴ هفته','۳ هفته','۲ هفته','هفتهٔ قبل','این هفته'];
+const W=['۵ هفته','۴ هفته','۳ هفته','۲ هفته','هفته قبل','این هفته'];
 $('#screen').innerHTML=`<div class="ph"><b>آمار من — آذر ۱۴۰۵</b><span>همان اعدادی که در تابلوی پیشرفت مرکز می‌بینی</span></div>
 <div class="card"><h3>عملکرد ماه</h3>
 <div class="st-r"><span class="lb">جلسات برنامه‌ریزی‌شده</span><span class="bar"><i style="width:100%"></i></span><span class="vl">${fa(STATS.plan)}</span></div>
@@ -280,7 +280,7 @@ $('#screen').innerHTML=`<div class="ph"><b>آمار من — آذر ۱۴۰۵</b>
 <div class="st-r"><span class="lb">حضور خانواده‌ها</span><span class="bar"><i style="width:${STATS.attRate}%"></i></span><span class="vl">${fa(STATS.attRate)}٪</span></div>
 <div class="wb">${STATS.weeks.map(w=>`<i style="height:${Math.round(w/6*100)}%"></i>`).join('')}</div>
 <div class="wb-l">${W.map(w=>`<span>${w}</span>`).join('')}</div></div>
-<div class="card" style="display:flex;align-items:center;gap:12px"><span class="av" style="width:42px;height:42px">${ic('chart',20)}</span><span class="cr-b"><b>امتیاز ${fa(SCORE.n)} — رتبهٔ ${SCORE.rank} از ${fa(5)} همکار</b><span>گزارش جلسه و حضور خانواده‌ها امتیاز می‌گیرد</span></span><button class="btn-s" data-act="score-open">تابلو</button></div>`;
+<div class="card" style="display:flex;align-items:center;gap:12px"><span class="av" style="width:42px;height:42px">${ic('chart',20)}</span><span class="cr-b"><b>امتیاز ${fa(SCORE.n)} — رتبه ${SCORE.rank} از ${fa(5)} همکار</b><span>گزارش جلسه و حضور خانواده‌ها امتیاز می‌گیرد</span></span><button class="btn-s" data-act="score-open">تابلو</button></div>`;
 $('#screen').scrollTop=0}
 function renderDock(){$('#dock').innerHTML=DOCK.map(d=>`<button class="dock-b ${cur===d.k?'on':''}" data-dock="${d.k}" aria-pressed="${cur===d.k}">${ic(d.icon,19)}<span>${d.label}</span></button>`).join('')}
 function go(k){cur=k;renderDock();({home:renderHome,files:renderFiles,ex:renderEx,stats:renderStats})[k]()}
@@ -288,19 +288,19 @@ function openSheet(v){sheetView=v;$('#layer').hidden=false;drawSheet()}
 function closeSheet(){sheetView=null;$('#layer').hidden=true}
 function drawSheet(){const v=sheetView;if(!v)return;const el=$('#sheet');
 if(v.type==='sess'){const s=SESS.find(x=>x.id===v.id);const attChips=['حاضر','تأخیر','غایب'].map(a=>`<button class="chip ${s.att===a?'chip--teal on':'chip--mut'}" data-act="att2" data-id="${s.id}" data-v="${a}">${a}</button>`).join('');
-el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>جلسهٔ ${s.t} — ${s.stu}<span>${s.type} · ${fa(s.dur)} دقیقه · ${DATE}</span></b><button class="sh-x" data-act="close" aria-label="بستن">${ic('x',15)}</button></div>
-<div class="sh-row">${av(s.stu)}<span class="cr-b"><b>حضور و غیاب</b><span>${s.state==='done'?'ثبت‌شده — قابل اصلاح':'برای جلسهٔ امروز ثبت کن'}</span></span></div><div class="att-chips">${attChips}</div>
-${s.state==='done'?(s.report?'<div class="sh-row" style="color:var(--ok)"><span class="cr-b"><b>گزارش جلسه ثبت شده ✓</b><span>روی خط جلسات کودک نشسته</span></span></div>':`<div class="sh-row"><span class="cr-b"><b>گزارش جلسه ثبت نشده</b><span>۲ دقیقه وقت می‌برد؛ هم امتیاز است هم سند بالینی</span></span></div><div class="rform" hidden><textarea placeholder="خلاصهٔ جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===s.stu&&m.d==='امروز')}">ثبت گزارش</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form">${ic('pen',14)} نوشتن گزارش</button>`):''}
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>جلسه ${s.t} — ${s.stu}<span>${s.type} · ${fa(s.dur)} دقیقه · ${DATE}</span></b><button class="sh-x" data-act="close" aria-label="بستن">${ic('x',15)}</button></div>
+<div class="sh-row">${av(s.stu)}<span class="cr-b"><b>حضور و غیاب</b><span>${s.state==='done'?'ثبت‌شده — قابل اصلاح':'برای جلسه امروز ثبت کن'}</span></span></div><div class="att-chips">${attChips}</div>
+${s.state==='done'?(s.report?'<div class="sh-row" style="color:var(--ok)"><span class="cr-b"><b>گزارش جلسه ثبت شده ✓</b><span>روی خط جلسات کودک نشسته</span></span></div>':`<div class="sh-row"><span class="cr-b"><b>گزارش جلسه ثبت نشده</b><span>۲ دقیقه وقت می‌برد؛ هم امتیاز است هم سند بالینی</span></span></div><div class="rform" hidden><textarea placeholder="خلاصه جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===s.stu&&m.d==='امروز')}">ثبت گزارش</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form">${ic('pen',14)} نوشتن گزارش</button>`):''}
 <div class="sh-acts"><button class="btn-o" data-act="ex-pick" data-n="${s.stu}">${ic('send',14)} ارسال تکلیف برای این کودک</button></div>`}
 else if(v.type==='stu'){const n=v.n,s=STU[n],a=sessOf(n);
-const pnode=(p,i)=>`<button class="nd nd-${p.ok?'ok':'warn'}" data-act="node"><span class="nd-dot"></span><span class="nd-b"><b>${p.d}</b><span>${p.ok?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'}</span></span>${ic('chev',13)}</button><div class="nd-x" hidden><span>حضور: ${p.att} · جلسهٔ ${fa(45)} دقیقه‌ای · حوزهٔ ${s.area}</span>${p.ok?'':`<div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d===p.d)}">ثبت گزارش این جلسه</button></div>`}</div>`;
-const tNode=a?`<button class="nd nd-now"><span class="nd-dot"></span><span class="nd-b"><b>امروز — ${a.t}</b><span>${a.state==='done'?(a.report?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'):'برنامه‌ریزی‌شده · در انتظار حضور'}</span></span></button>${a.state==='done'&&!a.report?`<div class="nd-x"><div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d==='امروز')}">ثبت گزارش جلسهٔ امروز</button></div></div>`:''}${a.state!=='done'?`<div class="nd-x" style="margin-top:6px"><span>قبل از جلسه می‌توانی تکلیف امروز را برای خانواده بفرستی</span><div class="sh-acts" style="margin:0"><button class="btn-s" data-act="ex-pick" data-n="${n}">${ic('send',13)} ارسال تکلیف</button></div></div>`:''}`:'<div class="empty" style="padding:8px">امروز جلسه‌ای ندارد</div>';
+const pnode=(p,i)=>`<button class="nd nd-${p.ok?'ok':'warn'}" data-act="node"><span class="nd-dot"></span><span class="nd-b"><b>${p.d}</b><span>${p.ok?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'}</span></span>${ic('chev',13)}</button><div class="nd-x" hidden><span>حضور: ${p.att} · جلسه ${fa(45)} دقیقه‌ای · حوزه ${s.area}</span>${p.ok?'':`<div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d===p.d)}">ثبت گزارش این جلسه</button></div>`}</div>`;
+const tNode=a?`<button class="nd nd-now"><span class="nd-dot"></span><span class="nd-b"><b>امروز — ${a.t}</b><span>${a.state==='done'?(a.report?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'):'برنامه‌ریزی‌شده · در انتظار حضور'}</span></span></button>${a.state==='done'&&!a.report?`<div class="nd-x"><div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d==='امروز')}">ثبت گزارش جلسه امروز</button></div></div>`:''}${a.state!=='done'?`<div class="nd-x" style="margin-top:6px"><span>قبل از جلسه می‌توانی تکلیف امروز را برای خانواده بفرستی</span><div class="sh-acts" style="margin:0"><button class="btn-s" data-act="ex-pick" data-n="${n}">${ic('send',13)} ارسال تکلیف</button></div></div>`:''}`:'<div class="empty" style="padding:8px">امروز جلسه‌ای ندارد</div>';
 const fnode=s.fut.map(f=>`<div class="nd nd-plan"><span class="nd-dot"></span><span class="nd-b"><b>${f}</b><span>برنامه‌ریزی‌شده · ${sessOf(n).type}</span></span></div>`).join('');
-el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>${n}<span>${s.age} · ${s.tag} · مسیر ${s.area} — جلسهٔ ${fa(s.done)} از ${fa(s.total)}</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>${n}<span>${s.age} · ${s.tag} · مسیر ${s.area} — جلسه ${fa(s.done)} از ${fa(s.total)}</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>
 <div class="prog"><span class="bar"><i style="width:${Math.round(s.done/s.total*100)}%"></i></span><b>${Math.round(s.done/s.total*100)}٪</b></div>
 <div class="tlv"><span class="tlv-h">گذشته</span>${s.past.map(pnode).join('')}<span class="tlv-h">امروز</span>${tNode}<span class="tlv-h">آینده</span>${fnode}</div>
 <div class="sh-acts"><button class="btn-o" data-act="ex-pick" data-n="${n}">${ic('send',14)} ارسال تکلیف</button></div>`}
-else if(v.type==='miss'){el.innerHTML=MISS.length?`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده<span>جلسه‌های برگزارشده‌ای که سند بالینی ندارند</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${MISS.map((m,i)=>`<div class="sh-row">${av(m.stu)}<span class="cr-b"><b>${m.t}</b><span>${m.d==='امروز'?'جلسهٔ امروز':'جلسهٔ همین هفته'}</span></span></div><div class="rform" hidden><textarea placeholder="خلاصهٔ جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${i}">ثبت گزارش</button><button class="btn-s" data-act="noop">بعداً</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form" data-i="${i}">${ic('pen',14)} نوشتن گزارش</button></div>`).join('')}`:`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده</b><button class="sh-x" data-act="close">${ic('x',15)}</button></div><div class="empty"><b>همه‌چیز ثبت شد ✓</b>گزارش هیچ جلسه‌ای عقب نیفتاده</div>`}
+else if(v.type==='miss'){el.innerHTML=MISS.length?`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده<span>جلسه‌های برگزارشده‌ای که سند بالینی ندارند</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${MISS.map((m,i)=>`<div class="sh-row">${av(m.stu)}<span class="cr-b"><b>${m.t}</b><span>${m.d==='امروز'?'جلسه امروز':'جلسه همین هفته'}</span></span></div><div class="rform" hidden><textarea placeholder="خلاصه جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${i}">ثبت گزارش</button><button class="btn-s" data-act="noop">بعداً</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form" data-i="${i}">${ic('pen',14)} نوشتن گزارش</button></div>`).join('')}`:`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده</b><button class="sh-x" data-act="close">${ic('x',15)}</button></div><div class="empty"><b>همه‌چیز ثبت شد ✓</b>گزارش هیچ جلسه‌ای عقب نیفتاده</div>`}
 else if(v.type==='att'){const opts=['حاضر','تأخیر','مرخصی'];
 el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>حضور من — ${DATE}<span>وضعیت فعلی: ${ME_ATT.st} (${ME_ATT.at})</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div><div class="att-chips">${opts.map(o=>`<button class="chip ${ME_ATT.st===o?'chip--teal on':'chip--mut'}" data-act="att-me" data-v="${o}">${o}</button>`).join('')}</div><div class="sh-acts"><button class="btn-p" data-act="att-save">ثبت</button></div>`}
 else if(v.type==='fam'){el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>پرسشنامه‌های خانواده<span>پاسخ‌ها مستقیم روی خط جلسات کودک می‌نشیند</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${SURV.map((s,i)=>`<div class="sh-row">${av(s.n)}<span class="cr-b"><b>${s.f}</b><span>برای ${s.n} · ${s.s}</span></span><span class="chip ${s.rem?'chip--warn':'chip--ok'}">${s.rem?'در انتظار':'رسید'}</span></div>${s.rem?`<div class="sh-acts"><button class="btn-o" data-act="fam-remind" data-i="${i}">${ic('bell',13)} یادآور به خانواده</button></div>`:''}`).join('')}`}
@@ -322,15 +322,15 @@ sess:b=>openSheet({type:'sess',id:b.dataset.id}),
 'stu-open':b=>openSheet({type:'stu',n:b.dataset.n}),
 node:b=>{const x=b.nextElementSibling;if(x)x.hidden=!x.hidden},
 'rep-form':b=>{const f=b.parentElement.previousElementSibling;if(f){f.hidden=false;f.querySelector('textarea')?.focus()}},
-'rep-save':b=>{const i=+b.dataset.key;if(i<0){toast('این گزارش قبلاً ثبت شده');return}const box=b.closest('.rform'),txt=box?.querySelector('textarea')?.value.trim()||'';if(txt.length<8){toast('چند خط دربارهٔ جلسه بنویس');return}const m=MISS[i];const s=m.d==='امروز'&&sessOf(m.stu);if(s)s.report=true;const p=STU[m.stu]?.past.find(p=>p.d===m.d);if(p)p.ok=1;MISS.splice(i,1);toast(`گزارش جلسهٔ ${m.stu} ثبت شد`);afterMutation()},
+'rep-save':b=>{const i=+b.dataset.key;if(i<0){toast('این گزارش قبلاً ثبت شده');return}const box=b.closest('.rform'),txt=box?.querySelector('textarea')?.value.trim()||'';if(txt.length<8){toast('چند خط درباره جلسه بنویس');return}const m=MISS[i];const s=m.d==='امروز'&&sessOf(m.stu);if(s)s.report=true;const p=STU[m.stu]?.past.find(p=>p.d===m.d);if(p)p.ok=1;MISS.splice(i,1);toast(`گزارش جلسه ${m.stu} ثبت شد`);afterMutation()},
 'att2':b=>{const s=SESS.find(x=>x.id===b.dataset.id);s.att=b.dataset.v;toast(`حضور ${s.stu} ثبت شد: ${s.att}`);afterMutation()},
 'att-me':b=>{ME_ATT={st:b.dataset.v,at:'۱۴:۱۰'};drawSheet()},
 'att-save':()=>{closeSheet();toast(`حضور شما ثبت شد: ${ME_ATT.st}`);if(cur==='home')renderHome()},
 'bank-go':()=>go('ex'),
 'ex-pick':b=>openSheet({type:'expick',n:b.dataset.n}),
 'stu-pick':b=>openSheet({type:'stupick',ex:+b.dataset.ex}),
-'ex-send':b=>{const e=EXS[+b.dataset.ex];closeSheet();toast(`«${e.t}» برای خانوادهٔ ${b.dataset.n} ارسال شد`)},
-'fam-remind':b=>{const s=SURV[+b.dataset.i];s.rem=0;toast(`یادآور «${s.f}» برای خانوادهٔ ${s.n} فرستاده شد`);afterMutation()}};
+'ex-send':b=>{const e=EXS[+b.dataset.ex];closeSheet();toast(`«${e.t}» برای خانواده ${b.dataset.n} ارسال شد`)},
+'fam-remind':b=>{const s=SURV[+b.dataset.i];s.rem=0;toast(`یادآور «${s.f}» برای خانواده ${s.n} فرستاده شد`);afterMutation()}};
 $('#screen').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b)});
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b)});
 $('#backdrop').addEventListener('click',closeSheet);

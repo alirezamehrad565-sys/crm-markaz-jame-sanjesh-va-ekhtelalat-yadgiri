@@ -53,7 +53,7 @@ describe('بانک تمرین: پنل، فایل، برچسب، لینک خان�
     });
   });
 
-  it('meta: دسته‌های برچسب seed و ذخیرهٔ d1', async () => {
+  it('meta: دسته‌های برچسب seed و ذخیره d1', async () => {
     const res = await manager.get('/api/exercises/meta');
     expect(res.status).toBe(200);
     const data = (res.body as { data: { storage: string; categories: { disorder: unknown[]; grade: unknown[] } } }).data;
@@ -119,13 +119,13 @@ describe('بانک تمرین: پنل، فایل، برچسب، لینک خان�
 
   it('ویرایش: عنوان/انتشار/برچسب‌ها (پیش‌نویس = از فهرست published حذف)', async () => {
     const patch = await manager.patch(`/api/exercises/${exerciseId}`, {
-      title: 'تمرین حروف نقطه‌دار — نسخهٔ ۲',
+      title: 'تمرین حروف نقطه‌دار — نسخه ۲',
       published: false,
       tag_ids: [TAG_DISORDER_1]
     });
     expect(patch.status).toBe(200);
     const ex = (patch.body as { data: { title: string; published: boolean; tags: { id: string }[] } }).data;
-    expect(ex.title).toContain('نسخهٔ ۲');
+    expect(ex.title).toContain('نسخه ۲');
     expect(ex.published).toBe(false);
     expect(ex.tags).toHaveLength(1);
 
@@ -155,7 +155,7 @@ describe('بانک تمرین: پنل، فایل، برچسب، لینک خان�
     expect(raw.status).toBe(401);
   });
 
-  it('لینک امضاشدهٔ خانواده: معتبر ۲۰۰ / دستکاری‌شده ۴۰۴ / غیرمنتشر ۴۰۴', async () => {
+  it('لینک امضاشده خانواده: معتبر ۲۰۰ / دستکاری‌شده ۴۰۴ / غیرمنتشر ۴۰۴', async () => {
     const token = await directService.mintDownloadToken(exerciseId);
 
     const ok = await A.app.request(`/public/exercise-files/${exerciseId}?token=${token}`, {}, A.env as never);
@@ -340,7 +340,7 @@ describe('بانک تمرین: مالکیت (owner_staff_id بسته + reassign 
   });
 });
 
-describe('بانک تمرین: هم‌ساز تمرین (co_created_by — سازندهٔ دوم)', () => {
+describe('بانک تمرین: هم‌ساز تمرین (co_created_by — سازنده دوم)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let therapist: Api;
@@ -400,7 +400,7 @@ describe('بانک تمرین: هم‌ساز تمرین (co_created_by — سا�
     expect(body.coCreatedBy).toBeNull();
   });
 
-  it('هم‌ساز نباید خودِ سازندهٔ فعلی باشد (ویرایش) — ۴۰۰', async () => {
+  it('هم‌ساز نباید خودِ سازنده فعلی باشد (ویرایش) — ۴۰۰', async () => {
     const res = await therapist.post('/api/exercises', { title: 'دقت و تمرکز — مازید', format: 'game' });
     const ex = (res.body as { data: { id: string } }).data;
     const patch = await therapist.patch(`/api/exercises/${ex.id}`, { co_created_by: ALI_ID });
@@ -408,7 +408,7 @@ describe('بانک تمرین: هم‌ساز تمرین (co_created_by — سا�
   });
 });
 
-describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیلتر و شمارنده', () => {
+describe('درخت هدف کتابخانه کارت () — پیوند، فیلتر و شمارنده', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let focusId = '';
@@ -420,7 +420,7 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
 
   it('ساخت کارت با پیوند هدف (حوزه + مهارت) — focus مرتب و در رکورد برمی‌گردد', async () => {
     const res = await manager.post('/api/exercises', {
-      title: 'ماز عدد — حافظهٔ فعال',
+      title: 'ماز عدد — حافظه فعال',
       format: 'game',
       focus: ['ef_inhibition', 'memory_working', 'memory']
     });
@@ -471,12 +471,12 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
 
     const touch = await manager.patch(`/api/exercises/${focusId}`, { focus: ['memory_working'], published: true });
     expect(touch.status).toBe(200);
-    const noTouch = await manager.patch(`/api/exercises/${focusId}`, { title: 'ماز عدد — حافظهٔ فعال (ویرایش عنوان)' });
+    const noTouch = await manager.patch(`/api/exercises/${focusId}`, { title: 'ماز عدد — حافظه فعال (ویرایش عنوان)' });
     expect(noTouch.status).toBe(200);
     expect((noTouch.body as { data: { focus: string[] } }).data.focus).toEqual(['memory_working']);
   });
 
-  it('meta درخت واحد و شمارنده را برمی‌گرداند — backfill برچسب «حافظهٔ فعال» از seed (: بدون کلیدهای legacy)', async () => {
+  it('meta درخت واحد و شمارنده را برمی‌گرداند — backfill برچسب «حافظه فعال» از seed (: بدون کلیدهای legacy)', async () => {
     const res = await manager.get('/api/exercises/meta');
     expect(res.status).toBe(200);
     const data = (res.body as { data: { taxonomyTree: { key: string; domains: unknown[] }[]; focusFacets: Record<string, number> } }).data;
@@ -499,7 +499,7 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
   });
 });
 
-describe('ستون اختلال‌ها () — خانواده، فیلتر اجتماع و شمارندهٔ distinct', () => {
+describe('ستون اختلال‌ها () — خانواده، فیلتر اجتماع و شمارنده distinct', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let dyslexiaCardId = '';
@@ -511,7 +511,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     manager = await asRole(A, 'manager');
   });
 
-  it('ساخت دو کارت با برچسب دو خانوادهٔ متفاوت (یادگیری / رفتار)', async () => {
+  it('ساخت دو کارت با برچسب دو خانواده متفاوت (یادگیری / رفتار)', async () => {
     const read = await manager.post('/api/exercises', {
       title: 'روخوانی واژه‌های دشوار — کارت اختلال',
       format: 'worksheet',
@@ -531,7 +531,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     oddCardId = (behavior.body as { data: { id: string } }).data.id;
   });
 
-  it('فیلتر disorder: کلید خانواده → همهٔ اعضا؛ شناسهٔ برچسب → خودش؛ اجتماع چند انتخاب', async () => {
+  it('فیلتر disorder: کلید خانواده → همه اعضا؛ شناسه برچسب → خودش؛ اجتماع چند انتخاب', async () => {
     const byFam = await manager.get('/api/exercises?disorder=fam_learning');
     const famItems = (byFam.body as { data: { items: { id: string }[] } }).data.items;
     expect(famItems.map((i) => i.id)).toContain(dyslexiaCardId);
@@ -554,7 +554,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     expect(unknown.status).toBe(200);
   });
 
-  it('meta: ستون اختلال‌ها در درخت واحد — خانواده‌ها با برچسب‌های seed و disorderFacets شمارندهٔ distinct', async () => {
+  it('meta: ستون اختلال‌ها در درخت واحد — خانواده‌ها با برچسب‌های seed و disorderFacets شمارنده distinct', async () => {
     const res = await manager.get('/api/exercises/meta');
     expect(res.status).toBe(200);
     const data = (res.body as { data: { taxonomyTree: { key: string; domains: { key: string; leaves: { key: string; fa: string; tagId?: string }[] }[] }[]; disorderFacets: Record<string, number> } }).data;
@@ -633,7 +633,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
   });
 });
 
-describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌مانده، «سایر پایه‌ها» و فیلتر', () => {
+describe('ستون پایه تحصیلی () — دو دوره باقی‌مانده، «سایر پایه‌ها» و فیلتر', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let primaryCardId = '';
@@ -646,9 +646,9 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     manager = await asRole(A, 'manager');
   });
 
-  it('ساخت دو کارت: برچسب دورهٔ دبستان (پنجم) و برچسب پایهٔ خارج دامنه', async () => {
+  it('ساخت دو کارت: برچسب دوره دبستان (پنجم) و برچسب پایه خارج دامنه', async () => {
     const primary = await manager.post('/api/exercises', {
-      title: 'روخوانی پایهٔ پنجم — کارت پایه',
+      title: 'روخوانی پایه پنجم — کارت پایه',
       format: 'worksheet',
       tag_ids: [TAG_DISORDER_1, TAG_GRADE_5],
       published: true
@@ -661,7 +661,7 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     otherTagId = (tag.body as { data: { id: string } }).data.id;
 
     const other = await manager.post('/api/exercises', {
-      title: 'راهنمای هنرستان — کارت پایهٔ خارج دامنه',
+      title: 'راهنمای هنرستان — کارت پایه خارج دامنه',
       format: 'instruction',
       tag_ids: [TAG_ODD, otherTagId],
       published: true
@@ -670,7 +670,7 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     otherCardId = (other.body as { data: { id: string } }).data.id;
   });
 
-  it('فیلتر grade: کلید دوره → اعضا؛ شناسهٔ برچسب → خودش؛ اجتماع؛ کلید دورهٔ حذف‌شده نادیده', async () => {
+  it('فیلتر grade: کلید دوره → اعضا؛ شناسه برچسب → خودش؛ اجتماع؛ کلید دوره حذف‌شده نادیده', async () => {
     const byBand = await manager.get('/api/exercises?grade=band_primary');
     const primaryItems = (byBand.body as { data: { items: { id: string }[] } }).data.items;
     expect(primaryItems.map((i) => i.id)).toContain(primaryCardId);

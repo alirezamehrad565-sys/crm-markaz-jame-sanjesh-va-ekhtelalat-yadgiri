@@ -1,6 +1,6 @@
 # ROADMAP — schulte
 
-منبع پورت (کپی اول): allenlee9486/schulte-table-trainer (MIT) + سنت گوربوف — بازی تازهٔ 1.27.122؛ e2e در پیش‌نویس
+منبع پورت (کپی اول): allenlee9486/schulte-table-trainer (MIT) + سنت گوربوف — بازی تازه 1.27.122؛ e2e در پیش‌نویس
 
 موج‌ها:
 - [ ] موج ۰: retire قدیمی‌ها (ارجاع: docs/games/retire-0145.md)

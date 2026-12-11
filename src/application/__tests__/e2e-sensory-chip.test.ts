@@ -15,7 +15,7 @@ const chipCount = (A: ReturnType<typeof createTestApp>): number =>
     `SELECT COUNT(*) AS c FROM case_events e JOIN case_event_types t ON t.id = e.event_type_id WHERE t.key = 'ce-sensory-chip-v1'`
   ).get() as { c: number }).c;
 
-describe('حلقهٔ چیپ غربالگری حسی — مسیر اختصاصی دوکلیکی (T9/)', () => {
+describe('حلقه چیپ غربالگری حسی — مسیر اختصاصی دوکلیکی (T9/)', () => {
   let A: ReturnType<typeof createTestApp>;
   let therapist: Api;
   let secretary: Api;
@@ -49,7 +49,7 @@ describe('حلقهٔ چیپ غربالگری حسی — مسیر اختصاصی 
     expect(ev.payload?.sound).toEqual({ value: 'حساسیت آزارنده', label: 'صدا (صوت)' });
     expect(ev.payload?.light.value).toBe('حساسیت جزئی');
     expect(ev.payload?.touch.value).toBe('بدون حساسیت');
-    expect(ev.payload?.chip_total).toEqual({ value: '3', label: 'نمرهٔ کل' });
+    expect(ev.payload?.chip_total).toEqual({ value: '3', label: 'نمره کل' });
     expect(ev.payload?.chip_band.value).toBe('حساسیت جزئی');
     expect(ev.payload?.fa_summary.value).toContain('حساسیت حسی: ۳ از ۶');
     expect(ev.summary).toContain('امتیاز: ۳ از ۶');
@@ -78,7 +78,7 @@ describe('حلقهٔ چیپ غربالگری حسی — مسیر اختصاصی 
     expect(chipCount(A)).toBe(2);
   });
 
-  it('لبه‌های باند — ۱ = «بدون نشان» (مشاهدهٔ جزئی منفرد) و ۲ = شروع «حساسیت جزئی»', async () => {
+  it('لبه‌های باند — ۱ = «بدون نشان» (مشاهده جزئی منفرد) و ۲ = شروع «حساسیت جزئی»', async () => {
     const one = await chip({ sound: 0, light: 0, touch: 1 });
     expect(one.status).toBe(201);
     expect(((one.body as { data: ChipEvent }).data).analysis?.band).toBe('بدون نشان');

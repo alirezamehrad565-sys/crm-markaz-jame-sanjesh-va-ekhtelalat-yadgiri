@@ -1,14 +1,14 @@
 /*
   آزمون موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳)
-  قرارداد: سنجهٔ زمانیِ «*_ms» بیرون بازه به‌جای ردِ کل بارنامهٔ arcade، امن نال می‌شود و
+  قرارداد: سنجه زمانیِ «*_ms» بیرون بازه به‌جای ردِ کل بارنامه arcade، امن نال می‌شود و
   ردپای ctx_rt_flag (یا sd_ctx_rt_flag) می‌گیرد؛ گزارش کامل نشست گم نمی‌شود.
-  چهار لایهٔ ادعا:
-  ۱) RT در بازه → نگهبان بی‌اثر (صفر مُهر، عین بارنامهٔ اصلی)؛
-  ۲) RT بیرون بازهٔ nullable → نال + مُهر، بارهٔ کامل می‌پذیرفته می‌شود؛
+  چهار لایه ادعا:
+  ۱) RT در بازه → نگهبان بی‌اثر (صفر مُهر، عین بارنامه اصلی)؛
+  ۲) RT بیرون بازه nullable → نال + مُهر، باره کامل می‌پذیرفته می‌شود؛
   ۳) کلید زمانیِ غیر-nullable بیرون بازه (c10) → نگهبان مداخله نمی‌کند و رفتار قبلی
      (ردِ بارنامه) بی‌تغییر می‌ماند — fail-closed پابرجا؛
   ۴) خرابی غیر-بازه‌ای (کلید اجباری غایب) → نگهبان وارد نمی‌شود؛
-  ۵) مُهر در شاخهٔ sd فقط با پیشوند sd_ctx_rt_flag زنده می‌ماند (عین قرارداد پیشوند موج ۱۷۷).
+  ۵) مُهر در شاخه sd فقط با پیشوند sd_ctx_rt_flag زنده می‌ماند (عین قرارداد پیشوند موج ۱۷۷).
 */
 import { describe, test, expect } from 'vitest';
 import { ArcadeResultReportSchema, sanitizeRtOutliers, stripServerOwnedMetrics, SERVER_OWNED_METRIC_KEYS } from '../domain/games/arcade-schema';
@@ -60,7 +60,7 @@ describe('RT نگهبان — sanitizeRtOutliers', () => {
     expect((out!.payload as { metrics: Record<string, unknown> }).metrics.srt_fastest_ms).toBeNull();
   });
 
-  test('دو سنجهٔ بیرون بازه در یک بارنامه: هر دو نال و هر دو مُهر می‌گیرند', () => {
+  test('دو سنجه بیرون بازه در یک بارنامه: هر دو نال و هر دو مُهر می‌گیرند', () => {
     const raw = {
       ...ALERTNESS_BASE,
       metrics: { ...ALERTNESS_BASE.metrics, srt_median_ms: 5000, srt_fastest_ms: 5 }
@@ -93,7 +93,7 @@ describe('RT نگهبان — sanitizeRtOutliers', () => {
     expect(() => ArcadeResultReportSchema.parse(raw)).toThrow();
   });
 
-  test('مُهر ctx_rt_flag در بازی خودی زنده می‌ماند و sd_ctx_rt_flag در شاخهٔ sd', () => {
+  test('مُهر ctx_rt_flag در بازی خودی زنده می‌ماند و sd_ctx_rt_flag در شاخه sd', () => {
     const ours = ArcadeResultReportSchema.parse({
       ...ALERTNESS_BASE,
       metrics: { ...ALERTNESS_BASE.metrics, ctx_rt_flag: 'srt_median_ms' }
@@ -145,7 +145,7 @@ describe('مُهرهای سرور-مالک — stripServerOwnedMetrics (موج �
     expect(metrics.srt_median_ms).toBe(620);
   });
 
-  test('بارنامهٔ بی‌metrics یا بیگانه — کم‌کار و بی‌آسیب', () => {
+  test('بارنامه بی‌metrics یا بیگانه — کم‌کار و بی‌آسیب', () => {
     const withoutMetrics: unknown = { schema_version: 1 };
     stripServerOwnedMetrics(withoutMetrics);
     expect((withoutMetrics as { metrics?: unknown }).metrics).toBeUndefined();

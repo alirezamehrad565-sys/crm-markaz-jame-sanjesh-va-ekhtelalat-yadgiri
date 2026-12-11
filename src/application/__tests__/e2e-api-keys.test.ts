@@ -14,7 +14,7 @@ function makeKeyToken(): string {
   return `ck_test_${tail}`;
 }
 
-describe('X-Api-Key — شاخهٔ کلید API (testing-004 — ۱.۲۷.۸۳)', () => {
+describe('X-Api-Key — شاخه کلید API (testing-004 — ۱.۲۷.۸۳)', () => {
   let A: ReturnType<typeof createTestApp>;
 
   beforeAll(() => {

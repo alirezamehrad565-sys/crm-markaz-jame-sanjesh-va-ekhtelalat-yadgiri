@@ -61,7 +61,7 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
   });
 
   it.skipIf(!inToday)(
-    'فهرست فقط جلسه‌های خودم را دارد و «تأخیر» هم بی‌گزارش حساب می‌شود — جلسهٔ مریم در صف علی نیست',
+    'فهرست فقط جلسه‌های خودم را دارد و «تأخیر» هم بی‌گزارش حساب می‌شود — جلسه مریم در صف علی نیست',
     async () => {
       const mine = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention'));
       expect(mine.missingNotes).toBe(baseline + 2);
@@ -83,7 +83,7 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
   );
 
   it.skipIf(!inToday)(
-    'پس از ذخیرهٔ یادداشت جلسه، مورد از صف می‌افتد و شمارندهٔ /me و /attention یکی می‌مانند',
+    'پس از ذخیره یادداشت جلسه، مورد از صف می‌افتد و شمارنده /me و /attention یکی می‌مانند',
     async () => {
       expect(
         (await ther.put(`/api/appointments/${aPresent}/students/${sMine1}/note`, { session_note: 'گزارش درجا', next_action: 'none' })).status

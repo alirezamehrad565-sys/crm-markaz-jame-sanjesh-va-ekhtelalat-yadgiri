@@ -19,7 +19,7 @@ describe('/ — auth & session (API واقعی)', () => {
     A = createTestApp();
   });
 
-  it('GET /health بدون auth — 200 با ok:true و نسخهٔ سامانه', async () => {
+  it('GET /health بدون auth — 200 با ok:true و نسخه سامانه', async () => {
     const api = new Api(A);
     const res = await api.get('/health');
     expect(res.status).toBe(200);
@@ -168,7 +168,7 @@ describe('/ — auth & session (API واقعی)', () => {
     expect(res.status).toBe(401);
   });
 
-  it('POST /api/auth/logout با توکن — 200 + رویداد ممیزی auth.logout (: حلقهٔ خروج بسته شد)', async () => {
+  it('POST /api/auth/logout با توکن — 200 + رویداد ممیزی auth.logout (: حلقه خروج بسته شد)', async () => {
     const api = await asRole(A, 'manager');
     const res = await api.post('/api/auth/logout');
     expect(res.status).toBe(200);
@@ -185,7 +185,7 @@ describe('/ — auth & session (API واقعی)', () => {
     expect((res.body as { error: string }).error).toBe('AUTH_ERROR');
   });
 
-  it('هدر Cache-Control: no-store روی همهٔ /api/*', async () => {
+  it('هدر Cache-Control: no-store روی همه /api/*', async () => {
     const api = await asRole(A, 'manager');
     const me = await api.get('/api/me');
     expect(me.cacheControl).toContain('no-store');
@@ -200,7 +200,7 @@ describe('/ — auth & session (API واقعی)', () => {
     expect((res.body as { error: string }).error).toBe('NOT_FOUND');
   });
 
-  it('بدنهٔ JSON خراب — 400 (نه 500)', async () => {
+  it('بدنه JSON خراب — 400 (نه 500)', async () => {
     const res = await A.app.request(
       '/api/auth/login',
       { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{invalid' },

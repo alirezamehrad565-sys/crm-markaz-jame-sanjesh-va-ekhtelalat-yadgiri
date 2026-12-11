@@ -7,14 +7,14 @@
     const audienceSel = isEdit ? new Set(Array.isArray(ex.audience) ? ex.audience : []) : new Set();
     const inp = (base, crExtra, edVal) => el('input', { ...base, ...(isEdit ? { value: edVal } : crExtra) });
     const area = (base, crExtra, edVal) => el('textarea', isEdit ? base : { ...base, ...crExtra }, ...(isEdit ? [edVal ?? ''] : []));
-    const title = inp({ class: 'input', maxlength: 150 }, { placeholder: 'مثلاً: تمرین حروف نقطه‌دار — پایهٔ دوم', 'aria-label': 'عنوان تمرین' }, ex?.title);
+    const title = inp({ class: 'input', maxlength: 150 }, { placeholder: 'مثلاً: تمرین حروف نقطه‌دار — پایه دوم', 'aria-label': 'عنوان تمرین' }, ex?.title);
     const desc = area({ class: 'textarea', rows: 3, maxlength: 2000 }, { placeholder: 'راهنمای اجرا برای خانواده (اختیاری — در پیام بات هم می‌آید)', 'aria-label': 'توضیح برای خانواده' }, ex?.description ?? '');
     const duration = inp({ class: 'input', type: 'number', min: '1', max: '600', placeholder: 'مثلاً ۱۵ — اختیاری' }, { 'aria-label': 'مدت تقریبی اجرا (دقیقه)' }, ex?.durationMinutes ?? '');
     const method = area({ class: 'textarea', rows: 5, maxlength: 4000, placeholder: 'مراحل اجرا را به ترتیب و با جمله‌های عملی بنویس.' }, { 'aria-label': 'روش اجرا' }, ex?.method ?? '');
     const materials = inp({ class: 'input', maxlength: 500, placeholder: 'مثلاً: کارت واژه، دفتر، مداد رنگی — اختیاری' }, { 'aria-label': 'وسایل مورد نیاز' }, ex?.materials ?? '');
     const easier = area({ class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.' }, { 'aria-label': 'ساده‌تر کردن تمرین' }, ex?.easier ?? '');
     const harder = area({ class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.' }, { 'aria-label': 'دشوارتر کردن تمرین' }, ex?.harder ?? '');
-    const execNote = area({ class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'اختیاری' }, { 'aria-label': 'نکتهٔ اجرایی' }, ex?.executionNote ?? '');
+    const execNote = area({ class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'اختیاری' }, { 'aria-label': 'نکته اجرایی' }, ex?.executionNote ?? '');
     const audienceChips = el('div', { class: 'exb-fmtchips', role: 'group', 'aria-label': 'مخاطب تمرین' },
       ...Object.entries(AUDIENCE_LABELS).map(([k, label]) =>
         el('button', {
@@ -82,7 +82,7 @@
     const visSel = el(
       'select',
       { class: 'select', 'aria-label': 'دید کارت' },
-      el('option', { value: 'public', selected: isEdit ? (ex.visibility !== 'private' ? 'selected' : undefined) : 'selected' }, 'عمومی — همهٔ همکاران'),
+      el('option', { value: 'public', selected: isEdit ? (ex.visibility !== 'private' ? 'selected' : undefined) : 'selected' }, 'عمومی — همه همکاران'),
       el('option', { value: 'private', selected: isEdit && ex.visibility === 'private' ? 'selected' : undefined }, 'خصوصی — فقط من و مدیر')
     );
     const myStaffId = session.user?.staffId ?? '';
@@ -116,9 +116,9 @@
       currentOwnerName = staffList.find((s) => s.id === ex.createdBy)?.fullName ?? 'نامشخص';
       creatorChip = el(
         'span',
-        { class: `staff-chip exb-owner ${hueClass(ex.createdBy)}`, title: `سازندهٔ فعلی: ${currentOwnerName}` },
+        { class: `staff-chip exb-owner ${hueClass(ex.createdBy)}`, title: `سازنده فعلی: ${currentOwnerName}` },
         hueDot(ex.createdBy, 9),
-        `سازندهٔ فعلی: ${currentOwnerName}`
+        `سازنده فعلی: ${currentOwnerName}`
       );
     }
     if (isEdit && isManager) {
@@ -149,7 +149,7 @@
             reason: reReason.value.trim() || undefined
           });
           if (res?.unchanged === true) {
-            toast('سازندهٔ تمرین از قبل همین شخص است', 'info');
+            toast('سازنده تمرین از قبل همین شخص است', 'info');
             reassignPanel.hidden = true;
             return;
           }
@@ -230,8 +230,8 @@
       dropzoneWrap.append(progressLine);
     }
     const taxSection = formSection(2, 'طبقه‌بندی کارت — درخت واحد', isEdit
-      ? 'هم‌زمان در چهار ستون: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی — انتخاب خانواده یعنی همهٔ برچسب‌های عضو'
-      : 'هم‌زمان در چهار ستون: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی — انتخاب خانواده یعنی همهٔ برچسب‌های عضو؛ کارتِ طبقه‌بندی‌شده در طرح درمان و پیکر هدفمند پیدا می‌شود', [
+      ? 'هم‌زمان در چهار ستون: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی — انتخاب خانواده یعنی همه برچسب‌های عضو'
+      : 'هم‌زمان در چهار ستون: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی — انتخاب خانواده یعنی همه برچسب‌های عضو؛ کارتِ طبقه‌بندی‌شده در طرح درمان و پیکر هدفمند پیدا می‌شود', [
       el('div', { class: 'field span-2' }, taxonomyPicker.el),
       el('div', { class: 'field span-2 exb-taxfree' }, el('div', { class: 'field__label' }, 'برچسب دلخواه — جستجوی سریع (عضو درخت نیست)'), freeTagPicker)
     ]);
@@ -241,7 +241,7 @@
       el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'روش اجرا (اختیاری)'), method),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'ساده‌تر کردن تمرین (اختیاری)'), easier),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دشوارتر کردن تمرین (اختیاری)'), harder),
-      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نکتهٔ اجرایی (اختیاری)'), execNote)
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نکته اجرایی (اختیاری)'), execNote)
     ];
     const bodyEl = el(
       'div',
@@ -252,11 +252,11 @@
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'نوع کارت (در طرح درمان)'), fmt),
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'انتشار'), pub),
             canOwn ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دید'), visSel) : null,
-            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازندهٔ دوم)'), coSel,
+            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازنده دوم)'), coSel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } },
-                'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین سازندهٔ اصلی و او نصف می‌شود')),
+                'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین سازنده اصلی و او نصف می‌شود')),
             el('div', { class: 'field span-2' },
-              el('label', { class: 'field__label' }, 'سازندهٔ کارت'),
+              el('label', { class: 'field__label' }, 'سازنده کارت'),
               el('div', { class: 'exb-ownerfield__row' }, creatorChip, reassignToggle),
               reassignPanel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } },
@@ -266,26 +266,26 @@
             el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'عنوان کارت', el('span', { class: 'req' }, ' *')), title,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'عنوان تمرین را کوتاه و مشخص بنویس — اگر خالی بماند، از نام اولین فایل پر می‌شود')),
             el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نوع کارت (در طرح درمان)'), fmtChips),
-            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سازندهٔ کارت — امتیاز به نام او'), ownerSel,
+            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سازنده کارت — امتیاز به نام او'), ownerSel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی دستگاه مشترک، نام واقعی سازنده را انتخاب کنید')),
-            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازندهٔ دوم)'), coSel,
+            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازنده دوم)'), coSel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین دو نفر نصف می‌شود')),
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دید'), visSel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'خصوصی: در بانک تمرین‌ها و انتخابگر فقط شما و مدیر می‌بینید؛ بات/خانواده هرگز'))
           ]),
       taxSection,
       formSection(3, 'محتوای تمرین', isEdit
-        ? 'لینک آنلاین، مخاطب و شناسنامهٔ اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند'
-        : 'فایل، لینک آنلاین، مخاطب و شناسنامهٔ اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند', [
+        ? 'لینک آنلاین، مخاطب و شناسنامه اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند'
+        : 'فایل، لینک آنلاین، مخاطب و شناسنامه اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند', [
         ...(isEdit ? [
           el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'لینک بازی/تمرین آنلاین (اختیاری)'), link,
-            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'لینک بازی روی سرویس بیرونی — در پیام بلهٔ خانواده و پروفایل با دکمهٔ بازی باز می‌شود — برای خالی‌کردن، خالی بگذارید')),
+            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'لینک بازی روی سرویس بیرونی — در پیام بله خانواده و پروفایل با دکمه بازی باز می‌شود — برای خالی‌کردن، خالی بگذارید')),
           el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده'), desc),
           el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'مخاطب تمرین (اختیاری)'), audienceChips)
         ] : [
           el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'فایل‌های تمرین (اختیاری — تصویر/PDF/سند، حداکثر ۱۰ فایل)'), dropzoneWrap),
           el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'لینک بازی/تمرین آنلاین (اختیاری)'), link,
-            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی کارت‌های بازی — در پیام بلهٔ خانواده و پروفایل با دکمهٔ بازی باز می‌شود')),
+            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی کارت‌های بازی — در پیام بله خانواده و پروفایل با دکمه بازی باز می‌شود')),
           el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده (اختیاری)'), desc),
           el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'مخاطب تمرین (اختیاری)'), audienceChips,
             el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'مخاطب را فقط در صورت تناسب واقعی انتخاب کن — بدون مقدار، فیلتر مخاطب نمایش داده نمی‌شود'))
@@ -346,7 +346,7 @@
               });
             } catch (err) {
               uploadFailed = true;
-              toastError(new Error(`کارت ثبت شد اما بارگذاری فایل‌ها ناموفق بود — از دکمهٔ «فایل‌ها» دوباره تلاش کنید (${err.message})`));
+              toastError(new Error(`کارت ثبت شد اما بارگذاری فایل‌ها ناموفق بود — از دکمه «فایل‌ها» دوباره تلاش کنید (${err.message})`));
             }
           }
           if (!uploadFailed) toast('کارت آماده ساخته شد', 'success');
@@ -362,7 +362,7 @@
       }
     }
     openModal({
-      title: isEdit ? 'ویرایش کارت آماده' : 'کارت آمادهٔ جدید',
+      title: isEdit ? 'ویرایش کارت آماده' : 'کارت آماده جدید',
       body: isEdit ? (close) => { closeEdit = close; return bodyEl; } : bodyEl,
       wide: true,
       actions: [

@@ -57,7 +57,7 @@ describe('مولد بانک ن‌پشت — قطعیت و شناسنامه (C5)'
     expect(JSON.stringify(NBACK_BANKS)).toBe(JSON.stringify(NBACK_BANKS));
   });
 
-  it('دو بانک دو باند سنی — شناسنامهٔ بسته به سبک بانک‌های موجود', () => {
+  it('دو بانک دو باند سنی — شناسنامه بسته به سبک بانک‌های موجود', () => {
     expect(NBACK_BANKS.map((b) => b.package_id)).toEqual(['nback1', 'nback2']);
     for (const bank of NBACK_BANKS) {
       expect(bank.version).toBe('1.0.0');
@@ -79,7 +79,7 @@ describe('مولد بانک ن‌پشت — قطعیت و شناسنامه (C5)'
     expect(NBACK_BANKS[1].body.age).toEqual({ min: 7, max: 12 });
   });
 
-  it('SQL سه‌گانهٔ رجیستری — فقط-افزودنی، بدون DELETE/DROP، با سنجه و هدف و بسته', () => {
+  it('SQL سه‌گانه رجیستری — فقط-افزودنی، بدون DELETE/DROP، با سنجه و هدف و بسته', () => {
     const sql = buildNbackSeedSql();
     expect(sql).toContain('INSERT OR IGNORE INTO game_metrics');
     expect(sql).toContain('INSERT OR REPLACE INTO game_goals');
@@ -101,7 +101,7 @@ describe('مولد بانک ن‌پشت — قطعیت و شناسنامه (C5)'
 });
 
 describe('قیدهای محرک بانک ن‌پشت (C5 — نسبت همسان، lure، پیاپی، توزیع، پنجره)', () => {
-  it('ساختار هر سطح: سه زنجیرهٔ هم‌طول با rot_start فقط بر سر زنجیره + سه آیتم تمرین', () => {
+  it('ساختار هر سطح: سه زنجیره هم‌طول با rot_start فقط بر سر زنجیره + سه آیتم تمرین', () => {
     for (const bank of NBACK_BANKS) {
       for (const level of LEVELS) {
         const trains = trainsOf(bank, level);
@@ -238,7 +238,7 @@ describe('قیدهای محرک بانک ن‌پشت (C5 — نسبت همسان
     }
   });
 
-  it('پنجرهٔ پله‌ای درون بازهٔ مرجع هر باند (اصلاح C8) — و پوشش سطح هر مرحلهٔ نردبان', () => {
+  it('پنجره پله‌ای درون بازه مرجع هر باند (اصلاح C8) — و پوشش سطح هر مرحله نردبان', () => {
     const caps = { nback1: 3800, nback2: 3400 } as Record<string, number>;
     for (const bank of NBACK_BANKS) {
       const cap = caps[bank.package_id];

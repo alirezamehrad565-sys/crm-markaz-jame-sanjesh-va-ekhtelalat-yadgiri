@@ -32,7 +32,7 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
   }
 
   if (actor.role === 'therapist' && input.staffId !== actor.staffId) {
-    throw new ForbiddenError('کپی هفته فقط برای برنامهٔ خودِ شما مجاز است');
+    throw new ForbiddenError('کپی هفته فقط برای برنامه خودِ شما مجاز است');
   }
 
   const sourceRange = tehranDayRange(input.sourceWeekStart);
@@ -189,7 +189,7 @@ export async function undoCopyWeek(ctx: WeekCopyCtx & { batchId: string }): Prom
 
   if (actor.role === 'therapist') {
     if (batchRows.some((r) => r.staff_id !== actor.staffId)) {
-      throw new ForbiddenError('برگردانی دستهٔ کپی فقط برای برنامهٔ خودِ شما مجاز است');
+      throw new ForbiddenError('برگردانی دسته کپی فقط برای برنامه خودِ شما مجاز است');
     }
   }
 

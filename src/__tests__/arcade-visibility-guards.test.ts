@@ -1,9 +1,9 @@
 /*
   آزمون موج ۱.۲۷.۱۷۹ — گاردهای visibility (W2 دور ۸، قلم ۴)
-  پنج بازی خودی که گارد تب مخفی نداشتند: شولتهٔ جدولی، شولتهٔ چرخان، مسیر پیوند،
-  آینه‌های پنهان، جفت‌یابی بچه‌جانوران. قرارداد (الگوی چالش ده‌ثانیهٔ ۱۷۴ / ترمز ۱۶۹):
+  پنج بازی خودی که گارد تب مخفی نداشتند: شولته جدولی، شولته چرخان، مسیر پیوند،
+  آینه‌های پنهان، جفت‌یابی بچه‌جانوران. قرارداد (الگوی چالش ده‌ثانیه ۱۷۴ / ترمز ۱۶۹):
   پنهان‌شدن برگه وسط دورِ در جریان، آن دور را بی‌ثبات رها می‌کند — بدون گزارش پل،
-  بدون رتبه، و بازگشت به حالت آغاز؛ روی صفحهٔ آغاز/پایان بی‌اثر است.
+  بدون رتبه، و بازگشت به حالت آغاز؛ روی صفحه آغاز/پایان بی‌اثر است.
   ادعا در دو لایه: سیم‌کشی شنونده + مسیر بی‌ثبات‌سازی بدون گزارش.
 */
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ function listenerBlockOf(src: string): string {
   const marker = 'visibilitychange';
   const at = src.indexOf(marker);
   expect(at).toBeGreaterThan(-1);
-  /* بلوک شنونده از شروع addEventListener تا پایان بستهٔ آن — برش نزدیک‌ترین بازهٔ معقول */
+  /* بلوک شنونده از شروع addEventListener تا پایان بسته آن — برش نزدیک‌ترین بازه معقول */
   const start = src.lastIndexOf('document.addEventListener', at);
   const tail = src.slice(start, start + 900);
   return tail;
@@ -73,7 +73,7 @@ describe('گاردهای visibility پنج بازی (موج ۱.۲۷.۱۷۹)', ()
     describe(guard.slug, () => {
       const src = readFileSync(join(ROOT, guard.file), 'utf8');
 
-      test('شنوندهٔ visibilitychange با شرط «فقط دور در جریان» سیم‌کشی شده است', () => {
+      test('شنونده visibilitychange با شرط «فقط دور در جریان» سیم‌کشی شده است', () => {
         expect(src).toContain(`document.addEventListener(${guard.quote}visibilitychange${guard.quote}`);
         expect(src).toContain(guard.condition);
       });
@@ -88,7 +88,7 @@ describe('گاردهای visibility پنج بازی (موج ۱.۲۷.۱۷۹)', ()
   }
 
   test('مسیر بی‌ثبات‌سازی هر بازی مسیر واقعی همان ماشین‌حالت است (نه مسیر گزارش پایان)', () => {
-    /* مسیرها عامدانه متفاوت‌اند: دو شولته به صفحهٔ آغاز، trail با قفل سطح، pinball به intro،
+    /* مسیرها عامدانه متفاوت‌اند: دو شولته به صفحه آغاز، trail با قفل سطح، pinball به intro،
        baby-animal با پرچم done — هیچ‌کدام به completeRound/showSummary نمی‌رسند. */
     const invalidators = GUARDS.map((g) => g.invalidate);
     expect(invalidators).not.toContain('completeRound();');

@@ -75,7 +75,7 @@
     var parts = [];
     var a = j.analysis;
     if (a) {
-      parts.push('<div class="result__score">نمرهٔ کل: ' + fa(a.score) + ' از ' + fa(a.maxScore ?? (a.total * 3)) + '</div>');
+      parts.push('<div class="result__score">نمره کل: ' + fa(a.score) + ' از ' + fa(a.maxScore ?? (a.total * 3)) + '</div>');
       parts.push('<div style="margin-bottom:12px">' + (bandChip(a.band, null) || '<span class="band none">بدون باند تحلیل</span>') + '</div>');
       if (a.subscaleScores && a.subscaleScores.length > 0) {
         parts.push('<div style="margin-bottom:6px;font-size:13px;font-weight:700">زیرمقیاس‌ها</div>');
@@ -92,7 +92,7 @@
       parts.push('<div style="margin-top:12px" class="interp">' + esc(a.interpretation) + '</div>');
       parts.push('<div style="margin-top:8px;font-size:12.5px;color:#5A5347">جمع‌بندی ثبت‌شده در پرونده: ' + esc(j.summary ?? '') + '</div>');
     } else {
-      parts.push('<div class="band none">این قالب خانواده‌پرکن نیست — نمرهٔ خودکار فقط برای چک‌لیست خانواده ساخته می‌شود.</div>');
+      parts.push('<div class="band none">این قالب خانواده‌پرکن نیست — نمره خودکار فقط برای چک‌لیست خانواده ساخته می‌شود.</div>');
     }
     var pairs = [];
     var payload = j.payload ?? {};

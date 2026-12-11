@@ -249,7 +249,7 @@ function buildToolbar() {
 
   const applyBtn = el('button', {
     class: 'btn btn--soft btn--sm',
-    title: 'بازهٔ دلخواه را بدون محدودیت سال تحصیلی اعمال می‌کند',
+    title: 'بازه دلخواه را بدون محدودیت سال تحصیلی اعمال می‌کند',
     onclick: () => { filters.year = null; refreshAll(); }
   }, icon('filter', 14), 'اعمال بازه');
 
@@ -264,7 +264,7 @@ function buildToolbar() {
       tagChips
     ) : null,
     el('div', { class: 'cb-fgroup' },
-      el('span', { class: 'cb-fgroup__label' }, 'بازهٔ تاریخ'),
+      el('span', { class: 'cb-fgroup__label' }, 'بازه تاریخ'),
       el('div', { class: 'cb-fgroup__row cb-range' },
         el('span', { class: 'cb-range__label' }, 'از'), fromPicker.root,
         el('span', { class: 'cb-range__label' }, 'تا'), toPicker.root,
@@ -282,7 +282,7 @@ function buildToolbar() {
       el('div', { class: 'page-head', style: { marginBottom: '0' } },
         el('div', {},
           el('h2', { class: 'page-head__title' }, 'کلر بوک مرکز'),
-          el('p', { class: 'page-head__desc' }, 'برنامهٔ سالانه و شواهد اجرا — هر فاز را با عکس و مستند زنده کنید')),
+          el('p', { class: 'page-head__desc' }, 'برنامه سالانه و شواهد اجرا — هر فاز را با عکس و مستند زنده کنید')),
         el('div', { class: 'spacer' }),
         el('button', { class: 'btn btn--primary btn--sm', onclick: () => openEntryModal() }, icon('plus', 14), 'رویداد جدید'),
         rowMenu({
@@ -496,7 +496,7 @@ function drawTimeline() {
       icon('info', 17),
       el('div', {},
         el('b', {}, 'هنوز فعالیتی در این بازه ثبت نشده است. '),
-        'برنامهٔ سالانه را با «فاز جدید» بسازید یا از «تقویم اجرایی» قالب استاندارد ۱۲ فازه را درج کنید؛ فازها به‌صورت خاکستری روی همین خط می‌نشینند. پس از اجرای هر برنامه، عکس و مستندش را با «رویداد جدید» به همان فاز بچسبانید تا خط زمانی زنده شود.')
+        'برنامه سالانه را با «فاز جدید» بسازید یا از «تقویم اجرایی» قالب استاندارد ۱۲ فازه را درج کنید؛ فازها به‌صورت خاکستری روی همین خط می‌نشینند. پس از اجرای هر برنامه، عکس و مستندش را با «رویداد جدید» به همان فاز بچسبانید تا خط زمانی زنده شود.')
     ));
   }
 
@@ -536,7 +536,7 @@ function planCard(p, order, total, todayYmd) {
     el('span', { class: 'cb-card__date' }, rangeLabel(p.fromDate, p.toDate)),
     el('span', { class: 'spacer' }),
     statusChip(p.status),
-    inProgress ? el('span', { class: 'cb-now', title: 'امروز در بازهٔ اجرای این فاز است' }, 'اکنون') : null
+    inProgress ? el('span', { class: 'cb-now', title: 'امروز در بازه اجرای این فاز است' }, 'اکنون') : null
   );
 
   const evidence = el('div', { class: 'cb-plan__evidence' },
@@ -656,7 +656,7 @@ function entryCard(e) {
       class: 'btn btn--ghost btn--icon btn--sm cb-danger',
       title: 'حذف رویداد', 'aria-label': 'حذف رویداد',
       onclick: async (e) => lockBtn(e.currentTarget, async () => {
-        const ok = await confirmModal({ title: 'حذف رویداد', message: `رویداد «${e.title}» و همهٔ عکس‌ها و مستنداتش حذف شود؟`, confirmLabel: 'حذف', danger: true });
+        const ok = await confirmModal({ title: 'حذف رویداد', message: `رویداد «${e.title}» و همه عکس‌ها و مستنداتش حذف شود؟`, confirmLabel: 'حذف', danger: true });
         if (!ok) return;
         try {
           await api.del(`/api/clearbook/entries/${e.id}`);
@@ -1030,7 +1030,7 @@ function openPlansManager() {
         emptyState({
           iconName: 'clipboard',
           title: 'تقویم اجرایی خالی است',
-          hint: 'قالب استاندارد ۱۲ فازهٔ مرکز (مهر تا شهریور) را درج کنید یا فازها را دستی بسازید.'
+          hint: 'قالب استاندارد ۱۲ فازه مرکز (مهر تا شهریور) را درج کنید یا فازها را دستی بسازید.'
         })
       );
       return;
@@ -1107,7 +1107,7 @@ function openPlansManager() {
   const currentSchoolYear = filters.year ?? schoolYearOf(tehranTodayYmd());
 
   openModal({
-    title: 'تقویم اجرایی — فازهای برنامهٔ سالانه',
+    title: 'تقویم اجرایی — فازهای برنامه سالانه',
     body: el('div', {}, list),
     wide: true,
     actions: [
@@ -1133,7 +1133,7 @@ function openPlansManager() {
         onclick: (e) => lockBtn(e.currentTarget, async () => {
           const ok = await confirmModal({
             title: 'کپی تقویم برای سال تحصیلی بعد',
-            message: `همهٔ فازهای سال ${schoolYearLabel(currentSchoolYear)} با تاریخ‌های یک‌سال جابه‌جا شده برای سال ${schoolYearLabel(currentSchoolYear + 1)} کپی شود؟ وضعیت‌ها به «برنامه‌ریزی‌شده» برمی‌گردند.`,
+            message: `همه فازهای سال ${schoolYearLabel(currentSchoolYear)} با تاریخ‌های یک‌سال جابه‌جا شده برای سال ${schoolYearLabel(currentSchoolYear + 1)} کپی شود؟ وضعیت‌ها به «برنامه‌ریزی‌شده» برمی‌گردند.`,
             confirmLabel: 'کپی'
           });
           if (!ok) return;
@@ -1156,7 +1156,7 @@ function openAlbumLayoutModal() {
   const opts = [
     { n: 2, label: '۲ عکس در صفحه', hint: 'بزرگ‌ترین حالت — هر عکس نیم‌صفحه' },
     { n: 3, label: '۳ عکس در صفحه', hint: 'متعادل — سه‌ردیفه' },
-    { n: 4, label: '۴ عکس در صفحه', hint: 'شبکهٔ ۲×۲' }
+    { n: 4, label: '۴ عکس در صفحه', hint: 'شبکه ۲×۲' }
   ];
   const buttons = opts.map((o) => el('button', {
     type: 'button',
@@ -1247,7 +1247,7 @@ async function printAlbum(perPage = 2) {
       return;
     }
     const stats = printStats(items, entriesList);
-    const rangeText = filters.from ? `بازهٔ ${rangeLabel(filters.from, filters.to || filters.from)}` : 'همهٔ بازه‌ها';
+    const rangeText = filters.from ? `بازه ${rangeLabel(filters.from, filters.to || filters.from)}` : 'همه بازه‌ها';
 
     const cover = el('div', { class: 'cbp-cover' },
       el('div', { class: 'cbp-cover__brand' }, clinicName),
@@ -1334,13 +1334,13 @@ function printCalendar() {
     return;
   }
   const sorted = [...planItems].sort((a, b) => (a.fromDate < b.fromDate ? -1 : 1));
-  const rangeText = filters.from ? `بازهٔ ${rangeLabel(filters.from, filters.to || filters.from)}` : 'همهٔ بازه‌ها';
+  const rangeText = filters.from ? `بازه ${rangeLabel(filters.from, filters.to || filters.from)}` : 'همه بازه‌ها';
 
   const table = el('table', { class: 'cbp-table' },
     el('thead', {},
       el('tr', {},
         el('th', {}, '#'),
-        el('th', {}, 'بازهٔ زمانی'),
+        el('th', {}, 'بازه زمانی'),
         el('th', {}, 'خط اجرایی'),
         el('th', {}, 'اقدامات اداری و جلسات'),
         el('th', {}, 'خروجی / اقدام عملیاتی مرکز'),

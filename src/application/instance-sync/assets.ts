@@ -127,7 +127,7 @@ export async function uploadWebAssets(deps: UploadWebAssetsDeps): Promise<Upload
       ok: false,
       step: 'assets-size',
       kind: 'assets_error',
-      message: `مجموع دارایی‌های وب ${mbOf(totalBytes)} مگابایت است — سقف کل 20 مگابایت است؛ پوشهٔ public را سبک‌تر کنید`
+      message: `مجموع دارایی‌های وب ${mbOf(totalBytes)} مگابایت است — سقف کل 20 مگابایت است؛ پوشه public را سبک‌تر کنید`
     };
   }
 

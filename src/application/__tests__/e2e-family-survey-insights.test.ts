@@ -96,7 +96,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     expect((await therapist.get('/api/case-events/surveys/insights?days=30')).status).toBe(403);
   });
 
-  it('پنجرهٔ جاری در برابر دورهٔ قبل: ارسال/پاسخ/نرخ/میانگین‌ها دقیق است', async () => {
+  it('پنجره جاری در برابر دوره قبل: ارسال/پاسخ/نرخ/میانگین‌ها دقیق است', async () => {
     const ins = dataOf<{
       window: { days: number; from_ymd: string; to_ymd: string };
       current: { sent: number; filled: number; response_rate: number | null; center_avg: number | null; therapist_avg: number | null; progress_avg: number | null; nps_avg: number | null; nps_index: number | null };
@@ -134,7 +134,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     expect(ins.by_kind.general.filled).toBe(0);
   });
 
-  it('کارنامهٔ درمانگران: پاسخ‌های هر درمانگر جدا تجمیع می‌شود؛ معلق‌ها پاسخی ندارند', async () => {
+  it('کارنامه درمانگران: پاسخ‌های هر درمانگر جدا تجمیع می‌شود؛ معلق‌ها پاسخی ندارند', async () => {
     const ins = dataOf<{ therapists: { therapist_id: string | null; sent: number; filled: number; response_rate: number | null; therapist_avg: number | null; nps_avg: number | null; last_filled_at: string | null }[] }>(
       await manager.get('/api/case-events/surveys/insights?days=30')
     );
@@ -152,7 +152,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     expect(other.therapist_avg).toBeNull();
   });
 
-  it('دسته‌بندی تماتیک متن‌های آزاد: تم «نوبت‌دهی» با نشانهٔ منفی؛ متن بی‌تمِ مثبت بی‌پرچم', async () => {
+  it('دسته‌بندی تماتیک متن‌های آزاد: تم «نوبت‌دهی» با نشانه منفی؛ متن بی‌تمِ مثبت بی‌پرچم', async () => {
     const ins = dataOf<{
       themes: { id: string; label: string; count: number; negative_count: number }[];
       notes: { id: string; note: string; student_name: string | null; themes: string[]; negative: boolean }[];
@@ -198,7 +198,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     expect(ins7.trend).toHaveLength(7);
   });
 
-  it('قانون طلایی: هیچ توکن لینک و هیچ شناسهٔ خانواده در خروجی تابلو نیست', async () => {
+  it('قانون طلایی: هیچ توکن لینک و هیچ شناسه خانواده در خروجی تابلو نیست', async () => {
     const res = await manager.get('/api/case-events/surveys/insights?days=30');
     const text = JSON.stringify(res.body);
     expect(text).not.toContain(tokenDischarge);

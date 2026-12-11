@@ -40,7 +40,7 @@ describe('لینک احراز هویت چندبارمصرف', () => {
     manager = await asRole(A, 'manager');
   });
 
-  it('کد خانواده — استفادهٔ دوباره از همین چت: idempotent موفق (نه «معتبر نیست»)', async () => {
+  it('کد خانواده — استفاده دوباره از همین چت: idempotent موفق (نه «معتبر نیست»)', async () => {
     const kid = await createStudent(manager, { first_name: 'آرمان', last_name: 're126', guardian_phone: '09361110001' });
     const code = (((await manager.post('/api/notifications/links', { student_id: kid.id })).body as { data: { code: string } }).data).code;
 

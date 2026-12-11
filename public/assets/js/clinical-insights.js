@@ -405,15 +405,15 @@ function sensoryChipCard({ student, events, typesById, canDecide, refresh }) {
   return el('div', { class: 'card clx-sensory' },
     el('div', { class: 'card__body' },
       head,
-      el('div', { class: 'cell-sub' }, 'پروفایل مشاهده‌شدهٔ حسی در سه مجرا (صدا/نور/لمس و بافت) و سه سطح — جمع ۰ تا ۶.'),
+      el('div', { class: 'cell-sub' }, 'پروفایل مشاهده‌شده حسی در سه مجرا (صدا/نور/لمس و بافت) و سه سطح — جمع ۰ تا ۶.'),
       el('div', { class: 'clx-actions' },
-        el('button', { class: 'btn btn--primary btn--sm', onclick: openChipModal }, icon('zap', 14), 'ثبت مشاهدهٔ حسی'))));
+        el('button', { class: 'btn btn--primary btn--sm', onclick: openChipModal }, icon('zap', 14), 'ثبت مشاهده حسی'))));
 }
 
 const READ_CORE_KEY = 'ce-read-core-v1';
 const READ_CORE_ITEMS = [
   { key: 'pa', label: 'آگاهی واج‌شناختی (بخشیدن و ترکیب صدا، قافیه)' },
-  { key: 'dec', label: 'رمزگشایی (خواندن واژهٔ تازه و بی‌معنی)' },
+  { key: 'dec', label: 'رمزگشایی (خواندن واژه تازه و بی‌معنی)' },
   { key: 'flu', label: 'روانی خواندن (سرعت و سلاست متن هم‌پایه)' },
   { key: 'voc', label: 'واژگان (فهم معنی واژه‌های متن)' },
   { key: 'comp', label: 'درک مطلب (پاسخ به پرسش‌های متن)' }
@@ -443,7 +443,7 @@ function readCoreChipCard({ student, events, typesById, canDecide, refresh }) {
     return el('div', { class: 'card clx-readcore' },
       el('div', { class: 'card__body' },
         el('div', { class: 'clx-plan__head' },
-          el('strong', { class: 'clx-plan__title' }, icon('book', 15), 'هستهٔ خواندن'),
+          el('strong', { class: 'clx-plan__title' }, icon('book', 15), 'هسته خواندن'),
           sensoryBandBadge(`ثبت شد — ${bandLabel ?? '—'}`, color)),
         existing.summary || existing.payload?.fa_summary?.value
           ? el('div', { class: 'cell-sub' }, existing.summary || existing.payload.fa_summary.value)
@@ -464,18 +464,18 @@ function readCoreChipCard({ student, events, typesById, canDecide, refresh }) {
   if (!concern || !READ_CONCERN_GATE.includes(concern)) return null;
 
   const head = el('div', { class: 'clx-plan__head' },
-    el('strong', { class: 'clx-plan__title' }, icon('book', 15), 'هستهٔ خواندن'),
+    el('strong', { class: 'clx-plan__title' }, icon('book', 15), 'هسته خواندن'),
     el('span', { class: 'badge badge--warning' }, `نگرانی شرح‌حال: ${concern}`));
 
   if (!canDecide) {
     return el('div', { class: 'card clx-readcore' },
       el('div', { class: 'card__body' }, head,
-        el('div', { class: 'cell-sub' }, 'نگرانی خواندن در شرح‌حال ثبت شده — پروفایل مشاهده‌شدهٔ هستهٔ خواندن توسط درمانگر ثبت می‌شود.')));
+        el('div', { class: 'cell-sub' }, 'نگرانی خواندن در شرح‌حال ثبت شده — پروفایل مشاهده‌شده هسته خواندن توسط درمانگر ثبت می‌شود.')));
   }
 
   const openChipModal = () => {
     formModal({
-      title: 'چیپ هستهٔ خواندن — پنج مؤلفه، سه سطح',
+      title: 'چیپ هسته خواندن — پنج مؤلفه، سه سطح',
       submitLabel: 'ثبت',
       fields: READ_CORE_ITEMS.map((it) => ({
         name: it.key, type: 'chips', label: it.label, labels: READ_CORE_LEVELS, value: 0, span: 2
@@ -488,7 +488,7 @@ function readCoreChipCard({ student, events, typesById, canDecide, refresh }) {
               voc: Number(vals.voc), comp: Number(vals.comp)
             }
           });
-          toast('چیپ هستهٔ خواندن ثبت شد — پیشنهاد شرطی گام بعد در همین ردیف می‌نشیند', 'success');
+          toast('چیپ هسته خواندن ثبت شد — پیشنهاد شرطی گام بعد در همین ردیف می‌نشیند', 'success');
           refresh();
           return true;
         } catch (err) { toastError(err); return false; }
@@ -499,9 +499,9 @@ function readCoreChipCard({ student, events, typesById, canDecide, refresh }) {
   return el('div', { class: 'card clx-readcore' },
     el('div', { class: 'card__body' },
       head,
-      el('div', { class: 'cell-sub' }, 'پنج مؤلفهٔ خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — جمع ۰ تا ۱۰؛ پس از ثبت، پیشنهاد شرطی ابزار گام بعد می‌نشیند.'),
+      el('div', { class: 'cell-sub' }, 'پنج مؤلفه خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — جمع ۰ تا ۱۰؛ پس از ثبت، پیشنهاد شرطی ابزار گام بعد می‌نشیند.'),
       el('div', { class: 'clx-actions' },
-        el('button', { class: 'btn btn--primary btn--sm', onclick: openChipModal }, icon('zap', 14), 'ثبت مشاهدهٔ خواندن'))));
+        el('button', { class: 'btn btn--primary btn--sm', onclick: openChipModal }, icon('zap', 14), 'ثبت مشاهده خواندن'))));
 }
 
 const PROBE_GRADE_OPTS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم'].map((g) => ({ value: g, label: g }));
@@ -509,22 +509,22 @@ const PROBE_SUPPORT_OPTS = ['کم', 'متوسط', 'زیاد', 'بی‌راه‌�
 const PROBE_AREAS = [
   {
     key: 'read', typeKey: 'ce-probe-read-v1', icon: 'book',
-    title: 'آزمون کوتاه خواندن', desc: 'یک دقیقه خواندن بلند از متن هم‌پایه + بیست واژهٔ بی‌معنی؛ نتیجه با انتظار پایه مقایسه می‌شود (صدک ۵۰ مرجع).',
+    title: 'آزمون کوتاه خواندن', desc: 'یک دقیقه خواندن بلند از متن هم‌پایه + بیست واژه بی‌معنی؛ نتیجه با انتظار پایه مقایسه می‌شود (صدک ۵۰ مرجع).',
     fields: [
       { name: 'text_grade', type: 'select', label: 'متن استفاده‌شده (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
       { name: 'wcpm', type: 'number', label: 'واژه‌های درست در یک دقیقه', required: true, span: 1 },
       { name: 'errors', type: 'number', label: 'خطا در همان یک دقیقه', span: 1 },
-      { name: 'pseudo_correct', type: 'number', label: 'واژهٔ بی‌معنی درست‌خوانده (از ۲۰)', required: true, span: 1 },
+      { name: 'pseudo_correct', type: 'number', label: 'واژه بی‌معنی درست‌خوانده (از ۲۰)', required: true, span: 1 },
       { name: 'comprehension', type: 'number', label: 'فهم متن (از ۳ پرسش)', span: 1 },
-      { name: 'notes', type: 'textarea', label: 'مشاهدهٔ درمانگر (تعقیب با انگشت، خستگی، حدس‌زدن…)', span: 2 }
+      { name: 'notes', type: 'textarea', label: 'مشاهده درمانگر (تعقیب با انگشت، خستگی، حدس‌زدن…)', span: 2 }
     ]
   },
   {
     key: 'write', typeKey: 'ce-probe-write-v1', icon: 'edit',
-    title: 'آزمون کوتاه نوشتن', desc: 'یک دیکتهٔ هم‌پایه با شمارش خطا به تفکیک نوع + نوشتن حروف در ۱۵ ثانیه برای روانی دست.',
+    title: 'آزمون کوتاه نوشتن', desc: 'یک دیکته هم‌پایه با شمارش خطا به تفکیک نوع + نوشتن حروف در ۱۵ ثانیه برای روانی دست.',
     fields: [
-      { name: 'dict_grade', type: 'select', label: 'دیکتهٔ استفاده‌شده (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
-      { name: 'dict_words', type: 'number', label: 'تعداد واژهٔ دیکته', required: true, span: 1 },
+      { name: 'dict_grade', type: 'select', label: 'دیکته استفاده‌شده (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
+      { name: 'dict_words', type: 'number', label: 'تعداد واژه دیکته', required: true, span: 1 },
       { name: 'alpha15s', type: 'number', label: 'حروف درست در ۱۵ ثانیه', required: true, span: 1 },
       { name: 'err_phonetic', type: 'number', label: 'خطای صدا و حرف', required: true, span: 1 },
       { name: 'err_visual', type: 'number', label: 'خطای شباهت حروف (ب/پ/ت…)', span: 1 },
@@ -534,14 +534,14 @@ const PROBE_AREAS = [
   },
   {
     key: 'calc', typeKey: 'ce-probe-calc-v1', icon: 'grid',
-    title: 'آزمون کوتاه حساب', desc: 'دو دقیقه محاسبهٔ سریع + ده جفت مقایسهٔ عدد + جای‌گذاری روی خط عددی؛ نتیجه با انتظار پایه مقایسه می‌شود.',
+    title: 'آزمون کوتاه حساب', desc: 'دو دقیقه محاسبه سریع + ده جفت مقایسه عدد + جای‌گذاری روی خط عددی؛ نتیجه با انتظار پایه مقایسه می‌شود.',
     fields: [
       { name: 'calc_grade', type: 'select', label: 'سطح آزمون (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
       { name: 'digits2min', type: 'number', label: 'ارقام درست در دو دقیقه', required: true, span: 1 },
-      { name: 'compare_errors', type: 'number', label: 'خطای مقایسهٔ مقدار (از ۱۰ جفت)', required: true, span: 1 },
+      { name: 'compare_errors', type: 'number', label: 'خطای مقایسه مقدار (از ۱۰ جفت)', required: true, span: 1 },
       { name: 'number_line_pct', type: 'number', label: 'خطای خط عددی (درصد)', span: 1 },
-      { name: 'word_problem_support', type: 'select', label: 'راهنمایی مسئلهٔ کلامی', options: PROBE_SUPPORT_OPTS, span: 1 },
-      { name: 'notes', type: 'textarea', label: 'مشاهدهٔ درمانگر (شمارش انگشتی، اضطراب حساب…)', span: 2 }
+      { name: 'word_problem_support', type: 'select', label: 'راهنمایی مسئله کلامی', options: PROBE_SUPPORT_OPTS, span: 1 },
+      { name: 'notes', type: 'textarea', label: 'مشاهده درمانگر (شمارش انگشتی، اضطراب حساب…)', span: 2 }
     ]
   }
 ];
@@ -620,18 +620,18 @@ function probeAssessSection({ student, events, typesById, canDecide, refresh }) 
   return el('div', { class: 'clx-probe-wrap' },
     el('div', { class: 'clx-probe-wrap__head' },
       el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی — ثبت درمانگر'),
-      el('span', { class: 'cell-sub' }, 'در مرکز، حضوری، از خود کودک — چک‌لیست خانواده و معلم جای خود در مرحلهٔ ۲ است.')),
+      el('span', { class: 'cell-sub' }, 'در مرکز، حضوری، از خود کودک — چک‌لیست خانواده و معلم جای خود در مرحله ۲ است.')),
     el('div', { class: 'clx-probe__grid' }, ...cards));
 }
 
 const REHAB_FX_PROMPTS = ['بدون راهنما', 'راهنمای کلامی', 'ژستی / الگودهی', 'لمسی جزئی', 'راهنمای فیزیکی کامل'];
 const REHAB_FX_AREAS = [
-  { key: 'att_sus', label: 'توجه پایدار', unit: 'دقیقهٔ تمرکز پیوسته', max: 15, hint: 'روی یک فعالیت ساخت‌یافته چقدر پیوسته می‌ماند؟ (ملاک: ۱۰ دقیقه بدون یادآوری)' },
+  { key: 'att_sus', label: 'توجه پایدار', unit: 'دقیقه تمرکز پیوسته', max: 15, hint: 'روی یک فعالیت ساخت‌یافته چقدر پیوسته می‌ماند؟ (ملاک: ۱۰ دقیقه بدون یادآوری)' },
   { key: 'att_sel', label: 'توجه انتخابی — حذف هدف', unit: 'خطا از ۲۰ هدف', max: 20, hint: 'در جدول حذف هدف چند خطا؟ (ملاک: حداکثر ۲ خطا)' },
-  { key: 'wm', label: 'حافظهٔ کاری', unit: 'طول توالی بازگوشده (رقم)', max: 9, hint: 'بیشترین توالی عددی که برگرداند؟ (ملاک: ۴ رقم)' },
+  { key: 'wm', label: 'حافظه کاری', unit: 'طول توالی بازگوشده (رقم)', max: 9, hint: 'بیشترین توالی عددی که برگرداند؟ (ملاک: ۴ رقم)' },
   { key: 'inh', label: 'بازداری — سیگنال معکوس', unit: 'خطا از ۱۰ آزمون', max: 10, hint: 'در بازی سیگنال معکوس چند خطا؟ (ملاک: حداکثر ۲ خطا)' },
-  { key: 'flex', label: 'انعطاف ذهنی', unit: 'کمک لازم پس از تغییر قاعده (بار)', max: 4, hint: 'بعد از تغییر قاعدهٔ بازی چند بار کمک خواست؟ (ملاک: بدون گِر)' },
-  { key: 'ps', label: 'حل مسئله — پازل', unit: 'تکهٔ درست از ۱۲', max: 12, hint: 'پازل چند تکه را درست گذاشت؟ (ملاک: ۶–۱۲ تکه + ترتیب داستان)' }
+  { key: 'flex', label: 'انعطاف ذهنی', unit: 'کمک لازم پس از تغییر قاعده (بار)', max: 4, hint: 'بعد از تغییر قاعده بازی چند بار کمک خواست؟ (ملاک: بدون گِر)' },
+  { key: 'ps', label: 'حل مسئله — پازل', unit: 'تکه درست از ۱۲', max: 12, hint: 'پازل چند تکه را درست گذاشت؟ (ملاک: ۶–۱۲ تکه + ترتیب داستان)' }
 ];
 
 function rehabFxEventOf(events, typesById) {
@@ -666,7 +666,7 @@ function openRehabFxModal(student, onDone) {
       options: REHAB_FX_PROMPTS.map((p) => ({ value: p, label: p })), span: 1
     });
   }
-  fields.push({ name: 'notes', type: 'textarea', label: 'مشاهدهٔ درمانگر (انگیزه، خستگی، راهبرد جالب…)', span: 2 });
+  fields.push({ name: 'notes', type: 'textarea', label: 'مشاهده درمانگر (انگیزه، خستگی، راهبرد جالب…)', span: 2 });
   formModal({
     title: 'ارزیابی عملکردی توانبخشی ذهنی — ثبت درمانگر در مرکز',
     submitLabel: 'ثبت ارزیابی',
@@ -674,7 +674,7 @@ function openRehabFxModal(student, onDone) {
     onSubmit: async (vals) => {
       try {
         await api.post(`/api/students/${student.id}/case-events/rehab-fx`, { values: vals });
-        toast('ارزیابی عملکردی ذهنی ثبت شد — باند هر حیطه و پیشنهاد مداخلهٔ حیطه‌ای همین‌جا می‌نشیند', 'success');
+        toast('ارزیابی عملکردی ذهنی ثبت شد — باند هر حیطه و پیشنهاد مداخله حیطه‌ای همین‌جا می‌نشیند', 'success');
         onDone();
         return true;
       } catch (err) { toastError(err); return false; }
@@ -728,7 +728,7 @@ function rehabFxSection({ student, events, typesById, canDecide, refresh }) {
           : null,
         adviceRows.length
           ? el('div', { class: 'clx-readcore__advice' },
-            el('div', { class: 'cell-sub' }, el('strong', null, 'پیشنهاد مداخلهٔ حیطه‌ای — از همین‌جا به جلسات:')),
+            el('div', { class: 'cell-sub' }, el('strong', null, 'پیشنهاد مداخله حیطه‌ای — از همین‌جا به جلسات:')),
             adviceRows)
           : null,
         existing.occurredAt ? el('div', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(existing.occurredAt)}`) : null,
@@ -744,7 +744,7 @@ function rehabFxSection({ student, events, typesById, canDecide, refresh }) {
       el('div', { class: 'clx-plan__head' },
         el('strong', { class: 'clx-plan__title' }, icon('brain', 15), 'ارزیابی عملکردی توانبخشی ذهنی — خط پایه'),
         el('span', { class: 'badge badge--neutral' }, 'ثبت نشده')),
-      el('div', { class: 'cell-sub' }, 'شش حیطهٔ شناختی پایه (توجه پایدار، توجه انتخابی، حافظهٔ کاری، بازداری، انعطاف، حل مسئله) با دادهٔ خام و سطح راهنما — آزمونِ درمانگر در مرکز حین جلسهٔ اول؛ ملاک هر حیطه از چک‌لیست ۷ حیطه‌ای.'),
+      el('div', { class: 'cell-sub' }, 'شش حیطه شناختی پایه (توجه پایدار، توجه انتخابی، حافظه کاری، بازداری، انعطاف، حل مسئله) با داده خام و سطح راهنما — آزمونِ درمانگر در مرکز حین جلسه اول؛ ملاک هر حیطه از چک‌لیست ۷ حیطه‌ای.'),
       el('div', { class: 'clx-probe__metrics' },
         ...REHAB_FX_AREAS.map((a) => el('div', { class: 'clx-probe__metric' }, el('span', {}, a.label), el('b', {}, a.unit)))),
       act,
@@ -861,7 +861,7 @@ function wechslerConnections({ formulation, gates }) {
       const key = `${d}:${hit.titleFa}`;
       if (matched.has(key)) continue;
       matched.add(key);
-      lines.push(`ضعف وکسلری «${WEAKEST_FA[d] ?? d}» با سازهٔ برجستهٔ «${hit.titleFa}» (سطح ${hit.level}) هم‌خوان است.`);
+      lines.push(`ضعف وکسلری «${WEAKEST_FA[d] ?? d}» با سازه برجسته «${hit.titleFa}» (سطح ${hit.level}) هم‌خوان است.`);
     }
   }
 
@@ -870,8 +870,8 @@ function wechslerConnections({ formulation, gates }) {
 
 const RESULTS_LABELS = {
   ...RESULTS_EVENT_LABELS,
-  [NEEDS_KEY]: 'نتیجهٔ نیاز ویژه',
-  [OT_SESSION_KEY]: 'جلسهٔ کاردرمانی ذهنی'
+  [NEEDS_KEY]: 'نتیجه نیاز ویژه',
+  [OT_SESSION_KEY]: 'جلسه کاردرمانی ذهنی'
 };
 
 const rowStatusBadge = (e) =>
@@ -966,7 +966,7 @@ function differentialSection({ student, insights, events, typesById, refresh }) 
         el('div', { class: 'cell-sub' }, row.why)),
       el('td', {},
         rival
-          ? el('span', { class: `badge ${CONFIDENCE_BADGE[rival.confidence] ?? 'badge--neutral'}` }, `فرضیهٔ رقیب — امتیاز ${fa(rival.score)}`)
+          ? el('span', { class: `badge ${CONFIDENCE_BADGE[rival.confidence] ?? 'badge--neutral'}` }, `فرضیه رقیب — امتیاز ${fa(rival.score)}`)
           : covered
             ? el('span', { class: 'badge badge--success' }, DIFF_META.coveredLabel)
             : el('span', { class: 'badge badge--neutral' }, DIFF_META.noneLabel)),
@@ -1019,7 +1019,7 @@ function composeSmartGoal(v) {
   const criterion = String(v?.criterion ?? '').trim();
   const deadline = String(v?.deadline ?? '').trim();
   let text = behavior;
-  if (metric) text += ` — با سنجهٔ «${metric}»`;
+  if (metric) text += ` — با سنجه «${metric}»`;
   if (criterion) text += ` تا ${criterion}`;
   if (deadline) text += ` (مهلت: ${deadline})`;
   return text;
@@ -1300,7 +1300,7 @@ async function openTemplatePathModal({ student, refresh, presetKey = null }) {
       { name: 'template_key', type: 'select', label: 'طرح درمان', required: true, placeholder: 'انتخاب کنید…', value: presetKey,
         options: templates.map((t) => ({
           value: t.key,
-          label: t.sessions?.length ? `${t.title} — ${fa(t.sessions.length)} جلسهٔ آماده` : t.title
+          label: t.sessions?.length ? `${t.title} — ${fa(t.sessions.length)} جلسه آماده` : t.title
         })),
         hint: 'طرح درمان، گام‌های استاندارد و پروتکل جلسه‌به‌جلسه (هدف + معیار + کارت‌ها) را روی این پرونده کپی می‌کند — بعداً جلسه‌به‌جلسه قابل ویرایش است.' },
       { name: 'target_key', type: 'select', label: 'هدف درمانی (الزامی برای طرح‌های بی‌هدف)', options: targetOptions, placeholder: 'انتخاب کنید…' },
@@ -1373,7 +1373,7 @@ async function openLinkedExercisePreview(exerciseId) {
       ...(files.length ? files.map((f) => el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         el('span', { class: 'cell-sub' }, f.filename),
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => downloadFile(f) }, icon('download', 12), 'دانلود'))) : []),
-      el('div', { class: 'cell-sub' }, 'متن کارت در جلسه، اسنپ‌شاتِ عنوان در لحظهٔ درج است — تغییر نام کارت در بانک تمرین‌ها، کارت‌های قبلی را نمی‌شکند.'))
+      el('div', { class: 'cell-sub' }, 'متن کارت در جلسه، اسنپ‌شاتِ عنوان در لحظه درج است — تغییر نام کارت در بانک تمرین‌ها، کارت‌های قبلی را نمی‌شکند.'))
   });
 }
 
@@ -1400,14 +1400,14 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
   const verdictBadge = el('span', { class: 'badge badge--neutral', style: { display: 'none' } });
   const masteryBadge = el('span', { class: 'badge badge--success', style: { display: 'none' } });
 
-  const metricInput = el('input', { class: 'input', list: `probe-metrics-${p.id}`, placeholder: 'سنجه — مثلاً: واژهٔ درست در دقیقه' });
+  const metricInput = el('input', { class: 'input', list: `probe-metrics-${p.id}`, placeholder: 'سنجه — مثلاً: واژه درست در دقیقه' });
   const datalist = el('datalist', { id: `probe-metrics-${p.id}` }, PATH_PROBE_METRIC_PRESETS.map((m) => el('option', { value: m.metric })));
   const valueInput = el('input', { class: 'input', inputmode: 'decimal', placeholder: 'اندازه — مثلاً ۸۲' });
   const unitInput = el('input', { class: 'input', placeholder: 'واحد' });
   const dateInput = el('input', { class: 'input', inputmode: 'numeric', placeholder: `تاریخ — خالی = امروز (${formatJalaliNumeric(tehranTodayYmd())})` });
   const sessionSel = el('select', { class: 'input' },
     el('option', { value: '' }, 'بدون اتصال به جلسه'),
-    ...sessions.map((s) => el('option', { value: s.id }, `جلسهٔ ${fa(s.ord)} — ${s.title.slice(0, 34)}`)));
+    ...sessions.map((s) => el('option', { value: s.id }, `جلسه ${fa(s.ord)} — ${s.title.slice(0, 34)}`)));
 
   metricInput.addEventListener('input', () => {
     const preset = PATH_PROBE_METRIC_PRESETS.find((m) => m.metric === metricInput.value.trim());
@@ -1457,7 +1457,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     const STALL_BADGE = { continue: 'badge--success', dose: 'badge--warning', change: 'badge--error', none: 'badge--info' };
     const monitorRow = s.monitor
       ? el('div', { class: 'path-probes__monitor' },
-          el('span', { class: `badge ${FOUR_BADGE[s.monitor.fourPoint.key] ?? 'badge--neutral'}`, title: 'قاعدهٔ ۴-نقطه: چهار دادهٔ آخر از ۶–۸ دادهٔ نخست نسبت به خط پایه' }, s.monitor.fourPoint.label),
+          el('span', { class: `badge ${FOUR_BADGE[s.monitor.fourPoint.key] ?? 'badge--neutral'}`, title: 'قاعده ۴-نقطه: چهار داده آخر از ۶–۸ داده نخست نسبت به خط پایه' }, s.monitor.fourPoint.label),
           el('span', { class: `badge ${STALL_BADGE[s.monitor.stall.key] ?? 'badge--neutral'}`, title: s.monitor.stall.hint }, `تصمیم پیشنهادی: ${s.monitor.stall.label}`),
           el('span', { class: 'cell-sub' }, s.monitor.stall.hint))
       : null;
@@ -1519,7 +1519,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     if (metric.length < 2) { toast('نام سنجه را بنویسید (حداقل ۲ نویسه)'); metricInput.focus(); return; }
     const raw = enDigits(valueInput.value).replace('٫', '.').trim();
     const value = Number(raw);
-    if (!raw || !Number.isFinite(value) || value < 0) { toast('اندازهٔ پراپ را به‌صورت عدد وارد کنید'); valueInput.focus(); return; }
+    if (!raw || !Number.isFinite(value) || value < 0) { toast('اندازه پراپ را به‌صورت عدد وارد کنید'); valueInput.focus(); return; }
     const payload = { metric, value };
     if (unitInput.value.trim()) payload.unit = unitInput.value.trim();
     if (dateInput.value.trim()) {
@@ -1589,13 +1589,13 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
 
   function openSessionModal(s = null) {
     const isEdit = Boolean(s);
-    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: جلسهٔ ۱ — آشنایی و خط‌مایهٔ خواندن' });
+    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: جلسه ۱ — آشنایی و خط‌مایه خواندن' });
     titleInput.value = s?.title ?? '';
     const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه)' });
     planTa.value = s?.plan ?? '';
     const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ)' });
     critTa.value = s?.criterion ?? '';
-    const outcomeTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'نتیجهٔ جلسه پس از اجرا — پراپ/مشاهدهٔ درمانگر' });
+    const outcomeTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'نتیجه جلسه پس از اجرا — پراپ/مشاهده درمانگر' });
     outcomeTa.value = s?.outcome ?? '';
     const FIDELITY_ITEMS = [
       { key: 'protocol', label: 'پروتکل کامل اجرا شد' },
@@ -1637,13 +1637,13 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       finally { saveBtn.disabled = false; }
     }
     openModal({
-      title: isEdit ? `ویرایش جلسهٔ ${fa(s.ord)}` : `افزودن جلسهٔ ${fa(sessions.length + 1)} به برنامه`,
+      title: isEdit ? `ویرایش جلسه ${fa(s.ord)}` : `افزودن جلسه ${fa(sessions.length + 1)} به برنامه`,
       wide: true,
       body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'عنوان جلسه'), titleInput),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف جلسه'), planTa),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'معیار تسلط'), critTa),
-        isEdit ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'نتیجهٔ جلسه'), outcomeTa) : null,
+        isEdit ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'نتیجه جلسه'), outcomeTa) : null,
         isEdit && fidelityBoxes
           ? el('div', { class: 'field' },
               el('label', { class: 'field__label' }, 'وفاداری اجرا'),
@@ -1718,16 +1718,16 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       ),
       canManage
         ? el('div', { class: 'path-session__ops' },
-            el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'ویرایش جلسه و کارت‌ها', 'aria-label': `ویرایش جلسهٔ ${fa(s.ord)}`,
+            el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'ویرایش جلسه و کارت‌ها', 'aria-label': `ویرایش جلسه ${fa(s.ord)}`,
               onclick: () => openSessionModal(s) }, icon('edit', 13)),
             s.status !== 'done'
-              ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'علامت‌زدن انجام‌شده', 'aria-label': `علامت‌زدن جلسهٔ ${fa(s.ord)} انجام‌شده`,
+              ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'علامت‌زدن انجام‌شده', 'aria-label': `علامت‌زدن جلسه ${fa(s.ord)} انجام‌شده`,
                   onclick: async () => { try { await api.patch(`/api/clinical-paths/${p.id}/sessions/${s.id}`, { status: 'done' }); refresh(); } catch (err) { toastError(err); } } }, icon('check', 13))
-              : el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'برگشت به برنامه‌ریزی‌شده', 'aria-label': `برگشت جلسهٔ ${fa(s.ord)} به برنامه‌ریزی‌شده`,
+              : el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'برگشت به برنامه‌ریزی‌شده', 'aria-label': `برگشت جلسه ${fa(s.ord)} به برنامه‌ریزی‌شده`,
                   onclick: async () => { try { await api.patch(`/api/clinical-paths/${p.id}/sessions/${s.id}`, { status: 'planned' }); refresh(); } catch (err) { toastError(err); } } }, icon('undo', 13)),
-            el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف جلسه', 'aria-label': `حذف جلسهٔ ${fa(s.ord)}`,
+            el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف جلسه', 'aria-label': `حذف جلسه ${fa(s.ord)}`,
               onclick: async () => {
-                const ok = await confirmModal({ title: `حذف جلسهٔ ${fa(s.ord)}`, message: `«${s.title}» از برنامهٔ جلسه به جلسه حذف شود؟`, confirmLabel: 'حذف' });
+                const ok = await confirmModal({ title: `حذف جلسه ${fa(s.ord)}`, message: `«${s.title}» از برنامه جلسه به جلسه حذف شود؟`, confirmLabel: 'حذف' });
                 if (!ok) return;
                 try { await api.del(`/api/clinical-paths/${p.id}/sessions/${s.id}`); refresh(); } catch (err) { toastError(err); }
               } }, icon('trash', 13))
@@ -1776,29 +1776,29 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
   const emptyLine = sessions.length === 0
     ? (isLearningBlank
         ? el('div', { class: 'cell-sub path-session__placeholder' },
-            'خالی — درمانگر بر حسب پایهٔ تحصیلی و نیم‌رخ وکسلر ۴ جلسات را تعیین می‌کند.')
+            'خالی — درمانگر بر حسب پایه تحصیلی و نیم‌رخ وکسلر ۴ جلسات را تعیین می‌کند.')
         : el('div', { class: 'cell-sub' }, 'جلسه‌ای ثبت نشده است.'))
     : null;
 
   const nextLine = planned.length
     ? el('div', { class: 'cell-sub path-session__next' },
-        icon('clock', 13), `جلسهٔ بعد: ${fa(planned[0].ord)} — ${planned[0].title}`)
+        icon('clock', 13), `جلسه بعد: ${fa(planned[0].ord)} — ${planned[0].title}`)
     : null;
 
   const reportBtn = student?.id
     ? el('button', {
         class: 'btn btn--soft btn--sm',
-        title: 'گزارش چاپی دورهٔ مداخله — تجمیع جلسات، کارت‌ها و نتیجه‌ها',
+        title: 'گزارش چاپی دوره مداخله — تجمیع جلسات، کارت‌ها و نتیجه‌ها',
         onclick: () => { location.hash = `#/students/${student.id}/progress-report?pathway=${p.id}`; }
       }, icon('printer', 13), 'گزارش دوره')
     : null;
 
   return el('div', { class: 'path-sessions' },
-    el('div', { class: 'clx-sub__title' }, 'برنامهٔ جلسه به جلسه',
+    el('div', { class: 'clx-sub__title' }, 'برنامه جلسه به جلسه',
       sessions.length ? el('span', { class: 'badge badge--neutral' }, `${fa(sessions.length)} جلسه`) : null,
       addBtn,
       reportBtn),
-    canManage && sessions.length > 1 ? el('div', { class: 'cell-sub path-session__hint' }, 'جلسه‌ها را با دستگیرهٔ ⠿ جابه‌جا کنید — ترتیب همان‌جا ذخیره می‌شود.') : null,
+    canManage && sessions.length > 1 ? el('div', { class: 'cell-sub path-session__hint' }, 'جلسه‌ها را با دستگیره ⠿ جابه‌جا کنید — ترتیب همان‌جا ذخیره می‌شود.') : null,
     emptyLine,
     rowsBox,
     nextLine,
@@ -1893,7 +1893,7 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
       onclick: () => {
         formModal({
           title: `${BASIS_META.goalModalTitle} — «${p.targetTitle}»`,
-          submitLabel: 'ذخیرهٔ هدف',
+          submitLabel: 'ذخیره هدف',
           secondary: {
             label: 'حذف هدف',
             onClick: async () => {
@@ -1914,7 +1914,7 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
             }
             try {
               await api.patch(`/api/clinical-paths/${p.id}/goal`, { goal: text });
-              toast('هدف اندازه‌پذیر ذخیره شد — در زنجیرهٔ تصمیم همین کارت می‌نشیند', 'success');
+              toast('هدف اندازه‌پذیر ذخیره شد — در زنجیره تصمیم همین کارت می‌نشیند', 'success');
               refresh();
               return true;
             } catch (err) { toastError(err); return false; }
@@ -1931,7 +1931,7 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
         el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
         p.templateTitle ? el('span', { class: 'badge badge--info', title: 'این مسیر از قالب سیستمی ساخته شده است' }, `قالب: ${p.templateTitle}`) : null,
         p.probeSummary?.masteredMetric
-          ? el('span', { class: 'badge badge--success', title: `ملاک ۸۰٪ در دو جلسهٔ پیاپی — سنجهٔ «${p.probeSummary.masteredMetric}»` }, icon('medal', 12), 'تسلط پراپ')
+          ? el('span', { class: 'badge badge--success', title: `ملاک ۸۰٪ در دو جلسه پیاپی — سنجه «${p.probeSummary.masteredMetric}»` }, icon('medal', 12), 'تسلط پراپ')
           : null,
         el('span', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(p.createdAt)}`)
       ),
@@ -2245,7 +2245,7 @@ function clxStatsOf(c) {
         .sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0))[0] ?? null;
       if (activePaths) stats.push(countStat(ST.pathActive, activePaths));
       if (nextPlanned) stats.push(statItem(ST.pathNext, `${fa(nextPlanned.ord)} — ${nextPlanned.title.slice(0, 28)}`));
-      if (masteredN) stats.push(countStat(ST.pathMastered, masteredN, { hint: 'ملاک تسلط در دو جلسهٔ پیاپی تأیید شده است' }));
+      if (masteredN) stats.push(countStat(ST.pathMastered, masteredN, { hint: 'ملاک تسلط در دو جلسه پیاپی تأیید شده است' }));
       return stats;
     }
   };

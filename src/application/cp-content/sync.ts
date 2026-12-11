@@ -328,7 +328,7 @@ async function pullCuratedItems(deps: {
            active = excluded.active,
            synced_at = excluded.synced_at,
            updated_at = excluded.updated_at
-         -- گارد طلایی (لایهٔ دفاع دوم): هرگز ردیف‌های محلی (بدون پیشوند cp-content-) را بازنویسی نکن
+         -- گارد طلایی (لایه دفاع دوم): هرگز ردیف‌های محلی (بدون پیشوند cp-content-) را بازنویسی نکن
          WHERE network_content.id LIKE 'cp-content-%'`,
         [
           it.id,

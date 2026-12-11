@@ -51,11 +51,11 @@ const CHAT_STRANGER = 7699;
 
 const ALI_NID = '3149977797';
 
-describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fetcher تزریقی)', () => {
+describe('حلقه کامل بازگشت فایل (وبهوک واقعی + fetcher تزریقی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let exerciseId = '';
-  const exerciseTitle = 'تمرین حلقهٔ بازگشت';
+  const exerciseTitle = 'تمرین حلقه بازگشت';
   let studentId = '';
   let studentName = '';
   let fetchCalls: string[] = [];
@@ -116,7 +116,7 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
 
   it('والد عکس می‌فرستد → پیوست خودکار (auto) به تکلیف باز', async () => {
     fetchCalls.length = 0;
-    const res = await bot(photo(CHAT_PARENT, 'FILE-1', 'صفحهٔ اول را حل کرد'));
+    const res = await bot(photo(CHAT_PARENT, 'FILE-1', 'صفحه اول را حل کرد'));
     expect(res.handled).toBe(true);
     expect(res.reply).toContain('دریافت شد');
     expect(res.reply).toContain(exerciseTitle);
@@ -130,7 +130,7 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
     expect(subs[0].student_id).toBe(studentId);
     expect(subs[0].file_mime).toBe('image/jpeg');
     expect(subs[0].source_chat_id).toBe(String(CHAT_PARENT));
-    expect(subs[0].note).toBe('صفحهٔ اول را حل کرد');
+    expect(subs[0].note).toBe('صفحه اول را حل کرد');
 
     const asg = A.sql
       .prepare(`SELECT status FROM exercise_assignments WHERE exercise_id = ?`)
@@ -144,7 +144,7 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
     expect(notes.some((n) => n.recipient === String(CHAT_ALI) && n.dedup_key.startsWith('hwret:'))).toBe(true);
   });
 
-  it('سند PDF بعدی بدون تکلیف باز → پیوست به همان تکلیف (پنجرهٔ ۴۸ ساعت)', async () => {
+  it('سند PDF بعدی بدون تکلیف باز → پیوست به همان تکلیف (پنجره ۴۸ ساعت)', async () => {
     const res = await bot(document(CHAT_PARENT, 'FILE-2', 'باقی-صفحات.pdf', 'application/pdf'));
     expect(res.reply).toContain('دریافت شد');
 
@@ -200,7 +200,7 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
     expect(subs.c).toBe(3);
   });
 
-  it('دکمهٔ pick قدیمی بعد از ثبت → پیام فهرست قدیمی و دوباره‌ثبت نمی‌شود', async () => {
+  it('دکمه pick قدیمی بعد از ثبت → پیام فهرست قدیمی و دوباره‌ثبت نمی‌شود', async () => {
     const stale = await bot(cb('sub:pick:0', CHAT_PARENT, 21));
     expect(stale.reply).toContain('قدیمی');
     const subs = A.sql.prepare(`SELECT COUNT(*) AS c FROM exercise_submissions`).get() as { c: number };
@@ -230,18 +230,18 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
     A.sql.prepare(`DELETE FROM settings WHERE key = 'exercise_bank_enabled'`).run();
   });
 
-  it('تایم‌لاین: هم «تکلیف تمرین ارسال شد» و هم «نتیجهٔ تمرین بازگشت»', async () => {
+  it('تایم‌لاین: هم «تکلیف تمرین ارسال شد» و هم «نتیجه تمرین بازگشت»', async () => {
     const res = await manager.get(`/api/students/${studentId}/timeline?kinds=exercise`);
     expect(res.status).toBe(200);
     const events = (res.body as { data: { kind: string; title: string; subtitle: string | null }[] }).data;
     expect(events.length).toBeGreaterThanOrEqual(5);
     expect(events.every((e) => e.kind === 'exercise')).toBe(true);
     expect(events.some((e) => e.title === 'تکلیف تمرین ارسال شد' && e.subtitle === `تمرین: ${exerciseTitle}`)).toBe(true);
-    expect(events.filter((e) => e.title === 'نتیجهٔ تمرین بازگشت')).toHaveLength(3);
+    expect(events.filter((e) => e.title === 'نتیجه تمرین بازگشت')).toHaveLength(3);
   });
 
-  it('متن راهنمای والد خط «ارسال نتیجهٔ تکلیف» را دارد', async () => {
+  it('متن راهنمای والد خط «ارسال نتیجه تکلیف» را دارد', async () => {
     const res = await bot(tx('/help', CHAT_PARENT));
-    expect(res.reply).toContain('ارسال نتیجهٔ تکلیف');
+    expect(res.reply).toContain('ارسال نتیجه تکلیف');
   });
 });

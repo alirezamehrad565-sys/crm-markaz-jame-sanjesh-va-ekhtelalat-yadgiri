@@ -49,13 +49,13 @@ try { db2.exec(TRIGGERS_SQL); } catch (e) { applyErr = e instanceof Error ? e.me
 check('③ اعمال local-triggers.sql بی‌خطا', applyErr === null, applyErr ?? '');
 let reapplyErr = null;
 try { db2.exec(TRIGGERS_SQL); } catch (e) { reapplyErr = e instanceof Error ? e.message : String(e); }
-check('③ اعمال دوبارهٔ local-triggers.sql بی‌خطا (idempotent)', reapplyErr === null, reapplyErr ?? '');
+check('③ اعمال دوباره local-triggers.sql بی‌خطا (idempotent)', reapplyErr === null, reapplyErr ?? '');
 const trigCount = Number(db2.prepare(`SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'trigger'`).get()?.n);
 check('③ شمار triggerها روی db دوم = ۱۸۰ (۶۰ جدول × ۳)', trigCount === 180, `${trigCount}`);
 
 const SMOKE_ID = 'smoke-stu-1';
 const stamp = () => db2.prepare(`SELECT updated_at FROM students WHERE id = ?`).get(SMOKE_ID)?.updated_at;
-db2.prepare(`INSERT INTO schools (id, name) VALUES ('10000000-0000-0000-0000-000000000001', 'مدرسهٔ دود')`).run();
+db2.prepare(`INSERT INTO schools (id, name) VALUES ('10000000-0000-0000-0000-000000000001', 'مدرسه دود')`).run();
 
 db2.prepare(`INSERT INTO students (id, national_id, first_name, last_name, gender, grade, school_id, guardian_name, guardian_relation, guardian_phone)
             VALUES ('smoke-stu-1', '0912345678', 'دود', 'دودی', 'male', 'سوم', '10000000-0000-0000-0000-000000000001', 'ولی', 'father', '09121112233')`).run();
@@ -99,7 +99,7 @@ check('④ INSERT OR REPLACE سینکی → مُهر حفظ و بدون recursiv
 
 console.log('ℹ بند ⑤ — رفتار ابر (بدون اعمال local-triggers.sql): مُهر نویسنده دست‌نخورده می‌ماند — مُهر را سرویس‌ها خودشان می‌نویسند');
 const db3 = freshMigratedDb();
-db3.prepare(`INSERT INTO schools (id, name) VALUES ('10000000-0000-0000-0000-000000000001', 'مدرسهٔ دود ابری')`).run();
+db3.prepare(`INSERT INTO schools (id, name) VALUES ('10000000-0000-0000-0000-000000000001', 'مدرسه دود ابری')`).run();
 db3.prepare(`INSERT INTO students (id, national_id, first_name, last_name, gender, school_id, updated_at)
             VALUES ('smoke-cloud-1', '0912345680', 'ابری', 'بی‌تریگر', 'male', '10000000-0000-0000-0000-000000000001', '2026-05-01T00:00:00.000Z')`).run();
 db3.prepare(`UPDATE students SET guardian_phone = '09150000000' WHERE id = 'smoke-cloud-1'`).run();
@@ -111,7 +111,7 @@ check('⑤ DELETE بدون trigger → بدون تومب‌استون', Number(c
 
 const seeds = db1.prepare(`SELECT COUNT(*) AS n FROM _sync_state WHERE pull_cursor = ? AND push_cursor = ?`)
   .get(EPOCH_JSON, EPOCH_JSON);
-check('⑥ بذر cursor اپوک برای همهٔ جداول دامنه', Number(seeds?.n) === 60, `${seeds?.n} ردیف`);
+check('⑥ بذر cursor اپوک برای همه جداول دامنه', Number(seeds?.n) === 60, `${seeds?.n} ردیف`);
 
 let rerunErr = null;
 try {
@@ -119,7 +119,7 @@ try {
 } catch (err) {
   rerunErr = err instanceof Error ? err.message : String(err);
 }
-check('⑦ اجرای دوبارهٔ 0114 → خطای duplicate column (جدول‌ها IF NOT EXISTS — یک‌بارمصرف)', Boolean(rerunErr) && /duplicate column name/i.test(rerunErr ?? ''), rerunErr ?? 'بدون خطا!');
+check('⑦ اجرای دوباره 0114 → خطای duplicate column (جدول‌ها IF NOT EXISTS — یک‌بارمصرف)', Boolean(rerunErr) && /duplicate column name/i.test(rerunErr ?? ''), rerunErr ?? 'بدون خطا!');
 
 function sleepMs(ms) {
   const end = Date.now() + ms;

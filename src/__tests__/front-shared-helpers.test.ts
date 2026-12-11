@@ -10,7 +10,7 @@ const FRONT = join(__dirname, '../../public/assets/js');
 const read = (p: string) => readFileSync(join(FRONT, p), 'utf8');
 
 describe('۱.۲۵.۰۲ — sizeLabel (تست واحد واقعی)', () => {
-  test('ورودی نامعتبر → رشتهٔ خالی (قرارداد هر چهار نسخهٔ قبلی)', () => {
+  test('ورودی نامعتبر → رشته خالی (قرارداد هر چهار نسخه قبلی)', () => {
     expect(sizeLabel(undefined)).toBe('');
     expect(sizeLabel(null)).toBe('');
     expect(sizeLabelEn(undefined)).toBe('');
@@ -42,7 +42,7 @@ describe('۱.۲۵.۰۲ — sizeLabel (تست واحد واقعی)', () => {
   });
 });
 
-describe('۱.۲۵.۰۲ — واژه‌نامهٔ نیاز ویژه (تک‌منبع taxonomy.js)', () => {
+describe('۱.۲۵.۰۲ — واژه‌نامه نیاز ویژه (تک‌منبع taxonomy.js)', () => {
   test('ده نوع + سه شدت با کلیدهای سرور', () => {
     expect(Object.keys(SPECIAL_NEED_TYPE_LABELS).sort()).toEqual(
       ['adhd', 'anxiety', 'autism', 'dyscalculia', 'dysgraphia', 'dyslexia', 'motor_coordination', 'other', 'slow_learner', 'speech_language'].sort()
@@ -53,7 +53,7 @@ describe('۱.۲۵.۰۲ — واژه‌نامهٔ نیاز ویژه (تک‌من�
 });
 
 describe('۱.۲۵.۰۲ — تک‌منبعی تعریف‌ها (گیت استاتیک)', () => {
-  test('collapseRemove فقط در ui.js تعریف می‌شود — دو نسخهٔ محلی حذف شده‌اند', () => {
+  test('collapseRemove فقط در ui.js تعریف می‌شود — دو نسخه محلی حذف شده‌اند', () => {
     expect(read('ui.js')).toMatch(/export function collapseRemove\(/);
     expect(read('views/appointments.js')).not.toMatch(/function collapseRemove\(/);
     expect(read('views/working-day.js')).not.toMatch(/function collapseRemove\(/);
@@ -69,7 +69,7 @@ describe('۱.۲۵.۰۲ — تک‌منبعی تعریف‌ها (گیت استا�
     expect(read('views/working-day.js')).toMatch(/rm\?\.undo\(\)/);
   });
 
-  test('sizeLabel فقط در format.js — چهار نسخهٔ محلی حذف شده‌اند', () => {
+  test('sizeLabel فقط در format.js — چهار نسخه محلی حذف شده‌اند', () => {
     expect(read('format.js')).toMatch(/export function sizeLabel\(/);
     expect(read('format.js')).toMatch(/export function sizeLabelEn\(/);
     for (const f of ['knowledge-admin.js', 'views/docs.js', 'views/clearbook.js', 'views/exercises.js']) {
@@ -78,7 +78,7 @@ describe('۱.۲۵.۰۲ — تک‌منبعی تعریف‌ها (گیت استا�
     expect(read('views/exercises.js')).toMatch(/import \{[^}]*sizeLabelEn[^}]*\} from '\.\.\/format\.js'/);
   });
 
-  test('واژه‌نامهٔ نیاز ویژه فقط در taxonomy.js — دو کپی حذف شده‌اند', () => {
+  test('واژه‌نامه نیاز ویژه فقط در taxonomy.js — دو کپی حذف شده‌اند', () => {
     const tax = read('taxonomy.js');
     expect(tax).toMatch(/export const SPECIAL_NEED_TYPE_LABELS/);
     expect(tax).toMatch(/export const SPECIAL_NEED_SEVERITY_LABELS/);

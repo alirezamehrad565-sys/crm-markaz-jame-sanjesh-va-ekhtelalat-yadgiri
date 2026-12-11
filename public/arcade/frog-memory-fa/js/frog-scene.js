@@ -1,12 +1,12 @@
-/* frog-scene.js — صحنهٔ بوم «پرش قورباغه» (arcade/frog-memory-fa)
-   پورت وفادارِ خط‌به‌خط از منبع AGPL-3.0 با اجازهٔ کارفرما (موج ۱.۲۷.۱۶۳):
-     · components/scene/pond.ts  — برکهٔ ممفیس، نیلوفرها، نی و سنگ و شکوفه (۲۵۴ خط)
-     · components/scene/frog.ts  — قورباغهٔ طلایی رویه‌ای با اندام رَجدار (۲۰۸ خط)
-     · components/scene/engine.ts — کلاس FrogPondScene و حلقهٔ rAF (۲۹۸ خط)
-     · hooks/useFrogEngine.ts — تابع jumpDuration (مدت پرش از فاصلهٔ دو نیلوفر)
+/* frog-scene.js — صحنه بوم «پرش قورباغه» (arcade/frog-memory-fa)
+   پورت وفادارِ خط‌به‌خط از منبع AGPL-3.0 با اجازه کارفرما (موج ۱.۲۷.۱۶۳):
+     · components/scene/pond.ts  — برکه ممفیس، نیلوفرها، نی و سنگ و شکوفه (۲۵۴ خط)
+     · components/scene/frog.ts  — قورباغه طلایی رویه‌ای با اندام رَجدار (۲۰۸ خط)
+     · components/scene/engine.ts — کلاس FrogPondScene و حلقه rAF (۲۹۸ خط)
+     · hooks/useFrogEngine.ts — تابع jumpDuration (مدت پرش از فاصله دو نیلوفر)
    منبع: https://github.com/loethen/freefocusgames @ 4b413da (AGPL-3.0)
    سند مبدأ: docs/provenance/frog-memory-fa-source.md
-   همهٔ ثابت‌ها، منحنی‌ها و ترتیب ترسیم عین منبع است؛ نام‌ها همان نام‌های منبع‌اند. */
+   همه ثابت‌ها، منحنی‌ها و ترتیب ترسیم عین منبع است؛ نام‌ها همان نام‌های منبع‌اند. */
 (function () {
   "use strict";
 

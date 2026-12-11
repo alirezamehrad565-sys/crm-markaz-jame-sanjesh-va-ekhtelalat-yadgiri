@@ -49,7 +49,7 @@
     { n: 2, trials: 22, stim: 450, isiMin: 1800, isiMax: 2400, title: 'آلبوم قهرمان‌ها' }
   ];
 
-  var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };
+  var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };
 
   var CHILD_MAX_AGE = 7;
 
@@ -174,7 +174,7 @@
     }
     var sr = byId('dots-sr');
     if (sr) {
-      sr.textContent = 'مرحلهٔ ' +
+      sr.textContent = 'مرحله ' +
         faNum(Math.min(done, LEVEL_COUNT - 1) + 1) +
         ' از ' + faNum(LEVEL_COUNT);
     }
@@ -202,7 +202,7 @@
       isiMax: lvl.isiMax
     };
     byId('status-level').textContent =
-      'مرحلهٔ ' + faNum(index + 1) + ' از ' + faNum(LEVEL_COUNT) +
+      'مرحله ' + faNum(index + 1) + ' از ' + faNum(LEVEL_COUNT) +
       ' — ' + lvl.title + ' (' + LEVEL_NAME[lvl.n] + ')';
     byId('panel-intro').hidden = true;
     byId('panel-between').hidden = true;
@@ -303,7 +303,7 @@
   }
 
   function blockLine(record) {
-    return 'در مرحلهٔ ' + faNum(record.level + 1) + ' (' + LEVEL_NAME[record.n] + '): ' +
+    return 'در مرحله ' + faNum(record.level + 1) + ' (' + LEVEL_NAME[record.n] + '): ' +
       faNum(record.correct) + ' از ' + faNum(record.scored) + ' مورد را درست یافتی.';
   }
 
@@ -338,7 +338,7 @@
       var nextLvl = LEVELS[block.level + 1];
       byId('between-title').textContent = 'این مرحله تمام شد؛ خیلی خوب پیش رفتی.';
       byId('between-text').textContent = blockLine(record) +
-        ' مرحلهٔ بعد: ' + nextLvl.title + ' (' + LEVEL_NAME[nextLvl.n] + ').';
+        ' مرحله بعد: ' + nextLvl.title + ' (' + LEVEL_NAME[nextLvl.n] + ').';
       byId('next-btn').dataset.action = String(block.level + 1);
       byId('panel-between').hidden = false;
       return;

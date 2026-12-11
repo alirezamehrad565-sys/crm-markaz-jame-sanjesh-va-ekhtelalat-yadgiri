@@ -15,7 +15,7 @@ const isiMaxOf = (s: string) => Number(s.match(/isiMax: (\d+)/)![1]);
 
 const FA_DIGITS_PIN = "var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';";
 
-describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)', () => {
+describe('گیت ساختار بازی حافظه مکان (spatial-nback-fa)', () => {
   test('صفر کامنت در js/css و صفر اموجی و صفر کامنت در HTML', () => {
     for (const src of [nbJs, nbCss]) {
       expect(src).not.toMatch(/(^|\n)\s*\/\//);
@@ -28,7 +28,7 @@ describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)'
     }
   });
 
-  test('نردبان بار ۱ تا ۲ با سقف باند ۴-۶ و فاصلهٔ بین‌محرکی سند', () => {
+  test('نردبان بار ۱ تا ۲ با سقف باند ۴-۶ و فاصله بین‌محرکی سند', () => {
     expect(nbLevelMatches).toHaveLength(6);
     expect(nbLevelMatches.map(nOf)).toEqual([1, 1, 2, 2, 2, 2]);
     expect(nbLevelMatches.map(isiMinOf)).toEqual([2600, 2200, 2400, 2200, 2000, 1800]);
@@ -41,21 +41,21 @@ describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)'
     expect(nbHtml).not.toContain('سه');
   });
 
-  test('پلهٔ نرم‌کن کودک (CL-4) بیرون از نردبان پایه است و فقط برای سن ≤۷ میان مرحلهٔ ۲ و ۳ می‌نشیند', () => {
-    expect(nbJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };");
+  test('پله نرم‌کن کودک (CL-4) بیرون از نردبان پایه است و فقط برای سن ≤۷ میان مرحله ۲ و ۳ می‌نشیند', () => {
+    expect(nbJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };");
     expect(nbJs).toContain('function levelsForAge(age)');
     expect(nbJs).toContain('LEVELS_BASE.slice(0, 2).concat([SOFT_LEVEL], LEVELS_BASE.slice(2))');
     expect(nbJs).toContain('LEVELS = levelsForAge(CHILD_AGE);');
     expect(nbJs).toContain('function reportLevelIndex(ladder, index)');
-    expect(nbLevelsBlock).not.toContain('پلهٔ آرام');
+    expect(nbLevelsBlock).not.toContain('پله آرام');
   });
 
-  test('کارت آغاز با عنوان تازهٔ «حافظهٔ مکان»، یک خط آموزش کوتاه، نقشهٔ مراحل و کم‌حرکتی', () => {
-    expect(nbHtml).toContain('<title>حافظهٔ مکان — مرکز جامع سنجش</title>');
-    expect(nbHtml).toContain('open-title">حافظهٔ مکان</h2>');
+  test('کارت آغاز با عنوان تازه «حافظه مکان»، یک خط آموزش کوتاه، نقشه مراحل و کم‌حرکتی', () => {
+    expect(nbHtml).toContain('<title>حافظه مکان — مرکز جامع سنجش</title>');
+    expect(nbHtml).toContain('open-title">حافظه مکان</h2>');
     expect(nbHtml).toContain('open-hint">مکانِ محرکِ چند گامِ عقب را به خاطر بسپار');
     expect(nbHtml).toContain('open-hero');
-    expect(nbHtml).toContain('open-kicker">مرحلهٔ امروز</p>');
+    expect(nbHtml).toContain('open-kicker">مرحله امروز</p>');
     expect(nbHtml).toContain('id="start-btn">شروع</button>');
     expect(nbHtml).toContain('map-dots');
     expect(nbHtml).toContain('همسان بود');
@@ -86,7 +86,7 @@ describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)'
   });
 });
 
-describe('موج ۱.۲۷.۱۷۰ — وقفهٔ واقعی تب مخفی و قاب کوتاه', () => {
+describe('موج ۱.۲۷.۱۷۰ — وقفه واقعی تب مخفی و قاب کوتاه', () => {
   test('visibilitychange: آزمون در جریان بی‌ثبت لغو می‌شود و همان آزمون در بازگشت از نو اجرا می‌شود', () => {
     expect(nbJs).toContain('addEventListener("visibilitychange"');
     expect(nbJs).toContain('interruptedTrial = { index: block.index }');
@@ -96,7 +96,7 @@ describe('موج ۱.۲۷.۱۷۰ — وقفهٔ واقعی تب مخفی و قا�
     expect(nbJs).not.toContain('interruptedTrial = null; //');
   });
 
-  test('هندسهٔ قاب کوتاه: بورد وابستهٔ dvh، سلول بدون min-height، پاسخ داخل دید در ۳۷۵×۳۹۰', () => {
+  test('هندسه قاب کوتاه: بورد وابسته dvh، سلول بدون min-height، پاسخ داخل دید در ۳۷۵×۳۹۰', () => {
     expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?max-width: min\(430px, 46dvh\)/);
     expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?#respond-btn \{ min-height: 52px/);
     expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?\.cell \{ min-height: 0; \}/);

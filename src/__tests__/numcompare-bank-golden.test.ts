@@ -58,7 +58,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(a).not.toContain('Math.random');
   });
 
-  it('سربرگ مایگریشن 0150 است نه شمارهٔ دیگر و UPDATE هدف گارددار دارد', () => {
+  it('سربرگ مایگریشن 0150 است نه شماره دیگر و UPDATE هدف گارددار دارد', () => {
     const sql = buildNumcompareSeedSql();
     expect(sql.startsWith('-- 0150')).toBe(true);
     expect(sql).toContain('0150_numcompare_bank.sql');
@@ -67,7 +67,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(sql).toContain("WHERE id = 'numcompare' AND package_id <> 'numcompare1'");
   });
 
-  it('فقط-افزودنی: بدون DELETE، بدون retire، بدون DROP و بدون سطر تازهٔ game_metrics', () => {
+  it('فقط-افزودنی: بدون DELETE، بدون retire، بدون DROP و بدون سطر تازه game_metrics', () => {
     const sql = buildNumcompareSeedSql();
     expect(sql).not.toMatch(/delete/i);
     expect(sql).not.toMatch(/retire/i);
@@ -77,7 +77,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(sql).toContain('INSERT OR REPLACE INTO game_packages');
   });
 
-  it('ردیف game_packages رشتهٔ SQL با NUMCOMPARE_BANKS برابر است (round-trip esc/JSON.parse)', () => {
+  it('ردیف game_packages رشته SQL با NUMCOMPARE_BANKS برابر است (round-trip esc/JSON.parse)', () => {
     const rows = [...buildNumcompareSeedSql().matchAll(ROW_RE)];
     expect(rows).toHaveLength(1);
     const parsed = { dose: JSON.parse(unescape(rows[0]![3])), body: JSON.parse(unescape(rows[0]![4])) };
@@ -85,12 +85,12 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(parsed.body).toEqual(bank.body);
   });
 
-  it('شناسنامهٔ بسته numcompare1@1.0.0 — دوز/لحن/تسلط/سن/هدف/سنجه/پروب به الگوی 0144', () => {
+  it('شناسنامه بسته numcompare1@1.0.0 — دوز/لحن/تسلط/سن/هدف/سنجه/پروب به الگوی 0144', () => {
     expect(bank.package_id).toBe('numcompare1');
     expect(bank.version).toBe('1.0.0');
     expect(bank.status).toBe('published');
     expect(bank.evidence_level).toBe('B');
-    expect(bank.title_fa).toBe('حس عدد — مقایسهٔ گله‌ها');
+    expect(bank.title_fa).toBe('حس عدد — مقایسه گله‌ها');
     expect(bank.dose).toEqual({ days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 });
     expect(bank.body.package_id).toBe('numcompare1');
     expect(bank.body.goals).toEqual(['numcompare']);
@@ -132,8 +132,8 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
       expect(it.type).toBe('choice');
       expect(it.prompt).toBe('کدام گله بزرگ‌تر است؟');
       expect(it.options).toHaveLength(2);
-      expect(it.options[0].label).toBe('گلهٔ اول');
-      expect(it.options[1].label).toBe('گلهٔ دوم');
+      expect(it.options[0].label).toBe('گله اول');
+      expect(it.options[1].label).toBe('گله دوم');
       expect([0, 1]).toContain(it.correct);
       expect(JSON.stringify(it.stim)).not.toContain('window_ms');
     }
@@ -146,7 +146,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(probeLeft).toBeLessThanOrEqual(4);
   });
 
-  it('گله‌ها: شمار ۲..۲۴ نابرابر و اندازهٔ نقطه ۹..۱۷ — گلهٔ بزرگ‌تر با correct هم‌راستاست', () => {
+  it('گله‌ها: شمار ۲..۲۴ نابرابر و اندازه نقطه ۹..۱۷ — گله بزرگ‌تر با correct هم‌راستاست', () => {
     for (const it of items) {
       const [h0, h1] = it.stim.herd;
       expect(it.stim.herd).toHaveLength(2);
@@ -165,7 +165,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     }
   });
 
-  it('نقاط authored: درون شبکهٔ viewBox ۱۰۰×۷۰ با فاصلهٔ مرکز تا مرکز ≥ dot_mm+۶', () => {
+  it('نقاط authored: درون شبکه viewBox ۱۰۰×۷۰ با فاصله مرکز تا مرکز ≥ dot_mm+۶', () => {
     for (const it of items) {
       for (const h of it.stim.herd) {
         for (const [x, y] of h.pts) {
@@ -179,7 +179,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     }
   });
 
-  it('لِوری وبر: ratio ثبت‌شده == نسبت واقعی با یک رقم و درون پنجرهٔ باند؛ پروب‌ها ۱٫۴..۳٫۰', () => {
+  it('لِوری وبر: ratio ثبت‌شده == نسبت واقعی با یک رقم و درون پنجره باند؛ پروب‌ها ۱٫۴..۳٫۰', () => {
     for (const it of items) {
       const big = it.correct === 0 ? it.stim.herd[0] : it.stim.herd[1];
       const small = it.correct === 0 ? it.stim.herd[1] : it.stim.herd[0];
@@ -198,7 +198,7 @@ describe('گیت طلایی بانک numcompare — موج حس عدد (0150_num
     expect(Math.max(...probeRatios)).toBeLessThanOrEqual(PROBE_HI);
   });
 
-  it('قاعدهٔ هم‌وسعت پانامات: باندهای c/d و نیمی از پروب‌ها ±۱۲٪ جوهر برابر — باندهای a/b هم‌بستگی وسعت با تعداد', () => {
+  it('قاعده هم‌وسعت پانامات: باندهای c/d و نیمی از پروب‌ها ±۱۲٪ جوهر برابر — باندهای a/b هم‌بستگی وسعت با تعداد', () => {
     for (const it of items) {
       const big = it.correct === 0 ? it.stim.herd[0] : it.stim.herd[1];
       const small = it.correct === 0 ? it.stim.herd[1] : it.stim.herd[0];

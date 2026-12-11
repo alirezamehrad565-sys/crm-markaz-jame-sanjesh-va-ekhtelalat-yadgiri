@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { WAITLIST_TRANSITIONS, canTransition, orderWaitlist, isOverdue, matchStudent, appendNote } from '../pure';
 
 describe('ماتریس ترنزیشن وضعیت', () => {
-  it('waiting می‌تواند به همهٔ حالت‌های فعال/نهایی برود', () => {
+  it('waiting می‌تواند به همه حالت‌های فعال/نهایی برود', () => {
     expect(WAITLIST_TRANSITIONS.waiting).toEqual(['called', 'scheduled', 'admitted', 'rejected', 'no_show', 'cancelled']);
     expect(canTransition('called', 'admitted')).toBe(true);
   });
@@ -85,7 +85,7 @@ describe('orderWaitlist — ترتیب خودکار و دستی', () => {
   });
 });
 
-describe('isOverdue — آستانهٔ هشدار', () => {
+describe('isOverdue — آستانه هشدار', () => {
   const now = new Date('2025-01-15T10:00:00.000Z');
 
   it('waiting قدیمی‌تر از ۷ روز → overdue', () => {
@@ -98,7 +98,7 @@ describe('isOverdue — آستانهٔ هشدار', () => {
     expect(isOverdue(e, now, 7)).toBe(false);
   });
 
-  it('بسته‌شدهٔ قدیمی هرگز overdue نیست', () => {
+  it('بسته‌شده قدیمی هرگز overdue نیست', () => {
     const e = row('1', { status: 'admitted', createdAt: '2024-12-01 09:00:00' });
     expect(isOverdue(e, now, 7)).toBe(false);
   });

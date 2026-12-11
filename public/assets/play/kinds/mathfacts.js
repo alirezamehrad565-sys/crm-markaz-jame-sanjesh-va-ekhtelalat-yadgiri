@@ -34,7 +34,7 @@ function optionsRow(labels, truthIdx, interactive) {
     const tag = interactive ? 'button type="button"' : 'div';
     const truth = i === truthIdx ? ' play-mathfacts__opt--truth' : '';
     const data = interactive ? ' data-option="' + i + '"' : '';
-    return '<' + tag + ' class="play-option play-mathfacts__opt' + truth + '"' + data + ' aria-label="گزینهٔ ' +
+    return '<' + tag + ' class="play-option play-mathfacts__opt' + truth + '"' + data + ' aria-label="گزینه ' +
       faNum(i + 1) + '"><span class="play-mathfacts__optlabel">' + esc(label) + '</span></' +
       (interactive ? 'button' : 'div') + '>';
   }).join('');
@@ -58,7 +58,7 @@ export function previewSteps(hint) {
   return [
     { svg: equationCard(stim), line: rule },
     { svg: optionsRow(['۴', '۵', '۱۲'], -1, false), line: 'سه دکمه می‌آید؛ جواب درست یکی‌شان است.' },
-    { svg: optionsRow(['۴', '۵', '۱۲'], 1, false), line: 'دکمهٔ درست را لمس کن؛ اگر سخت بود، با هم نگاهش می‌کنیم.' }
+    { svg: optionsRow(['۴', '۵', '۱۲'], 1, false), line: 'دکمه درست را لمس کن؛ اگر سخت بود، با هم نگاهش می‌کنیم.' }
   ];
 }
 
@@ -71,7 +71,7 @@ export const intro = {
 };
 
 const MATHFACTS_PRACTICE = {
-  step1: 'جوابِ ۲ + ۳ کدام است؟ دکمهٔ درست را لمس کن.',
+  step1: 'جوابِ ۲ + ۳ کدام است؟ دکمه درست را لمس کن.',
   step2: 'حالا یک تفریق: جوابِ ۶ − ۲ کدام است؟',
   success: 'آفرین! جواب درست را گرفتی.',
   retry: 'دوباره نگاه کن؛ جواب نزدیک همین دکمه‌هاست.',

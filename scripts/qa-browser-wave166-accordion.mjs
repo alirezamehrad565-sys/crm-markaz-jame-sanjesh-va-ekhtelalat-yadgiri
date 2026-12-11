@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave166-accordion.mjs — اثبات مرورگری «فاز ۱ کاتالوگ آکاردئونی» (حکم داوری مسابقهٔ طراحی)
+  qa-browser-wave166-accordion.mjs — اثبات مرورگری «فاز ۱ کاتالوگ آکاردئونی» (حکم داوری مسابقه طراحی)
   دستور کارفرما: «فاز کاتالوگ آکاردئونی رو شروع کن». پذیرش سند طرح §۵:
-    ۱) شمارندهٔ واحد «N فعالیت — بانک n · باشگاه m» با زیرشمارش باشگاه (data-sd-count) — دو شمارندهٔ ناهم‌خوان کهنه ممنوع.
-    ۲) هشت گروه موضوعی (+ خانوادهٔ جانبی فقط با آیتم) — هر سربرگ details با چیپ + شمارندهٔ درون‌پرانthesis؛
+    ۱) شمارنده واحد «N فعالیت — بانک n · باشگاه m» با زیرشمارش باشگاه (data-sd-count) — دو شمارنده ناهم‌خوان کهنه ممنوع.
+    ۲) هشت گروه موضوعی (+ خانواده جانبی فقط با آیتم) — هر سربرگ details با چیپ + شمارنده درون‌پرانthesis؛
        جمع شمارنده‌های گروه = کل کاتالوگ در وضعیت بی‌فیلتر.
     ۳) حالت پیش‌فرض: فقط گروه نخستین فعالیت مسیر پیشنهادی باز؛ «بازکردن همه/جمع‌کردن همه» در نوار فیلتر.
     ۴) با فیلتر فعال، گروه‌های دارای نتیجه خودکار باز و گروه‌های بی‌نتیجه رندر نمی‌شوند.
-    ۵) پرش لنگری از «مسیر جلسهٔ پیشنهادی» گروه بسته را پیش از اسکرول باز می‌کند.
+    ۵) پرش لنگری از «مسیر جلسه پیشنهادی» گروه بسته را پیش از اسکرول باز می‌کند.
     ۶) کیبورد: فلش بالا/پایین فوکوس را بین سربرگ‌ها می‌چرخاند؛ صفر بیرون‌زدگی در ۳۷۵px؛ صفر خطای کنسول واقعی.
   شل فقط-QA (بدون دست‌زدن به مخزن): نگاشت بوت مُهر به مانیفست dist، re-export ماژول مبدأ games.js،
   واقعی‌سازی games-console با جایگزینی فقط import بستگی qrcode-generator (الگوی موج ۱۵۸).
@@ -28,7 +28,7 @@ const bootFile = (() => {
   catch { return readdirSync(distDir).find((f) => /^boot\.[A-Z0-9]+\.js$/.test(f)); }
 })();
 
-/* یک بستهٔ بانک بدون مأموریت → کف ورود گروه موضوعی «توجه و تمرکز» (themeOfKind fallback) */
+/* یک بسته بانک بدون مأموریت → کف ورود گروه موضوعی «توجه و تمرکز» (themeOfKind fallback) */
 const QA_PKG = {
   id: 'qa-pkg-1', version: '1.0.0', status: 'published', titleFa: 'تمرین آزمایشی بانک',
   body: { goals: [], durationMin: [3, 6], roles: ['main'] }
@@ -119,7 +119,7 @@ try {
   const browser = await launch();
   const errors = [];
 
-  /* ---------- سناریو ۱: کاتالوگ در موبایل ۳۷۵px — ساختار، شمارندهٔ واحد، پیش‌فرض تک‌باز ---------- */
+  /* ---------- سناریو ۱: کاتالوگ در موبایل ۳۷۵px — ساختار، شمارنده واحد، پیش‌فرض تک‌باز ---------- */
   const ctx1 = await browser.newContext({ viewport: { width: 375, height: 740 } });
   const p1 = await wireAppShims(ctx1);
   p1.on('pageerror', (e) => errors.push(String(e)));
@@ -129,14 +129,14 @@ try {
   const a1 = await p1.evaluate(readAccordion);
   mark(a1.present, 'آکاردئون موضوعی در کاتالوگ رندر شده', `groups=${a1.total}`);
   if (a1.present) {
-    mark(a1.total === 8, 'هشت گروه موضوعی (خانوادهٔ جانبی بی‌آیتم رندر نمی‌شود)', `groups=${a1.total}`);
+    mark(a1.total === 8, 'هشت گروه موضوعی (خانواده جانبی بی‌آیتم رندر نمی‌شود)', `groups=${a1.total}`);
     mark(a1.opens === 1, 'حالت پیش‌فرض: دقیقاً یک گروه باز (گروه نخستین فعالیت مسیر پیشنهادی)', `opens=${a1.opens} openIds=${a1.groups.filter((g) => g.open).map((g) => g.id).join(',')}`);
-    mark(/[\u06F0-\u06F9]/.test(a1.countText) && a1.countText.includes('فعالیت'), 'شمارندهٔ واحد «N فعالیت» با ارقام فارسی', a1.countText);
+    mark(/[\u06F0-\u06F9]/.test(a1.countText) && a1.countText.includes('فعالیت'), 'شمارنده واحد «N فعالیت» با ارقام فارسی', a1.countText);
     mark(a1.hasSubcount && /بانک|باشگاه/.test(a1.countText + a1.sdText), 'دو زیرشمارش بانک/باشگاه در یک نوار (رفع A2)', `${a1.countText} | ${a1.sdText}`);
     mark(a1.sumN === 57, 'جمع شمارنده‌های گروه = کل کاتالوگ (۵۷ = ۱۶ arcade + ۴۰ باشگاه + ۱ بسته QA)', `sum=${a1.sumN}`);
-    mark(a1.cardsMatch, 'شمارندهٔ هر گروه با شمار کارت‌های واقعی آن برابر است', a1.groups.map((g) => `${g.id}:${g.n}/${g.cards}`).join(' '));
+    mark(a1.cardsMatch, 'شمارنده هر گروه با شمار کارت‌های واقعی آن برابر است', a1.groups.map((g) => `${g.id}:${g.n}/${g.cards}`).join(' '));
     mark(a1.docOverflow <= 0, 'سند کامل در ۳۷۵px بدون بیرون‌زدگی افقی', `docOverflow=${a1.docOverflow}`);
-    mark(a1.openAllBtn.includes('بازکردن همه'), 'دکمهٔ «بازکردن همه» در نوار فیلتر', a1.openAllBtn);
+    mark(a1.openAllBtn.includes('بازکردن همه'), 'دکمه «بازکردن همه» در نوار فیلتر', a1.openAllBtn);
   }
 
   /* ---------- سناریو ۲: بازکردن همه / جمع‌کردن همه ---------- */
@@ -165,7 +165,7 @@ try {
   const a4 = await p1.evaluate(readAccordion);
   const mem = a4.groups.find((g) => g.id === 't-memory');
   mark(a4.groups.length === 1 && a4.groups[0].id === 't-memory', 'فیلتر گروه موضوعی: فقط گروه دارای نتیجه رندر می‌شود', `groups=${a4.groups.map((g) => g.id).join(',')}`);
-  mark(!!mem && mem.open && mem.n === 12, 'گروه حافظهٔ کاری و حافظه با ۱۲ آیتم خودکار باز است', mem ? `open=${mem.open} n=${mem.n}` : 'یافت نشد');
+  mark(!!mem && mem.open && mem.n === 12, 'گروه حافظه کاری و حافظه با ۱۲ آیتم خودکار باز است', mem ? `open=${mem.open} n=${mem.n}` : 'یافت نشد');
   mark(/از/.test(a4.countText), 'شمارنده در حالت فیلتر «n از N فعالیت» می‌گوید', a4.countText);
   await p1.evaluate(() => {
     const sel = document.querySelector('.gmk-filterbar select');
@@ -207,7 +207,7 @@ try {
   mark(kb.isSummary && kb.cls.includes('gmk-acc__summary'), 'فلش پایین فوکوس را بین سربرگ‌های آکاردئون می‌چرخاند', `active=${kb.cls}`);
   await ctx1.close();
 
-  /* ---------- سناریو ۶: دسکتاپ ۱۲۸۰px — ساختار و شمارندهٔ واحد ---------- */
+  /* ---------- سناریو ۶: دسکتاپ ۱۲۸۰px — ساختار و شمارنده واحد ---------- */
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p2 = await wireAppShims(ctx2);
   p2.on('pageerror', (e) => errors.push(`desktop: ${e}`));
@@ -215,7 +215,7 @@ try {
   try { await p2.waitForSelector('details.gmk-acc', { timeout: 10000 }); } catch { /* در FAIL می‌نشیند */ }
   await p2.waitForTimeout(1200);
   const a6 = await p2.evaluate(readAccordion);
-  mark(a6.present && a6.total === 8 && a6.sumN === 57, 'دسکتاپ: آکاردئون هشت‌گروهی با جمع شمارندهٔ درست', `groups=${a6.total} sum=${a6.sumN}`);
+  mark(a6.present && a6.total === 8 && a6.sumN === 57, 'دسکتاپ: آکاردئون هشت‌گروهی با جمع شمارنده درست', `groups=${a6.total} sum=${a6.sumN}`);
   mark(a6.docOverflow <= 0, 'دسکتاپ بدون بیرون‌زدگی افقی', `docOverflow=${a6.docOverflow}`);
   await ctx2.close();
 
@@ -229,5 +229,5 @@ try {
   server.kill('SIGKILL');
 }
 console.log(results.join('\n'));
-console.log(ok ? `\nنتیجه: همهٔ سناریوهای موج ۱۶۶ سبز (${results.filter((r) => r.startsWith('PASS')).length} PASS)` : '\nنتیجه: FAIL — بالا را ببین');
+console.log(ok ? `\nنتیجه: همه سناریوهای موج ۱۶۶ سبز (${results.filter((r) => r.startsWith('PASS')).length} PASS)` : '\nنتیجه: FAIL — بالا را ببین');
 process.exit(ok ? 0 : 1);

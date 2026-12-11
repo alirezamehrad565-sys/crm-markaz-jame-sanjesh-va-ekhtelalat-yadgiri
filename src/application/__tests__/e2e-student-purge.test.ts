@@ -47,7 +47,7 @@ describe('سیاست report_snapshots در حذف دانش‌آموز (data-003 
     expect(await snapshotExists(A, id)).toBe(false);
   });
 
-  it('حذف قطعی force روی پروندهٔ باسابقه — snapshots هم پاک می‌شوند', async () => {
+  it('حذف قطعی force روی پرونده باسابقه — snapshots هم پاک می‌شوند', async () => {
     const mgr = await asRole(A, 'manager');
     const id = await createStudent(A);
     await seedHistoryRef(A, id);

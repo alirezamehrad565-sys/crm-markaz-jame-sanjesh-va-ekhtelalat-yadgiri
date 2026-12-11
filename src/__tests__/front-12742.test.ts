@@ -13,7 +13,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — فرم‌ها دقیقاً وسط �
     ['پیش‌نمایش فرم‌ساز', 'src/domain/case-events/preview-form.ts', '.wrap { max-width: 640px']
   ];
 
-  it('هر چهار صفحهٔ عمومی: flex + safe center + پدینگ متقارن', () => {
+  it('هر چهار صفحه عمومی: flex + safe center + پدینگ متقارن', () => {
     for (const [name, path, head] of pages) {
       const src = read(path);
       expect(src, name).toMatch(/flex-direction:\s*column/);
@@ -26,7 +26,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — فرم‌ها دقیقاً وسط �
 });
 
 describe('گیت فرانت ۱.۲۷.۴۲ — فونت وزیر متن فقط خودی', () => {
-  it('@font-face خودی در همهٔ صفحات عمومی — بدون هیچ URL بیرونی', () => {
+  it('@font-face خودی در همه صفحات عمومی — بدون هیچ URL بیرونی', () => {
     const files = [
       'src/domain/waitlist/referral-page.ts',
       'src/domain/waitlist/guide-page.ts',
@@ -50,7 +50,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — فونت وزیر متن فقط خ�
   });
 });
 
-describe('گیت فرانت ۱.۲۷.۴۲ — حذف «وضعیت خانواده» + دستهٔ رفتاری هیجانی', () => {
+describe('گیت فرانت ۱.۲۷.۴۲ — حذف «وضعیت خانواده» + دسته رفتاری هیجانی', () => {
   const referral = read('src/domain/waitlist/referral-page.ts');
 
   it('فرم تکمیلی خانواده از مسیر ولی حذف شد — جریان خانواده ۱۱ گام', () => {
@@ -61,14 +61,14 @@ describe('گیت فرانت ۱.۲۷.۴۲ — حذف «وضعیت خانواده�
     expect(referral).toContain('قبلاً جایی ارزیابی یا تشخیص داشته؟');
   });
 
-  it('دستهٔ «مشکلات رفتاری هیجانی» در فرم و بک‌اند ثبت است', () => {
+  it('دسته «مشکلات رفتاری هیجانی» در فرم و بک‌اند ثبت است', () => {
     expect(referral).toContain("v:'behavioral'");
     expect(referral).toContain('مشکلات رفتاری هیجانی');
     expect(read('src/core/shared/constants.ts')).toContain("'behavioral'");
     expect(read('src/domain/waitlist/types.ts')).toContain("behavioral: 'رفتاری هیجانی'");
   });
 
-  it('متن‌های بازبینی‌شدهٔ صفحات آگاهی نشسته‌اند', () => {
+  it('متن‌های بازبینی‌شده صفحات آگاهی نشسته‌اند', () => {
     expect(referral).toContain('حیطه‌ها با همسالان خودش تفاوت مشهود داره');
     expect(referral).toContain('اقدامات مؤثرتری می‌شه براشون انجام داد');
     expect(referral).toContain('شاید نیازه که مجدد ارزیابی و جای‌دهی بشه');
@@ -86,7 +86,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — پرسشنامه‌های سیست�
     expect(view).toContain('+${fa(subscales.length - 4)} بیشتر');
   });
 
-  it('فرم‌ساز: ردیف «بلوک تازه» + پیش‌نمایش زندهٔ هم‌گام (paintPreview) + شمارندهٔ زنده', () => {
+  it('فرم‌ساز: ردیف «بلوک تازه» + پیش‌نمایش زنده هم‌گام (paintPreview) + شمارنده زنده', () => {
     expect(fb).toContain('fb-addrow');
     expect(fb).toContain('openPaletteModal');
     expect(fb).toContain('function paintPreview()');
@@ -95,7 +95,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — پرسشنامه‌های سیست�
   });
 });
 
-describe('گیت فرانت ۱.۲۷.۴۲ — متن‌های بازنویسی‌شدهٔ بات', () => {
+describe('گیت فرانت ۱.۲۷.۴۲ — متن‌های بازنویسی‌شده بات', () => {
   const tpl = read('src/core/notify/templates.ts');
   const cmd = read('src/application/notify/bot-commands.ts');
 

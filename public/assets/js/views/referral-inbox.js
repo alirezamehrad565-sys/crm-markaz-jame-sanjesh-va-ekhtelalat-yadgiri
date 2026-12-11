@@ -8,7 +8,7 @@ const CAT_LABELS = {
   learning_disorder: 'اختلال یادگیری',
   intellectual: 'مشکوک به کم‌توانی ذهنی',
   speech: 'تأخیر گفتار و زبان',
-  autism: 'سایر (دادهٔ قدیمی)',
+  autism: 'سایر (داده قدیمی)',
   other: 'سایر'
 };
 
@@ -220,7 +220,7 @@ export async function renderReferralInbox(container, opts = {}) {
           phone ? el('a', { class: 'muted', href: `tel:${phone}`, dir: 'ltr', style: { fontSize: '13px' } }, fa(phone)) : null,
           el('span', { class: 'muted', style: { fontSize: '12px' } }, `ثبت: ${r.createdAt?.slice(0, 10) ?? '—'} · سال ${r.academicYear ?? '—'}`),
           el('span', { class: 'spacer' }),
-          el('button', { class: 'btn btn--ghost btn--sm', onclick: () => detailModal(r) }, 'مشاهدهٔ کامل'),
+          el('button', { class: 'btn btn--ghost btn--sm', onclick: () => detailModal(r) }, 'مشاهده کامل'),
           isNew ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => acceptOne(r) }, icon('plus', 13), 'پذیرش در لیست انتظار') : null,
           isNew ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openArchivePrefill(r) }, icon('archive', 13), 'افزودن به آرشیو') : null,
           isNew ? el('button', { class: 'btn btn--ghost btn--sm', onclick: () => rejectModal(r) }, 'رد با دلیل') : null,
@@ -285,7 +285,7 @@ export async function renderReferralInbox(container, opts = {}) {
         ? [el('div', { class: 'card' }, el('div', { class: 'card__body' }, emptyState({
             iconName: 'check',
             title: 'صندوق خالی است',
-            hint: 'معرفی‌های تازه از فرم عمومی خانواده/معلم و دکمهٔ «معرفی دانش‌آموز» بات همین‌جا می‌نشینند.'
+            hint: 'معرفی‌های تازه از فرم عمومی خانواده/معلم و دکمه «معرفی دانش‌آموز» بات همین‌جا می‌نشینند.'
           })))]
         : shown.length === 0
           ? [el('div', { class: 'card' }, el('div', { class: 'card__body' }, emptyState({

@@ -20,7 +20,7 @@ const jsFiles = walk(JS);
 const cssFiles = readdirSync(CSS).filter((f) => f.endsWith('.css')).map((f) => join(CSS, f));
 const read = (p: string) => readFileSync(p, 'utf8');
 
-describe('گیت ۱.۲۵.۰۵ — kpi و آستانهٔ هشدار تک‌منبع', () => {
+describe('گیت ۱.۲۵.۰۵ — kpi و آستانه هشدار تک‌منبع', () => {
   it('تعریف kpi فقط در ui.js است و نماهای سه‌گانه آن را import می‌کنند', () => {
     const defining = jsFiles.filter((f) => /export function kpi\(/.test(read(f)));
     expect(defining.map(relative.bind(null, JS))).toEqual(['ui.js']);
@@ -31,12 +31,12 @@ describe('گیت ۱.۲۵.۰۵ — kpi و آستانهٔ هشدار تک‌منب
     }
   });
 
-  it('countUp دیگر از charts.js صادر نمی‌شود (به ui.js نقل شد؛ بدون چرخهٔ import)', () => {
+  it('countUp دیگر از charts.js صادر نمی‌شود (به ui.js نقل شد؛ بدون چرخه import)', () => {
     expect(read(join(JS, 'charts.js'))).not.toMatch(/export function countUp/);
     expect(read(join(JS, 'ui.js'))).toMatch(/export function countUp/);
   });
 
-  it('آستانهٔ بالینی ۲۰٪ فقط KPI_ALERT_RATE است — بدون عدد جادویی تکراری', () => {
+  it('آستانه بالینی ۲۰٪ فقط KPI_ALERT_RATE است — بدون عدد جادویی تکراری', () => {
     expect(read(join(JS, 'ui.js'))).toMatch(/export const KPI_ALERT_RATE = 0\.2/);
     expect(read(join(JS, 'views/reports.js'))).toMatch(/KPI_ALERT_RATE/);
     expect(read(join(JS, 'views/reports.js'))).not.toMatch(/>= 0\.2/);

@@ -27,7 +27,7 @@ type Diagnostics = {
   detach: () => void;
 };
 
-// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوهٔ ردیاب فراخوان‌های arcade.
+// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوه ردیاب فراخوان‌های arcade.
 function attachDiagnostics(page: import('@playwright/test').Page): Diagnostics {
   const consoleErrors: string[] = [];
   const failedRequests: string[] = [];
@@ -192,7 +192,7 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
   // دور درون‌جلسه با سرور واقعی — الگوی جریان از tower-session.spec.ts:316-475.
   // صف دو آیتمی: چراغ واکنش در گرم‌کردن (نقش اختصاصی همین بازی در ARCADE_FALLBACK) و نگهبان توجه در بلوک اصلی؛
   // ترتیب صف warmup سپس main است پس آیتم اول (ai=0) همان چراغ واکنش است و در پایان جلسه هیچ POST دوم رخ نمی‌دهد.
-  test('دور درون‌جلسهٔ چراغ واکنش — پل نتیجه: iframe با bridge و ai، دو دور واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
+  test('دور درون‌جلسه چراغ واکنش — پل نتیجه: iframe با bridge و ai، دو دور واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(240_000);
     await clearAlertnessStorage(page);
 
@@ -260,7 +260,7 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     await expect(gameFrame.locator('#screen-open')).toBeVisible({ timeout: 15_000 });
     await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
 
-    // جمع‌کنندهٔ seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد (arcade-bridge.js:287-292)
+    // جمع‌کننده seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد (arcade-bridge.js:287-292)
     await page.evaluate(() => {
       const w = window as unknown as { __e2eSeqDone?: Array<{ type?: string; index?: number }> };
       w.__e2eSeqDone = [];
@@ -306,7 +306,7 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     expect(durationMs).toBeGreaterThanOrEqual(0);
     expect(durationMs).toBeLessThanOrEqual(3_600_000);
     const metrics = payload.metrics as Record<string, unknown>;
-    expect(Object.keys(metrics).sort(), 'کلیدهای سنجه عیناً هفت‌گانهٔ قرارداد §۲ چراغ واکنش').toEqual([
+    expect(Object.keys(metrics).sort(), 'کلیدهای سنجه عیناً هفت‌گانه قرارداد §۲ چراغ واکنش').toEqual([
       'passed', 'srt_fastest_ms', 'srt_median_ms', 'srt_omission_rate', 'srt_omissions', 'srt_trials', 'stars'
     ]);
     expect(metrics.stars, 'score_raw همان ستاره بازی است').toBe(scoreRaw);
@@ -355,7 +355,7 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     await expect(closerCard, 'آیتم دوم اجرا نشده: شاخه بدون ثبت نتیجه').toContainText('بدون ثبت نتیجه — فقط اجرا');
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ چراغ واکنش');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسه چراغ واکنش');
     diag.detach();
   });
 });

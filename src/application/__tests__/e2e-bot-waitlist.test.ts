@@ -92,7 +92,7 @@ describe('لیست انتظار ↔ اعلان لغو نوبت (: منوی با�
     expect(recipients).not.toContain(String(CHAT_PARENT));
   });
 
-  it('dedup: لغوی دوبارهٔ همان نوبت (restore+cancel) پیام تکراری نمی‌سازد', async () => {
+  it('dedup: لغوی دوباره همان نوبت (restore+cancel) پیام تکراری نمی‌سازد', async () => {
     const a1 = await manager.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(60), 45, [STUDENT2_ID]));
     expect(a1.status).toBe(201);
     const appt = (a1.body as { data: { id: string; version: number } }).data;

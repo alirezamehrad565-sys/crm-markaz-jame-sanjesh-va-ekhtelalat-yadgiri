@@ -18,7 +18,7 @@ function readCore(levels: Record<string, string>): EvidenceEvent {
   const payload: Record<string, { value: string; label: string }> = {};
   for (const [k, v] of Object.entries(levels)) payload[k] = { value: v, label: v };
   return {
-    eventId: 'readcore', toolKey: 'ce-read-core-v1', typeTitle: 'هستهٔ خواندن', status: 'completed',
+    eventId: 'readcore', toolKey: 'ce-read-core-v1', typeTitle: 'هسته خواندن', status: 'completed',
     occurredAt: '2026-10-02T07:00:00.000Z', payload, analysis: { score: 4, band: null, answered: 5, total: 5, maxScore: 10 }, bands: null, subscales: null
   };
 }
@@ -55,7 +55,7 @@ const rulesOf = (out: ReturnType<typeof basisSuggestionsOf>, targetKey: string) 
   out.find((b) => b.targetKey === targetKey)?.rules ?? [];
 
 
-describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
+describe('کتابخانه قاعده اگر-آنگاه ()', () => {
   it('پوشش: هر یک از هجده هدفِ غیرتوانبخشی دست‌کم یک قاعده دارد؛ توانبخشی هیچ', () => {
     const covered = new Set(basisTargetsCovered());
     const nonRehab = ALL_TARGETS_INCLUDING_REHAB.filter((t) => !t.key.startsWith('rehab'));
@@ -64,14 +64,14 @@ describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
     for (const r of BASIS_RULES) expect(r.targetKey.startsWith('rehab'), r.key).toBe(false);
   });
 
-  it('آگاهی واج‌شناختی ضعف آشکار → قاعدهٔ واج‌شناسی نارساخوانی فعال می‌شود', () => {
+  it('آگاهی واج‌شناختی ضعف آشکار → قاعده واج‌شناسی نارساخوانی فعال می‌شود', () => {
     const out = basisSuggestionsOf([readCore({ pa: 'ضعف آشکار', dec: 'برقرار', flu: 'برقرار', voc: 'برقرار', comp: 'برقرار' })]);
     const dys = rulesOf(out, 'dyslexia');
     expect(dys.some((r) => r.key === 'dyslexia_pa')).toBe(true);
     expect(dys[0].thenFa).toContain('واج');
   });
 
-  it('پروب حساب خطر → قاعدهٔ مصورسازی عدد؛ تک‌پروب خطر + بقیه برقرار → تک‌درس', () => {
+  it('پروب حساب خطر → قاعده مصورسازی عدد؛ تک‌پروب خطر + بقیه برقرار → تک‌درس', () => {
     const out = basisSuggestionsOf([
       probe('ce-probe-calc-v1', 18, 'دوم'),
       probe('ce-probe-read-v1', 110, 'دوم'),
@@ -81,12 +81,12 @@ describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
     expect(rulesOf(out, 'single_subject').some((r) => r.key === 'single_subject_probe')).toBe(true);
   });
 
-  it('SNAP کم‌توجهی خطر → قاعدهٔ مدیریت رفتار محیطی ADHD', () => {
+  it('SNAP کم‌توجهی خطر → قاعده مدیریت رفتار محیطی ADHD', () => {
     const out = basisSuggestionsOf([snap('ia', 'danger')]);
     expect(rulesOf(out, 'adhd').some((r) => r.key === 'adhd_attention')).toBe(true);
   });
 
-  it('هوش‌بهر مرزی بدون انطباق پایین → قاعدهٔ دیرآموز؛ انطباق پایین → قاعده فعال نمی‌شود', () => {
+  it('هوش‌بهر مرزی بدون انطباق پایین → قاعده دیرآموز؛ انطباق پایین → قاعده فعال نمی‌شود', () => {
     const withOut = basisSuggestionsOf([wechslerFsiq(78)]);
     expect(rulesOf(withOut, 'slow_learner').some((r) => r.key === 'slow_learner_bif')).toBe(true);
     const facts = engineFactsOf([wechslerFsiq(78), {
@@ -98,8 +98,8 @@ describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
     expect(facts.adapt).toBe('low');
   });
 
-  it('شرح‌حال v3: رویداد بحرانی → استرس خانوادگی؛ افت همهٔ درس‌ها → دیرآموز؛ v2 همین قاعده‌ها را فعال نمی‌کند', () => {
-    const v3 = basisSuggestionsOf([anamV3({ crisis_event: 'بله — برای خانواده', decline_scope: 'همهٔ درس‌ها با هم افت کرده‌اند' })]);
+  it('شرح‌حال v3: رویداد بحرانی → استرس خانوادگی؛ افت همه درس‌ها → دیرآموز؛ v2 همین قاعده‌ها را فعال نمی‌کند', () => {
+    const v3 = basisSuggestionsOf([anamV3({ crisis_event: 'بله — برای خانواده', decline_scope: 'همه درس‌ها با هم افت کرده‌اند' })]);
     expect(rulesOf(v3, 'family_stress').length).toBe(1);
     expect(rulesOf(v3, 'slow_learner').some((r) => r.key === 'slow_learner_decline')).toBe(true);
 

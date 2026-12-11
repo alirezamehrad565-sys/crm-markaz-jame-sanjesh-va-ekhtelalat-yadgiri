@@ -28,7 +28,7 @@ export function deriveAlerts(panel: HealthPanelData, clientErrorsMax: number): H
     alerts.push({
       code: 'client_errors_spike',
       severity: 'warning',
-      message: `خطاهای مرورگر در ۲۴ ساعت گذشته (${clientErrors24h} مورد) از آستانهٔ ${clientErrorsMax} گذشته است — نمای «خطاهای مرورگر» را ببینید.`
+      message: `خطاهای مرورگر در ۲۴ ساعت گذشته (${clientErrors24h} مورد) از آستانه ${clientErrorsMax} گذشته است — نمای «خطاهای مرورگر» را ببینید.`
     });
   }
 

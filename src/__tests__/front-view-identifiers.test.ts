@@ -130,7 +130,7 @@ describe('شناسه‌های تعریف‌شده در نماها (کلاس با
 });
 
 describe('متن خطا (تابلوی پیشرفت S1-32/S9-01)', () => {
-  it('رشتهٔ صریحِ فراخوانی قدیمی دور ریخته نمی‌شود', () => {
+  it('رشته صریحِ فراخوانی قدیمی دور ریخته نمی‌شود', () => {
     expect(errorStateMessage('خطا در دریافت تابلو')).toBe('خطا در دریافت تابلو');
   });
   it('AppError سرور ({message}) به پیام واقعی نگاشت می‌شود', () => {
@@ -151,12 +151,12 @@ describe('escapeHtml (فرار چاپ S7-13)', () => {
     expect(escapeHtml('他说"سلام"')).toBe('他说&quot;سلام&quot;');
     expect(escapeHtml('<script>&"')).toBe('&lt;script&gt;&amp;&quot;');
   });
-  it('null/undefined → رشتهٔ خالی؛ متن سالم دست‌نخورده', () => {
+  it('null/undefined → رشته خالی؛ متن سالم دست‌نخورده', () => {
     expect(escapeHtml(null)).toBe('');
     expect(escapeHtml(undefined)).toBe('');
     expect(escapeHtml('گزارش پیشرفت — ۱۴۰۴')).toBe('گزارش پیشرفت — ۱۴۰۴');
   });
-  it('نسخهٔ format.js همان رفتار را دارد (تک‌منبع)', () => {
+  it('نسخه format.js همان رفتار را دارد (تک‌منبع)', () => {
     expect(escapeHtml('<&"')).toBe('&lt;&amp;&quot;');
   });
 });

@@ -24,12 +24,12 @@ const RES_ROW = { slot: 'main', type: 'arcade', ref: 'sd-resources-fa', minutes:
 const TAP_ROW = { slot: 'main', type: 'arcade', ref: 'sd-tapSeq-fa', minutes: [2, 3] };
 const MEM_ROW = { slot: 'main', type: 'arcade', ref: 'sd-memoria-fa', minutes: [2, 4] };
 
-describe('موج ۱.۲۷.۱۵۸ CL-6 — قاعدهٔ خالص «نامناسب ۶ تا ۷ سال» (منبع یگانه rehacom.js)', () => {
-  it('isUnsuitableUnder8: هم شناسهٔ لخت کارت باشگاه و هم اسلاگ کامل ردیف جلسه؛ موج ۱۷۶: دوگانهٔ زنده (بساط بازار کلاً بازنشسته شد)', () => {
+describe('موج ۱.۲۷.۱۵۸ CL-6 — قاعده خالص «نامناسب ۶ تا ۷ سال» (منبع یگانه rehacom.js)', () => {
+  it('isUnsuitableUnder8: هم شناسه لخت کارت باشگاه و هم اسلاگ کامل ردیف جلسه؛ موج ۱۷۶: دوگانه زنده (بساط بازار کلاً بازنشسته شد)', () => {
     for (const id of ['dualTask', 'sd-dualTask-fa', 'reading', 'sd-reading-fa']) {
       expect(R.isUnsuitableUnder8(id)).toBe(true);
     }
-    /* بساط بازار: از کاتالوگ حذف شد؛ دیگر در نقشهٔ «نامناسب زیر ۸» نیست چون اصلاً عرضه نمی‌شود */
+    /* بساط بازار: از کاتالوگ حذف شد؛ دیگر در نقشه «نامناسب زیر ۸» نیست چون اصلاً عرضه نمی‌شود */
     expect(R.isUnsuitableUnder8('resources')).toBe(false);
     expect(R.isUnsuitableUnder8('sd-resources-fa')).toBe(false);
     for (const id of ['fluency', 'sd-fluency-fa', 'tapSeq', 'sd-tapSeq-fa', 'odd', 'reaction', 'reflex', 'alertness-fa', '', null, undefined, 'نامعلوم']) {
@@ -48,10 +48,10 @@ describe('موج ۱.۲۷.۱۵۸ CL-6 — قاعدهٔ خالص «نامناسب 
     expect(R.unsuitableUnder8EntryOf('sd-tapSeq-fa')).toBeNull();
   });
 
-  it('نقشهٔ جانشینی فقط همان‌هایی است که سند گفته: dualTask→tapSeq، reading→fluency (موج ۱۷۶: resources از کاتالوگ حذف شد)', () => {
+  it('نقشه جانشینی فقط همان‌هایی است که سند گفته: dualTask→tapSeq، reading→fluency (موج ۱۷۶: resources از کاتالوگ حذف شد)', () => {
     expect(R.unsuitableUnder8EntryOf('sd-dualTask-fa').insteadOf).toBe('sd-tapSeq-fa');
     expect(R.unsuitableUnder8EntryOf('sd-reading-fa').insteadOf).toBe('sd-fluency-fa');
-    /* موج ۱.۲۷.۱۷۶ — بساط بازار از کاتالوگ حذف شد؛ نه در نقشهٔ جانشینی است و نه در کاتالوگ */
+    /* موج ۱.۲۷.۱۷۶ — بساط بازار از کاتالوگ حذف شد؛ نه در نقشه جانشینی است و نه در کاتالوگ */
     expect(R.unsuitableUnder8EntryOf('sd-resources-fa')).toBeNull();
     const slugs = new Set(R.ARCADE_GAMES.map((g: any) => g.slug));
     expect(slugs.has('sd-tapSeq-fa')).toBe(true);
@@ -68,7 +68,7 @@ describe('موج ۱.۲۷.۱۵۸ CL-6 — چیدمان سن‌گوش ageLayoutOf 
     expect(out.map((r: any) => r.ref)).toEqual(['sd-memoria-fa', 'sd-tapSeq-fa', 'sd-fluency-fa', 'sd-resources-fa']);
     expect(out.find((r: any) => r.ref === 'sd-tapSeq-fa')).toMatchObject({ slot: 'main', type: 'arcade', minutes: [2, 3] });
     expect(out.find((r: any) => r.ref === 'sd-fluency-fa')).toMatchObject({ slot: 'main', type: 'arcade', minutes: [2, 3] });
-    /* موج ۱۷۶ — ردیف بساط بازار دیگر در نقشهٔ نامناسب نیست و عین خودش عبور می‌کند */
+    /* موج ۱۷۶ — ردیف بساط بازار دیگر در نقشه نامناسب نیست و عین خودش عبور می‌کند */
     expect(out.some((r: any) => r.ref === 'sd-resources-fa')).toBe(true);
   });
 
@@ -111,9 +111,9 @@ describe('موج ۱.۲۷.۱۵۸ CL-6 — گیت از راه ورودی واقع�
     rows[2].ref = 'sd-dualTask-fa';
     try {
       const acts = [
-        { type: 'arcade', ref: 'sd-dualTask-fa', title: 'تکلیف دوگانهٔ دوطرفه', status: 'published', kinds: [] },
-        { type: 'arcade', ref: 'sd-tapSeq-fa', title: 'ضربهٔ دوطرفه', status: 'published', kinds: [] },
-        { type: 'arcade', ref: 'spatial-nback-fa', title: 'حافظهٔ مکان', status: 'published', kinds: [] }
+        { type: 'arcade', ref: 'sd-dualTask-fa', title: 'تکلیف دوگانه دوطرفه', status: 'published', kinds: [] },
+        { type: 'arcade', ref: 'sd-tapSeq-fa', title: 'ضربه دوطرفه', status: 'published', kinds: [] },
+        { type: 'arcade', ref: 'spatial-nback-fa', title: 'حافظه مکان', status: 'published', kinds: [] }
       ];
       const child = S.suggestQueueFor('۷تا۹', acts, 7);
       expect(child.queue.filter((i: any) => i.slot === 'main').map((i: any) => i.ref)).toContain('sd-tapSeq-fa');
@@ -128,15 +128,15 @@ describe('موج ۱.۲۷.۱۵۸ CL-6 — گیت از راه ورودی واقع�
     }
   });
 
-  it('باند ۴تا۶ بی‌تاریخچه: گیت باندی اعمال می‌شود — ردیف dualTask کنار می‌رود و اسلات از بستهٔ هم‌نقش پر می‌شود (موج ۱۷۶: resources از مسیر پیشنهاد رفت)', () => {
+  it('باند ۴تا۶ بی‌تاریخچه: گیت باندی اعمال می‌شود — ردیف dualTask کنار می‌رود و اسلات از بسته هم‌نقش پر می‌شود (موج ۱۷۶: resources از مسیر پیشنهاد رفت)', () => {
     const rows = R.PATHWAY_SUGGEST.band4_6;
     /* موج ۱۷۶ — با حذف ردیف گرم‌کردن gonogo، نخستین ردیف main این باند rows[1] است */
     const original = rows[1].ref;
     rows[1].ref = 'sd-dualTask-fa';
     try {
       const acts = [
-        { type: 'arcade', ref: 'sd-dualTask-fa', title: 'تکلیف دوگانهٔ دوطرفه', status: 'published', kinds: [] },
-        { type: 'pkg', ref: 'pkg-corsi', title: 'بستهٔ کورسی', status: 'published', kinds: ['corsi'] }
+        { type: 'arcade', ref: 'sd-dualTask-fa', title: 'تکلیف دوگانه دوطرفه', status: 'published', kinds: [] },
+        { type: 'pkg', ref: 'pkg-corsi', title: 'بسته کورسی', status: 'published', kinds: ['corsi'] }
       ];
       const res = S.suggestQueueFor('۴تا۶', acts);
       expect(res.queue.some((i: any) => i.ref === 'sd-dualTask-fa')).toBe(false);
@@ -150,7 +150,7 @@ describe('موج ۱.۲۷.۱۵۸ CL-6 — گیت از راه ورودی واقع�
 });
 
 describe('موج ۱.۲۷.۱۵۸ CL-6 — پاریتی گیت چیدمان کودک بین توصیه‌گر و rehacom.js', () => {
-  it('CHILD_LAYOUT_UNDER8_EXCLUDES همان دوگانهٔ UNSUITABLE_UNDER8 است و آستانهٔ سن ۷ (موج ۱۷۶: بساط بازار بازنشسته)', () => {
+  it('CHILD_LAYOUT_UNDER8_EXCLUDES همان دوگانه UNSUITABLE_UNDER8 است و آستانه سن ۷ (موج ۱۷۶: بساط بازار بازنشسته)', () => {
     expect(REC.CHILD_LAYOUT_MAX_AGE).toBe(7);
     expect([...REC.CHILD_LAYOUT_UNDER8_EXCLUDES].sort()).toEqual(['sd-dualTask-fa', 'sd-reading-fa']);
     for (const slug of REC.CHILD_LAYOUT_UNDER8_EXCLUDES) {

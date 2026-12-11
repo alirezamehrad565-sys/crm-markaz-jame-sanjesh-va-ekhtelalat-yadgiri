@@ -70,28 +70,28 @@ const PROTOCOL_SESSION_TYPE = {
 
 const PROTOCOL_STEPS = {
   learning: [
-    ['مشاهده و ثبت', 'شرح‌حال، چک‌لیست‌های رفتاری و مشاهدهٔ کلاس'],
+    ['مشاهده و ثبت', 'شرح‌حال، چک‌لیست‌های رفتاری و مشاهده کلاس'],
     ['ارزیابی تخصصی', 'پروب‌های خواندن/نوشتن/حساب + وکسلر + ملاک‌های DSM'],
     ['مداخله و جلسات', 'مسیر هدف با تمرین‌های بانک + جلسات فردی/گروهی'],
     ['پایش و گزارش', 'پروب دوره‌ای، بازسنجی ۴–۶ هفته و گزارش خانواده']
   ],
   slow_learner: [
-    ['ارزیابی پایه', 'وکسلر + ارزیابی مهارتی ۷ حیطه‌ای — نقطهٔ شروع واقعی'],
+    ['ارزیابی پایه', 'وکسلر + ارزیابی مهارتی ۷ حیطه‌ای — نقطه شروع واقعی'],
     ['اهداف کوچک و واقع‌بینانه', 'هدف‌های قابل دستیابی دوره‌ای، نه مقایسه با هم‌سال'],
     ['تکرار ساخت‌یافته و چندحسی', 'تمرین‌های کوتاه با تکرار بیشتر و ورودی چندحسی'],
-    ['تمرین روزانهٔ خانگی', 'تکلیف کوتاه روزانه از کارت‌های آماده + گزارش خانواده'],
-    ['بازبینی دوره‌ای و جلسهٔ مشترک', 'جلسهٔ خانواده‌محور + آموزش آموزگاران']
+    ['تمرین روزانه خانگی', 'تکلیف کوتاه روزانه از کارت‌های آماده + گزارش خانواده'],
+    ['بازبینی دوره‌ای و جلسه مشترک', 'جلسه خانواده‌محور + آموزش آموزگاران']
   ],
   mental_ot: [
     ['پروفایل مهارتی', 'ارزیابی مهارتی ۷ حیطه‌ای — حین ارزیابی، مداخله هم انجام می‌شود'],
-    ['پیشروی مهارت‌به‌مهارت', 'از نقطهٔ فعلی هر حیطه ادامه — جلسهٔ بعد از همان‌جا'],
-    ['خانواده و آموزگاران', 'جلسهٔ خانواده‌محور + آموزش آموزگاران با گزارش پیشرفت حیطه‌ای'],
-    ['بازسنجی حیطه‌ای', 'مقایسهٔ پروفایل با جلسهٔ اول — ۸ تا ۱۲ جلسه']
+    ['پیشروی مهارت‌به‌مهارت', 'از نقطه فعلی هر حیطه ادامه — جلسه بعد از همان‌جا'],
+    ['خانواده و آموزگاران', 'جلسه خانواده‌محور + آموزش آموزگاران با گزارش پیشرفت حیطه‌ای'],
+    ['بازسنجی حیطه‌ای', 'مقایسه پروفایل با جلسه اول — ۸ تا ۱۲ جلسه']
   ],
   rehab: [
-    ['ارزیابی پایه', 'شرح‌حال + ارزیابی عملکردی ذهنی — خط پایهٔ عددی شش حیطه با سطح راهنما (وکسلر و چک‌لیست‌های خانواده/معلم اختیاری)'],
-    ['چک‌لیست مهارتی', 'نقطهٔ شروع هر حیطه از چک‌لیست مهارتی ۷ حیطه‌ای — اولویت پیمایش با حیطه‌های پرچم‌دار خط پایه'],
-    ['مداخلهٔ جلسه‌به‌جلسه', 'ثبت جلسه از نقطهٔ ادامهٔ هر حیطه + سطح راهنما + تمرین خانگی — حیطه‌به‌حیطه'],
+    ['ارزیابی پایه', 'شرح‌حال + ارزیابی عملکردی ذهنی — خط پایه عددی شش حیطه با سطح راهنما (وکسلر و چک‌لیست‌های خانواده/معلم اختیاری)'],
+    ['چک‌لیست مهارتی', 'نقطه شروع هر حیطه از چک‌لیست مهارتی ۷ حیطه‌ای — اولویت پیمایش با حیطه‌های پرچم‌دار خط پایه'],
+    ['مداخله جلسه‌به‌جلسه', 'ثبت جلسه از نقطه ادامه هر حیطه + سطح راهنما + تمرین خانگی — حیطه‌به‌حیطه'],
     ['پیشرفت و بازسنجی', 'روند جلسه‌به‌جلسه (تسلط تأییدشده + محوشدن راهنما) + بازسنجی خط پایه در ۸ تا ۱۲ جلسه']
   ]
 };
@@ -122,7 +122,7 @@ export function protocolCard(protocol) {
 }
 
 export function openNeedsModal({ student, gates, canDecide, refresh }) {
-  if (!canDecide) { toast('ثبت نتیجهٔ نیاز ویژه فقط توسط مدیر یا درمانگرِ مسئول پرونده مجاز است'); return; }
+  if (!canDecide) { toast('ثبت نتیجه نیاز ویژه فقط توسط مدیر یا درمانگرِ مسئول پرونده مجاز است'); return; }
 
   const gateList = gates?.gates ?? [];
   const gateTotal = gateList.length || 5;
@@ -136,17 +136,17 @@ export function openNeedsModal({ student, gates, canDecide, refresh }) {
   const suggestions = gates?.protocolSuggestions ?? PROTOCOL_SUGGESTIONS;
 
   formModal({
-    title: 'نتیجهٔ نیاز ویژه — جمع‌بندی شناسایی',
+    title: 'نتیجه نیاز ویژه — جمع‌بندی شناسایی',
     submitLabel: 'ثبت و فعال‌سازی پروتکل',
     fields: [
       ...(incomplete && gates
         ? [{
             type: 'heading',
-            label: `${fa(doneCount)} از ${fa(gateTotal)} ورودی شناسایی کامل است — با ثبت، پرونده مستقیم وارد فاز مداخله می‌شود (مناسب پرونده‌های ارجاعی با سابقهٔ خارجی).`
+            label: `${fa(doneCount)} از ${fa(gateTotal)} ورودی شناسایی کامل است — با ثبت، پرونده مستقیم وارد فاز مداخله می‌شود (مناسب پرونده‌های ارجاعی با سابقه خارجی).`
           }]
         : []),
       {
-        name: 'need_type', type: 'select', label: 'نیاز ویژهٔ نهایی', required: true, options: NEED_TYPE_OPTIONS, placeholder: 'انتخاب کنید…',
+        name: 'need_type', type: 'select', label: 'نیاز ویژه نهایی', required: true, options: NEED_TYPE_OPTIONS, placeholder: 'انتخاب کنید…',
         onChange: (val, inputs) => {
           const sug = suggestions ? suggestions[val] : null;
           if (sug) {
@@ -157,12 +157,12 @@ export function openNeedsModal({ student, gates, canDecide, refresh }) {
       },
       { name: 'protocol', type: 'select', label: 'پروتکل مداخله', required: true, options: PROTOCOL_OPTIONS, placeholder: 'انتخاب کنید…' },
       { name: 'protocol_secondary', type: 'select', label: 'پروتکل پشتیبان (اختیاری)', options: [{ value: 'none', label: 'هیچ' }, ...PROTOCOL_OPTIONS] },
-      { name: 'evidence', type: 'textarea', label: 'خلاصهٔ شواهد شناسایی (شرح‌حال / رفتاری / وکسلر / مهارتی)', rows: 3, value: evidencePrefill },
-      { name: 'goals', type: 'textarea', label: 'اهداف کوچک دورهٔ اول', rows: 3 },
-      { name: 'session_plan', type: 'text', label: 'برنامهٔ جلسات پیشنهادی', placeholder: 'مثلاً: هفته‌ای ۲ جلسهٔ فردی ۴۵ دقیقه' }
+      { name: 'evidence', type: 'textarea', label: 'خلاصه شواهد شناسایی (شرح‌حال / رفتاری / وکسلر / مهارتی)', rows: 3, value: evidencePrefill },
+      { name: 'goals', type: 'textarea', label: 'اهداف کوچک دوره اول', rows: 3 },
+      { name: 'session_plan', type: 'text', label: 'برنامه جلسات پیشنهادی', placeholder: 'مثلاً: هفته‌ای ۲ جلسه فردی ۴۵ دقیقه' }
     ],
     onSubmit: async (vals) => {
-      if (!vals.need_type) { toast('نیاز ویژهٔ نهایی را انتخاب کنید'); return false; }
+      if (!vals.need_type) { toast('نیاز ویژه نهایی را انتخاب کنید'); return false; }
       if (!vals.protocol) { toast('پروتکل مداخله را انتخاب کنید'); return false; }
       const secondary = vals.protocol_secondary && vals.protocol_secondary !== 'none' ? vals.protocol_secondary : null;
       try {
@@ -174,7 +174,7 @@ export function openNeedsModal({ student, gates, canDecide, refresh }) {
           goals: vals.goals || null,
           session_plan: vals.session_plan || null
         });
-        toast('نتیجهٔ نیاز ویژه ثبت شد — پروتکل مداخله فعال شد', 'success');
+        toast('نتیجه نیاز ویژه ثبت شد — پروتکل مداخله فعال شد', 'success');
         refresh();
         return true;
       } catch (err) { toastError(err); return false; }
@@ -214,12 +214,12 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
         return el('button', {
           class: `ot-domain-chip${activeDomain === d.key ? ' is-active' : ''}${isPriority ? ' is-priority' : ''}`,
           onclick: () => { activeDomain = d.key; build(); },
-          title: `${d.title} — ${fa(d.mastered)} از ${fa(d.total)} تسلط تأییدشده${isPriority ? ' — اولویت از خط پایهٔ عملکردی' : ''}`
+          title: `${d.title} — ${fa(d.mastered)} از ${fa(d.total)} تسلط تأییدشده${isPriority ? ' — اولویت از خط پایه عملکردی' : ''}`
         },
           el('span', { class: 'ot-domain-chip__title' }, d.title),
           el('span', { class: 'ot-domain-chip__nums' }, `${fa(d.mastered)}/${fa(d.total)}`),
           el('span', { class: 'ot-progress' }, el('span', { class: 'ot-progress__fill', style: { transform: `scaleX(${pctOf(d) / 100})` } })),
-          isPriority ? el('span', { class: 'ot-domain-chip__prio', title: 'حیطهٔ پرچم‌دار خط پایهٔ عملکردی — اولویت پیمایش و مداخله' }, icon('star', 12)) : null,
+          isPriority ? el('span', { class: 'ot-domain-chip__prio', title: 'حیطه پرچم‌دار خط پایه عملکردی — اولویت پیمایش و مداخله' }, icon('star', 12)) : null,
           pend > 0 ? el('span', { class: 'ot-domain-chip__pend' }, `+${fa(pend)}`) : null
         );
       })
@@ -228,12 +228,12 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
     const totalsLine = el('div', { class: 'ot-totals' },
       el('span', { class: 'badge badge--info' }, `پیمایش: ${fa(t.scored)} از ${fa(t.total)} مهارت`),
       el('span', { class: 'badge badge--success' }, `تسلط تأییدشده: ${fa(t.mastered)}`),
-      t.masteredPending > 0 ? el('span', { class: 'badge badge--warning', title: 'یک جلسه «بلد است» — جلسهٔ دوم برای تأیید تسلط لازم است' }, `در انتظار تأیید دوم: ${fa(t.masteredPending)}`) : null,
+      t.masteredPending > 0 ? el('span', { class: 'badge badge--warning', title: 'یک جلسه «بلد است» — جلسه دوم برای تأیید تسلط لازم است' }, `در انتظار تأیید دوم: ${fa(t.masteredPending)}`) : null,
       t.withHelp > 0 ? el('span', { class: 'badge badge--warning' }, `با کمک: ${fa(t.withHelp)}`) : null,
       t.secondarySkills > 0 ? el('span', { class: 'badge badge--neutral', title: 'مهارت‌های هم‌سازه که در شمارش پیشرفت دوباره شمرده نمی‌شوند' }, `مهارت مکمل: ${fa(t.secondarySkills)}`) : null,
       t.sessions > 0 ? el('span', { class: 'cell-sub' }, `${fa(t.sessions)} جلسه ثبت‌شده${t.lastSessionAt ? ` — آخرین: ${formatJalaliDateTime(t.lastSessionAt)}` : ''}`) : el('span', { class: 'cell-sub' }, 'هنوز جلسه‌ای ثبت نشده — ارزیابی و مداخله از همین‌جا شروع می‌شود'),
-      priorityDomains.length ? el('span', { class: 'cell-sub ot-priority-hint' }, icon('target', 13), 'اولویت پیمایش از خط پایهٔ عملکردی: ', el('b', {}, priorityDomains.map((k) => profile.domains.find((d) => d.key === k)?.title ?? k).join('، '))) : null,
-      hasResume ? el('span', { class: 'cell-sub ot-resume-hint' }, icon('bookmark', 13), 'جلسهٔ بعد از نقطه‌های نشانه‌دار ادامه پیدا می‌کند — تسلط با دو جلسهٔ پیاپی «بلد است» تأیید می‌شود') : null
+      priorityDomains.length ? el('span', { class: 'cell-sub ot-priority-hint' }, icon('target', 13), 'اولویت پیمایش از خط پایه عملکردی: ', el('b', {}, priorityDomains.map((k) => profile.domains.find((d) => d.key === k)?.title ?? k).join('، '))) : null,
+      hasResume ? el('span', { class: 'cell-sub ot-resume-hint' }, icon('bookmark', 13), 'جلسه بعد از نقطه‌های نشانه‌دار ادامه پیدا می‌کند — تسلط با دو جلسه پیاپی «بلد است» تأیید می‌شود') : null
     );
 
     const d = profile.domains.find((x) => x.key === activeDomain) ?? profile.domains[0];
@@ -257,11 +257,11 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
           el('div', { class: 'ot-skill__main' },
             el('div', { class: 'ot-skill__title' },
               el('span', {}, s.title),
-              isResume ? el('span', { class: 'badge badge--accent ot-resume-badge' }, icon('bookmark', 11), 'نقطهٔ ادامه') : null,
+              isResume ? el('span', { class: 'badge badge--accent ot-resume-badge' }, icon('bookmark', 11), 'نقطه ادامه') : null,
               pendingNow ? el('span', { class: 'badge badge--info ot-pend-badge' }, 'این جلسه') : null,
-              masteredPendingBadge ? el('span', { class: 'badge badge--warning', title: 'قاعدهٔ تسلط دوجلسه‌ای — جلسهٔ بعدی هم «بلد است» باشد تا تأیید شود' }, 'بلد است — جلسهٔ دوم برای تأیید') : null,
-              s.isPrimary === false ? el('span', { class: 'badge badge--neutral', title: 'هم‌سازهٔ مهارت دیگری است — در شمارش پیشرفت دوباره شمرده نمی‌شود' }, 'مکمل') : null,
-              s.expectedAge ? el('span', { class: 'badge badge--neutral', title: 'بازهٔ سنی موردانتظار — مرجع رشدی، نه ملاک قبولی' }, `سن معمول: ${s.expectedAge}`) : null
+              masteredPendingBadge ? el('span', { class: 'badge badge--warning', title: 'قاعده تسلط دوجلسه‌ای — جلسه بعدی هم «بلد است» باشد تا تأیید شود' }, 'بلد است — جلسه دوم برای تأیید') : null,
+              s.isPrimary === false ? el('span', { class: 'badge badge--neutral', title: 'هم‌سازه مهارت دیگری است — در شمارش پیشرفت دوباره شمرده نمی‌شود' }, 'مکمل') : null,
+              s.expectedAge ? el('span', { class: 'badge badge--neutral', title: 'بازه سنی موردانتظار — مرجع رشدی، نه ملاک قبولی' }, `سن معمول: ${s.expectedAge}`) : null
             ),
             el('div', { class: 'ot-skill__crit' }, `معیار قبولی: ${s.criterion}`),
             !pendingNow && s.status === 'with_help' && s.promptLevel
@@ -313,7 +313,7 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
       ? el('div', { class: 'ot-savebar' },
           el('span', { class: 'cell-sub' },
             pending.size > 0
-              ? `${fa(pending.size)} وضعیت برای ثبت در جلسهٔ ${protocolLabel} آماده است`
+              ? `${fa(pending.size)} وضعیت برای ثبت در جلسه ${protocolLabel} آماده است`
               : 'وضعیت مهارت‌ها را حین کار با کودک بزنید — سپس جلسه را ثبت کنید'),
           el('button', {
             class: 'btn btn--primary btn--sm',
@@ -333,7 +333,7 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
               class: `btn btn--sm ${sweepMode ? 'btn--primary' : 'btn--ghost'}`,
               type: 'button',
               'aria-pressed': String(sweepMode),
-              title: 'پیمایش اولیه — ۳ مهارت نخستِ نمره‌نخوردهٔ هر حیطه؛ کامل‌کردن ملاک گیت (حداقل ۳ نمره در هر ۷ حیطه) در ۲-۳ جلسه',
+              title: 'پیمایش اولیه — ۳ مهارت نخستِ نمره‌نخورده هر حیطه؛ کامل‌کردن ملاک گیت (حداقل ۳ نمره در هر ۷ حیطه) در ۲-۳ جلسه',
               onclick: () => { sweepMode = !sweepMode; build(); }
             }, sweepMode ? 'پیمایش اولیه: روشن' : 'پیمایش اولیه')
           : null
@@ -344,9 +344,9 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
         el('div', { class: 'ot-domain-head' },
           el('strong', {}, d.title),
           el('span', { class: 'cell-sub' }, sweepMode
-            ? 'نمای پیمایش اولیه — ۳ مهارت نخستِ نمره‌نخوردهٔ این حیطه'
+            ? 'نمای پیمایش اولیه — ۳ مهارت نخستِ نمره‌نخورده این حیطه'
             : d.resumeSkillId
-              ? 'از مهارت نشانه‌دار («نقطهٔ ادامه») پیش بروید'
+              ? 'از مهارت نشانه‌دار («نقطه ادامه») پیش بروید'
               : 'این حیطه کامل شده است')
         ),
         skillsBlock,
@@ -366,17 +366,17 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
     const mastered = items.filter((i) => i.status === 'mastered').length;
     const withHelp = items.filter((i) => i.status === 'with_help').length;
     formModal({
-      title: `ثبت جلسهٔ ${protocolLabel} — ${fa(items.length)} مهارت (${fa(mastered)} بلد است${withHelp > 0 ? `، ${fa(withHelp)} با کمک` : ''})`,
+      title: `ثبت جلسه ${protocolLabel} — ${fa(items.length)} مهارت (${fa(mastered)} بلد است${withHelp > 0 ? `، ${fa(withHelp)} با کمک` : ''})`,
       submitLabel: 'ثبت جلسه',
       fields: [
         ...(withHelp > 0
           ? [{
               type: 'heading',
-              label: `${fa(withHelp)} مهارت «با کمک» است — سطح راهنمای هرکدام در فهرست انتخاب شده؛ تسلط فقط با دو جلسهٔ پیاپی «بلد است» تأیید می‌شود.`
+              label: `${fa(withHelp)} مهارت «با کمک» است — سطح راهنمای هرکدام در فهرست انتخاب شده؛ تسلط فقط با دو جلسه پیاپی «بلد است» تأیید می‌شود.`
             }]
           : []),
         { name: 'focus', type: 'text', label: 'حیطه‌های تمرکز این جلسه', placeholder: `مثلاً: ${domain.title}` },
-        { name: 'summary', type: 'textarea', label: 'خلاصهٔ جلسه و واکنش کودک', rows: 3 },
+        { name: 'summary', type: 'textarea', label: 'خلاصه جلسه و واکنش کودک', rows: 3 },
         { name: 'homework', type: 'text', label: 'تمرین خانگی پیشنهادی' }
       ],
       onSubmit: async (vals) => {
@@ -427,7 +427,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
 
   const sessionRows = sessions.map((s) => el('div', { class: 'ot-trend__row' },
     el('div', { class: 'ot-trend__label' },
-      el('strong', {}, `جلسهٔ ${faNum(s.ord)}`),
+      el('strong', {}, `جلسه ${faNum(s.ord)}`),
       el('span', {}, formatJalaliDateTime(s.occurredAt))),
     trendBar(s),
     el('div', { class: 'ot-trend__nums' },
@@ -440,12 +440,12 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
   const baselineBlock = baseline?.length
     ? el('div', { class: 'ot-baseline' },
         el('div', { class: 'clx-sub__title' },
-          'خط پایهٔ عملکردی',
+          'خط پایه عملکردی',
           baselineAt ? el('span', { class: 'cell-sub' }, formatJalaliDateTime(baselineAt)) : null,
           onReassess
             ? el('button', {
                 class: 'btn btn--ghost btn--sm ot-baseline__reassess',
-                title: 'همان شش تکلیف — مقایسهٔ عدد خام و سطح راهنما با ثبت اول (بازسنجی ۸ تا ۱۲ جلسه)',
+                title: 'همان شش تکلیف — مقایسه عدد خام و سطح راهنما با ثبت اول (بازسنجی ۸ تا ۱۲ جلسه)',
                 onclick: onReassess
               }, icon('refresh', 13), 'بازسنجی خط پایه')
             : null),
@@ -461,7 +461,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
   const emptyBlock = sessions.length === 0
     ? el('div', { class: 'cell-sub ot-trend__empty' },
         icon('clipboard', 14),
-        `هنوز جلسه‌ای ثبت نشده است — پس از ثبت اولین جلسهٔ ${protocolLabel} از چک‌لیست مهارتی، روند پیشرفت (تسلط تأییدشده، محوشدن راهنما و مقایسه با خط پایه) همین‌جا می‌نشیند.`)
+        `هنوز جلسه‌ای ثبت نشده است — پس از ثبت اولین جلسه ${protocolLabel} از چک‌لیست مهارتی، روند پیشرفت (تسلط تأییدشده، محوشدن راهنما و مقایسه با خط پایه) همین‌جا می‌نشیند.`)
     : null;
 
   return el('div', { class: 'card ot-progress-panel' },
@@ -482,7 +482,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
       baselineBlock,
       emptyBlock ?? el('div', { class: 'ot-trend' }, ...sessionRows),
       sessions.length > 0 && baselineBlock
-        ? el('div', { class: 'cell-sub ot-trend__note' }, icon('compass', 12), ' مقایسهٔ روند با خط پایه: بهبود پایدار یعنی تسلط‌های تأییدشده در حیطه‌های پرچم‌دار خط پایه رشد کند و سطح راهنمای «با کمک» جلسه‌به‌جلسه کم شود.')
+        ? el('div', { class: 'cell-sub ot-trend__note' }, icon('compass', 12), ' مقایسه روند با خط پایه: بهبود پایدار یعنی تسلط‌های تأییدشده در حیطه‌های پرچم‌دار خط پایه رشد کند و سطح راهنمای «با کمک» جلسه‌به‌جلسه کم شود.')
         : null
     )
   );

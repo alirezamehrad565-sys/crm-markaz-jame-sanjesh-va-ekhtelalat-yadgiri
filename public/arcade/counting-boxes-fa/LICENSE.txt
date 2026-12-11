@@ -3,12 +3,12 @@
 https://github.com/loethen/freefocusgames (commit 4b413da3259e73b6759330aa0d442a660fb650a2).
 مخزن مبدأ در README خود لایسنس AGPL-3.0 اعلام می‌کند (فایل LICENSE در مخزن مبدأ همراه
 نشده است). کد این پورت مشتق از منبع مبدأ (React/Three.js به vanilla JS/ESM + Three.js
-three@0.177.0 محلی) است؛ اقتباس کد از منبع AGPL-3.0 با اجازهٔ صریح کارفرما برای
-پروژهٔ آموزشی مرکز انجام شده و همین پورت نیز تحت AGPL-3.0 در دسترس قرار می‌گیرد.
+three@0.177.0 محلی) است؛ اقتباس کد از منبع AGPL-3.0 با اجازه صریح کارفرما برای
+پروژه آموزشی مرکز انجام شده و همین پورت نیز تحت AGPL-3.0 در دسترس قرار می‌گیرد.
 انتساب: Counting Boxes — loethen/freefocusgames (AGPL-3.0).
 انحراف‌های مستند از منبع فقط این‌هاست: رابط فارسی و ارقام فارسی، حذف ایموجی، هم‌ارز
-vanilla برای کانفتی، پل جلسهٔ مرکز (ArcadeBridge) به‌جای صفحهٔ مستقل، پین روشنِ
-همیشه‌گانهٔ صفحه، و ورودی دوبیس فارسی/لاتین — شرح کامل در
+vanilla برای کانفتی، پل جلسه مرکز (ArcadeBridge) به‌جای صفحه مستقل، پین روشنِ
+همیشه‌گانه صفحه، و ورودی دوبیس فارسی/لاتین — شرح کامل در
 docs/provenance/counting-boxes-fa-source.md
 Three.js (three@0.177.0، build/three.module.min.js + three.core.min.js) نیز تحت
 MIT License است: Copyright 2010-2025 Three.js Authors — SPDX-License-Identifier: MIT.

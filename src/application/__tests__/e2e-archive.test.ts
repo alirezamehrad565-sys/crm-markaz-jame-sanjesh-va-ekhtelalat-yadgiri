@@ -40,7 +40,7 @@ describe('کد ملی اختیاری در آرشیو', () => {
     sec = await asRole(A, 'secretary');
   });
 
-  it('ثبت آرشیو بدون کد ملی → ۲۰۱ + نگه‌دارندهٔ یکتای NAS-… + active=false', async () => {
+  it('ثبت آرشیو بدون کد ملی → ۲۰۱ + نگه‌دارنده یکتای NAS-… + active=false', async () => {
     const res = await sec.post('/api/students', {
       first_name: 'سابقه‌دار',
       last_name: 'سال‌های‌گذشته',
@@ -64,7 +64,7 @@ describe('کد ملی اختیاری در آرشیو', () => {
     expect(res.status).toBe(400);
   });
 
-  it('ثبت کد ملی واقعی بعداً — PATCH روی پروندهٔ NAS-دار → ۲۰۰ و مقدار واقعی ذخیره می‌شود', async () => {
+  it('ثبت کد ملی واقعی بعداً — PATCH روی پرونده NAS-دار → ۲۰۰ و مقدار واقعی ذخیره می‌شود', async () => {
     const created = await sec.post('/api/students', {
       first_name: 'کدملی‌دار',
       last_name: 'بعداً',
@@ -85,7 +85,7 @@ describe('کد ملی اختیاری در آرشیو', () => {
     expect(patch.status).toBe(409);
   });
 
-  it('ثبت کد ملی تکراری روی پروندهٔ NAS-دار → ۴۰۹ یکتایی', async () => {
+  it('ثبت کد ملی تکراری روی پرونده NAS-دار → ۴۰۹ یکتایی', async () => {
     const other = await createStudent(sec);
     const blank = await sec.post('/api/students', {
       first_name: 'تکراری',
@@ -98,7 +98,7 @@ describe('کد ملی اختیاری در آرشیو', () => {
   });
 });
 
-describe('تاریخچهٔ تحصیلی', () => {
+describe('تاریخچه تحصیلی', () => {
   let A: ReturnType<typeof createTestApp>;
   let sec: Api;
   let ali: Api;

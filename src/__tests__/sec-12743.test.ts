@@ -6,7 +6,7 @@ const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
 describe('گیت امنیتی ۱.۲۷.۴۳ — نشتی راز', () => {
-  it('بدنهٔ اجرایی هیچ راز جایگزین ثابتی ندارد', () => {
+  it('بدنه اجرایی هیچ راز جایگزین ثابتی ندارد', () => {
     const files = [
       'src/application/api-routing/composition.ts',
       'src/application/api-routing/middleware.ts',
@@ -21,12 +21,12 @@ describe('گیت امنیتی ۱.۲۷.۴۳ — نشتی راز', () => {
     }
   });
 
-  it('راز دانلود بدون تنظیم سرور، تصادفیِ هر بوت است — نه رشتهٔ شناخته‌شده', () => {
+  it('راز دانلود بدون تنظیم سرور، تصادفیِ هر بوت است — نه رشته شناخته‌شده', () => {
     const src = read('src/application/api-routing/composition.ts');
     expect(src).toMatch(/downloadSecret: deps\.downloadSecret \?\? deps\.webhookSecret \?\? \(crypto\.randomUUID\(\) \+ crypto\.randomUUID\(\)\)/);
   });
 
-  it('سکرت وبهوک با مقایسهٔ هم‌زمان‌ایمن + هدر استاندارد', () => {
+  it('سکرت وبهوک با مقایسه هم‌زمان‌ایمن + هدر استاندارد', () => {
     expect(read('src/core/security/timing.ts')).toContain('timingSafeEqualStr');
     const svc = read('src/application/notify/service.ts');
     expect(svc).toContain('async isWebhookSecretValid');
@@ -37,8 +37,8 @@ describe('گیت امنیتی ۱.۲۷.۴۳ — نشتی راز', () => {
   });
 });
 
-describe('گیت امنیتی ۱.۲۷.۴۳ — جاسازی اسکریپت و بدنهٔ عمومی', () => {
-  it('صفحهٔ پیش‌نمایش فرم‌ساز JSON را با گریز </ جاسازی می‌کند (بلاک دادهٔ ADR-004 — ۱.۲۷.۸۲)', () => {
+describe('گیت امنیتی ۱.۲۷.۴۳ — جاسازی اسکریپت و بدنه عمومی', () => {
+  it('صفحه پیش‌نمایش فرم‌ساز JSON را با گریز </ جاسازی می‌کند (بلاک داده ADR-004 — ۱.۲۷.۸۲)', () => {
     const csp = read('src/core/shared/csp.ts');
     expect(csp).toContain('export function safeJsonEmbed');
     expect(csp).toMatch(/\.replace\(\/</g);

@@ -182,7 +182,7 @@ export function createSyncCoordinator(opts: CoordinatorOptions): SyncCoordinator
   async function runNow(): Promise<{ pull: SyncNowOutcome; push: PushNowOutcome | null }> {
     if (running) {
       const st = readState();
-      return { pull: { status: 'network_error', message: 'دورهٔ قبلی هنوز در جریان است' }, push: null };
+      return { pull: { status: 'network_error', message: 'دوره قبلی هنوز در جریان است' }, push: null };
     }
     running = true;
     let pull: SyncNowOutcome;
@@ -237,7 +237,7 @@ export function createSyncCoordinator(opts: CoordinatorOptions): SyncCoordinator
   async function runCatchUp(): Promise<{ catchup: CatchUpOutcome }> {
     if (running || typeof (opts.runner as { catchUp?: unknown }).catchUp !== 'function') {
       return {
-        catchup: blockedCatchUpOutcome(running ? 'دورهٔ قبلی هنوز در جریان است' : 'runner بدون دورهٔ جبرانی است')
+        catchup: blockedCatchUpOutcome(running ? 'دوره قبلی هنوز در جریان است' : 'runner بدون دوره جبرانی است')
       };
     }
     running = true;
@@ -245,7 +245,7 @@ export function createSyncCoordinator(opts: CoordinatorOptions): SyncCoordinator
     try {
       outcome = await opts.runner.catchUp();
     } catch {
-      outcome = blockedCatchUpOutcome('خطای ناشناخته در دورهٔ جبرانی');
+      outcome = blockedCatchUpOutcome('خطای ناشناخته در دوره جبرانی');
     } finally {
       running = false;
     }

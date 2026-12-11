@@ -173,7 +173,7 @@ export async function renderSchools(container) {
       emptyState(allHidden
         ? {
             iconName: 'school',
-            title: 'همهٔ مدارس غیرفعال‌اند',
+            title: 'همه مدارس غیرفعال‌اند',
             hint: 'هیچ مدرسه فعالی برای نمایش نیست — برای دیدن مدارس غیرفعال، «نمایش غیرفعال‌ها» را روشن کنید.',
             actionLabel: 'نمایش غیرفعال‌ها',
             onAction: () => { showInactive = true; showInactiveCb.checked = true; refreshRows(); }

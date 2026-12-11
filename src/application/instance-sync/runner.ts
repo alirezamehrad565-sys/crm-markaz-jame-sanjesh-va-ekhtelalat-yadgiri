@@ -415,7 +415,7 @@ export async function runCloudSync(deps: CloudSyncDeps, trigger: 'manual' | 'aut
           deps,
           {
             kind: 'error',
-            error: 'نسخهٔ اسکیما با ابر هم‌خوان نیست — یک سو را به‌روزرسانی کنید',
+            error: 'نسخه اسکیما با ابر هم‌خوان نیست — یک سو را به‌روزرسانی کنید',
             pulled: 0,
             pushed: 0,
             conflicts_new: 0,

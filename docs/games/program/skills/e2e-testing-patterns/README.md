@@ -53,7 +53,7 @@ mkdir -p ~/.agent/skills
 cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns ~/.agent/skills/e2e-testing-patterns
 ```
 
-> در این مخزن، نسخهٔ مرجع همین مهارت در `docs/games/program/skills/` نگه‌داری می‌شود و عامل‌ها مستقیماً از همان می‌خوانند.
+> در این مخزن، نسخه مرجع همین مهارت در `docs/games/program/skills/` نگه‌داری می‌شود و عامل‌ها مستقیماً از همان می‌خوانند.
 
 ## Related Skills
 

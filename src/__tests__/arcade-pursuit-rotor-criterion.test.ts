@@ -79,7 +79,7 @@ const starsFor = (mean: number, level: PursuitRotorLevel): number => {
   return stars;
 };
 
-describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ arcade — هستهٔ خالص PRCore (قرارداد §۲/§۳)', () => {
+describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجه arcade — هسته خالص PRCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ mean: 74, results: [72, 76], stars: 3, passed: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -92,7 +92,7 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانگین ۶۴ بالای آستانهٔ star3 ۵۸ — score_raw ۶۴ (موج ۱۷۶: هدف بزرگ‌تر، آستانه‌ها متناسب)', () => {
+  test('طلایی دور کامل سه‌ستاره مرحله ۱: میانگین ۶۴ بالای آستانه star3 ۵۸ — score_raw ۶۴ (موج ۱۷۶: هدف بزرگ‌تر، آستانه‌ها متناسب)', () => {
     expect(core.LEVELS[0].pass).toBe(30);
     expect(core.LEVELS[0].star2).toBe(45);
     expect(core.LEVELS[0].star3).toBe(58);
@@ -126,7 +126,7 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
   });
 
 
-  test('نردبان آستانه‌های مرحلهٔ ۱: میانگین ۵۰ دو ستاره و ۴۰ یک ستاره و ۲۰ ناگذر با passed صفر', () => {
+  test('نردبان آستانه‌های مرحله ۱: میانگین ۵۰ دو ستاره و ۴۰ یک ستاره و ۲۰ ناگذر با passed صفر', () => {
     const two = core.buildPayload({ mean: 50, results: [48, 52], stars: starsFor(50, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
     expect(two.score_raw).toBe(50);
     expect(two.metrics.stars).toBe(2);
@@ -194,7 +194,7 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     expect(clamped.percent()).toBe(0);
   });
 
-  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
+  test('مرزهای دامنه اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
     const golden = core.buildPayload({ mean: 74, results: [72, 76], stars: 3, passed: 1, levelIndex: 1, ageYears: 8 });
     expect(golden.metrics.pr_on_target_mean).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.pr_on_target_mean).toBeLessThanOrEqual(100);
@@ -220,8 +220,8 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
   });
 });
 
-describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون‌بازی، دادهٔ خام دست‌نخورده', () => {
-  test('ملاک مرحلهٔ ۱ برای سن ≤۷ بیست‌ودو درصد است و برای سن >۷ یا نامعلوم ۳۰ می‌ماند (موج ۱۷۶: هدف بزرگ‌تر)', () => {
+describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون‌بازی، داده خام دست‌نخورده', () => {
+  test('ملاک مرحله ۱ برای سن ≤۷ بیست‌ودو درصد است و برای سن >۷ یا نامعلوم ۳۰ می‌ماند (موج ۱۷۶: هدف بزرگ‌تر)', () => {
     expect(core.LEVELS[0].pass).toBe(30);
     expect(core.passThreshold(0, 4)).toBe(22);
     expect(core.passThreshold(0, 6)).toBe(22);
@@ -232,7 +232,7 @@ describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون�
     expect(core.passThreshold(0, undefined)).toBe(30);
   });
 
-  test('سایر مراحل نرم نمی‌شوند: ملاک درون‌بازی فقط مرحلهٔ ۱ را پایین می‌آورد', () => {
+  test('سایر مراحل نرم نمی‌شوند: ملاک درون‌بازی فقط مرحله ۱ را پایین می‌آورد', () => {
     expect(core.passThreshold(1, 6)).toBe(26);
     expect(core.passThreshold(2, 6)).toBe(25);
     expect(core.passThreshold(3, 6)).toBe(23);
@@ -249,7 +249,7 @@ describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون�
     expect(pursuitRotorJs).toContain('passThreshold: passThreshold');
   });
 
-  test('بارنامهٔ کودک با میانگین ۲۶ درون‌بازی گذر است و score_raw همان ۲۶ خام می‌ماند', () => {
+  test('بارنامه کودک با میانگین ۲۶ درون‌بازی گذر است و score_raw همان ۲۶ خام می‌ماند', () => {
     const payload = core.buildPayload({ mean: 26, results: [24, 28], stars: 1, passed: 1, levelIndex: 1, ageYears: 6 });
     expect(payload.score_raw).toBe(26);
     expect(payload.metrics.pr_on_target_mean).toBe(26);
@@ -262,10 +262,10 @@ describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون�
 });
 
 /* ---------- موج ۱.۲۷.۱۷۴ — F-B1: تب مخفی دنبال‌رو ----------
-   باگ تأییدشدهٔ تیم ب: rAF در تب مخفی می‌خوابد ولی پایان دور با ساعت دیواری بود؛
+   باگ تأییدشده تیم ب: rAF در تب مخفی می‌خوابد ولی پایان دور با ساعت دیواری بود؛
    پس از بازگشت، dt عظیم به ردیاب می‌ریخت و درصد همراهی به‌شدت کم‌برآورد می‌شد.
    رفع (الگوی ترمز ۱۶۹): پنهان‌شدن وسط دور، همان دور را بی‌ثبت رها می‌کند و
-   وضعیت به ready همان شمارهٔ دور برمی‌گردد؛ startTime/lastFrameTime روی مسیر تازه. */
+   وضعیت به ready همان شماره دور برمی‌گردد؛ startTime/lastFrameTime روی مسیر تازه. */
 describe('موج ۱۷۴ — تب مخفی دنبال‌رو (F-B1)', () => {
   test('پنهان‌شدن در حال اجرا: دور جاری بی‌ثبت، tracker تازه، lastFrameTime صفر', () => {
     expect(pursuitRotorJs).toContain('function onVisibilityChange()');
@@ -273,11 +273,11 @@ describe('موج ۱۷۴ — تب مخفی دنبال‌رو (F-B1)', () => {
     expect(pursuitRotorJs).toContain("state = 'ready';");
     expect(pursuitRotorJs).toContain('lastFrameTime = 0;');
     expect(pursuitRotorJs).toContain('tracker = createTracker();');
-    expect(pursuitRotorJs).toContain('برای شروع دوبارهٔ این دور، نقطهٔ نورانی را با انگشت بگیر.');
+    expect(pursuitRotorJs).toContain('برای شروع دوباره این دور، نقطه نورانی را با انگشت بگیر.');
     expect(pursuitRotorJs).toContain("document.addEventListener('visibilitychange', onVisibilityChange);");
   });
 
-  test('قرارداد نتیجه دست‌نخورده: هیچ سنجهٔ تازه‌ای به پل اضافه نشد', () => {
+  test('قرارداد نتیجه دست‌نخورده: هیچ سنجه تازه‌ای به پل اضافه نشد', () => {
     expect(pursuitRotorJs).not.toContain('pr_cancel');
     expect(pursuitRotorJs).not.toContain('pr_pause');
   });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { stageFindingOfKind, stageFindingRowsOfGame, stageGameRefKeyOf, stageHistoryRowOfChildSession, type StageHistoryRow } from '../stages';
 
-/* موج ۱.۲۷.۱۷۸ — زنجیرهٔ سه‌نشستی R8-BL: پله‌یابی در training با سقف مردود=۲ و کاهش خودکار،
-   و پلهٔ ثابتِ رکورد برای سنجش در assessment. واحدِ خالص stageFindingOfKind بر سرِ همین قرارداد بسته می‌شود. */
+/* موج ۱.۲۷.۱۷۸ — زنجیره سه‌نشستی R8-BL: پله‌یابی در training با سقف مردود=۲ و کاهش خودکار،
+   و پله ثابتِ رکورد برای سنجش در assessment. واحدِ خالص stageFindingOfKind بر سرِ همین قرارداد بسته می‌شود. */
 
 function row(
   stageId: string,
@@ -21,8 +21,8 @@ function row(
   };
 }
 
-describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سقف مردود=۲ و کاهش خودکار (۱.۲۷.۱۷۸)', () => {
-  it('کودک تازه: پیشنهاد پلهٔ ۱ و هیچ پلهٔ ثابتی در رکورد نیست', () => {
+describe('زنجیره سه‌نشستی R8-BL — پله‌یابی با سقف مردود=۲ و کاهش خودکار (۱.۲۷.۱۷۸)', () => {
+  it('کودک تازه: پیشنهاد پله ۱ و هیچ پله ثابتی در رکورد نیست', () => {
     expect(stageFindingOfKind('gonogo', '7-12', [])).toEqual({
       proposal_index: 1,
       fixed_index: null,
@@ -31,7 +31,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('پاس پلهٔ ۱: مرز پیشنهاد به پلهٔ ۲ می‌رود و پلهٔ ثابت رکورد s1 است', () => {
+  it('پاس پله ۱: مرز پیشنهاد به پله ۲ می‌رود و پله ثابت رکورد s1 است', () => {
     expect(stageFindingOfKind('gonogo', '7-12', [row('s1', 'valid', 95, 90)])).toEqual({
       proposal_index: 2,
       fixed_index: 1,
@@ -40,7 +40,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('دو مردودِ پیاپیِ معتبر روی پلهٔ ۲: کاهش خودکار به پلهٔ ۱ — پلهٔ ثابت همان s1 می‌ماند', () => {
+  it('دو مردودِ پیاپیِ معتبر روی پله ۲: کاهش خودکار به پله ۱ — پله ثابت همان s1 می‌ماند', () => {
     const history = [
       row('s1', 'valid', 95, 90),
       row('s2', 'valid', 85, 20),
@@ -54,7 +54,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('بازیابی: پس از کاهش، یک پاس روی پلهٔ پایین‌تر مرز را دوباره باز می‌کند و زنجیرهٔ مردود می‌شکند', () => {
+  it('بازیابی: پس از کاهش، یک پاس روی پله پایین‌تر مرز را دوباره باز می‌کند و زنجیره مردود می‌شکند', () => {
     const history = [
       row('s1', 'valid', 95, 90),
       row('s2', 'valid', 85, 20),
@@ -69,7 +69,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('بازیابی کامل: پاس پلهٔ ۲ پس از بازیابی، مرز را به پلهٔ ۳ می‌برد و پلهٔ ثابت s2 می‌شود', () => {
+  it('بازیابی کامل: پاس پله ۲ پس از بازیابی، مرز را به پله ۳ می‌برد و پله ثابت s2 می‌شود', () => {
     const history = [
       row('s1', 'valid', 95, 90),
       row('s2', 'valid', 85, 20),
@@ -85,7 +85,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('کف نردبان: دو مردودِ پیاپی روی پلهٔ ۱ پایین‌تر نمی‌رود و کاهشِ بی‌مقصد ثبت نمی‌شود', () => {
+  it('کف نردبان: دو مردودِ پیاپی روی پله ۱ پایین‌تر نمی‌رود و کاهشِ بی‌مقصد ثبت نمی‌شود', () => {
     const history = [row('s1', 'valid', 50, 10), row('s1', 'valid', 55, 20)];
     expect(stageFindingOfKind('gonogo', '7-12', history)).toEqual({
       proposal_index: 1,
@@ -95,7 +95,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('جلسهٔ partial و invalid مردود شمرده نمی‌شود و زنجیرهٔ مردود را نمی‌شکند — فقط run معتبرِ کامل', () => {
+  it('جلسه partial و invalid مردود شمرده نمی‌شود و زنجیره مردود را نمی‌شکند — فقط run معتبرِ کامل', () => {
     const history = [
       row('s1', 'valid', 95, 90),
       row('s2', 'partial', 85, 20),
@@ -112,7 +112,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('پلهٔ ثابت = آخرین پاسِ معتبر، نه بالاترین پاس: دو مردود s3 پس از پاس s2 سنجش را روی s2 می‌گذارد', () => {
+  it('پله ثابت = آخرین پاسِ معتبر، نه بالاترین پاس: دو مردود s3 پس از پاس s2 سنجش را روی s2 می‌گذارد', () => {
     const history = [
       row('s1', 'valid', 95, 90),
       row('s2', 'valid', 85, 75),
@@ -137,7 +137,7 @@ describe('زنجیرهٔ سه‌نشستی R8-BL — پله‌یابی با سق
     });
   });
 
-  it('پلهٔ مرزیِ آزموده‌نشده هرگز پلهٔ ثابت نمی‌شود — سنجش فقط روی پلهٔ پس‌گرفته', () => {
+  it('پله مرزیِ آزموده‌نشده هرگز پله ثابت نمی‌شود — سنجش فقط روی پله پس‌گرفته', () => {
     const history = [row('s1', 'valid', 95, 90)];
     const finding = stageFindingOfKind('gonogo', '7-12', history);
     expect(finding.proposal_index).toBe(2);
@@ -159,11 +159,11 @@ describe('موج نهایی‌ساز r10 — پالایش خالص ردیف‌ه
     ['pkg2|2.1.0|m3', 'nback']
   ]);
 
-  it('کلید ارجاع بازی عین الگوی نقشهٔ بسته‌هاست', () => {
+  it('کلید ارجاع بازی عین الگوی نقشه بسته‌هاست', () => {
     expect(stageGameRefKeyOf('pkg1', '1.0.0', 'm1')).toBe('pkg1|1.0.0|m1');
   });
 
-  it('stageHistoryRowOfChildSession خلاصهٔ JSON را به سنجه‌ها می‌گوشتاند و خالی/خراب را نال می‌دهد', () => {
+  it('stageHistoryRowOfChildSession خلاصه JSON را به سنجه‌ها می‌گوشتاند و خالی/خراب را نال می‌دهد', () => {
     expect(stageHistoryRowOfChildSession({ stage_id: 's1', validity: 'valid', summary_json: '{"pct":{"correct_go":95,"correct_nogo":90,"accuracy":92}}' })).toEqual({
       stage_id: 's1', validity: 'valid', correct_go_pct: 95, correct_nogo_pct: 90, accuracy: 92, numline_error_pct: null, nback_match_pct: null
     });

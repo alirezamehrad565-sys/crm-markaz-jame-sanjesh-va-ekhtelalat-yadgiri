@@ -9,7 +9,7 @@ export function registerReportExportRoutes(app: AppHono, service: ReportExportSe
     const actor = getAuthContext(c);
     const body = await c.req.json<unknown>() as { path_id?: unknown };
     if (typeof body?.path_id !== 'string' || body.path_id.length === 0) {
-      return c.json({ error: 'VALIDATION', message: 'شناسهٔ مسیر مداخله الزامی است' }, 400);
+      return c.json({ error: 'VALIDATION', message: 'شناسه مسیر مداخله الزامی است' }, 400);
     }
     const created = await service.create(c.req.param('id'), { pathId: body.path_id }, actor);
     return c.json({ data: created }, 201);

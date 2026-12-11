@@ -94,7 +94,7 @@ describe('تحویل الف — سنجه‌های هر تلاش (attemptMetricsO
 });
 
 describe('تحویل ب — تجمیع فعالیت (aggregateActivity)', () => {
-  it('تلاش خالی: بدون استثنا، همهٔ سنجه‌ها defined=false، rt.count صفر، امتیاز تهی، zero_denominator پرچم‌دار', () => {
+  it('تلاش خالی: بدون استثنا، همه سنجه‌ها defined=false، rt.count صفر، امتیاز تهی، zero_denominator پرچم‌دار', () => {
     const agg = aggregateActivity({ kind: 'gonogo', mission_ref: 'm1', mission_title_fa: null, scored: [], evidence: [], stage: null });
     expect(agg.attempt_count).toBe(0);
     expect(agg.probe_count).toBe(0);
@@ -126,7 +126,7 @@ describe('تحویل ب — تجمیع فعالیت (aggregateActivity)', () => 
     expect(aged.band_label_fa).toBe('تسلط پایدار');
   });
 
-  it('فیلتر RT: پاسخ زیر کف از آمارهٔ زمان حذف ولی در دقت می‌ماند', () => {
+  it('فیلتر RT: پاسخ زیر کف از آماره زمان حذف ولی در دقت می‌ماند', () => {
     const m = missionOf('gonogo', [
       { id: 'g1', phase: 'probe', type: 'touch_report', correct_touch: true },
       { id: 'g2', phase: 'probe', type: 'touch_report', correct_touch: true },
@@ -167,8 +167,8 @@ describe('تحویل ب — تجمیع فعالیت (aggregateActivity)', () => 
   });
 });
 
-describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
-  it('دقت ۶۵→۶۰ و ۷۸→۷۵ و ۸۸→۹۰ روی ان‌بک با مؤلفهٔ اصلی تنها', () => {
+describe('تحویل ج — لنگرهای دقیق نمره سنی', () => {
+  it('دقت ۶۵→۶۰ و ۷۸→۷۵ و ۸۸→۹۰ روی ان‌بک با مؤلفه اصلی تنها', () => {
     const mk = (acc: number) => handAged('nback', [
       metricOf('accuracy_nback', acc),
       metricOf('nback_match_pct', 100)
@@ -188,7 +188,7 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
     expect(mk(90, 85).band_score).toBe(90);
   });
 
-  it('نردبان دنباله: کورسی span_max=۴ → ۷۰؛ بازهٔ عددی span_max=۶ → ۸۵؛ تهی → مؤلفهٔ اصلی تهی و بازتوزیع', () => {
+  it('نردبان دنباله: کورسی span_max=۴ → ۷۰؛ بازه عددی span_max=۶ → ۸۵؛ تهی → مؤلفه اصلی تهی و بازتوزیع', () => {
     const corsi = handAged('corsi', [metricOf('corsi_span_max', 4, 'score')], 8);
     expect(corsi.band_score).toBe(70);
     const span = handAged('span', [metricOf('digitspan_span_max', 6, 'score')], 8);
@@ -228,12 +228,12 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
     expect(stabOf(5, 0.7)).toBeLessThanOrEqual(stabOf(8, 0.5)!);
   });
 
-  it('کف شمار RT برای مؤلفهٔ پایداری: کمتر از ۵ زمان واکنش معتبر → مؤلفه تهی و وزن بازتوزیع', () => {
+  it('کف شمار RT برای مؤلفه پایداری: کمتر از ۵ زمان واکنش معتبر → مؤلفه تهی و وزن بازتوزیع', () => {
     const thin = handAged('stroop', [metricOf('accuracy_stroop', 80)], 8, 4, 0.2);
     expect(thin.band_score).toBe(78);
   });
 
-  it('بازتوزیع وزن: خط عدد با دقت ۸۰ و خطای میانگین ۲ → (۰٫۷×۷۸ + ۰٫۲×۹۱) ÷ ۰٫۹ = ۸۰٫۸۹؛ همهٔ مؤلفه‌ها تهی → تهی', () => {
+  it('بازتوزیع وزن: خط عدد با دقت ۸۰ و خطای میانگین ۲ → (۰٫۷×۷۸ + ۰٫۲×۹۱) ÷ ۰٫۹ = ۸۰٫۸۹؛ همه مؤلفه‌ها تهی → تهی', () => {
     const items: MissionItem[] = [];
     for (let i = 0; i < 8; i++) items.push({ id: 'p' + i, phase: 'probe', type: 'numline', correct: 50, range: [0, 100] });
     items.push({ id: 'w1', phase: 'probe', type: 'numline', correct: 50, range: [0, 100] });
@@ -241,7 +241,7 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
     const m = missionOf('numline', items);
     const chosen = [50, 50, 50, 50, 50, 50, 50, 50, 60, 40];
     const scored = m.items.map((it, i) => scoreAttempt(it, m, { chosen: chosen[i] }, 800 + i * 10));
-    const agg = aggregateActivity({ kind: 'numline', mission_ref: 'm1', mission_title_fa: 'جادهٔ اعداد', scored, evidence: [], stage: null });
+    const agg = aggregateActivity({ kind: 'numline', mission_ref: 'm1', mission_title_fa: 'جاده اعداد', scored, evidence: [], stage: null });
     const acc = agg.metrics.find((x) => x.metric_id === 'accuracy_numline')!;
     const err = agg.metrics.find((x) => x.metric_id === 'pct_error_numline')!;
     expect(acc.value).toBe(80);
@@ -252,7 +252,7 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
     expect(empty.band_score).toBeNull();
   });
 
-  it('کورسی واقعی: بلندترین دنبالهٔ کامل از تلاش‌های پروب = ۳', () => {
+  it('کورسی واقعی: بلندترین دنباله کامل از تلاش‌های پروب = ۳', () => {
     const m = missionOf('corsi', [
       { id: 'c1', phase: 'probe', type: 'corsi', correct: [1, 2], stim: { seq: [1, 2] } },
       { id: 'c2', phase: 'probe', type: 'corsi', correct: [1, 2, 3], stim: { seq: [1, 2, 3] } },
@@ -321,7 +321,7 @@ describe('تحویل ج — سن نامعلوم، کلمپ زیر ۴ و صداق
   });
 });
 
-describe('تحویل ب — تجمیع جلسهٔ چندفعالیتی (combineSessionActivities)', () => {
+describe('تحویل ب — تجمیع جلسه چندفعالیتی (combineSessionActivities)', () => {
   it('دو فعالیت ۷۰ و ۸۰ → میانگین هم‌وزن ۷۵ با برچسب «تثبیت‌شده»', () => {
     const result = combineSessionActivities({ activities: [agedOf(70, 0), agedOf(80, 1)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
     expect(result.composite_score).toBe(75);
@@ -353,7 +353,7 @@ describe('تحویل د — روند (metricDeltaOf و sessionTrendOf)', () => {
     expect(metricDeltaOf(4, 5, true, 0)).toEqual({ change: -1, direction: 'declined' });
   });
 
-  it('جلسهٔ قبلی تهی → آرایهٔ روند خالی؛ سنجهٔ تعریف‌نشده در قبل → از روند حذف', () => {
+  it('جلسه قبلی تهی → آرایه روند خالی؛ سنجه تعریف‌نشده در قبل → از روند حذف', () => {
     const current = combineSessionActivities({ activities: [handAged('nback', [metricOf('accuracy_nback', 81)], 8)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
     expect(sessionTrendOf(current, null, 0.5)).toEqual([]);
     const previous = combineSessionActivities({ activities: [handAged('nback', [metricOf('nback_match_pct', 100)], 8)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
@@ -372,10 +372,10 @@ describe('تحویل د — روند (metricDeltaOf و sessionTrendOf)', () => {
     expect(sessionTrendOf(current, crossKind, 0.5)).toEqual([]);
   });
 
-  it('روند کلی جلسه: ۶۸ به ۷۴ → «نسبت به جلسهٔ قبل ۶ واحد بالاتر»', () => {
+  it('روند کلی جلسه: ۶۸ به ۷۴ → «نسبت به جلسه قبل ۶ واحد بالاتر»', () => {
     const current = combineSessionActivities({ activities: [agedOf(74, null)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
     const previous = combineSessionActivities({ activities: [agedOf(68, null)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
-    expect(overallTrendFa(current, previous)).toBe('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
+    expect(overallTrendFa(current, previous)).toBe('نسبت به جلسه قبل ۶ واحد بالاتر');
     expect(overallTrendFa(current, null)).toBeNull();
   });
 });
@@ -396,7 +396,7 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     expect(stageShiftOf(null, null)).toBe('unknown');
   });
 
-  it('روند درون‌kind با گذر به مرحلهٔ دشوارتر: دلتا ثبت می‌شود ولی ادعای «کمتر از جلسهٔ قبل» نمی‌سازد', () => {
+  it('روند درون‌kind با گذر به مرحله دشوارتر: دلتا ثبت می‌شود ولی ادعای «کمتر از جلسه قبل» نمی‌سازد', () => {
     const cur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
     cur.stage = stageOf('s2', 2, 'تمرین');
     const prev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
@@ -407,13 +407,13 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     expect(deltas[0].direction).toBe('declined');
     expect(deltas[0].change).toBe(-5);
     const line = trendLineFa(deltas[0]);
-    expect(line).toContain('مرحلهٔ دشوارتری');
-    expect(line).not.toContain('کمتر از جلسهٔ قبل');
+    expect(line).toContain('مرحله دشوارتری');
+    expect(line).not.toContain('کمتر از جلسه قبل');
     expect(line).not.toContain('پرچم کیفیت');
     expect(/[0-9]/.test(line)).toBe(false);
   });
 
-  it('هم‌مرحله ادعای افت می‌ماند؛ بی‌مرحله (unknown) دیگر ادعای «کمتر از جلسهٔ قبل» نمی‌سازد — خط خنثی صادق (P2-2)', () => {
+  it('هم‌مرحله ادعای افت می‌ماند؛ بی‌مرحله (unknown) دیگر ادعای «کمتر از جلسه قبل» نمی‌سازد — خط خنثی صادق (P2-2)', () => {
     const cur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
     cur.stage = stageOf('s2', 2, 'تمرین');
     const prev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
@@ -421,20 +421,20 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     const sameDeltas = sessionTrendOf(build([cur]), build([prev]), 0.5);
     expect(sameDeltas[0].difficulty_shift).toBe('same');
     const sameLine = trendLineFa(sameDeltas[0]);
-    expect(sameLine).toContain('کمتر از جلسهٔ قبل');
+    expect(sameLine).toContain('کمتر از جلسه قبل');
     const bareCur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
     const barePrev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
     const bareDeltas = sessionTrendOf(build([bareCur]), build([barePrev]), 0.5);
     expect(bareDeltas[0].difficulty_shift).toBe('unknown');
     const bareLine = trendLineFa(bareDeltas[0]);
-    expect(bareLine).toContain('بدون مرحلهٔ ثبت‌شده');
-    expect(bareLine).toContain('مقایسهٔ روند معنادار نیست');
-    expect(bareLine).not.toContain('کمتر از جلسهٔ قبل');
+    expect(bareLine).toContain('بدون مرحله ثبت‌شده');
+    expect(bareLine).toContain('مقایسه روند معنادار نیست');
+    expect(bareLine).not.toContain('کمتر از جلسه قبل');
     expect(bareLine).not.toContain('پرچم کیفیت');
     expect(/[0-9]/.test(bareLine)).toBe(false);
   });
 
-  it('بازتولید موج ۲ — مقایسهٔ بین‌مود ۷۰ به ۵۵ بدون stage: خط روند و روند کلی هر دو خنثی‌اند، نه «افت»', () => {
+  it('بازتولید موج ۲ — مقایسه بین‌مود ۷۰ به ۵۵ بدون stage: خط روند و روند کلی هر دو خنثی‌اند، نه «افت»', () => {
     const cur = handAged('nback', [metricOf('accuracy_nback', 55)], 8);
     const prev = handAged('nback', [metricOf('accuracy_nback', 70)], 8);
     prev.stage = stageOf('s3', 3, 'ارزیابی بی‌مرحله — قبلی مرحله‌دار');
@@ -442,38 +442,38 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     expect(deltas[0].direction).toBe('declined');
     expect(deltas[0].difficulty_shift).toBe('unknown');
     const line = trendLineFa(deltas[0]);
-    expect(line).toContain('مقایسهٔ روند معنادار نیست');
-    expect(line).not.toContain('کمتر از جلسهٔ قبل');
+    expect(line).toContain('مقایسه روند معنادار نیست');
+    expect(line).not.toContain('کمتر از جلسه قبل');
     expect(line).not.toContain('پایین‌تر');
     const overall = overallTrendFa(build([cur]), build([prev]));
-    expect(overall).toBe('جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
+    expect(overall).toBe('جلسه‌ها در مرحله متفاوت یا بدون مرحله ثبت‌شده اجرا شده‌اند — مقایسه عددی روند معنادار نیست؛ روند فقط بین دو جلسه هم‌مرحله خوانده می‌شود.');
   });
 
-  it('روند کلی: افت امتیاز با دشوارترشدن مرحله ادعای «پایین‌تر» نمی‌شود؛ بهبود روی مرحلهٔ دشوارتر واقعی می‌ماند', () => {
+  it('روند کلی: افت امتیاز با دشوارترشدن مرحله ادعای «پایین‌تر» نمی‌شود؛ بهبود روی مرحله دشوارتر واقعی می‌ماند', () => {
     const cur = agedOf(64, 0);
     cur.stage = stageOf('s2', 2, 'تمرین');
     const prev = agedOf(70, 0);
     prev.stage = stageOf('s1', 1, 'گرم‌کردن');
     expect(overallTrendFa(build([cur]), build([prev])))
-      .toBe('مرحلهٔ تکلیف نسبت به جلسهٔ قبل دشوارتر شد — مقایسهٔ عددی روند بی‌معناست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
+      .toBe('مرحله تکلیف نسبت به جلسه قبل دشوارتر شد — مقایسه عددی روند بی‌معناست؛ روند فقط بین دو جلسه هم‌مرحله خوانده می‌شود.');
     const curSame = agedOf(64, 0);
     curSame.stage = stageOf('s2', 2, 'تمرین');
     const prevSame = agedOf(70, 0);
     prevSame.stage = stageOf('s2', 2, 'تمرین');
-    expect(overallTrendFa(build([curSame]), build([prevSame]))).toBe('نسبت به جلسهٔ قبل ۶ واحد پایین‌تر');
+    expect(overallTrendFa(build([curSame]), build([prevSame]))).toBe('نسبت به جلسه قبل ۶ واحد پایین‌تر');
     const curUp = agedOf(74, 0);
     curUp.stage = stageOf('s2', 2, 'تمرین');
     const prevUp = agedOf(68, 0);
     prevUp.stage = stageOf('s1', 1, 'گرم‌کردن');
-    expect(overallTrendFa(build([curUp]), build([prevUp]))).toBe('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
+    expect(overallTrendFa(build([curUp]), build([prevUp]))).toBe('نسبت به جلسه قبل ۶ واحد بالاتر');
     expect(overallTrendFa(build([agedOf(64, 0)]), build([agedOf(70, 0)])))
-      .toBe('جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
+      .toBe('جلسه‌ها در مرحله متفاوت یا بدون مرحله ثبت‌شده اجرا شده‌اند — مقایسه عددی روند معنادار نیست؛ روند فقط بین دو جلسه هم‌مرحله خوانده می‌شود.');
   });
 
-  it('خط روند با پرچم مرحلهٔ دشوارتر — قالب دقیق و بدون رقم لاتین', () => {
+  it('خط روند با پرچم مرحله دشوارتر — قالب دقیق و بدون رقم لاتین', () => {
     const roseDrop: MetricDelta = { metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 81, current: 76, change: -5, direction: 'declined', difficulty_shift: 'rose' };
-    expect(trendLineFa(roseDrop)).toBe('دقت کل ان‌بک از ۸۱٪ به ۷۶٪ رسید — اما تکلیف نسبت به جلسهٔ قبل در مرحلهٔ دشوارتری اجرا شد؛ مقایسهٔ روند فقط بین دو جلسهٔ هم‌مرحله معنا دارد.');
-    const roseFast: MetricDelta = { metric_id: 'median_rt_nback', title_fa: 'میانهٔ زمان واکنش', unit: 'ms', higher_is_better: false, previous: 700, current: 810, change: 110, direction: 'declined', difficulty_shift: 'rose' };
+    expect(trendLineFa(roseDrop)).toBe('دقت کل ان‌بک از ۸۱٪ به ۷۶٪ رسید — اما تکلیف نسبت به جلسه قبل در مرحله دشوارتری اجرا شد؛ مقایسه روند فقط بین دو جلسه هم‌مرحله معنا دارد.');
+    const roseFast: MetricDelta = { metric_id: 'median_rt_nback', title_fa: 'میانه زمان واکنش', unit: 'ms', higher_is_better: false, previous: 700, current: 810, change: 110, direction: 'declined', difficulty_shift: 'rose' };
     expect(trendLineFa(roseFast)).not.toContain('کندتر');
     expect(/[0-9]/.test(trendLineFa(roseFast))).toBe(false);
   });
@@ -488,12 +488,12 @@ describe('تحویل د — خطوط فارسی درمانگر', () => {
       metricOf('stroop_interference_ms', 190, 'ms', false)
     ], 8, 8, 0.28);
     activity.rt.median = 740;
-    activity.stage = { id: 's3', index: 3, title_fa: 'حقهٔ تمام‌عیار', passed: true, stars: 2 };
+    activity.stage = { id: 's3', index: 3, title_fa: 'حقه تمام‌عیار', passed: true, stars: 2 };
     const line = activityLineFa(activity);
-    expect(line).toContain('فعالیت «فعالیت آزمون» (تداخل رنگ-واژه (استروپ)) — مرحلهٔ «حقهٔ تمام‌عیار»');
+    expect(line).toContain('فعالیت «فعالیت آزمون» (تداخل رنگ-واژه (استروپ)) — مرحله «حقه تمام‌عیار»');
     expect(line).toContain('دقت ۷۸٪ (هم‌خوان ۸۴٪، ناهم‌خوان ۷۲٪)');
-    expect(line).toContain('هزینهٔ تداخل ۱۹۰ میلی‌ثانیه');
-    expect(line).toContain('میانهٔ زمان واکنش ۷۴۰ میلی‌ثانیه، پراکندگی نسبی ۰٫۲۸');
+    expect(line).toContain('هزینه تداخل ۱۹۰ میلی‌ثانیه');
+    expect(line).toContain('میانه زمان واکنش ۷۴۰ میلی‌ثانیه، پراکندگی نسبی ۰٫۲۸');
     expect(line).toContain('۲ ستاره از ۳، گذر انجام شد');
     expect(/[0-9]/.test(line)).toBe(false);
   });
@@ -517,26 +517,26 @@ describe('تحویل د — خطوط فارسی درمانگر', () => {
   it('خط روند: قالب‌های بهبود و افت و ثبات با واحد درست', () => {
     const pctDelta: MetricDelta = { metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 72, current: 81, change: 9, direction: 'improved' };
     expect(trendLineFa(pctDelta)).toBe('دقت کل ان‌بک از ۷۲٪ به ۸۱٪ رسید (۹ واحد درصد بهتر شد).');
-    const msDelta: MetricDelta = { metric_id: 'median_rt', title_fa: 'میانهٔ زمان واکنش', unit: 'ms', higher_is_better: false, previous: 810, current: 740, change: -70, direction: 'improved' };
-    expect(trendLineFa(msDelta)).toBe('میانهٔ زمان واکنش از ۸۱۰ به ۷۴۰ میلی‌ثانیه رسید (۷۰ میلی‌ثانیه سریع‌تر).');
+    const msDelta: MetricDelta = { metric_id: 'median_rt', title_fa: 'میانه زمان واکنش', unit: 'ms', higher_is_better: false, previous: 810, current: 740, change: -70, direction: 'improved' };
+    expect(trendLineFa(msDelta)).toBe('میانه زمان واکنش از ۸۱۰ به ۷۴۰ میلی‌ثانیه رسید (۷۰ میلی‌ثانیه سریع‌تر).');
     const dropDelta: MetricDelta = { metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 81, current: 76, change: -5, direction: 'declined' };
-    expect(trendLineFa(dropDelta)).toBe('دقت کل ان‌بک از ۸۱٪ به ۷۶٪ رسید (۵ واحد درصد کمتر از جلسهٔ قبل) — با پرچم کیفیت جلسه بخوانید.');
+    expect(trendLineFa(dropDelta)).toBe('دقت کل ان‌بک از ۸۱٪ به ۷۶٪ رسید (۵ واحد درصد کمتر از جلسه قبل) — با پرچم کیفیت جلسه بخوانید.');
     const stableDelta: MetricDelta = { metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 80, current: 80, change: 0, direction: 'stable' };
     expect(trendLineFa(stableDelta)).toBe('دقت کل ان‌بک تقریباً ثابت ماند (۸۰٪ به ۸۰٪).');
-    const spanDelta: MetricDelta = { metric_id: 'corsi_span_max', title_fa: 'بلندترین دنبالهٔ صدف کامل درست', unit: 'score', higher_is_better: true, previous: 4, current: 5, change: 1, direction: 'improved' };
-    expect(trendLineFa(spanDelta)).toBe('بلندترین دنبالهٔ صدف کامل درست از ۴ به ۵ رسید (یک گام بالاتر).');
+    const spanDelta: MetricDelta = { metric_id: 'corsi_span_max', title_fa: 'بلندترین دنباله صدف کامل درست', unit: 'score', higher_is_better: true, previous: 4, current: 5, change: 1, direction: 'improved' };
+    expect(trendLineFa(spanDelta)).toBe('بلندترین دنباله صدف کامل درست از ۴ به ۵ رسید (یک گام بالاتر).');
     expect(/[0-9]/.test(trendLineFa(msDelta))).toBe(false);
   });
 
   it('خط سرجلسه: تاریخ جلالی، اعتبار، کیفیت، امتیاز و روند کلی', () => {
     const result = combineSessionActivities({ activities: [agedOf(74, 0), agedOf(70, 1)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
-    const line = sessionLineFa(result, '۲۱ آذر ۱۴۰۵', 'نسبت به جلسهٔ قبل ۶ واحد بالاتر');
-    expect(line).toContain('جلسهٔ ۲۱ آذر ۱۴۰۵ — ۲ فعالیت · ۴ آزمون · اعتبار: معتبر · کیفیت: قابل اتکا');
-    expect(line).toContain('امتیاز مقیاس‌شدهٔ جلسه ۷۲ از ۱۰۰ (تثبیت‌شده)');
+    const line = sessionLineFa(result, '۲۱ آذر ۱۴۰۵', 'نسبت به جلسه قبل ۶ واحد بالاتر');
+    expect(line).toContain('جلسه ۲۱ آذر ۱۴۰۵ — ۲ فعالیت · ۴ آزمون · اعتبار: معتبر · کیفیت: قابل اتکا');
+    expect(line).toContain('امتیاز مقیاس‌شده جلسه ۷۲ از ۱۰۰ (تثبیت‌شده)');
     expect(line).toContain('باند سنی ۷ تا ۱۲ سال');
-    expect(line).toContain('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
+    expect(line).toContain('نسبت به جلسه قبل ۶ واحد بالاتر');
     const first = sessionLineFa(result, '۲۱ آذر ۱۴۰۵', null);
-    expect(first).toContain('جلسهٔ نخستِ مقایسه‌پذیر این فعالیت‌ها — روند از جلسهٔ بعد ساخته می‌شود.');
+    expect(first).toContain('جلسه نخستِ مقایسه‌پذیر این فعالیت‌ها — روند از جلسه بعد ساخته می‌شود.');
     expect(/[0-9]/.test(line)).toBe(false);
   });
 
@@ -546,7 +546,7 @@ describe('تحویل د — خطوط فارسی درمانگر', () => {
     activity.stage = { id: 's2', index: 2, title_fa: 'تمرین', passed: true, stars: 2 };
     const lines = [
       activityLineFa(activity),
-      sessionLineFa(combineSessionActivities({ activities: [agedOf(74, null)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 }), '۲۱ آذر ۱۴۰۵', 'نسبت به جلسهٔ قبل ۶ واحد بالاتر'),
+      sessionLineFa(combineSessionActivities({ activities: [agedOf(74, null)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 }), '۲۱ آذر ۱۴۰۵', 'نسبت به جلسه قبل ۶ واحد بالاتر'),
       trendLineFa({ metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 72, current: 81, change: 9, direction: 'improved' })
     ];
     for (const pattern of FORBIDDEN_TEXT_PATTERNS) {

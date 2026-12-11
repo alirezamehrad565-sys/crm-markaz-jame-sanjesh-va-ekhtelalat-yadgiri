@@ -55,7 +55,7 @@ type Diagnostics = {
   detach: () => void;
 };
 
-// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوهٔ ردیاب فراخوان‌های arcade.
+// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوه ردیاب فراخوان‌های arcade.
 // درخواست‌های iframe هم‌مبدا از رویدادهای سطح page عبور می‌کنند، پس ردیابی پل نیز همین‌جا کامل است.
 function attachDiagnostics(page: import('@playwright/test').Page): Diagnostics {
   const consoleErrors: string[] = [];
@@ -210,7 +210,7 @@ test.describe('مسیر پیوند (trail-fa): دور مستقل، دور درو
 
   // دور درون‌جلسه با سرور واقعی — آیتم اول مسیر پیوند، آیتم دوم دنبال‌رو (الگوی tower-session.spec.ts:316-475):
   // دقیقاً یک POST completed در showFinishِ پایان دور با سنجه‌های §۲ طراحی و خط خلاصه §۵ با بخش ستاره.
-  test('دور درون‌جلسهٔ مسیر پیوند — پل نتیجه: iframe با bridge و ai، حل پنج مسیر با ضربه واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
+  test('دور درون‌جلسه مسیر پیوند — پل نتیجه: iframe با bridge و ai، حل پنج مسیر با ضربه واقعی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(120_000);
     await clearTrailStorage(page);
 
@@ -281,7 +281,7 @@ test.describe('مسیر پیوند (trail-fa): دور مستقل، دور درو
     await expect(frame.locator('#trail-open')).toBeVisible({ timeout: 15_000 });
     await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
 
-    // جمع‌کنندهٔ seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد
+    // جمع‌کننده seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد
     await page.evaluate(() => {
       const w = window as unknown as { __e2eSeqDone?: Array<{ type?: string; index?: number }> };
       w.__e2eSeqDone = [];
@@ -347,7 +347,7 @@ test.describe('مسیر پیوند (trail-fa): دور مستقل، دور درو
     expect(trText, 'خط مسیر پیوند بخش ستاره مشترک را دارد').toContain('ستاره‌ها ۳ از ۳');
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ مسیر پیوند');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسه مسیر پیوند');
     diag.detach();
   });
 });

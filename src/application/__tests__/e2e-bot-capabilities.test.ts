@@ -48,7 +48,7 @@ const CHAT_NONE = 7199;
 const ALI_NID = '3149977797';
 const MANAGER_NID = '3672818690';
 
-describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزند، خلاصهٔ روز ()', () => {
+describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزند، خلاصه روز ()', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let parentStudentId = '';
@@ -79,7 +79,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     expect(parent.reply).toContain('برای همکاران مرکز است');
   });
 
-  it('«پیگیری‌های من» همکار → گروه عقب‌افتاده + دکمهٔ انجام (fudone)', async () => {
+  it('«پیگیری‌های من» همکار → گروه عقب‌افتاده + دکمه انجام (fudone)', async () => {
     const s = await createStudent(manager);
     const overdue = await manager.post('/api/followups', {
       entity_type: 'student',
@@ -94,7 +94,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     const noDue = await manager.post('/api/followups', {
       entity_type: 'student',
       entity_id: s.id,
-      title: 'تهیهٔ برگه ارزیابی',
+      title: 'تهیه برگه ارزیابی',
       assignee_id: ALI_ID
     });
     fuNoDueId = (noDue.body as { data: { id: string } }).data.id;
@@ -112,7 +112,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     expect(flat.some((b) => b.callbackData === `fudone:${fuNoDueId}`)).toBe(true);
   });
 
-  it('دکمهٔ «انجام شد» → پیگیری done + audit با بازیگر bale-bot؛ تکرار → رد؛ پیگیری دیگران → رد', async () => {
+  it('دکمه «انجام شد» → پیگیری done + audit با بازیگر bale-bot؛ تکرار → رد؛ پیگیری دیگران → رد', async () => {
     const done = await bot(A, cb(`fudone:${fuOverdueId}`, CHAT_ALI));
     expect(done.reply).toContain('پیگیری انجام شد');
     expect(done.reply).toContain('تماس با ولیّ برای گزارش جلسه');
@@ -162,7 +162,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     expect(ali.reply).toContain('برای والدین است');
   });
 
-  it('خلاصهٔ روز — پوش همکار/خانواده + یادآور پیگیری؛ اجرای دوم duplicate؛ پرچم خاموش', async () => {
+  it('خلاصه روز — پوش همکار/خانواده + یادآور پیگیری؛ اجرای دوم duplicate؛ پرچم خاموش', async () => {
     const s = await createStudent(manager);
     await manager.post('/api/followups', {
       entity_type: 'student',
@@ -218,7 +218,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     expect(countRows()).toBe(afterSecond);
   });
 
-  it('خلاصهٔ روز — RBAC: منشی 403', async () => {
+  it('خلاصه روز — RBAC: منشی 403', async () => {
     const sec = await asRole(A, 'secretary');
     const res = await sec.post('/api/notifications/digest');
     expect(res.status).toBe(403);

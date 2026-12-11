@@ -125,7 +125,7 @@ const PATHS = {
   bookmark: '<path d="M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16l-5.5-4-5.5 4v-16Z"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m4.5 13.5 7.5 4.2 7.5-4.2"/><path d="m4.5 17.5 7.5 4.2 7.5-4.2"/>',
   bug: '<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13.12H3"/><path d="M7.07 17.07c-1.51.29-2.98.99-4.07 2.93"/><path d="M17.47 9c1.93-.2 3.53-1.9 3.53-4"/><path d="M18 13.12h3"/><path d="M16.93 17.07c1.51.29 2.98.99 4.07 2.93"/>',
-  /* موج یکدست‌سازی کارت‌های بانک بازی‌ها — آیکون‌های پخش‌کنندهٔ تمام‌صفحهٔ درون‌اپ */
+  /* موج یکدست‌سازی کارت‌های بانک بازی‌ها — آیکون‌های پخش‌کننده تمام‌صفحه درون‌اپ */
   play: '<path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" stroke="none"/>',
   maximize: '<path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3M8 20.5H5A1.5 1.5 0 0 1 3.5 19v-3M16 20.5h3a1.5 1.5 0 0 0 1.5-1.5v-3"/>',
   minimize: '<path d="M8 3.5V5A1.5 1.5 0 0 1 6.5 6.5H5M16 3.5V5a1.5 1.5 0 0 0 1.5 1.5H19M8 20.5V19a1.5 1.5 0 0 0-1.5-1.5H5M16 20.5V19a1.5 1.5 0 0 1 1.5-1.5h2"/>'
@@ -970,7 +970,7 @@ export function kpi(label, value, sub, tone = 'primary', fmt, href) {
   return el('div', {
     class: `kpi kpi--${tone}${href ? ' kpi--link' : ''}`,
     ...(href ? {
-      role: 'link', tabindex: 0, title: 'مشاهدهٔ جزئیات',
+      role: 'link', tabindex: 0, title: 'مشاهده جزئیات',
       onclick: () => { location.hash = href; },
       onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = href; } }
     } : {})
@@ -1258,7 +1258,7 @@ export function bindThemeBtn(btn) {
 export function scienceNote(guide) {
   if (!guide || !Array.isArray(guide.items) || guide.items.length === 0) return null;
   return el('details', { class: 'science-guide' },
-    el('summary', {}, icon('compass', 13), guide.title ?? 'پشتوانهٔ علمی و نحوهٔ استفاده'),
+    el('summary', {}, icon('compass', 13), guide.title ?? 'پشتوانه علمی و نحوه استفاده'),
     el('div', { class: 'rehab-fx-guide__body' },
       ...guide.items.map((t) => el('div', { class: 'cell-sub' }, t))));
 }

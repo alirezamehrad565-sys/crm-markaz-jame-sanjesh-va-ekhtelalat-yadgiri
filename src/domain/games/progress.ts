@@ -1,8 +1,8 @@
 /* موتور گزارش پیشرفت (موج ۱۹، قرارداد §۴) — خالص و نسخه‌دار؛ صفر وابستگی اجرایی.
  * داده از arcade_results (مهاجرت ۰۱۴۷) می‌آید؛ این ماژول فقط شکل‌دهی است.
  *
- * معناشناسی پنجرهٔ هفته‌ها (تصمیم قطعی):
- *  · totals و by_domain فقط روی اجراهای درون پنجرهٔ N هفتهٔ اخیر حساب می‌شوند.
+ * معناشناسی پنجره هفته‌ها (تصمیم قطعی):
+ *  · totals و by_domain فقط روی اجراهای درون پنجره N هفته اخیر حساب می‌شوند.
  *  · games[] و سری هر بازی «کل تاریخچه» را نشان می‌دهند (روند جلسه‌به‌جلسه نباید با پنجره بُرد شود).
  *  · last_run_at و gap_days_since_last و پرچم‌ها روی آخرین اجرای مطلق (کل تاریخچه) حساب می‌شوند؛
  *    first_run_at درون پنجره است (بخشی از totals پنجره‌ای).
@@ -14,7 +14,7 @@ export const DEFAULT_PROGRESS_WEEKS = 12;
 export const MAX_PROGRESS_WEEKS = 26;
 const DAY_MS = 86_400_000;
 
-/** یک ردیف نتیجهٔ arcade (پرتاب‌شده از service؛ duration در DB تهی‌پذیر است — null = نامعلوم).
+/** یک ردیف نتیجه arcade (پرتاب‌شده از service؛ duration در DB تهی‌پذیر است — null = نامعلوم).
  *  age_years/metrics_version از موج ۱۷۷ در جدول ثبت می‌شوند و از ممیزی r10b در واکشی پیشرفت هم می‌آیند
  *  (اختیاری — ردیف‌های آزمون/میراث بدون آن‌ها هم خالص کار می‌کنند). */
 export interface ProgressRow {
@@ -28,8 +28,8 @@ export interface ProgressRow {
   metrics_version?: string | null;
 }
 
-/** نقشهٔ سنجهٔ اصلی (§۴ موج — ۶ بازی آغاز؛ سپس موج‌های ۱۴۵/۱۴۸/۱۶۲/۱۶۳/۱۶۴؛
- *  دو شولتهٔ موج ۱۶۰ هم اکنون صریح‌اند با همان مقدار fallback؛ ۴۰ تمرین sd و اسلاگ‌های ناشناخته/میراث → score_raw/higher). */
+/** نقشه سنجه اصلی (§۴ موج — ۶ بازی آغاز؛ سپس موج‌های ۱۴۵/۱۴۸/۱۶۲/۱۶۳/۱۶۴؛
+ *  دو شولته موج ۱۶۰ هم اکنون صریح‌اند با همان مقدار fallback؛ ۴۰ تمرین sd و اسلاگ‌های ناشناخته/میراث → score_raw/higher). */
 export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 'higher' }> = {
   'alertness-fa': { key: 'srt_median_ms', direction: 'lower' },
   'vigilance-fa': { key: 'vg_inhib_rate', direction: 'higher' },
@@ -39,13 +39,13 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' },
   'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' },
   'train-of-thoughts-fa': { key: 'tt_accuracy', direction: 'higher' },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   'baby-animal-fa': { key: 'bm_moves', direction: 'lower' },
   'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
-  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجه اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
   'schulte-table-fa': { key: 'score_raw', direction: 'higher' },
   'rotating-schulte-fa': { key: 'score_raw', direction: 'higher' },
-  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی */
   'counting-boxes-fa': { key: 'cb_correct', direction: 'higher' },
   'challenge-10-seconds-fa': { key: 'c10_error_ms', direction: 'lower' }
 };
@@ -55,7 +55,7 @@ export function primaryMetricOf(slug: string): { key: string; direction: 'lower'
   return PRIMARY_METRIC[slug] ?? { key: 'score_raw', direction: 'higher' };
 }
 
-/* نقشهٔ گروه REHACOM برای ۵۶ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
+/* نقشه گروه REHACOM برای ۵۶ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
  * آزمون پاریتی با خواندن rehacom.js این جدول را به منبع یگانه می‌بندد (الگوی front-games-ui). */
 export const SLUG_GROUP: Record<string, string> = {
   'alertness-fa': 'attention',
@@ -104,19 +104,19 @@ export const SLUG_GROUP: Record<string, string> = {
   'sd-rhythm-fa': 'visualmotor',
   'sd-swipePattern-fa': 'visualmotor',
   'sd-tapSeq-fa': 'visualmotor',
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه */
   'schulte-table-fa': 'attention',
   'rotating-schulte-fa': 'attention',
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   'baby-animal-fa': 'memory',
   'frog-memory-fa': 'memory',
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی */
   'counting-boxes-fa': 'numeric',
   'challenge-10-seconds-fa': 'general'
 };
 
 /** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js).
- *  موج ۱.۲۷.۱۶۳: گروه «عمومی» با توقف در ده ثانیه زنده شد — پوشش کامل by_domain وابستهٔ همین فهرست است. */
+ *  موج ۱.۲۷.۱۶۳: گروه «عمومی» با توقف در ده ثانیه زنده شد — پوشش کامل by_domain وابسته همین فهرست است. */
 export const LIVE_GROUP_ORDER: readonly string[] = [
   'attention', 'speed', 'memory', 'executive', 'spatial', 'visualmotor', 'numeric', 'reading', 'general'
 ];
@@ -176,7 +176,7 @@ export interface ProgressReport {
   version: string;
 }
 
-/** بستهٔ کامل endpoint پیشرفت (service دو کلید child_id/generated_at را می‌افزاید). */
+/** بسته کامل endpoint پیشرفت (service دو کلید child_id/generated_at را می‌افزاید). */
 export interface ChildProgressReportPayload extends ProgressReport {
   child_id: string;
   generated_at: string;
@@ -190,7 +190,7 @@ export const PROGRESS_FLAG_MESSAGES_FA = {
 
 function tsOf(iso: unknown): number | null {
   if (typeof iso !== 'string' || iso === '') return null;
-  // بدون منطقهٔ زمانی (قالب datetime('now') اسکیولایت) → UTC، متعین در هر منطقه‌ای.
+  // بدون منطقه زمانی (قالب datetime('now') اسکیولایت) → UTC، متعین در هر منطقه‌ای.
   if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(iso)) {
     const t = Date.parse(`${iso.replace(' ', 'T')}Z`);
     return Number.isFinite(t) ? t : null;
@@ -322,7 +322,7 @@ export function buildProgressReport(rows: ProgressRow[], opts: { weeks?: number;
         level_index: levelIndexOf(metrics),
         metrics
       });
-      /* سنجهٔ اصلی فقط از اجرای کامل — رکورد رهاشده پایه/بهترین/آخرین را نمی‌سازد (ممیزی r10b) */
+      /* سنجه اصلی فقط از اجرای کامل — رکورد رهاشده پایه/بهترین/آخرین را نمی‌سازد (ممیزی r10b) */
       if (r.end_state === 'completed') {
         const v = primaryValueOf(r, primary.key, metrics);
         if (v !== null) primaryValues.push(v);

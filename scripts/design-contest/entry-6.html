@@ -239,8 +239,8 @@ const STU = [
 const PROF = {
   arin: {
     name: 'آرین محمدی', age: '۷ سال', type: 'کاردرمانی حرکتی',
-    plan: 'SLD نوشتن', week: 'هفتهٔ ۶ از ۱۲', pct: 50,
-    kpis: ['۲۳ جلسهٔ برگزارشده', '۸۵٪ حضور', '۱ گزارش عقب‌افتاده'],
+    plan: 'SLD نوشتن', week: 'هفته ۶ از ۱۲', pct: 50,
+    kpis: ['۲۳ جلسه برگزارشده', '۸۵٪ حضور', '۱ گزارش عقب‌افتاده'],
     hw: 'آخرین تکلیف: تخطی مسیر موجی — ۶ آذر · انجام‌شده توسط خانواده ✓',
     tl: [
       { sec: 'past', d: 'آذر ۱۰ · سه‌شنبه', t: '۱۶:۳۰', st: 'done' },
@@ -255,21 +255,21 @@ const PROF = {
   },
   ava: {
     name: 'آوا احمدی', age: '۵ سال', type: 'ارزیابی شناختی',
-    plan: 'ارزیابی گسترده', week: 'جلسهٔ ۲ از ۳', pct: 66,
+    plan: 'ارزیابی گسترده', week: 'جلسه ۲ از ۳', pct: 66,
     kpis: ['۲ ارزیابی', '۱۰۰٪ حضور', '۱ گزارش مانده'],
-    hw: 'پرسشنامهٔ وضعیت خواب — در انتظار پاسخ خانواده · ارسال ۸ آذر', hwCta: 'یادآوری',
+    hw: 'پرسشنامه وضعیت خواب — در انتظار پاسخ خانواده · ارسال ۸ آذر', hwCta: 'یادآوری',
     tl: [
       { sec: 'past', d: 'آذر ۳ · سه‌شنبه', t: '۱۰:۳۰', st: 'done' },
       { sec: 'past', d: 'آبان ۲۶ · سه‌شنبه', t: '۱۰:۳۰', st: 'done' },
       { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۰:۳۰', st: 'warn', n: 'گزارش جلسه ثبت نشده', cta: 'نوشتن گزارش' },
       { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۶:۳۰', st: 'plan', n: 'برنامه‌ریزی‌شده' },
-      { sec: 'future', d: 'آذر ۱۸ · دربعنبه', t: '۱۰:۳۰', st: 'plan', n: 'جلسهٔ سوم — جمع‌بندی ارزیابی' }
+      { sec: 'future', d: 'آذر ۱۸ · دربعنبه', t: '۱۰:۳۰', st: 'plan', n: 'جلسه سوم — جمع‌بندی ارزیابی' }
     ]
   },
   sam: {
     name: 'سامین کریمی', age: '۹ سال', type: 'کاردرمانی حرکتی',
-    plan: 'توان حرکتی درشت', week: 'هفتهٔ ۹ از ۱۶', pct: 56,
-    kpis: ['۳۱ جلسهٔ برگزارشده', '۷۶٪ حضور', 'گزارش به‌روز'],
+    plan: 'توان حرکتی درشت', week: 'هفته ۹ از ۱۶', pct: 56,
+    kpis: ['۳۱ جلسه برگزارشده', '۷۶٪ حضور', 'گزارش به‌روز'],
     hw: 'آخرین تکلیف: تمرین تعادل روی خط — ۸ آذر · انجام‌نشده',
     tl: [
       { sec: 'past', d: 'آذر ۸ · یکشنبه', t: '۱۲:۰۰', st: 'done' },
@@ -281,8 +281,8 @@ const PROF = {
   nikan: {
     name: 'نیکان رحیمی', age: '۶ سال', type: 'ارزیابی اولیه انجام شد',
     plan: 'در انتظار تأیید کمیته', week: '—', pct: 0,
-    kpis: ['۱ ارزیابی', '۰ جلسهٔ درمان', 'در انتظار طرح'],
-    zero: true, zeroMsg: 'هنوز جلسهٔ درمانی ثبت نشده',
+    kpis: ['۱ ارزیابی', '۰ جلسه درمان', 'در انتظار طرح'],
+    zero: true, zeroMsg: 'هنوز جلسه درمانی ثبت نشده',
     zeroHint: 'پس از تأیید طرح توسط کمیته، جلسات در همین خط نشسته می‌شوند.',
     zeroCta: 'برنامه‌ریزی اولین جلسه',
     hw: 'تکلیفی ثبت نشده — اولین جلسه هنوز برنامه‌ریزی نشده است',
@@ -301,7 +301,7 @@ const S = {
   lb: 'error', clock: { h: 14, m: 26 }, syncing: true,
   exf: 'همه', _send: null, _pick: null, _rep: null,
   surveys: [
-    { id: 1, who: 'آوا احمدی', form: 'پرسشنامهٔ وضعیت خواب', sent: '۸ آذر', days: '۳ روز بی‌پاسخ', rem: false, ph: false },
+    { id: 1, who: 'آوا احمدی', form: 'پرسشنامه وضعیت خواب', sent: '۸ آذر', days: '۳ روز بی‌پاسخ', rem: false, ph: false },
     { id: 2, who: 'سامین کریمی', form: 'چک‌لیست تمرین خانه', sent: '۹ آذر', days: '۲ روز بی‌پاسخ', rem: false, ph: false }
   ]
 };
@@ -371,7 +371,7 @@ function renderDock() {
   ).join('');
 }
 function renderTop() {
-  const title = S.profile ? 'پروندهٔ دانش‌آموز' : NAVP[S.tab].t;
+  const title = S.profile ? 'پرونده دانش‌آموز' : NAVP[S.tab].t;
   document.getElementById('topbar').innerHTML = `
     <div style="display:flex;align-items:center;gap:9px">
       ${S.profile ? `<button class="backbtn" onclick="backStudents()" title="بازگشت به پرونده‌ها">${icon('chevR', 17)}</button>` : ''}
@@ -423,10 +423,10 @@ function lbTile() {
     return card('تابلوی پیشرفت مرکز', '',
       `<div class="errbox">${icon('wifi', 26)}
         <div class="errbox__t">دریافت اطلاعات ناموفق بود</div>
-        <div class="sub">اتصال شبکه قطع است — آخرین دادهٔ موفق: دیروز ۱۷:۴۰</div>
+        <div class="sub">اتصال شبکه قطع است — آخرین داده موفق: دیروز ۱۷:۴۰</div>
         <button class="btn btn--primary btn--sm" style="margin-top:4px" onclick="retryLb()">${icon('refresh', 14)} تلاش دوباره</button>
       </div>`,
-      'کد خطا: NET-503 · دادهٔ محلی کهنه است — تا رفع خطا، صفر جعلی نمایش داده نمی‌شود');
+      'کد خطا: NET-503 · داده محلی کهنه است — تا رفع خطا، صفر جعلی نمایش داده نمی‌شود');
   }
   if (S.lb === 'loading') {
     return card('تابلوی پیشرفت مرکز', '',
@@ -434,7 +434,7 @@ function lbTile() {
       'در حال دریافت از سرور…');
   }
   const rows = [[1, 'سمیرا قادری', '۹۶ امتیاز'], [2, 'شما · سمیرا رضایی', '۹۱ امتیاز'], [3, 'هادی نوری', '۸۷ امتیاز']];
-  return card('تابلوی پیشرفت مرکز', `<span class="chip">هفتهٔ ۴۹</span>`,
+  return card('تابلوی پیشرفت مرکز', `<span class="chip">هفته ۴۹</span>`,
     rows.map(r => `<div class="lb-row ${r[1].startsWith('شما') ? 'me' : ''}"><span class="lb-rank">${fa(r[0])}</span><span class="lb-name">${r[1]}</span><b>${r[2]}</b></div>`).join(''),
     'امتیاز گزارش جلسه + تکلیف خانه · به‌روزرسانی ' + clockStr());
 }
@@ -450,7 +450,7 @@ function sessSheet(o) {
     body += `
     <div class="bar"><span style="width:58%"></span></div>
     <div class="sub">۵۸٪ جلسه گذشته · ۱۹ دقیقه مانده</div>
-    <div class="sub" style="margin-top:8px;font-weight:700;color:var(--ink)">ثبت حضور — ذخیرهٔ خوش‌بینانه، بدون انتظار برای سرور:</div>
+    <div class="sub" style="margin-top:8px;font-weight:700;color:var(--ink)">ثبت حضور — ذخیره خوش‌بینانه، بدون انتظار برای سرور:</div>
     <div class="att-slot">${attChips()}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn--soft btn--sm" onclick="openSend('تخطی مسیر موجی')">${icon('send', 13)} ارسال تکلیف خانه</button>
@@ -460,7 +460,7 @@ function sessSheet(o) {
   if (o.st === 'done') {
     body += `
     <div class="sub">حضور: <b style="color:var(--ok)">حاضر ✓</b> · گزارش در پرونده ثبت است</div>
-    <div class="rep">تمرینات ${p.type === 'ارزیابی شناختی' ? 'شناختی' : 'حرکتی'} طبق طرح اجرا شد؛ همکاری کودک خوب بود و توصیهٔ خانه برای خانواده ثبت شد.</div>
+    <div class="rep">تمرینات ${p.type === 'ارزیابی شناختی' ? 'شناختی' : 'حرکتی'} طبق طرح اجرا شد؛ همکاری کودک خوب بود و توصیه خانه برای خانواده ثبت شد.</div>
     <button class="btn btn--soft btn--sm" onclick="openSend('تخطی مسیر موجی')">${icon('send', 13)} ارسال تکلیف برای این جلسه</button>`;
   }
   if (o.st === 'warn') {
@@ -471,17 +471,17 @@ function sessSheet(o) {
   if (o.st === 'absent') {
     body += `
     <div class="sub">کودک غایب بود — بدون اطلاع قبلی. پس از تماس، وضعیت را در همین جلسه ثبت کنید.</div>
-    <button class="btn btn--soft btn--sm" style="margin-top:9px" onclick="toast('تماس با خانوادهٔ ${o.who} در برنامهٔ امروز ثبت شد',{ico:'bell'})">${icon('bell', 13)} تماس با خانواده</button>`;
+    <button class="btn btn--soft btn--sm" style="margin-top:9px" onclick="toast('تماس با خانواده ${o.who} در برنامه امروز ثبت شد',{ico:'bell'})">${icon('bell', 13)} تماس با خانواده</button>`;
   }
   if (o.st === 'plan') {
     body += `
     <div class="sub">حضور هنوز ثبت نشده — در ساعت جلسه، همین‌جا فعال می‌شود.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
-      <button class="btn btn--soft btn--sm" onclick="toast('یادآوری جلسهٔ ${o.t} برای خانوادهٔ ${o.who} ارسال شد',{ico:'send'})">${icon('send', 13)} یادآوری به خانواده</button>
+      <button class="btn btn--soft btn--sm" onclick="toast('یادآوری جلسه ${o.t} برای خانواده ${o.who} ارسال شد',{ico:'send'})">${icon('send', 13)} یادآوری به خانواده</button>
       <button class="btn btn--ghost btn--sm" onclick="toast('جابجایی و لغو در «تقویم من» انجام می‌شود',{kind:'info',ico:'cal'})">جابجایی جلسه</button>
     </div>`;
   }
-  return shell(`جلسهٔ ${o.who}`, body, `<span class="chip ${stl[1]}">${stl[0]}</span>`)
+  return shell(`جلسه ${o.who}`, body, `<span class="chip ${stl[1]}">${stl[0]}</span>`)
     + `<div class="tile__sync">${icon('refresh', 11)} همگام‌سازی خودکار هر ۳۰ ثانیه · آخرین: ${clockStr()}</div>`;
 }
 function openNow() { openSheet(() => sessSheet({ t: '۱۴:۰۰', e: '۱۴:۴۵', d: 'امروز', who: 'آرین محمدی', sid: 'arin', st: 'now' }), 300); }
@@ -513,7 +513,7 @@ function surveysSheet() {
            <button class="btn btn--soft btn--sm" onclick="logPhone(${sv.id})">ثبت پاسخ تلفنی</button>`}</div>
     </div>`).join('');
   const zero = S.pending === 0
-    ? `<div class="empty empty--ok">${icon('check', 24)}<div class="empty__t">همهٔ پاسخ‌ها رسید</div><div class="empty__h">لیست پاسخ‌های منتظر خالی شد — حالت صفر سالم است.</div></div>`
+    ? `<div class="empty empty--ok">${icon('check', 24)}<div class="empty__t">همه پاسخ‌ها رسید</div><div class="empty__h">لیست پاسخ‌های منتظر خالی شد — حالت صفر سالم است.</div></div>`
     : '';
   return shell('پاسخ‌های منتظر خانواده‌ها', zero + rows, `<span class="chip chip--accent">${fa(S.pending)}</span>`)
     + `<div class="tile__sync">${icon('refresh', 11)} این شمارنده همان نشان قرمز داک است · همگام ${clockStr()}</div>`;
@@ -521,7 +521,7 @@ function surveysSheet() {
 function remind(id) {
   const sv = S.surveys.find(x => x.id === id);
   sv.rem = true;
-  toast(`یادآوری برای خانوادهٔ ${sv.who} ارسال شد — پاسخ روی پرونده نشسته می‌شود`, { ico: 'send' });
+  toast(`یادآوری برای خانواده ${sv.who} ارسال شد — پاسخ روی پرونده نشسته می‌شود`, { ico: 'send' });
   syncPulse();
   refreshSheet(surveysSheet);
 }
@@ -551,8 +551,8 @@ function openReport(o) { S._rep = o; openSheet(reportSheet, 300); }
 function reportSheet() {
   const o = S._rep;
   return shell('گزارش جلسه', `
-    <div class="sub" style="margin-bottom:8px">${o.who} · جلسهٔ ${o.t}${o.d ? ' · ' + o.d : ''} · ثبت در تایم‌لاین پرونده</div>
-    <textarea id="rep-txt" placeholder="خلاصهٔ عملکرد، تمرین‌های انجام‌شده و توصیهٔ خانه…"></textarea>
+    <div class="sub" style="margin-bottom:8px">${o.who} · جلسه ${o.t}${o.d ? ' · ' + o.d : ''} · ثبت در تایم‌لاین پرونده</div>
+    <textarea id="rep-txt" placeholder="خلاصه عملکرد، تمرین‌های انجام‌شده و توصیه خانه…"></textarea>
     <button class="btn" style="width:100%;margin-top:10px" onclick="submitReport(this)">${icon('check', 15)} ثبت گزارش در پرونده</button>`);
 }
 function submitReport(btn) {
@@ -570,7 +570,7 @@ function submitReport(btn) {
     PROF.ava.tl[2].n = 'گزارش ثبت شد';
     delete PROF.ava.tl[2].cta;
     renderView(true);
-    toast('گزارش جلسهٔ آوا (۱۰:۳۰) در پرونده ثبت شد — امتیاز هفته فعال شد');
+    toast('گزارش جلسه آوا (۱۰:۳۰) در پرونده ثبت شد — امتیاز هفته فعال شد');
     syncPulse();
   }, 900);
 }
@@ -580,7 +580,7 @@ function retryLb() {
   setTimeout(() => {
     S.lb = 'ok';
     renderView(true);
-    toast('دادهٔ تابلوی پیشرفت به‌روز شد', { ico: 'refresh' });
+    toast('داده تابلوی پیشرفت به‌روز شد', { ico: 'refresh' });
     syncPulse();
   }, 1000);
 }
@@ -614,13 +614,13 @@ function vProfile() {
         <div class="sub">${p.age} · ${p.type}</div>
       </div>
     </div>
-    <div class="sub" style="margin-top:10px">برنامهٔ درمان: <b style="color:var(--ink)">${p.plan}</b> — ${p.week}</div>
+    <div class="sub" style="margin-top:10px">برنامه درمان: <b style="color:var(--ink)">${p.plan}</b> — ${p.week}</div>
     <div class="bar"><span style="width:${p.pct}%"></span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${kpiRow}</div>
     <div class="tile__sync">${icon('refresh', 11)} پرونده از سرور · همگام ${clockStr()}</div>
   </section>
   ${card('خط جلسات — گذشته، امروز، آینده', `<span class="chip">${fa(p.tl.length)} نقطه</span>`, tlBody,
-    'سبز = برگزارشده · کهربایی = ناقص · نقطهٔ تپنده = جاری · خط‌چین = برنامه‌ریزی‌شده')}
+    'سبز = برگزارشده · کهربایی = ناقص · نقطه تپنده = جاری · خط‌چین = برنامه‌ریزی‌شده')}
   ${card('تکلیف و خانواده', '',
     `<div class="sub">${p.hw}</div>${p.hwCta ? `<button class="btn btn--ghost btn--sm" style="margin-top:8px" onclick="remind(1)">${icon('bell', 13)} ${p.hwCta}</button>` : ''}`,
     'case-events و نظرسنجی خانواده — هر دو به همین پرونده گره خورده‌اند')}`;
@@ -630,7 +630,7 @@ function openNode(pid, i) {
   openSheet(() => sessSheet({ t: n.t, e: '', d: n.d, who: p.name, sid: pid, st: n.st }), 300);
 }
 function planFirst(id) {
-  toast('فرم برنامه‌ریزی اولین جلسهٔ نیکان باز شد — پس از ثبت، نقطهٔ «آینده» در همین خط نشسته می‌شود', { ico: 'cal' });
+  toast('فرم برنامه‌ریزی اولین جلسه نیکان باز شد — پس از ثبت، نقطه «آینده» در همین خط نشسته می‌شود', { ico: 'cal' });
   syncPulse();
 }
 function vStudents() {
@@ -642,7 +642,7 @@ function vStudents() {
       <span class="chev">${icon('chevL', 15)}</span>
     </div>`).join('');
   return card('دانش‌آموزان من', `<span class="chip">${fa(4)} نفر</span>`, rows,
-    `نقشهٔ دانش‌آموزان درمانگر · همگام ${clockStr()}`) + lbTile();
+    `نقشه دانش‌آموزان درمانگر · همگام ${clockStr()}`) + lbTile();
 }
 function vExercises() {
   const cats = ['همه', 'حرکتی', 'دقت', 'تعادل'];
@@ -655,11 +655,11 @@ function vExercises() {
       <button class="btn btn--soft btn--sm" onclick="openSend('${e.n}')">${icon('send', 13)} ارسال</button>
     </div>`).join('');
   const weekly = S.sent
-    ? `<div class="sub">آخرین تکلیف: تخطی مسیر موجی — تحویل در جلسهٔ بعد بررسی می‌شود</div>`
-    : empty('send', 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', 'یک تمرین را برای پروندهٔ یک دانش‌آموز بفرستید — نتیجهٔ انجام روی خط جلسات همان پرونده می‌نشیند.');
+    ? `<div class="sub">آخرین تکلیف: تخطی مسیر موجی — تحویل در جلسه بعد بررسی می‌شود</div>`
+    : empty('send', 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', 'یک تمرین را برای پرونده یک دانش‌آموز بفرستید — نتیجه انجام روی خط جلسات همان پرونده می‌نشیند.');
   return `
   <section class="tile">
-    <div class="tile__head"><span class="tile__lbl">بانک تمرین — کارت‌های آمادهٔ درمانگر</span><span class="chip">${fa(EXS.length)} تمرین فعال</span></div>
+    <div class="tile__head"><span class="tile__lbl">بانک تمرین — کارت‌های آماده درمانگر</span><span class="chip">${fa(EXS.length)} تمرین فعال</span></div>
     <div class="att-slot" style="margin:0 0 8px">${chips}</div>
     ${list}
     <div class="tile__sync">${icon('refresh', 11)} منبع: بانک تمرین · همگام ${clockStr()}</div>
@@ -700,14 +700,14 @@ function vStats() {
     ${kpiTile({ t: 'میانگین حضور', v: '۸۵٪', s: 'نسبت به ماه قبل ۳٪ بهتر', tap: "toast('روند حضور در «آمار من» باز می‌شود',{kind:'info',ico:'chart'})", f: 'همگام ' + clockStr() })}
   </div>
   <div class="grid2">
-    ${kpiTile({ t: 'گزارش ثبت‌شده', v: S.reportLeft ? '۴۴' : '۴۵', s: S.reportLeft ? 'از ۴۵ جلسهٔ این ماه — ۱ جلسه بدون گزارش' : 'هر ۴۵ جلسهٔ ماه گزارش دارد', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : "toast('ماه بدون گزارشِ عقب‌افتاده — عالی',{ico:'check'})", f: S.reportLeft ? 'ثبت گزارشِ مانده از همین‌جا' : 'ماه بدون گزارشِ عقب‌افتاده ✓' })}
-    ${kpiTile({ t: 'امتیاز من', v: '۹۱', s: 'رتبهٔ ۲ از ۶ درمانگر مرکز', vcls: 'kpi-val--accent', tap: "toast('جزئیات امتیاز در تابلوی پیشرفت داشبورد است',{kind:'info',ico:'chart'})", f: 'قفل هفتگی: جمعه ۲۳:۰۰' })}
+    ${kpiTile({ t: 'گزارش ثبت‌شده', v: S.reportLeft ? '۴۴' : '۴۵', s: S.reportLeft ? 'از ۴۵ جلسه این ماه — ۱ جلسه بدون گزارش' : 'هر ۴۵ جلسه ماه گزارش دارد', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : "toast('ماه بدون گزارشِ عقب‌افتاده — عالی',{ico:'check'})", f: S.reportLeft ? 'ثبت گزارشِ مانده از همین‌جا' : 'ماه بدون گزارشِ عقب‌افتاده ✓' })}
+    ${kpiTile({ t: 'امتیاز من', v: '۹۱', s: 'رتبه ۲ از ۶ درمانگر مرکز', vcls: 'kpi-val--accent', tap: "toast('جزئیات امتیاز در تابلوی پیشرفت داشبورد است',{kind:'info',ico:'chart'})", f: 'قفل هفتگی: جمعه ۲۳:۰۰' })}
   </div>
   ${lbTile()}
   ${card('شفافیت منبع داده', '',
     `<div class="meta-row">${icon('refresh', 14)}<span>به‌روزرسانی خودکار: هر ۳۰ ثانیه در داشبورد</span></div>
      <div class="meta-row">${icon('cal', 14)}<span>مبنای ماه: آذر ۱۴۰۵ · امتیازها هر جمعه قفل می‌شود</span></div>
-     <div class="meta-row">${icon('alert', 14)}<span>اگر داده از سرور نرسد، عدد جعلی نمایش داده نمی‌شود — پیام خطا با دکمهٔ «تلاش دوباره» می‌آید.</span></div>`)}`;
+     <div class="meta-row">${icon('alert', 14)}<span>اگر داده از سرور نرسد، عدد جعلی نمایش داده نمی‌شود — پیام خطا با دکمه «تلاش دوباره» می‌آید.</span></div>`)}`;
 }
 function moreSheet() {
   const items = [
@@ -718,9 +718,9 @@ function moreSheet() {
     ['bell', 'اعلان‌ها', 'خبرهای مرکز'],
     ['users', 'همکاران مرکز', 'تیم درمان']
   ];
-  return shell('همهٔ مقصدها',
+  return shell('همه مقصدها',
     items.map(([i, t, d]) =>
-      `<div class="rowitem" onclick="toast('«${t}» خارج از دامنهٔ این ماکاپ است — در محصول به مسیر واقعی خود می‌رود',{kind:'info',ico:'x'})">
+      `<div class="rowitem" onclick="toast('«${t}» خارج از دامنه این ماکاپ است — در محصول به مسیر واقعی خود می‌رود',{kind:'info',ico:'x'})">
         <span class="ava" style="background:#eef1f8;color:var(--brand);border:1px solid var(--line)">${icon(i, 17)}</span>
         <div class="rowmain"><div class="rowname">${t}</div><div class="sub">${d}</div></div>
         <span class="chev">${icon('chevL', 15)}</span>
@@ -734,26 +734,26 @@ const VIEWS = {
     ${card('کانون امروز', `<span class="chip chip--live"><span class="live-dot"></span>در حال انجام</span>`,
       `<div class="big">${s.t} – ${s.e}</div>
        <div class="big-name">آرین محمدی · کاردرمانی حرکتی · اتاق ۲</div>
-       <div class="sub">جلسهٔ ۲۳ طرح «SLD نوشتن»</div>
+       <div class="sub">جلسه ۲۳ طرح «SLD نوشتن»</div>
        <div class="bar"><span style="width:58%"></span></div>
        <div class="sub">۵۸٪ جلسه گذشته · ۱۹ دقیقه مانده</div>
        <div class="att-slot" onclick="event.stopPropagation()">${attChips()}</div>
        <button class="btn btn--soft btn--sm" onclick="openNow()">جزئیات و گزارش جلسه ${icon('chevL', 13)}</button>`,
-      `کانون = جلسهٔ جاری/بعدی · همگام خودکار هر ۳۰ ثانیه · آخرین: ${clockStr()}`)}
+      `کانون = جلسه جاری/بعدی · همگام خودکار هر ۳۰ ثانیه · آخرین: ${clockStr()}`)}
     ${card('خط امروز — حضور و گزارش بدون خروج از داشبورد', `<span class="chip">${fa(6)} جلسه</span>`,
       `<div class="strip">${TODAY.map((s2, i) => stripPill(s2, i)).join('')}</div>`,
       `ادغام «روز کاری» در داشبورد · همگام ${clockStr()}`)}
     <div class="grid2">
       ${kpiTile({ t: 'جلسات امروز', v: '۶', s: '۱ غایب · ۱ گزارش مانده', tap: 'openTodayList()', f: 'منبع: نوبت‌های امروز · ' + clockStr() })}
-      ${kpiTile({ t: 'پاسخ‌های منتظر', v: fa(S.pending), s: S.pending ? 'پرسشنامه‌های خانواده — بی‌پاسخ' : 'همهٔ پاسخ‌ها رسید ✓', vcls: S.pending ? 'kpi-val--accent' : 'kpi-val--ok', badge: S.pending ? '<span class="chip chip--accent">نشان داک</span>' : '', tap: 'openSurveys()', f: 'همان شمارندهٔ نشان داک · ' + clockStr() })}
+      ${kpiTile({ t: 'پاسخ‌های منتظر', v: fa(S.pending), s: S.pending ? 'پرسشنامه‌های خانواده — بی‌پاسخ' : 'همه پاسخ‌ها رسید ✓', vcls: S.pending ? 'kpi-val--accent' : 'kpi-val--ok', badge: S.pending ? '<span class="chip chip--accent">نشان داک</span>' : '', tap: 'openSurveys()', f: 'همان شمارنده نشان داک · ' + clockStr() })}
     </div>
     <div class="grid2">
-      ${kpiTile({ t: 'تکلیف‌های این هفته', v: fa(S.sent), s: S.sent ? 'آخرین: تخطی مسیر موجی — تحویل جلسهٔ بعد' : 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', vcls: S.sent ? 'kpi-val--ok' : '', btn: S.sent ? null : 'از بانک تمرین بفرست', btnGo: "go('exercises')", tap: "go('exercises')", f: 'منبع: رویدادهای تکلیف · ' + clockStr() })}
-      ${kpiTile({ t: 'گزارش جلسهٔ مانده', v: S.reportLeft ? '۱' : '۰', s: S.reportLeft ? 'آوا احمدی · جلسهٔ ۱۰:۳۰ امروز' : 'گزارش امروز کامل شد ✓', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : 'openTodayList()', f: S.reportLeft ? 'تا ثبت، امتیاز هفته قفل است' : 'قفل امتیاز هفته باز شد ✓' })}
+      ${kpiTile({ t: 'تکلیف‌های این هفته', v: fa(S.sent), s: S.sent ? 'آخرین: تخطی مسیر موجی — تحویل جلسه بعد' : 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', vcls: S.sent ? 'kpi-val--ok' : '', btn: S.sent ? null : 'از بانک تمرین بفرست', btnGo: "go('exercises')", tap: "go('exercises')", f: 'منبع: رویدادهای تکلیف · ' + clockStr() })}
+      ${kpiTile({ t: 'گزارش جلسه مانده', v: S.reportLeft ? '۱' : '۰', s: S.reportLeft ? 'آوا احمدی · جلسه ۱۰:۳۰ امروز' : 'گزارش امروز کامل شد ✓', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : 'openTodayList()', f: S.reportLeft ? 'تا ثبت، امتیاز هفته قفل است' : 'قفل امتیاز هفته باز شد ✓' })}
     </div>
     ${lbTile()}
     ${card('پرونده‌های اخیر', '',
-      [['arin', 'آرین محمدی', 'جلسهٔ حرکتی — امروز ۰۹:۰۰'], ['ava', 'آوا احمدی', 'ارزیابی شناختی — امروز ۱۰:۳۰'], ['nikan', 'نیکان رحیمی', 'ارزیابی اولیه — ۹ آذر']]
+      [['arin', 'آرین محمدی', 'جلسه حرکتی — امروز ۰۹:۰۰'], ['ava', 'آوا احمدی', 'ارزیابی شناختی — امروز ۱۰:۳۰'], ['nikan', 'نیکان رحیمی', 'ارزیابی اولیه — ۹ آذر']]
         .map(([id, n, m], i) => `<div class="rowitem" onclick="openProfile('${id}')"><span class="ava h${i + 1}">${n[0]}</span><div class="rowmain"><div class="rowname">${n}</div><div class="sub">${m}</div></div><span class="chev">${icon('chevL', 15)}</span></div>`).join(''),
       `هر ردیف به پرونده و خط جلسات همان کودک می‌رود · ${clockStr()}`)}`;
   },

@@ -79,7 +79,7 @@ beforeAll(async () => {
 
   await db.execute(
     `INSERT INTO case_events (id, event_type_id, student_id, status, analysis, filled_by_chat_id, created_by, occurred_at, created_at, updated_at)
-     VALUES ('50000000-0000-0000-0000-000000000001', 'seed-home-behavior-0001', ?, 'completed', '{"score":10,"band":"در محدودهٔ مطلوب","answered":8,"total":8}', 'web:1700000000', ?, ?, ?, ?)`,
+     VALUES ('50000000-0000-0000-0000-000000000001', 'seed-home-behavior-0001', ?, 'completed', '{"score":10,"band":"در محدوده مطلوب","answered":8,"total":8}', 'web:1700000000', ?, ?, ?, ?)`,
     [STUDENT1_ID, MANAGER_ID, iso(1), iso(1), iso(1)]
   );
   await db.execute(
@@ -100,12 +100,12 @@ beforeAll(async () => {
   );
   await db.execute(
     `INSERT INTO pathway_sessions (id, pathway_id, ord, title, status, done_at, fidelity, created_by, created_at, updated_at, items_json)
-     VALUES ('70000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', 1, 'جلسهٔ اول', 'done', ?, '{"protocol":true,"homework":true,"parent":true}', ?, ?, ?, '[]')`,
+     VALUES ('70000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', 1, 'جلسه اول', 'done', ?, '{"protocol":true,"homework":true,"parent":true}', ?, ?, ?, '[]')`,
     [iso(1), ALI_ID, iso(2), iso(2)]
   );
   await db.execute(
     `INSERT INTO pathway_sessions (id, pathway_id, ord, title, status, created_by, created_at, updated_at, items_json)
-     VALUES ('70000000-0000-0000-0000-000000000002', '60000000-0000-0000-0000-000000000001', 2, 'جلسهٔ دوم', 'skipped', ?, ?, ?, '[]')`,
+     VALUES ('70000000-0000-0000-0000-000000000002', '60000000-0000-0000-0000-000000000001', 2, 'جلسه دوم', 'skipped', ?, ?, ?, '[]')`,
     [ALI_ID, iso(1), iso(1)]
   );
   await db.execute(
@@ -126,7 +126,7 @@ describe('GET /api/kpi/summary — گیت‌های نقش و شکل پاسخ', (
     expect(res.status).toBe(403);
   });
 
-  it('مدیر → 200 با شکل سه‌حوزه‌ای و پنجرهٔ تهران‌محور', async () => {
+  it('مدیر → 200 با شکل سه‌حوزه‌ای و پنجره تهران‌محور', async () => {
     const res = await api.get('/api/kpi/summary?days=30');
     expect(res.status).toBe(200);
     const data = dataOf<KpiShape>(res);
@@ -152,7 +152,7 @@ describe('GET /api/kpi/summary — گیت‌های نقش و شکل پاسخ', (
   });
 });
 
-describe('GET /api/kpi/summary — صحت تجمیع روی دادهٔ درون‌ریزی‌شده', () => {
+describe('GET /api/kpi/summary — صحت تجمیع روی داده درون‌ریزی‌شده', () => {
   it('نوبت‌ها و حضور: جا نیفتادن، لغو، تأخیر ثبت حضور و دانش‌آموز تحت خدمت', async () => {
     const data = dataOf<KpiShape>(await api.get('/api/kpi/summary?days=30'));
     expect(data.appointments.scheduled).toBe(1);

@@ -144,7 +144,7 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
         role: 'button',
         tabindex: '0',
         'aria-expanded': String(open),
-        title: px.source === 'tag' ? 'انتخاب خانواده = همهٔ برچسب‌های عضو' : (d.hint ?? d.fa),
+        title: px.source === 'tag' ? 'انتخاب خانواده = همه برچسب‌های عضو' : (d.hint ?? d.fa),
         onclick: () => toggleDomain(px, d),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDomain(px, d); } }
       },

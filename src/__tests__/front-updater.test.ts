@@ -1,15 +1,15 @@
 // @ts-ignore
 import { updateCheckView } from '../../public/assets/js/views/health-panel.js';
 
-describe('فاز D — نمای «بررسی نسخهٔ تازه» (updateCheckView)', () => {
-  it('به‌روز → سبز بدون دکمهٔ دانلود', () => {
+describe('فاز D — نمای «بررسی نسخه تازه» (updateCheckView)', () => {
+  it('به‌روز → سبز بدون دکمه دانلود', () => {
     expect(updateCheckView({ state: 'latest', current: '1.27.23' })).toMatchObject({
       badge: 'badge--success',
       download: false
     });
   });
 
-  it('نسخهٔ تازه → کهربایی با نسخه + یادداشت + دکمهٔ دانلود', () => {
+  it('نسخه تازه → کهربایی با نسخه + یادداشت + دکمه دانلود', () => {
     const v = updateCheckView({ state: 'available', current: '1.27.23', version: '1.27.24', notes: 'رفع عیب نوبت سنجش' });
     expect(v.badge).toBe('badge--warning');
     expect(v.download).toBe(true);

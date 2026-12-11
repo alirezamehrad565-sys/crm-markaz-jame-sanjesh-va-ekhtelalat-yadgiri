@@ -22,7 +22,7 @@ function streamedRes(chunks: string[], headers: Record<string, string> = {}): Re
 }
 
 describe('CP-5 — readJsonCapped: Content-Length صادق', () => {
-  it('بدنهٔ عظیمِ اعلام‌شده حتی یک بایت هم خوانده نمی‌شود', async () => {
+  it('بدنه عظیمِ اعلام‌شده حتی یک بایت هم خوانده نمی‌شود', async () => {
     const big = 'x'.repeat(CP_RESPONSE_BODY_MAX_BYTES + 1);
     const res = new Response('{"huge":true}', {
       status: 200,
@@ -53,7 +53,7 @@ describe('CP-5 — readJsonCapped: CP بی‌سر/دروغگو (خواندن ج�
     expect(parsed.data.items[0].title).toBe('اعلان — فارس/سالم');
   });
 
-  it('جریانِ بدون سرِ بالای سقف نیمه‌راه بریده می‌شود — receivedBytes شمارندهٔ واقعی', async () => {
+  it('جریانِ بدون سرِ بالای سقف نیمه‌راه بریده می‌شود — receivedBytes شمارنده واقعی', async () => {
     const big = 'y'.repeat(CP_RESPONSE_BODY_MAX_BYTES + 100);
     const res = streamedRes([big.slice(0, 500_000), big.slice(500_000)]);
     const err = await readJsonCapped(res).catch((e) => e);
@@ -64,13 +64,13 @@ describe('CP-5 — readJsonCapped: CP بی‌سر/دروغگو (خواندن ج�
 });
 
 describe('CP-5 — خواندن‌های دیگر', () => {
-  it('readTextCapped سرِ بدنهٔ خطا را می‌دهد و از سقف می‌گذرد', async () => {
+  it('readTextCapped سرِ بدنه خطا را می‌دهد و از سقف می‌گذرد', async () => {
     const res = new Response('error-body-head|' + 'z'.repeat(400), { status: 502 });
     const text = await readTextCapped(res);
     expect(text.startsWith('error-body-head|')).toBe(true);
   });
 
-  it('بدنهٔ بی‌جسم (204) = رشته/شیء خالی — نه استثنا', async () => {
+  it('بدنه بی‌جسم (204) = رشته/شیء خالی — نه استثنا', async () => {
     const res = new Response(null, { status: 204 });
     await expect(readTextCapped(res)).resolves.toBe('');
   });
@@ -82,7 +82,7 @@ describe('CP-5 — خواندن‌های دیگر', () => {
     expect(new Uint8Array(buf)).toEqual(bytes);
   });
 
-  it('فایلِ اعلام‌شدهٔ بالای سقف فایل (۴۱MB) رد می‌شود — سقف بازسازی CP ۴۰MB است', async () => {
+  it('فایلِ اعلام‌شده بالای سقف فایل (۴۱MB) رد می‌شود — سقف بازسازی CP ۴۰MB است', async () => {
     const res = new Response(new Uint8Array(10), {
       status: 200,
       headers: { 'content-length': String(CP_FILE_MAX_BYTES + 1) }
@@ -91,7 +91,7 @@ describe('CP-5 — خواندن‌های دیگر', () => {
   });
 });
 
-describe('CP-5 — readJsonCapped: بدنهٔ JSON خراب (گارد P2 موج ۲)', () => {
+describe('CP-5 — readJsonCapped: بدنه JSON خراب (گارد P2 موج ۲)', () => {
   it('JSON ناسازگار: CpJsonParseError با وضعیت ۴۰۰ و پیام فارسی — نه SyntaxError خام', async () => {
     const res = new Response('{"broken":', { status: 200 });
     const err = await readJsonCapped(res).catch((e) => e);
@@ -103,13 +103,13 @@ describe('CP-5 — readJsonCapped: بدنهٔ JSON خراب (گارد P2 موج 
     expect((err as Error).message).toContain('JSON معتبر نیست');
   });
 
-  it('بدنهٔ تهی و بدنهٔ غیر JSON هم همان قرارداد ۴۰۰ فارسی را می‌گیرد', async () => {
+  it('بدنه تهی و بدنه غیر JSON هم همان قرارداد ۴۰۰ فارسی را می‌گیرد', async () => {
     const empty = await readJsonCapped(new Response('', { status: 200 })).catch((e) => e);
     expect(empty).toBeInstanceOf(CpJsonParseError);
     expect((empty as CpJsonParseError).status).toBe(400);
     const nonJson = await readJsonCapped(new Response('سلام — این JSON نیست', { status: 200 })).catch((e) => e);
     expect(nonJson).toBeInstanceOf(CpJsonParseError);
-    expect((nonJson as Error).message).toContain('تجزیهٔ پاسخ ناموفق بود');
+    expect((nonJson as Error).message).toContain('تجزیه پاسخ ناموفق بود');
   });
 
   it('JSON سالم همچنان عادی parse می‌شود — رفتار موجود دست‌نخورده', async () => {

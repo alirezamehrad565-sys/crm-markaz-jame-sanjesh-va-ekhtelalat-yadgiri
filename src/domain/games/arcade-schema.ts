@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// قرارداد نتیجهٔ arcade — استخراج‌شده از routes.ts در موج اتصال هفت‌بازی (1.27.133) تا گیت
+// قرارداد نتیجه arcade — استخراج‌شده از routes.ts در موج اتصال هفت‌بازی (1.27.133) تا گیت
 // کمپلکسیتی (سقف فایل ≥۶۰۰LOC) سبز بماند؛ تنها مصرف‌کننده: routes.ts (endpoint POST /api/arcade/:token/results)
 // و آزمون‌های سروری از راه HTTP. هر بازی تازه: کلیدها + CompletedMetricKeys + یک ردیف در GAME_RESULT_RULES
 // و یک ردیف در GAME_METRIC_KEEP.
@@ -8,22 +8,22 @@ import { z } from 'zod';
 // ردیف‌های قدیمی arcade_results از پایگاه مستقیم خوانده می‌شوند و دیگر از اسکیما عبور نمی‌کنند (صفر مایگریشن).
 // موج ۱.۲۷.۱۶۵: شاخه‌های تکراری superRefine/transform (که فایل را از مرز ۶۰۰LOC گذرانده بود) به دو جدول
 // تک‌ردیفی تبدیل شد — رفتار بایت‌به‌بایت همان است (اثبات: هارنس پاریتی ۱۴۴۰محفظه‌ای پیش/پس ریفکتور +
-// همهٔ criterion های موجود). ترتیب انتشار خطا (امتیاز، مرحله، اجبار پایان موفق) حفظ شده است.
+// همه criterion های موجود). ترتیب انتشار خطا (امتیاز، مرحله، اجبار پایان موفق) حفظ شده است.
 export const ArcadeResultMetricsSchema = z.object({
   // مشترک با همان معنای موجود
   stars: z.number().int().min(0).max(3),
   passed: z.union([z.literal(0), z.literal(1)]),
-  // چراغ واکنش (alertness-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // چراغ واکنش (alertness-fa) — فقط کلیدهای افزوده تازه این چرخه
   srt_median_ms: z.number().int().min(80).max(3000).nullable(),
   srt_fastest_ms: z.number().int().min(20).max(3000).nullable(),
   srt_omissions: z.number().int().min(0).max(500),
   srt_trials: z.number().int().min(1).max(500),
   srt_omission_rate: z.number().min(0).max(1),
-  // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزوده تازه این چرخه
   pr_on_target_mean: z.number().min(0).max(100),
   pr_on_target_round1: z.number().min(0).max(100),
   pr_on_target_round2: z.number().min(0).max(100),
-  // حافظهٔ مکان (spatial-nback-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
   nb_n_level: z.number().int().min(1).max(2),
   nb_scored: z.number().int().min(1).max(200),
   nb_correct: z.number().int().min(0).max(200),
@@ -31,11 +31,11 @@ export const ArcadeResultMetricsSchema = z.object({
   nb_misses: z.number().int().min(0).max(200),
   nb_false_alarms: z.number().int().min(0).max(200),
   nb_accuracy: z.number().min(0).max(1),
-  // مسیر پیوند (trail-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
   tr_wrong_taps: z.number().int().min(0).max(200),
   tr_long_pauses: z.number().int().min(0).max(200),
   tr_steps_total: z.number().int().min(8).max(20),
-  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: z.number().int().min(1).max(30),
   pb_hits: z.number().int().min(0).max(30),
   pb_misses: z.number().int().min(0).max(30),
@@ -43,13 +43,13 @@ export const ArcadeResultMetricsSchema = z.object({
   pb_score: z.number().int().min(0).max(100000),
   pb_best_size: z.number().int().min(3).max(12),
   pb_best_bumpers: z.number().int().min(2).max(60),
-  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطارهٔ منبع) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطاره منبع) — فقط کلیدهای افزوده تازه این چرخه
   tt_correct: z.number().int().min(0).max(50),
   tt_wrong: z.number().int().min(0).max(50),
   tt_trains: z.number().int().min(1).max(50),
   tt_accuracy: z.number().min(0).max(1),
   tt_score: z.number().int().min(0).max(100000),
-  // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزوده تازه این چرخه
   vg_hits: z.number().int().min(0).max(300),
   vg_commissions: z.number().int().min(0).max(300),
   vg_omissions: z.number().int().min(0).max(300),
@@ -58,16 +58,16 @@ export const ArcadeResultMetricsSchema = z.object({
   vg_omission_rate: z.number().min(0).max(1),
   // جدول شولته (schulte-table-fa، موج ۱.۲۷.۱۶۰ — پورت وفادار FreeFocusGames بی‌تایمر) — فقط کلیدهای تازه
   st_wrong_taps: z.number().int().min(0).max(200),
-  // شولتهٔ چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقهٔ چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
+  // شولته چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقه چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
   rs_wrong_taps: z.number().int().min(0).max(300),
-  // موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
+  // موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
   bm_moves: z.number().int().min(0).max(200),
   bm_pairs: z.number().int().min(2).max(8),
   bm_level: z.number().int().min(1).max(4),
   fg_top_level: z.number().int().min(1).max(9),
   fg_rounds_done: z.number().int().min(1).max(9),
   fg_wrong_taps: z.number().int().min(0).max(100),
-  // موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
+  // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
   cb_correct: z.number().int().min(0).max(6),
   cb_rounds: z.number().int().min(1).max(6),
   cb_blocks: z.number().int().min(0).max(200),
@@ -75,21 +75,21 @@ export const ArcadeResultMetricsSchema = z.object({
   c10_error_ms: z.number().int().min(0).max(60000),
   c10_result_ms: z.number().int().min(0).max(180000),
   c10_mode: z.number().int().min(1).max(2),
-  // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
+  // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجه عمومی مشترک ۴۰ تمرین: خلاصه فارسی + سطح
   sd_detail: z.string().min(1).max(160),
   sd_level: z.number().int().min(1).max(16),
-  // موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شدهٔ سند بازبینی دور ۸؛ فقط-افزودنی، صفر مایگریشن):
-  // نسخهٔ پروتکل تزریق + شرط تفسیر پنجرهٔ آرام + برچسب بافت صفر-ورودیِ پل (دستگاه/ساعت اجرا)
+  // موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شده سند بازبینی دور ۸؛ فقط-افزودنی، صفر مایگریشن):
+  // نسخه پروتکل تزریق + شرط تفسیر پنجره آرام + برچسب بافت صفر-ورودیِ پل (دستگاه/ساعت اجرا)
   sd_relaxed: z.boolean(),
   sd_protocol_version: z.number().int().min(1).max(99),
   ctx_device: z.enum(['touch', 'mouse']),
   ctx_hour_local: z.number().int().min(0).max(23),
   sd_ctx_device: z.enum(['touch', 'mouse']),
   sd_ctx_hour_local: z.number().int().min(0).max(23),
-  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجهٔ زمانی بیرون بازه؛ فقط-افزودنی
+  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجه زمانی بیرون بازه؛ فقط-افزودنی
   ctx_rt_flag: z.string().max(200),
   sd_ctx_rt_flag: z.string().max(200),
-  // موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور و صلاحیت زمان کلاینت؛
+  // موج ۱.۲۷.۱۷۹ — لایه زمان سروری (W2 دور ۸، قلم ۵): پنجره مشاهده‌شده سرور و صلاحیت زمان کلاینت؛
   // سرویس پیش از ذخیره می‌نویسد (حقیقت سرور بر ورودی کلاینت می‌چربد)؛ فقط-افزودنی، صفر مایگریشن
   ctx_server_elapsed_ms: z.number().int().min(0).max(86_400_000),
   ctx_timing_ok: z.boolean(),
@@ -97,13 +97,13 @@ export const ArcadeResultMetricsSchema = z.object({
   sd_ctx_timing_ok: z.boolean()
 });
 
-/* موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): سنجهٔ زمانیِ بیرون بازه به‌جای ردِ کل بارنامه
+/* موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): سنجه زمانیِ بیرون بازه به‌جای ردِ کل بارنامه
    امن نال می‌شود و ردپای «ctx_rt_flag» می‌گیرد؛ گزارش نشست گم نمی‌شود.
-   - فقط کلیدهای «*_ms» با خطای بازهٔ عددی (too_big/too_small) هدف‌اند؛ نال‌شدن فقط وقتی
+   - فقط کلیدهای «*_ms» با خطای بازه عددی (too_big/too_small) هدف‌اند؛ نال‌شدن فقط وقتی
      کار می‌کند که کلید nullable باشد — وگرنه پارس دوم هم می‌افتد و خطای اصلی عین گذشته
      برمی‌گردد (fail-closed بی‌تغییر).
-   - بازه‌ها از خود اسکیما خوانده می‌شوند: صفر جدول بازهٔ موازی، صفر رانش؛ کلید تازه‌ای
-     اجباری نشده و superRefine دست‌نخورده است (قاعدهٔ فقط-افزودنی).
+   - بازه‌ها از خود اسکیما خوانده می‌شوند: صفر جدول بازه موازی، صفر رانش؛ کلید تازه‌ای
+     اجباری نشده و superRefine دست‌نخورده است (قاعده فقط-افزودنی).
    - خروجی null یعنی «نگهبان کاری نداشت» — تماس‌گیرنده پارس اصلی را با همان خطا تکرار می‌کند. */
 export type RtSanitizeOutcome = { payload: unknown; flags: readonly string[] } | null;
 
@@ -135,7 +135,7 @@ export function sanitizeRtOutliers(raw: unknown): RtSanitizeOutcome {
   for (const issue of rangeIssues) {
     const key = String(issue.path[1]);
     if (!key.endsWith('_ms')) continue;
-    /* مُهرهای سرور-مالک (لایهٔ زمان سروری) سنجهٔ واکنش نیستند — نگهبان دست‌نخورده می‌گذارد */
+    /* مُهرهای سرور-مالک (لایه زمان سروری) سنجه واکنش نیستند — نگهبان دست‌نخورده می‌گذارد */
     if (key.startsWith('ctx_') || key.startsWith('sd_ctx_')) continue;
     const value = metrics[key];
     if (typeof value !== 'number' || !Number.isFinite(value)) continue;
@@ -188,7 +188,7 @@ export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_
 export const Challenge10CompletedMetricKeys = ['c10_error_ms', 'c10_result_ms', 'c10_mode'] as const;
 
 // ─── جدول قواعد مرحله‌محور هر بازی (عین شاخه‌های پیشین superRefine؛ یک ردیف به‌ازای هر بازی) ───
-// scoreMax: سقف امتیاز خام · levelMax یا levelFixed: قاعدهٔ level_index (بدون قاعده = ردیف ندارد) ·
+// scoreMax: سقف امتیاز خام · levelMax یا levelFixed: قاعده level_index (بدون قاعده = ردیف ندارد) ·
 // keys: کلیدهای اجباری پایان موفق — پیام‌ها عین متن پیشین است تا خطای API بدون تغییر بماند.
 type ArcadeResultRule = {
   slug: string;
@@ -203,66 +203,66 @@ type ArcadeResultRule = {
 
 const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   {
-    slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستارهٔ ۰ تا ۳ باشد',
-    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ چراغ واکنش باید ۱ تا ۶ باشد', keys: AlertnessCompletedMetricKeys
+    slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستاره ۰ تا ۳ باشد',
+    levelMax: 6, levelMessage: 'شماره مرحله چراغ واکنش باید ۱ تا ۶ باشد', keys: AlertnessCompletedMetricKeys
   },
   {
     slug: 'pursuit-rotor-fa', scoreMax: 100, scoreMessage: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد',
     /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
-    levelMax: 9, levelMessage: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۹ باشد', keys: PursuitRotorCompletedMetricKeys
+    levelMax: 9, levelMessage: 'شماره مرحله دنبال‌رو باید ۱ تا ۹ باشد', keys: PursuitRotorCompletedMetricKeys
   },
   {
-    slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظهٔ مکان باید ۰ تا ۲۰۰ باشد',
-    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ حافظهٔ مکان باید ۱ تا ۶ باشد', keys: SpatialNbackCompletedMetricKeys
+    slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظه مکان باید ۰ تا ۲۰۰ باشد',
+    levelMax: 6, levelMessage: 'شماره مرحله حافظه مکان باید ۱ تا ۶ باشد', keys: SpatialNbackCompletedMetricKeys
   },
   {
-    slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستارهٔ ۰ تا ۳ باشد',
-    levelMax: 5, levelMessage: 'شمارهٔ مرحلهٔ مسیر پیوند باید ۱ تا ۵ باشد', keys: TrailCompletedMetricKeys
+    slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستاره ۰ تا ۳ باشد',
+    levelMax: 5, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۵ باشد', keys: TrailCompletedMetricKeys
   },
   {
     slug: 'pinball-recall-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد',
-    levelMax: 16, levelMessage: 'شمارهٔ دور آینه‌های پنهان باید ۱ تا ۱۶ باشد',
-    missingLevelMessage: 'شمارهٔ دور برای پایان موفق اجباری است', keys: PinballRecallCompletedMetricKeys
+    levelMax: 16, levelMessage: 'شماره دور آینه‌های پنهان باید ۱ تا ۱۶ باشد',
+    missingLevelMessage: 'شماره دور برای پایان موفق اجباری است', keys: PinballRecallCompletedMetricKeys
   },
   {
     slug: 'train-of-thoughts-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام قطار افکار باید ۰ تا ۱۰۰٬۰۰۰ باشد',
-    levelMax: 16, levelMessage: 'شمارهٔ دور قطار افکار باید ۱ تا ۱۶ باشد',
-    missingLevelMessage: 'شمارهٔ دور برای پایان موفق اجباری است', keys: TrainOfThoughtsCompletedMetricKeys
+    levelMax: 16, levelMessage: 'شماره دور قطار افکار باید ۱ تا ۱۶ باشد',
+    missingLevelMessage: 'شماره دور برای پایان موفق اجباری است', keys: TrainOfThoughtsCompletedMetricKeys
   },
   {
-    slug: 'vigilance-fa', scoreMax: 3, scoreMessage: 'امتیاز خام نگهبان توجه باید ستارهٔ ۰ تا ۳ باشد',
-    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ نگهبان توجه باید ۱ تا ۶ باشد', keys: VigilanceCompletedMetricKeys
+    slug: 'vigilance-fa', scoreMax: 3, scoreMessage: 'امتیاز خام نگهبان توجه باید ستاره ۰ تا ۳ باشد',
+    levelMax: 6, levelMessage: 'شماره مرحله نگهبان توجه باید ۱ تا ۶ باشد', keys: VigilanceCompletedMetricKeys
   },
   {
     slug: 'schulte-table-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ جدول شولته همیشه ۱ است', keys: SchulteTableCompletedMetricKeys
+    levelFixed: 1, levelMessage: 'شماره مرحله جدول شولته همیشه ۱ است', keys: SchulteTableCompletedMetricKeys
   },
   {
-    slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولتهٔ چرخان باید ۰ تا ۱۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ شولتهٔ چرخان همیشه ۱ است', keys: RotatingSchulteCompletedMetricKeys
+    slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولته چرخان باید ۰ تا ۱۰۰ باشد',
+    levelFixed: 1, levelMessage: 'شماره مرحله شولته چرخان همیشه ۱ است', keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: 'baby-animal-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد',
-    levelMax: 4, levelMessage: 'شمارهٔ مرحلهٔ جفت‌یابی باید ۱ تا ۴ باشد', keys: BabyAnimalCompletedMetricKeys
+    levelMax: 4, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۴ باشد', keys: BabyAnimalCompletedMetricKeys
   },
   {
     slug: 'frog-memory-fa', scoreMax: 9, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۹ باشد',
-    levelMax: 9, levelMessage: 'شمارهٔ مرحلهٔ پرش قورباغه باید ۱ تا ۹ باشد', keys: FrogMemoryCompletedMetricKeys
+    levelMax: 9, levelMessage: 'شماره مرحله پرش قورباغه باید ۱ تا ۹ باشد', keys: FrogMemoryCompletedMetricKeys
   },
   {
     slug: 'counting-boxes-fa', scoreMax: 6, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد',
-    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ شمارش مکعب‌ها باید ۱ تا ۶ باشد', keys: CountingBoxesCompletedMetricKeys
+    levelMax: 6, levelMessage: 'شماره مرحله شمارش مکعب‌ها باید ۱ تا ۶ باشد', keys: CountingBoxesCompletedMetricKeys
   },
   {
     slug: 'challenge-10-seconds-fa', scoreMax: 180000, scoreMessage: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ توقف در ده ثانیه همیشه ۱ است', keys: Challenge10CompletedMetricKeys
+    levelFixed: 1, levelMessage: 'شماره مرحله توقف در ده ثانیه همیشه ۱ است', keys: Challenge10CompletedMetricKeys
   }
 ];
 
 // ─── جدول حذف کلیدهای بیگانه در transform (عین شاخه‌های پیشین؛ قرارداد §2 رأی ۳ و §5-۱۲) ───
 // برای هر بازی فهرست «حذف‌ها» عیناً از شاخه‌های destructuring پیشین استخراج شده (استخراج مکانیکی، نه دستی).
 // الگوی آبشاری همان گذشته است: هر شاخه فقط کلیدهای شناخته‌شده در زمان نوشتنِ همان شاخه را حذف می‌کند —
-// کلیدهای افزودهٔ موج‌های بعدی در شاخه‌های قدیمی‌تر باقی می‌مانند (رفتار پین‌شده؛ اثبات: هارنس پاریتی).
+// کلیدهای افزوده موج‌های بعدی در شاخه‌های قدیمی‌تر باقی می‌مانند (رفتار پین‌شده؛ اثبات: هارنس پاریتی).
 const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
   'alertness-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
@@ -414,7 +414,7 @@ export const ArcadeResultReportSchema = z.object({
   score_raw: z.number().int().min(0).max(3_000_000).nullable(),
   age_years: z.number().int().min(3).max(15).nullable(),
   duration_ms: z.number().int().min(0).max(3_600_000),
-  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
+  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانه هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
   const rule = GAME_RESULT_RULES.find((r) => r.slug === v.game_slug);
@@ -427,7 +427,7 @@ export const ArcadeResultReportSchema = z.object({
       ctx.addIssue({ code: 'custom', message: 'امتیاز خام باشگاه ذهن برای پایان موفق اجباری است', path: ['score_raw'] });
     }
     if (v.metrics.sd_detail === undefined) {
-      ctx.addIssue({ code: 'custom', message: 'سنجهٔ sd_detail برای پایان موفق اجباری است', path: ['metrics', 'sd_detail'] });
+      ctx.addIssue({ code: 'custom', message: 'سنجه sd_detail برای پایان موفق اجباری است', path: ['metrics', 'sd_detail'] });
     }
     return;
   }
@@ -443,15 +443,15 @@ export const ArcadeResultReportSchema = z.object({
   }
   if (v.end_state !== 'completed') return;
   if (v.level_index === null) {
-    ctx.addIssue({ code: 'custom', message: rule.missingLevelMessage ?? 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    ctx.addIssue({ code: 'custom', message: rule.missingLevelMessage ?? 'شماره مرحله برای پایان موفق اجباری است', path: ['level_index'] });
   }
   for (const key of rule.keys) {
     if ((v.metrics as Record<string, unknown>)[key] === undefined) {
-      ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      ctx.addIssue({ code: 'custom', message: `سنجه ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
     }
   }
 }).transform((v) => {
-  // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
+  // کلید سنجه بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
   // حذف بازی‌محور پیش از stringify سرویس — این‌بار با جدول حذف تک‌ردیفی هر بازی (عین شاخه‌های destructuring پیشین).
   if (v.game_slug.startsWith('sd-')) {
     // سیناپس‌دوجو: فقط کلیدهای sd_* می‌مانند (sd_detail اجباری است و حذف نمی‌شود)
@@ -462,12 +462,12 @@ export const ArcadeResultReportSchema = z.object({
     return { ...v, metrics: out as typeof v.metrics };
   }
   const drops = GAME_METRIC_DROPS[v.game_slug];
-  if (!drops) return v; // اسلاگ ناشناخته: بدون حذف — عین شاخهٔ پیشین
+  if (!drops) return v; // اسلاگ ناشناخته: بدون حذف — عین شاخه پیشین
   const dropSet = new Set(drops);
   const out: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(v.metrics)) {
     if (!dropSet.has(key)) out[key] = val;
   }
-  // پهن‌کردن نوع به پارشیال کامل — هم‌الگوی شاخهٔ sd-؛ وگرنه اجتماع شاخه‌ها به کوچک‌ترین شکل فرومی‌کاهد
+  // پهن‌کردن نوع به پارشیال کامل — هم‌الگوی شاخه sd-؛ وگرنه اجتماع شاخه‌ها به کوچک‌ترین شکل فرومی‌کاهد
   return { ...v, metrics: out as typeof v.metrics };
 });

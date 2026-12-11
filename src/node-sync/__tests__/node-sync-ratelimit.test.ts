@@ -80,7 +80,7 @@ async function rateLimitedAuditRows(resourceId: string): Promise<number> {
 }
 
 
-describe('پنجرهٔ لغزان per-node — توابع محض (EXP-7)', () => {
+describe('پنجره لغزان per-node — توابع محض (EXP-7)', () => {
   it('رگبار تا سقف عبور می‌کند؛ مُهرهای کهنه با گذر پنجره بیرون می‌روند (بازنشانی پنجره)', () => {
     let nowMs = 1_000_000;
     const limiter = makeNodeSlidingWindowLimiter(1_000, { now: () => nowMs });
@@ -120,7 +120,7 @@ describe('پنجرهٔ لغزان per-node — توابع محض (EXP-7)', () =>
     expect(limiter.allow('a', 1)).toBe(true);
   });
 
-  it('سقف حافظهٔ کلیدها (maxKeys) — کلید ساکت‌شدهٔ کهنه بیرون می‌رود و کلید تازه جا می‌گیرد', () => {
+  it('سقف حافظه کلیدها (maxKeys) — کلید ساکت‌شده کهنه بیرون می‌رود و کلید تازه جا می‌گیرد', () => {
     let nowMs = 4_000_000;
     const limiter = makeNodeSlidingWindowLimiter(1_000, { maxKeys: 2, now: () => nowMs });
     expect(limiter.allow('k1', 5)).toBe(true);
@@ -132,7 +132,7 @@ describe('پنجرهٔ لغزان per-node — توابع محض (EXP-7)', () =>
     expect(limiter.allow('k6', 5)).toBe(true);
   });
 
-  it('parseNodeRateLimitPerMin — قرارداد env: پیش‌فرض ۱۲۰، «۰»=خاموش، گیرهٔ ۱..۱۰۰۰۰', () => {
+  it('parseNodeRateLimitPerMin — قرارداد env: پیش‌فرض ۱۲۰، «۰»=خاموش، گیره ۱..۱۰۰۰۰', () => {
     expect(NODE_RATE_LIMIT_PER_MIN_DEFAULT).toBe(120);
     expect(NODE_RATE_LIMIT_PER_MIN_MAX).toBe(10_000);
     expect(NODE_RATE_LIMIT_WINDOW_MS).toBe(60_000);
@@ -178,7 +178,7 @@ describe('محدودساز per-node روی مسیرهای نودی — ۴۲۹، 
     expect(await rateLimitedAuditRows(reg.code)).toBe(2);
   });
 
-  it('۴۲۹ فقط از مسیر پرشدهٔ همان نود — کلید نود دیگر بی‌تأثیر می‌ماند', async () => {
+  it('۴۲۹ فقط از مسیر پرشده همان نود — کلید نود دیگر بی‌تأثیر می‌ماند', async () => {
     const reg1 = await registerNode('DESKTOP:ratelimit-a');
     const reg2 = await registerNode('DESKTOP:ratelimit-b');
     A.env.NODE_RATE_LIMIT_PER_MIN = '2';
@@ -193,7 +193,7 @@ describe('محدودساز per-node روی مسیرهای نودی — ۴۲۹، 
     expect((await nodeReq('GET', '/node/pull', nodeHeaders(reg1.code, reg1.key))).status).toBe(429);
   });
 
-  it('بازنشانی پنجره در e2e — با پنجرهٔ تزریقی کوتاه: رگبار → ۴۲۹ → گذر پنجره → سبز', async () => {
+  it('بازنشانی پنجره در e2e — با پنجره تزریقی کوتاه: رگبار → ۴۲۹ → گذر پنجره → سبز', async () => {
     const reg = await registerNode('DESKTOP:ratelimit-reset');
     const audit = createAuditWriter(A.db);
     const standalone = new Hono();

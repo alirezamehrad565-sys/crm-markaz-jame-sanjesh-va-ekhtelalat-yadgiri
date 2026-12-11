@@ -70,12 +70,12 @@ const P = (value: number, rationale: string, status: ParamStatus = 'proposed'): 
 const GONOGO_STAGE_RULE: GoNogoStageRule = {
   shape: 'go_nogo',
   pass: {
-    go_pct: P(70, 'گذار با گوِ درست ≥۷۰٪ — بالای نرخ حدس در دنبالهٔ ۷۵٪ گو؛ پیشنهاد کارشناس ۱.۲۵.۲۲'),
-    nogo_pct: P(60, 'گذار با بازداری ≥۶۰٪ — بازداری دشوارترین جزء است؛ آستانهٔ پائین‌تر از گو عمدی است')
+    go_pct: P(70, 'گذار با گوِ درست ≥۷۰٪ — بالای نرخ حدس در دنباله ۷۵٪ گو؛ پیشنهاد کارشناس ۱.۲۵.۲۲'),
+    nogo_pct: P(60, 'گذار با بازداری ≥۶۰٪ — بازداری دشوارترین جزء است؛ آستانه پائین‌تر از گو عمدی است')
   },
   star2: {
-    go_pct: P(80, 'دوستاره — فاصلهٔ محسوس از گذار تا کودک پیشرفت را حس کند'),
-    nogo_pct: P(75, 'دوستاره بازداری — هم‌گام با پلهٔ گو')
+    go_pct: P(80, 'دوستاره — فاصله محسوس از گذار تا کودک پیشرفت را حس کند'),
+    nogo_pct: P(75, 'دوستاره بازداری — هم‌گام با پله گو')
   },
   star3: {
     go_pct: P(90, 'سه‌ستاره — اجرای تقریباً بی‌خطا؛ سقف سبد ستاره'),
@@ -86,22 +86,22 @@ const GONOGO_STAGE_RULE: GoNogoStageRule = {
 const ACCURACY_STAGE_RULE: AccuracyStageRule = {
   shape: 'accuracy',
   pass: P(65, 'گذار با دقت ≥۶۵٪ — بالای شانس حدس بانک فعلی؛ پیشنهاد کارشناس ۱.۲۵.۲۸'),
-  star2: P(78, 'دوستاره — فاصلهٔ محسوس از گذار؛ پلهٔ انگیزشی میانی'),
-  star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با دادهٔ پیلوت مرکز')
+  star2: P(78, 'دوستاره — فاصله محسوس از گذار؛ پله انگیزشی میانی'),
+  star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با داده پیلوت مرکز')
 };
 
 export const NBACK_THRESHOLDS: AccuracyStageRule = {
   shape: 'accuracy',
   pass: P(65, 'گذار با دقت دوگزینه‌ای ≥۶۵٪ — بالای شانس حدس ۵۰٪ دودویی؛ پیشنهاد کارشناس ۱.۲۵.۴۰'),
-  star2: P(78, 'دوستاره — هم‌پلهٔ دقت‌محورهای دیگر تا مقایسهٔ بین‌بازی گول‌زننده نشود'),
-  star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با دادهٔ پیلوت مرکز')
+  star2: P(78, 'دوستاره — هم‌پله دقت‌محورهای دیگر تا مقایسه بین‌بازی گول‌زننده نشود'),
+  star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با داده پیلوت مرکز')
 };
 
 export const SEQ_MEMORY_THRESHOLDS: AccuracyStageRule = {
   shape: 'accuracy',
-  pass: P(65, 'گذار با دقت دنبالهٔ کامل ≥۶۵٪ — همان پلهٔ دقت‌محورها؛ پیشنهاد کارشناس G8'),
-  star2: P(78, 'دوستاره — هم‌پلهٔ دقت‌محورهای دیگر تا مقایسهٔ بین‌بازی گول‌زننده نشود'),
-  star3: P(88, 'سه‌ستاره — دنباله تقریباً همیشه کامل؛ ارتقای آن با دادهٔ پیلوت مرکز')
+  pass: P(65, 'گذار با دقت دنباله کامل ≥۶۵٪ — همان پله دقت‌محورها؛ پیشنهاد کارشناس G8'),
+  star2: P(78, 'دوستاره — هم‌پله دقت‌محورهای دیگر تا مقایسه بین‌بازی گول‌زننده نشود'),
+  star3: P(88, 'سه‌ستاره — دنباله تقریباً همیشه کامل؛ ارتقای آن با داده پیلوت مرکز')
 };
 
 
@@ -159,27 +159,27 @@ const GONOGO_STAGES: Record<AgeBandId, StageDef[]> = { '4-6': GONOGO_STAGES_4_6,
 
 const NUMLINE_STAGES: StageDef[] = [
   {
-    id: 's1', index: 1, title_fa: 'جادهٔ کوچک', goal_fa: 'عددهای ۰ تا ۱۰؛ آهسته و خوش‌حال.', difficulty: 1,
+    id: 's1', index: 1, title_fa: 'جاده کوچک', goal_fa: 'عددهای ۰ تا ۱۰؛ آهسته و خوش‌حال.', difficulty: 1,
     overrides: {}
   },
   {
-    id: 's2', index: 2, title_fa: 'جادهٔ شهر', goal_fa: 'حالا تا ۲۰ ادامه دارد؛ همان‌طور که یاد گرفتی.', difficulty: 2,
+    id: 's2', index: 2, title_fa: 'جاده شهر', goal_fa: 'حالا تا ۲۰ ادامه دارد؛ همان‌طور که یاد گرفتی.', difficulty: 2,
     overrides: {}
   },
   {
-    id: 's3', index: 3, title_fa: 'جادهٔ بلند', goal_fa: 'جاده تا ۵۰ می‌رسد؛ چشم‌هایت تیز است.', difficulty: 3,
+    id: 's3', index: 3, title_fa: 'جاده بلند', goal_fa: 'جاده تا ۵۰ می‌رسد؛ چشم‌هایت تیز است.', difficulty: 3,
     overrides: {}
   },
   {
-    id: 's4', index: 4, title_fa: 'جادهٔ بزرگ', goal_fa: 'جاده تا ۱۰۰! تو خیلی راه رفته‌ای.', difficulty: 4,
+    id: 's4', index: 4, title_fa: 'جاده بزرگ', goal_fa: 'جاده تا ۱۰۰! تو خیلی راه رفته‌ای.', difficulty: 4,
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'جادهٔ قهرمان‌ها', goal_fa: 'همهٔ جاده‌ها با هم — تو آماده‌ای!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'جاده قهرمان‌ها', goal_fa: 'همه جاده‌ها با هم — تو آماده‌ای!', difficulty: 5,
     overrides: {}
   },
   {
-    id: 's6', index: 6, title_fa: 'جادهٔ هزارها', goal_fa: 'جاده تا ۱۰۰۰ می‌رسد؛ عددهای بزرگ هم دوست تو هستند.', difficulty: 6,
+    id: 's6', index: 6, title_fa: 'جاده هزارها', goal_fa: 'جاده تا ۱۰۰۰ می‌رسد؛ عددهای بزرگ هم دوست تو هستند.', difficulty: 6,
     overrides: {}
   }
 ];
@@ -198,11 +198,11 @@ const SWARM_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's4', index: 4, title_fa: 'حملهٔ بزرگ', goal_fa: 'همهٔ جاسوس‌های ۲ آنتن را بگیر؛ هم‌نوع‌ها را دست نزن.', difficulty: 4,
+    id: 's4', index: 4, title_fa: 'حمله بزرگ', goal_fa: 'همه جاسوس‌های ۲ آنتن را بگیر؛ هم‌نوع‌ها را دست نزن.', difficulty: 4,
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'دفاع قهرمان‌ها', goal_fa: 'همهٔ موج‌ها با هم — تو نگهبان سیاره‌ای!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'دفاع قهرمان‌ها', goal_fa: 'همه موج‌ها با هم — تو نگهبان سیاره‌ای!', difficulty: 5,
     overrides: {}
   }
 ];
@@ -217,22 +217,22 @@ const STROOP_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's3', index: 3, title_fa: 'حقهٔ تمام‌عیار', goal_fa: 'واژه‌ها همیشه دروغ می‌گویند؛ رنگِ واقعی را بگیر.', difficulty: 3,
+    id: 's3', index: 3, title_fa: 'حقه تمام‌عیار', goal_fa: 'واژه‌ها همیشه دروغ می‌گویند؛ رنگِ واقعی را بگیر.', difficulty: 3,
     overrides: {}
   },
   {
-    id: 's4', index: 4, title_fa: 'تلهٔ معنی واژه', goal_fa: 'چشم‌هایت تیز است؛ معنی واژه فریبت نمی‌دهد.', difficulty: 4,
+    id: 's4', index: 4, title_fa: 'تله معنی واژه', goal_fa: 'چشم‌هایت تیز است؛ معنی واژه فریبت نمی‌دهد.', difficulty: 4,
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان رنگ‌ها', goal_fa: 'همهٔ حقه‌های غار با هم — تو آماده‌ای!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'قهرمان رنگ‌ها', goal_fa: 'همه حقه‌های غار با هم — تو آماده‌ای!', difficulty: 5,
     overrides: {}
   }
 ];
 
 const FLANKER_STAGES: StageDef[] = [
   {
-    id: 's1', index: 1, title_fa: 'گلهٔ آرام', goal_fa: 'همهٔ گرگ‌ها یک‌سو نگاه می‌کنند؛ آهسته و خوش‌حال.', difficulty: 1,
+    id: 's1', index: 1, title_fa: 'گله آرام', goal_fa: 'همه گرگ‌ها یک‌سو نگاه می‌کنند؛ آهسته و خوش‌حال.', difficulty: 1,
     overrides: {}
   },
   {
@@ -244,11 +244,11 @@ const FLANKER_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's4', index: 4, title_fa: 'گلهٔ فریبکار', goal_fa: 'همه به یک‌سو نگاه می‌کنند جز گرگِ واقعی؛ حواست کنار نره.', difficulty: 4,
+    id: 's4', index: 4, title_fa: 'گله فریبکار', goal_fa: 'همه به یک‌سو نگاه می‌کنند جز گرگِ واقعی؛ حواست کنار نره.', difficulty: 4,
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان دشت', goal_fa: 'همهٔ گله‌ها با هم — تو نگهبان دشتی!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'قهرمان دشت', goal_fa: 'همه گله‌ها با هم — تو نگهبان دشتی!', difficulty: 5,
     overrides: {}
   }
 ];
@@ -365,7 +365,7 @@ const FLANKER_STAGE_BANDS: Record<string, string[] | null> = {
 
 const CORSI_STAGES: StageDef[] = [
   {
-    id: 's1', index: 1, title_fa: 'دفترچهٔ صدف', goal_fa: 'دو صدف روشن می‌شوند؛ به همان ترتیب لمس کن.', difficulty: 1,
+    id: 's1', index: 1, title_fa: 'دفترچه صدف', goal_fa: 'دو صدف روشن می‌شوند؛ به همان ترتیب لمس کن.', difficulty: 1,
     overrides: {}
   },
   {
@@ -381,7 +381,7 @@ const CORSI_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان خلیج', goal_fa: 'همهٔ دنباله‌ها با هم — تو حافظهٔ خلیجی!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'قهرمان خلیج', goal_fa: 'همه دنباله‌ها با هم — تو حافظه خلیجی!', difficulty: 5,
     overrides: {}
   }
 ];
@@ -396,15 +396,15 @@ const SPAN_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's3', index: 3, title_fa: 'بازهٔ پنج', goal_fa: 'حالا پنج عدد پشت هم؛ در ذهنت تکرارشان کن.', difficulty: 3,
+    id: 's3', index: 3, title_fa: 'بازه پنج', goal_fa: 'حالا پنج عدد پشت هم؛ در ذهنت تکرارشان کن.', difficulty: 3,
     overrides: {}
   },
   {
-    id: 's4', index: 4, title_fa: 'بازهٔ شش', goal_fa: 'شش حباب پشت سر هم؛ تو خیلی راه رفته‌ای.', difficulty: 4,
+    id: 's4', index: 4, title_fa: 'بازه شش', goal_fa: 'شش حباب پشت سر هم؛ تو خیلی راه رفته‌ای.', difficulty: 4,
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان فانوس', goal_fa: 'همهٔ دنباله‌ها با هم — تو حافظهٔ عددی!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'قهرمان فانوس', goal_fa: 'همه دنباله‌ها با هم — تو حافظه عددی!', difficulty: 5,
     overrides: {}
   }
 ];
@@ -444,7 +444,7 @@ const SIMON_STAGES: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان هم‌نوا', goal_fa: 'همهٔ آوازها با هم — تو هم‌صدای قهرمان!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'قهرمان هم‌نوا', goal_fa: 'همه آوازها با هم — تو هم‌صدای قهرمان!', difficulty: 5,
     overrides: {}
   }
 ];
@@ -498,7 +498,7 @@ const MATHFACTS_STAGES: StageDef[] = [
   { id: 's2', index: 2, title_fa: 'ایستگاه دوم', goal_fa: 'عددها کمی بزرگ‌تر شدند؛ همان قاعده.', difficulty: 2, overrides: {} },
   { id: 's3', index: 3, title_fa: 'ایستگاه دور', goal_fa: 'تا ۲۰ می‌رویم؛ در ذهنت تکرار کن.', difficulty: 3, overrides: {} },
   { id: 's4', index: 4, title_fa: 'ایستگاه ضرب', goal_fa: 'جدول دوست‌داشتنی ۲ تا ۵ هم اضافه شد.', difficulty: 4, overrides: {} },
-  { id: 's5', index: 5, title_fa: 'قهرمان قطار', goal_fa: 'همهٔ ایستگاه‌ها با هم — تو ماشینی قهرمان!', difficulty: 5, overrides: {} }
+  { id: 's5', index: 5, title_fa: 'قهرمان قطار', goal_fa: 'همه ایستگاه‌ها با هم — تو ماشینی قهرمان!', difficulty: 5, overrides: {} }
 ];
 
 function flankerIncongruentCountOf(item: StageItemLike): number {
@@ -594,8 +594,8 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     },
     engine_metrics: [
       { id: 'stroop_congruent_acc_pct', title_fa: 'دقت هم‌خوان استروپ (واژه و جوهر یکی)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'congruent_acc' },
-      { id: 'stroop_incongruent_acc_pct', title_fa: 'دقت ناهم‌خوان استروپ (حقهٔ جوهر)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'incongruent_acc' },
-      { id: 'stroop_interference_ms', title_fa: 'هزینهٔ تداخل استروپ (میانهٔ ناهم‌خوان − میانهٔ هم‌خوان)', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'interference_ms' }
+      { id: 'stroop_incongruent_acc_pct', title_fa: 'دقت ناهم‌خوان استروپ (حقه جوهر)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'incongruent_acc' },
+      { id: 'stroop_interference_ms', title_fa: 'هزینه تداخل استروپ (میانه ناهم‌خوان − میانه هم‌خوان)', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'interference_ms' }
     ]
   },
   flanker: {
@@ -616,9 +616,9 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       return decoys === 0 || decoys <= max;
     },
     engine_metrics: [
-      { id: 'flanker_congruent_acc_pct', title_fa: 'دقت گلهٔ هم‌سو (بدون فریب)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'congruent_acc' },
-      { id: 'flanker_incongruent_acc_pct', title_fa: 'دقت گلهٔ فریبکار (فلانکر مخالف)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'incongruent_acc' },
-      { id: 'flanker_interference_ms', title_fa: 'هزینهٔ تداخل فلانکر (میانهٔ ناهم‌خوان − میانهٔ هم‌خوان)', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'interference_ms' }
+      { id: 'flanker_congruent_acc_pct', title_fa: 'دقت گله هم‌سو (بدون فریب)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'congruent_acc' },
+      { id: 'flanker_incongruent_acc_pct', title_fa: 'دقت گله فریبکار (فلانکر مخالف)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'incongruent_acc' },
+      { id: 'flanker_interference_ms', title_fa: 'هزینه تداخل فلانکر (میانه ناهم‌خوان − میانه هم‌خوان)', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'interference_ms' }
     ]
   },
   nback: {
@@ -650,7 +650,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       return len > 0 && len <= max;
     },
     engine_metrics: [
-      { id: 'corsi_span_max', title_fa: 'بلندترین دنبالهٔ صدف کامل درست (بازهٔ دیداری-فضایی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
+      { id: 'corsi_span_max', title_fa: 'بلندترین دنباله صدف کامل درست (بازه دیداری-فضایی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
     ]
   },
   span: {
@@ -668,7 +668,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       return len > 0 && len <= max;
     },
     engine_metrics: [
-      { id: 'digitspan_span_max', title_fa: 'بلندترین دنبالهٔ عدد کامل درست (بازهٔ عددی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
+      { id: 'digitspan_span_max', title_fa: 'بلندترین دنباله عدد کامل درست (بازه عددی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
     ]
   },
   simon: {
@@ -686,7 +686,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       return len > 0 && len <= max;
     },
     engine_metrics: [
-      { id: 'simon_span_max', title_fa: 'بلندترین آواز کامل درست (بازهٔ تقلید متوالی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
+      { id: 'simon_span_max', title_fa: 'بلندترین آواز کامل درست (بازه تقلید متوالی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
     ]
   },
   numcompare: {

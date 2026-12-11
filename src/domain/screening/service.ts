@@ -422,7 +422,7 @@ export function createScreeningService(deps: ScreeningDeps) {
       });
       log.info('screening.iq_result.saved', { entryId, edited: Boolean(existing) });
       const saved = await db.queryOne<IqEvalRow>(IQ_EVAL_BY_ENTRY, [entryId]);
-      if (!saved) throw new NotFoundError('نتیجهٔ ارزیابی');
+      if (!saved) throw new NotFoundError('نتیجه ارزیابی');
       return iqRowToEval(saved);
     }
   };

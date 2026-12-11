@@ -195,7 +195,7 @@ fn boot_engine(app: &tauri::AppHandle) -> Result<(engine::LocalEngine, Option<(u
             } else {
                 std::fs::remove_file(&staging)
             };
-            removed.map_err(|e| format!("حذف staging ماندهٔ d1-seed: {e}"))?;
+            removed.map_err(|e| format!("حذف staging مانده d1-seed: {e}"))?;
         }
         let seed = if std::env::var("CENTER_ENGINE_REPO").is_ok() {
             std::env::var("CENTER_ENGINE_REPO")
@@ -226,7 +226,7 @@ fn boot_engine(app: &tauri::AppHandle) -> Result<(engine::LocalEngine, Option<(u
                 .unwrap_or(false);
             if !has_sqlite {
                 let _ = std::fs::remove_dir_all(&staging);
-                return Err("کپی d1-seed: staging ناقص است — زیرپوشهٔ miniflare-D1DatabaseObject با فایل .sqlite در آن نیست".to_string());
+                return Err("کپی d1-seed: staging ناقص است — زیرپوشه miniflare-D1DatabaseObject با فایل .sqlite در آن نیست".to_string());
             }
             std::fs::rename(&staging, &data_dir.join("d1")).map_err(|e| {
                 let _ = std::fs::remove_dir_all(&staging);
@@ -295,7 +295,7 @@ fn write_install_manifest(
     let engine_dir = launch
         .server_js
         .parent()
-        .ok_or_else(|| "مسیر باندل موتور فاقد پوشهٔ والد است".to_string())?;
+        .ok_or_else(|| "مسیر باندل موتور فاقد پوشه والد است".to_string())?;
     let runtime_manifest_sha =
         std::fs::read(engine_dir.join("engine-runtime-manifest.json"))
             .ok()
@@ -346,7 +346,7 @@ fn write_install_manifest(
 }
 
 fn boot_failure_message(_log_tail: &str) -> String {
-    "موتور محلی ظرف ۳۰ ثانیه آماده نشد — جزئیات در dataDir/engine.log است؛ «تلاش دوباره» را بزنید و اگر تکرار شد، گزارش خرابی را با دکمهٔ «پیام به سازنده» بفرستید. دیتای شما دست‌نخورده است.".to_string()
+    "موتور محلی ظرف ۳۰ ثانیه آماده نشد — جزئیات در dataDir/engine.log است؛ «تلاش دوباره» را بزنید و اگر تکرار شد، گزارش خرابی را با دکمه «پیام به سازنده» بفرستید. دیتای شما دست‌نخورده است.".to_string()
 }
 
 fn engine_event_sink(app: tauri::AppHandle, gen: u32) -> engine::EngineEventSink {
@@ -601,7 +601,7 @@ fn cloud_secret_set(app: tauri::AppHandle, value: String) -> Result<String, Stri
         .map_err(|e| format!("دسترسی به مخزن امن ممکن نشد: {e}"))?;
     entry
         .set_password(&trimmed)
-        .map_err(|e| format!("ذخیرهٔ راز ممکن نشد: {e}"))?;
+        .map_err(|e| format!("ذخیره راز ممکن نشد: {e}"))?;
     if let Ok(dir) = app.path().app_data_dir() {
         append_cloud_audit(&dir, "cloud_secret_set");
     }
@@ -721,7 +721,7 @@ fn spawn_engine_boot(app: tauri::AppHandle) {
                     st.state = STATE_FAILED.to_string();
                     st.degraded_reason = Some(msg);
                 });
-                eprintln!("[desktop] موتور محلی بالا نیامد — وضعیت Failed در صفحهٔ بوت نمایش داده می‌شود");
+                eprintln!("[desktop] موتور محلی بالا نیامد — وضعیت Failed در صفحه بوت نمایش داده می‌شود");
             }
         }
     });
@@ -790,7 +790,7 @@ pub fn run() {
             open_release_page
         ])
         .run(tauri::generate_context!())
-        .expect("خطای راه‌اندازی پوستهٔ دسکتاپ");
+        .expect("خطای راه‌اندازی پوسته دسکتاپ");
 }
 
 #[cfg(test)]
@@ -871,7 +871,7 @@ mod tests {
             first["runtimeManifestSha256"].as_str(),
             Some(want_manifest_sha.as_str())
         );
-        assert!(first.get("missing").is_none(), "همهٔ فایل‌ها هست‌اند — missing نباید باشد");
+        assert!(first.get("missing").is_none(), "همه فایل‌ها هست‌اند — missing نباید باشد");
 
         std::thread::sleep(std::time::Duration::from_millis(1100));
         write_install_manifest(&dir, &launch, 8787, 8788).expect("نوشتن manifest بار دوم");
@@ -926,7 +926,7 @@ mod tests {
     #[test]
     fn watchdog_degraded_event_maps_with_games_reason() {
         let (state, reason) = watchdog_event_status(&WatchdogEvent::Degraded { fails: 3 });
-        assert_eq!(state, "Degraded", "رشتهٔ قرارداد دقیقاً Degraded است");
+        assert_eq!(state, "Degraded", "رشته قرارداد دقیقاً Degraded است");
         assert_eq!(reason.as_deref(), Some("games_unhealthy"), "دلیل قرارداد §۱-۱ سند طراحی");
     }
 
@@ -934,7 +934,7 @@ mod tests {
     fn watchdog_restarting_event_maps_to_restarting() {
         let (state, reason) =
             watchdog_event_status(&WatchdogEvent::Restarting { attempt: 2, delay_ms: 5_000 });
-        assert_eq!(state, "Restarting", "رشتهٔ قرارداد دقیقاً Restarting است");
+        assert_eq!(state, "Restarting", "رشته قرارداد دقیقاً Restarting است");
         assert!(reason.is_none(), "Restarting دلیل Degraded ندارد");
     }
 

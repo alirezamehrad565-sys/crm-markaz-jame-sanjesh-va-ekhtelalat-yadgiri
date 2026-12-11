@@ -23,7 +23,7 @@ function seqFor(count = 5, goCount = 3): { trials: Array<{ kind: 'go' | 'nogo' }
   });
   expect(seq.trials.filter((t) => t.kind === 'go')).toHaveLength(goCount);
   const parsed = parseSequenceRecord(serializeSequence(seq));
-  if (!parsed) throw new Error('بازتولید دنبالهٔ طلایی ناموفق بود');
+  if (!parsed) throw new Error('بازتولید دنباله طلایی ناموفق بود');
   return parsed;
 }
 
@@ -41,7 +41,7 @@ describe('previewMissionOf — انتخاب مأموریت پیش‌نمایش',
   });
 });
 
-describe('previewItemAt — هم‌ترازی با انتخاب جلسهٔ واقعی', () => {
+describe('previewItemAt — هم‌ترازی با انتخاب جلسه واقعی', () => {
   it('بدون دنباله = ترتیب authored عیناً', () => {
     const m = missionOf();
     expect(previewItemAt(m, null, 0).item?.id).toBe('g1');
@@ -58,7 +58,7 @@ describe('previewItemAt — هم‌ترازی با انتخاب جلسهٔ وا�
     expect(previewItemAt(m, null, NaN).item).toBeNull();
   });
 
-  it('با دنبالهٔ seed-دار: دستهٔ جایگاه n تعیین‌کننده است و k-مین هم‌دستهٔ authored برمی‌آید — برای همهٔ جایگاه‌ها', () => {
+  it('با دنباله seed-دار: دسته جایگاه n تعیین‌کننده است و k-مین هم‌دسته authored برمی‌آید — برای همه جایگاه‌ها', () => {
     const m = missionOf();
     const seq = seqFor(5, 3);
     const goSeen: string[] = [];
@@ -67,7 +67,7 @@ describe('previewItemAt — هم‌ترازی با انتخاب جلسهٔ وا�
       const kind = seq.trials[n].kind;
       const at = previewItemAt(m, seq, n);
       expect(at.item, `جایگاه ${n}`).toBeTruthy();
-      expect((at.item!.correct_touch === true) === (kind === 'go'), `دستهٔ جایگاه ${n} باید ${kind} باشد`).toBe(true);
+      expect((at.item!.correct_touch === true) === (kind === 'go'), `دسته جایگاه ${n} باید ${kind} باشد`).toBe(true);
       (kind === 'go' ? goSeen : nogoSeen).push(at.item!.id);
     }
     expect(goSeen).toEqual(['g1', 'g2', 'g3'].slice(0, goSeen.length));

@@ -174,7 +174,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     diag.detach();
   });
 
-  test('دور درون‌جلسهٔ نگهبان توجه — پل نتیجه: iframe با bridge و ai، حل واقعی SART، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
+  test('دور درون‌جلسه نگهبان توجه — پل نتیجه: iframe با bridge و ai، حل واقعی SART، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(480_000);
     await clearVigilanceStorage(page);
 
@@ -264,7 +264,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     expect(payload.score_raw, 'اجرای بی‌نقص SART یعنی ستاره ۳').toBe(3);
     expect(payload.age_years, 'درون‌جلسه بدون سن: age_years نُل است').toBeNull();
     expect(Number.isInteger(payload.duration_ms), 'duration_ms پل عدد صحیح است').toBe(true);
-    expect(payload.metrics, 'سنجه‌های هشت‌گانهٔ قرارداد §۲ + دو مُهر بافت موج ۱.۲۸٫۲ با اجرای بی‌نقص').toEqual({
+    expect(payload.metrics, 'سنجه‌های هشت‌گانه قرارداد §۲ + دو مُهر بافت موج ۱.۲۸٫۲ با اجرای بی‌نقص').toEqual({
       vg_hits: VG_HITS,
       vg_commissions: 0,
       vg_omissions: 0,
@@ -285,7 +285,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     await page.getByRole('dialog', { name: 'پایان جلسه' }).getByRole('button', { name: 'پایان جلسه' }).click();
 
     await expect(page.locator('.gmk-sess__summary')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصهٔ جلسه');
+    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصه جلسه');
     await expect(page.locator('.gmk-sess__sumhead')).toContainText('امیر رضایی');
     const cards = page.locator('.gmk-sess__sumcard');
     await expect(cards).toHaveCount(2);
@@ -297,7 +297,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     expect(vgText, 'خط نگهبان هیچ رقم لاتین ندارد').not.toMatch(/[0-9]/);
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ نگهبان توجه');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسه نگهبان توجه');
     diag.detach();
   });
 });

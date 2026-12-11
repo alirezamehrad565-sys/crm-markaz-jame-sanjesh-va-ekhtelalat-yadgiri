@@ -42,7 +42,7 @@ const CHAT_PARENT = 8604;
 const CHAT_TEACHER = 8701;
 const CHAT_STRANGER = 8699;
 
-describe('حلقهٔ درخواست مدارک با بله (وبهوک واقعی + fetcher تزریقی)', () => {
+describe('حلقه درخواست مدارک با بله (وبهوک واقعی + fetcher تزریقی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let therapist: Api;
   let manager: Api;
@@ -99,7 +99,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(rows.c).toBe(0);
   });
 
-  it('تگ خالی/نامعتبر یا گیرندهٔ نامعتبر → ۴۰۰ فارسی', async () => {
+  it('تگ خالی/نامعتبر یا گیرنده نامعتبر → ۴۰۰ فارسی', async () => {
     const res = await therapist.post(`/api/students/${studentId}/document-requests`, { tags: [] });
     expect(res.status).toBe(400);
     const res2 = await therapist.post(`/api/students/${studentId}/document-requests`, { tags: [42] });
@@ -201,7 +201,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(after).toBe(before);
   });
 
-  it('بستن درخواست → رسانهٔ بعدی مسیر فعلی بله را می‌رود (تکلیف بازی) — جریان‌های فعلی دست‌نخورده', async () => {
+  it('بستن درخواست → رسانه بعدی مسیر فعلی بله را می‌رود (تکلیف بازی) — جریان‌های فعلی دست‌نخورده', async () => {
     const res = await therapist.post(`/api/requests/${requestId}/close`);
     expect(res.status).toBe(200);
     const data = res.body as { data: { status: string; closedAt: string | null } };
@@ -229,7 +229,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(dl.status).toBe(404);
   });
 
-  it('دخالت therapist روی درخواست پروندهٔ دیگر — ثبت برای دانش‌آموز موجود بدون چت بله خطا می‌دهد', async () => {
+  it('دخالت therapist روی درخواست پرونده دیگر — ثبت برای دانش‌آموز موجود بدون چت بله خطا می‌دهد', async () => {
     const s3 = await createStudent(manager, { first_name: 'بی', last_name: 'چت' });
     const res = await therapist.post(`/api/students/${s3.id}/document-requests`, { tags: ['other'] });
     expect(res.status).toBe(400);
@@ -237,7 +237,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(body.message).toContain('لینک اتصال خانواده');
   });
 
-  it('گیرندهٔ معلم بدون چت کلاس → ۴۰۰ فارسی؛ سپس با اتصال کلاس، پیام به چت معلم می‌رود', async () => {
+  it('گیرنده معلم بدون چت کلاس → ۴۰۰ فارسی؛ سپس با اتصال کلاس، پیام به چت معلم می‌رود', async () => {
     const noClass = await therapist.post(`/api/students/${studentId}/document-requests`, {
       tags: ['narrative', 'exam'],
       recipients: ['teacher']
@@ -272,7 +272,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(notes.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('رسانهٔ چت کلاس فقط به درخواستِ گیرندهٔ معلم می‌چسبد — جریان‌های دیگر دست‌نخورده', async () => {
+  it('رسانه چت کلاس فقط به درخواستِ گیرنده معلم می‌چسبد — جریان‌های دیگر دست‌نخورده', async () => {
     expect((await therapist.post(`/api/requests/${teacherRequestId}/close`)).status).toBe(200);
 
     const famReq = await therapist.post(`/api/students/${studentId}/document-requests`, {
@@ -294,7 +294,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(tReq.status).toBe(201);
     const tReqId = (tReq.body as { data: { request: { id: string } } }).data.request.id;
 
-    const ok = await bot(photo(CHAT_TEACHER, 'TEACHER-DOC-1', 'برگهٔ امتحان ریاضی'));
+    const ok = await bot(photo(CHAT_TEACHER, 'TEACHER-DOC-1', 'برگه امتحان ریاضی'));
     expect(ok.handled).toBe(true);
     expect(ok.reply).toContain('به دستمون رسید');
     const st = A.sql.prepare(`SELECT status FROM document_requests WHERE id = ?`).get(tReqId) as { status: string };
@@ -305,7 +305,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     const last = rows[rows.length - 1];
     expect(last.request_id).toBe(tReqId);
     expect(last.chat_id).toBe(String(CHAT_TEACHER));
-    expect(last.caption).toBe('برگهٔ امتحان ریاضی');
+    expect(last.caption).toBe('برگه امتحان ریاضی');
   });
 
   it('هر دو گیرنده — پیام به خانواده و معلم بدون تکرار', async () => {
@@ -333,7 +333,7 @@ describe('حلقهٔ درخواست مدارک با بله (وبهوک واقع�
     expect(req.recipients).toEqual(['family']);
   });
 
-  it('رکورد قدیمی (آرایهٔ JSON در ستون templates) — سازگاری نمایش: tags و recipients', async () => {
+  it('رکورد قدیمی (آرایه JSON در ستون templates) — سازگاری نمایش: tags و recipients', async () => {
     const s4 = await createStudent(manager, { first_name: 'نازنین', last_name: 'قدیمی' });
     A.sql.prepare(
       `INSERT INTO document_requests (id, student_id, templates, custom_note, status, sent_at, due_hint, requested_by, delivered_chats)

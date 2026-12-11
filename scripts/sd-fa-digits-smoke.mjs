@@ -2,11 +2,11 @@
 /*
   sd-fa-digits-smoke.mjs — راستی‌آزمایی موج DIGITS-FONT-ALIGN (ارقام فارسی، فونت کوچک‌تر، راست‌چین)
   سه صحنه سبک، بدون e2e کامل:
-    ۱) خانهٔ وندور /play/sd/ — گلیف ارقام با اندازه‌گیری canvas (FD فعال؟)، متن پایه ۱۴٫۴px،
-       راست‌چین بودن menu-card، بدون نویسهٔ لاتین در متن مرئی، بدون اسکرول افقی.
-    ۲) یک تمرین وندور با HUD عددی (?ex=math → شروع) — کارت محرک math-q با اندازهٔ جبرانی‌شده
+    ۱) خانه وندور /play/sd/ — گلیف ارقام با اندازه‌گیری canvas (FD فعال؟)، متن پایه ۱۴٫۴px،
+       راست‌چین بودن menu-card، بدون نویسه لاتین در متن مرئی، بدون اسکرول افقی.
+    ۲) یک تمرین وندور با HUD عددی (?ex=math → شروع) — کارت محرک math-q با اندازه جبرانی‌شده
        (کوچک نشده)، بدون حرف لاتین در صحنه.
-    ۳) صفحهٔ arcade خودمان (2048-fa) — پردهٔ شروع با «کاشی ۶۴»، بدون حرف لاتین، بدون اسکرول افقی.
+    ۳) صفحه arcade خودمان (2048-fa) — پرده شروع با «کاشی ۶۴»، بدون حرف لاتین، بدون اسکرول افقی.
   اجرا: node scripts/sd-fa-digits-smoke.mjs
 */
 import { spawn } from 'node:child_process';
@@ -28,7 +28,7 @@ const mark = (passed, label, evidence) => {
 };
 const trunc = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
 /* متن مرئی بدون نویسه‌های کنترلی/بیدirectional و بدون placeholderهای داخلی */
-/* نام برند محصول و پیوندهای اجتماع وندور لاتین می‌مانند (خارج از محدودهٔ دستور تمرین‌ها) */
+/* نام برند محصول و پیوندهای اجتماع وندور لاتین می‌مانند (خارج از محدوده دستور تمرین‌ها) */
 const BRAND_OK = /^(Synapse|Dojo|GitHub|Instagram|TikTok|YouTube|2048)$/;
 const visibleLatinLetters = (text) => {
   const clean = String(text ?? '').replace(/[\u200b-\u200f\u202a-\u202e]/g, '');
@@ -56,7 +56,7 @@ try {
   });
   const context = await browser.newContext({ viewport: VIEWPORT, serviceWorkers: 'block' });
 
-  /* ---------- صحنهٔ ۱: خانهٔ وندور ---------- */
+  /* ---------- صحنه ۱: خانه وندور ---------- */
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -73,7 +73,7 @@ try {
     };
     const wVaz = w('100px Vazirmatn', '0');
     const wNunito = w('100px Nunito, system-ui, sans-serif', '0');
-    /* قاعدهٔ راست‌چین‌سازی را با عنصر آزمون واقعی در همان آبشار می‌سنجیم */
+    /* قاعده راست‌چین‌سازی را با عنصر آزمون واقعی در همان آبشار می‌سنجیم */
     const probe = document.createElement('button');
     probe.className = 'menu-card story-opt';
     probe.style.cssText = 'position:absolute;visibility:hidden';
@@ -96,7 +96,7 @@ try {
   mark(homeLatin.length === 0, 'home: zero Latin letters in visible text', `latin=${JSON.stringify(homeLatin.slice(0, 8))} sample=${trunc(home.text.slice(0, 80))}`);
   mark(home.overflow <= 0, 'home: no horizontal overflow at 420px', `overflowPx=${home.overflow}`);
 
-  /* ---------- صحنهٔ ۲: تمرین وندور با محرک عددی (حساب سریع) ---------- */
+  /* ---------- صحنه ۲: تمرین وندور با محرک عددی (حساب سریع) ---------- */
   await page.goto(`${BASE}/play/sd/index.html?lang=fa&ex=math`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
@@ -139,7 +139,7 @@ try {
   const stageLatin = visibleLatinLetters(stage.text);
   mark(stageLatin.length === 0, 'math: no Latin letters in game stage text', `latin=${JSON.stringify(stageLatin.slice(0, 8))} sample=${trunc(stage.text.slice(0, 60))}`);
 
-  /* ---------- صحنهٔ ۳: صفحهٔ arcade خودمان (عددخانه/2048) ---------- */
+  /* ---------- صحنه ۳: صفحه arcade خودمان (عددخانه/2048) ---------- */
   const page2 = await context.newPage();
   const errors2 = [];
   page2.on('pageerror', (e) => errors2.push('pageerror: ' + e.message));

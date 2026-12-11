@@ -224,7 +224,7 @@ export async function synthesisSection({ student, formulation = null, insights =
     ? el('button', {
         class: 'btn btn--primary btn--sm',
         onclick: () => openNeedsModal({ student, gates, canDecide, refresh })
-      }, icon('check', 15), 'ثبت نتیجهٔ نیاز ویژه')
+      }, icon('check', 15), 'ثبت نتیجه نیاز ویژه')
     : null;
 
   if (!f && !top && !(insights?.referralFlags ?? []).length) {
@@ -276,7 +276,7 @@ export async function synthesisSection({ student, formulation = null, insights =
     ? el('button', {
         class: 'btn btn--soft btn--sm',
         onclick: () => openFeedbackSheetModal({ student, formulation: f, plan, todayLabel: formatJalaliFull(tehranTodayYmd()) })
-      }, icon('printer', 15), 'برگهٔ بازخورد خانواده')
+      }, icon('printer', 15), 'برگه بازخورد خانواده')
     : null;
   const primaryActions = (feedbackBtn || needsBtn)
     ? el('div', { class: 'clx-syn__primaryact' }, feedbackBtn, needsBtn)

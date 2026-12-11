@@ -29,7 +29,7 @@ function versionChip(v, active, onclick) {
 function occurrenceRow(e) {
   const at = typeof e.occurred_at === 'string' && e.occurred_at ? e.occurred_at : null;
   const meta = [at ? ageLabel(at) : '', at ? formatJalaliDateTime(at) : ''];
-  if (e.app_version) meta.push(`نسخهٔ ${e.app_version}`);
+  if (e.app_version) meta.push(`نسخه ${e.app_version}`);
   const loc = e.source ? `${String(e.source).split('/').pop()}${e.line != null ? `:${e.line}${e.col != null ? ':' + e.col : ''}` : ''}` : null;
   if (loc) meta.push(loc);
   return el('div', { class: 'bug-row' },
@@ -136,9 +136,9 @@ export async function renderClientErrors(outlet) {
         ? emptyState({
           iconName: 'check',
           title: 'خطای گزارش‌شده‌ای در این بازه نیست',
-          hint: 'اگر بازهٔ کوتاهی را می‌بینید، بازهٔ بزرگ‌تر ممکن است رخدادهای قدیمی‌تر را نشان دهد.',
+          hint: 'اگر بازه کوتاهی را می‌بینید، بازه بزرگ‌تر ممکن است رخدادهای قدیمی‌تر را نشان دهد.',
           ...(state.days < 90 ? {
-            actionLabel: 'نمایش بازهٔ ۹۰ روزه',
+            actionLabel: 'نمایش بازه ۹۰ روزه',
             onAction: () => { state.days = 90; state.version = ''; reload(); }
           } : {})
         })

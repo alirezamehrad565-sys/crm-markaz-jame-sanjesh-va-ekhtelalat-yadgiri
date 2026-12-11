@@ -14,7 +14,7 @@ describe('گیت رجیستری مسیرها (architecture-004) — ۱.۲۷.۸۱
     expect(out).toContain('گیت رجیستری مسیرها سبز است');
   });
 
-  it('منبع یگانهٔ شمارش: مانیفست ۴۵۲ ثبت در ۵۶ ماژول (domain ۳۴۱ · application ۹۶ · other ۱۵)', () => {
+  it('منبع یگانه شمارش: مانیفست ۴۵۲ ثبت در ۵۶ ماژول (domain ۳۴۱ · application ۹۶ · other ۱۵)', () => {
     const m = JSON.parse(readFileSync(join(__dirname, '../../docs/route-registry.json'), 'utf8')) as {
       summary: { totalEndpoints: number; byLayer: { domain: number; application: number; other: number } };
       modules: Array<{ zone: string }>;

@@ -180,7 +180,7 @@ const RECS = {
   session_recipe: [
     { slot: 'closing', ref: 'pursuit-rotor-fa', type: 'arcade', reason_fa: 'دیرهنگام‌ترین حوزه' },
     { slot: 'warmup', ref: 'alertness-fa', type: 'arcade', reason_fa: 'هدف پرونده: توجه انتخابی' },
-    { slot: 'main', ref: 'vigilance-fa', type: 'arcade', reason_fa: 'ضعف نسبی در توجه بر پایهٔ ۳ اجرا' }
+    { slot: 'main', ref: 'vigilance-fa', type: 'arcade', reason_fa: 'ضعف نسبی در توجه بر پایه ۳ اجرا' }
   ],
   practice_items: [
     { ref: 'stop-signal-fa', type: 'arcade', group: 'executive', reason_fa: 'هدف پرونده: بازداری پاسخ' }
@@ -201,10 +201,10 @@ const ZERO_RECS = {
   age_years: 8, band: 'band7_12',
   inputs: { focus_keys: [], runs_count: 0, distinct_games: 0 },
   session_recipe: [
-    { slot: 'warmup', ref: 'alertness-fa', type: 'arcade', reason_fa: 'بر پایهٔ باند سنی' },
-    { slot: 'main', ref: 'nback', type: 'kind', reason_fa: 'بر پایهٔ باند سنی' },
-    { slot: 'main', ref: 'corsi', type: 'kind', reason_fa: 'بر پایهٔ باند سنی' },
-    { slot: 'closing', ref: 'pursuit-rotor-fa', type: 'arcade', reason_fa: 'بر پایهٔ باند سنی' }
+    { slot: 'warmup', ref: 'alertness-fa', type: 'arcade', reason_fa: 'بر پایه باند سنی' },
+    { slot: 'main', ref: 'nback', type: 'kind', reason_fa: 'بر پایه باند سنی' },
+    { slot: 'main', ref: 'corsi', type: 'kind', reason_fa: 'بر پایه باند سنی' },
+    { slot: 'closing', ref: 'pursuit-rotor-fa', type: 'arcade', reason_fa: 'بر پایه باند سنی' }
   ],
   practice_items: [],
   disclaimer_fa: 'پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.'
@@ -214,14 +214,14 @@ const ONE_RECS = {
   child_id: 'px3', generated_at: '2025-10-04T08:00:00.000Z', version: '19.0.0',
   age_years: null, band: 'band13_15',
   inputs: { focus_keys: ['memory'], runs_count: 4, distinct_games: 2 },
-  session_recipe: [{ slot: 'main', ref: 'spatial-nback-fa', type: 'arcade', reason_fa: 'هدف پرونده: حافظهٔ فعال' }],
+  session_recipe: [{ slot: 'main', ref: 'spatial-nback-fa', type: 'arcade', reason_fa: 'هدف پرونده: حافظه فعال' }],
   practice_items: [],
   disclaimer_fa: ''
 };
 
 const NONE_RECS = { child_id: 'px4', generated_at: '', version: '19.0.0', age_years: 8, band: 'band7_12', inputs: { focus_keys: [], runs_count: 0, distinct_games: 0 }, session_recipe: [], practice_items: [], disclaimer_fa: '' };
 
-/* واکشی بر شبه‌شبکه — هر سناریو با شناسهٔ کودک یکتا تا کش TTL ۱۵ ثانیه‌ای تداخل نکند */
+/* واکشی بر شبه‌شبکه — هر سناریو با شناسه کودک یکتا تا کش TTL ۱۵ ثانیه‌ای تداخل نکند */
 const stub = { progress: PROGRESS as any, recs: RECS as any, failProgress: false, failRecs: false };
 let fetchCalls: string[] = [];
 
@@ -272,16 +272,16 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect(card.getAttribute('role')).toBe('region');
     expect(card.getAttribute('aria-labelledby')).toBe('gmk-pr-rec-title');
     const title = one(box, 'gmk-pr-card__title') as FakeNode;
-    expect(textOf(title)).toBe('پیشنهاد تمرین بر پایهٔ پرونده');
+    expect(textOf(title)).toBe('پیشنهاد تمرین بر پایه پرونده');
     const chip = one(box, 'gmk-pr-card__agechip') as FakeNode;
     expect(textOf(chip)).toBe('۸ ساله — باند ۷ تا ۱۲');
     expect(textOf(chip)).not.toMatch(/[0-9]/);
     expect(chip.getAttribute('title')).toBe('سن کودک و باند پیشنهاد');
-    expect(textAll(box)).toContain('دستور جلسهٔ پیشنهادی');
+    expect(textAll(box)).toContain('دستور جلسه پیشنهادی');
     expect(textAll(box)).toContain('هدف پرونده: توجه انتخابی');
   });
 
-  it('چیپ اسلات ∈ مقادیر ROLE_LABELS صادرهٔ rehacom.js (پاریتی)', async () => {
+  it('چیپ اسلات ∈ مقادیر ROLE_LABELS صادره rehacom.js (پاریتی)', async () => {
     const box = boxOf();
     await renderRecommendationCard(box, 'rc2');
     const labels = all(box, 'gmk-pr-item__slot').map((n) => textOf(n));
@@ -327,18 +327,18 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect((globalThis as any).location.hash).toBe('#/games?session=1');
   });
 
-  it('دکمهٔ انبوه: recipe سه‌آیتمی → مرتب warmup→main→closing؛ هر آیتم فقط سه کلید', async () => {
+  it('دکمه انبوه: recipe سه‌آیتمی → مرتب warmup→main→closing؛ هر آیتم فقط سه کلید', async () => {
     const box = boxOf();
     await renderRecommendationCard(box, 'rc6');
-    const bulk = (one(box, 'gmk-pr-card__head') as FakeNode).descendants().find((n) => n.tagName === 'button' && textOf(n).includes('چیدن همهٔ پیشنهاد در جلسه')) as FakeNode;
+    const bulk = (one(box, 'gmk-pr-card__head') as FakeNode).descendants().find((n) => n.tagName === 'button' && textOf(n).includes('چیدن همه پیشنهاد در جلسه')) as FakeNode;
     expect(bulk).not.toBeUndefined();
-    expect(bulk.getAttribute('aria-label')).toBe('چیدن همهٔ پیشنهادها در جلسهٔ درمانی');
+    expect(bulk.getAttribute('aria-label')).toBe('چیدن همه پیشنهادها در جلسه درمانی');
     bulk.click();
     await tick();
     const draft = JSON.parse(draftRaw() as string) as Array<Record<string, string>>;
     expect(draft.map((d) => d.slot)).toEqual(['warmup', 'main', 'closing']);
     for (const d of draft) expect(Object.keys(d).sort()).toEqual(['ref', 'slot', 'type']);
-    /* سازگاری با مصرف‌کنندهٔ واقعی: فیلتر takeDraft و شبیه‌سازی prefillDraft بدون skip */
+    /* سازگاری با مصرف‌کننده واقعی: فیلتر takeDraft و شبیه‌سازی prefillDraft بدون skip */
     const capacity: Record<string, number> = { warmup: 1, main: 2, closing: 1 };
     const slots: Record<string, number> = { warmup: 0, main: 0, closing: 0 };
     let skipped = 0;
@@ -351,7 +351,7 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect(slots).toEqual({ warmup: 1, main: 1, closing: 1 });
   });
 
-  it('recipe تک‌آیتمی: دکمهٔ انبوه نیست؛ band13_15 برچسب درست؛ سن تهی → فقط «باند …»', async () => {
+  it('recipe تک‌آیتمی: دکمه انبوه نیست؛ band13_15 برچسب درست؛ سن تهی → فقط «باند …»', async () => {
     stub.recs = ONE_RECS;
     const box = boxOf();
     await renderRecommendationCard(box, 'rc7');
@@ -362,19 +362,19 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect(textOf(chip)).not.toMatch(/[0-9]/);
   });
 
-  it('zero-data: خط توضیح باندی + دکمه‌ها فعال؛ kind با نقشهٔ بند الف-۲-۲ حل می‌شود', async () => {
+  it('zero-data: خط توضیح باندی + دکمه‌ها فعال؛ kind با نقشه بند الف-۲-۲ حل می‌شود', async () => {
     stub.recs = ZERO_RECS;
     const box = boxOf();
     await renderRecommendationCard(box, 'rc8');
-    expect(textOf(one(box, 'gmk-pr-note'))).toBe('پرونده هنوز سابقهٔ تمرین ندارد؛ پیشنهادها بر پایهٔ باند سنی چیده شده‌اند.');
+    expect(textOf(one(box, 'gmk-pr-note'))).toBe('پرونده هنوز سابقه تمرین ندارد؛ پیشنهادها بر پایه باند سنی چیده شده‌اند.');
     const titles = all(box, 'gmk-pr-item__title').map((n) => textOf(n));
-    expect(titles).toContain('حافظهٔ کاری توالی (ان‌بک)');
+    expect(titles).toContain('حافظه کاری توالی (ان‌بک)');
     expect(titles).toContain('بلوک‌های مکان (کورسی)');
     expect(all(box, 'badge--neutral').map((n) => textOf(n))).toEqual(['بسته', 'بسته']);
     const addButtons = all(box, 'btn').filter((n) => textOf(n).includes('افزودن به جلسه'));
     expect(addButtons.length).toBe(4);
     /* دستور چهارآیتمی §۴ دقیقاً ظرفیت ۱/۲/۱ را پر می‌کند — شبیه‌سازی prefillDraft بدون skip */
-    const bulk = (one(box, 'gmk-pr-card__head') as FakeNode).descendants().find((n) => n.tagName === 'button' && textOf(n).includes('چیدن همهٔ پیشنهاد در جلسه')) as FakeNode;
+    const bulk = (one(box, 'gmk-pr-card__head') as FakeNode).descendants().find((n) => n.tagName === 'button' && textOf(n).includes('چیدن همه پیشنهاد در جلسه')) as FakeNode;
     bulk.click();
     await tick();
     const draft = JSON.parse(draftRaw() as string) as Array<Record<string, string>>;
@@ -391,12 +391,12 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect(slots).toEqual({ warmup: 1, main: 2, closing: 1 });
   });
 
-  it('recipe=[] → حالت خالی قراردادی؛ بدون دکمهٔ انبوه', async () => {
+  it('recipe=[] → حالت خالی قراردادی؛ بدون دکمه انبوه', async () => {
     stub.recs = NONE_RECS;
     const box = boxOf();
     await renderRecommendationCard(box, 'rc9');
     expect(textAll(box)).toContain('پیشنهادی برای این پرونده ساخته نشده است');
-    expect(textAll(box)).toContain('پس از نخستین جلسهٔ تمرین، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.');
+    expect(textAll(box)).toContain('پس از نخستین جلسه تمرین، دستور جلسه پیشنهادی همین‌جا ظاهر می‌شود.');
     expect(all(box, 'gmk-pr-item').length).toBe(0);
   });
 
@@ -419,7 +419,7 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     retry.click();
     await new Promise<void>((r) => setTimeout(r, 10));
     expect(fetchCalls.length).toBeGreaterThan(before);
-    expect(textAll(box)).toContain('دستور جلسهٔ پیشنهادی');
+    expect(textAll(box)).toContain('دستور جلسه پیشنهادی');
   });
 
   it('کش ماژول‌سطح: دو کارت با یک GET مشترک روی recommendations', async () => {
@@ -433,7 +433,7 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
 /* ---------- رفتاری: پنل گزارش پیشرفت ---------- */
 
 describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند طراحی', () => {
-  it('سرکارت: aria، عنوان، چیپ هفته‌ها و دکمهٔ چاپ؛ واکشی موازی با weeks=12', async () => {
+  it('سرکارت: aria، عنوان، چیپ هفته‌ها و دکمه چاپ؛ واکشی موازی با weeks=12', async () => {
     const box = boxOf();
     await renderProgressPanel(box, 'pp1');
     const section = one(box, 'gmk-pr') as FakeNode;
@@ -442,14 +442,14 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(section.getAttribute('role')).toBe('region');
     expect(section.getAttribute('aria-label')).toBe('گزارش پیشرفت تمرین‌ها');
     expect(textAll(box)).toContain('گزارش پیشرفت');
-    expect(textAll(box)).toContain('۱۲ هفتهٔ اخیر');
+    expect(textAll(box)).toContain('۱۲ هفته اخیر');
     const printBtn = one(box, 'gmk-pr__print') as FakeNode;
     expect(printBtn.getAttribute('aria-label')).toBe('چاپ گزارش پیشرفت');
     expect(fetchCalls.some((u) => u.includes('/progress?weeks=12'))).toBe(true);
     expect(fetchCalls.some((u) => u.includes('/recommendations'))).toBe(true);
   });
 
-  it('بلوک ۱ — جمله‌های روند با aria-live (دامنهٔ گروهی: هر گروه یک بازی رونددار)', async () => {
+  it('بلوک ۱ — جمله‌های روند با aria-live (دامنه گروهی: هر گروه یک بازی رونددار)', async () => {
     const box = boxOf();
     await renderProgressPanel(box, 'pp2');
     const trend = one(box, 'gmk-pr__trend') as FakeNode;
@@ -457,13 +457,13 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     const lines = all(box, 'gmk-pr__trend-line').map((n) => textOf(n));
     expect(lines.length).toBe(2);
     expect(lines[0]).toBe('در حافظه روند بهبود دیده می‌شود: دقت ان‌بک از ۶۲٪ به ۷۸٪ رسیده است.');
-    expect(lines[1]).toBe('در توجه روند بهبود دیده می‌شود: میانهٔ زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است.');
+    expect(lines[1]).toBe('در توجه روند بهبود دیده می‌شود: میانه زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است.');
   });
 
-  it('بلوک ۲ — خط دوز با رشتهٔ دقیق', async () => {
+  it('بلوک ۲ — خط دوز با رشته دقیق', async () => {
     const box = boxOf();
     await renderProgressPanel(box, 'pp3');
-    expect(textOf(one(box, 'gmk-pr__dose'))).toBe('دوز: ۴۲ دقیقهٔ تمرین در ۱۲ هفتهٔ اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+    expect(textOf(one(box, 'gmk-pr__dose'))).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
   });
 
   it('بلوک ۳ — پرچم‌ها: متن عین message_fa، آیکن‌ها، کلاس‌ها و نقش‌ها', async () => {
@@ -487,7 +487,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     const games = all(box, 'gmk-pr-game');
     expect(games.length).toBe(3);
     const titles = games.map((g) => textOf(one(g, 'gmk-pr-game__title')));
-    expect(titles).toEqual(['چراغ واکنش', 'حافظهٔ مکان', 'عددخانه (بازنشسته)']);
+    expect(titles).toEqual(['چراغ واکنش', 'حافظه مکان', 'عددخانه (بازنشسته)']);
     const counts = games.map((g) => textOf(one(g, 'gmk-pr-game__count')));
     expect(counts[0]).toBe('۵ اجرا · ۴ کامل');
     const dirs = games.map((g) => (one(g, 'gmk-pr-game__dir') ? textOf(one(g, 'gmk-pr-game__dir')) : null));
@@ -508,7 +508,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(svg.getAttribute('preserveAspectRatio')).toBe('none');
     expect(svg.getAttribute('role')).toBe('img');
     expect(svg.getAttribute('aria-label')).toBe(
-      `روند چراغ واکنش از ${formatJalaliNumeric(tehranYmdOfIso(D1))} تا ${formatJalaliNumeric(tehranYmdOfIso(D5))} — میانهٔ زمان واکنش (RT): ۹۸۰ به ۸۲۰ میلی‌ثانیه؛ بهبود ۱۶۰ میلی‌ثانیه`
+      `روند چراغ واکنش از ${formatJalaliNumeric(tehranYmdOfIso(D1))} تا ${formatJalaliNumeric(tehranYmdOfIso(D5))} — میانه زمان واکنش (RT): ۹۸۰ به ۸۲۰ میلی‌ثانیه؛ بهبود ۱۶۰ میلی‌ثانیه`
     );
     const line = svg.descendants().find((n) => n.tagName === 'polyline') as FakeNode;
     const xs = String(line.getAttribute('points')).split(' ').map((p) => Number(p.split(',')[0]));
@@ -544,7 +544,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(abCells[1]).toBe('—');
     expect(abCells[2]).toBe('۱ دقیقه');
     expect(abCells[3]).toBe('ناتمام');
-    /* جدول بازی بدون نقشهٔ سنجه: مقدار همیشه «—» و فقط یک ردیف */
+    /* جدول بازی بدون نقشه سنجه: مقدار همیشه «—» و فقط یک ردیف */
     const legacyRows = tables[2].descendants().filter((n) => n.tagName === 'tr');
     expect(legacyRows.length).toBe(2);
     expect(textOf(legacyRows[1].children[1])).toBe('—');
@@ -586,17 +586,17 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(textOf(sdFirstRow.children[1])).toBe('امتیاز ۱۲۰۰');
     const nexts = all(box, 'gmk-pr-game__next').map((n) => textOf(n));
     expect(nexts.length).toBe(3);
-    expect(nexts[0]).toBe('قدم بعدی: ادامهٔ همین ریتم تمرین');
-    expect(nexts[1]).toBe('قدم بعدی: تمرین در همین سطح با پلهٔ آسان‌تر برای شروع');
-    expect(nexts[2]).toBe('قدم بعدی: نخستین اجرا — خط پایهٔ خودش ساخته می‌شود');
+    expect(nexts[0]).toBe('قدم بعدی: ادامه همین ریتم تمرین');
+    expect(nexts[1]).toBe('قدم بعدی: تمرین در همین سطح با پله آسان‌تر برای شروع');
+    expect(nexts[2]).toBe('قدم بعدی: نخستین اجرا — خط پایه خودش ساخته می‌شود');
   });
 
-  it('بلوک ۵ — قاب «پیشنهاد برای جلسهٔ بعد» داخل پنل با دکمهٔ draft', async () => {
+  it('بلوک ۵ — قاب «پیشنهاد برای جلسه بعد» داخل پنل با دکمه draft', async () => {
     const box = boxOf();
     await renderProgressPanel(box, 'pp8');
     const rec = one(box, 'gmk-pr__rec') as FakeNode;
     expect(rec.getAttribute('data-slot')).toBe('recommender');
-    expect(textOf(rec)).toContain('پیشنهاد برای جلسهٔ بعد');
+    expect(textOf(rec)).toContain('پیشنهاد برای جلسه بعد');
     expect(textOf(rec)).toContain('گرم‌کردن');
     expect(textOf(rec)).toContain('هدف پرونده: توجه انتخابی');
     expect(textOf(one(rec, 'gmk-pr-rec__disclaimer'))).toBe('پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.');
@@ -607,12 +607,12 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect((globalThis as any).location.hash).toBe('#/games?session=1');
   });
 
-  it('شکست endpoint توصیه → جملهٔ خطای §۵ و بقیهٔ پنل سالم', async () => {
+  it('شکست endpoint توصیه → جمله خطای §۵ و بقیه پنل سالم', async () => {
     stub.failRecs = true;
     const box = boxOf();
     await renderProgressPanel(box, 'pp9');
     const rec = one(box, 'gmk-pr__rec') as FakeNode;
-    expect(textOf(rec)).toBe('پیشنهاد برای جلسهٔ بعد این بار در دسترس نیست.');
+    expect(textOf(rec)).toBe('پیشنهاد برای جلسه بعد این بار در دسترس نیست.');
     expect(one(box, 'gmk-pr__dose')).not.toBeNull();
     expect(all(box, 'gmk-pr-game').length).toBe(3);
   });
@@ -626,7 +626,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(textAll(box)).toContain('تلاش مجدد');
   });
 
-  it('حالت خالی: فقط جملهٔ خالی؛ بدون پرچم/کارت/چاپ؛ قاب توصیه‌گر باقی است', async () => {
+  it('حالت خالی: فقط جمله خالی؛ بدون پرچم/کارت/چاپ؛ قاب توصیه‌گر باقی است', async () => {
     stub.progress = EMPTY_PROGRESS;
     stub.recs = ZERO_RECS;
     const box = boxOf();
@@ -641,8 +641,8 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     const rec = one(box, 'gmk-pr__rec') as FakeNode;
     expect(rec).not.toBeNull();
     /* قاب توصیه‌گر با دستور باندی پر می‌ماند (§۴ موج) — بدون خط دوز و پرچم */
-    expect(textOf(rec)).toContain('پیشنهاد برای جلسهٔ بعد');
-    expect(textOf(rec)).toContain('بر پایهٔ باند سنی');
+    expect(textOf(rec)).toContain('پیشنهاد برای جلسه بعد');
+    expect(textOf(rec)).toContain('بر پایه باند سنی');
   });
 
   it('چاپ: #print-root با print-doc؛ دکمه‌ها در کلون نیستند؛ پس از afterprint پاک می‌شود', async () => {
@@ -657,7 +657,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(doc).not.toBeNull();
     expect(one(root, 'print-doc__title') ? textOf(one(root, 'print-doc__title') as FakeNode) : '').toBe('گزارش پیشرفت');
     const headText = textOf(one(root, 'print-doc__head') as FakeNode);
-    expect(headText).toContain('بازهٔ ۱۲ هفتهٔ اخیر');
+    expect(headText).toContain('بازه ۱۲ هفته اخیر');
     expect(root.querySelectorAll('.gmk-pr__print').length).toBe(0);
     expect(root.querySelectorAll('.gmk-pr-rec__add').length).toBe(0);
     expect((documentStub.body as FakeNode).classList.contains('gmk-pr-print')).toBe(true);
@@ -676,12 +676,12 @@ describe('renderRecBlock — قرارداد §۵ سند طراحی', () => {
     expect(slot.children.length).toBe(0);
   });
 
-  it('سربرگ با آیکن target، لیست با برچسب اسلات کوتاه و دکمهٔ افزودن', () => {
+  it('سربرگ با آیکن target، لیست با برچسب اسلات کوتاه و دکمه افزودن', () => {
     const slot = boxOf();
     renderRecBlock(slot, { session_recipe: RECS.session_recipe, disclaimer_fa: RECS.disclaimer_fa }, {
       gameTitleOf: (s: string) => s
     });
-    expect(textOf(one(slot, 'gmk-pr-rec__head') as FakeNode)).toContain('پیشنهاد برای جلسهٔ بعد');
+    expect(textOf(one(slot, 'gmk-pr-rec__head') as FakeNode)).toContain('پیشنهاد برای جلسه بعد');
     const slots = all(slot, 'gmk-pr-rec__slot').map((n) => textOf(n));
     expect(slots).toEqual(['خاتمه', 'گرم‌کردن', 'اصلی']);
     expect(textOf(one(slot, 'gmk-pr-rec__disclaimer') as FakeNode)).toBe('پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.');
@@ -696,15 +696,15 @@ const ROOT = join(__dirname, '../..');
 const profileSrc = readFileSync(join(ROOT, 'public/assets/js/views/student-profile.js'), 'utf8');
 
 describe('جایگیری سه کارت تحلیلی و انگیزشی در renderSessionsSegment (سند الف-۱ و §۱.۱)', () => {
-  it('ترتیب فرزندان کارت «بازی‌های تعاملی»: arcadeBox → recBox → progressBox → effortBox → جداکنندهٔ «تمرین‌های درمانی سابقه» (تفکیک دو فلو — موج ۱.۲۷.۱۵۱)', () => {
-    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*effortBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی سابقهٔ این پرونده'\)/);
+  it('ترتیب فرزندان کارت «بازی‌های تعاملی»: arcadeBox → recBox → progressBox → effortBox → جداکننده «تمرین‌های درمانی سابقه» (تفکیک دو فلو — موج ۱.۲۷.۱۵۱)', () => {
+    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*effortBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی سابقه این پرونده'\)/);
   });
 
   it('مونتاژ با ایمپورت پویا: renderRecommendationCard + renderProgressPanel + renderEffortCard با childName', () => {
     expect(profileSrc).toMatch(/import\('\.\.\/progress-panel\.js'\)[\s\S]*renderRecommendationCard\(recBox, student\.id\);[\s\S]*renderProgressPanel\(progressBox, student\.id, \{ childName: `\$\{student\.firstName\} \$\{student\.lastName\}`\.trim\(\) \}\);[\s\S]*renderEffortCard\(effortBox, student\.id, \{ childName: `\$\{student\.firstName\} \$\{student\.lastName\}`\.trim\(\) \}\);/);
   });
 
-  it('پین منبع سیم‌کشی کارت تلاش: progress-panel.js کارت سوم پروفایل را از child-motivation.js بازصادره می‌کند — و child-motivation.js هیچ ایمپورتی از progress-panel ندارد (یال یک‌سویه، بدون چرخهٔ ایمپورت)', () => {
+  it('پین منبع سیم‌کشی کارت تلاش: progress-panel.js کارت سوم پروفایل را از child-motivation.js بازصادره می‌کند — و child-motivation.js هیچ ایمپورتی از progress-panel ندارد (یال یک‌سویه، بدون چرخه ایمپورت)', () => {
     const panelSrc = readFileSync(join(ROOT, 'public/assets/js/progress-panel.js'), 'utf8');
     expect(panelSrc).toContain("export { renderEffortCard } from './child-motivation.js';");
     const motSrc = readFileSync(join(ROOT, 'public/assets/js/child-motivation.js'), 'utf8');

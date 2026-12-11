@@ -54,7 +54,7 @@ for (const d of ['src', 'scripts', 'docs', 'repodocs', 'desktop', 'public/assets
 if (offenders.length) {
   console.error(`✋ گیت ضد-slop قرمز — ${offenders.length} مورد:`);
   for (const o of offenders.slice(0, 20)) console.error(`   • ${o}`);
-  console.error('   اموجی تزئینی در سند/کامنت ممنوع — زبان نویسه‌ای مخزن: ✓ ✗ ✋ (اموجی رشتهٔ نمایشی محصول مجاز است)');
+  console.error('   اموجی تزئینی در سند/کامنت ممنوع — زبان نویسه‌ای مخزن: ✓ ✗ ✋ (اموجی رشته نمایشی محصول مجاز است)');
   process.exit(1);
 }
 console.log('✓ گیت ضد-slop سبز است — صفر اموجی تزئینی در اسناد/کامنت‌ها و صفر متا-اشاره');

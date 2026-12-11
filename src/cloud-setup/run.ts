@@ -128,7 +128,7 @@ export function cloudSetupSection(user: SetupUser | null, deps?: Partial<RunDeps
   }
 
   box.appendChild(
-    csButton(doc, 'آزمون دوبارهٔ اتصال', 'cloud-btn cloud-btn-secondary', () => {
+    csButton(doc, 'آزمون دوباره اتصال', 'cloud-btn cloud-btn-secondary', () => {
       void (async () => {
         const secureRes = await secureFor();
         const key = await readSecret(secureRes.store, SECRET_NODE_KEY);

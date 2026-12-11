@@ -76,7 +76,7 @@ function rankChipEl(stats) {
     el(
       'div',
       { class: 'hero-score__rank-text' },
-      rank ? el('b', {}, isGold ? 'صدرنشین تابلوی پیشرفت' : `رتبهٔ ${fa(rank.position)}`) : el('b', {}, '—'),
+      rank ? el('b', {}, isGold ? 'صدرنشین تابلوی پیشرفت' : `رتبه ${fa(rank.position)}`) : el('b', {}, '—'),
       rank
         ? el('span', {}, isGold ? `با ${fa(stats.score)} امتیاز` : `از ${fa(rank.of)} همکار`)
         : el('span', {}, 'هنوز رتبه‌ای در تابلوی پیشرفت ثبت نشده')
@@ -107,7 +107,7 @@ function missingNotesCard(stats, retry) {
       el(
         'div',
         { class: 'card__body', style: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' } },
-        el('div', { class: 'cell-sub' }, 'همهٔ جلسه‌های برگزارشدهٔ این ماه گزارش دارند — گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.')
+        el('div', { class: 'cell-sub' }, 'همه جلسه‌های برگزارشده این ماه گزارش دارند — گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.')
       )
     );
   }
@@ -118,7 +118,7 @@ function missingNotesCard(stats, retry) {
     el(
       'div',
       { class: 'alert__body' },
-      el('span', {}, `${fa(n)} جلسهٔ برگزارشدهٔ این ماه هنوز گزارش جلسه ندارند — گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.`),
+      el('span', {}, `${fa(n)} جلسه برگزارشده این ماه هنوز گزارش جلسه ندارند — گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.`),
       el(
         'div',
         { class: 'alert__actions' },
@@ -169,7 +169,7 @@ function scoreTilesRow(stats) {
     { class: 'score-tiles', style: { marginBottom: 'var(--sp-4)' } },
     tile('جلسات برگزارشده', stats.sessions, stats.sessionsPrev, '#/working-day'),
     tile('تمرین افزوده به بانک', stats.exercises, stats.exercisesPrev, '#/exercises'),
-    tile('رویداد پروندهٔ ثبت‌شده', stats.events, stats.eventsPrev, '#/working-day'),
+    tile('رویداد پرونده ثبت‌شده', stats.events, stats.eventsPrev, '#/working-day'),
     tile('پیگیری انجام‌شده', stats.followups, stats.followupsPrev, null)
   );
 }
@@ -177,7 +177,7 @@ function scoreTilesRow(stats) {
 function historyCard(stats, retry) {
   const hist = Array.isArray(stats.history) ? stats.history : [];
   const badge = el('span', { class: 'badge badge--neutral' }, `ماه جاری: ${stats.jalaliLabel ?? '—'}`);
-  const hint = el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در پایان ماه: تلاشِ کدام ماه‌ها بیشتر بوده تا برنامهٔ ماه بعد روی داده گذاشته شود.');
+  const hint = el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در پایان ماه: تلاشِ کدام ماه‌ها بیشتر بوده تا برنامه ماه بعد روی داده گذاشته شود.');
   if (hist.length === 0) {
     return card({
       title: 'روند ۶ ماه اخیر',

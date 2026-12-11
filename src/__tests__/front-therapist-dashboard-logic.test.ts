@@ -32,7 +32,7 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
     }
   });
 
-  it('کاشی «گزارش جلسهٔ مانده» دیگر به بن‌بست روز کاری نمی‌رود: صف گزارش درجا روی اندپوینت سبک', () => {
+  it('کاشی «گزارش جلسه مانده» دیگر به بن‌بست روز کاری نمی‌رود: صف گزارش درجا روی اندپوینت سبک', () => {
     const dash = read('views/dashboard.js');
     const therapist = dash.slice(dash.indexOf('function therapistDashboard('), dash.indexOf('const CASE_KIND_CHIPS'));
     expect(therapist.length).toBeGreaterThan(1000);
@@ -53,7 +53,7 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
       expect(read(f)).not.toContain("role: 'listitem'");
     }
     expect(read('views/dashboard.js')).toContain("{ class: 'day-line', role: 'group', 'aria-label': 'خط جلسات امروز' }");
-    expect(read('views/student-profile.js')).toContain("{ class: 'sline', role: 'group', 'aria-label': 'خط جلسات دورهٔ درمان' }");
+    expect(read('views/student-profile.js')).toContain("{ class: 'sline', role: 'group', 'aria-label': 'خط جلسات دوره درمان' }");
   });
 
   it('بج کارهای در انتظار با یک درخواست سبک رنگ می‌شود و برچسب اقدام بعدی یک منبع دارد', () => {
@@ -72,7 +72,7 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
     expect(more).not.toContain('#/appointments');
   });
 
-  it('نمای پیش‌فرض تقویم در همهٔ صفحه‌ها و اندازه‌ها هفتگی است', () => {
+  it('نمای پیش‌فرض تقویم در همه صفحه‌ها و اندازه‌ها هفتگی است', () => {
     const appt = read('views/appointments.js');
     expect(appt).toContain("if (!state.viewMode) state.viewMode = 'week';");
     expect(appt).not.toContain("(coarse || narrow) ? 'day' : 'week'");
@@ -87,8 +87,8 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
   });
 });
 
-describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیرهٔ گزارش و a11y چیپ‌ها و کاشی امتیاز', () => {
-  it('ذخیرهٔ گزارش جلسه داشبورد را کامل دوباره نمی‌سازد — بج کاشی با اندپوینت سبک هدفمند نوسازی می‌شود', () => {
+describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گزارش و a11y چیپ‌ها و کاشی امتیاز', () => {
+  it('ذخیره گزارش جلسه داشبورد را کامل دوباره نمی‌سازد — بج کاشی با اندپوینت سبک هدفمند نوسازی می‌شود', () => {
     const dash = read('views/dashboard.js');
     expect(dash).toContain('function refreshMissingNotesBadge(container)');
     expect(dash).toContain("dataset: { missingNotesTile: '1' }");

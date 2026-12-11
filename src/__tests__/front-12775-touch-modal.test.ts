@@ -11,12 +11,12 @@ describe('مودال/لمس/امنیت — ۱.۲۷.۷۵', () => {
   const page = read('src/domain/games/page.ts');
   const cspSrc = read('src/core/shared/csp.ts');
 
-  it('① فوکوس اولیهٔ مودال از همان صافی تلهٔ فوکوس می‌گذرد', () => {
+  it('① فوکوس اولیه مودال از همان صافی تله فوکوس می‌گذرد', () => {
     expect(ui).toContain(".map((sel) => focusablesOf().find((n) => n.matches(sel)))");
     expect(ui).not.toContain("modal.querySelector('input, select, textarea, button.btn--primary')");
   });
 
-  it('② قاعدهٔ tag-chip__x با specificity زنده است + hit-area شفاف', () => {
+  it('② قاعده tag-chip__x با specificity زنده است + hit-area شفاف', () => {
     expect(css).toMatch(/\.tag-chip\s+\.tag-chip__x\s*\{[^}]*width:\s*22px[^}]*height:\s*22px/);
     expect(css).toMatch(/\.tag-chip\s+\.tag-chip__x::after\s*\{[^}]*inset:\s*-10px/);
   });
@@ -31,7 +31,7 @@ describe('مودال/لمس/امنیت — ۱.۲۷.۷۵', () => {
     expect(css).toMatch(/\.toast__close::after\s*\{[^}]*inset:\s*-6px/);
   });
 
-  it('④ embed توکن صفحهٔ بازی: بلاک دادهٔ JSON + بوت بیرونی — بدون unsafe-inline (ADR-004، ۱.۲۷.۸۲)', () => {
+  it('④ embed توکن صفحه بازی: بلاک داده JSON + بوت بیرونی — بدون unsafe-inline (ADR-004، ۱.۲۷.۸۲)', () => {
     expect(page).toContain('<script type="application/json" id="page-boot">${safeJsonEmbed(token)}</script>');
     expect(page).not.toMatch(/<script>\s*\(function/);
     expect(page).not.toContain('JSON.stringify(token)');

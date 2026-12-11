@@ -16,7 +16,7 @@ function fakeSummary(over: Partial<PathwayReportSummary> = {}): PathwayReportSum
     probeCardsPlanned: 3,
     probeCardsDone: 3,
     firstOutcome: 'تمرین واج‌شناسی خوب پیش رفت',
-    latestOutcome: 'خواندن واژهٔ تازه روان‌تر شد',
+    latestOutcome: 'خواندن واژه تازه روان‌تر شد',
     doneDateFirst: '2026-09-01T09:00:00.000Z',
     doneDateLast: '2026-09-25T09:00:00.000Z',
     ...over
@@ -28,7 +28,7 @@ function fakePath(): InterventionPathRecord {
     id: 'p1', studentId: 's1', studentName: 'علی محمدی', targetKey: 'dyslexia', targetTitle: 'نارساخوانی',
     status: 'active', engineHypothesis: null, decision: null, steps: [], exerciseIds: [],
     templateKey: null, templateTitle: null, sessions: [], probeSummary: null,
-    reassessAt: null, goal: 'خواندن واژهٔ تازه تا ملاک ۸۰٪', goalBasis: null,
+    reassessAt: null, goal: 'خواندن واژه تازه تا ملاک ۸۰٪', goalBasis: null,
     createdBy: 'staff', createdAt: '2026-09-01T08:00:00.000Z', updatedAt: '2026-09-25T08:00:00.000Z'
   };
 }
@@ -67,7 +67,7 @@ describe('سه گزارش از یک داده ()', () => {
 
   it('گزارش کامل هر سه واریانت را حمل می‌کند — buildPathwayReport بدون بازنویسی دستی', () => {
     const sessions: PathSessionRecord[] = [{
-      id: 'x1', pathwayId: 'p1', ord: 1, title: 'جلسهٔ ۱', plan: null, criterion: '۸۰٪ پراپ',
+      id: 'x1', pathwayId: 'p1', ord: 1, title: 'جلسه ۱', plan: null, criterion: '۸۰٪ پراپ',
       outcome: 'پیشرفت خوب', items: [], status: 'done', doneAt: '2026-09-01T10:00:00.000Z',
       note: null, fidelity: { protocol: true, homework: true, parent: true },
       createdBy: 'staff', createdAt: '2026-09-01T08:00:00.000Z', updatedAt: '2026-09-01T10:00:00.000Z'

@@ -47,7 +47,7 @@ beforeAll(async () => {
 
 async function createTodo(api: Api, overrides: Record<string, unknown> = {}): Promise<TodoBody> {
   const res = await api.post('/api/todos', {
-    title: 'تماس با مدرسه برای هماهنگی جلسهٔ اولیا',
+    title: 'تماس با مدرسه برای هماهنگی جلسه اولیا',
     assignee_id: SECRETARY_ID,
     ...overrides
   });
@@ -89,17 +89,17 @@ describe('فاز ۴ — ساخت کار و قواعد نقش §9', () => {
     expect(A.sql.prepare(`SELECT id FROM notifications WHERE template = 'todo_assigned'`).all().length).toBe(0);
   });
 
-  it('T3: گیرندهٔ درمانگر رد می‌شود — 400 (جفت فقط منشی↔مدیر)', async () => {
+  it('T3: گیرنده درمانگر رد می‌شود — 400 (جفت فقط منشی↔مدیر)', async () => {
     const res = await manager.post('/api/todos', { title: 'کار اشتباه', assignee_id: ALI_ID });
     expect(res.status).toBe(400);
   });
 
-  it('T4: گیرندهٔ ناموجود — 404', async () => {
+  it('T4: گیرنده ناموجود — 404', async () => {
     const res = await manager.post('/api/todos', { title: 'کار گم', assignee_id: '00000000-0000-4000-8000-00000000dead' });
     expect(res.status).toBe(404);
   });
 
-  it('T5: درمانگر در همهٔ endpointها 403 است — خواندن و ساخت (requireRole قبل از هندلر)', async () => {
+  it('T5: درمانگر در همه endpointها 403 است — خواندن و ساخت (requireRole قبل از هندلر)', async () => {
     const read = await therapist.get('/api/todos?box=inbox');
     expect(read.status).toBe(403);
     const post = await therapist.post('/api/todos', { title: 'کار درمانگر', assignee_id: SECRETARY_ID });
@@ -113,7 +113,7 @@ describe('فاز ۴ — ساخت کار و قواعد نقش §9', () => {
 });
 
 describe('فاز ۴ — صندوق‌ها و badge', () => {
-  it('T7: inbox/outbox قرینهٔ هم‌اند — منشی فقط دریافتی‌اش، مدیر فقط واگذارشده‌اش را می‌بیند', async () => {
+  it('T7: inbox/outbox قرینه هم‌اند — منشی فقط دریافتی‌اش، مدیر فقط واگذارشده‌اش را می‌بیند', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const s = await asRole(A, 'secretary');
@@ -136,10 +136,10 @@ describe('فاز ۴ — صندوق‌ها و badge', () => {
     const m = await asRole(A, 'manager');
     const s = await asRole(A, 'secretary');
     await createTodo(m, { title: 'فوری آینده', priority: 'urgent', due_at: FUTURE_DUE });
-    await createTodo(m, { title: 'عقب‌افتادهٔ عادی', due_at: PAST_DUE });
+    await createTodo(m, { title: 'عقب‌افتاده عادی', due_at: PAST_DUE });
     await createTodo(m, { title: 'فوریِ عقب‌افتاده', priority: 'urgent', due_at: PAST_DUE });
     await createTodo(m, { title: 'عادی آینده', due_at: FUTURE_DUE });
-    const done = await createTodo(m, { title: 'انجام‌شدهٔ فوری', priority: 'urgent' });
+    const done = await createTodo(m, { title: 'انجام‌شده فوری', priority: 'urgent' });
     expect((await s.post(`/api/todos/${done.id}/complete`)).status).toBe(200); // انجام‌شده از badge خارج
 
     const inbox = listBody(await s.get('/api/todos?box=inbox'));
@@ -251,7 +251,7 @@ describe('فاز ۴ — حذف نرم §28', () => {
 });
 
 describe('فاز ۴ — چک‌لیست کار', () => {
-  it('C1: ساخت کار با موارد اولیه — همهٔ done=false و به‌ترتیب', async () => {
+  it('C1: ساخت کار با موارد اولیه — همه done=false و به‌ترتیب', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const res = await m.post('/api/todos', {
@@ -284,9 +284,9 @@ describe('فاز ۴ — چک‌لیست کار', () => {
     const m = await asRole(A, 'manager');
     const s = await asRole(A, 'secretary');
     const t = await createTodo(m, { checklist: ['مورد یک'] });
-    const res = await s.post(`/api/todos/${t.id}/checklist`, { text: 'مورد تازهٔ مسئول' });
+    const res = await s.post(`/api/todos/${t.id}/checklist`, { text: 'مورد تازه مسئول' });
     expect(res.status).toBe(200);
-    expect(todoOf(res).checklist?.map((i) => i.text)).toEqual(['مورد یک', 'مورد تازهٔ مسئول']);
+    expect(todoOf(res).checklist?.map((i) => i.text)).toEqual(['مورد یک', 'مورد تازه مسئول']);
     expect((await s.post(`/api/todos/${t.id}/checklist`, { text: 'مورد یک' })).status).toBe(409);
   });
 

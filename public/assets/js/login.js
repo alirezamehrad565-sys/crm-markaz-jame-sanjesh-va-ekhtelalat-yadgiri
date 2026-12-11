@@ -166,7 +166,7 @@ export function renderLoginPage(onSuccess) {
     el('div', { class: 'login-card' },
       brandLogo(),
       el('div', { class: 'login__title' }, 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'),
-      el('div', { class: 'login__sub' }, 'سامانهٔ مدیریت نوبت‌دهی، سنجش و مراجعان'),
+      el('div', { class: 'login__sub' }, 'سامانه مدیریت نوبت‌دهی، سنجش و مراجعان'),
       form,
       hintBox,
       annBox

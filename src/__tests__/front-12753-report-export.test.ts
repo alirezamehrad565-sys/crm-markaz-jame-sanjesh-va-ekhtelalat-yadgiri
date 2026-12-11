@@ -17,7 +17,7 @@ describe('موج ۳ — سند و migration', () => {
       .filter((f) => f.endsWith('.sql'))
       .map((f) => Number(f.slice(0, 4)))
       .reduce((a, b) => Math.max(a, b), 0);
-    expect(doc).toContain(`شمارهٔ بعدی = \`0${maxNum + 1}\``);
+    expect(doc).toContain(`شماره بعدی = \`0${maxNum + 1}\``);
   });
 });
 
@@ -26,18 +26,18 @@ describe('موج ۳ — ماژول report-export و سیم‌کشی', () => {
   const wiring = read('src/application/api-routing/composition.ts');
   const routes = read('src/application/api-routing/routes.ts');
 
-  it('snapshot-first: هش SHA-256 + شمارهٔ سالانهٔ جلالی + امضاکنندهٔ لحظهٔ قطعی', () => {
+  it('snapshot-first: هش SHA-256 + شماره سالانه جلالی + امضاکننده لحظه قطعی', () => {
     expect(svc).toContain('export async function sha256Hex');
     expect(svc).toContain('export function reportNoOf');
     expect(svc).toContain("action: 'report.snapshot.created'");
     expect(svc).toContain(".includes('UNIQUE')");
   });
 
-  it('راستی‌آزمایی در خواندن: بازمحاسبهٔ هش = بازتولید عین محتوا', () => {
+  it('راستی‌آزمایی در خواندن: بازمحاسبه هش = بازتولید عین محتوا', () => {
     expect(svc).toContain('rec.hashVerified = (await sha256Hex(row.sections_json)) === row.content_hash;');
   });
 
-  it('سازندهٔ گزارش تزریقی است (نه وابستگی domain→domain) و route ثبت شده', () => {
+  it('سازنده گزارش تزریقی است (نه وابستگی domain→domain) و route ثبت شده', () => {
     expect(wiring).toContain('createReportExportService({');
     expect(wiring).toContain('clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor)');
     expect(routes).toContain('registerReportExportRoutes(app, services.reportExport);');
@@ -55,7 +55,7 @@ describe('موج ۳ — timeline و کلاینت', () => {
     expect(timelineSvc).toContain("type: 'report_snapshot', id: s.id");
   });
 
-  it('کلاینت: دکمهٔ صدور در page-head + فلوی انتخاب→قطعی‌سازی→گزارش قطعی', () => {
+  it('کلاینت: دکمه صدور در page-head + فلوی انتخاب→قطعی‌سازی→گزارش قطعی', () => {
     expect(view).toContain("'صدور گزارش قطعی'");
     expect(view).toContain('async function openSnapshotBuilder()');
     expect(view).toContain("api.post(`/api/students/${id}/report-snapshots`, { path_id: p.id })");

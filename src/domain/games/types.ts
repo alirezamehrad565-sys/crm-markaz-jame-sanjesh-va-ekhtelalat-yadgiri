@@ -332,7 +332,7 @@ export interface SessionLinkItemInput {
   ref: string;
   slot: number;
   order: number;
-  /* موج ۱.۲۷.۱۷۵ — حکم دور ۴، مدل C: آیتم = ارجاع + پلهٔ اختیاری؛ بدون پله عین قرارداد کهن */
+  /* موج ۱.۲۷.۱۷۵ — حکم دور ۴، مدل C: آیتم = ارجاع + پله اختیاری؛ بدون پله عین قرارداد کهن */
   stage_id?: string | null;
 }
 
@@ -343,11 +343,11 @@ export interface SessionQueueItem {
   slot: number;
   order: number;
   type?: SessionItemType | 'kind';
-  /* موج ۱.۲۷.۱۷۵ — پلهٔ پین‌شده برای تطبیق دو-سری نتایج؛ بی‌پله عین صف کهن */
+  /* موج ۱.۲۷.۱۷۵ — پله پین‌شده برای تطبیق دو-سری نتایج؛ بی‌پله عین صف کهن */
   stage_id?: string | null;
 }
 
-/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی (عددخانه/تنگرام/برج/جفت‌یاب چهره‌ها) حذف شدند؛ نسخهٔ زندهٔ
+/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی (عددخانه/تنگرام/برج/جفت‌یاب چهره‌ها) حذف شدند؛ نسخه زنده
    همان پارادایم در باشگاه ذهن هست (sd-game2048/sd-tangram/sd-towers/sd-memoria). عناوین نتایج
    قدیمی با LEGACY_ARCADE_TITLES در rehacom.js خوانده می‌شود — صفر مایگریشن، داده‌ها دست‌نخورده. */
 /* موج ۱.۲۷.۱۷۶ — چهار بازی به حکم کارفرما بازنشسته شدند (ترمز، بساط بازار، ماهی درخشان، نگاه پیرامون):
@@ -355,11 +355,11 @@ export interface SessionQueueItem {
 export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string }> = [
   { slug: 'alertness-fa', titleFa: 'چراغ واکنش' },
   { slug: 'vigilance-fa', titleFa: 'نگهبان توجه' },
-  { slug: 'spatial-nback-fa', titleFa: 'حافظهٔ مکان' },
+  { slug: 'spatial-nback-fa', titleFa: 'حافظه مکان' },
   { slug: 'trail-fa', titleFa: 'مسیر پیوند' },
   { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
   /* موج ۱.۲۷.۱۴۵ — «آینه‌های پنهان»؛ پورت وفادار open-pinball-recall (ISC) با منطق خالص
-     pinball-core.js؛ حافظهٔ کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
+     pinball-core.js؛ حافظه کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: 'pinball-recall-fa', titleFa: 'آینه‌های پنهان' },
   /* موج ۱.۲۷.۱۴۷ — «قطار افکار»؛ پورت وفادار Train of Thoughts (MNaguib2611) با منطق خالص
      train-core.js؛ توجه تقسیم‌شده با هدایت هم‌زمان چند قطار به ایستگاه هم‌رنگ؛
@@ -379,12 +379,12 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'sd-radar-fa', titleFa: 'رادار' },
   { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر' },
   { slug: 'sd-echo-fa', titleFa: 'پژواک مکان' },
-  { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور' },
+  { slug: 'sd-grid-fa', titleFa: 'شبکه نور' },
   { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام' },
   { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه' },
   { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها' },
-  { slug: 'sd-stories-fa', titleFa: 'حافظهٔ داستان' },
-  { slug: 'sd-vault-fa', titleFa: 'گنجینهٔ واژه‌ها' },
+  { slug: 'sd-stories-fa', titleFa: 'حافظه داستان' },
+  { slug: 'sd-vault-fa', titleFa: 'گنجینه واژه‌ها' },
   { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها' },
   { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها' },
   { slug: 'sd-switch-fa', titleFa: 'تغییر قانون' },
@@ -402,21 +402,21 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'sd-math-fa', titleFa: 'حساب سریع' },
   { slug: 'sd-reading-fa', titleFa: 'تندخوانی' },
   { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری' },
-  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانهٔ دوطرفه' },
+  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانه دوطرفه' },
   { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه' },
   { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه' },
-  { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه' },
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
-     جدول شولته ۵×۵ و شولتهٔ چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: 'sd-tapSeq-fa', titleFa: 'ضربه دوطرفه' },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
+     جدول شولته ۵×۵ و شولته چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: 'schulte-table-fa', titleFa: 'جدول شولته' },
-  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان' },
-  /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانهٔ §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
+  { slug: 'rotating-schulte-fa', titleFa: 'شولته چرخان' },
+  /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانه §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
      (AGPL-3.0) با پورت مشاهده‌محور بدون کپی سورس: جفت‌یابی کارت، ردگیری ماهی، پرش قورباغه،
-     و تصمیم دوگانهٔ مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
+     و تصمیم دوگانه مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
   /* موج ۱.۲۷.۱۷۶ — ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ جفت‌یابی بچه‌جانوران و پرش قورباغه پابرجایند */
   { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران' },
   { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه' },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی کتابخانه */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها' },
   { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه' },
 ];
@@ -621,7 +621,7 @@ export interface GamesService {
   /* خواندن فقط‌خواندنی برای گزارش درمانگر — افزودنی؛ برخلاف arcadeResultsOfChild، نبودِ ردیف خطا نیست */
   arcadeResultsOfChildReport(childId: string, limit?: number): Promise<ArcadeResultRow[]>;
 
-  /* موج ۱۹ — گزارش پیشرفت جلسه‌به‌جلسه و توصیه‌گر بر پایهٔ پرونده (فقط-خواندنی) */
+  /* موج ۱۹ — گزارش پیشرفت جلسه‌به‌جلسه و توصیه‌گر بر پایه پرونده (فقط-خواندنی) */
   childProgressReport(childId: string, weeks?: number): Promise<import('./progress').ChildProgressReportPayload>;
   childRecommendations(childId: string): Promise<import('./recommender').ChildRecommendationPayload>;
   childSessionEngine(childId: string, lastQueueRefs: string[]): Promise<import('./session-engine').SessionEngineDraft & { child_id: string; generated_at: string }>;

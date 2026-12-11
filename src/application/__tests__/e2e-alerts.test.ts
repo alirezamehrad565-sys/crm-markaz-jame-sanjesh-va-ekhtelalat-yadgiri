@@ -76,7 +76,7 @@ describe('هشدار خودکار — رانش مُهر تلاش/موفقیت (�
     expect(outcome.evaluated_at).toBeTruthy();
   });
 
-  it('پنل زنده هم هیچ هشدار CP-channel ندارد — جدول درگاه‌ها دادهٔ واقعی ok/stale می‌ماند ولی بدون پیام هشدار', async () => {
+  it('پنل زنده هم هیچ هشدار CP-channel ندارد — جدول درگاه‌ها داده واقعی ok/stale می‌ماند ولی بدون پیام هشدار', async () => {
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
     const now = Date.now();
@@ -111,7 +111,7 @@ describe('هشدار خودکار — رانش مُهر تلاش/موفقیت (�
 });
 
 describe('هشدار خودکار — جهش خطاهای مرورگر', () => {
-  it('۳ خطای مرورگر با آستانهٔ ۲ → هشدار warning؛ با پیش‌فرض ۱۰۰ → هیچ هشداری', async () => {
+  it('۳ خطای مرورگر با آستانه ۲ → هشدار warning؛ با پیش‌فرض ۱۰۰ → هیچ هشداری', async () => {
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
     for (let i = 0; i < 3; i++) {
@@ -154,7 +154,7 @@ describe('هشدار خودکار — kill-switch و قرارداد مُهر', (
     expect(rows).toHaveLength(0);
   });
 
-  it('GET /api/health/panel آرایهٔ alerts و مُهر آخرین ارزیابی را می‌دهد (فقط‌مدیر، همان قرارداد پنل)', async () => {
+  it('GET /api/health/panel آرایه alerts و مُهر آخرین ارزیابی را می‌دهد (فقط‌مدیر، همان قرارداد پنل)', async () => {
     const A = createTestApp();
     const mgr = await asRole(A, 'manager');
     const res1 = await mgr.get('/api/health/panel');
@@ -185,7 +185,7 @@ describe('پارس env هشدار', () => {
     expect(parseClientErrorsMax(50)).toBe(50);
   });
 
-  it('ALERTS_DISABLED فقط رشتهٔ راستین خاموش می‌کند', () => {
+  it('ALERTS_DISABLED فقط رشته راستین خاموش می‌کند', () => {
     expect(alertsDisabledFlag(undefined)).toBe(false);
     expect(alertsDisabledFlag('')).toBe(false);
     expect(alertsDisabledFlag('0')).toBe(false);

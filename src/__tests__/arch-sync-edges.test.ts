@@ -6,10 +6,10 @@ const ROOT = join(__dirname, '../..');
 const FAMILY = ['internal-sync', 'node-sync', 'node-sync-client', 'node-sync-runner', 'cloud-setup'];
 
 const APPROVED_EDGES: Record<string, string> = {
-  'internal-sync→node-sync': 'آینهٔ فهرست سفید و قرارداد صندوق',
+  'internal-sync→node-sync': 'آینه فهرست سفید و قرارداد صندوق',
   'node-sync-runner→node-sync-client': 'رانر روی کلاینت سینک',
-  'node-sync-runner→cloud-setup': 'DOM سازندهٔ پنل سینک',
-  'node-sync→@app/http': 'زنجیرهٔ عمومی میزبان'
+  'node-sync-runner→cloud-setup': 'DOM سازنده پنل سینک',
+  'node-sync→@app/http': 'زنجیره عمومی میزبان'
 };
 
 function familyFiles(): { file: string; src: string; dir: string }[] {
@@ -29,7 +29,7 @@ function familyFiles(): { file: string; src: string; dir: string }[] {
   return out;
 }
 
-describe('گیت یال‌های خانوادهٔ سینک (architecture-007 — ۱.۲۷.۸۴)', () => {
+describe('گیت یال‌های خانواده سینک (architecture-007 — ۱.۲۷.۸۴)', () => {
   it('هیچ import نسبی بین پوشه‌های خانواده نیست — فقط alias @sync/*', () => {
     const offenders = familyFiles()
       .filter((x) => new RegExp(`from '\\.\\./(${FAMILY.join('|')})(/|';)`)
@@ -40,7 +40,7 @@ describe('گیت یال‌های خانوادهٔ سینک (architecture-007 —
 
   it('هیچ فایل خانواده به @domain وابسته نیست', () => {
     const offenders = familyFiles().filter((x) => x.src.includes("from '@domain/")).map((x) => x.file);
-    expect(offenders, `خانوادهٔ سینک به domain وابسته شد: ${offenders.join(', ')}`).toEqual([]);
+    expect(offenders, `خانواده سینک به domain وابسته شد: ${offenders.join(', ')}`).toEqual([]);
   });
 
   it('یال‌های اجرایی موجود فقط از دفتر مجاز می‌آیند', () => {
@@ -52,7 +52,7 @@ describe('گیت یال‌های خانوادهٔ سینک (architecture-007 —
       if (x.dir === 'node-sync' && /from '@app\/http\b/.test(x.src)) found.push('node-sync→@app/http');
     }
     const unknown = [...new Set(found)].filter((e) => !(e in APPROVED_EDGES));
-    expect(unknown, `یال تازهٔ بی‌مجوز: ${unknown.join(', ')}`).toEqual([]);
+    expect(unknown, `یال تازه بی‌مجوز: ${unknown.join(', ')}`).toEqual([]);
   });
 
   it('api-routing خانواده را فقط با alias mount می‌کند', () => {

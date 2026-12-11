@@ -10,7 +10,7 @@ export default {
       } catch (err) {
         console.error('scoring.error', err?.message ?? err);
         return new Response(
-          JSON.stringify({ error: 'SCORING_ERROR', message: 'خطای موقت در محاسبهٔ تابلوی پیشرفت' }),
+          JSON.stringify({ error: 'SCORING_ERROR', message: 'خطای موقت در محاسبه تابلوی پیشرفت' }),
           { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }
         );
       }

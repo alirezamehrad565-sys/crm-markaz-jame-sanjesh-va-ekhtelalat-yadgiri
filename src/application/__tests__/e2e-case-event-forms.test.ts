@@ -57,7 +57,7 @@ describe('فرم‌ساز انواع رویداد (پنل مدیر)', () => {
     secretary = await asRole(A, 'secretary');
   });
 
-  it('نوع‌های seed روز اول موجودند — شرح‌حال v2 برای ورودی جدید غیرفعال (جایگزین فعال: نسخهٔ ۳ — T4 )', async () => {
+  it('نوع‌های seed روز اول موجودند — شرح‌حال v2 برای ورودی جدید غیرفعال (جایگزین فعال: نسخه ۳ — T4 )', async () => {
     const res = await manager.get('/api/case-events/types?active=true');
     expect(res.status).toBe(200);
     const types = res.body as { data: { key: string; category: string; familyFillable: boolean; fields: unknown[]; active: boolean }[] };
@@ -142,7 +142,7 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
 
     const missing = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: typeIdAnamnesis,
-      values: { pregnancy_birth: 'سابقهٔ طبیعی' }
+      values: { pregnancy_birth: 'سابقه طبیعی' }
     });
     expect(missing.status).toBe(400);
 
@@ -197,13 +197,13 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
     expect(events.some((e) => e.subtitle === 'رویداد لغو شد')).toBe(true);
   });
 
-  it('T4 — نسخهٔ ۲ برای ورودی جدید بسته است (۴۰۹) ولی رویداد قدیمی v2 عیناً در تایم‌لاین و موتور نمایش داده می‌شود', async () => {
+  it('T4 — نسخه ۲ برای ورودی جدید بسته است (۴۰۹) ولی رویداد قدیمی v2 عیناً در تایم‌لاین و موتور نمایش داده می‌شود', async () => {
     const v2Row = await A.db.queryOne<{ id: string }>(`SELECT id FROM case_event_types WHERE key = 'ce-anamnesis-v2'`);
     expect(v2Row).toBeTruthy();
     await A.db.execute(
       `INSERT INTO case_events (id, event_type_id, student_id, occurred_at, status, payload, summary, created_by)
        VALUES (?, ?, ?, '2026-09-10T07:00:00.000Z', 'completed', ?, 'شرح‌حال قدیمی v2', 'e2e')`,
-      [crypto.randomUUID(), v2Row!.id, studentId, JSON.stringify({ chief_complaint: { value: 'افت در همهٔ درس‌ها از مهر', label: 'شکایت اصلی' } })]
+      [crypto.randomUUID(), v2Row!.id, studentId, JSON.stringify({ chief_complaint: { value: 'افت در همه درس‌ها از مهر', label: 'شکایت اصلی' } })]
     );
     const blocked = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: v2Row!.id,
@@ -242,7 +242,7 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
     expect(body.data.dataCoverage.seen).toContain('ce-anamnesis-v2');
     const tl = await therapist.get(`/api/students/${studentId}/timeline?kinds=case_event`);
     const events = (tl.body as { data: { title: string; subtitle: string | null }[] }).data;
-    const v2Event = events.find((e) => e.title.includes('گفت‌وگوی اول — شرح‌حال کودک') && !e.title.includes('نسخهٔ ۳'));
+    const v2Event = events.find((e) => e.title.includes('گفت‌وگوی اول — شرح‌حال کودک') && !e.title.includes('نسخه ۳'));
     expect(v2Event).toBeTruthy();
   });
 });
@@ -289,7 +289,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
     expect(denied.reply).toContain('متصل');
   });
 
-  it('فرم بلند در بات به وب حواله می‌شود (سقف هشت آیتم)؛ چرخهٔ هشت‌آیتمی با قالب کوتاه گیت می‌شود', async () => {
+  it('فرم بلند در بات به وب حواله می‌شود (سقف هشت آیتم)؛ چرخه هشت‌آیتمی با قالب کوتاه گیت می‌شود', async () => {
     const longStart = await bot(A, cb(`clf:fill:${checklistEventId}`, CHAT_PARENT));
     expect(longStart.reply).toContain('مرورگر');
     expect(longStart.reply).not.toContain('آیتم ۱ از');
@@ -301,7 +301,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
       audience: 'family',
       fields: Array.from({ length: 8 }, (_, i) => ({ key: `i${i + 1}`, label: `آیتم ${i + 1}`, type: 'scale', scaleMax: 3, required: true })),
       bands: [
-        { max: 8, label: 'در محدودهٔ عادی', color: 'ok', advice: 'ادامه بده' },
+        { max: 8, label: 'در محدوده عادی', color: 'ok', advice: 'ادامه بده' },
         { max: 16, label: 'نیاز به توجه و پیگیری', color: 'warn' },
         { max: 9999, label: 'پررنگ', color: 'danger' }
       ]
@@ -351,7 +351,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
     expect(again.reply).toContain('قبلاً');
   });
 
-  it('وب‌فرم امن: توکن غلط ۴۰۳، صفحهٔ HTML ۲۰۰، ثبت با توکن درست، تک‌مصرف', async () => {
+  it('وب‌فرم امن: توکن غلط ۴۰۳، صفحه HTML ۲۰۰، ثبت با توکن درست، تک‌مصرف', async () => {
     const longType = await manager.post('/api/case-events/types', {
       title: 'چک‌لیست بلند آزمایشی',
       category: 'checklist',
@@ -455,7 +455,7 @@ describe('c — تصحیح تکلیف + مسئول پرونده', () => {
     const short = await therapist.post(`/api/exercises/assignments/${assignmentId}/grade`, { feedback: 'خ' });
     expect(short.status).toBe(400);
 
-    const ok = await therapist.post(`/api/exercises/assignments/${assignmentId}/grade`, { feedback: 'صفحهٔ اول عالی بود؛ تمرین تطبیق را تکرار کنید.' });
+    const ok = await therapist.post(`/api/exercises/assignments/${assignmentId}/grade`, { feedback: 'صفحه اول عالی بود؛ تمرین تطبیق را تکرار کنید.' });
     expect(ok.status).toBe(200);
     const rec = (ok.body as { data: { status: string; feedback: string; gradedByName: string | null } }).data;
     expect(rec.status).toBe('corrected');
@@ -478,7 +478,7 @@ describe('c — تصحیح تکلیف + مسئول پرونده', () => {
     expect(events.some((e) => e.title === 'تمرین تصحیح شد')).toBe(true);
   });
 
-  it('مسئول پرونده: PATCH فقط منشی/مدیر؛ GET نام را برمی‌گرداند؛ دامنهٔ درمانگر شامل پروندهٔ تحت مسئولیت؛ تایم‌لاین', async () => {
+  it('مسئول پرونده: PATCH فقط منشی/مدیر؛ GET نام را برمی‌گرداند؛ دامنه درمانگر شامل پرونده تحت مسئولیت؛ تایم‌لاین', async () => {
     const denied = await therapist.patch(`/api/students/${studentId}/owner`, { owner_staff_id: ALI_ID });
     expect(denied.status).toBe(403);
 
@@ -576,7 +576,7 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
     expect(pending.some((p) => p.id === rec.id)).toBe(true);
   });
 
-  it('فرم بازگشتهٔ 0132 (SNAP-IV والد) برای ورودی جدید باز است → ۲۰۱', async () => {
+  it('فرم بازگشته 0132 (SNAP-IV والد) برای ورودی جدید باز است → ۲۰۱', async () => {
     const snapTypeId = (A.sql.prepare(`SELECT id FROM case_event_types WHERE key = 'ce-snap-iv-p-v1'`).get() as { id: string }).id;
     const created = await manager.post(`/api/students/${studentId}/case-events`, { eventTypeId: snapTypeId, values: {} });
     expect(created.status).toBe(201);
@@ -596,7 +596,7 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
     expect(out.targets).toContain('9151');
   });
 
-  it('وب‌فرم تکی: GET صفحهٔ تک‌فرمی (بدون سربرگ «بخش ۲ از ۵») + POST کامل → تحلیل؛ POST دوباره → ۴۰۹', async () => {
+  it('وب‌فرم تکی: GET صفحه تک‌فرمی (بدون سربرگ «بخش ۲ از ۵») + POST کامل → تحلیل؛ POST دوباره → ۴۰۹', async () => {
     const created = await manager.post(`/api/students/${studentId}/case-events`, { eventTypeId: typeIds['ce-sld-read-v1'], values: {} });
     const rec = dataOf<{ id: string }>(created);
     const tokenRow = A.sql.prepare(`SELECT fill_token FROM case_events WHERE id = ?`).get(rec.id) as { fill_token: string };
@@ -641,7 +641,7 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
   });
 });
 
-describe('FillObserver: نتیجهٔ چک‌لیست خانواده/معلم به درمانگر ثبت‌کننده می‌رسد', () => {
+describe('FillObserver: نتیجه چک‌لیست خانواده/معلم به درمانگر ثبت‌کننده می‌رسد', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
 

@@ -3,7 +3,7 @@
 Module: `@core/audit`
 Responsibility: ثبت تغییرات در جدول `audit_log` به‌صورت append-only و هم‌تراکنش با تغییر اصلی + نگه‌داری دوره‌ای (ف۴).
 Public API: `createAuditWriter(db, opts?)` → `AuditWriter { log(entry), logInTransaction(tx, entry), pruneOld() }`
-Owns: جدول `audit_log` (INSERT در مسیرهای معمول — DELETE فقط از `pruneOld` در چرخهٔ کرون شبانه)
+Owns: جدول `audit_log` (INSERT در مسیرهای معمول — DELETE فقط از `pruneOld` در چرخه کرون شبانه)
 Depends On: `@core/db`
 Internal Structure: `writer.ts`
 Testing: هم‌تراکنش بودن و append-only بودن در تست‌های integration آینده؛ نگه‌داری در `__tests__/audit-retention.test.ts`

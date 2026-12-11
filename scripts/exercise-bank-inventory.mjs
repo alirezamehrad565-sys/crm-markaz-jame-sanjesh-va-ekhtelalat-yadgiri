@@ -30,7 +30,7 @@ function runQuery(sql) {
   return rows;
 }
 
-console.log('# ممیزی زندهٔ بانک تمرین — خروجی scripts/exercise-bank-inventory.mjs');
+console.log('# ممیزی زنده بانک تمرین — خروجی scripts/exercise-bank-inventory.mjs');
 console.log(`تاریخ اجرا: ${new Date().toISOString().slice(0, 10)} — فقط-SELECT روی D1 پروداکشن\n`);
 for (const [title, sql] of QUERIES) {
   console.log(`## ${title}\n`);
@@ -46,7 +46,7 @@ for (const [title, sql] of QUERIES) {
     for (const r of rows) console.log(`| ${cols.map((c) => String(r[c] ?? '')).join(' | ')} |`);
     console.log('');
   } catch (err) {
-    console.log(`- خطا در اجرا: ${String(err.message).split('\n')[0]} — خانهٔ مرتبط در سند ممیزی «نیازمند بررسی» می‌ماند\n`);
+    console.log(`- خطا در اجرا: ${String(err.message).split('\n')[0]} — خانه مرتبط در سند ممیزی «نیازمند بررسی» می‌ماند\n`);
   }
 }
-console.log('یادداشت: مقایسهٔ «پوشش هر کلید درخت» با درخت کامل کد (۴ ستون / ۱۹ حوزه / ۵۳ برگ — src/domain/exercise-bank/focus.ts) انجام شود؛ کلیدهای بی‌تمرین = خانه‌های «بدون پوشش» ماتریس سند مهاجرت §۵.');
+console.log('یادداشت: مقایسه «پوشش هر کلید درخت» با درخت کامل کد (۴ ستون / ۱۹ حوزه / ۵۳ برگ — src/domain/exercise-bank/focus.ts) انجام شود؛ کلیدهای بی‌تمرین = خانه‌های «بدون پوشش» ماتریس سند مهاجرت §۵.');

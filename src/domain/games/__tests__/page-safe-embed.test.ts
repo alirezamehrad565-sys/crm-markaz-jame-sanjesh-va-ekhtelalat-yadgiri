@@ -7,8 +7,8 @@ function minimalModel(state = 'closed'): any {
   return { state, missionRef: '', missionTitle: 'بازی تمرینی', packageTitle: '', expiresAt: '' };
 }
 
-describe('embed امن توکن در صفحهٔ بازی عمومی — ۱.۲۷.۷۵ (به‌روزشده برای ADR-004 در ۱.۲۷.۸۲)', () => {
-  it('① توکن مخرب در بلاک دادهٔ JSON هرگز خام نمی‌نشیند (فرار \u003c — safeJsonEmbed)', () => {
+describe('embed امن توکن در صفحه بازی عمومی — ۱.۲۷.۷۵ (به‌روزشده برای ADR-004 در ۱.۲۷.۸۲)', () => {
+  it('① توکن مخرب در بلاک داده JSON هرگز خام نمی‌نشیند (فرار \u003c — safeJsonEmbed)', () => {
     const out = renderGamesPage(minimalModel('closed'), EVIL);
     expect(out).toContain('<script type="application/json" id="page-boot">');
     expect(out).toContain('"\\u003c/script\\u003e');
@@ -30,7 +30,7 @@ describe('embed امن توکن در صفحهٔ بازی عمومی — ۱.۲۷.
     expect(out).toContain('&#39;bad()&#39;');
   });
 
-  it('④ توکن با U+2028 (جداکنندهٔ خط JS) هم فرار می‌شود', () => {
+  it('④ توکن با U+2028 (جداکننده خط JS) هم فرار می‌شود', () => {
     const out = renderGamesPage(minimalModel('closed'), 'a\u2028b');
     expect(out).not.toContain('a\u2028b');
     expect(out).toContain('a\\u2028b');

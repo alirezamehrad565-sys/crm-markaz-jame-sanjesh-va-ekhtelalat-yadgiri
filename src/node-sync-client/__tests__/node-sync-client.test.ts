@@ -73,7 +73,7 @@ describe('node-sync-client: کلید غایب — drill §۳-۱۱', () => {
 });
 
 describe('node-sync-client: pull با cursor', () => {
-  it('ok → items و ذخیرهٔ cursor؛ فراخوانی بعدی همان cursor را در URL می‌آورد', async () => {
+  it('ok → items و ذخیره cursor؛ فراخوانی بعدی همان cursor را در URL می‌آورد', async () => {
     const store = configuredStore();
     const { calls, fn } = makeFetch(() =>
       okJson({ data: { items: [{ id: 'a1', domain: 'announcements', updated_at: '2026-11-01T10:00:00Z', payload: { title: 'اعلان' } }], next_cursor: 'CUR-1', server_time: '2026-11-12T08:00:00Z' } })
@@ -95,7 +95,7 @@ describe('node-sync-client: pull با cursor', () => {
     expect(calls[1].url).toContain('cursor=CUR-1');
   });
 
-  it('cursor خالی بعد از پایان صفحه‌ها یعنی صفحهٔ نخست — پارامتر cursor حذف می‌شود', async () => {
+  it('cursor خالی بعد از پایان صفحه‌ها یعنی صفحه نخست — پارامتر cursor حذف می‌شود', async () => {
     const store = configuredStore();
     store.setItem('nodesync:cursor:library', '');
     const { calls, fn } = makeFetch(() => okJson({ data: { items: [], next_cursor: null } }));
@@ -112,7 +112,7 @@ describe('node-sync-client: pull با cursor', () => {
     if (out.status === 'network_error') expect(out.message).toBe('ECONNREFUSED');
   });
 
-  it('۴۰۱ → auth_error نرم (کلید چرخیده — دورهٔ بعد تلاش می‌شود)؛ ۴xx دیگر → http_error با کد پاکت', async () => {
+  it('۴۰۱ → auth_error نرم (کلید چرخیده — دوره بعد تلاش می‌شود)؛ ۴xx دیگر → http_error با کد پاکت', async () => {
     const store = configuredStore();
     const { calls, fn } = makeFetch((url) =>
       url.includes('domains=packages')
@@ -197,7 +197,7 @@ describe('node-sync-client: push با فهرست سفید سمت کلاینت', 
   });
 });
 
-describe('node-sync-client: آینهٔ فهرست سفید', () => {
+describe('node-sync-client: آینه فهرست سفید', () => {
   it('فهرست‌های کلاینت عین فهرست‌های سند قراردادند (docs/rust/node-sync.md §۳)', () => {
     expect([...NODE_PULL_DOMAINS].sort()).toEqual(['announcements', 'library', 'packages']);
     expect([...NODE_PUSH_DOMAINS].sort()).toEqual(['client_errors', 'health_ping', 'usage_summary']);
@@ -233,7 +233,7 @@ describe('node-sync-client: reconcile — فقط-گزارش، قرارداد ن�
     expect((calls[0]?.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
   });
 
-  it('پاکت {data:…} هم پذیرفته می‌شود (هم‌ریتم بقیهٔ مسیرهای نود) — بدنهٔ لخت و پاکتی هر دو قراردادند', async () => {
+  it('پاکت {data:…} هم پذیرفته می‌شود (هم‌ریتم بقیه مسیرهای نود) — بدنه لخت و پاکتی هر دو قراردادند', async () => {
     const { fn } = makeFetch(() =>
       okJson({
         data: {
@@ -264,7 +264,7 @@ describe('node-sync-client: reconcile — فقط-گزارش، قرارداد ن�
     if (deadOut.status === 'network_error') expect(deadOut.message).toBe('socket down');
   });
 
-  it('بدنهٔ خارج از قرارداد → http_error با کد NODE_RECONCILE_BODY_INVALID؛ ردیف‌های مسموم حذف نرم می‌شوند', async () => {
+  it('بدنه خارج از قرارداد → http_error با کد NODE_RECONCILE_BODY_INVALID؛ ردیف‌های مسموم حذف نرم می‌شوند', async () => {
     const bad = clientOf(configuredStore(), makeFetch(() => okJson({ data: { nope: true } })).fn);
     const badOut = await bad.reconcile();
     expect(badOut.status).toBe('http_error');
@@ -279,7 +279,7 @@ describe('node-sync-client: reconcile — فقط-گزارش، قرارداد ن�
               { domain: 'announcements', count: 5, max_updated_at: '2026-11-12T08:00:00.000Z' },
               { domain: 'خراب', count: -3, max_updated_at: null },
               { domain: 'بدون-شمارش', max_updated_at: null },
-              'رشتهٔ مسموم'
+              'رشته مسموم'
             ]
           }
         })

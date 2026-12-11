@@ -411,7 +411,7 @@ async function finishClassRows(
     const school = schoolByKey.get(nameKey(schoolName));
     if (!school) {
       row.result.errors.push(
-        `مدرسه با این نام یافت نشد — اول مدرسه را ثبت کنید (درون‌ریزی «اطلاعات مدارس» یا دکمهٔ «مدرسه جدید»)`
+        `مدرسه با این نام یافت نشد — اول مدرسه را ثبت کنید (درون‌ریزی «اطلاعات مدارس» یا دکمه «مدرسه جدید»)`
       );
       continue;
     }

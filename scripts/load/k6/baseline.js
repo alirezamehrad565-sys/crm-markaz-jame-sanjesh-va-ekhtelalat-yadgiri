@@ -177,7 +177,7 @@ export function summary30dScenario(data) {
   );
   check(res, {
     'summary(30d) 200 — پس از رفع تکه‌بندی IN': (r) => r.status === 200,
-    'summary(30d) بدنهٔ JSON معتبر': (r) => {
+    'summary(30d) بدنه JSON معتبر': (r) => {
       try { JSON.parse(r.body); return true; } catch { return false; }
     },
   }, {

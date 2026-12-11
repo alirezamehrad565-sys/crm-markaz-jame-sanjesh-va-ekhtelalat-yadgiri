@@ -1,10 +1,10 @@
 (function () {
   'use strict';
 
-  /* لایهٔ نمایش «آینه‌های پنهان» — SVG و DOM خالص، بدون وابستگی
+  /* لایه نمایش «آینه‌های پنهان» — SVG و DOM خالص، بدون وابستگی
      منطق بازی از PinballCore (پورت وفادار open-pinball-recall) می‌آید؛ اینجا فقط صحنه،
      زمان‌بندی نمایش آینه‌ها و انیمیشن توپ است. ریتم خودپایه: پس از هر دور، دیدن مسیر و
-     زدن «دور بعد» با کودک است — هیچ شمارندهٔ فشار و هیچ نمرهٔ درصدی روی چهرهٔ کودک نیست. */
+     زدن «دور بعد» با کودک است — هیچ شمارنده فشار و هیچ نمره درصدی روی چهره کودک نیست. */
 
   var C = window.PinballCore;
 
@@ -98,7 +98,7 @@
     byId('early-finish-btn').hidden = name !== 'game' || state.played < 1;
   }
 
-  /* ---------- ساخت صحنهٔ SVG ---------- */
+  /* ---------- ساخت صحنه SVG ---------- */
 
   function buildScene() {
     var size = state.round.size;
@@ -153,9 +153,9 @@
     var g = svgEl('g', {
       transform: 'translate(' + (Math.floor(SIDE / 2) + x * SIDE) + ' ' + (Math.floor(SIDE / 2) + y * SIDE) + ')'
     });
-    /* موج ۱.۲۷.۱۷۰ — هدف لمسی (حکم مهم تیم ممیزی): دایرهٔ شفاف بزرگ‌تر زیر نشانگر؛
-       شعاع ۲۴ واحد viewBox ≈ قطر ۴۵px روی تختهٔ ۳۱۳px — کف ۴۴px لمس مرکز.
-       data-x/data-y مثل نشانگر تا closest(حکمهٔ دوکلاسه) همان خروج را می‌گیرد. */
+    /* موج ۱.۲۷.۱۷۰ — هدف لمسی (حکم مهم تیم ممیزی): دایره شفاف بزرگ‌تر زیر نشانگر؛
+       شعاع ۲۴ واحد viewBox ≈ قطر ۴۵px روی تخته ۳۱۳px — کف ۴۴px لمس مرکز.
+       data-x/data-y مثل نشانگر تا closest(حکمه دوکلاسه) همان خروج را می‌گیرد. */
     g.appendChild(svgEl('circle', {
       r: 24,
       cx: 0, cy: 0,
@@ -427,7 +427,7 @@
   function summaryLines() {
     return [
       'در ' + faNum(state.played) + ' دور، ' + faNum(state.hits) + ' مسیر درست پیش‌گویی شد.',
-      'بزرگ‌ترین تختهٔ این دست: ' + faNum(state.bestSize) + ' در ' + faNum(state.bestSize) + ' با ' + faNum(state.bestBumpers) + ' آینه.',
+      'بزرگ‌ترین تخته این دست: ' + faNum(state.bestSize) + ' در ' + faNum(state.bestSize) + ' با ' + faNum(state.bestBumpers) + ' آینه.',
       'امتیاز این دست: ' + faNum(state.progress.score) + '.'
     ];
   }
@@ -525,10 +525,10 @@
   CELLS_PER_SECOND = C.cellsPerSecondFor(CHILD_AGE);
 
   function newProgress() {
-    /* موج ۱.۲۷.۱۷۰ — رفع off-by-one دستِ کامل (حکم مهم تیم ممیزی): هستهٔ پین‌شده
+    /* موج ۱.۲۷.۱۷۰ — رفع off-by-one دستِ کامل (حکم مهم تیم ممیزی): هسته پین‌شده
        resolveRound هر دور remaining−۱ می‌گذارد و در remaining<=1 خلاصه می‌کند؛
        پس شروع باید DEFAULT_ROUND_COUNT+1 باشد تا دست کامل ۷ دور بازی شود و
-       چیپ «دور ۷ از ۷» و pb_rounds=۷ واقعاً رخ دهند (هستهٔ core دست‌نخورده). */
+       چیپ «دور ۷ از ۷» و pb_rounds=۷ واقعاً رخ دهند (هسته core دست‌نخورده). */
     return { size: 4, bumperCount: C.startBumperCountFor(CHILD_AGE), remaining: C.DEFAULT_ROUND_COUNT + 1, score: 0, isGameOver: false };
   }
 
@@ -565,8 +565,8 @@
     });
 
     /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): دستِ در جریان با پنهان‌شدن برگه بی‌ثبات
-       می‌شود — بدون گزارش پل؛ تایمرهای مشاهده/نتیجه با backToIntro پاک می‌شوند. الگوی چالش ده‌ثانیهٔ ۱۷۴؛
-       روی صفحهٔ آغاز و خلاصه بی‌اثر است. */
+       می‌شود — بدون گزارش پل؛ تایمرهای مشاهده/نتیجه با backToIntro پاک می‌شوند. الگوی چالش ده‌ثانیه ۱۷۴؛
+       روی صفحه آغاز و خلاصه بی‌اثر است. */
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && state.phase !== 'intro' && state.phase !== 'summary') {
         backToIntro();

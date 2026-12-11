@@ -3,9 +3,9 @@ import { fa } from './format.js';
 import { GATE_GLOSS, STAGE2_META } from './clinical-content.js';
 import { wechslerProfileChart } from './wechsler-chart.js';
 
-export const WEAKEST_FA = { language: 'زبان و بیان', knowledge: 'دانش و شناخت', working_memory: 'حافظهٔ فعال', attention: 'توجه و تمرکز', processing_speed: 'سرعت پردازش', visual_spatial: 'دیداری‌فضایی', fluid_reasoning: 'استدلال سیال', crystallized: 'دانش جابه‌جاشده', fine_motor: 'مهارت حرکتی ظریف', academic: 'مهارت‌های تحصیلی', executive: 'کارکردهای اجرایی', social: 'اجتماعی', adaptive: 'سازشی' };
+export const WEAKEST_FA = { language: 'زبان و بیان', knowledge: 'دانش و شناخت', working_memory: 'حافظه فعال', attention: 'توجه و تمرکز', processing_speed: 'سرعت پردازش', visual_spatial: 'دیداری‌فضایی', fluid_reasoning: 'استدلال سیال', crystallized: 'دانش جابه‌جاشده', fine_motor: 'مهارت حرکتی ظریف', academic: 'مهارت‌های تحصیلی', executive: 'کارکردهای اجرایی', social: 'اجتماعی', adaptive: 'سازشی' };
 
-const WISC_INDEX_FA = { VCI: 'درک کلامی', PRI: 'استدلال ادراکی', WMI: 'حافظهٔ فعال', PSI: 'سرعت پردازش', FSIQ: 'مقیاس کامل' };
+const WISC_INDEX_FA = { VCI: 'درک کلامی', PRI: 'استدلال ادراکی', WMI: 'حافظه فعال', PSI: 'سرعت پردازش', FSIQ: 'مقیاس کامل' };
 
 const WISC_SUBTEST_FA = {
   BD: 'طراحی مکعب‌ها', SI: 'تشابهات', DS: 'فراخنای ارقام', PCn: 'مفاهیم تصویری', CD: 'رمزگذاری',
@@ -50,7 +50,7 @@ export function indexRowsSection(profile) {
     return el('div', { class: `clx-widx__row${isWeak ? ' is-weak' : ''}${isStrong ? ' is-strong' : ''}` },
       el('strong', { class: 'clx-widx__name' }, faOf(ix)),
       el('span', { class: 'clx-widx__key' }, ix.key ?? ''),
-      ix.scaled != null ? el('span', { class: 'clx-widx__scaled' }, `نمرهٔ مقیاس ${fa(ix.scaled)}`) : null,
+      ix.scaled != null ? el('span', { class: 'clx-widx__scaled' }, `نمره مقیاس ${fa(ix.scaled)}`) : null,
       ix.percentile != null ? el('span', { class: 'badge badge--neutral' }, `صدک ${fa(ix.percentile)}`) : null,
       ix.cls ? el('span', { class: 'badge badge--info' }, ix.cls) : null,
       spread != null && spread > 0 ? el('span', { class: 'cell-sub', title: 'پراکندگی درون‌شاخص (≥۵ ناهمگن)' }, `پراکندگی ${fa(spread)}`) : null,
@@ -63,9 +63,9 @@ export function indexRowsSection(profile) {
     ? el('div', { class: 'clx-widx__row' },
         el('strong', { class: 'clx-widx__name' }, 'هوشبهر عملی بدون سرعت'),
         el('span', { class: 'clx-widx__key' }, 'GAI'),
-        el('span', { class: 'clx-widx__scaled' }, `نمرهٔ مقیاس ${fa(profile.gaiMeta.scaled)}`),
+        el('span', { class: 'clx-widx__scaled' }, `نمره مقیاس ${fa(profile.gaiMeta.scaled)}`),
         profile.gaiMeta.percentile != null ? el('span', { class: 'badge badge--neutral' }, `صدک ${fa(profile.gaiMeta.percentile)}`) : null,
-        profile.gaiMeta.ci95 ? el('span', { class: 'badge badge--neutral' }, `بازهٔ اطمینان ۹۵٪: ${profile.gaiMeta.ci95}`) : null)
+        profile.gaiMeta.ci95 ? el('span', { class: 'badge badge--neutral' }, `بازه اطمینان ۹۵٪: ${profile.gaiMeta.ci95}`) : null)
     : null;
 
   const metaBits = [];
@@ -91,10 +91,10 @@ export function step5Section(profile) {
     return el('div', { class: 'clx-widx__row' },
       el('strong', { class: 'clx-widx__name' }, s.fa ?? WISC_INDEX_FA[key] ?? key),
       el('span', { class: 'clx-widx__key' }, key),
-      s.scaled != null ? el('span', { class: 'clx-widx__scaled' }, `نمرهٔ مقیاس ${fa(s.scaled)}`) : null,
-      s.diff != null ? el('span', { class: 'cell-sub' }, `فاصله از میانگین فرد: ${fa(s.diff)} (آستانهٔ ${fa(s.cut ?? '—')})`) : null,
+      s.scaled != null ? el('span', { class: 'clx-widx__scaled' }, `نمره مقیاس ${fa(s.scaled)}`) : null,
+      s.diff != null ? el('span', { class: 'cell-sub' }, `فاصله از میانگین فرد: ${fa(s.diff)} (آستانه ${fa(s.cut ?? '—')})`) : null,
       s.strength ? el('span', { class: `badge ${STEP5_BADGE[s.strength] ?? 'badge--neutral'}` }, s.strength) : null,
-      s.valid ? el('span', { class: 'badge badge--info' }, 'معنادار') : el('span', { class: 'badge badge--neutral', title: 'به آستانهٔ معناداری نرسید — فقط روایت است' }, 'غیرمعنادار'),
+      s.valid ? el('span', { class: 'badge badge--info' }, 'معنادار') : el('span', { class: 'badge badge--neutral', title: 'به آستانه معناداری نرسید — فقط روایت است' }, 'غیرمعنادار'),
       s.unusual ? el('span', { class: 'badge badge--danger', title: 'فراوانی این فاصله در جامعه کمتر از حد انتظار است' }, 'غیرمعمول') : null
     );
   });
@@ -129,12 +129,12 @@ function subtestTableSection(profile) {
   });
 
   return el('div', {},
-    subTitle('checklist', 'جدول خرده‌آزمون‌ها — نمرهٔ مقیاس ۱ تا ۱۹'),
+    subTitle('checklist', 'جدول خرده‌آزمون‌ها — نمره مقیاس ۱ تا ۱۹'),
     el('div', { class: 'table-wrap' },
       el('table', { class: 'table clx-wsub__table' },
         el('thead', {}, el('tr', {},
           el('th', {}, 'خرده‌آزمون'),
-          el('th', { style: { width: '90px' } }, 'نمرهٔ مقیاس'),
+          el('th', { style: { width: '90px' } }, 'نمره مقیاس'),
           el('th', { style: { width: '90px' } }, 'برچسب'),
           el('th', { style: { width: '90px' } }, 'نقش'))),
         el('tbody', {}, ...rows))));
@@ -204,7 +204,7 @@ export function connectionsSection(connections) {
     subTitle('link', 'پیوند با سایر اطلاعات'),
     list.length
       ? el('ul', { class: 'clx-wconn' }, list.map((t) => el('li', {}, icon('link', 13), el('span', {}, t))))
-      : el('div', { class: 'clx-wconn__empty' }, 'هنوز دادهٔ کافی برای پیوند نیم‌رخ با سایر ابزارها وجود ندارد.'));
+      : el('div', { class: 'clx-wconn__empty' }, 'هنوز داده کافی برای پیوند نیم‌رخ با سایر ابزارها وجود ندارد.'));
 }
 
 function chipsRow(view) {
@@ -226,7 +226,7 @@ function chipsRow(view) {
     chips.push(el('span', { class: 'badge badge--warning', title: 'ماکس − مین شاخص‌ها؛ پراکندگی ≥۲۳ یعنی نیم‌رخ ناهمگن' }, `پراکندگی ${fa(view.indexScatter)}`));
   }
   if (view.ageLine) chips.push(el('span', { class: 'badge badge--neutral' }, `سن آزمون: ${view.ageLine}`));
-  if (view.monitoringInterval != null) chips.push(el('span', { class: 'badge badge--neutral' }, `بازهٔ پایش: ${fa(view.monitoringInterval)} ماه`));
+  if (view.monitoringInterval != null) chips.push(el('span', { class: 'badge badge--neutral' }, `بازه پایش: ${fa(view.monitoringInterval)} ماه`));
   return chips.length ? el('div', { class: 'clx-chips' }, ...chips) : null;
 }
 
@@ -237,7 +237,7 @@ function psychometricsSection(view) {
   if (ps.summaryFa) blocks.push(el('div', { style: { lineHeight: 1.9, fontSize: '13px' } }, ps.summaryFa));
   if ((ps.gaps ?? []).length) {
     blocks.push(el('div', { class: 'clx-chips', style: { marginTop: '6px' } },
-      ...ps.gaps.map((g) => el('span', { class: 'badge badge--warning', title: g.textFa }, `${g.fa}: فاصلهٔ ${fa(g.diff)} نمره`))));
+      ...ps.gaps.map((g) => el('span', { class: 'badge badge--warning', title: g.textFa }, `${g.fa}: فاصله ${fa(g.diff)} نمره`))));
   }
   if ((ps.patterns ?? []).length) {
     blocks.push(el('div', { style: { marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },

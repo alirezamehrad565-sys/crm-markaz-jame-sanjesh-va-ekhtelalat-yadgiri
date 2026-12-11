@@ -13,7 +13,7 @@ test.use({ viewport: { width: 834, height: 1112 } });
 
 const NB_PAGE = '/arcade/spatial-nback-fa/';
 const ARCADE_API_RE = /\/api\/arcade\//;
-// کلیدهای localStorage بازی با پیشوند NS = 'spatial-nback-fa-' (js/spatial-nback.js:11) به‌علاوهٔ صف معلق پل
+// کلیدهای localStorage بازی با پیشوند NS = 'spatial-nback-fa-' (js/spatial-nback.js:11) به‌علاوه صف معلق پل
 const NB_STORAGE_KEYS = ['spatial-nback-fa-fa-level', 'spatial-nback-fa-best-level', 'spatial-nback-fa-age', '__arcade_bridge_pending'];
 
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -33,7 +33,7 @@ type Diagnostics = {
   detach: () => void;
 };
 
-// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوهٔ ردیاب فراخوان‌های arcade.
+// شنونده‌ها پیش از هر goto وصل می‌شوند — الگوی tower-session.spec.ts:74-124 — به‌علاوه ردیاب فراخوان‌های arcade.
 // درخواست‌های iframe هم‌مبدا از رویدادهای سطح page عبور می‌کنند، پس ردیابی پل نیز همین‌جا کامل است.
 function attachDiagnostics(page: import('@playwright/test').Page): Diagnostics {
   const consoleErrors: string[] = [];
@@ -246,7 +246,7 @@ test.describe('حافظه مکان (spatial-nback-fa): دور مستقل، دو�
 
   // دور درون‌جلسه با سرور واقعی — آیتم اول حافظه مکان، آیتم دوم دنبال‌رو (الگوی tower-session.spec.ts:316-475):
   // دقیقاً یک POST completed در showSummary با سنجه‌های §۲ طراحی و خط خلاصه §۵.
-  test('دور درون‌جلسهٔ ن‌پشت — پل نتیجه: iframe با bridge و ai، حل بلاک یک‌پشتی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
+  test('دور درون‌جلسه ن‌پشت — پل نتیجه: iframe با bridge و ai، حل بلاک یک‌پشتی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(240_000);
     await clearNbackStorage(page);
 
@@ -317,7 +317,7 @@ test.describe('حافظه مکان (spatial-nback-fa): دور مستقل، دو�
     await expect(frame.locator('#panel-intro')).toBeVisible({ timeout: 15_000 });
     await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
 
-    // جمع‌کنندهٔ seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد
+    // جمع‌کننده seq_done در والد — پل پس از ارسال موفق completed پیام می‌دهد
     await page.evaluate(() => {
       const w = window as unknown as { __e2eSeqDone?: Array<{ type?: string; index?: number }> };
       w.__e2eSeqDone = [];
@@ -353,7 +353,7 @@ test.describe('حافظه مکان (spatial-nback-fa): دور مستقل، دو�
     expect(payload.age_years, 'درون‌جلسه بدون سن: age_years نُل است').toBeNull();
     expect(Number.isInteger(payload.duration_ms), 'duration_ms پل عدد صحیح است').toBe(true);
     expect(payload.duration_ms as number, 'duration_ms نامنفی است').toBeGreaterThanOrEqual(0);
-    expect(payload.metrics, 'سنجه‌های هشت‌گانهٔ قرارداد عیناً — بدون ستاره (§۲)').toEqual({
+    expect(payload.metrics, 'سنجه‌های هشت‌گانه قرارداد عیناً — بدون ستاره (§۲)').toEqual({
       nb_n_level: 1,
       nb_scored: NB_SCORED,
       nb_correct: NB_SCORED,
@@ -387,7 +387,7 @@ test.describe('حافظه مکان (spatial-nback-fa): دور مستقل، دو�
     expect(nbText, 'خط ن‌پشت بدون بخش ستاره است (بازی بدون ستاره)').not.toContain('ستاره‌ها');
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ حافظه مکان');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسه حافظه مکان');
     diag.detach();
   });
 });

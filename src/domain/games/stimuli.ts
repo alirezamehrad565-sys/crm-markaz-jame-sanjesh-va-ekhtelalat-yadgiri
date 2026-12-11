@@ -1,10 +1,10 @@
-// موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها به‌مثابهٔ محصول نهایی (دستور کارفرما): «تعداد کارت‌ها تو صفحه زیاد بشه؛ تو دست d2 ردیف‌های بالا پایین داریم؛ یه‌کم مراحل پیشرفته‌تر بشن».
-// نردبان تراکم موج اسکن (بازهٔ خانه‌های هر مرحله) در src/domain/games/stages.ts — SCAN_STAGE_TILE_RANGE — تک‌منبع شد:
-// s۱ برهٔ ۶..۱۲ خانه · s۲ برهٔ ۹..۱۵ · s۳ برهٔ ۱۲..۲۴ · s۴ برهٔ ۱۵..۳۰ (ستون‌های ۵–۶) · s۵ دست کامل d2.
+// موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها به‌مثابه محصول نهایی (دستور کارفرما): «تعداد کارت‌ها تو صفحه زیاد بشه؛ تو دست d2 ردیف‌های بالا پایین داریم؛ یه‌کم مراحل پیشرفته‌تر بشن».
+// نردبان تراکم موج اسکن (بازه خانه‌های هر مرحله) در src/domain/games/stages.ts — SCAN_STAGE_TILE_RANGE — تک‌منبع شد:
+// s۱ بره ۶..۱۲ خانه · s۲ بره ۹..۱۵ · s۳ بره ۱۲..۲۴ · s۴ بره ۱۵..۳۰ (ستون‌های ۵–۶) · s۵ دست کامل d2.
 // بانک فعلی swarm1@1.1.0 سقف ۱۵ خانه دارد (تولیدکننده: scripts/make-scan-seed-sql.mjs + مایگریشن ۰۱۵۸) — متراکم‌سازی بانک تا ۲۴/۳۰ خانه
 // کار موج بعدی است و اعتبارسنج همین امروز پذیرای آن است؛ قرارداد سنجه‌ها (scan_fa/scan_miss و خطوط نتیجه) عیناً حفظ شده است.
-// نمای محرک، بازخورد بازی‌محور و لینت متن بسته‌ها — از pure.ts جدا شد تا بازهٔ ۶۰۰LOC پایدار بماند.
-// قرارداد: هر چیزی که «نمایش به کودک» یا «واژهٔ ممنوع» را می‌سازد اینجاست؛ منطق امتیازدهی در pure.ts می‌ماند.
+// نمای محرک، بازخورد بازی‌محور و لینت متن بسته‌ها — از pure.ts جدا شد تا بازه ۶۰۰LOC پایدار بماند.
+// قرارداد: هر چیزی که «نمایش به کودک» یا «واژه ممنوع» را می‌سازد اینجاست؛ منطق امتیازدهی در pure.ts می‌ماند.
 import type { ItemView, MissionConfig, MissionItem, PackageBody } from './types';
 import { faDigits } from '@core/shared';
 
@@ -12,7 +12,7 @@ export const FORBIDDEN_TEXT_PATTERNS: readonly string[] = [
   'درمان شد', 'درمان می‌شود', 'قطعاً بهتر می‌شود', 'تضمین',
   'ADHD داری', 'بیش‌فعال شده‌ای', 'اوتیسم داری',
   'شکست', 'اشتباه کردی', 'باید بیشتر تلاش کنی',
-  'بهتر از دیگران', 'رتبهٔ', 'رتبه در', 'امتیاز برتر',
+  'بهتر از دیگران', 'رتبه', 'رتبه در', 'امتیاز برتر',
   'تنبل', 'کم‌هوش', 'ضعیف است',
   'سریع‌تر', 'تایمر', 'زمان تمام'
 ];
@@ -98,7 +98,7 @@ export function numlineFeedbackOf(item: MissionItem, correct: boolean, response:
   return NUMLINE_FB_NEAR;
 }
 
-export const SCAN_FB_ALL = 'همهٔ جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.';
+export const SCAN_FB_ALL = 'همه جاسوس‌ها را گرفتی! چشم‌هایت تیز بود.';
 
 export function scanMissedCsv(item: MissionItem, response: unknown): string | null {
   if (item.type !== 'scan' || !Array.isArray(item.correct)) return null;
@@ -115,7 +115,7 @@ export function lintTexts(obj: unknown, path = 'parent_copy'): string[] {
   const walk = (v: unknown, p: string): void => {
     if (typeof v === 'string') {
       for (const w of FORBIDDEN_TEXT_PATTERNS) {
-        if (v.includes(w)) violations.push(`${p}: واژهٔ ممنوع «${w}»`);
+        if (v.includes(w)) violations.push(`${p}: واژه ممنوع «${w}»`);
       }
     } else if (Array.isArray(v)) {
       v.forEach((x, i) => walk(x, `${p}[${i}]`));

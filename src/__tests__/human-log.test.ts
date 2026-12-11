@@ -33,7 +33,7 @@ describe('صفٔ رویدادهای انسانی در settings', () => {
     db.close();
   });
 
-  it('خرابی db/جدول → آرایهٔ خالی، بدون پرتاب', () => {
+  it('خرابی db/جدول → آرایه خالی، بدون پرتاب', () => {
     expect(readHumanEventsDb(null as unknown as InstanceType<typeof DatabaseSync>)).toEqual([]);
     const dir = mkdtempSync(path.join(tmpdir(), 'human-log-empty-'));
     dirs.push(dir);
@@ -61,7 +61,7 @@ describe('چرخش فایل لاگ — ~۵ مگابایت، نگه‌داری ۷
     for (let i = 0; i < LOG_KEEP_FILES + 2; i += 1) {
       writeFileSync(p, Buffer.alloc(LOG_ROTATE_BYTES + 1024, 97));
       expect(rotateFileIfNeeded(p)).toBe(true);
-      appendHumanEventLine(p, `چرخهٔ ${i}`);
+      appendHumanEventLine(p, `چرخه ${i}`);
     }
     const rotated = readdirSync(dir).filter((f) => f.startsWith('log.txt.'));
     expect(rotated.length).toBeLessThanOrEqual(LOG_KEEP_FILES - 1);
@@ -70,7 +70,7 @@ describe('چرخش فایل لاگ — ~۵ مگابایت، نگه‌داری ۷
 });
 
 describe('ریختن صف در فایل رویدادها', () => {
-  it('رویدادها یک‌بار نوشته می‌شوند — نشانهٔ موقعیت دوباره‌نویسی را می‌بندد', () => {
+  it('رویدادها یک‌بار نوشته می‌شوند — نشانه موقعیت دوباره‌نویسی را می‌بندد', () => {
     const { db, dir } = freshDb();
     const logPath = path.join(dir, 'events-fa.log');
     pushHumanEventDb(db, 'پشتیبان فایل‌سطح پایگاه گرفته شد', 'engine');

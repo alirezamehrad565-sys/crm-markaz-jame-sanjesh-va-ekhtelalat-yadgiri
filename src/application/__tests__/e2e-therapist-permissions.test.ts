@@ -16,7 +16,7 @@ const pastOnGridIso = (minutesAgo: number): string => {
   return new Date(Math.floor((Date.now() - minutesAgo * 60_000) / grid) * grid).toISOString();
 };
 
-describe('دسترسی‌های تازهٔ درمانگر', () => {
+describe('دسترسی‌های تازه درمانگر', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let ali: Api;
@@ -29,7 +29,7 @@ describe('دسترسی‌های تازهٔ درمانگر', () => {
     secretary = await asRole(A, 'secretary');
   });
 
-  it('حضور و غیاب: درمانگر روی جلسهٔ خودش ۲۰۰ می‌گیرد', async () => {
+  it('حضور و غیاب: درمانگر روی جلسه خودش ۲۰۰ می‌گیرد', async () => {
     const student = await createStudent(secretary);
     const made = await secretary.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(90), 45, [student.id]));
     expect(made.status).toBe(201);
@@ -39,7 +39,7 @@ describe('دسترسی‌های تازهٔ درمانگر', () => {
     expect(mark.status).toBe(200);
   });
 
-  it('حضور و غیاب: درمانگر روی جلسهٔ همکار ۴۰۳ می‌گیرد (مالکیت)', async () => {
+  it('حضور و غیاب: درمانگر روی جلسه همکار ۴۰۳ می‌گیرد (مالکیت)', async () => {
     const student = await createStudent(secretary);
     const made = await secretary.post('/api/appointments', apptBody(MARYAM_ID, pastOnGridIso(120), 45, [student.id]));
     expect(made.status).toBe(201);

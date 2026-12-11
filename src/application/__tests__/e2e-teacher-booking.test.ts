@@ -41,7 +41,7 @@ async function waitStatus(api: Api, studentId: string, awaiting: boolean, extra:
   return api.post(`/api/students/${studentId}/wait-status`, { awaiting, ...extra });
 }
 
-describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
+describe('فاز ۵ — گارد محدوده نوشتن نوبت', () => {
   let A: ReturnType<typeof createTestApp>;
   let ali: Api;
   let sec: Api;
@@ -152,7 +152,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
     expect(add3.status).toBe(204);
   });
 
-  it('copy-week: درمانگر فقط هفتهٔ خودش؛ بدون staff_id هم 403', async () => {
+  it('copy-week: درمانگر فقط هفته خودش؛ بدون staff_id هم 403', async () => {
     const src = '2030-01-05';
     const dst = '2030-01-12';
 
@@ -172,7 +172,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
     expect(own.status).toBe(200);
   });
 
-  it('رگرسیون ۱.۲۷.۴۸ — دوشنبه رد می‌شود (مرز هفتهٔ تقویم شنبه است؛ باگ دکمهٔ کپی)', async () => {
+  it('رگرسیون ۱.۲۷.۴۸ — دوشنبه رد می‌شود (مرز هفته تقویم شنبه است؛ باگ دکمه کپی)', async () => {
     const bad = await sec.post('/api/appointments/copy-week', {
       source_week_start: '2030-01-07',
       target_week_start: '2030-01-14',
@@ -182,7 +182,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
     expect(JSON.stringify(bad.body)).toContain('شنبه');
   });
 
-  it('undo دستهٔ کپی دیگران — درمانگر 403', async () => {
+  it('undo دسته کپی دیگران — درمانگر 403', async () => {
     const st = await createStudent(sec);
     await sec.post('/api/appointments', apptBody(MARYAM_ID, '2030-01-07T08:00:00.000Z', 45, [st.id]));
     const copy = await sec.post('/api/appointments/copy-week', {
@@ -236,7 +236,7 @@ describe('فاز ۵ — دانش‌آموزان من (my-students)', () => {
     expect(await myStudents(sec)).toEqual([]);
   });
 
-  it('بعد از intake + جلسهٔ ثابت — دانش‌آموز در لیست معلم با badge پذیرش کامل', async () => {
+  it('بعد از intake + جلسه ثابت — دانش‌آموز در لیست معلم با badge پذیرش کامل', async () => {
     const st = await createStudent(sec);
 
     expect((await myStudents(freshTher)).find((s) => s.id === st.id)).toBeUndefined();
@@ -316,7 +316,7 @@ describe('فاز ۵ — گارد ساعات کاری', () => {
   });
 });
 
-describe('گارد محدودهٔ خواندن نوبت‌ها (درمانگر فقط برنامهٔ خودش)', () => {
+describe('گارد محدوده خواندن نوبت‌ها (درمانگر فقط برنامه خودش)', () => {
   let A: ReturnType<typeof createTestApp>;
   let ali: Api;
   let sec: Api;
@@ -364,7 +364,7 @@ describe('گارد محدودهٔ خواندن نوبت‌ها (درمانگر �
     expect(apptOf(ok).id).toBe(mine.id);
   });
 
-  it('دفتر (مدیر/منشی) — GET تقویم 200 و شامل نوبت‌های همهٔ همکاران (بازگردانی )', async () => {
+  it('دفتر (مدیر/منشی) — GET تقویم 200 و شامل نوبت‌های همه همکاران (بازگردانی )', async () => {
     const mgrRes = await mgr.get('/api/appointments');
     expect(mgrRes.status).toBe(200);
     const items = (mgrRes.body as { data: ApptBody[] }).data;

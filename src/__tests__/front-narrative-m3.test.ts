@@ -46,7 +46,7 @@ describe('POLISH-3 M3 — روایت بالینی', () => {
     expect(nar).toContain("class: 'tl-item'");
     expect(nar).toContain('PATH_STATUS_BADGE');
     expect(nar).toContain('DECISION_STATUS_BADGE');
-    expect(nar).toContain('نتیجهٔ پراپ');
+    expect(nar).toContain('نتیجه پراپ');
     expect(nar).toContain('ملاک تسلط');
     expect(nar).not.toMatch(/openModal|api\.post|api\.patch|formModal/);
   });

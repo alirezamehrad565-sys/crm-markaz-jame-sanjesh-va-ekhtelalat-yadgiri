@@ -42,7 +42,7 @@ const DOSSIERS: AwItem[] = [
   { title: 'دفتر ۰۸ — هماهنگی حرکتی', file: 'd-08-hamahangi.html', hint: 'گزارش A4 برای چاپ' },
   { title: 'دفتر ۰۹ — دیرآموزی', file: 'd-09-diramuzi.html', hint: 'گزارش A4 برای چاپ' },
   { title: 'دفتر ۱۰ — مشکلات رفتاری و نافرمانی', file: 'd-10-raftari.html', hint: 'گزارش A4 برای چاپ' },
-  { title: 'دفتر ۱۱ — حافظهٔ کاری و پردازش', file: 'd-11-hafeze.html', hint: 'گزارش A4 برای چاپ' },
+  { title: 'دفتر ۱۱ — حافظه کاری و پردازش', file: 'd-11-hafeze.html', hint: 'گزارش A4 برای چاپ' },
   { title: 'دفتر ۱۲ — فقر فرصت آموزشی', file: 'd-12-faqr.html', hint: 'گزارش A4 برای چاپ' },
   { title: 'دفتر ۱۳ — افت انگیزشی و خودباوری', file: 'd-13-angize.html', hint: 'گزارش A4 برای چاپ' },
   { title: 'دفتر ۱۴ — اضطراب امتحان', file: 'd-14-emtehan.html', hint: 'گزارش A4 برای چاپ' },
@@ -73,7 +73,7 @@ export function createAwarenessBot(deps: AwBotDeps) {
           'آگاهی‌های اختلالات',
           '',
           'راهنماهای تخصصی و دفاتر آموزشی مرکز برای خانواده‌ها و معلمان — لینک هر مورد در پیام بعدی باز می‌شود.',
-          hasLinks ? '' : 'لینک‌های آنلاین فعلاً فعال نیست — نسخهٔ چاپی را از دفتر مرکز بخواهید.'
+          hasLinks ? '' : 'لینک‌های آنلاین فعلاً فعال نیست — نسخه چاپی را از دفتر مرکز بخواهید.'
         ].join('\n'),
         buttons: [
           [{ text: 'راهنمای اختلال‌ها (۹)', callbackData: 'dis:t' }],
@@ -99,7 +99,7 @@ export function createAwarenessBot(deps: AwBotDeps) {
 
       const title = section === 't' ? 'راهنمای اختلال‌ها' : 'دفاتر آموزشی A4';
       return {
-        text: `${title} — صفحهٔ ${faDigits(String(safePage))} از ${faDigits(String(totalPages))} (مجموع ${faDigits(String(items.length))}):\n\nروی هر عنوان بزنید تا توضیح و لینک بیاید.`,
+        text: `${title} — صفحه ${faDigits(String(safePage))} از ${faDigits(String(totalPages))} (مجموع ${faDigits(String(items.length))}):\n\nروی هر عنوان بزنید تا توضیح و لینک بیاید.`,
         buttons: rows
       };
     },
@@ -109,13 +109,13 @@ export function createAwarenessBot(deps: AwBotDeps) {
       const it = items[idx];
       if (!it) {
         return {
-          text: '⏳ این مورد قدیمی است — دکمهٔ «آگاهی‌های اختلالات» را دوباره بزنید.',
+          text: '⏳ این مورد قدیمی است — دکمه «آگاهی‌های اختلالات» را دوباره بزنید.',
           buttons: [[{ text: 'آگاهی‌ها', callbackData: 'dis:root' }]]
         };
       }
       const lines = [`${it.title}`, '', it.hint];
       if (hasLinks) lines.push('', `${itemUrl(section, it)}`);
-      else lines.push('', 'نسخهٔ چاپی این راهنما را از دفتر مرکز بخواهید.');
+      else lines.push('', 'نسخه چاپی این راهنما را از دفتر مرکز بخواهید.');
       return {
         text: lines.join('\n'),
         buttons: [[{ text: '↩ بازگشت', callbackData: `dis:${section}` }]]

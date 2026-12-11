@@ -14,7 +14,7 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
   const publicForm = read('src/domain/case-events/public-form.ts');
   const version = read('src/core/version.ts');
 
-  it('① دکمهٔ پیش‌نمایش در نوار کنش فرم‌ساز، پیش از دکمهٔ ذخیره', () => {
+  it('① دکمه پیش‌نمایش در نوار کنش فرم‌ساز، پیش از دکمه ذخیره', () => {
     expect(view).toContain("'پیش‌نمایش از نگاه خانواده'");
     const actionsIdx = view.indexOf('actions: [');
     const previewBtnIdx = view.indexOf('openFamilyPreview()');
@@ -41,7 +41,7 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
     expect(view).not.toContain('getToken');
   });
 
-  it('④ نقطهٔ پایانی تحلیل = خالص و بدون نوشتنی؛ توکن با verifySessionJwt + نقش مجاز', () => {
+  it('④ نقطه پایانی تحلیل = خالص و بدون نوشتنی؛ توکن با verifySessionJwt + نقش مجاز', () => {
     expect(routes).toContain("/public/case-events/preview/analyze");
     const analyzeAt = routes.indexOf("app.post('/public/case-events/preview/analyze'");
     expect(analyzeAt).toBeGreaterThan(-1);
@@ -52,19 +52,19 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
     expect(routes).toContain(".filter(([k]) => scoredKeys.has(k))");
   });
 
-  it('⑤ سقف آیتم = ۱۲۰ با ریشهٔ گزارش همکار + پیام فارسی zod', () => {
+  it('⑤ سقف آیتم = ۱۲۰ با ریشه گزارش همکار + پیام فارسی zod', () => {
     expect(pure).toContain('export const FIELDS_MAX = 120;');
     expect(pure).toMatch(/\.max\(FIELDS_MAX,/);
     expect(pure).toContain('حداکثر ${faNum(FIELDS_MAX)} آیتم در هر قالب مجاز است');
   });
 
-  it('⑥ صفحهٔ پیش‌نمایش بنر «ذخیره نمی‌شود» دارد و بخش‌بندی مشترک می‌خواند', () => {
+  it('⑥ صفحه پیش‌نمایش بنر «ذخیره نمی‌شود» دارد و بخش‌بندی مشترک می‌خواند', () => {
     expect(previewPage).toContain('هیچ پاسخی جایی ذخیره نمی‌شود');
     expect(previewPage).toContain('familySectionsOf');
     expect(previewBoot).toContain('/public/case-events/preview/analyze');
     expect(previewBoot).toContain('document.open(); document.write(html); document.close();');
     expect(previewPage).toContain('/assets/public/preview-form.js');
     expect(publicForm).toContain('export function familySectionsOf');
-    expect(version).toContain("APP_VERSION = '1.28.5'");
+    expect(version).toContain("APP_VERSION = '1.28.6'");
   });
 });

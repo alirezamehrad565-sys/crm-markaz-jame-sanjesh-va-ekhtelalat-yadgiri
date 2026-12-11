@@ -264,7 +264,7 @@ export function createExerciseSubmissionBot(deps: SubmissionBotDeps) {
           { text: truncateLabel(`${a.studentName} — ${a.exerciseTitle}`, 40), callbackData: `sub:pick:${i}` }
         ]);
         return {
-          text: 'نتیجهٔ کدام تکلیف است؟ یکی را انتخاب کنید:',
+          text: 'نتیجه کدام تکلیف است؟ یکی را انتخاب کنید:',
           buttons: rows
         };
       }

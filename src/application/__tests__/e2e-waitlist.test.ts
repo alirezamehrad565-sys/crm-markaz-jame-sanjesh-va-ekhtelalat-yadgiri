@@ -182,7 +182,7 @@ describe('فاز W — تبدیل به نوبت (اتمیک)', () => {
     sec = await asRole(A, 'secretary');
   });
 
-  it('با پروندهٔ موجود صریح → نوبت واقعی ساخته می‌شود و ورودی scheduled می‌شود', async () => {
+  it('با پرونده موجود صریح → نوبت واقعی ساخته می‌شود و ورودی scheduled می‌شود', async () => {
     const e = await createEntry(sec, { last_name: 'پرونده‌موجود' });
     const res = await sec.post(`/api/waitlist/${e.id}/schedule`, { ...scheduleBody(), student_id: STUDENT1_ID });
     expect(res.status).toBe(201);
@@ -224,7 +224,7 @@ describe('فاز W — تبدیل به نوبت (اتمیک)', () => {
     expect(JSON.stringify(res.body)).toContain('صریح');
   });
 
-  it('نوبت‌دهی دوبارهٔ ورودی نهایی‌شده — 409', async () => {
+  it('نوبت‌دهی دوباره ورودی نهایی‌شده — 409', async () => {
     const e = await createEntry(sec, { last_name: 'دوباره' });
     const r1 = await sec.post(`/api/waitlist/${e.id}/schedule`, { ...scheduleBody(), student_id: STUDENT1_ID });
     expect(r1.status).toBe(201);
@@ -232,7 +232,7 @@ describe('فاز W — تبدیل به نوبت (اتمیک)', () => {
     expect(r2.status).toBe(409);
   });
 
-  it('هم‌پوشانی نرم — 201 با warnings (همان فلسفهٔ نوبت‌های عادی)', async () => {
+  it('هم‌پوشانی نرم — 201 با warnings (همان فلسفه نوبت‌های عادی)', async () => {
     const e1 = await createEntry(sec, { last_name: 'همپوشانی‌یک' });
     const e2 = await createEntry(sec, { last_name: 'همپوشانی‌دو' });
     const r1 = await sec.post(`/api/waitlist/${e1.id}/schedule`, { ...scheduleBody(), student_id: STUDENT1_ID });
@@ -392,7 +392,7 @@ describe('فاز ۳ — هوک رد/نیامد لیست انتظار → پیگ�
 
   it('رد ورودی → پیگیری خودکار «متقاضی ردشده» با مسئول = بازیگر و مهلت پیش‌فرض', async () => {
     const e = await createEntry(sec, { first_name: 'بهاره', last_name: 'ردشدنی' });
-    const rj = await sec.post(`/api/waitlist/${e.id}/reject`, { note: 'خارج از محدودهٔ سنی' });
+    const rj = await sec.post(`/api/waitlist/${e.id}/reject`, { note: 'خارج از محدوده سنی' });
     expect(rj.status).toBe(200);
 
     const items = await followupsOf(e.id);
@@ -405,7 +405,7 @@ describe('فاز ۳ — هوک رد/نیامد لیست انتظار → پیگ�
     expect(items[0].studentId).toBeNull();
   });
 
-  it('نیامد بعد از نوبت‌دهی → پیگیری «نیامده» با اتصال به پروندهٔ متصل', async () => {
+  it('نیامد بعد از نوبت‌دهی → پیگیری «نیامده» با اتصال به پرونده متصل', async () => {
     const e = await createEntry(sec, { first_name: 'کامران', last_name: 'نیامدنی' });
     const sch = await sec.post(`/api/waitlist/${e.id}/schedule`, { ...scheduleBody(), national_id: makeNationalId() });
     expect(sch.status).toBe(201);

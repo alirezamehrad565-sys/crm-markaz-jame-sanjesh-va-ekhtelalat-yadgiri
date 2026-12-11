@@ -45,7 +45,7 @@ const core = loadCore();
 
 const sortedKeys = (value: object): string[] => Object.keys(value).sort();
 
-describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجهٔ arcade — هستهٔ خالص SchulteTableCore', () => {
+describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه arcade — هسته خالص SchulteTableCore', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون هر فیلد زمانی و فقط ASCII', () => {
     const payload = core.buildPayload({ wrongTaps: 2, ageYears: 9 });
     expect(sortedKeys(payload)).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -62,7 +62,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی پایان: ۲۵ ضربهٔ درست و ۳ خطا → score_raw دقیقاً ۸۹ و metrics قراردادی', () => {
+  test('طلایی پایان: ۲۵ ضربه درست و ۳ خطا → score_raw دقیقاً ۸۹ و metrics قراردادی', () => {
     /* correctTaps روی پایان همیشه ۲۵ است (هر عدد یک‌بار)؛ 25×100÷28 = 89.28 → 89 */
     const payload = core.buildPayload({ wrongTaps: 3, ageYears: 8 });
     expect(payload).toEqual({
@@ -76,7 +76,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
     });
   });
 
-  test('بارنامهٔ طلایی با اسکما می‌پذیرد و پس از حذف کلیدهای بیگانه فقط st_* می‌ماند', () => {
+  test('بارنامه طلایی با اسکما می‌پذیرد و پس از حذف کلیدهای بیگانه فقط st_* می‌ماند', () => {
     const payload = core.buildPayload({ wrongTaps: 3, ageYears: 8 });
     const parsed = ArcadeResultReportSchema.parse({ ...payload, duration_ms: 300000 });
     expect(parsed.game_slug).toBe('schulte-table-fa');
@@ -85,7 +85,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
     expect(parsed.metrics.passed).toBe(1);
   });
 
-  test('پایان موفق بدون سنجهٔ اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
+  test('پایان موفق بدون سنجه اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
     const payload = core.buildPayload({ wrongTaps: 1, ageYears: null });
     const incomplete = { ...payload, duration_ms: 1000, metrics: { st_wrong_taps: 1 } };
     expect(() => ArcadeResultReportSchema.parse(incomplete)).toThrow();
@@ -100,7 +100,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
     expect(() => ArcadeResultReportSchema.parse(abandoned)).not.toThrow();
   });
 
-  test('دامنهٔ اسکما: score_raw همیشه ۰ تا ۱۰۰ و خطا گیر می‌افتد در سقف ۲۰۰', () => {
+  test('دامنه اسکما: score_raw همیشه ۰ تا ۱۰۰ و خطا گیر می‌افتد در سقف ۲۰۰', () => {
     expect(core.buildPayload({ wrongTaps: 500 }).metrics.st_wrong_taps).toBe(200);
     const maxWrong = core.buildPayload({ wrongTaps: 200, ageYears: null });
     expect(maxWrong.score_raw).toBe(11);
@@ -120,7 +120,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
   });
 });
 
-describe('تختهٔ ۵×۵ — buildBoard و ثابت‌های شبکه', () => {
+describe('تخته ۵×۵ — buildBoard و ثابت‌های شبکه', () => {
   test('GRID_SIZE دقیقاً ۵ پین شده است و CELL_TOTAL برابر ۲۵', () => {
     expect(core.GRID_SIZE).toBe(5);
     expect(core.CELL_TOTAL).toBe(25);
@@ -140,7 +140,7 @@ describe('تختهٔ ۵×۵ — buildBoard و ثابت‌های شبکه', () =>
     expect(board).not.toEqual(ascending);
   });
 
-  test('دو تختهٔ پشت‌سرهم درهم‌ریخته می‌شوند — چندجموعه‌ای برابر با طول ۲۵', () => {
+  test('دو تخته پشت‌سرهم درهم‌ریخته می‌شوند — چندجموعه‌ای برابر با طول ۲۵', () => {
     const first = core.buildBoard();
     const second = core.buildBoard();
     expect(first).toHaveLength(25);
@@ -159,7 +159,7 @@ describe('دقت درصدی و صداقت بی‌تایمر', () => {
     expect(core.accuracyOf(25, 75)).toBe(25);
   });
 
-  test('صداقت بی‌تایمر: نه بهترین‌زمان، نه حلقهٔ تایمر، نه نمایش اعشاری زمان — گزارش دقیقاً یک‌بار', () => {
+  test('صداقت بی‌تایمر: نه بهترین‌زمان، نه حلقه تایمر، نه نمایش اعشاری زمان — گزارش دقیقاً یک‌بار', () => {
     expect(schulteJs).not.toContain('bestTime');
     expect(schulteJs).not.toContain('setInterval(');
     expect(schulteJs).not.toMatch(/toFixed\s*\(/);
@@ -167,7 +167,7 @@ describe('دقت درصدی و صداقت بی‌تایمر', () => {
     expect((schulteJs.match(/ArcadeBridge\.report/g) ?? [])).toHaveLength(1);
   });
 
-  test('الگوی repo: ارقام فارسی faNum، کلید سن اختصاصی، شروع پل و بارنامهٔ هستهٔ خالص', () => {
+  test('الگوی repo: ارقام فارسی faNum، کلید سن اختصاصی، شروع پل و بارنامه هسته خالص', () => {
     expect(schulteJs).toContain('var FA_DIGITS');
     expect(schulteJs).toContain('function faNum(');
     expect(schulteJs).toContain('"schulte-table-fa-age"');

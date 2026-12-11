@@ -68,8 +68,8 @@ describe('موتور جلسه — قرارداد خروجی', () => {
   });
 });
 
-describe('موتور جلسه — چرخش ماژول نسبت به جلسهٔ پیش', () => {
-  it('فعالیت‌های جلسهٔ پیش در پیش‌نویس تازه نمی‌آیند (گرم‌کردن جانشین می‌گیرد)', () => {
+describe('موتور جلسه — چرخش ماژول نسبت به جلسه پیش', () => {
+  it('فعالیت‌های جلسه پیش در پیش‌نویس تازه نمی‌آیند (گرم‌کردن جانشین می‌گیرد)', () => {
     const draft = composeSession(baseInput({
       focusKeys: ['attention'],
       arcadeRows: [row('sd-radar-fa', '2026-11-01 10:00:00')],
@@ -82,7 +82,7 @@ describe('موتور جلسه — چرخش ماژول نسبت به جلسهٔ �
     expect(refs).not.toContain('pursuit-rotor-fa');
   });
 
-  it('بی‌سرنخ جلسهٔ پیش هم پیش‌نویس کامل می‌چیند — چرخش اختیاری است', () => {
+  it('بی‌سرنخ جلسه پیش هم پیش‌نویس کامل می‌چیند — چرخش اختیاری است', () => {
     const draft = composeSession(baseInput({ focusKeys: ['attention'], arcadeRows: [row('sd-radar-fa', '2026-11-01 10:00:00')] }));
     expect(draft.inputs.last_queue_count).toBe(0);
     expect(draft.items.length).toBeGreaterThanOrEqual(3);
@@ -114,7 +114,7 @@ describe('موتور جلسه — پیوستگی پله (R8-BL) برای kindه�
     expect(kindOfPackageId('gonogo1')).toBe(null);
   });
 
-  it('نگاشت بسته→kind فقط شناسه‌های ثبت‌شدهٔ GameKind را می‌دهد', () => {
+  it('نگاشت بسته→kind فقط شناسه‌های ثبت‌شده GameKind را می‌دهد', () => {
     expect(kindOfPackageId('flanker1')).toBe('flanker');
     expect(kindOfPackageId('stroop2')).toBe('stroop');
     expect(kindOfPackageId('mathfacts1')).toBe('mathfacts');
@@ -124,7 +124,7 @@ describe('موتور جلسه — پیوستگی پله (R8-BL) برای kindه�
 });
 
 describe('موتور جلسه — اولویت هدف پرونده و باند سنی', () => {
-  it('فعالیت هم‌گروه هدف پرونده پیش از هم‌گروه بی‌هدف می‌آید — با پوشش همهٔ گروه‌ها تا neverTrained فعال نشود', () => {
+  it('فعالیت هم‌گروه هدف پرونده پیش از هم‌گروه بی‌هدف می‌آید — با پوشش همه گروه‌ها تا neverTrained فعال نشود', () => {
     const draft = composeSession(baseInput({
       focusKeys: ['memory_working'],
       arcadeRows: [
@@ -148,7 +148,7 @@ describe('موتور جلسه — اولویت هدف پرونده و باند �
     expect(mains[0].ref).toBe('sd-echo-fa');
   });
 
-  it('کودک زیر ۸ سال تمرین‌های نامناسب Under8 و بازی خارج از بازهٔ سنی را کنار می‌گذارد', () => {
+  it('کودک زیر ۸ سال تمرین‌های نامناسب Under8 و بازی خارج از بازه سنی را کنار می‌گذارد', () => {
     const draft = composeSession(baseInput({
       ageYears: 6,
       band: 'band4_6',
@@ -165,7 +165,7 @@ describe('موتور جلسه — اولویت هدف پرونده و باند �
     }
   });
 
-  it('بودجهٔ تنگ‌تر، بلوک اصلی را سبک‌تر می‌بندد ولی ساختار سه‌فازی را می‌شکند', () => {
+  it('بودجه تنگ‌تر، بلوک اصلی را سبک‌تر می‌بندد ولی ساختار سه‌فازی را می‌شکند', () => {
     const draft = composeSession(baseInput({
       focusKeys: ['memory'],
       arcadeRows: [row('sd-pairs-fa', '2026-11-01 10:00:00')],
@@ -177,7 +177,7 @@ describe('موتور جلسه — اولویت هدف پرونده و باند �
 });
 
 describe('موتور جلسه — حالت بی‌داده', () => {
-  it('بی‌سابقه و بی‌هدف: دستور باندی با پرچم fallback_used و برچسب «بر پایهٔ باند سنی»', () => {
+  it('بی‌سابقه و بی‌هدف: دستور باندی با پرچم fallback_used و برچسب «بر پایه باند سنی»', () => {
     const draft = composeSession(baseInput({ ageYears: 5, band: 'band4_6' }));
     expect(draft.fallback_used).toBe(true);
     expect(draft.items.map((i) => [i.slot, i.type, i.ref])).toEqual([
@@ -186,10 +186,10 @@ describe('موتور جلسه — حالت بی‌داده', () => {
       ['main', 'kind', 'nback'],
       ['closing', 'arcade', 'pursuit-rotor-fa']
     ]);
-    expect(draft.items.every((i) => i.reason_fa.startsWith('بر پایهٔ باند سنی'))).toBe(true);
+    expect(draft.items.every((i) => i.reason_fa.startsWith('بر پایه باند سنی'))).toBe(true);
   });
 
-  it('حالت بی‌داده با سرنخ پله، kind را روی پلهٔ ثبت‌شده می‌نشاناند', () => {
+  it('حالت بی‌داده با سرنخ پله، kind را روی پله ثبت‌شده می‌نشاناند', () => {
     const draft = composeSession(baseInput({ ageYears: 5, band: 'band4_6', kindStageHints: { nback: 's3' } }));
     const nback = draft.items.find((i) => i.ref === 'nback');
     expect(nback?.stage_id).toBe('s3');
@@ -243,11 +243,11 @@ describe('موتور جلسه — قرارداد تازگی (قفل L1، عین 
 });
 
 describe('موتور جلسه — پالایش last_queue_refs ورودی endpoint', () => {
-  it('مقدار نگه‌داشته‌شده نسخهٔ trim‌شده است تا چرخش ماژول با شناسهٔ صف هم‌خوان شود', () => {
+  it('مقدار نگه‌داشته‌شده نسخه trim‌شده است تا چرخش ماژول با شناسه صف هم‌خوان شود', () => {
     expect(sanitizeLastQueueRefs([' span ', 'nback', '  frog-memory-fa\t'])).toEqual(['span', 'nback', 'frog-memory-fa']);
   });
 
-  it('غیررشته، رشتهٔ خالی/فقط-فاصله و بلندتر از ۶۴ نویسه کنار گذاشته می‌شوند', () => {
+  it('غیررشته، رشته خالی/فقط-فاصله و بلندتر از ۶۴ نویسه کنار گذاشته می‌شوند', () => {
     expect(sanitizeLastQueueRefs([42, null, '', '   ', 'ok', 'x'.repeat(65), 'x'.repeat(64)])).toEqual(['ok', 'x'.repeat(64)]);
   });
 

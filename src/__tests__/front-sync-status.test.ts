@@ -2,7 +2,7 @@
 import { syncErrorKindView, syncStateView, clockWarningView, catchupSummaryView, versionNumbersView, versionIncompatView, reconciliationView, reconciliationDetailView, installEngineWatchdogBanner, resetEngineWatchdogBannerForTests, engineSignalView, centerSignalView, syncLagSignalView, quotaSignalView, backupSignalView, healthToneView, lanInfoView } from '../../public/assets/js/views/health-panel.js';
 
 describe('کارت وضعیت هم‌گامی پنل سلامت — نگاشت حالت به برچسب/رنگ', () => {
-  it('پنج حالت شناخته‌شدهٔ قرارداد → برچسب فارسی و کلاس رنگ درست', () => {
+  it('پنج حالت شناخته‌شده قرارداد → برچسب فارسی و کلاس رنگ درست', () => {
     expect(syncStateView('synced')).toMatchObject({ badge: 'badge--success', dot: 'dot--success', label: 'هم‌گام شد' });
     expect(syncStateView('catching_up')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'هم‌گام‌سازی جبرانی در جریان است…' });
     expect(syncStateView('offline')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'خارج از خط — ثبت‌ها محفوظ است' });
@@ -10,7 +10,7 @@ describe('کارت وضعیت هم‌گامی پنل سلامت — نگاشت �
     expect(syncStateView('idle')).toMatchObject({ badge: 'badge--neutral', dot: 'dot--neutral', label: 'در انتظار اولین هم‌گامی' });
   });
 
-  it('حالت/گونهٔ ناشناخته یا حذف‌شده → «نامشخص» بی‌کرش (درگاه شاید هنوز مستقر نباشد)', () => {
+  it('حالت/گونه ناشناخته یا حذف‌شده → «نامشخص» بی‌کرش (درگاه شاید هنوز مستقر نباشد)', () => {
     expect(syncStateView('nonsense')).toMatchObject({ badge: 'badge--neutral', label: 'وضعیت هم‌گامی نامشخص' });
     expect(syncStateView(undefined)).toMatchObject({ dot: 'dot--neutral', label: 'وضعیت هم‌گامی نامشخص' });
     expect(syncErrorKindView('network')).toBe('مشکل شبکه');
@@ -37,10 +37,10 @@ describe('موج ۱ (۱-۳) — هشدار زرد اختلاف ساعت با م�
   });
 });
 
-describe('موج ۱ (بقیهٔ ۱-۱) — خط سبز پس از جبران کامل', () => {
+describe('موج ۱ (بقیه ۱-۱) — خط سبز پس از جبران کامل', () => {
   const NOW = Date.parse('2026-11-13T10:00:00Z');
 
-  it('synced با خلاصهٔ تازهٔ دوطرفه → «هم‌گام شد؛ N رکورد رسید» (N = pulled+pushed، رقم فارسی)', () => {
+  it('synced با خلاصه تازه دوطرفه → «هم‌گام شد؛ N رکورد رسید» (N = pulled+pushed، رقم فارسی)', () => {
     const fresh = { at: '2026-11-13T09:57:00Z', pulled: 300, pushed: 500 };
     expect(catchupSummaryView('synced', fresh, NOW)).toBe('هم‌گام شد؛ ۸۰۰ رکورد رسید');
   });
@@ -54,7 +54,7 @@ describe('موج ۱ (بقیهٔ ۱-۱) — خط سبز پس از جبران کا
     expect(catchupSummaryView('synced', empty, NOW)).toBeNull();
   });
 
-  it('خارج از پنجرهٔ ۱۰دقیقه‌ای / حالت غیر synced / خلاصهٔ غایب یا خراب → null', () => {
+  it('خارج از پنجره ۱۰دقیقه‌ای / حالت غیر synced / خلاصه غایب یا خراب → null', () => {
     const old = { at: '2026-11-13T09:00:00Z', pulled: 300, pushed: 500 };
     expect(catchupSummaryView('synced', old, NOW)).toBeNull();
     const fresh = { at: '2026-11-13T09:59:00Z', pulled: 3, pushed: 4 };
@@ -77,10 +77,10 @@ describe('موج ۱ (بقیهٔ ۱-۱) — خط سبز پس از جبران کا
 });
 
 describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (یکپارچه با paused_version)', () => {
-  it('compatible=false → پیام قرمز + شماره‌های هندشیک «نسخهٔ نود X · حداقل نسخهٔ مرکز Y»', () => {
+  it('compatible=false → پیام قرمز + شماره‌های هندشیک «نسخه نود X · حداقل نسخه مرکز Y»', () => {
     expect(versionIncompatView({ client: '1.25.0', center: '1.26.2', compatible: false })).toEqual({
       message: 'نسخه ناسازگار — اول مرکز را ارتقا دهید',
-      detail: 'نسخهٔ نود 1.25.0 · حداقل نسخهٔ مرکز 1.26.2'
+      detail: 'نسخه نود 1.25.0 · حداقل نسخه مرکز 1.26.2'
     });
     expect(versionIncompatView({ compatible: false })).toEqual({
       message: 'نسخه ناسازگار — اول مرکز را ارتقا دهید',
@@ -96,12 +96,12 @@ describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (�
     expect(versionIncompatView('نسخه')).toBeNull();
   });
 
-  it('خط شماره‌های نسخه برای ردیف paused_version هم «حداقل نسخهٔ مرکز» را می‌دهد؛ بی‌عدد = null', () => {
+  it('خط شماره‌های نسخه برای ردیف paused_version هم «حداقل نسخه مرکز» را می‌دهد؛ بی‌عدد = null', () => {
     expect(versionNumbersView({ client: '1.26.0', center: '1.26.2', compatible: true })).toBe(
-      'نسخهٔ نود 1.26.0 · حداقل نسخهٔ مرکز 1.26.2'
+      'نسخه نود 1.26.0 · حداقل نسخه مرکز 1.26.2'
     );
-    expect(versionNumbersView({ client: '1.26.0' })).toBe('نسخهٔ نود 1.26.0 · حداقل نسخهٔ مرکز —');
-    expect(versionNumbersView({ center: '1.26.2' })).toBe('نسخهٔ نود — · حداقل نسخهٔ مرکز 1.26.2');
+    expect(versionNumbersView({ client: '1.26.0' })).toBe('نسخه نود 1.26.0 · حداقل نسخه مرکز —');
+    expect(versionNumbersView({ center: '1.26.2' })).toBe('نسخه نود — · حداقل نسخه مرکز 1.26.2');
     expect(versionNumbersView({})).toBeNull();
     expect(versionNumbersView({ compatible: false })).toBeNull();
     expect(versionNumbersView(null)).toBeNull();
@@ -112,9 +112,9 @@ describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (�
 describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وضعیت v3', () => {
   const NOW = Date.parse('2026-11-13T10:00:00Z');
 
-  it('ok=true و differences=0 در پنجرهٔ ۱۰دقیقه‌ای → سبز «همهٔ دامنه‌ها هم‌شمار»', () => {
+  it('ok=true و differences=0 در پنجره ۱۰دقیقه‌ای → سبز «همه دامنه‌ها هم‌شمار»', () => {
     const fresh = { at: '2026-11-13T09:58:00Z', ok: true, differences: 0, detail: null };
-    expect(reconciliationView(fresh, NOW)).toEqual({ tone: 'ok', message: 'آشتی‌ساز: همهٔ دامنه‌ها هم‌شمار' });
+    expect(reconciliationView(fresh, NOW)).toEqual({ tone: 'ok', message: 'آشتی‌ساز: همه دامنه‌ها هم‌شمار' });
     const edge = { at: '2026-11-13T09:50:00Z', ok: true, differences: 0, detail: null };
     expect(reconciliationView(edge, NOW)).toMatchObject({ tone: 'ok' });
   });
@@ -127,7 +127,7 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
     expect(reconciliationView(five, NOW)?.message).toBe('آشتی‌ساز: ناهم‌خوانی در ۵ دامنه — بررسی لازم');
   });
 
-  it('خارج از پنجرهٔ ۱۰دقیقه‌ای / ورودی غایب یا خراب → null (ردیف رندر نمی‌شود)', () => {
+  it('خارج از پنجره ۱۰دقیقه‌ای / ورودی غایب یا خراب → null (ردیف رندر نمی‌شود)', () => {
     const old = { at: '2026-11-13T09:00:00Z', ok: true, differences: 0, detail: null };
     expect(reconciliationView(old, NOW)).toBeNull();
     expect(reconciliationView(null, NOW)).toBeNull();
@@ -148,7 +148,7 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
 });
 
 
-describe('EXP-4 — بنر نگهبان موتور: بیرون پوستهٔ دسکتاپ no-op بی‌کرش', () => {
+describe('EXP-4 — بنر نگهبان موتور: بیرون پوسته دسکتاپ no-op بی‌کرش', () => {
   it('بدون کانال __TAURI__ (مرورگر/آزمون) → نصب نمی‌شود و هیچ throwی ندارد', () => {
     expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined();
     const out = installEngineWatchdogBanner();
@@ -193,7 +193,7 @@ describe('M4 — بنر Degraded: engine:degraded و engine:degraded_recovered �
 
 
 describe('موج ۴ (۴-۱) — سیگنال موتور محلی', () => {
-  it('db سالم و بدون فیلد بازی‌ها (نسخهٔ قدیمی‌تر) → سبز؛ فیلد games افزوده با گارد کامل', () => {
+  it('db سالم و بدون فیلد بازی‌ها (نسخه قدیمی‌تر) → سبز؛ فیلد games افزوده با گارد کامل', () => {
     expect(engineSignalView({ version: '1.26.3', db: { ok: true, latency_ms: 3 } })).toMatchObject({ tone: 'ok', label: 'سالم' });
     expect(engineSignalView({ version: '1.26.3', db: { ok: true }, games: { ok: true, port: 8787 } })).toMatchObject({ tone: 'ok' });
     expect(engineSignalView({ db: { ok: true }, games: { ok: false, port: 8787 } })).toMatchObject({ tone: 'warn', label: 'ناتمام — بازی‌ها' });
@@ -210,7 +210,7 @@ describe('موج ۴ (۴-۱) — سیگنال مرکز و عقب‌ماندگی �
   it('مرکز: هم‌گام با نسخه → سبز؛ خارج از خط → زرد «داده محفوظ است»؛ خطا → قرمز؛ ناسازگاری → قرمز', () => {
     const synced = { state: 'synced', version: { client: '1.26.3', center: '1.26.3', compatible: true }, last_pull_ok_at: '2026-11-14T09:58:00Z' };
     expect(centerSignalView(synced, NOW)).toMatchObject({ tone: 'ok', label: 'در دسترس' });
-    expect(centerSignalView(synced, NOW).detail).toContain('نسخهٔ مرکز 1.26.3');
+    expect(centerSignalView(synced, NOW).detail).toContain('نسخه مرکز 1.26.3');
     expect(centerSignalView({ state: 'offline' }, NOW)).toMatchObject({ tone: 'warn', label: 'قطع — داده محفوظ است' });
     expect(centerSignalView({ state: 'error', last_error: { kind: 'server', at: '2026-11-14T09:00:00Z' } }, NOW)).toMatchObject({ tone: 'error', label: 'پاسخ نمی‌دهد' });
     expect(centerSignalView({ state: 'synced', version: { client: '1.26.3', center: '1.26.0', compatible: false } }, NOW)).toMatchObject({ tone: 'error', label: 'ناسازگار نسخه' });
@@ -229,7 +229,7 @@ describe('موج ۴ (۴-۱) — سیگنال مرکز و عقب‌ماندگی �
 });
 
 describe('موج ۴ (۴-۱) — سیگنال مصرف سهمیه و پشتیبان', () => {
-  it('سهمیه با قرارداد رشتهٔ level از API مرکز — danger قرمز با توصیهٔ Workers Paid، warn زرد، سبز، خاکستری', () => {
+  it('سهمیه با قرارداد رشته level از API مرکز — danger قرمز با توصیه Workers Paid، warn زرد، سبز، خاکستری', () => {
     expect(quotaSignalView({ day: '2026-12-11', requests: 120, rows_written: 40, percent: { requests: 12, rows_written: 4, rows_read: 9 }, level: 'ok', estimated: true })).toMatchObject({ tone: 'ok', label: 'زیر سقف' });
     expect(quotaSignalView({ day: '2026-12-11', percent: { requests: 84, rows_written: 30, rows_read: 22 }, level: 'warn', estimated: true })).toMatchObject({ tone: 'warn', label: 'نزدیک سقف' });
     const danger = quotaSignalView({ day: '2026-12-11', percent: { requests: 96, rows_written: 30, rows_read: 40 }, level: 'danger', estimated: true });

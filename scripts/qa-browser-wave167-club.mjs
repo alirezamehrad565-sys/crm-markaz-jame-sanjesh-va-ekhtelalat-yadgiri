@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /*
   qa-browser-wave167-club.mjs — اثبات مرورگری «کاتالوگ باشگاه و ممیزی بازی‌به‌بازی» (موج ۱.۲۷.۱۶۷)
-  پذیرش دستورهای کارفرما روی پوستهٔ وندور:
+  پذیرش دستورهای کارفرما روی پوسته وندور:
     ۱) منوی خانه: دو کارت «چالش روزانه» (وندور: «چالش امروز #n») و «نرو اسکور» (وندور:
        «Neuro Score خود را بسنجید») پنهان‌اند؛ منو سه کارت «تمرین روزانه/باشگاه/پیشرفت» دارد؛
        گارد PROBE-GUARD پس از پنهان‌سازی با ترتیب هم‌نشانِ data-sd-menu-probe="ok" می‌گذرد.
-    ۲) صفحهٔ باشگاه: ۱۶ کارت بانک مرکز (ex-card--own) در گروه حوزهٔ خودشان تزریق شده‌اند و
-       جمع همهٔ کارت‌ها ۵۶ است (۴۰ وندور + ۱۶ مرکز)؛ توزیع هفت‌گروهی مطابق مانیفست.
-    ۳) لمس کارت بانک مرکز به /arcade/<slug>/ می‌رود (هم‌مبدأ، صفحهٔ واقعی بازی باز می‌شود).
-    ۴) معرفی خلبان: یک خط «برای دایره‌های سبز بوق بزن.» + دکمهٔ شروع primary؛ بلوک‌های
+    ۲) صفحه باشگاه: ۱۶ کارت بانک مرکز (ex-card--own) در گروه حوزه خودشان تزریق شده‌اند و
+       جمع همه کارت‌ها ۵۶ است (۴۰ وندور + ۱۶ مرکز)؛ توزیع هفت‌گروهی مطابق مانیفست.
+    ۳) لمس کارت بانک مرکز به /arcade/<slug>/ می‌رود (هم‌مبدأ، صفحه واقعی بازی باز می‌شود).
+    ۴) معرفی خلبان: یک خط «برای دایره‌های سبز بوق بزن.» + دکمه شروع primary؛ بلوک‌های
        بلند معرفی وندور پنهان‌اند.
     ۵) بافت سن ۵ سال + ?ex=binding&age=5: حالت آرام کودک (settings.relaxed=true) و پین
        سطح رنگ و شکل (levels.binding ۳→۱) با نشانه‌های data-sd-calm و data-sd-start-pin.
-  صفر خطای کنسول واقعی در همهٔ نماها. اجرا: node scripts/qa-browser-wave167-club.mjs
+  صفر خطای کنسول واقعی در همه نماها. اجرا: node scripts/qa-browser-wave167-club.mjs
 */
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
@@ -58,7 +58,7 @@ const goHomeMenu = async (page) => {
   return !!(await page.$('.content.menu'));
 };
 
-const EXPECT_DIST = { 'سرعت': 5, 'توجه': 11, 'کنترل': 6, 'حافظهٔ کاری': 5, 'حافظه': 7, 'فضایی': 4, 'استدلال': 5, 'حساب و خواندن': 6, 'هماهنگی': 7 };
+const EXPECT_DIST = { 'سرعت': 5, 'توجه': 11, 'کنترل': 6, 'حافظه کاری': 5, 'حافظه': 7, 'فضایی': 4, 'استدلال': 5, 'حساب و خواندن': 6, 'هماهنگی': 7 };
 
 try {
   const browser = await launch();
@@ -83,7 +83,7 @@ try {
   mark(menu.visible.length === 3 && menu.visible[0] === 'تمرین روزانه' && menu.visible[1] === 'باشگاه' && menu.visible[2] === 'پیشرفت',
     '۱-پ: منوی پیدایی دقیقاً سه کارت است', menu.visible.join(' | '));
 
-  /* ۲) صفحهٔ باشگاه — ۱۶ کارت بانک + جمع ۵۶ */
+  /* ۲) صفحه باشگاه — ۱۶ کارت بانک + جمع ۵۶ */
   await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.content.menu > button.menu-card')];
     const gym = cards.find((c) => c.style.display !== 'none' && (c.querySelector('b')?.textContent || '').trim() === 'باشگاه');
@@ -105,7 +105,7 @@ try {
   });
   mark(club.own === 16, '۲-الف: ۱۶ کارت بانک مرکز تزریق شده', 'own=' + club.own);
   mark(club.total === 56, '۲-ب: باشگاه اکنون ۵۶ فعالیت دارد', 'total=' + club.total);
-  mark(club.ownInGroups, '۲-پ: همهٔ کارت‌های بانک داخل گروه حوزه‌اند');
+  mark(club.ownInGroups, '۲-پ: همه کارت‌های بانک داخل گروه حوزه‌اند');
   const distOk = Object.entries(EXPECT_DIST).every(([k, v]) => club.dist[k] === v);
   mark(distOk, '۲-ت: توزیع نه‌گروهی مطابق مانیفست', JSON.stringify(club.dist));
 
@@ -153,7 +153,7 @@ try {
     };
   });
   mark(intro.h2 === 'خلبان', '۴-الف: کارت معرفی خلبان باز شد', intro.h2);
-  mark(intro.line === 'برای دایره‌های سبز بوق بزن.', '۴-ب: فقط یک خط آموزشی با عین جملهٔ فرمان', intro.line);
+  mark(intro.line === 'برای دایره‌های سبز بوق بزن.', '۴-ب: فقط یک خط آموزشی با عین جمله فرمان', intro.line);
   mark(intro.startPrimary && intro.practiceHidden, '۴-پ: شروع primary و تمرین راهنماییشده پنهان');
   mark(intro.hiddenCount >= 7, '۴-ت: بلوک‌های بلند معرفی پنهان‌اند', 'hidden=' + intro.hiddenCount);
 
@@ -194,5 +194,5 @@ try {
 }
 
 console.log(results.join('\n'));
-console.log(ok ? '\nهمهٔ پذیرش‌ها سبز — موج ۱.۲۷.۱۶۷' : '\nقرمز — موج ۱.۲۷.۱۶۷');
+console.log(ok ? '\nهمه پذیرش‌ها سبز — موج ۱.۲۷.۱۶۷' : '\nقرمز — موج ۱.۲۷.۱۶۷');
 process.exit(ok ? 0 : 1);

@@ -11,8 +11,8 @@ const ok = (m) => console.log(`  ✓ ${m}`);
 const version = readFileSync(join(root, 'src/core/version.ts'), 'utf8').match(/APP_VERSION = '([^']+)'/)?.[1];
 const bundle = readFileSync(join(root, 'worker/bundle.js'), 'utf8');
 if (!version) fail('src/core/version.ts نسخه ندارد');
-else if (bundle.includes(version)) ok(`باندل ورکر نسخهٔ ${version} را دارد`);
-else fail(`باندل ورکر نسخهٔ ${version} را ندارد — باندل کهنه است؛ هرگز بازسازی نکن، sync-artifacts-from-prod بزن`);
+else if (bundle.includes(version)) ok(`باندل ورکر نسخه ${version} را دارد`);
+else fail(`باندل ورکر نسخه ${version} را ندارد — باندل کهنه است؛ هرگز بازسازی نکن، sync-artifacts-from-prod بزن`);
 
 for (const marker of ['health/panel', 'client-errors', 'X-Request-Id']) {
   if (bundle.includes(marker)) ok(`نشانگر ${marker} در باندل هست`);
@@ -28,8 +28,8 @@ else fail(`boot ناهمگام — index.html: ${htmlBoot ?? 'هیچ'} ≠ ما�
 
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 const swV = sw.match(/VERSION\s*=\s*'v([^']+)'/)?.[1];
-if (swV === version) ok(`sw.js نسخهٔ v${version}`);
-else fail(`sw.js نسخهٔ v${swV ?? '?'} ≠ ${version}`);
+if (swV === version) ok(`sw.js نسخه v${version}`);
+else fail(`sw.js نسخه v${swV ?? '?'} ≠ ${version}`);
 
 for (const f of [manifest.boot, ...(manifest.bootImports ?? [])]) {
   if (existsSync(join(root, 'public/assets/dist', f))) ok(`dist/${f} حاضر`);

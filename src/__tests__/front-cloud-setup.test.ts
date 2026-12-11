@@ -68,7 +68,7 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
     expect(desktop.existing.defaultMinutes).toBe(10);
     expect(desktop.existing.minMinutes).toBe(1);
     expect(desktop.existing.desktopSecret).toBe(true);
-    expect(desktop.existing.secretHint).toContain('حافظهٔ امن');
+    expect(desktop.existing.secretHint).toContain('حافظه امن');
     expect(desktop.status).toMatchObject({ badge: 'badge--success', label: 'هم‌گام شد' });
     const web = cloudSetupView({ step: 'existing' });
     expect(web.existing.desktopSecret).toBe(false);
@@ -207,12 +207,12 @@ describe('cloudSecretDisplayView — رمز یک‌بارمصرف: نمایش ی
 
 describe('cloudSetupErrorView — خطای درگاه/پوسته → پیام فارسی واحد', () => {
   it('۵۰۱ در حالت وب → پیام «فقط دسکتاپ»؛ ۴۰۱/۴۰۳ → دسترسی مدیر', () => {
-    expect(cloudSetupErrorView({ status: 501, message: 'not implemented' })).toContain('فقط در نسخهٔ دسکتاپ');
+    expect(cloudSetupErrorView({ status: 501, message: 'not implemented' })).toContain('فقط در نسخه دسکتاپ');
     expect(cloudSetupErrorView({ status: 403, message: 'forbidden' })).toContain('مدیر مرکز');
     expect(cloudSetupErrorView({ status: 401 })).toContain('مدیر مرکز');
   });
 
-  it('خطای شبکه → پیام فارسی؛ پرتاب داخلی (بی‌status) → پیام خودش؛ تهی → پیام شبکهٔ ویزارد', () => {
+  it('خطای شبکه → پیام فارسی؛ پرتاب داخلی (بی‌status) → پیام خودش؛ تهی → پیام شبکه ویزارد', () => {
     expect(cloudSetupErrorView({ code: 'NETWORK', message: 'ارتباط با سرور برقرار نشد' })).toBe('ارتباط با سرور برقرار نشد');
     expect(cloudSetupErrorView(new Error('توکن تأیید نشد — دوباره بررسی کنید'))).toContain('توکن تأیید نشد');
     expect(cloudSetupErrorView({ message: '   ' })).toContain('اتصال به موتور محلی برقرار نشد');
@@ -242,7 +242,7 @@ describe('saveExistingConnection — جریان B1: ترتیب config → secret
   it('شکست invoke secret → Error فارسی + run-now هرگز فرمان نمی‌گیرد (config از قبل ذخیره بوده)', async () => {
     const { calls, deps } = makeDeps({ failInvoke: true });
     await expect(saveExistingConnection(deps, { url: 'https://markaz-x.workers.dev', secret: 'sec-1', minutes: 10, secretChannel: true }))
-      .rejects.toThrow(/پوستهٔ میز/);
+      .rejects.toThrow(/پوسته میز/);
     expect(calls[0]).toContain('POST /api/instance-sync/config');
     expect(calls[1]).toContain('invoke cloud_secret_set');
     expect(calls.some((c) => c.includes('run-now'))).toBe(false);
@@ -257,7 +257,7 @@ describe('saveExistingConnection — جریان B1: ترتیب config → secret
   });
 });
 
-describe('زنجیرهٔ A1 — verify → (انتخاب حساب) → provision', () => {
+describe('زنجیره A1 — verify → (انتخاب حساب) → provision', () => {
   it('verifyProvisionToken: {token} می‌فرستد و accounts را باز می‌کند؛ پاکت ناقص → خالی بی‌کرش', async () => {
     const { calls, deps } = makeDeps({
       postData: { '/api/instance-sync/provision/verify': { ok: true, accounts: [{ id: 'a1', name: 'حساب مرکز' }, { id: 'a2', name: 'حساب دوم' }, null] } }
@@ -288,7 +288,7 @@ describe('زنجیرهٔ A1 — verify → (انتخاب حساب) → provision
   });
 });
 
-describe('connectProvisionedWorker — پایانهٔ A1: ترتیب invoke → config → run-now', () => {
+describe('connectProvisionedWorker — پایانه A1: ترتیب invoke → config → run-now', () => {
   it('ترتیب قراردادی «ذخیره و اتصال»: رمز اول ذخیره می‌شود، بعد config و run-now', async () => {
     const { calls, deps } = makeDeps();
     const msg = await connectProvisionedWorker(deps, { workerUrl: 'https://markaz-shoba.workers.dev', authSecret: 'sec-9' });
@@ -298,10 +298,10 @@ describe('connectProvisionedWorker — پایانهٔ A1: ترتیب invoke → 
     expect(msg).toContain('اتصال ثبت شد');
   });
 
-  it('شکست ذخیرهٔ رمز → Error فارسی + هیچ POSTی (رمز یک‌بارمصرف از دست نمی‌رود — پیام راهنمای پنل سلامت)', async () => {
+  it('شکست ذخیره رمز → Error فارسی + هیچ POSTی (رمز یک‌بارمصرف از دست نمی‌رود — پیام راهنمای پنل سلامت)', async () => {
     const { calls, deps } = makeDeps({ failInvoke: true });
     await expect(connectProvisionedWorker(deps, { workerUrl: 'https://markaz-shoba.workers.dev', authSecret: 'sec-9' }))
-      .rejects.toThrow(/ذخیرهٔ رمز در پوستهٔ میز ناموفق بود/);
+      .rejects.toThrow(/ذخیره رمز در پوسته میز ناموفق بود/);
     expect(calls[0]).toContain('invoke cloud_secret_set');
     expect(calls.some((c) => c.includes('POST /api/instance-sync/config'))).toBe(false);
     expect(calls.some((c) => c.includes('run-now'))).toBe(false);
@@ -438,7 +438,7 @@ function findButton(root: FakeNode, label: string): FakeNode | null {
 }
 
 describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛ یک پیاده‌سازی، دو میزبان)', () => {
-  it('compact: بدون عنوان صفحهٔ h2 رندر می‌شود؛ سه گزینه در root دلخواه می‌نشیند و گام choice هیچ fetch نمی‌زند', () => {
+  it('compact: بدون عنوان صفحه h2 رندر می‌شود؛ سه گزینه در root دلخواه می‌نشیند و گام choice هیچ fetch نمی‌زند', () => {
     const restore = installFakeDom();
     try {
       const root = new FakeNode('div');
@@ -456,7 +456,7 @@ describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛
     } finally { restore(); }
   });
 
-  it('میزبان تمام‌صفحه (compact غایب): همان h2 صفحهٔ «پیکربندی اتصال ابری» رندر می‌شود — مسیر روتر دست‌نخورده', () => {
+  it('میزبان تمام‌صفحه (compact غایب): همان h2 صفحه «پیکربندی اتصال ابری» رندر می‌شود — مسیر روتر دست‌نخورده', () => {
     const restore = installFakeDom();
     try {
       const root = new FakeNode('div');

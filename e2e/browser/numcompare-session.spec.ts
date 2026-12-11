@@ -7,7 +7,7 @@ import { test, expect, type Page, type APIResponse } from '@playwright/test';
 // قرارداد حالت (src/domain/games/service.ts): parent_pre → child_active → child_done → parent_gate →
 // parent_post → closed. پایان جلسه خودکار نیست — موتور نشست (public/assets/play/engine/session.js:1694-1707)
 // پرده پایان با دکمه «اتمام مأموریت» می‌سازد و با کلیک، POST /finish و reload رخ می‌دهد؛ بعد از آن
-// دروازهٔ والد دوضربه‌ای (btn-gate-open → btn-gate-solve) و دو تأیید پایبندی (btn-confirm1 ×۲) طبق page-boot.js.
+// دروازه والد دوضربه‌ای (btn-gate-open → btn-gate-solve) و دو تأیید پایبندی (btn-confirm1 ×۲) طبق page-boot.js.
 //
 // ترتیب آیتم‌ها اثبات‌شده از کد است: nextItem (service.ts:1280-1296) اولین آیتمِ بی‌پاسخ در
 // mission.items.filter(itemInStageFor) را می‌دهد — یعنی ترتیب آرایه بانک. مرحله s1 برای numcompare
@@ -49,7 +49,7 @@ function truthOf(id: string): number {
 }
 
 // تمرین تعاملی kind (kinds/numcompare.js:180-199): دو قدم با نشان «قدم ۱ از ۲» و «قدم ۲ از ۲» —
-// قدم اول گلهٔ درست ۰ و قدم دوم گلهٔ درست ۱
+// قدم اول گله درست ۰ و قدم دوم گله درست ۱
 function practiceTruthOf(badge: string): number {
   if (badge.includes('۱')) return 0;
   if (badge.includes('۲')) return 1;
@@ -236,7 +236,7 @@ function authHeaders(token: string): Record<string, string> {
 
 test.describe('مقایسه گله‌ها (numcompare) — زنجیره کامل کودک روی موتور واقعی', () => {
 
-  test('پیوند مأموریت → صفحه کودک → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
+  test('پیوند مأموریت → صفحه کودک → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازه والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
     test.setTimeout(420_000);
 
     // —— ورود مدیر از رابط واقعی (قرارداد پین ورود: manager/1234)
@@ -360,7 +360,7 @@ test.describe('مقایسه گله‌ها (numcompare) — زنجیره کامل
     await expect(page.locator('.stage-done')).toContainText(`مرحله بعدی: ${NEXT_STAGE_TITLE}`);
     await expect(page.locator('.stage-done')).toContainText('مجموع ستاره‌های تو: ۳');
 
-    // —— دروازهٔ والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
+    // —— دروازه والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
     await page.locator('#btn-gate-open').click();
     await expect(page.locator('h1')).toContainText('تأیید والد', { timeout: 15_000 });
     await expect(page.locator('#btn-gate-solve')).toBeVisible();

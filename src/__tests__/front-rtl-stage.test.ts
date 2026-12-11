@@ -6,7 +6,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
 /* گیت جهت RTL درون‌صحنه — رفع «متن‌ها rtl نیستن تو بعضی از بازی‌ها و داخل گزینه‌های انتخابی»
    سه فایل: پوشش فارسی وندور Synapse-Dojo (sd-fa-font.css)، فلنکر اپ (play.css) و
-   نسخهٔ فارسی توقف-سیگنال (stop-signal.css). اهداف: پایهٔ جهت درست برای گزینه‌های
+   نسخه فارسی توقف-سیگنال (stop-signal.css). اهداف: پایه جهت درست برای گزینه‌های
    انتخابی و جعبه‌های متن فارسی داخل .stage وندور، بدون چرخاندن ترتیب فیزیکی ردیف‌های
    جهت‌دار (فلنکر و chevron توقف-سیگنال باید LTR بمانند) و بدون ست‌کردن direction:ltr
    روی خود .stage (پین LTR از آنِ وندور است و نباید بازتولید شود). */
@@ -16,7 +16,7 @@ describe('گیت RTL درون‌صحنه — پوشش sd-fa-font.css', () => {
   /* متن بدون کامنت — برای قواعد مربوط به declaration‌ها (کامنت‌ها نقل‌قول قواعد وندور را هم دارند) */
   const decls = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-  test('۱) موج «هم‌چینش» — .science-box به فهرست text-align:start پیوسته (قاعدهٔ ۱۶م وندور)', () => {
+  test('۱) موج «هم‌چینش» — .science-box به فهرست text-align:start پیوسته (قاعده ۱۶م وندور)', () => {
     const waveStart = css.indexOf('موج «هم‌چینش»');
     expect(waveStart).toBeGreaterThan(-1);
     const waveEnd = css.indexOf('/* ----------', waveStart);
@@ -25,22 +25,22 @@ describe('گیت RTL درون‌صحنه — پوشش sd-fa-font.css', () => {
     expect(wave).toMatch(/text-align:\s*start/);
   });
 
-  test('۲) موج «جهت درون‌صحنه» — گروه :is پایهٔ راست‌به‌چپ با کلاس‌های شاخص', () => {
+  test('۲) موج «جهت درون‌صحنه» — گروه :is پایه راست‌به‌چپ با کلاس‌های شاخص', () => {
     expect(css).toMatch(/موج «جهت درون‌صحنه»/);
     const iso = css.match(/html\[dir="rtl"\] \.stage :is\(([^)]*)\)\s*\{[^}]*direction:\s*rtl/);
-    expect(iso, 'قاعدهٔ :is با direction: rtl یافت نشد').toBeTruthy();
+    expect(iso, 'قاعده :is با direction: rtl یافت نشد').toBeTruthy();
     const args = iso![1];
     for (const cls of ['.story-opt', '.glance-choice', '.dots-btn', '.game2048-pill', '.science-box']) {
       expect(args).toContain(cls);
     }
   });
 
-  test('۲-الف) موج ۱.۲۷.۱۶۹ — سه راهنمای div دستهٔ «مهار پاسخ و تداخل» در گروه :is اند', () => {
+  test('۲-الف) موج ۱.۲۷.۱۶۹ — سه راهنمای div دسته «مهار پاسخ و تداخل» در گروه :is اند', () => {
     const iso = css.match(/html\[dir="rtl"\] \.stage :is\(([^)]*)\)\s*\{[^}]*direction:\s*rtl/);
-    expect(iso, 'قاعدهٔ :is با direction: rtl یافت نشد').toBeTruthy();
+    expect(iso, 'قاعده :is با direction: rtl یافت نشد').toBeTruthy();
     const args = iso![1];
     /* هر سه راهنمای متنی وندور که div هستند و از پین p/h2/h3 وندور نجات نمی‌یابند؛
-       اثبات زندهٔ مرورگر در qa-browser-wave169: dir=rtl پس از تزریق روی هر سه. */
+       اثبات زنده مرورگر در qa-browser-wave169: dir=rtl پس از تزریق روی هر سه. */
     for (const cls of ['.flanker-hint', '.gonogo-hint', '.msit-hint']) {
       expect(args).toContain(cls);
     }
@@ -77,7 +77,7 @@ describe('گیت RTL درون‌صحنه — فلنکر اپ (play.css)', () => 
     );
   });
 
-  test('خودِ نگه‌دارندهٔ ردیف گزینه‌ها همچنان direction: ltr دارد (هم‌ترازی با معنای فلش‌ها)', () => {
+  test('خودِ نگه‌دارنده ردیف گزینه‌ها همچنان direction: ltr دارد (هم‌ترازی با معنای فلش‌ها)', () => {
     const blocks = [...css.matchAll(/(?:^|[^\w-])\.play-flanker__answers\s*\{([^}]*)\}/g)].map((m) => m[1]);
     expect(blocks.length).toBeGreaterThan(0);
     expect(blocks.some((b) => /direction:\s*ltr/.test(b))).toBe(true);
@@ -85,7 +85,7 @@ describe('گیت RTL درون‌صحنه — فلنکر اپ (play.css)', () => 
   });
 });
 
-describe('سلامت ساختاری دو شیوه‌نامهٔ ویرایش‌شده', () => {
+describe('سلامت ساختاری دو شیوه‌نامه ویرایش‌شده', () => {
   const files = [
     'public/play/sd/assets/sd-fa-font.css',
     'public/assets/play/play.css',

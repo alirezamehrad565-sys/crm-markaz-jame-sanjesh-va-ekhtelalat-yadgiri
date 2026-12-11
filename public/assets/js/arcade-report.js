@@ -1,7 +1,7 @@
 /*
   arcade-report.js — آمار توصیفی تمرین‌های مستقل (آرکید و باشگاه سیناپس‌دوجو) برای پنل گزارش درمانگر
   ماژول خالص و بدون DOM (الگوی arcade-lines.js) تا در Vitest محیط Node هم ایمپورت شود؛
-  مصرف‌کنندهٔ مرورگری: games-console.js (پنل «گزارش» میز بازی‌ها، بخش «تمرین‌های باشگاه و آرکید»).
+  مصرف‌کننده مرورگری: games-console.js (پنل «گزارش» میز بازی‌ها، بخش «تمرین‌های باشگاه و آرکید»).
   مرز گزارش — قرارداد ثابت: فقط داده و آمار توصیفی و پرچم کیفیت؛ هیچ تفسیر بالینی خودکاری انجام
   نمی‌شود؛ تفسیر با درمانگر است. روند فقط توصیف جهت تغییر عدد است: بدون آستانه، بدون رنگ خوب/بد.
   ورودی: ردیف‌های خام GET /api/games/children/:childId/arcade-results (نزولی بر created_at، سقف ۵۰).
@@ -23,7 +23,7 @@ const ARCADE_NAME_FA = {
   /* موج ۱.۲۷.۱۷۶ — ترمز/بساط بازار/ماهی درخشان/نگاه پیرامون بازنشسته شدند؛ عنوان قدیمی نتایج می‌ماند */
   'stop-signal-fa': 'ترمز (بازنشسته)',
   'memory-match-fa': 'جفت‌یاب چهره‌ها',
-  'spatial-nback-fa': 'حافظهٔ مکان',
+  'spatial-nback-fa': 'حافظه مکان',
   'tower-fa': 'برج برنامه‌ریزی',
   'trail-fa': 'مسیر پیوند',
   'tangram-fa': 'تنگرام',
@@ -43,12 +43,12 @@ const ARCADE_NAME_FA = {
   'sd-radar-fa': 'رادار',
   'sd-digits-fa': 'رقم‌های آخر',
   'sd-echo-fa': 'پژواک مکان',
-  'sd-grid-fa': 'شبکهٔ نور',
+  'sd-grid-fa': 'شبکه نور',
   'sd-span-fa': 'فراخنای ارقام',
   'sd-memoria-fa': 'کارت‌های حافظه',
   'sd-pairs-fa': 'جفت‌ها',
-  'sd-stories-fa': 'حافظهٔ داستان',
-  'sd-vault-fa': 'گنجینهٔ واژه‌ها',
+  'sd-stories-fa': 'حافظه داستان',
+  'sd-vault-fa': 'گنجینه واژه‌ها',
   'sd-clash-fa': 'تداخل رنگ‌ها',
   'sd-sorting-fa': 'دسته‌بندی کارت‌ها',
   'sd-switch-fa': 'تغییر قانون',
@@ -67,18 +67,18 @@ const ARCADE_NAME_FA = {
   'sd-math-fa': 'حساب سریع',
   'sd-reading-fa': 'تندخوانی',
   'sd-crossMove-fa': 'حرکات ضربدری',
-  'sd-dualTask-fa': 'تکلیف دوگانهٔ دوطرفه',
+  'sd-dualTask-fa': 'تکلیف دوگانه دوطرفه',
   'sd-rhythm-fa': 'ریتم دوطرفه',
   'sd-swipePattern-fa': 'کشیدن دوطرفه',
-  'sd-tapSeq-fa': 'ضربهٔ دوطرفه',
-  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
+  'sd-tapSeq-fa': 'ضربه دوطرفه',
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه */
   'schulte-table-fa': 'جدول شولته',
-  'rotating-schulte-fa': 'شولتهٔ چرخان',
+  'rotating-schulte-fa': 'شولته چرخان',
   'baby-animal-fa': 'جفت‌یابی بچه‌جانوران',
   'fish-trace-fa': 'ردیابی ماهی درخشان (بازنشسته)',
   'frog-memory-fa': 'پرش قورباغه',
-  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون (بازنشسته)',
-  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  'peripheral-speed-fa': 'نگاه مرکز، نشانه پیرامون (بازنشسته)',
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی */
   'counting-boxes-fa': 'شمارش مکعب‌ها',
   'challenge-10-seconds-fa': 'توقف در ده ثانیه'
 };
@@ -106,7 +106,7 @@ function slugOf(row) {
   return typeof row?.game_slug === 'string' && row.game_slug !== '' ? row.game_slug : null;
 }
 
-/* ردهٔ هر ردیف از همان قرارداد arcadeLineOf: done / abandoned / idle */
+/* رده هر ردیف از همان قرارداد arcadeLineOf: done / abandoned / idle */
 function rowKind(row) {
   return arcadeLineOf(row.end_state, row.metrics_json).kind;
 }
@@ -115,10 +115,10 @@ function ascByCreatedAt(rows) {
   return rows.slice().sort((a, b) => String(a?.created_at ?? '').localeCompare(String(b?.created_at ?? '')));
 }
 
-/* ---------- گروه‌بندی بر پایهٔ اسلاگ ---------- */
+/* ---------- گروه‌بندی بر پایه اسلاگ ---------- */
 
 /**
- * خلاصهٔ هر تمرین: شمارش جلسات، کامل/ناتمام/بی‌نتیجه، آخرین اجرا و خط توصیفی آخرین سنجه.
+ * خلاصه هر تمرین: شمارش جلسات، کامل/ناتمام/بی‌نتیجه، آخرین اجرا و خط توصیفی آخرین سنجه.
  * «کامل» = پایان موفق با معیار؛ «ناتمام» = رهاشده؛ «بی‌نتیجه» = پایان بدون معیار ثبت‌شده.
  * ترتیب خروجی: تازه‌ترین فعالیت اول (هم‌راستا با جدول پنل).
  * lastMetricFa خطِ «آخرین سنجه» از تازه‌ترین اجرای کامل است (قطعه‌های arcadeLineOf با « · »).
@@ -157,35 +157,35 @@ export function arcadePerSlugSummary(rows) {
 
 /* ---------- روند توصیفی سنجه‌های عددی ---------- */
 
-/* سنجه‌هایی که روندشان معنادار است؛ برای هر تمرین نخستین سنجهٔ این فهرست که در دو اجرای کامل
+/* سنجه‌هایی که روندشان معنادار است؛ برای هر تمرین نخستین سنجه این فهرست که در دو اجرای کامل
    مقدار عددی معتبر داشته باشد انتخاب می‌شود:
-   - srt_median_ms و ssrt_ms: میلی‌ثانیه، سنجهٔ سرعت (عدد کوچک‌تر = نمایش روان‌تر؛ بدون آستانه و بدون رنگ)
+   - srt_median_ms و ssrt_ms: میلی‌ثانیه، سنجه سرعت (عدد کوچک‌تر = نمایش روان‌تر؛ بدون آستانه و بدون رنگ)
    - vg_inhib_rate و nb_accuracy و pr_on_target_mean و pb_accuracy و tt_accuracy: کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود
    - sd_level: سطح تمرین‌های باشگاه سیناپس‌دوجو
    برچسب فارسی هر سنجه در ARCADE_TREND_METRIC_LABELS — هم‌واژه با گزارش سرور (میر پین‌شده). */
 export const ARCADE_TREND_METRICS = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct', 'c10_error_ms'];
 
 export const ARCADE_TREND_METRIC_LABELS = {
-  srt_median_ms: 'میانهٔ زمان واکنش (RT)',
+  srt_median_ms: 'میانه زمان واکنش (RT)',
   vg_inhib_rate: 'نرخ مهار پاسخ نادرست',
   nb_accuracy: 'دقت ان‌بک',
   sd_level: 'سطح تمرین باشگاه',
   ssrt_ms: 'زمان ایست پاسخ (SSRT)',
   tr_wrong_taps: 'خطای لمس نادرست مسیر',
-  pr_on_target_mean: 'میانهٔ ماندن روی هدف',
+  pr_on_target_mean: 'میانه ماندن روی هدف',
   pb_accuracy: 'دقت پیش‌گویی مسیر',
   tt_accuracy: 'دقت رساندن قطار',
   bm_moves: 'شمار حرکت جفت‌یابی',
   ft_hits: 'ماهی هدف پیدا شده',
-  fg_top_level: 'بالاترین مرحلهٔ پرش قورباغه',
+  fg_top_level: 'بالاترین مرحله پرش قورباغه',
   ps_both_correct: 'آزمود کامل مرکز و پیرامون',
   cb_correct: 'پاسخ درست شمارش مکعب‌ها',
   c10_error_ms: 'خطای زمان در توقف ده ثانیه'
 };
 
-/** برچسب فارسی سنجهٔ روند — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
+/** برچسب فارسی سنجه روند — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
 export function arcadeTrendMetricLabelFa(metric) {
-  return ARCADE_TREND_METRIC_LABELS[metric] ?? 'سنجهٔ جانبی';
+  return ARCADE_TREND_METRIC_LABELS[metric] ?? 'سنجه جانبی';
 }
 
 /**
@@ -251,8 +251,8 @@ function stableLevelOf(metric, values) {
   return best;
 }
 
-/** خط پایهٔ فردی درون‌تمرین (مدل §۶ سند نردبان): پایه = نخستین اجرای کاملِ حامل سنجه؛
- *  تغییر نسبت به پایه؛ SD با ≥۳ اجرا؛ پلهٔ پایدار برای سنجه‌های پله‌محور. نمونهٔ کم بی‌عدد می‌ماند. */
+/** خط پایه فردی درون‌تمرین (مدل §۶ سند نردبان): پایه = نخستین اجرای کاملِ حامل سنجه؛
+ *  تغییر نسبت به پایه؛ SD با ≥۳ اجرا؛ پله پایدار برای سنجه‌های پله‌محور. نمونه کم بی‌عدد می‌ماند. */
 export function arcadeBaselineFa(trend) {
   if (!trend) return 'نمونه کم — پایه ثبت نشد';
   const change = Math.round((trend.last - trend.first) * 100) / 100;
@@ -275,7 +275,7 @@ export function arcadeRowTimeGateFa(row) {
   return '—';
 }
 
-/** بافت اجرا (موج ۱.۲۷.۱۷۷): نسخهٔ سنجه، نسخهٔ پروتکل باشگاه، سن ثبت‌شده و حالت آرام ×۱٫۴. */
+/** بافت اجرا (موج ۱.۲۷.۱۷۷): نسخه سنجه، نسخه پروتکل باشگاه، سن ثبت‌شده و حالت آرام ×۱٫۴. */
 export function arcadeRowContextFa(row) {
   const m = metricsOf(row?.metrics_json);
   const version = typeof row?.metrics_version === 'string' && row.metrics_version !== '' ? row.metrics_version : '?';
@@ -300,9 +300,9 @@ export const ARCADE_DOMAIN_TITLES = {
   general: 'عمومی'
 };
 
-/** مقدار سنجه در جملهٔ روند؛ واحد از خود سنجه می‌آید — بدون قضاوت
+/** مقدار سنجه در جمله روند؛ واحد از خود سنجه می‌آید — بدون قضاوت
     (هم‌واژه با arcadeTrendValueFa سرور در report.ts: pr_on_target_mean عدد ۰ تا ۱۰۰ است
-    و شمار لمس نادرست با واژهٔ «شمار» می‌آید) */
+    و شمار لمس نادرست با واژه «شمار» می‌آید) */
 export function arcadeTrendValueFa(metric, v) {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
   if (metric === 'srt_median_ms' || metric === 'ssrt_ms' || metric === 'c10_error_ms') return `${fa(Math.round(n))} میلی‌ثانیه`;
@@ -314,7 +314,7 @@ export function arcadeTrendValueFa(metric, v) {
   return fa(Math.round(n));
 }
 
-/** جملهٔ خنثای روند: «از X به Y در n جلسه» */
+/** جمله خنثای روند: «از X به Y در n جلسه» */
 export function arcadeTrendFa(trend) {
   if (!trend) return '';
   return `از ${arcadeTrendValueFa(trend.metric, trend.first)} به ${arcadeTrendValueFa(trend.metric, trend.last)} در ${fa(trend.sessions)} جلسه`;

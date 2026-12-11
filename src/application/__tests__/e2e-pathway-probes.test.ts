@@ -65,13 +65,13 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(created.status).toBe(201);
     pathId = dataOf<{ id: string }>(created).id;
 
-    const ses = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۱ — پراپ خواندن' });
+    const ses = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسه ۱ — پراپ خواندن' });
     expect(ses.status).toBe(201);
   });
 
   it('ثبت پراپ → ۲۰۱ با اسنپ‌شات هدف و واحد و ردیف ممیزی probe_add', async () => {
     const res = await ali.post(`/api/clinical-paths/${pathId}/probes`, {
-      metric: 'واژهٔ درست در دقیقه',
+      metric: 'واژه درست در دقیقه',
       value: 60,
       unit: 'واژه/دقیقه',
       taken_at: '2025-01-06T09:00:00.000Z',
@@ -82,7 +82,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const probe = dataOf<ProbeBody>(res);
     expect(probe.pathwayId).toBe(pathId);
     expect(probe.targetKey).toBe('dyslexia');
-    expect(probe.metric).toBe('واژهٔ درست در دقیقه');
+    expect(probe.metric).toBe('واژه درست در دقیقه');
     expect(probe.value).toBe(60);
     expect(probe.unit).toBe('واژه/دقیقه');
     expect(probe.takenAt).toBe('2025-01-06T09:00:00.000Z');
@@ -102,7 +102,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     ];
     for (const m of more) {
       const r = await ali.post(`/api/clinical-paths/${pathId}/probes`, {
-        metric: 'واژهٔ درست در دقیقه',
+        metric: 'واژه درست در دقیقه',
         value: m.value,
         unit: 'واژه/دقیقه',
         taken_at: m.taken_at
@@ -116,7 +116,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(list.total).toBe(3);
     expect(list.metrics).toHaveLength(1);
     const s = list.metrics[0];
-    expect(s.metric).toBe('واژهٔ درست در دقیقه');
+    expect(s.metric).toBe('واژه درست در دقیقه');
     expect(s.unit).toBe('واژه/دقیقه');
     expect(s.count).toBe(3);
     expect(s.points.map((p) => p.value)).toEqual([60, 70, 82]);
@@ -128,7 +128,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(s.mastery.achieved).toBe(false);
   });
 
-  it('ملاک تسلط: ۸۰/۸۴ تأیید می‌شود ولی ۸۲/۷۰ دنبالهٔ انتهایی ندارد؛ آستانهٔ ۶۰ داوری را عوض می‌کند', async () => {
+  it('ملاک تسلط: ۸۰/۸۴ تأیید می‌شود ولی ۸۲/۷۰ دنباله انتهایی ندارد؛ آستانه ۶۰ داوری را عوض می‌کند', async () => {
     await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'آگاهی واجی', value: 80, unit: '٪', taken_at: '2025-02-03T09:00:00.000Z' });
     const r2 = await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'آگاهی واجی', value: 84, unit: '٪', taken_at: '2025-02-10T09:00:00.000Z' });
     const awareness82 = dataOf<ProbeBody>(r2).id;
@@ -159,9 +159,9 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(awareness82).toBeDefined();
   });
 
-  it('فیلتر metric: سنجهٔ ناشناخته → ۲۰۰ خالی؛ سنجهٔ شناخته → فقط همان سری', async () => {
+  it('فیلتر metric: سنجه ناشناخته → ۲۰۰ خالی؛ سنجه شناخته → فقط همان سری', async () => {
     const unknown = dataOf<{ metrics: SeriesBody[]; total: number }>(
-      await mgr.get(`/api/clinical-paths/${pathId}/probes?metric=${encodeURIComponent('سنجهٔ موهوم')}`)
+      await mgr.get(`/api/clinical-paths/${pathId}/probes?metric=${encodeURIComponent('سنجه موهوم')}`)
     );
     expect(unknown.total).toBe(0);
     expect(unknown.metrics).toEqual([]);
@@ -176,13 +176,13 @@ describe('پراپ‌های پیشروی مسیر', () => {
 
   it('دسترسی: منشی می‌خواند ولی ثبت/اصلاح نمی‌کند؛ بدون توکن ۴۰۱؛ مسیر ناموجود ۴۰۴', async () => {
     expect((await sec.get(`/api/clinical-paths/${pathId}/probes`)).status).toBe(200);
-    expect((await sec.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ منشی', value: 10 })).status).toBe(403);
+    expect((await sec.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه منشی', value: 10 })).status).toBe(403);
     expect((await sec.patch(`/api/clinical-paths/${pathId}/probes/${probeIds[0]}`, { value: 99 })).status).toBe(403);
     expect((await new Api(A).get(`/api/clinical-paths/${pathId}/probes`)).status).toBe(401);
     expect((await mgr.get('/api/clinical-paths/00000000-0000-4000-8000-ffffffffffff/probes')).status).toBe(404);
   });
 
-  it('اصلاح پراپ: نمرهٔ تصحیح‌شده در سری می‌نشیند؛ پراپ/مسیر ناموجود ۴۰۴؛ کلید غایب دست‌نخورده', async () => {
+  it('اصلاح پراپ: نمره تصحیح‌شده در سری می‌نشیند؛ پراپ/مسیر ناموجود ۴۰۴؛ کلید غایب دست‌نخورده', async () => {
     const fixed = await ali.patch(`/api/clinical-paths/${pathId}/probes/${probeIds[2]}`, { value: 85 });
     expect(fixed.status).toBe(200);
     const body = dataOf<ProbeBody>(fixed);
@@ -191,7 +191,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(body.note).toBeNull();
 
     const list = dataOf<{ metrics: SeriesBody[] }>(await mgr.get(`/api/clinical-paths/${pathId}/probes`));
-    const wpm = list.metrics.find((m) => m.metric === 'واژهٔ درست در دقیقه')!;
+    const wpm = list.metrics.find((m) => m.metric === 'واژه درست در دقیقه')!;
     expect(wpm.latestValue).toBe(85);
     expect(wpm.points[wpm.points.length - 1].value).toBe(85);
     expect(wpm.mastery.achieved).toBe(false);
@@ -201,17 +201,17 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect((await ali.patch(`/api/clinical-paths/00000000-0000-4000-8000-ffffffffffff/probes/${probeIds[2]}`, { value: 1 })).status).toBe(404);
   });
 
-  it('بدنهٔ نامعتبر → ۴۰۰: سنجهٔ کوتاه، مقدار منفی، مهر بی‌آفست', async () => {
+  it('بدنه نامعتبر → ۴۰۰: سنجه کوتاه، مقدار منفی، مهر بی‌آفست', async () => {
     expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'و', value: 10 })).status).toBe(400);
-    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ سالم', value: -5 })).status).toBe(400);
-    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ سالم', value: 10, taken_at: '1404/05/01' })).status).toBe(400);
-    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ سالم', value: 10, taken_at: '2025-01-01' })).status).toBe(400);
-    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ سالم', value: 20000 })).status).toBe(400);
-    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجهٔ سالم', value: 10, session_id: '00000000-0000-4000-8000-ffffffffffff' })).status).toBe(404);
+    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه سالم', value: -5 })).status).toBe(400);
+    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه سالم', value: 10, taken_at: '1404/05/01' })).status).toBe(400);
+    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه سالم', value: 10, taken_at: '2025-01-01' })).status).toBe(400);
+    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه سالم', value: 20000 })).status).toBe(400);
+    expect((await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'سنجه سالم', value: 10, session_id: '00000000-0000-4000-8000-ffffffffffff' })).status).toBe(404);
   });
 
   it('اتصال به جلسه: پراپ جلسه‌دار sessionId دارد؛ حذف جلسه پراپ را زنده نگه می‌دارد (SET NULL)', async () => {
-    const ses = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ موقت پراپ' });
+    const ses = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسه موقت پراپ' });
     expect(ses.status).toBe(201);
     const sessionId = dataOf<{ id: string }>(ses).id;
     const linked = await ali.post(`/api/clinical-paths/${pathId}/probes`, {
@@ -242,11 +242,11 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const p2Id = dataOf<{ id: string }>(p2).id;
     const reject = await ali.post(`/api/clinical-paths/${p2Id}/decision`, { action: 'reject', note: 'فرضیه رد شد' });
     expect(reject.status).toBe(200);
-    const closed = await ali.post(`/api/clinical-paths/${p2Id}/probes`, { metric: 'واژهٔ درست در دقیقه', value: 50 });
+    const closed = await ali.post(`/api/clinical-paths/${p2Id}/probes`, { metric: 'واژه درست در دقیقه', value: 50 });
     expect(closed.status).toBe(409);
   });
 
-  it('فهرست مسیرها بج probeSummary را دارد: شمارش + سنجهٔ تسلط‌یافته', async () => {
+  it('فهرست مسیرها بج probeSummary را دارد: شمارش + سنجه تسلط‌یافته', async () => {
     const paths = dataOf<PathBody[]>(await mgr.get(`/api/students/${studentId}/clinical-paths`));
     const mine = paths.find((p) => p.id === pathId)!;
     expect(mine.probeSummary).not.toBeNull();

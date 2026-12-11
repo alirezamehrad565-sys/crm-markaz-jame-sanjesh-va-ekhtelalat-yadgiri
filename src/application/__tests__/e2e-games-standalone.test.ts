@@ -35,8 +35,8 @@ function g1PackageBody() {
   };
 }
 
-describe('بستهٔ مستقل بازی‌ها — createGamesApp (۱.۲۵.۷۵)', () => {
-  test('/health — سلامت ماژول با نشان games و نسخهٔ هم‌گام', async () => {
+describe('بسته مستقل بازی‌ها — createGamesApp (۱.۲۵.۷۵)', () => {
+  test('/health — سلامت ماژول با نشان games و نسخه هم‌گام', async () => {
     A = createTestGamesApp();
     const res = await new Api(A).get('/health');
     expect(res.status).toBe(200);
@@ -47,7 +47,7 @@ describe('بستهٔ مستقل بازی‌ها — createGamesApp (۱.۲۵.۷۵
     expect(body.version).toBe(APP_VERSION);
   });
 
-  test('بدون احراز: API پرسنلی بسته است؛ زنجیرهٔ عمومی §۵ با توکن نامعتبر کم‌دست رد می‌شود', async () => {
+  test('بدون احراز: API پرسنلی بسته است؛ زنجیره عمومی §۵ با توکن نامعتبر کم‌دست رد می‌شود', async () => {
     const anon = new Api(A);
     expect((await anon.get('/api/games/packages')).status).toBe(401);
     expect((await anon.get('/api/m/does-not-exist/next-item')).status).toBe(404);

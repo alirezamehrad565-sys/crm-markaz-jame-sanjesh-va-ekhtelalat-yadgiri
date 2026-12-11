@@ -26,7 +26,7 @@ function rateKpi(label, value, sub) {
 function sectionTitle(iconName, text, linkTo = null) {
   return el('div', { class: 'card__head', style: { marginTop: 'var(--sp-5)', alignItems: 'center' } },
     el('div', { class: 'card__title' }, icon(iconName, 16), text),
-    linkTo ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهدهٔ جزئیات', icon('chevL', 13)) : null);
+    linkTo ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهده جزئیات', icon('chevL', 13)) : null);
 }
 
 function kindBadge(label, agg) {
@@ -38,14 +38,14 @@ function kindBadge(label, agg) {
 
 export async function renderCenterKpi(container, opts = {}) {
   const showPrint = opts.embedded !== true;
-  container.replaceChildren(loadingState('در حال محاسبهٔ شاخص‌ها…'));
+  container.replaceChildren(loadingState('در حال محاسبه شاخص‌ها…'));
 
   let days = 30;
   let data = null;
 
   const windowSel = el('select', {
     class: 'select',
-    'aria-label': 'بازهٔ شاخص‌ها',
+    'aria-label': 'بازه شاخص‌ها',
     onchange: () => { days = Number(windowSel.value) || 30; load(); }
   }, WINDOWS.map((w) => el('option', { value: String(w.days) }, w.label)));
 
@@ -53,11 +53,11 @@ export async function renderCenterKpi(container, opts = {}) {
     container.replaceChildren(
       el('div', { class: 'toolbar' },
         windowSel,
-        el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, 'بازهٔ تهران‌محور'),
+        el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, 'بازه تهران‌محور'),
         el('div', { class: 'spacer' }),
         showPrint ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
       ),
-      loadingState('در حال محاسبهٔ شاخص‌ها…')
+      loadingState('در حال محاسبه شاخص‌ها…')
     );
     try {
       const res = await api.get(`/api/kpi/summary${qs({ days: String(days) })}`);
@@ -83,7 +83,7 @@ export async function renderCenterKpi(container, opts = {}) {
     container.replaceChildren(
       el('div', { class: 'toolbar' },
         windowSel,
-        el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, range || 'بازهٔ تهران‌محور'),
+        el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, range || 'بازه تهران‌محور'),
         el('div', { class: 'spacer' }),
         showPrint ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
       ),
@@ -94,15 +94,15 @@ export async function renderCenterKpi(container, opts = {}) {
         rateKpi('نرخ لغو', a.cancel_rate, 'لغوشده از کل نوبت‌های پنجره'),
         rateKpi('نرخ جا نیفتادن', a.absent_rate, 'غیبت از حاضری قطعی‌شده'),
         kpi('تأخیر ثبت حضور', num(a.pending_overdue), 'نوبت‌های گذشته بدون وضعیت', (a.pending_overdue ?? 0) > 0 ? 'accent' : 'neutral'),
-        rateKpi('پُر بودن ظرفیت', a.fill_rate, `نوبت‌بستهٔ ${num(a.booked_minutes)} دقیقه از ظرفیت ${num(a.capacity_minutes)} دقیقه`),
+        rateKpi('پُر بودن ظرفیت', a.fill_rate, `نوبت‌بسته ${num(a.booked_minutes)} دقیقه از ظرفیت ${num(a.capacity_minutes)} دقیقه`),
         kpi('دانش‌آموز تحت خدمت', num(a.students_served), 'یکتا در پنجره', 'accent')
       ),
 
       sectionTitle('clipboard', 'کیفیت مداخله', '#/treatment-plans'),
       el('div', { class: 'kpi-grid' },
-        kpi('جلسات انجام‌شدهٔ طرح درمان', num(iv.pathway_sessions_done), `رهاشده ${num(iv.pathway_sessions_skipped)}`, 'primary'),
+        kpi('جلسات انجام‌شده طرح درمان', num(iv.pathway_sessions_done), `رهاشده ${num(iv.pathway_sessions_skipped)}`, 'primary'),
         rateKpi('نرخ تکمیل جلسات', iv.session_completion_rate, 'انجام‌شده از انجام‌شده + رهاشده'),
-        kpi('وفاداری اجرا', num(iv.fidelity_full) + '/' + num(iv.fidelity_checked), 'چک‌لیست سه‌گانهٔ کامل از پرشده‌ها', (iv.fidelity_checked ?? 0) > 0 && (iv.fidelity_full ?? 0) / (iv.fidelity_checked ?? 1) >= 0.5 ? 'success' : 'accent'),
+        kpi('وفاداری اجرا', num(iv.fidelity_full) + '/' + num(iv.fidelity_checked), 'چک‌لیست سه‌گانه کامل از پرشده‌ها', (iv.fidelity_checked ?? 0) > 0 && (iv.fidelity_full ?? 0) / (iv.fidelity_checked ?? 1) >= 0.5 ? 'success' : 'accent'),
         rateKpi('اعتبار جلسات تمرین', iv.game_valid_rate, `معتبر ${num(iv.game_valid)} · نیمه‌معتبر ${num(iv.game_partial)} · نامعتبر ${num(iv.game_invalid)}`),
         rateKpi('پاسخ درست تمرین', iv.game_correct_rate, `${num(iv.game_correct)} پاسخ درست از ${num(iv.game_attempts_scored)} نمره‌دار`),
         rateKpi('انجام تکالیف ارجاعی', iv.assignment_done_rate, `انجام‌شده ${num(iv.assignments_done)} · رهاشده ${num(iv.assignments_cancelled)}`)
@@ -110,12 +110,12 @@ export async function renderCenterKpi(container, opts = {}) {
 
       sectionTitle('file', 'ثبت پرونده و بازخورد خانواده', '#/case-event-types'),
       el('div', { class: 'kpi-grid' },
-        kpi('رویدادهای پرونده', num(dc.case_events_total), `گزارش جلسهٔ مداخله ${num(dc.session_notes)}`, 'primary'),
+        kpi('رویدادهای پرونده', num(dc.case_events_total), `گزارش جلسه مداخله ${num(dc.session_notes)}`, 'primary'),
         rateKpi('پوشش ثبت پرونده', dc.documentation_coverage, `دانش‌آموز مستند از ${num(dc.students_active)} فعال`),
         kpi('ارزیابی‌های ثبت‌شده', num(dc.assessments_recorded), 'فعال در پنجره', 'accent'),
         kpi('فرم‌های خانواده', num(dc.family_filled) + '/' + num(dc.family_requests), 'پاسخ‌داده‌شده از ارسالی', 'primary'),
-        rateKpi('پاسخ‌دهی خانواده', dc.family_response_rate, 'دربارهٔ نتایج و طرح درمان'),
-        kpi('میانگین نمرهٔ خانواده', dc.family_avg_score === null || dc.family_avg_score === undefined ? '—' : fa(Math.round(dc.family_avg_score * 10) / 10), 'از چک‌لیست‌های پرشدهٔ پنجره', dc.family_avg_score === null || dc.family_avg_score === undefined ? 'neutral' : 'accent')
+        rateKpi('پاسخ‌دهی خانواده', dc.family_response_rate, 'درباره نتایج و طرح درمان'),
+        kpi('میانگین نمره خانواده', dc.family_avg_score === null || dc.family_avg_score === undefined ? '—' : fa(Math.round(dc.family_avg_score * 10) / 10), 'از چک‌لیست‌های پرشده پنجره', dc.family_avg_score === null || dc.family_avg_score === undefined ? 'neutral' : 'accent')
       ),
 
       sectionTitle('heart', 'رضایت خانواده‌ها (نظرسنجی)', '#/family-surveys'),
@@ -135,7 +135,7 @@ export async function renderCenterKpi(container, opts = {}) {
 
       el('div', { class: 'wgrid__hint', style: { marginTop: 'var(--sp-4)' } },
         icon('info', 14),
-        'این اعداد تجمیعِ فقط-عددی از دادهٔ خود مرکز است و همان دسته‌های شاخص شبکه (کیفیت مداخله، ثبت پرونده، بازخورد خانواده و عملکرد نوبت‌ها) را نشان می‌دهد — بدون هیچ دادهٔ خام دانش‌آموز. نظرسنجی رضایت از فرم‌های بالینی جدا شمرده می‌شود.'
+        'این اعداد تجمیعِ فقط-عددی از داده خود مرکز است و همان دسته‌های شاخص شبکه (کیفیت مداخله، ثبت پرونده، بازخورد خانواده و عملکرد نوبت‌ها) را نشان می‌دهد — بدون هیچ داده خام دانش‌آموز. نظرسنجی رضایت از فرم‌های بالینی جدا شمرده می‌شود.'
       )
     );
   }

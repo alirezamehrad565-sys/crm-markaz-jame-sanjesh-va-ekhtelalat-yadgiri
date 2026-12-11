@@ -57,7 +57,7 @@ describe('نرمال‌سازی و فایل', () => {
 });
 
 describe('صفحه‌بندی و برچسب دکمه', () => {
-  it('clampPage صفحهٔ نامعتبر → ۱', () => {
+  it('clampPage صفحه نامعتبر → ۱', () => {
     expect(clampPage(undefined)).toBe(1);
     expect(clampPage(0)).toBe(1);
     expect(clampPage(2.5)).toBe(1);
@@ -82,7 +82,7 @@ describe('صفحه‌بندی و برچسب دکمه', () => {
 
   it('truncateLabel با مرز کد یونیکد می‌بُرد (نه نیم‌نویسه)', () => {
     expect(truncateLabel('عنوان کوتاه')).toBe('عنوان کوتاه');
-    const long = 'تمرین خیلی طولانی برای دکمهٔ بات که باید کوتاه شود';
+    const long = 'تمرین خیلی طولانی برای دکمه بات که باید کوتاه شود';
     const cut = truncateLabel(long, 20);
     expect(Array.from(cut).length).toBeLessThanOrEqual(20);
     expect(cut.endsWith('…')).toBe(true);

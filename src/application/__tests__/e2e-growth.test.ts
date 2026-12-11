@@ -30,7 +30,7 @@ async function injectSnapshot(db: DbClient, table: string, date: string, count: 
 }
 
 describe('گزارش رشد — شمارش روزانه (کرون digest)', () => {
-  it('همهٔ جدول‌های کاربری را شمارش می‌کند و خودش/sqlite_/_cf_ را بیرون می‌گذارد', async () => {
+  it('همه جدول‌های کاربری را شمارش می‌کند و خودش/sqlite_/_cf_ را بیرون می‌گذارد', async () => {
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
     const svc = createGrowthService({ db, logger });

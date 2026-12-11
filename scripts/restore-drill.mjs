@@ -97,9 +97,9 @@ if (envelope) {
     record('قالب فایل', 'PASS', `format = ${BACKUP_FORMAT}`);
   }
   if (envelope.format_version !== BACKUP_FORMAT_VERSION) {
-    record('نسخهٔ قالب', 'FAIL', `format_version = ${String(envelope.format_version)}؛ پشتیبانی‌شده = ${BACKUP_FORMAT_VERSION}`);
+    record('نسخه قالب', 'FAIL', `format_version = ${String(envelope.format_version)}؛ پشتیبانی‌شده = ${BACKUP_FORMAT_VERSION}`);
   } else {
-    record('نسخهٔ قالب', 'PASS', `format_version = ${BACKUP_FORMAT_VERSION}`);
+    record('نسخه قالب', 'PASS', `format_version = ${BACKUP_FORMAT_VERSION}`);
   }
 }
 
@@ -112,7 +112,7 @@ if (envelope) {
     let structOk = true;
     for (const name of Object.keys(tables)) {
       if (!IDENT_RE.test(name)) {
-        record(`نام جدول «${name}»`, 'FAIL', 'نام جدول الگوی شناسهٔ امن را رد می‌کند');
+        record(`نام جدول «${name}»`, 'FAIL', 'نام جدول الگوی شناسه امن را رد می‌کند');
         structOk = false;
         continue;
       }
@@ -130,7 +130,7 @@ if (envelope) {
       tableNames.push(name);
     }
     if (structOk) {
-      record('ساختار و شمارش جدول‌ها', 'PASS', `${faNum(tableNames.length)} جدول — همهٔ row_countها با ردیف‌ها برابرند`);
+      record('ساختار و شمارش جدول‌ها', 'PASS', `${faNum(tableNames.length)} جدول — همه row_countها با ردیف‌ها برابرند`);
     }
   }
 }
@@ -145,7 +145,7 @@ if (envelope && envelope.tables) {
   const allSum = sha256(stableStringify(envelope));
   tableRows.push({ name: '(کل پاکت)', rows: tableRows.reduce((s, t) => s + t.rows, 0), declared: null, checksum: allSum.slice(0, 16) + '…' });
   record('checksum پایدار', tableRows.length > 0 ? 'PASS' : 'FAIL',
-    `${faNum(tableRows.length)} checksum SHA-256 روی JSON قطعی (کلیدهای مرتب) — قابل بازتولید برای مقایسهٔ ماه‌به‌ماه`);
+    `${faNum(tableRows.length)} checksum SHA-256 روی JSON قطعی (کلیدهای مرتب) — قابل بازتولید برای مقایسه ماه‌به‌ماه`);
 }
 
 let schemaOk = true;
@@ -159,12 +159,12 @@ if (envelope && tableNames.length > 0) {
     record('هم‌خوانی اسکیما', 'FAIL', `این جدول‌ها در فایل‌های مایگریشن تعریف نشده‌اند (رانش اسکیما): ${unknown.join('، ')}`);
   }
   if (missing.length > 0) {
-    record('پوشش جدول‌های مایگریشن', 'WARN', `این جدول‌های اسکیمای فعلی در فایل نیستند (نه در excluded_tables) — فایل از نسخهٔ کهنه‌تری است: ${missing.join('، ')}`);
+    record('پوشش جدول‌های مایگریشن', 'WARN', `این جدول‌های اسکیمای فعلی در فایل نیستند (نه در excluded_tables) — فایل از نسخه کهنه‌تری است: ${missing.join('، ')}`);
   }
   if (schemaOk && missing.length === 0) {
     record('هم‌خوانی اسکیما', 'PASS', `فهرست جدول‌های فایل دقیقاً با ${faNum(migrationNames.size)} CREATE TABLE مایگریشن‌ها هم‌خوان است`);
   } else if (schemaOk) {
-    record('هم‌خوانی اسکیما', 'PASS', `همهٔ جدول‌های فایل در مایگریشن‌ها تعریف شده‌اند (${faNum(missing.length)} جدول کهنه‌تر غایب — هشدار بالا)`);
+    record('هم‌خوانی اسکیما', 'PASS', `همه جدول‌های فایل در مایگریشن‌ها تعریف شده‌اند (${faNum(missing.length)} جدول کهنه‌تر غایب — هشدار بالا)`);
   }
 }
 
@@ -227,7 +227,7 @@ md.push('| سنجه | مقدار |');
 md.push('|---|---|');
 md.push(`| فایل پشتیبان | \`${fileArg}\` |`);
 md.push(`| حجم فایل | ${faNum((fileSize / 1024).toFixed(1))} کیلوبایت |`);
-md.push(`| نسخهٔ سامانه در پاکت | ${envelope?.app_version ?? '—'} |`);
+md.push(`| نسخه سامانه در پاکت | ${envelope?.app_version ?? '—'} |`);
 md.push(`| زمان گرفتن پشتیبان | ${envelope?.created_at ?? '—'} |`);
 md.push(`| همراه فایل‌های پیوستی | ${envelope?.include_files === true ? 'بله' : 'خیر'} |`);
 md.push(`| جدول‌های مستثنا | ${Array.isArray(envelope?.excluded_tables) && envelope.excluded_tables.length > 0 ? envelope.excluded_tables.join('، ') : '—'} |`);
@@ -247,7 +247,7 @@ for (const c of checks) {
 md.push('');
 md.push('## جدول‌ها و checksumها');
 md.push('');
-md.push('| جدول | ردیف‌های واقعی | row_count اعلام‌شده | checksum (SHA-256، ۱۶ نویسهٔ اول) |');
+md.push('| جدول | ردیف‌های واقعی | row_count اعلام‌شده | checksum (SHA-256، ۱۶ نویسه اول) |');
 md.push('|---|---|---|---|');
 for (const t of tableRows) {
   md.push(`| ${t.name} | ${faNum(t.rows)} | ${t.declared === null ? '—' : faNum(t.declared)} | \`${t.checksum}\` |`);
@@ -266,7 +266,7 @@ md.push('');
 md.push('---');
 md.push('');
 md.push('این گزارش خودکارِ `scripts/restore-drill.mjs` است — drill ماهانه طبق runbook `docs/restore-drill.md` (طرح ارتقا §۶-۶ و P1-7).');
-md.push('checksum هر ماه با ماه پیش مقایسه شود: پایداری کاملِ checksum با رشد صفر یعنی دادهٔ همان جدول تغییر نکرده است.');
+md.push('checksum هر ماه با ماه پیش مقایسه شود: پایداری کاملِ checksum با رشد صفر یعنی داده همان جدول تغییر نکرده است.');
 md.push('');
 
 mkdirSync(dirname(reportPath), { recursive: true });

@@ -221,15 +221,15 @@ export function computeSuspicion(behavioralEvents: StageEventRow[], decisionEven
       const iaDanger = iaNum !== null ? iaNum >= cut.ia.danger : subscaleColorOf(event, 'ia') === 'danger';
       const iaWarn = !iaDanger && iaNum !== null ? iaNum >= cut.ia.warn : !iaDanger && subscaleColorOf(event, 'ia') === 'warn';
       if (iaDanger) {
-        hits.push({ construct: 'adhd', level: 'high', source: sourceOf(toolKey), text: `بی‌توجهی در SNAP-IV ${src} پرخطر است${iaNum !== null ? ` (نمرهٔ ${faNum(iaNum)} از ${faNum(27)})` : ''}` });
+        hits.push({ construct: 'adhd', level: 'high', source: sourceOf(toolKey), text: `بی‌توجهی در SNAP-IV ${src} پرخطر است${iaNum !== null ? ` (نمره ${faNum(iaNum)} از ${faNum(27)})` : ''}` });
       } else if (iaWarn) {
-        hits.push({ construct: 'adhd', level: 'watch', source: sourceOf(toolKey), text: `بی‌توجهی در SNAP-IV ${src} کمی بالاتر از معمول است${iaNum !== null ? ` (نمرهٔ ${faNum(iaNum)})` : ''}` });
+        hits.push({ construct: 'adhd', level: 'watch', source: sourceOf(toolKey), text: `بی‌توجهی در SNAP-IV ${src} کمی بالاتر از معمول است${iaNum !== null ? ` (نمره ${faNum(iaNum)})` : ''}` });
       }
       const hi = subscaleScoreOf(event, 'hi');
       const hiNum = hi ? hi.score : numOf(event.payload?.['hi_total']?.value);
       const hiDanger = hiNum !== null ? hiNum >= cut.hi.danger : subscaleColorOf(event, 'hi') === 'danger';
       if (hiDanger) {
-        hits.push({ construct: 'adhd', level: 'high', source: sourceOf(toolKey), text: `بی‌قراری/تکانش در SNAP-IV ${src} پرخطر است${hiNum !== null ? ` (نمرهٔ ${faNum(hiNum)})` : ''}` });
+        hits.push({ construct: 'adhd', level: 'high', source: sourceOf(toolKey), text: `بی‌قراری/تکانش در SNAP-IV ${src} پرخطر است${hiNum !== null ? ` (نمره ${faNum(hiNum)})` : ''}` });
       }
       continue;
     }
@@ -247,11 +247,11 @@ export function computeSuspicion(behavioralEvents: StageEventRow[], decisionEven
       const total = event.analysis?.score ?? numOf(event.payload?.['total']?.value);
       if (total !== null) {
         if (total >= SCARED_STRONG) {
-          hits.push({ construct: 'anxiety', level: 'high', source: 'parent', text: `نمرهٔ کل اضطراب (SCARED والد) در باند اختصاصی است (${faNum(total)})` });
+          hits.push({ construct: 'anxiety', level: 'high', source: 'parent', text: `نمره کل اضطراب (SCARED والد) در باند اختصاصی است (${faNum(total)})` });
         } else if (total >= SCARED_DANGER) {
-          hits.push({ construct: 'anxiety', level: 'high', source: 'parent', text: `نمرهٔ کل اضطراب (SCARED والد) پرخطر است (${faNum(total)} از ${faNum(82)})` });
+          hits.push({ construct: 'anxiety', level: 'high', source: 'parent', text: `نمره کل اضطراب (SCARED والد) پرخطر است (${faNum(total)} از ${faNum(82)})` });
         } else if (total >= SCARED_WARN_MIN) {
-          hits.push({ construct: 'anxiety', level: 'watch', source: 'parent', text: `نمرهٔ کل اضطراب (SCARED والد) کمی بالاتر از معمول است (${faNum(total)})` });
+          hits.push({ construct: 'anxiety', level: 'watch', source: 'parent', text: `نمره کل اضطراب (SCARED والد) کمی بالاتر از معمول است (${faNum(total)})` });
         }
       }
       continue;
@@ -524,7 +524,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
       ? {
           done: nFx > 0 || (domCovered >= 7 && domMin3 >= 7),
           detail: nFx > 0
-            ? 'ارزیابی عملکردی ذهنی ثبت شده — خط پایهٔ شش حیطه‌ای موجود است'
+            ? 'ارزیابی عملکردی ذهنی ثبت شده — خط پایه شش حیطه‌ای موجود است'
             : nFxRaw > 0
               ? `ارزیابی عملکردی ذهنی ثبت شده اما${staleNote}`
               : domCovered > 0
@@ -534,7 +534,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
       : isLearning
         ? {
             done: nSld >= 2,
-            detail: nSld > 0 ? `${nSld} از ۳ چک‌لیست خواندن/نوشتن/ریاضی در ۱۲ ماه اخیر` : nSldRaw > 0 ? 'ثبت شده اما خارج از پنجرهٔ ۱۲ ماه' : 'هنوز ثبت نشده'
+            detail: nSld > 0 ? `${nSld} از ۳ چک‌لیست خواندن/نوشتن/ریاضی در ۱۲ ماه اخیر` : nSldRaw > 0 ? 'ثبت شده اما خارج از پنجره ۱۲ ماه' : 'هنوز ثبت نشده'
           }
         : {
             done: domCovered >= 7 && domMin3 >= 7,
@@ -552,7 +552,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
       },
       behavioral: {
         done: nBehav >= 2,
-        detail: nBehav > 0 ? `${nBehav} چک‌لیست معتبر در ۱۲ ماه اخیر` : nBehav === 0 && rawCount(BEHAVIORAL_KEYS) > 0 ? 'ثبت شده اما خارج از پنجرهٔ ۱۲ ماه' : 'هنوز ثبت نشده'
+        detail: nBehav > 0 ? `${nBehav} چک‌لیست معتبر در ۱۲ ماه اخیر` : nBehav === 0 && rawCount(BEHAVIORAL_KEYS) > 0 ? 'ثبت شده اما خارج از پنجره ۱۲ ماه' : 'هنوز ثبت نشده'
       },
       skills: skillsStatus,
       needs: {
@@ -575,19 +575,19 @@ export function createOtEngineService(deps: OtEngineDeps) {
                 ? 'آزمون هوش وکسلر ۴'
                 : key === 'behavioral'
                   ? 'چک‌لیست‌های رفتاری (حداقل ۲ تازه)'
-                  : 'نتیجهٔ نیاز ویژه (دروازهٔ مداخله)';
+                  : 'نتیجه نیاز ویژه (دروازه مداخله)';
       const hint = key === 'skills' && isRehab
-        ? 'شش حیطهٔ شناختی پایه با دادهٔ خام + سطح راهنما — حین جلسهٔ اول مرکز؛ وکسلر و چک‌لیست‌های خانواده/معلم اختیاری‌اند'
+        ? 'شش حیطه شناختی پایه با داده خام + سطح راهنما — حین جلسه اول مرکز؛ وکسلر و چک‌لیست‌های خانواده/معلم اختیاری‌اند'
         : key === 'skills' && isLearning
           ? 'حداقل ۲ از ۳ چک‌لیست — بنا به نشانه‌های شرح‌حال و غربالگری'
           : key === 'skills'
             ? 'حین جلسات کاردرمانی ذهنی — ملاک: حداقل ۳ نمره در هر ۷ حیطه (نزدیک سن + پایین‌تر + بالاتر)'
             : key === 'anamnesis'
-              ? 'فرم «گفت‌وگوی اول» با خانواده — پایهٔ همهٔ تصمیم‌ها'
+              ? 'فرم «گفت‌وگوی اول» با خانواده — پایه همه تصمیم‌ها'
               : key === 'wechsler'
                 ? 'فرم نتایج وکسلر — تحلیل ساخت‌یافته زیر فرم؛ زیر ۶ سال WPPSI/Leiter'
                 : key === 'behavioral'
-                  ? 'SNAP-IV والد و معلم، SDQ، SCARED، DCDQ — با بله ارسال می‌شود؛ پنجرهٔ اعتبار ۱۲ ماه'
+                  ? 'SNAP-IV والد و معلم، SDQ، SCARED، DCDQ — با بله ارسال می‌شود؛ پنجره اعتبار ۱۲ ماه'
                   : 'جمع‌بندی شواهد + انتخاب پروتکل مداخله — پرونده وارد فاز مداخله می‌شود';
       return {
         key: key as IdentificationGate['key'],
@@ -751,7 +751,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
   const REHAB_FX_BASELINE_LABELS: Record<string, string> = {
     att_sus: 'توجه پایدار',
     att_sel: 'توجه انتخابی',
-    wm: 'حافظهٔ کاری',
+    wm: 'حافظه کاری',
     inh: 'بازداری',
     flex: 'انعطاف ذهنی',
     ps: 'حل مسئله'
@@ -952,7 +952,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
     }
     const valid = new Set(validRows.map((r) => r.id));
     const unknown = ids.filter((x) => !valid.has(x));
-    if (unknown.length > 0) throw new ValidationError(`شناسهٔ مهارت نامعتبر: ${unknown[0]}`);
+    if (unknown.length > 0) throw new ValidationError(`شناسه مهارت نامعتبر: ${unknown[0]}`);
 
     const prevRows: { skill_id: string; status: string }[] = [];
     for (const chunk of inParamChunks(ids)) {
@@ -983,12 +983,12 @@ export function createOtEngineService(deps: OtEngineDeps) {
 
     const payload: Record<string, { value: string; label: string }> = {};
     if (focus) payload.focus = { value: focus, label: 'حیطه‌های تمرکز' };
-    if (summaryText) payload.summary = { value: summaryText, label: 'خلاصهٔ جلسه' };
+    if (summaryText) payload.summary = { value: summaryText, label: 'خلاصه جلسه' };
     if (homework) payload.homework = { value: homework, label: 'تمرین خانگی' };
 
     let timelineSummary = focus
-      ? `جلسهٔ کاردرمانی ذهنی — ${bySkill.size} مهارت ثبت شد (${mastered} بلد، ${withHelp} با کمک، ${notYet} هنوز نه) — تمرکز: ${focus}`
-      : `جلسهٔ کاردرمانی ذهنی — ${bySkill.size} مهارت ثبت شد (${mastered} بلد، ${withHelp} با کمک، ${notYet} هنوز نه)`;
+      ? `جلسه کاردرمانی ذهنی — ${bySkill.size} مهارت ثبت شد (${mastered} بلد، ${withHelp} با کمک، ${notYet} هنوز نه) — تمرکز: ${focus}`
+      : `جلسه کاردرمانی ذهنی — ${bySkill.size} مهارت ثبت شد (${mastered} بلد، ${withHelp} با کمک، ${notYet} هنوز نه)`;
     if (masteryConfirmed > 0) timelineSummary += ` — ${masteryConfirmed} تسلط دوجلسه‌ای تأیید شد`;
 
     const typeRow = await db.queryOne<EventTypeRow>(
@@ -1045,7 +1045,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
     assertCanWrite(student, actor);
 
     const needTypeLabel = NEED_TYPE_LABELS[input.needType];
-    if (!needTypeLabel) throw new ValidationError('نیاز ویژهٔ انتخابی معتبر نیست');
+    if (!needTypeLabel) throw new ValidationError('نیاز ویژه انتخابی معتبر نیست');
 
     const secondary = input.protocolSecondary ?? null;
     if (secondary === input.protocol) throw new ValidationError('پروتکل پشتیبان نمی‌تواند با پروتکل اصلی یکی باشد');
@@ -1058,12 +1058,12 @@ export function createOtEngineService(deps: OtEngineDeps) {
     const sessionPlan = parseText(input.sessionPlan, NEEDS_PLAN_MAX);
 
     const payload: Record<string, { value: string; label: string }> = {};
-    if (evidence) payload.evidence = { value: evidence, label: 'خلاصهٔ شواهد' };
-    payload.need_type = { value: needTypeLabel, label: 'نیاز ویژهٔ نهایی' };
+    if (evidence) payload.evidence = { value: evidence, label: 'خلاصه شواهد' };
+    payload.need_type = { value: needTypeLabel, label: 'نیاز ویژه نهایی' };
     payload.protocol = { value: protocolLabel, label: 'پروتکل مداخله' };
     if (secondaryLabel) payload.protocol_secondary = { value: secondaryLabel, label: 'پروتکل پشتیبان' };
-    if (goals) payload.goals = { value: goals, label: 'اهداف کوچک دورهٔ اول' };
-    if (sessionPlan) payload.session_plan = { value: sessionPlan, label: 'برنامهٔ جلسات' };
+    if (goals) payload.goals = { value: goals, label: 'اهداف کوچک دوره اول' };
+    if (sessionPlan) payload.session_plan = { value: sessionPlan, label: 'برنامه جلسات' };
 
     const gatesSnapshot = await computeGates(student);
     payload.gates_snapshot = {
@@ -1082,7 +1082,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
 
     const eventId = crypto.randomUUID();
     const occurredAt = iso();
-    const timelineSummary = `نتیجهٔ نیاز ویژه: ${needTypeLabel} — پروتکل: ${protocolLabel}${secondaryLabel ? ` (پشتیبان: ${secondaryLabel})` : ''}`;
+    const timelineSummary = `نتیجه نیاز ویژه: ${needTypeLabel} — پروتکل: ${protocolLabel}${secondaryLabel ? ` (پشتیبان: ${secondaryLabel})` : ''}`;
 
     await db.transaction(async (tx) => {
       if (typeRow) {

@@ -133,12 +133,12 @@ try {
     ['همگرایی', converged ? '✓ کامل — صفر اتلاف، صفر دوباره' : '✗ ناهم‌گرا'],
     ['دوره‌های جبرانی', `${fa(rounds + 1)} (سقف سالم ${fa(MAX_ROUNDS)})`],
     ['صفحات pull / بسته‌های push', `${fa(out.pages)} / ${fa(out.batches)}`],
-    ['وضعیت دورهٔ آخر', out.status === 'ok' ? 'ok — هر دو جهت کامل' : String(out.status)]
+    ['وضعیت دوره آخر', out.status === 'ok' ? 'ok — هر دو جهت کامل' : String(out.status)]
   ];
   const top = `┌─${'─'.repeat(W[0])}┬─${'─'.repeat(W[1])}┐`;
   const head = line('سنجه', 'مقدار');
   const bottom = `└─${'─'.repeat(W[0])}┴─${'─'.repeat(W[1])}┘`;
-  console.log('EXP-5 — سنجهٔ کارایی همگام‌سازی جبرانی (catch-up) — فیکسچر آزمون‌ها');
+  console.log('EXP-5 — سنجه کارایی همگام‌سازی جبرانی (catch-up) — فیکسچر آزمون‌ها');
   console.log(top);
   console.log(head);
   console.log(rule());

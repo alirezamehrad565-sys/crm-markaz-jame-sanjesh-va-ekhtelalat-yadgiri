@@ -1,19 +1,19 @@
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-// پل سمت والد — تمرین span با پوستهٔ Synapse-Dojo (موج R1) · قرارداد: docs/games/sd-map/BRIDGE-DESIGN.md
+// پل سمت والد — تمرین span با پوسته Synapse-Dojo (موج R1) · قرارداد: docs/games/sd-map/BRIDGE-DESIGN.md
 // فعال‌سازی فقط با ?pres=sd · موتور session.js و API دست‌نخورده؛ کلید پاسخ فقط سرور؛ هر آیتم یک تلاش.
 
 const SD_FRAME_SRC_BASE = '/play/sd/game.html?ex=span&locale=fa&profile=clinic';
-const RELAY_STEP_MS = 60; // فاصلهٔ tapهای synthetic؛ موتور خودش digits را پر و attempt را می‌بندد
+const RELAY_STEP_MS = 60; // فاصله tapهای synthetic؛ موتور خودش digits را پر و attempt را می‌بندد
 
 const state = {
-  seq: null,       // دنبالهٔ آیتم فعلی (از item.stim.seq — همان چیزی که session.js روی کلاینت دارد)
+  seq: null,       // دنباله آیتم فعلی (از item.stim.seq — همان چیزی که session.js روی کلاینت دارد)
   paceMs: 760, // هم‌ساز با مرجع سرعت موتور (۷۶۰ms) — G7 سند نقد افزودنی؛ پیش‌فرض ۶۵۰ دو منبع حقیقت بود
   mode: 'forward', // فقط رو به جلو (واخوانی معکوس در kind فعلی ما تعریف نشده)
   labels: null,    // واژگان native میزبان (PROTOCOL-V2.md §3)
-  audio: false,    // واریانت echo: ارائهٔ شنیداری (fallback دیداری داخل child)
+  audio: false,    // واریانت echo: ارائه شنیداری (fallback دیداری داخل child)
   digitMs: 0,
-  stage: null,     // عنصر صحنهٔ فعلی
+  stage: null,     // عنصر صحنه فعلی
   ready: false,    // sd:ready رسید؟
   armed: false,    // موتور وارد فاز پاسخ شده (spanBeginInput)؟
   settled: false,  // relay انجام شده؟
@@ -148,7 +148,7 @@ export function spanBeginInput(stage, spanLen) {
   if (!stage) return false;
   const frame = stage.querySelector('iframe.sd-frame');
   if (!frame || !state.ready || !state.seq) {
-    // آماده نبود: حذف iframe و ادامهٔ کامل native — هیچ چیزی از تجربه نمی‌سوزد
+    // آماده نبود: حذف iframe و ادامه کامل native — هیچ چیزی از تجربه نمی‌سوزد
     if (frame) frame.remove();
     state.armed = false;
     return false;
@@ -162,7 +162,7 @@ export function spanBeginInput(stage, spanLen) {
   return true;
 }
 
-// بازخورد train (ترتیب درست) باید روی ناحیهٔ native دیده شود — iframe کنار می‌رود
+// بازخورد train (ترتیب درست) باید روی ناحیه native دیده شود — iframe کنار می‌رود
 export function spanRevealTruth(stage) {
   const frame = stage && stage.querySelector ? stage.querySelector('iframe.sd-frame') : null;
   if (frame) frame.remove();

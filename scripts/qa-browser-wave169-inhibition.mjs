@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
-  qa-browser-wave169-inhibition.mjs — اثبات مرورگری دستهٔ «مهار پاسخ و تداخل» (موج ۱.۲۷.۱۶۹)
+  qa-browser-wave169-inhibition.mjs — اثبات مرورگری دسته «مهار پاسخ و تداخل» (موج ۱.۲۷.۱۶۹)
   پذیرش‌ها:
     ۱) جهت فارسی راهنماهای وندور — flanker-hint / gonogo-hint / msit-hint پس از تزریق dir=rtl
-       (روایت زندهٔ پیش از موج: هر سه ltr بودند و «؟» و ترتیب اجراها می‌شکست؛ clash-rule از پیش rtl بود) —
+       (روایت زنده پیش از موج: هر سه ltr بودند و «؟» و ترتیب اجراها می‌شکست؛ clash-rule از پیش rtl بود) —
        و msit-display با ردیف ارقام «3 3 1» همچنان ltr می‌ماند.
-    ۲) پنج بازی در ۳۷۵px صحنهٔ داخل دید دارند و با صفر خطای کنسول واقعی بالا می‌آیند
+    ۲) پنج بازی در ۳۷۵px صحنه داخل دید دارند و با صفر خطای کنسول واقعی بالا می‌آیند
        (خطای منبع 404 مسیر vendor API یعنی api/stats در سرو استاتیک QA مجاز است — در تولید مسیر خودش را دارد).
-    ۳) ترمز — وقفهٔ تب مخفی: در میانهٔ آزمونِ فعال، ماشین بلافاصله پنهان می‌شود (لغو بی‌ثبت) و
+    ۳) ترمز — وقفه تب مخفی: در میانه آزمونِ فعال، ماشین بلافاصله پنهان می‌شود (لغو بی‌ثبت) و
        همان آزمون از نو اجرا می‌شود (ماشین تا ۵ ثانیه دوباره پیدا می‌شود)؛ صفر pageerror.
     ۴) فلنکر: ردیف پنج‌پیکانه با پیکان وسط accent در تا ۸ ثانیه از شروع دیده می‌شود.
   اجرا: node scripts/qa-browser-wave169-inhibition.mjs
@@ -47,7 +47,7 @@ try {
   const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 375, height: 720 } });
 
-  /* ---------- ۱) چهار بازی وندوری: جهت راهنماها + صحنهٔ سالم ---------- */
+  /* ---------- ۱) چهار بازی وندوری: جهت راهنماها + صحنه سالم ---------- */
   const EXPECT = {
     flanker: { hint: '.flanker-hint', text: 'جهت پیکان وسط' },
     gonogo: { hint: '.gonogo-hint', text: 'بزنید' },
@@ -80,7 +80,7 @@ try {
         };
       }, cfg.hint);
     }
-    mark(Boolean(hintState) && hintState.stage, `${ex}: صحنهٔ اجرا و راهنما رندر شد`, JSON.stringify(hintState));
+    mark(Boolean(hintState) && hintState.stage, `${ex}: صحنه اجرا و راهنما رندر شد`, JSON.stringify(hintState));
     if (hintState) {
       mark(hintState.dir === 'rtl', `${ex}: جهت راهنما rtl («${cfg.text}…»)`, 'dir=' + hintState.dir);
     }
@@ -127,7 +127,7 @@ try {
   mark(Boolean(trial) && trial.n === 5 && Boolean(trial.midColor), 'flanker: ردیف ۵پیکانه با پیکان وسط accent', JSON.stringify(trial));
   if (SHOT) await page.screenshot({ path: `${OUT}/flanker-trial-169.png` });
 
-  /* ---------- ۲) ترمز: وقفهٔ تب مخفی در میانهٔ آزمون فعال ---------- */
+  /* ---------- ۲) ترمز: وقفه تب مخفی در میانه آزمون فعال ---------- */
   const errBrake = [];
   page.on('pageerror', (e) => errBrake.push(e.message));
   await page.goto(`${BASE}/arcade/stop-signal-fa/`, { waitUntil: 'load' });
@@ -163,7 +163,7 @@ try {
     });
   }
   mark(replay, 'brake: همان آزمون از نو اجرا شد (ماشین تا ۵ث دوباره پدیدار)', 'replayed=' + replay);
-  mark(errBrake.length === 0, 'brake: صفر pageerror در چرخهٔ وقفه', errBrake.join(' | '));
+  mark(errBrake.length === 0, 'brake: صفر pageerror در چرخه وقفه', errBrake.join(' | '));
   if (SHOT) await page.screenshot({ path: `${OUT}/brake-replay-169.png` });
 
   await browser.close();

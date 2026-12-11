@@ -59,7 +59,7 @@ function snap(form: 'p' | 't', ia: number, color: 'danger' | 'warn' | 'ok' | nul
 }
 
 describe('فرضیه‌های وکسلر به موتور واحد تغذیه نمی‌شوند', () => {
-  it('فرضیه‌های engine_output رویداد وکسلر (قدیم ) نادیده گرفته می‌شوند — اتیسم با یک فرضیهٔ وکسلری ساخته نمی‌شود', () => {
+  it('فرضیه‌های engine_output رویداد وکسلر (قدیم ) نادیده گرفته می‌شوند — اتیسم با یک فرضیه وکسلری ساخته نمی‌شود', () => {
     const out = runInference([
       w4({ engine: { ok: true, hypotheses: [{ id: 'ASD', weight: 0.9 }, { id: 'SLD', weight: 0.9 }] } })
     ]);
@@ -67,7 +67,7 @@ describe('فرضیه‌های وکسلر به موتور واحد تغذیه ن�
     expect(out.ranked.find((h) => h.targetKey === 'dyslexia')).toBeUndefined();
   });
 
-  it('فرضیهٔ BIF وزن‌دار بی‌پروفایل → هیچ دیرآموزی‌ای ساخته نمی‌شود', () => {
+  it('فرضیه BIF وزن‌دار بی‌پروفایل → هیچ دیرآموزی‌ای ساخته نمی‌شود', () => {
     const out = runInference([
       w4({ engine: { ok: true, hypotheses: [{ id: 'BIF', weight: 0.9 }] } })
     ]);
@@ -81,7 +81,7 @@ describe('فرضیه‌های وکسلر به موتور واحد تغذیه ن�
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('ضعف گام ۵ (VCI) بی‌چک‌لیست → هیچ فرضیهٔ زبان/گفتار از وکسلر ساخته نمی‌شود', () => {
+  it('ضعف گام ۵ (VCI) بی‌چک‌لیست → هیچ فرضیه زبان/گفتار از وکسلر ساخته نمی‌شود', () => {
     const out = runInference([
       w4({ engine: { ok: true, hypotheses: [{ id: 'DOMAIN_WEAK', weight: 0.4 }], snapshot: { step5Weak: ['VCI'] } } })
     ]);
@@ -100,7 +100,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('FSIQ = ۷۰ (مرز) + انطباق پایین → قاعدهٔ خام fsiq هم سرکوب می‌شود — دو مسیر هم‌پوشان نمی‌شوند', () => {
+  it('FSIQ = ۷۰ (مرز) + انطباق پایین → قاعده خام fsiq هم سرکوب می‌شود — دو مسیر هم‌پوشان نمی‌شوند', () => {
     const out = runInference([
       w4({ fsiq: '70', engine: engineWithProfile({ fsiq: 70, fsiqBand: 'BIF', indexScatter: 4 }) }),
       idAdapt(10, 'danger')
@@ -109,7 +109,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('FSIQ ۷۰–۸۴ + انطباق عادی → تقویت دیرآموزی؛ «قوی‌ترین تک‌تقویت» — قاعدهٔ خام ۲ بر تقویت پروفایل ۱ می‌چربد', () => {
+  it('FSIQ ۷۰–۸۴ + انطباق عادی → تقویت دیرآموزی؛ «قوی‌ترین تک‌تقویت» — قاعده خام ۲ بر تقویت پروفایل ۱ می‌چربد', () => {
     const out = runInference([
       w4({ fsiq: '78', engine: engineWithProfile({ fsiq: 78, fsiqBand: 'BIF', indexScatter: 5 }) }),
       idAdapt(20, 'ok')
@@ -126,7 +126,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     ]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
     expect(slow.score).toBeCloseTo(1, 5);
-    expect(slow.evidenceFa.some((e) => e.includes('بازهٔ مرزی/دیرآموزی') && e.includes('ثبت‌نشده'))).toBe(true);
+    expect(slow.evidenceFa.some((e) => e.includes('بازه مرزی/دیرآموزی') && e.includes('ثبت‌نشده'))).toBe(true);
   });
 
   it('FSIQ ۷۰–۸۴ با انطباق «مرزی» → تقویت پروفایل نمی‌گیرد (فقط عادی/ثبت‌نشده) ولی پایش ID هم نیست', () => {
@@ -138,13 +138,13 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     expect(out.referralFlags.some((f) => f.includes('مسیر ناتوانی هوشی'))).toBe(false);
   });
 
-  it('پروندهٔ قدیمی (بدون profile) عیناً رفتار امروز — تقویت پروفایل و خط قرمز ID خاموش', () => {
+  it('پرونده قدیمی (بدون profile) عیناً رفتار امروز — تقویت پروفایل و خط قرمز ID خاموش', () => {
     const out = runInference([w4({ fsiq: '65' }), idAdapt(8, 'danger')]);
     expect(out.referralFlags.some((f) => f.includes('مسیر ناتوانی هوشی'))).toBe(false);
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('FSIQ ۸۵–۸۹ یکنواخت → فقط جملهٔ پایش در اقدام بعدی — بدون برچسب تشخیصی و بدون تقویت', () => {
+  it('FSIQ ۸۵–۸۹ یکنواخت → فقط جمله پایش در اقدام بعدی — بدون برچسب تشخیصی و بدون تقویت', () => {
     const out = runInference([
       w4({ engine: engineWithProfile({ fsiq: 87, fsiqBand: 'LOW_BORDER', indexScatter: 7 }) })
     ]);
@@ -155,7 +155,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     expect(mon).not.toContain('اختلال');
   });
 
-  it('FSIQ ۸۵–۸۹ با پراکندگی شدید → جملهٔ پایش «یکنواخت» نمی‌آید (نیم‌رخ یکنواخت نیست)', () => {
+  it('FSIQ ۸۵–۸۹ با پراکندگی شدید → جمله پایش «یکنواخت» نمی‌آید (نیم‌رخ یکنواخت نیست)', () => {
     const out = runInference([
       w4({ engine: engineWithProfile({ fsiq: 87, fsiqBand: 'LOW_BORDER', indexScatter: 25 }) })
     ]);
@@ -164,7 +164,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
 });
 
 describe('T6 — هم‌گرایی چندمنبعی (سه حالت خوانا)', () => {
-  it('طبقه‌بندی خالص: هم‌گرا (≥۲ منبع) / تنها (۱ منبع) / واگرا (دادهٔ مخالف) / بی‌شاهد → null', () => {
+  it('طبقه‌بندی خالص: هم‌گرا (≥۲ منبع) / تنها (۱ منبع) / واگرا (داده مخالف) / بی‌شاهد → null', () => {
     const conv = (p: string[], d: string[]) => convergenceItemOf('adhd', 'بیش‌فعالی/کم‌توجهی', p as never, d as never);
     expect(conv(['family', 'teacher'], ['family', 'teacher'])!.state).toBe('هم‌گرا');
     expect(conv(['probe', 'test'], ['probe', 'test'])!.state).toBe('هم‌گرا');
@@ -177,7 +177,7 @@ describe('T6 — هم‌گرایی چندمنبعی (سه حالت خوانا)',
     expect(item.implicationFa).toContain('مدرسه');
   });
 
-  it('جدول منابع: فرم‌های تکی خانواده/معلم منبع خود را دارند (بدون پکیج جامع)؛ کلید ناشناختهٔ معلمی با batteryDef معلم می‌شود', () => {
+  it('جدول منابع: فرم‌های تکی خانواده/معلم منبع خود را دارند (بدون پکیج جامع)؛ کلید ناشناخته معلمی با batteryDef معلم می‌شود', () => {
     expect(convergenceSourceOfTool('ce-comp-family-v2')).toBeNull();
     expect(convergenceSourceOfTool('ce-snap-iv-p-v1')).toBe('family');
     expect(convergenceSourceOfTool(ID_ADAPT_EVENT_KEY)).toBe('family');

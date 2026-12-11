@@ -88,7 +88,7 @@ describe('ورود خودکار بات با کد ملی/شماره تلفن', ()
     expect(res.buttons).toBeNull();
   });
 
-  it('همکار «نوبت‌های من» می‌گیرد — نوبت آینده با دکمهٔ لغو (ask:<id>)', async () => {
+  it('همکار «نوبت‌های من» می‌گیرد — نوبت آینده با دکمه لغو (ask:<id>)', async () => {
     const s = await createStudent(manager);
     const created = await manager.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(120), 45, [s.id]));
     expect(created.status).toBe(201);

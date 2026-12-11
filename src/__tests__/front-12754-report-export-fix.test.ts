@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('رفع باگ دکمهٔ خروجی — حالت خالی اکشن‌دار', () => {
+describe('رفع باگ دکمه خروجی — حالت خالی اکشن‌دار', () => {
   const view = read('public/assets/js/views/student-profile.js');
 
   it('بن‌بست toast حذف شد؛ مودال پیش‌نیاز با مسیر اقدام جایگزین است', () => {

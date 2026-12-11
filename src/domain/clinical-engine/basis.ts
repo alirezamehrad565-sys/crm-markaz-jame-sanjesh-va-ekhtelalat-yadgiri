@@ -61,9 +61,9 @@ const weakIndex = (v: number | null) => v !== null && v < 85;
 export const BASIS_RULES: BasisRule[] = [
   {
     key: 'dyslexia_pa', targetKey: 'dyslexia',
-    ifFa: 'آگاهی واج‌شناختی در هستهٔ خواندن «ضعف آشکار» است',
-    thenFa: 'تمرین‌های واج‌شناسی (بخشیدن، ترکیب، قافیه) روزانهٔ کوتاه + رمزگشایی هدایت‌شده روی واژهٔ تازه',
-    sourceFa: 'هستهٔ خواندن',
+    ifFa: 'آگاهی واج‌شناختی در هسته خواندن «ضعف آشکار» است',
+    thenFa: 'تمرین‌های واج‌شناسی (بخشیدن، ترکیب، قافیه) روزانه کوتاه + رمزگشایی هدایت‌شده روی واژه تازه',
+    sourceFa: 'هسته خواندن',
     detect: (f) => readCoreLevel(f, 'pa') === READ_CORE_WEAK
   },
   {
@@ -83,21 +83,21 @@ export const BASIS_RULES: BasisRule[] = [
   {
     key: 'dysgraphia_checklist', targetKey: 'dysgraphia',
     ifFa: 'چک‌لیست ملاکی نوشتن نشانه‌های محوری را بالا گزارش کرده است',
-    thenFa: 'برنامه‌ریزی نوشتار (طرح جمله → متن) با آسان‌سازی بار املا در مرحلهٔ پیش‌نویس',
+    thenFa: 'برنامه‌ریزی نوشتار (طرح جمله → متن) با آسان‌سازی بار املا در مرحله پیش‌نویس',
     sourceFa: 'چک‌لیست ملاکی نوشتن',
     detect: (f) => colorOf(f, 'ce-sld-wri-v1', 'crita') === 'danger'
   },
   {
     key: 'dyscalculia_probe', targetKey: 'dyscalculia',
-    ifFa: 'سلیقۀ حساب در پروب زیر انتظار پایه است',
+    ifFa: 'سلیقه حساب در پروب زیر انتظار پایه است',
     thenFa: 'تمرین بازی‌وار حقایق عددی + مصورسازی مفاهیم (خط عدد، بلوک، نمایش دیداری)',
-    sourceFa: 'پروب سلیقۀ حساب',
+    sourceFa: 'پروب سلیقه حساب',
     detect: (f) => probeColor(f, 'ce-probe-calc-v1') === 'danger'
   },
   {
     key: 'dyscalculia_checklist', targetKey: 'dyscalculia',
     ifFa: 'چک‌لیست ملاکی حساب نشانه‌های محوری را بالا گزارش کرده است',
-    thenFa: 'آموزش چندحسی مفاهیم عددی با تمرین روزانهٔ کوتاه و پایش پراپ هفتگی',
+    thenFa: 'آموزش چندحسی مفاهیم عددی با تمرین روزانه کوتاه و پایش پراپ هفتگی',
     sourceFa: 'چک‌لیست ملاکی حساب',
     detect: (f) => colorOf(f, 'ce-sld-calc-v1', 'crita') === 'danger'
   },
@@ -118,7 +118,7 @@ export const BASIS_RULES: BasisRule[] = [
   {
     key: 'autism_criteria', targetKey: 'autism',
     ifFa: 'چک‌لیست ملاکی اتیسم نشانه‌های محوری را بالا گزارش کرده است',
-    thenFa: 'ارجاع تشخیصی تخصصی + ساختاربندی بصری روتین‌ها؛ مداخلهٔ آموزشی پس از جمع‌بندی تخصصی',
+    thenFa: 'ارجاع تشخیصی تخصصی + ساختاربندی بصری روتین‌ها؛ مداخله آموزشی پس از جمع‌بندی تخصصی',
     sourceFa: 'چک‌لیست ملاکی اتیسم',
     detect: (f) => colorOf(f, 'ce-asd-criteria-v1', 'crita') === 'danger' || colorOf(f, 'ce-asd-criteria-v1', 'critb') === 'danger'
   },
@@ -131,14 +131,14 @@ export const BASIS_RULES: BasisRule[] = [
   },
   {
     key: 'anxiety_gad', targetKey: 'anxiety',
-    ifFa: 'نمرهٔ اضطراب فراگیر در SCARED بالای برش است',
-    thenFa: 'آموزش آرام‌سازی + مواجههٔ پله‌پله با موقعیت اضطراب‌ساز + هماهنگی خانه و مدرسه',
+    ifFa: 'نمره اضطراب فراگیر در SCARED بالای برش است',
+    thenFa: 'آموزش آرام‌سازی + مواجهه پله‌پله با موقعیت اضطراب‌ساز + هماهنگی خانه و مدرسه',
     sourceFa: 'SCARED',
     detect: (f) => colorOf(f, 'ce-scared-p-v1', 'gad') === 'danger'
   },
   {
     key: 'anxiety_school', targetKey: 'anxiety',
-    ifFa: 'اجتناب از مدرسه (زیرمقیاس مدرسهٔ SCARED) بالای برش است',
+    ifFa: 'اجتناب از مدرسه (زیرمقیاس مدرسه SCARED) بالای برش است',
     thenFa: 'بازگشت پله‌پله به مدرسه با قرارداد رفتاری و پشتیبانی معلم پایه',
     sourceFa: 'SCARED — اجتناب از مدرسه',
     detect: (f) => {
@@ -162,22 +162,22 @@ export const BASIS_RULES: BasisRule[] = [
   },
   {
     key: 'slow_learner_bif', targetKey: 'slow_learner',
-    ifFa: 'هوش‌بهر کل در بازهٔ مرزی (۷۰–۸۴) با شاخص‌های نسبتاً یکنواخت است',
+    ifFa: 'هوش‌بهر کل در بازه مرزی (۷۰–۸۴) با شاخص‌های نسبتاً یکنواخت است',
     thenFa: 'تدریس تطبیقی با گام‌های کوچک‌تر، زمان اضافه و تکرار فاصله‌دار؛ هدف‌ها را ملموس و کوتاه‌مدت ببندید',
-    sourceFa: 'وکسلر — بازهٔ BIF',
+    sourceFa: 'وکسلر — بازه BIF',
     detect: (f) => f.wFacts.fsiq !== null && f.wFacts.fsiq >= FSIQ_BAND_BIF.min && f.wFacts.fsiq <= FSIQ_BAND_BIF.max && (f.adapt === 'normal' || f.adapt === 'unknown')
   },
   {
     key: 'slow_learner_decline', targetKey: 'slow_learner',
-    ifFa: 'افت تحصیلی در «همهٔ درس‌ها با هم» گزارش شده است',
+    ifFa: 'افت تحصیلی در «همه درس‌ها با هم» گزارش شده است',
     thenFa: 'پرونده را با نگاه ظرفیت پایه مدیریت کنید — محتوای ساده‌شده و هدف‌های کوتاه‌مدت، نه تمرین اختصاصی یک مهارت',
-    sourceFa: 'شرح‌حال — دامنهٔ افت',
+    sourceFa: 'شرح‌حال — دامنه افت',
     detect: (f) => (anamNum(f, 'decline_scope') ?? 0) >= 0.67
   },
   {
     key: 'wm_wmi', targetKey: 'working_memory',
-    ifFa: 'حافظهٔ فعال (WMI) در وکسلر پایین‌تر از توان کلی است',
-    thenFa: 'تمرین حافظهٔ کاری (بازگویی، دامنهٔ رقم، دستور چندمرحله‌ای) + بیرونی‌سازی حافظه (چک‌لیست، تصویر، یادداشت)',
+    ifFa: 'حافظه فعال (WMI) در وکسلر پایین‌تر از توان کلی است',
+    thenFa: 'تمرین حافظه کاری (بازگویی، دامنه رقم، دستور چندمرحله‌ای) + بیرونی‌سازی حافظه (چک‌لیست، تصویر، یادداشت)',
     sourceFa: 'وکسلر — WMI',
     detect: (f) => weakIndex(f.wFacts.wmi) && f.wFacts.fsiq !== null && f.wFacts.fsiq >= 90
   },
@@ -205,8 +205,8 @@ export const BASIS_RULES: BasisRule[] = [
   {
     key: 'study_habits_scope', targetKey: 'study_habits',
     ifFa: 'افت محدود به یکی دو درس مشخص است و غیبت مهمی نیست',
-    thenFa: 'بازسازی عادت مطالعه — برنامهٔ شب ثابت، تمرین فاصله‌دار و مرور فعال همان درس‌ها',
-    sourceFa: 'شرح‌حال — دامنهٔ افت/غیبت',
+    thenFa: 'بازسازی عادت مطالعه — برنامه شب ثابت، تمرین فاصله‌دار و مرور فعال همان درس‌ها',
+    sourceFa: 'شرح‌حال — دامنه افت/غیبت',
     detect: (f) => (anamNum(f, 'decline_scope') ?? 0) >= 0.33 && (anamNum(f, 'absence_level') ?? 0) < 0.33
   },
   {
@@ -219,14 +219,14 @@ export const BASIS_RULES: BasisRule[] = [
   {
     key: 'family_stress_crisis', targetKey: 'family_stress',
     ifFa: 'رویداد بحرانی اخیر در خانواده یا برای خود کودک گزارش شده است',
-    thenFa: 'پشتیبانی هیجانی پیش از مداخلهٔ آموزشی — هماهنگی با خانواده و در صورت نیاز ارجاع مشاوره',
+    thenFa: 'پشتیبانی هیجانی پیش از مداخله آموزشی — هماهنگی با خانواده و در صورت نیاز ارجاع مشاوره',
     sourceFa: 'شرح‌حال — رویداد بحرانی',
     detect: (f) => (anamNum(f, 'crisis_event') ?? 0) >= 0.5
   },
   {
     key: 'single_subject_probe', targetKey: 'single_subject',
     ifFa: 'فقط یکی از پروب‌ها زیر انتظار پایه است و بقیه برقرارند',
-    thenFa: 'جبران اختصاصی همان درس با معلم — آموزش مستقیم پیش‌نیازهای همان درس، نه برنامهٔ کلی',
+    thenFa: 'جبران اختصاصی همان درس با معلم — آموزش مستقیم پیش‌نیازهای همان درس، نه برنامه کلی',
     sourceFa: 'پروب‌ها',
     detect: (f) => {
       const colors = PROBES.map((p) => probeColor(f, p.toolKey));

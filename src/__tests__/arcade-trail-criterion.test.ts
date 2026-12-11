@@ -53,7 +53,7 @@ const loadCore = (): TrailCoreApi => {
 
 const core = loadCore();
 
-/* برش بدنهٔ یک تابع از منبع trail.js — ماژول‌سطحی تا همهٔ describeها ببینند */
+/* برش بدنه یک تابع از منبع trail.js — ماژول‌سطحی تا همه describeها ببینند */
 const bodyOf = (fnName: string): string => {
   const start = trailJs.indexOf('function ' + fnName);
   if (start === -1) { throw new Error('تابع یافت نشد: ' + fnName); }
@@ -70,7 +70,7 @@ const trailStarsOf = (wrong: number, longPauses: number): number => {
   return stars;
 };
 
-describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcade — هستهٔ خالص TrailCore (قرارداد §۲/§۳)', () => {
+describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade — هسته خالص TrailCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ wrong: 0, longPauses: 0, steps: 20, stars: 3, levelIndex: 5, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
@@ -111,7 +111,7 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
     });
   });
 
-  test('قاعدهٔ ستاره: بی‌خطا با یک مکث بلند دو ستاره و با خطا یک ستاره — گذر همیشه ۱', () => {
+  test('قاعده ستاره: بی‌خطا با یک مکث بلند دو ستاره و با خطا یک ستاره — گذر همیشه ۱', () => {
     const two = core.buildPayload({
       wrong: 0,
       longPauses: 2,
@@ -140,7 +140,7 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
     expect(one.metrics.passed).toBe(1);
   });
 
-  test('نردبان کامل قاعدهٔ ستاره: ۳/۲/۱/۱ برای بی‌خطا بی‌مکث و بی‌خطا با مکث و با خطا', () => {
+  test('نردبان کامل قاعده ستاره: ۳/۲/۱/۱ برای بی‌خطا بی‌مکث و بی‌خطا با مکث و با خطا', () => {
     expect(trailStarsOf(0, 0)).toBe(3);
     expect(trailStarsOf(0, 1)).toBe(2);
     expect(trailStarsOf(0, 4)).toBe(2);
@@ -152,7 +152,7 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
     expect(failish.score_raw).toBeLessThanOrEqual(3);
   });
 
-  test('جدول LEVELS: پنج مسیر با گام‌های ۸/۸/۱۰/۱۵/۲۰ همگی در دامنهٔ ۸ تا ۲۰ اسکیمای routes.ts', () => {
+  test('جدول LEVELS: پنج مسیر با گام‌های ۸/۸/۱۰/۱۵/۲۰ همگی در دامنه ۸ تا ۲۰ اسکیمای routes.ts', () => {
     expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20']);
     expect(core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])).toEqual([8, 8, 10, 15, 20]);
     for (const steps of core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])) {
@@ -161,7 +161,7 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
     }
   });
 
-  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
+  test('مرزهای دامنه اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
     const golden = core.buildPayload({ wrong: 0, longPauses: 0, steps: 20, stars: 3, levelIndex: 5, ageYears: 9 });
     expect(golden.metrics.tr_wrong_taps).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.tr_wrong_taps).toBeLessThanOrEqual(200);
@@ -190,8 +190,8 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
   });
 });
 
-describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نقطهٔ بی‌امتیاز برای کودکِ بدون پیشرفت', () => {
-  test('دور تمرینی: چهار نقطهٔ ارقامی با برچسب «تمرینی» — فقط برای سن ≤۷ و بدون پیشرفت ذخیره‌شده', () => {
+describe('پله ۰ تمرینی مسیر پیوند (CL-5) — چهار نقطه بی‌امتیاز برای کودکِ بدون پیشرفت', () => {
+  test('دور تمرینی: چهار نقطه ارقامی با برچسب «تمرینی» — فقط برای سن ≤۷ و بدون پیشرفت ذخیره‌شده', () => {
     expect(core.PRACTICE_TITLE).toBe('تمرینی');
     expect(core.PRACTICE_LABELS).toEqual(['۱', '۲', '۳', '۴']);
     const child = core.practiceRoundFor(6, 0);
@@ -206,14 +206,14 @@ describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نق�
     expect(core.practiceRoundFor(undefined, 0)).toBeNull();
   });
 
-  test('دور تمرینی ثبت نمی‌شود: شاخهٔ تمرینی پیش از ستاره و پیشرفت می‌بندد و بارنامه فقط در پایان می‌آید', () => {
+  test('دور تمرینی ثبت نمی‌شود: شاخه تمرینی پیش از ستاره و پیشرفت می‌بندد و بارنامه فقط در پایان می‌آید', () => {
     const completeBody = bodyOf('completeLevel');
     const branchStart = completeBody.indexOf('if (session.practice)');
     const branchEnd = completeBody.indexOf('return;', branchStart);
     expect(branchStart).toBeGreaterThan(-1);
     expect(branchEnd).toBeGreaterThan(branchStart);
     const practiceBranch = completeBody.slice(branchStart, branchEnd);
-    expect(practiceBranch).toContain('شروع مرحلهٔ اول');
+    expect(practiceBranch).toContain('شروع مرحله اول');
     expect(completeBody.indexOf('session.lastStars = stars')).toBeGreaterThan(branchEnd);
     expect(completeBody.indexOf('saveProgress')).toBeGreaterThan(branchEnd);
     expect(completeBody).not.toContain('buildPayload');
@@ -223,7 +223,7 @@ describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نق�
     expect(bodyOf('gotoNextLevel')).toContain('startLevel(0)');
   });
 
-  test('پنج مرحلهٔ واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحلهٔ ۱ درون جریان همان مرحله می‌نشیند', () => {
+  test('پنج مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
     expect(core.LEVELS).toHaveLength(5);
     expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20']);
     expect(trailJs).toContain('session.practice = practice !== null;');
@@ -236,39 +236,39 @@ describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نق�
   });
 });
 
-describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیوند: passed آگاه، ستارهٔ واقعی، قاب کوتاه، کنتراست', () => {
+describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیوند: passed آگاه، ستاره واقعی، قاب کوتاه، کنتراست', () => {
   test('passed دیگر بی‌اطلاع نیست: مرز سقفِ نیمی از گام — پین‌های کهن همه پابرجا', () => {
-    /* پین‌های کهن موج‌های قبل — همه با قاعدهٔ تازه هم‌چنان ۱ */
+    /* پین‌های کهن موج‌های قبل — همه با قاعده تازه هم‌چنان ۱ */
     expect(core.buildPayload({ wrong: 0, longPauses: 0, steps: 20, stars: 3, levelIndex: 5, ageYears: null }).metrics.passed).toBe(1);
     expect(core.buildPayload({ wrong: 0, longPauses: 2, steps: 10, stars: 2, levelIndex: 3, ageYears: null }).metrics.passed).toBe(1);
     expect(core.buildPayload({ wrong: 3, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
     expect(core.buildPayload({ wrong: 7, longPauses: 3, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(1);
-    /* مرزهای قاعدهٔ تازه: خطای ≤ ⌈گام/۲⌉ گذر، بالاتر رکورد ناعتمد */
+    /* مرزهای قاعده تازه: خطای ≤ ⌈گام/۲⌉ گذر، بالاتر رکورد ناعتمد */
     expect(core.buildPayload({ wrong: 4, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
     expect(core.buildPayload({ wrong: 5, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(0);
     expect(core.buildPayload({ wrong: 8, longPauses: 0, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(1);
     expect(core.buildPayload({ wrong: 9, longPauses: 0, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(0);
     expect(core.buildPayload({ wrong: 0, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
-    /* کلید و دامنهٔ پیلود قراردادی می‌ماند */
+    /* کلید و دامنه پیلود قراردادی می‌ماند */
     const p = core.buildPayload({ wrong: 5, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(p.metrics).sort()).toEqual(['passed', 'stars', 'tr_long_pauses', 'tr_steps_total', 'tr_wrong_taps']);
     expect([0, 1]).toContain(p.metrics.passed);
   });
 
-  test('ستاره‌قفل پنل پایان: قاعدهٔ تازهٔ بازی ستارهٔ خالیِ fill="none" را از پوسته پس می‌گیرد', () => {
+  test('ستاره‌قفل پنل پایان: قاعده تازه بازی ستاره خالیِ fill="none" را از پوسته پس می‌گیرد', () => {
     /* ریشه: sd-shell.css قانون .star-row svg path { fill: var(--sd-ico-a) } دارد
-       و صفتِ ارائهٔ fill="none" را می‌بلعد — ممیزی F1 بحرانی موج ۱۷۱. */
+       و صفتِ ارائه fill="none" را می‌بلعد — ممیزی F1 بحرانی موج ۱۷۱. */
     expect(trailJs).toContain('path.setAttribute("fill", filled ? "#E4AA46" : "none")');
     expect(trailCss).toContain('.star-row svg path[fill="none"]');
     const rule = trailCss.slice(trailCss.indexOf('.star-row svg path[fill="none"]'));
     expect(rule).toContain('fill: none');
     expect(rule).toContain('stroke: var(--muted)');
-    /* ستارهٔ پر طلایی می‌ماند — بدون قانون دوم که طلایی را بگیرد */
+    /* ستاره پر طلایی می‌ماند — بدون قانون دوم که طلایی را بگیرد */
     expect((trailCss.match(/\.star-row svg path\[fill="none"\]/g) ?? [])).toHaveLength(1);
   });
 
   test('قاب کوتاه: بورد clamp هم‌سنجیده + media ۴۸۰ + ثابت‌های فشرده و گارانتی fallback', () => {
-    /* CSS — الگوی قاب هم‌سنجیدهٔ موج ۱۷۰ */
+    /* CSS — الگوی قاب هم‌سنجیده موج ۱۷۰ */
     expect(trailCss).toContain('clamp(300px, calc(100dvh - 268px), 560px)');
     expect(trailCss).toContain('@media (max-height: 480px)');
     expect(trailCss).toContain('.trail-board { height: calc(100dvh - 110px); }');
@@ -296,11 +296,11 @@ describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیون
     expect(trailJs).toContain('var PAUSE_LONG_MS = 4000;');
   });
 
-  test('نقشهٔ شروع پس از اتمام کامل گرهٔ آخر را done می‌بیند، نه current', () => {
+  test('نقشه شروع پس از اتمام کامل گره آخر را done می‌بیند، نه current', () => {
     expect(trailJs).toContain('loadProgress() >= LEVELS.length ? -1 : Math.min(loadProgress(), LEVELS.length - 1)');
   });
 
-  test('کنتراست‌های میانهٔ ممیزی: متن نقطهٔ گذشته ۵٫۱۵:۱ و خط مسیر ≥۳:۱ در هر دو تم', () => {
+  test('کنتراست‌های میانه ممیزی: متن نقطه گذشته ۵٫۱۵:۱ و خط مسیر ≥۳:۱ در هر دو تم', () => {
     expect(trailCss).toContain('stroke: #5b7fa6;');
     expect(trailCss).toContain('color: #46617a;');
     /* مقدار کهن دیگر در هیچ قاعده‌ای نیست — فقط ممکن است در متنِ توضیح حکم باشد */

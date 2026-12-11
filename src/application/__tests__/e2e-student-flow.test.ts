@@ -25,7 +25,7 @@ function rowsOf(res: { body: unknown }): StudentRow[] {
   return (res.body as { data: StudentRow[] }).data;
 }
 
-describe('آرشیو (دیتابیس دانش‌آموزان نیاز ویژهٔ شهر)', () => {
+describe('آرشیو (دیتابیس دانش‌آموزان نیاز ویژه شهر)', () => {
   let A: ReturnType<typeof createTestApp>;
   let sec: Api;
 
@@ -53,7 +53,7 @@ describe('آرشیو (دیتابیس دانش‌آموزان نیاز ویژهٔ
     expect(rowsOf(active).find((r) => r.id === st.id)).toBeUndefined();
   });
 
-  it('بازگشت از آرشیو به چرخهٔ مرکز — activate → فعال می‌شود', async () => {
+  it('بازگشت از آرشیو به چرخه مرکز — activate → فعال می‌شود', async () => {
     const st = await createStudent(sec, { archived: true });
     const act = await sec.post(`/api/students/${st.id}/activate`);
     expect(act.status).toBe(200);
@@ -64,7 +64,7 @@ describe('آرشیو (دیتابیس دانش‌آموزان نیاز ویژهٔ
   });
 });
 
-describe('مسئول پرونده در لحظهٔ تعریف', () => {
+describe('مسئول پرونده در لحظه تعریف', () => {
   let A: ReturnType<typeof createTestApp>;
   let sec: Api;
 
@@ -141,7 +141,7 @@ describe('مرز «لیست دانش‌آموزهای هر معلم» روی GET
     maryamsOnly = other.id;
   });
 
-  it('درمانگر فقط پرونده‌های مسئولِ خودش یا با سابقهٔ جلسه با خودش را می‌بیند', async () => {
+  it('درمانگر فقط پرونده‌های مسئولِ خودش یا با سابقه جلسه با خودش را می‌بیند', async () => {
     const res = await ali.get('/api/students?page_size=200');
     expect(res.status).toBe(200);
     const rows = rowsOf(res);

@@ -96,7 +96,7 @@ describe('buildAssetManifest — شکل و قطعیت', () => {
     expect(Object.keys(manifest)).toEqual(['/index.html', '/assets/dist/app.js', '/css/site.css']);
   });
 
-  it('مسیر تکراری قطعهٔ جدا نمی‌سازد — آخرین محتوا می‌ماند', async () => {
+  it('مسیر تکراری قطعه جدا نمی‌سازد — آخرین محتوا می‌ماند', async () => {
     const first = enc('aaa');
     const second = enc('bbbb');
     const manifest = await buildAssetManifest([
@@ -254,7 +254,7 @@ describe('خطاهای آپلود دارایی — step فارسی مشخص', ()
     expect(fake.calls.filter((c) => c.url.includes('/workers/assets/upload')).length).toBe(0);
   });
 
-  it('شکست آپلود bucket دوم → step assets-upload با شمارهٔ bucket در پیام فارسی', async () => {
+  it('شکست آپلود bucket دوم → step assets-upload با شماره bucket در پیام فارسی', async () => {
     const manifest = await buildAssetManifest([F1, F2]);
     const hashes = Object.values(manifest).map((e) => e.hash);
     const fake = makeCfFake({ buckets: [hashes.slice(0, 1), hashes.slice(1)], failUploadAt: 2 });

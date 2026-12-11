@@ -26,7 +26,7 @@ function scanRiskyConstructs(files) {
     { re: /\bPRAGMA\b/i, label: 'PRAGMA', why: 'D1 فقط زیرمجموعه‌ای از PRAGMAها را می‌پذیرد و در اسکیما جایی ندارد' },
     { re: /\bBEGIN\s+(TRANSACTION|DEFERRED|IMMEDIATE|EXCLUSIVE)?\b/i, label: 'BEGIN', why: 'D1 خودش هر /query را batch اجرا می‌کند؛ تراکنش دستی ممنوع' },
     { re: /\bCOMMIT\b/i, label: 'COMMIT', why: 'تراکنش دستی' },
-    { re: /\bCREATE\s+TRIGGER\b/i, label: 'CREATE TRIGGER', why: 'بدنهٔ چند-دستوری trigger با جداکنندهٔ «;» می‌شکند — مخزن بدون trigger نگه داشته می‌شود' },
+    { re: /\bCREATE\s+TRIGGER\b/i, label: 'CREATE TRIGGER', why: 'بدنه چند-دستوری trigger با جداکننده «;» می‌شکند — مخزن بدون trigger نگه داشته می‌شود' },
     { re: /\bATTACH\s+DATABASE\b/i, label: 'ATTACH DATABASE', why: 'در D1 پشتیبانی نمی‌شود' },
     { re: /\bVACUUM\b/i, label: 'VACUUM', why: 'عملیات نگه‌داری فیزیکی — در D1 معنا ندارد' },
     { re: /\bREINDEX\b/i, label: 'REINDEX', why: 'عملیات نگه‌داری فیزیکی — در D1 معنا ندارد' }
@@ -156,25 +156,25 @@ const files = readdirSync(MIG_DIR).filter((f) => f.endsWith('.sql')).sort();
 console.log(`مایگریشن‌ها: ${files.length} فایل — مبدأ: migrations/ · مقصد: markaz-central (D1)`);
 
 const hits = scanRiskyConstructs(files);
-check('① سازهٔ ناسازگار با D1 (PRAGMA/تراکنش/ترایگر/ATTACH/VACUUM/REINDEX)', hits.length === 0,
+check('① سازه ناسازگار با D1 (PRAGMA/تراکنش/ترایگر/ATTACH/VACUUM/REINDEX)', hits.length === 0,
   hits.map((h) => `${h.file}:${h.line} ${h.label} (${h.why})`).join(' · '));
 
 const ai = scanAutoincrement(files);
 const aiOk = ai.every((s) => s.okPattern);
-check('② AUTOINCREMENT فقط در الگوی پذیرفتهٔ D1 (INTEGER PRIMARY KEY AUTOINCREMENT)', ai.length > 0 ? aiOk : true,
+check('② AUTOINCREMENT فقط در الگوی پذیرفته D1 (INTEGER PRIMARY KEY AUTOINCREMENT)', ai.length > 0 ? aiOk : true,
   ai.filter((s) => !s.okPattern).map((s) => `${s.file}:${s.line}`).join(' · '));
 
 const dump = buildSchemaDump(files);
 const statements = splitStatements(dump);
-check('③ جداکنندهٔ cf_deploy روی schema.sql: حداقل یک دستور در هر قطعه، بدون دستور تهی', statements.length > 100);
+check('③ جداکننده cf_deploy روی schema.sql: حداقل یک دستور در هر قطعه، بدون دستور تهی', statements.length > 100);
 
 const chunks = chunkStatements(statements);
 const oversize = statements.filter((s) => s.length > QUERY_CHUNK_BYTES);
-check('④ هیچ دستور واحدی از سقف قطعه بزرگ‌تر نیست (بدون نیازمندی به قطعهٔ چنددستوری نامتوازن)', oversize.length === 0,
+check('④ هیچ دستور واحدی از سقف قطعه بزرگ‌تر نیست (بدون نیازمندی به قطعه چنددستوری نامتوازن)', oversize.length === 0,
   oversize.map((s) => `${s.slice(0, 60)}…`).join(' · '));
 const maxChunk = Math.max(...chunks.map((c) => c.length));
 check('⑤ قطعه‌بندی ~۶۰KB (قرارداد POST /d1/query — چنددستوری batch)', chunks.length > 0 && maxChunk <= QUERY_CHUNK_BYTES + 65_536,
-  `${chunks.length} قطعه — بیشینهٔ ${Math.round(maxChunk / 1024)}KB`);
+  `${chunks.length} قطعه — بیشینه ${Math.round(maxChunk / 1024)}KB`);
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'd1compat-'));
 const dbPath = path.join(tmp, 'markaz-central.sqlite');
@@ -189,9 +189,9 @@ for (let i = 0; i < chunks.length && !execError; i++) {
     execError = { chunk: i + 1, message: err.message };
   }
 }
-check('⑥ اجرای کامل اسکیما روی SQLite تازه (هم‌خانوادهٔ موتور D1)', !execError,
-  execError ? `قطعهٔ ${execError.chunk}: ${execError.message}` : `${chunks.length} قطعه ✓`);
-check('⑦ همهٔ دستورها اجرا شدند (بدون ریزش)', executedStatements === statements.length,
+check('⑥ اجرای کامل اسکیما روی SQLite تازه (هم‌خانواده موتور D1)', !execError,
+  execError ? `قطعه ${execError.chunk}: ${execError.message}` : `${chunks.length} قطعه ✓`);
+check('⑦ همه دستورها اجرا شدند (بدون ریزش)', executedStatements === statements.length,
   `${executedStatements}/${statements.length}`);
 
 const db2Path = path.join(tmp, 'markaz-central-files.sqlite');
@@ -239,7 +239,7 @@ const missing = keyTables.filter((t) => {
 check('⑩ جدول‌های کلیدی سینک/احراز/محتوا همه موجودند', missing.length === 0, missing.join(' · '));
 
 const rumSql = db.prepare(`SELECT sql FROM sqlite_master WHERE type='table' AND name='rum_events'`).get()?.sql ?? '';
-check('⑪ rum_events: ردیف‌شمار خودکار با الگوی پذیرفتهٔ D1 (AUTOINCREMENT سالم)', /AUTOINCREMENT/i.test(rumSql));
+check('⑪ rum_events: ردیف‌شمار خودکار با الگوی پذیرفته D1 (AUTOINCREMENT سالم)', /AUTOINCREMENT/i.test(rumSql));
 
 const nodeTables = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'node_%' OR name LIKE 'synced_%')`).all().map((r) => r.name);
 check('⑫ زیرساخت صندوق سینک مرکز↔میز کامل است (node_sync_inbox/synced_announcements/sync_nodes)', nodeTables.length >= 2, nodeTables.join(' · '));
@@ -271,7 +271,7 @@ outer: for (let i = 0; i < chunks.length; i++) {
 const schemaAfterSecond = schemaOf(db);
 const byteIdentical = JSON.stringify(schemaBeforeSecond) === JSON.stringify(schemaAfterSecond);
 let secondNote = '';
-if (secondError) secondNote = `خطا در قطعهٔ ${secondError.chunk}: ${secondError.message} — دستور: ${secondError.statement}`;
+if (secondError) secondNote = `خطا در قطعه ${secondError.chunk}: ${secondError.message} — دستور: ${secondError.statement}`;
 else if (!byteIdentical) secondNote = 'sqlite_master بعد از اجرای دوم عوض شده است';
 check('⑬ اجرای دوم کامل — دوباره‌تلاش امن است', !secondError && byteIdentical,
   secondNote || `${reapplied} دستور دوباره اجرا شد + ${skippedApplied} ALTERِ از-قبل-اعمال‌شده (ستون موجود، تأییدشده با table_info) — sqlite_master بایت‌به‌بایت یکسان`);

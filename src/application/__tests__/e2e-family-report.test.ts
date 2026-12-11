@@ -37,7 +37,7 @@ describe('پیام آزاد به خانواده — family-report', () => {
     therapist = await asRole(A, 'therapist');
   });
 
-  it('خانوادهٔ متصل (لینک دانش‌آموز) پیام را می‌گیرد — 201 + اعلان family_report در صف', async () => {
+  it('خانواده متصل (لینک دانش‌آموز) پیام را می‌گیرد — 201 + اعلان family_report در صف', async () => {
     const s = await createStudent(manager);
 
     const link = await manager.post('/api/notifications/links', { student_id: s.id });
@@ -59,7 +59,7 @@ describe('پیام آزاد به خانواده — family-report', () => {
     expect(items.some((n) => n.template === 'family_report' && n.recipient === '8100')).toBe(true);
   });
 
-  it('خانوادهٔ متصل از مسیر notification_prefs (کانال بله) هم گیرنده است و تکرار گفتگو یک بار ارسال می‌شود', async () => {
+  it('خانواده متصل از مسیر notification_prefs (کانال بله) هم گیرنده است و تکرار گفتگو یک بار ارسال می‌شود', async () => {
     const s = await createStudent(manager);
 
     const prefs = await manager.put(`/api/notifications/prefs/${s.id}`, {
@@ -69,7 +69,7 @@ describe('پیام آزاد به خانواده — family-report', () => {
     });
     expect(prefs.status).toBe(200);
 
-    const res = await manager.post('/api/notifications/family-report', { student_id: s.id, text: 'یادآوری جلسهٔ فردا' });
+    const res = await manager.post('/api/notifications/family-report', { student_id: s.id, text: 'یادآوری جلسه فردا' });
     expect(res.status).toBe(201);
     expect(((res.body as { data: { enqueued: number } }).data).enqueued).toBe(1);
 
@@ -78,7 +78,7 @@ describe('پیام آزاد به خانواده — family-report', () => {
     expect(items.filter((n) => n.template === 'family_report' && n.recipient === '8200').length).toBe(1);
   });
 
-  it('خانوادهٔ بدون اتصال — ۴۰۹ با پیام راهنمای ساخت لینک', async () => {
+  it('خانواده بدون اتصال — ۴۰۹ با پیام راهنمای ساخت لینک', async () => {
     const s = await createStudent(manager);
     const res = await manager.post('/api/notifications/family-report', { student_id: s.id, text: 'پیام بی‌اتصال' });
     expect(res.status).toBe(409);

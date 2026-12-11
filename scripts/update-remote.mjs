@@ -65,7 +65,7 @@ section('گام ۰ — پیش‌پرواز');
 
 const root = process.cwd();
 if (!existsSync(join(root, WRANGLER_TOML))) {
-  fail('wrangler.toml پیدا نشد — این اسکریپت باید از ریشهٔ پوشهٔ باندل اجرا شود.');
+  fail('wrangler.toml پیدا نشد — این اسکریپت باید از ریشه پوشه باندل اجرا شود.');
 }
 
 const tomlText = readFileSync(join(root, WRANGLER_TOML), 'utf8');
@@ -76,9 +76,9 @@ try {
   appVersion = v.match(/APP_VERSION = '([^']+)'/)?.[1] ?? pkgVersion;
 } catch {}
 if (appVersion !== pkgVersion) {
-  console.log(`⚠ هشدار: نسخهٔ src/core/version.ts (${appVersion}) با package.json (${pkgVersion}) یکی نیست — از version.ts استفاده می‌شود.`);
+  console.log(`⚠ هشدار: نسخه src/core/version.ts (${appVersion}) با package.json (${pkgVersion}) یکی نیست — از version.ts استفاده می‌شود.`);
 }
-console.log(`   نسخهٔ این باندل: ${appVersion}`);
+console.log(`   نسخه این باندل: ${appVersion}`);
 
 const whoami = DRY ? '' : runCapture('npx', ['wrangler', 'whoami']);
 if (!DRY && !whoami.includes('You are logged')) {
@@ -99,9 +99,9 @@ if (!DRY && preflightBaseUrl) {
   } catch {}
 }
 if (liveVersionBefore) {
-  console.log(`   نسخهٔ زندهٔ پیش از انتشار: ${liveVersionBefore} (خط مبنای رولبک خودکار)`);
+  console.log(`   نسخه زنده پیش از انتشار: ${liveVersionBefore} (خط مبنای رولبک خودکار)`);
 } else {
-  console.log('   نسخهٔ زندهٔ پیش از انتشار خوانده نشد — رولبک خودکار این دروازه در دسترس نیست.');
+  console.log('   نسخه زنده پیش از انتشار خوانده نشد — رولبک خودکار این دروازه در دسترس نیست.');
 }
 
 if (process.env.FREEZE_ARTIFACTS === '1') {
@@ -121,14 +121,14 @@ if (existsSync(join(root, 'scripts', 'gate-artifact-frozen.mjs'))) {
 }
 
 if (args.has('--skip-perf')) {
-  console.log('   (--skip-perf) گات بودجهٔ کارایی رد شد — ریسک با شماست.');
+  console.log('   (--skip-perf) گات بودجه کارایی رد شد — ریسک با شماست.');
 } else if (existsSync(join(root, 'scripts', 'perf-budget.mjs'))) {
   const perf = run('node', [join(root, 'scripts', 'perf-budget.mjs')]);
   if (perf.status !== 0) {
-    fail('گات بودجهٔ کارایی قرمز شد — سقف‌ها را در scripts/perf-budget.json ببینید (فرار اضطراری: --skip-perf).');
+    fail('گات بودجه کارایی قرمز شد — سقف‌ها را در scripts/perf-budget.json ببینید (فرار اضطراری: --skip-perf).');
   }
 } else {
-  console.log('   اسکریپت بودجهٔ کارایی در مخزن نیست — رد شد.');
+  console.log('   اسکریپت بودجه کارایی در مخزن نیست — رد شد.');
 }
 
 let dbId = tomlText.match(/database_id\s*=\s*"([^"]+)"/)?.[1] ?? '';
@@ -163,7 +163,7 @@ if (DRY) {
 } else {
   const hasPending = !/no pending migrations/i.test(pendingRaw) && pendingRaw.includes('.sql');
   if (!hasPending) {
-    console.log('   مایگریشن‌های در انتظار: هیچ — پایگاه دادهٔ تولید به‌روز است ✓');
+    console.log('   مایگریشن‌های در انتظار: هیچ — پایگاه داده تولید به‌روز است ✓');
   } else {
     const pendingNames = [...pendingRaw.matchAll(/\d{4}_[a-z0-9_]+\.sql/gi)].map((m) => m[0]);
     console.log(`   مایگریشن‌های در انتظار اعمال روی تولید: ${pendingNames.length || '?'}`);
@@ -185,7 +185,7 @@ if (SKIP_BACKUP && !BACKUP_ONLY) {
   console.log(`   مقصد: ${backupPath}`);
   const r = run('npx', ['wrangler', 'd1', 'export', DB_NAME, '--remote', '--output', backupPath]);
   if (r.status !== 0) {
-    fail('پشتیبان‌گیری ناموفق بود. برای حفاظت داده‌ها ادامهٔ چرخه متوقف شد.\n   • دسترسی/شبکه را چک کنید و دوباره تلاش کنید، یا با --skip-backup رد شوید (توصیه نمی‌شود).');
+    fail('پشتیبان‌گیری ناموفق بود. برای حفاظت داده‌ها ادامه چرخه متوقف شد.\n   • دسترسی/شبکه را چک کنید و دوباره تلاش کنید، یا با --skip-backup رد شوید (توصیه نمی‌شود).');
   }
   console.log('   پشتیبان‌گیری: ✓');
 }
@@ -206,8 +206,8 @@ if (run('npx', ['wrangler', 'd1', 'migrations', 'apply', DB_NAME, '--remote']).s
 }
 console.log('   مایگریشن: ✓');
 
-section('گام ۳ — انتشار نسخهٔ جدید Worker');
-if (!(await confirm('نسخهٔ جدید منتشر شود (wrangler deploy)؟'))) {
+section('گام ۳ — انتشار نسخه جدید Worker');
+if (!(await confirm('نسخه جدید منتشر شود (wrangler deploy)؟'))) {
   fail('کاربر متوقف کرد — انتشار انجام نشد.');
 }
 
@@ -227,7 +227,7 @@ if (DRY) {
   console.log('   deploy: ✓');
 }
 
-section('گام ۴ — دروازهٔ سلامت ×۳ و رولبک خودکار (ف۲)');
+section('گام ۴ — دروازه سلامت ×۳ و رولبک خودکار (ف۲)');
 const publicBase = preflightBaseUrl;
 const deployedUrl = deployOut.match(/https:\/\/[a-z0-9-]+\.workers\.dev/i)?.[0] ?? '';
 const baseUrl = publicBase || deployedUrl;
@@ -235,11 +235,11 @@ if (!baseUrl) {
   console.log('   آدرس عمومی پیدا نشد — دستی چک کنید:');
   console.log(`   curl https://<دامنه-ورکر>/health   → باید version: "${appVersion}" بدهد`);
 } else if (DRY) {
-  console.log('   [dry-run] دروازهٔ سلامت ×۳ اجرا نمی‌شود.');
+  console.log('   [dry-run] دروازه سلامت ×۳ اجرا نمی‌شود.');
 } else {
   const url = `${baseUrl.replace(/\/$/, '')}/health`;
   console.log(`   پرس‌وجو: ${url}`);
-  console.log('   سه راند با فاصلهٔ ۲۵ ثانیه — هر راند باید ۲۰۰ و راند آخر نسخهٔ تازه را بدهد:');
+  console.log('   سه راند با فاصله ۲۵ ثانیه — هر راند باید ۲۰۰ و راند آخر نسخه تازه را بدهد:');
   const rounds = [];
   for (let round = 1; round <= 3; round++) {
     await new Promise((r) => setTimeout(r, round === 1 ? 10_000 : 25_000));
@@ -256,22 +256,22 @@ if (!baseUrl) {
   const gateOk = rounds.every((r) => r.ok) && rounds[2].version === appVersion;
 
   if (gateOk) {
-    console.log(`   ✅ دروازهٔ سلامت ×۳ سبز — نسخهٔ زنده: ${rounds[2].version} — انتشار نشست.`);
+    console.log(`   ✅ دروازه سلامت ×۳ سبز — نسخه زنده: ${rounds[2].version} — انتشار نشست.`);
   } else if (args.has('--no-rollback')) {
-    console.log('   ⚠ دروازهٔ قرمز شد ولی --no-rollback داده‌اید — برگشت خودکار رد شد؛ دستی چک کنید.');
+    console.log('   ⚠ دروازه قرمز شد ولی --no-rollback داده‌اید — برگشت خودکار رد شد؛ دستی چک کنید.');
   } else if (!liveVersionBefore) {
-    console.log('   ⚠ دروازهٔ قرمز شد ولی خط مبنای رولبک (نسخهٔ زندهٔ پیش از انتشار) نداریم — برگشت خودکار ناممکن؛ دستی چک کنید.');
+    console.log('   ⚠ دروازه قرمز شد ولی خط مبنای رولبک (نسخه زنده پیش از انتشار) نداریم — برگشت خودکار ناممکن؛ دستی چک کنید.');
   } else if (liveVersionBefore === appVersion) {
-    console.log('   ⚠ دروازهٔ قرمز شد ولی نسخهٔ زندهٔ پیش از انتشار با نسخهٔ تازه یکی است — رولبک معنا ندارد؛ دستی چک کنید.');
+    console.log('   ⚠ دروازه قرمز شد ولی نسخه زنده پیش از انتشار با نسخه تازه یکی است — رولبک معنا ندارد؛ دستی چک کنید.');
   } else {
-    section('گام ۴ب — رولبک خودکار (health ×۳ قرمز ⇒ برگشت نسخهٔ قبلی)');
-    console.log(`   نسخهٔ مبنای برگشت: ${liveVersionBefore}`);
+    section('گام ۴ب — رولبک خودکار (health ×۳ قرمز ⇒ برگشت نسخه قبلی)');
+    console.log(`   نسخه مبنای برگشت: ${liveVersionBefore}`);
     const baseCommit = runCapture('git', [
       'log', '-S', `APP_VERSION = '${liveVersionBefore}'`, '--format=%h',
       '--', 'src/core/version.ts'
     ]).split('\n')[0]?.trim() ?? '';
     if (!baseCommit) {
-      console.log('   ⚠ کامیت نسخهٔ مبنای در گیت پیدا نشد — رولبک خودکار ناممکن؛ دستی از backups/ یا reflog برگردانید.');
+      console.log('   ⚠ کامیت نسخه مبنای در گیت پیدا نشد — رولبک خودکار ناممکن؛ دستی از backups/ یا reflog برگردانید.');
       process.exitCode = 1;
     } else {
       console.log(`   کامیت مبنای: ${baseCommit} — بازسازی worker/ و public/ از گیت…`);
@@ -288,7 +288,7 @@ if (!baseUrl) {
           console.log('   ⚠ بازکردن آرشیو ناموفق بود — رولبک دستی لازم است.');
           process.exitCode = 1;
         } else {
-          console.log('   بازسازی شد — برگشت نسخهٔ قبلی…');
+          console.log('   بازسازی شد — برگشت نسخه قبلی…');
           const back = spawnSync('npx', ['wrangler', 'deploy', '--var', 'ENV:production'], {
             stdio: ['inherit', 'pipe', 'inherit'],
             shell: process.platform === 'win32',
@@ -309,23 +309,23 @@ if (!baseUrl) {
               } catch { backOk = false; }
             }
             if (backOk && backVersion === liveVersionBefore) {
-              console.log(`   ✅ رولبک خودکار کامل شد — نسخهٔ زنده: ${backVersion} — درخت کار به نسخهٔ جدید بازگردانده می‌شود.`);
+              console.log(`   ✅ رولبک خودکار کامل شد — نسخه زنده: ${backVersion} — درخت کار به نسخه جدید بازگردانده می‌شود.`);
             } else {
-              console.log(`   ⚠ رولبک دیپلوی شد ولی نسخهٔ زنده (${backVersion}) با مبنای (${liveVersionBefore}) یکی نیست — کش لبه را صبر کنید و دستی چک کنید.`);
+              console.log(`   ⚠ رولبک دیپلوی شد ولی نسخه زنده (${backVersion}) با مبنای (${liveVersionBefore}) یکی نیست — کش لبه را صبر کنید و دستی چک کنید.`);
               process.exitCode = 1;
             }
           }
         }
       }
       spawnSync('git', ['checkout', 'HEAD', '--', 'worker', 'public'], { stdio: 'inherit', shell: process.platform === 'win32' });
-      console.log('   درخت کار: بازگردانده به نسخهٔ جدید (رولبک فقط روی تولید بود).');
+      console.log('   درخت کار: بازگردانده به نسخه جدید (رولبک فقط روی تولید بود).');
     }
   }
 }
 
 section('جمع‌بندی');
-console.log(`   • نسخهٔ باندل: ${appVersion} — دامنه: ${baseUrl || '<دامنهٔ ورکر>'}`);
-console.log('   • رولبک خودکار: دروازهٔ سلامت ×۳ قرمز ⇒ برگشت خودکار نسخهٔ قبلی از گیت (ف۲) — با --no-rollback خاموش می‌شود.');
-console.log('   • بازگشت دستی کد: کامیت نسخهٔ قبلی را بازسازی و فقط «npx wrangler deploy --var ENV:production» بزنید.');
+console.log(`   • نسخه باندل: ${appVersion} — دامنه: ${baseUrl || '<دامنه ورکر>'}`);
+console.log('   • رولبک خودکار: دروازه سلامت ×۳ قرمز ⇒ برگشت خودکار نسخه قبلی از گیت (ف۲) — با --no-rollback خاموش می‌شود.');
+console.log('   • بازگشت دستی کد: کامیت نسخه قبلی را بازسازی و فقط «npx wrangler deploy --var ENV:production» بزنید.');
 console.log(`   • بازگشت دیتابیس: فایل پشتیبان در ${BACKUP_DIR}/ — پیش از بازیابی برای من بنویسید تا راهنمایی کنم.`);
 console.log('   • چک‌لیست کامل: docs/UPDATE.md');

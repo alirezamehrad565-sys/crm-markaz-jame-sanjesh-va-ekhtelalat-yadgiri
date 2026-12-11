@@ -61,7 +61,7 @@ pub struct JobGuard {
 impl JobGuard {
     pub fn assign(child_handle: std::io::Result<RawHandle>) -> Result<JobGuard, String> {
         let h_process =
-            child_handle.map_err(|e| format!("بازکردن هندل پروسهٔ کودک ناموفق بود: {e}"))?;
+            child_handle.map_err(|e| format!("بازکردن هندل پروسه کودک ناموفق بود: {e}"))?;
         unsafe {
             let job = CreateJobObjectW(std::ptr::null_mut(), std::ptr::null());
             if job.is_null() {
@@ -82,7 +82,7 @@ impl JobGuard {
             if AssignProcessToJobObject(job, h_process) == 0 {
                 let _ = CloseHandle(job);
                 return Err(
-                    "انتساب پروسهٔ کودک به Job ناموفق بود (Job والد سخت‌گیر یا هندل بی‌دسترسی؟)"
+                    "انتساب پروسه کودک به Job ناموفق بود (Job والد سخت‌گیر یا هندل بی‌دسترسی؟)"
                         .to_string(),
                 );
             }

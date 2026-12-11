@@ -138,7 +138,7 @@ export function openPalette() {
       { type: 'profile-section', icon: 'brain', title: 'تفسیر بالینی', hash: `${base}?tab=clinical` },
       { type: 'profile-section', icon: 'user', title: 'اطلاعات پایه', hash: `${base}?tab=info` },
       { type: 'profile-section', icon: 'bell', title: 'پیگیری‌ها', hash: `${base}?tab=timeline&filter=followups` },
-      { type: 'profile-section', icon: 'clock', title: 'تاریخچهٔ پرونده', hash: `${base}?tab=timeline` },
+      { type: 'profile-section', icon: 'clock', title: 'تاریخچه پرونده', hash: `${base}?tab=timeline` },
       { type: 'profile-section', icon: 'file', title: 'گزارش‌های خروجی', hash: `${base}?tab=timeline&filter=reports` },
       { type: 'profile-section', icon: 'calendar', title: 'جلسات', hash: `${base}?tab=sessions` },
       { type: 'profile-section', icon: 'clip', title: 'تمرین‌ها', hash: `${base}?tab=exercises` },

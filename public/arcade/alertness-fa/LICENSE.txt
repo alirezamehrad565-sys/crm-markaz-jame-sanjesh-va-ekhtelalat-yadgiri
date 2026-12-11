@@ -1,5 +1,5 @@
 چراغ واکنش (alertness-fa) — لایسنس
-مبنای پورتِ مفهومیِ پارادایم «واکنش ساده»: پروژهٔ متن‌باز jsPsych
+مبنای پورتِ مفهومیِ پارادایم «واکنش ساده»: پروژه متن‌باز jsPsych
 https://github.com/jspsych/jspsych (پکیج‌های @jspsych/plugin-html-keyboard-response و
 @jspsych/plugin-serial-reaction-time-mouse) — لایسنس MIT مطابق فیلد license در
 package.json همان پکیج‌ها؛ راستی‌آزمایی ۲۰۲۶-۱۲-۰۳. متن لایسنس به پیوست:

@@ -54,7 +54,7 @@ export interface ChildGameReport {
   comparison: {
     by_metric: Array<{ metric_id: string; unit: string; points: Array<{ session_id: string; value: number; at: string | null }> }>;
   };
-  /** قاعدهٔ بازنگری تجویز (G2 — موج ۱.۲۷.۱۵۴): دو جلسهٔ پیاپی زیر ملاک گذارِ همان پله؛
+  /** قاعده بازنگری تجویز (G2 — موج ۱.۲۷.۱۵۴): دو جلسه پیاپی زیر ملاک گذارِ همان پله؛
    *  برچسب اجباری «آموزشی، نه بالینی» — تصمیم نهایی با درمانگر. */
   review: ReportReviewItem[];
   review_rules: {
@@ -90,7 +90,7 @@ export const REVIEW_RULES_VERSION = '1.0.0';
 
 export const REVIEW_RULE = {
   failing_sessions_for_review: 2,
-  /** نخستین جلسهٔ کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
+  /** نخستین جلسه کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
   calibration_excluded: 1
 } as const;
 
@@ -124,14 +124,14 @@ function startedTsOf(s: ReportSession): number {
   return Number.isFinite(t) ? t : 0;
 }
 
-/* قاعدهٔ بازنگری تجویز (سند متخصص بند ۵-۳، P0):
+/* قاعده بازنگری تجویز (سند متخصص بند ۵-۳، P0):
  *  · فقط جلسه‌های کامل و معتبرِ دارای پله
- *  · گروه‌بندی بر (mission_ref، شناسهٔ پله) — کف گذر همان گیت پلهٔ موجود است، بدون آستانهٔ نو
- *  · نخستین جلسهٔ کاملِ هر تمرین = کالیبراسیون، از شمارش خارج (G3)
- *  · دنبالهٔ پایانیِ شکست‌ها در یک پله ≥۲ → ردیف بازنگری؛ هر گذرِ موفق دنباله را صفر می‌کند */
+ *  · گروه‌بندی بر (mission_ref، شناسه پله) — کف گذر همان گیت پله موجود است، بدون آستانه نو
+ *  · نخستین جلسه کاملِ هر تمرین = کالیبراسیون، از شمارش خارج (G3)
+ *  · دنباله پایانیِ شکست‌ها در یک پله ≥۲ → ردیف بازنگری؛ هر گذرِ موفق دنباله را صفر می‌کند */
 export function buildReviewItems(sessions: ReportSession[]): ReportReviewItem[] {
   const ordered = [...sessions].sort((a, b) => startedTsOf(a) - startedTsOf(b) || a.session_id.localeCompare(b.session_id));
-  // نخستین جلسهٔ کاملِ هر تمرین — کالیبراسیون
+  // نخستین جلسه کاملِ هر تمرین — کالیبراسیون
   const calibrationSessionId = new Map<string, string>();
   for (const s of ordered) {
     if (s.computed?.validity !== 'valid') continue;
@@ -152,7 +152,7 @@ export function buildReviewItems(sessions: ReportSession[]): ReportReviewItem[] 
   }
   const items: ReportReviewItem[] = [];
   for (const [key, list] of byStage) {
-    // دنبالهٔ پایانی شکست‌ها — نخستین گذرِ موفق از انتها، دنباله را می‌بندد
+    // دنباله پایانی شکست‌ها — نخستین گذرِ موفق از انتها، دنباله را می‌بندد
     let streak = 0;
     const ids: string[] = [];
     for (let i = list.length - 1; i >= 0; i--) {
@@ -169,10 +169,10 @@ export function buildReviewItems(sessions: ReportSession[]): ReportReviewItem[] 
       stage_title: stageTitle,
       failing_sessions: streak,
       session_ids: ids.reverse(),
-      message_fa: `${faNumFa(String(streak))} جلسهٔ پیاپیِ آخر در پلهٔ «${stageTitle ?? ref}» ملاک گذار را کامل نکردند — بازنگری تجویز پیشنهاد می‌شود (${REVIEW_RULE_DISCLAIMER_FA})`
+      message_fa: `${faNumFa(String(streak))} جلسه پیاپیِ آخر در پله «${stageTitle ?? ref}» ملاک گذار را کامل نکردند — بازنگری تجویز پیشنهاد می‌شود (${REVIEW_RULE_DISCLAIMER_FA})`
     });
   }
-  // ترتیب: تازه‌ترین جلسهٔ شکستِ دنباله، اول — همان ترتیب صعودی زمانیِ جلسه‌ها
+  // ترتیب: تازه‌ترین جلسه شکستِ دنباله، اول — همان ترتیب صعودی زمانیِ جلسه‌ها
   return items.sort((a, b) => a.session_ids[0].localeCompare(b.session_ids[0]) || a.mission_ref.localeCompare(b.mission_ref));
 }
 
@@ -286,8 +286,8 @@ export function arcadeSlugNameFa(slug: string): string {
   return ARCADE_NAME_FA.get(slug) ?? slug;
 }
 
-/* ترتیب اولویت سنجهٔ روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد؛
-   پوشش کامل سنجهٔ اصلی هر ۱۶ تمرین آرکید (هم‌ارز PRIMARY_METRIC در progress.ts) به‌علاوهٔ sd_level برای باشگاه:
+/* ترتیب اولویت سنجه روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد؛
+   پوشش کامل سنجه اصلی هر ۱۶ تمرین آرکید (هم‌ارز PRIMARY_METRIC در progress.ts) به‌علاوه sd_level برای باشگاه:
    srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
    vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
    pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
@@ -314,9 +314,9 @@ export interface ArcadeTrend {
   sessions: number;
   /** انحراف معیار نمونه‌ای مقادیر (≥۳ اجرا) — مدل §۶ «روند نسبت به پایه + SD»؛ کمتر → null */
   sd?: number | null;
-  /** بلندترین پلهٔ پایدار برای سنجه‌های پله‌محور (sd_level/fg_top_level): بلندترین مقدارِ تکرارشده در ≥۲ اجرا */
+  /** بلندترین پله پایدار برای سنجه‌های پله‌محور (sd_level/fg_top_level): بلندترین مقدارِ تکرارشده در ≥۲ اجرا */
   stableLevel?: number | null;
-  /** نسخهٔ سنجهٔ ردیف‌های مبنای روند — روند فقط درون یک نسخه ساخته می‌شود (صداقت با نسخهٔ قدیم) */
+  /** نسخه سنجه ردیف‌های مبنای روند — روند فقط درون یک نسخه ساخته می‌شود (صداقت با نسخه قدیم) */
   version?: string | null;
 }
 
@@ -328,7 +328,7 @@ export const ARCADE_CSV_HEADER = [
   'arcade_trend_sd', 'arcade_stable_level', 'arcade_metrics_version', 'arcade_time_gate'
 ] as const;
 
-/** سنجه‌های پله‌محور روند — «بلندترین پلهٔ پایدار» مدل §۶ فقط برای این‌ها معنا دارد. */
+/** سنجه‌های پله‌محور روند — «بلندترین پله پایدار» مدل §۶ فقط برای این‌ها معنا دارد. */
 const LEVEL_TREND_METRICS: ReadonlySet<string> = new Set(['sd_level', 'fg_top_level']);
 
 function sampleSdOf(values: number[]): number | null {
@@ -373,7 +373,7 @@ function faNumFa(v: string): string {
   return String(v).replace(/[0-9]/g, (d) => FA_DIGITS_FA[Number(d)]).replace('.', '٫');
 }
 
-/* ردهٔ ردیف با همان قرارداد arcade-lines.js (نمای فرانت): done پایان موفق با معیار،
+/* رده ردیف با همان قرارداد arcade-lines.js (نمای فرانت): done پایان موفق با معیار،
    abandoned رهاشده، idle پایان بدون معیار ثبت‌شده */
 function arcadeRowKind(row: ArcadeResultRow): 'done' | 'abandoned' | 'idle' {
   if (row.end_state === 'abandoned') return 'abandoned';
@@ -381,8 +381,8 @@ function arcadeRowKind(row: ArcadeResultRow): 'done' | 'abandoned' | 'idle' {
   return 'idle';
 }
 
-/* خط توصیفی فشردهٔ «آخرین سنجه» — آینهٔ ترتیب شاخه‌های metricPartsFa در arcade-lines.js
-   (نسخهٔ تک‌خطیِ سرور؛ آن ماژول صرفاً در مرورگر در دسترس است و از اینجا ایمپورت نمی‌شود). */
+/* خط توصیفی فشرده «آخرین سنجه» — آینه ترتیب شاخه‌های metricPartsFa در arcade-lines.js
+   (نسخه تک‌خطیِ سرور؛ آن ماژول صرفاً در مرورگر در دسترس است و از اینجا ایمپورت نمی‌شود). */
 export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   const m = arcadeMetricsOf(row);
   if (!m) return '';
@@ -406,7 +406,7 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
     if (finiteNum(m.nb_accuracy)) parts.push(`دقت ${faNumFa(String(Math.round(m.nb_accuracy * 100)))} درصد`);
   } else if (intVal(m.tg_levels_done)) {
     parts.push(`${faNumFa(String(m.tg_levels_done))} سطح`);
-    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${faNumFa(String(m.tg_pieces_placed))} قطعهٔ جاافتاده`);
+    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${faNumFa(String(m.tg_pieces_placed))} قطعه جاافتاده`);
   } else if (intVal(m.tr_wrong_taps)) {
     if (intVal(m.tr_steps_total)) parts.push(`${faNumFa(String(m.tr_steps_total))} گام`);
     if (intVal(m.tr_wrong_taps)) parts.push(`${faNumFa(String(m.tr_wrong_taps))} لمس نادرست`);
@@ -416,31 +416,31 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   } else if (intVal(m.pb_rounds)) {
     if (finiteNum(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${faNumFa(String(Math.round(m.pb_accuracy * 100)))} درصد`);
     if (intVal(m.pb_rounds)) parts.push(`${faNumFa(String(m.pb_rounds))} دور`);
-    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`تختهٔ ${faNumFa(String(m.pb_best_size))}×${faNumFa(String(m.pb_best_bumpers))}`);
+    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`تخته ${faNumFa(String(m.pb_best_size))}×${faNumFa(String(m.pb_best_bumpers))}`);
   } else if (intVal(m.tt_trains)) {
     if (intVal(m.tt_correct)) parts.push(`رساندن درست ${faNumFa(String(m.tt_correct))} از ${faNumFa(String(m.tt_trains))} قطار`);
     if (finiteNum(m.tt_accuracy)) parts.push(`دقت ${faNumFa(String(Math.round(m.tt_accuracy * 100)))} درصد`);
   } else if (m.st_wrong_taps !== undefined) {
-    /* موج ۱.۲۷.۱۶۰ — جدول شولته؛ پایان موفق یعنی همهٔ ۲۵ عدد پیدا شده است (آینهٔ arcade-lines.js) */
+    /* موج ۱.۲۷.۱۶۰ — جدول شولته؛ پایان موفق یعنی همه ۲۵ عدد پیدا شده است (آینه arcade-lines.js) */
     if (intVal(m.st_wrong_taps)) parts.push(m.st_wrong_taps === 0 ? 'جدول کامل شد، بی‌خطا' : `${faNumFa(String(m.st_wrong_taps))} لمس نادرست`);
   } else if (m.rs_wrong_taps !== undefined) {
-    /* موج ۱.۲۷.۱۶۰ — شولتهٔ چرخان؛ پایان موفق یعنی همهٔ ۴۲ عدد پیدا شده است */
+    /* موج ۱.۲۷.۱۶۰ — شولته چرخان؛ پایان موفق یعنی همه ۴۲ عدد پیدا شده است */
     if (intVal(m.rs_wrong_taps)) parts.push(m.rs_wrong_taps === 0 ? 'حلقه‌ها کامل شد، بی‌خطا' : `${faNumFa(String(m.rs_wrong_taps))} لمس نادرست`);
   } else if (m.bm_moves !== undefined) {
-    /* موج ۱.۲۷.۱۶۲ — جفت‌یابی بچه‌جانوران؛ پایان موفق یعنی همهٔ جفت‌ها پیدا شده */
+    /* موج ۱.۲۷.۱۶۲ — جفت‌یابی بچه‌جانوران؛ پایان موفق یعنی همه جفت‌ها پیدا شده */
     if (intVal(m.bm_pairs) && intVal(m.bm_moves)) parts.push(`${faNumFa(String(m.bm_pairs))} جفت در ${faNumFa(String(m.bm_moves))} حرکت`);
   } else if (m.ft_hits !== undefined) {
     /* موج ۱.۲۷.۱۶۲ — ردگیری ماهی درخشان؛ پایان موفق یعنی سه دور کامل شده */
     if (intVal(m.ft_hits)) parts.push(`${faNumFa(String(m.ft_hits))} ماهی هدف درست`);
     if (intVal(m.ft_missed) && m.ft_missed > 0) parts.push(`${faNumFa(String(m.ft_missed))} جاافتاده`);
   } else if (m.fg_top_level !== undefined) {
-    /* موج ۱.۲۷.۱۶۲ — پرش قورباغه؛ پایان موفق یعنی مسیرها تا مرحلهٔ رسیده بازسازی شده */
-    if (intVal(m.fg_top_level)) parts.push(`تا مرحلهٔ ${faNumFa(String(m.fg_top_level))} از ${faNumFa('9')}`);
+    /* موج ۱.۲۷.۱۶۲ — پرش قورباغه؛ پایان موفق یعنی مسیرها تا مرحله رسیده بازسازی شده */
+    if (intVal(m.fg_top_level)) parts.push(`تا مرحله ${faNumFa(String(m.fg_top_level))} از ${faNumFa('9')}`);
   } else if (m.ps_trials !== undefined) {
-    /* موج ۱.۲۷.۱۶۲ — نگاه مرکز، نشانهٔ پیرامون؛ پایان موفق یعنی بیست آزمود کامل شده */
+    /* موج ۱.۲۷.۱۶۲ — نگاه مرکز، نشانه پیرامون؛ پایان موفق یعنی بیست آزمود کامل شده */
     if (intVal(m.ps_both_correct) && intVal(m.ps_trials)) parts.push(`${faNumFa(String(m.ps_both_correct))} از ${faNumFa(String(m.ps_trials))} آزمودِ کامل`);
   } else if (finiteNum(m.c10_error_ms)) {
-    /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ فاصلهٔ ثانیه‌ای از هدف ده ثانیه */
+    /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ فاصله ثانیه‌ای از هدف ده ثانیه */
     parts.push(`خطای ${faNumFa((m.c10_error_ms / 1000).toFixed(2))} ثانیه‌ای نسبت به ده ثانیه`);
   } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
     parts.push(m.sd_detail);
@@ -489,8 +489,8 @@ export function arcadePerSlugSummary(rows: ArcadeResultRow[]): ArcadePerSlugSumm
 }
 
 /** روند توصیفی هر تمرین — فقط با دست‌کم دو اجرای کاملِ حامل همان سنجه؛ first کهنه‌ترین، last تازه‌ترین.
- *  صداقت با نسخهٔ قدیم: مقادیر فقط از ردیف‌های با آخرین metrics_version آن تمرین می‌آیند؛
- *  نسخهٔ کهنه در روند ورود ندارد و نسخهٔ مبنای روند در خروجی ثبت می‌شود. */
+ *  صداقت با نسخه قدیم: مقادیر فقط از ردیف‌های با آخرین metrics_version آن تمرین می‌آیند؛
+ *  نسخه کهنه در روند ورود ندارد و نسخه مبنای روند در خروجی ثبت می‌شود. */
 export function arcadeTrendOf(rows: ArcadeResultRow[]): ArcadeTrend[] {
   const asc = rows.slice().sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
   const perSlug = new Map<string, { lastAt: string; values: Array<Record<string, unknown>>; versions: string[] }>();
@@ -533,7 +533,7 @@ export function arcadeTrendOf(rows: ArcadeResultRow[]): ArcadeTrend[] {
   });
 }
 
-/** مقدار سنجه در جملهٔ روند — واحد از خود سنجه می‌آید؛ بدون قضاوت؛ ارقام فارسی (متن درمانگر) */
+/** مقدار سنجه در جمله روند — واحد از خود سنجه می‌آید؛ بدون قضاوت؛ ارقام فارسی (متن درمانگر) */
 export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string {
   const n = finiteNum(v) ? v : 0;
   if (metric === 'srt_median_ms' || metric === 'ssrt_ms' || metric === 'c10_error_ms') return `${faNumFa(String(Math.round(n)))} ${metricUnitFa.ms}`;
@@ -546,20 +546,20 @@ export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string
   return faNumFa(String(Math.round(n)));
 }
 
-/** جملهٔ خنثای روند: «از X به Y در n جلسه» */
+/** جمله خنثای روند: «از X به Y در n جلسه» */
 export function arcadeTrendFa(t: ArcadeTrend): string {
   return `از ${arcadeTrendValueFa(t.metric, t.first)} به ${arcadeTrendValueFa(t.metric, t.last)} در ${faNumFa(String(t.sessions))} جلسه`;
 }
 
-/** خط پایهٔ فردی درون‌تمرین (مدل §۶): پایه = نخستین اجرای کاملِ حامل سنجه؛ تغییر نسبت به پایه؛
- *  SD با ≥۳ اجرا؛ بلندترین پلهٔ پایدار برای سنجه‌های پله‌محور. نمونهٔ کم صادقانه بی‌عدد می‌ماند. */
+/** خط پایه فردی درون‌تمرین (مدل §۶): پایه = نخستین اجرای کاملِ حامل سنجه؛ تغییر نسبت به پایه؛
+ *  SD با ≥۳ اجرا؛ بلندترین پله پایدار برای سنجه‌های پله‌محور. نمونه کم صادقانه بی‌عدد می‌ماند. */
 export function arcadeBaselineFa(t: ArcadeTrend | undefined): string {
-  if (!t) return 'نمونهٔ کم — پایه ثبت نشد';
+  if (!t) return 'نمونه کم — پایه ثبت نشد';
   const change = Math.round((t.last - t.first) * 100) / 100;
   const parts = [`پایه ${arcadeTrendValueFa(t.metric, t.first)}`, `اکنون ${arcadeTrendValueFa(t.metric, t.last)}`];
   if (change !== 0) parts.push(`تغییر ${change > 0 ? '+' : '−'}${faNumFa(String(Math.abs(change)).replace('.', '٫'))}`);
   if (t.sd != null) parts.push(`SD ${faNumFa(String(t.sd).replace('.', '٫'))}`);
-  if (t.stableLevel != null) parts.push(`پلهٔ پایدار ${faNumFa(String(t.stableLevel))}`);
+  if (t.stableLevel != null) parts.push(`پله پایدار ${faNumFa(String(t.stableLevel))}`);
   return parts.join(' · ');
 }
 
@@ -571,15 +571,15 @@ export function arcadeRowTimeGateFa(row: ArcadeResultRow): string {
   const rtFlag = typeof m.ctx_rt_flag === 'string' && m.ctx_rt_flag !== '' ? m.ctx_rt_flag
     : typeof m.sd_ctx_rt_flag === 'string' && m.sd_ctx_rt_flag !== '' ? m.sd_ctx_rt_flag : null;
   if (timingOk) return 'زمان نامعتبر';
-  if (rtFlag) return 'سنجهٔ زمانی نال شد';
+  if (rtFlag) return 'سنجه زمانی نال شد';
   return '—';
 }
 
-/** بافت اجرا (موج ۱.۲۷.۱۷۷): نسخهٔ سنجه، نسخهٔ پروتکل باشگاه، سن و حالت آرام ×۱٫۴. */
+/** بافت اجرا (موج ۱.۲۷.۱۷۷): نسخه سنجه، نسخه پروتکل باشگاه، سن و حالت آرام ×۱٫۴. */
 export function arcadeRowContextFa(row: ArcadeResultRow): string {
   const m = arcadeMetricsOf(row);
   const version = typeof row.metrics_version === 'string' && row.metrics_version !== '' ? row.metrics_version : '?';
-  const parts = [`نسخهٔ سنجه ${faNumFa(`v${version}`)}`];
+  const parts = [`نسخه سنجه ${faNumFa(`v${version}`)}`];
   if (m && intVal(m.sd_protocol_version)) parts.push(`پروتکل ${faNumFa(String(m.sd_protocol_version))}`);
   if (typeof row.age_years === 'number' && Number.isFinite(row.age_years)) parts.push(`${faNumFa(String(row.age_years))} ساله`);
   else parts.push('سن ثبت‌نشده');
@@ -587,7 +587,7 @@ export function arcadeRowContextFa(row: ArcadeResultRow): string {
   return parts.join(' · ');
 }
 
-/** خلاصهٔ دامنه‌ها (مدل §۶): پوشش هر گروه REHACOM روی ردیف‌های arcade — جلسات، دقیقه‌ها و آخرین اجرا؛
+/** خلاصه دامنه‌ها (مدل §۶): پوشش هر گروه REHACOM روی ردیف‌های arcade — جلسات، دقیقه‌ها و آخرین اجرا؛
  *  اسلاگ بیرون کاتالوگ → «میراث». ترتیب: فهرست رسمی گروه‌های زنده + میراث در صورت وجود. */
 export interface ArcadeDomainSummary {
   group: string;
@@ -618,7 +618,7 @@ export function arcadeDomainSummaryOf(rows: ArcadeResultRow[]): ArcadeDomainSumm
   }));
 }
 
-/** بخش تمرین‌های مستقل در نمای چاپی HTML — با همان استایل جدول‌های موجود؛ خالی → رشتهٔ خالی */
+/** بخش تمرین‌های مستقل در نمای چاپی HTML — با همان استایل جدول‌های موجود؛ خالی → رشته خالی */
 export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
   if (!Array.isArray(rows) || rows.length === 0) return '';
   const esc = (v: unknown): string =>
@@ -650,11 +650,11 @@ export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
       `<td>${esc(arcadeBaselineFa(t))}</td><td>${esc(t ? arcadeTrendFa(t) : '—')}</td>` +
       `<td>${esc(latest ? arcadeRowContextFa(latest) : '—')}</td><td>${esc(latest ? arcadeRowTimeGateFa(latest) : '—')}</td></tr>`;
   }).join('');
-  return `<h2>خلاصهٔ دامنه‌ها (پوشش گروه‌های تمرین)</h2>
+  return `<h2>خلاصه دامنه‌ها (پوشش گروه‌های تمرین)</h2>
 <table><thead><tr><th>دامنه</th><th>جلسات</th><th>دقیقه</th><th>آخرین اجرا</th></tr></thead>
 <tbody>${domainBody}</tbody></table>
 <h2>تمرین‌های مستقل</h2>
-<table><thead><tr><th>تمرین</th><th>جلسات</th><th>کامل</th><th>ناتمام</th><th>آخرین اجرا</th><th>آخرین سنجه</th><th>خط پایهٔ فردی</th><th>روند</th><th>نسخه و بافت</th><th>گیت زمان</th></tr></thead>
+<table><thead><tr><th>تمرین</th><th>جلسات</th><th>کامل</th><th>ناتمام</th><th>آخرین اجرا</th><th>آخرین سنجه</th><th>خط پایه فردی</th><th>روند</th><th>نسخه و بافت</th><th>گیت زمان</th></tr></thead>
 <tbody>${body}</tbody></table>
-<p class="muted">فقط داده و آمار توصیفی؛ پایهٔ فردی = نخستین اجرای کاملِ حامل سنجه و روند با دست‌کم دو اجرای کامل درون یک نسخهٔ سنجه ساخته می‌شود — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.</p>`;
+<p class="muted">فقط داده و آمار توصیفی؛ پایه فردی = نخستین اجرای کاملِ حامل سنجه و روند با دست‌کم دو اجرای کامل درون یک نسخه سنجه ساخته می‌شود — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.</p>`;
 }

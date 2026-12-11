@@ -44,7 +44,7 @@ describe('therapyLineOf — خط درمان از دل گام (موج ۳)', () =>
     expect(out[0]).toMatchObject({ done: false, doneCount: 0 });
   });
 
-  it('۳) همهٔ گام‌ها تمام → done=true (چیپ سبز)', () => {
+  it('۳) همه گام‌ها تمام → done=true (چیپ سبز)', () => {
     const out = therapyLineOf({
       events: [{ eventTypeId: 't1', status: 'done' }, { eventTypeId: 't2', status: 'done' }],
       typesById,
@@ -63,7 +63,7 @@ describe('therapyLineOf — خط درمان از دل گام (موج ۳)', () =>
   });
 });
 
-describe('ساختار ۱.۲۷.۶۴/۶۹ — پوستهٔ میز پرونده (بررسی منبع)', () => {
+describe('ساختار ۱.۲۷.۶۴/۶۹ — پوسته میز پرونده (بررسی منبع)', () => {
   const view = read('public/assets/js/views/student-profile.js');
   const clx = read('public/assets/js/clinical-insights.js');
   const gsearch = read('public/assets/js/global-search.js');
@@ -89,12 +89,12 @@ describe('ساختار ۱.۲۷.۶۴/۶۹ — پوستهٔ میز پرونده (�
     expect(css).not.toContain('.hub-flash');
   });
 
-  it('۹) دیپ‌لینک کلاسیک فوری باز می‌شود (بدون انتظار دادهٔ موازی — pendingTab پس از رسیدن داده رندر می‌شود)', () => {
+  it('۹) دیپ‌لینک کلاسیک فوری باز می‌شود (بدون انتظار داده موازی — pendingTab پس از رسیدن داده رندر می‌شود)', () => {
     expect(view).toContain("const requestedTab = ctx.query?.tab;");
     expect(view).toContain('if (!auxDone) { pendingTab = activeTabKey; return; }');
   });
 
-  it('۱۰) پالت ⌘K: بخش‌های پروندهٔ باز بالای نتایج سراسری', () => {
+  it('۱۰) پالت ⌘K: بخش‌های پرونده باز بالای نتایج سراسری', () => {
     expect(gsearch).toMatch(/function localProfileSections\(\)/);
     expect(gsearch).toMatch(/'همین پرونده'/);
     expect(gsearch).toMatch(/if \(item\.hash\) \{/);

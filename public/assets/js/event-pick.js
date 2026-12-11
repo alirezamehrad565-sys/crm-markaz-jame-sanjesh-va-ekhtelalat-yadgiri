@@ -91,7 +91,7 @@ export function openEventPicker({ onPick } = {}) {
       listBox.replaceChildren(...list.map(row));
     }
     foot.textContent = all.length
-      ? (list.length === all.length ? `${fa(all.length)} فرم/پرسش‌نامهٔ فعال` : `${fa(list.length)} از ${fa(all.length)} فرم/پرسش‌نامهٔ فعال`)
+      ? (list.length === all.length ? `${fa(all.length)} فرم/پرسش‌نامه فعال` : `${fa(list.length)} از ${fa(all.length)} فرم/پرسش‌نامه فعال`)
       : '';
   }
 

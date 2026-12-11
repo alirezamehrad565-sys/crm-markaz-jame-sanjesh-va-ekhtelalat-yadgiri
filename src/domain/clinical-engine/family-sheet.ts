@@ -114,7 +114,7 @@ export function probeSvg(points: FamilySheetProbePoint[]): string {
   const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
   const pts = points.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.value).toFixed(1)}" r="3" fill="#2b6cb0"/>`).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="روند سنجهٔ پراپ" style="width:100%;height:auto;max-width:${w}px;display:block">
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="روند سنجه پراپ" style="width:100%;height:auto;max-width:${w}px;display:block">
     <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#d8dee9"/>
     ${dots}
     <polyline points="${pts}" fill="none" stroke="#2b6cb0" stroke-width="2"/>
@@ -132,7 +132,7 @@ const STATUS_BADGE_CLS: Record<InterventionPathStatus, string> = {
 function pathSection(p: FamilySheetPath): string {
   const dir = p.improved === true ? 'روند بهبود' : p.improved === false ? 'بدون بهبود در این بازه' : '—';
   const trend = p.metric
-    ? `<p class="muted">سنجهٔ «${esc(p.metric)}» — آخرین: ${esc(fmtNum(p.last))}${p.unit ? ' ' + esc(p.unit) : ''} · ${dir}${p.first != null ? ` (اولین سنجش: ${esc(fmtNum(p.first))})` : ''}</p>`
+    ? `<p class="muted">سنجه «${esc(p.metric)}» — آخرین: ${esc(fmtNum(p.last))}${p.unit ? ' ' + esc(p.unit) : ''} · ${dir}${p.first != null ? ` (اولین سنجش: ${esc(fmtNum(p.first))})` : ''}</p>`
     : '<p class="muted">هنوز سنجه‌ای برای این مسیر ثبت نشده است.</p>';
   const mastery = p.mastered ? '<span class="badge b-ok">ملاک تسلط</span>' : '';
   const reassess = p.reassessAt ? `<p class="muted small">موعد بازنگری: ${esc(jalaliDay(p.reassessAt))}</p>` : '';
@@ -149,13 +149,13 @@ export function renderFamilySheetPage(model: FamilySheetModel): string {
   const body = model.paths.length > 0
     ? model.paths.map(pathSection).join('')
     : '<section class="card"><p class="muted">هنوز مسیر مداخله‌ای برای این دانش‌آموز ثبت نشده است — این برگه بعد از ساختن اولین مسیر در سامانه پر می‌شود.</p></section>';
-  const grade = model.grade ? ` · پایهٔ ${esc(model.grade)}` : '';
+  const grade = model.grade ? ` · پایه ${esc(model.grade)}` : '';
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>برگهٔ پیشرفت — ${esc(model.studentName)}</title>
+<title>برگه پیشرفت — ${esc(model.studentName)}</title>
 <style>
   :root { color-scheme: light; }
   body { font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; background: #f5f7fa; color: #1f2937; margin: 0; }
@@ -177,12 +177,12 @@ export function renderFamilySheetPage(model: FamilySheetModel): string {
 <body>
 <div class="wrap">
   <header class="card">
-    <h1>برگهٔ پیشرفت</h1>
+    <h1>برگه پیشرفت</h1>
     <p style="margin:0">${esc(model.studentName)}${grade}</p>
-    <p class="muted small">ساخت: ${esc(jalaliDay(model.generatedAt))} · این برگه فقط‌خواندنی است و روند مسیرهای مداخله و نتیجهٔ سنجش‌ها را برای خانواده نشان می‌دهد؛ جزئیات علمی و مصوبه‌ها در جلسات مرکز بررسی می‌شوند.</p>
+    <p class="muted small">ساخت: ${esc(jalaliDay(model.generatedAt))} · این برگه فقط‌خواندنی است و روند مسیرهای مداخله و نتیجه سنجش‌ها را برای خانواده نشان می‌دهد؛ جزئیات علمی و مصوبه‌ها در جلسات مرکز بررسی می‌شوند.</p>
   </header>
   ${body}
-  <footer class="muted small">این برگه با پیوند امضاشدهٔ محدود باز می‌شود — پیوند را فقط با خانوادهٔ همین دانش‌آموز در میان بگذارید.</footer>
+  <footer class="muted small">این برگه با پیوند امضاشده محدود باز می‌شود — پیوند را فقط با خانواده همین دانش‌آموز در میان بگذارید.</footer>
 </div>
 </body>
 </html>`;
@@ -191,9 +191,9 @@ export function renderFamilySheetPage(model: FamilySheetModel): string {
 export function sheetErrorPage(title: string): string {
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>برگهٔ پیشرفت</title>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>برگه پیشرفت</title>
 <style>body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f5f7fa;color:#1f2937;margin:0}.wrap{max-width:560px;margin:0 auto;padding:24px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;text-align:center}</style>
 </head>
-<body><div class="wrap"><div class="card"><h1>برگهٔ پیشرفت</h1><p>${esc(title)}</p></div></div></body>
+<body><div class="wrap"><div class="card"><h1>برگه پیشرفت</h1><p>${esc(title)}</p></div></div></body>
 </html>`;
 }

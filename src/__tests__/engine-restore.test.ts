@@ -41,7 +41,7 @@ function readProbe(dbPath: string): string | null {
   }
 }
 
-describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح موتور', () => {
+describe('db-snapshot — نویسنده پشتیبان فایل‌سطح موتور', () => {
   it('پشتیبان تأییدشده می‌گیرد و چرخش ۷تایی را اجرا می‌کند', () => {
     const dataDir = newDataDir();
     dirs.push(dataDir);
@@ -65,7 +65,7 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
     expect(r.ok).toBe(false);
   });
 
-  it('نشانهٔ فایل آسیب‌دیده گرفته می‌شود و هیچ‌چیز حذف نمی‌شود', () => {
+  it('نشانه فایل آسیب‌دیده گرفته می‌شود و هیچ‌چیز حذف نمی‌شود', () => {
     const dataDir = newDataDir();
     dirs.push(dataDir);
     const dbPath = makeDbWithData(dataDir);

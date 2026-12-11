@@ -33,7 +33,7 @@ describe('گیت فرانت ۱.۲۷.۴۰ — زبان بصری گرادینتی 
   const fill = read('src/domain/case-events/public-form.ts');
   const preview = read('src/domain/case-events/preview-form.ts');
 
-  it('فرم معرفی — پس‌زمینهٔ گرادینتی سه‌لایه + هاله‌ها + دکمهٔ گرادینتی (۱.۲۷.۴۶: هماهنگ با پالت سایت)', () => {
+  it('فرم معرفی — پس‌زمینه گرادینتی سه‌لایه + هاله‌ها + دکمه گرادینتی (۱.۲۷.۴۶: هماهنگ با پالت سایت)', () => {
     expect(referral).toContain('radial-gradient(640px 340px at 88% -6%');
     expect(referral).toContain('linear-gradient(168deg,#F7F3EA 0%,#FBF7EE 46%,#F7F3EA 100%)');
     expect(referral).toContain(':root{--bg:#F7F3EA');
@@ -44,12 +44,12 @@ describe('گیت فرانت ۱.۲۷.۴۰ — زبان بصری گرادینتی 
     expect(referral).toContain('prefers-reduced-motion');
   });
 
-  it('فایل راهنما — هم‌زبان گرادینتی + سایهٔ کارت', () => {
+  it('فایل راهنما — هم‌زبان گرادینتی + سایه کارت', () => {
     expect(guide).toContain('linear-gradient(170deg,#eef6fb 0%,#f7f3ea 52%,#fdf2f8 100%)');
     expect(guide).toContain('background:linear-gradient(135deg,#0e7490 0%,#2563eb 100%)');
   });
 
-  it('فرم خانواده و پیش‌نمایش فرم‌ساز — قاعدهٔ «پیش‌نمایش = عین فرم» برقرار ماند', () => {
+  it('فرم خانواده و پیش‌نمایش فرم‌ساز — قاعده «پیش‌نمایش = عین فرم» برقرار ماند', () => {
     for (const [name, src] of [['فرم', fill], ['پیش‌نمایش', preview]] as const) {
       expect(src, name).toContain('linear-gradient(168deg,#eef6fb 0%,#f7f3ea 52%,#fdf2f8 100%)');
       expect(src, name).toContain('linear-gradient(135deg,#12384f 0%,#1c5d80 55%,#229ED9 130%)');

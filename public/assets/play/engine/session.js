@@ -37,7 +37,7 @@ function card(line, muted) {
   return '<p class="play-line">' + esc(line) + '</p>' + (muted ? '<p class="play-muted">' + esc(muted) + '</p>' : '');
 }
 
-const HERD_LABELS = ['گلهٔ اول', 'گلهٔ دوم'];
+const HERD_LABELS = ['گله اول', 'گله دوم'];
 
 function herdDotsSvg(herd) {
   const pts = Array.isArray(herd && herd.pts) ? herd.pts : [];
@@ -210,7 +210,7 @@ export async function runSession(ctx) {
               ? faNum(remainN) + ' قدم مانده؛ بی‌عجله!'
               : 'همین قدم‌های آخر باقی مانده؛ بی‌عجله!') + '</p>'
             : '')
-        : '<p class="play-muted">دکمهٔ بزرگ را لمس کن تا شروع کنیم.</p>') +
+        : '<p class="play-muted">دکمه بزرگ را لمس کن تا شروع کنیم.</p>') +
       '<button type="button" class="play-btn play-btn--intro">شروع!</button>';
     decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) });
     fx.revealStage(stage);
@@ -267,7 +267,7 @@ export async function runSession(ctx) {
     stage.className = 'play-stage';
     stage.classList.add('play-stage--teach');
     stage.innerHTML =
-      '<span class="play-step-badge">مرحلهٔ ' + faNum(stageMeta.index) + ' از ' + faNum(stageMeta.total || 6) + '</span>' +
+      '<span class="play-step-badge">مرحله ' + faNum(stageMeta.index) + ' از ' + faNum(stageMeta.total || 6) + '</span>' +
       '<p class="play-line">' + esc(stageMeta.title_fa) + '</p>' +
       (stageMeta.goal_fa ? '<p class="play-muted">' + esc(stageMeta.goal_fa) + '</p>' : '') +
       fx.starRow(stageMeta.best_stars);
@@ -1083,7 +1083,7 @@ export async function runSession(ctx) {
       clockT.start();
       const stopFramesT = observeDisplayFrames();
       const stimTc = item.stim && typeof item.stim === 'object' ? item.stim : {};
-      const winMs = P.response_window_ms !== null && P.response_window_ms !== undefined ? Math.min(8000, Math.max(800, Math.round(P.response_window_ms))) : (typeof stimTc.window_ms === 'number' && Number.isFinite(stimTc.window_ms) ? Math.min(8000, Math.max(800, Math.round(stimTc.window_ms))) : 3000); // اهرم L۴ ن‌پشت: پنجرهٔ مرحله‌ای سرور (۱۲۰۰..۸۰۰۰) اگر در snapshot باشد بر پنجرهٔ بانک مقدم است.
+      const winMs = P.response_window_ms !== null && P.response_window_ms !== undefined ? Math.min(8000, Math.max(800, Math.round(P.response_window_ms))) : (typeof stimTc.window_ms === 'number' && Number.isFinite(stimTc.window_ms) ? Math.min(8000, Math.max(800, Math.round(stimTc.window_ms))) : 3000); // اهرم L۴ ن‌پشت: پنجره مرحله‌ای سرور (۱۲۰۰..۸۰۰۰) اگر در snapshot باشد بر پنجره بانک مقدم است.
       const pickTc = await new Promise((resolve) => {
         const buttons = stage.querySelectorAll('.play-option');
         let settled = false;
@@ -1479,9 +1479,9 @@ export async function runSession(ctx) {
   stage.classList.add('play-stage--end');
   stage.classList.remove('play-stage--main');
   stage.innerHTML = isAssessment
-    ? card('تمام شد. ممنون از توجهت!', 'فردا هم یک جلسهٔ تازه داری.')
+    ? card('تمام شد. ممنون از توجهت!', 'فردا هم یک جلسه تازه داری.')
     : (stageMeta && typeof stageMeta.title_fa === 'string'
-        ? card('مرحلهٔ «' + esc(stageMeta.title_fa) + '» تمام شد. آفرین!', 'فردا یک مأموریت تازه در راه است.')
+        ? card('مرحله «' + esc(stageMeta.title_fa) + '» تمام شد. آفرین!', 'فردا یک مأموریت تازه در راه است.')
         : card('مأموریت امروز تمام شد. خسته نباشی!', 'فردا هم یک مأموریت تازه داری.')) +
       (B.star_basket && starCount > 0
         ? '<p class="play-muted">' + faNum(starCount) + ' ستاره در سبد تو جمع شد.</p>' : '');

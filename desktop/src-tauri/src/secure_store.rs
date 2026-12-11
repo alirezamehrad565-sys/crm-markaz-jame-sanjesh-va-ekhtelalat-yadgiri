@@ -31,7 +31,7 @@ pub fn desktop_secure_store(
             }
             entry(&key)?
                 .set_password(v.trim())
-                .map_err(|e| format!("ذخیرهٔ راز ممکن نشد: {e}"))?;
+                .map_err(|e| format!("ذخیره راز ممکن نشد: {e}"))?;
             Ok(None)
         }
         "delete" => match entry(&key)?.delete_credential() {

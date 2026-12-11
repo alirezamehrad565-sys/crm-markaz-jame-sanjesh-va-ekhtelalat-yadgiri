@@ -15,7 +15,7 @@ describe('سال تحصیلی مهر-محور', () => {
     expect(schoolYearOfYmd('2026-08-20')).toBe(1404);
   });
 
-  it('currentSchoolYear رشتهٔ سالِ امروزِ تهران است', () => {
+  it('currentSchoolYear رشته سالِ امروزِ تهران است', () => {
     expect(currentSchoolYear(new Date('2026-11-20T09:00:00Z'))).toBe('1405');
     expect(currentSchoolYear(new Date('2026-06-15T09:00:00Z'))).toBe('1404');
   });

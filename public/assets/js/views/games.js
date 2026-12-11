@@ -55,7 +55,7 @@ const STATUS_RANK = { published: 0, review: 1, draft: 2, retired: 3 };
 const DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL;
 const FALLBACK_DOMAIN = REHACOM_GROUP_BY_ID.general;
 /* موج ۱.۲۷.۱۶۶ — فاز ۱ حکم داوری کاتالوگ: واژگان موضوعی واحد (CATALOG_THEMES در rehacom.js) جایگزین
-   دو واژگان موازی گروه مرکز/حوزهٔ وندور در کاتالوگ می‌شود؛ گروه‌های REHACOM برای توصیه‌گر، راهنمای
+   دو واژگان موازی گروه مرکز/حوزه وندور در کاتالوگ می‌شود؛ گروه‌های REHACOM برای توصیه‌گر، راهنمای
    درمانگر و گزارش پیشرفت دست‌نخورده می‌مانند. گروه ناشناخته به کف ورود می‌رود تا رابط زنده بماند. */
 const FALLBACK_THEME = 't-attention';
 
@@ -96,7 +96,7 @@ function difficultyOf(pkg) {
   if ((pkg.body?.mode ?? 'training') === 'assessment') return 'پروتکل ثابت';
   if (pkg.body?.stages_enabled === false) return 'تک‌مرحله‌ای';
   const game = pkg.body?.missions?.[0]?.game;
-  return `${fa(KIND_STAGE_COUNT[game] ?? 5)} مرحلهٔ پیشرفتی`;
+  return `${fa(KIND_STAGE_COUNT[game] ?? 5)} مرحله پیشرفتی`;
 }
 
 function ageOf(pkg, goals) {
@@ -194,7 +194,7 @@ function isManager() {
   return session.user?.role === 'manager';
 }
 
-/* پیش‌نمایش بستهٔ منتشرشده در پخش‌کنندهٔ درون‌اپ — سرور نشانی را با publicBaseUrl مطلق هم می‌سازد؛
+/* پیش‌نمایش بسته منتشرشده در پخش‌کننده درون‌اپ — سرور نشانی را با publicBaseUrl مطلق هم می‌سازد؛
    با sameOriginPathOf به مسیر نسبی هم‌مبدأ تبدیل می‌شود تا فریم‌شدن درون‌اپی همیشه مجاز بماند
    (مسیر کودک /m/:token و /play/preview/:token دست‌نخورده می‌ماند)؛ هیچ داده‌ای ثبت نمی‌شود و توکن ۳۰ دقیقه اعتبار دارد. */
 async function previewInPlayer(pkg, domain) {
@@ -216,7 +216,7 @@ async function previewInPlayer(pkg, domain) {
 async function publishPkg(pkg, onDone) {
   const ok = await confirmModal({
     title: 'انتشار بسته',
-    message: `«${pkg.titleFa || pkg.id}» نسخهٔ ${fa(pkg.version)} منتشر می‌شود؛ پس از انتشار، نسخه تغییرناپذیر است و فقط با نسخهٔ جدید می‌توان محتوا را عوض کرد.`,
+    message: `«${pkg.titleFa || pkg.id}» نسخه ${fa(pkg.version)} منتشر می‌شود؛ پس از انتشار، نسخه تغییرناپذیر است و فقط با نسخه جدید می‌توان محتوا را عوض کرد.`,
     confirmLabel: 'انتشار'
   });
   if (!ok) return;
@@ -232,7 +232,7 @@ async function publishPkg(pkg, onDone) {
 async function retirePkg(pkg, onDone) {
   const ok = await confirmModal({
     title: 'بازنشسته‌کردن بسته',
-    message: `«${pkg.titleFa || pkg.id}» نسخهٔ ${fa(pkg.version)} دیگر قابل ارسال نیست. ارسال‌های موجود به همان نسخه قفل می‌مانند و کارشان قطع نمی‌شود.`,
+    message: `«${pkg.titleFa || pkg.id}» نسخه ${fa(pkg.version)} دیگر قابل ارسال نیست. ارسال‌های موجود به همان نسخه قفل می‌مانند و کارشان قطع نمی‌شود.`,
     confirmLabel: 'بازنشستگی', danger: true
   });
   if (!ok) return;
@@ -270,11 +270,11 @@ function rolesTextOf(roles) {
   return (roles ?? []).map((r) => ROLE_LABELS[r] ?? r).join('، ');
 }
 
-/* بخش «شناسنامهٔ شناختی» مودال جزئیات — جداشده تا مودال‌ها در سقف طول بمانند */
+/* بخش «شناسنامه شناختی» مودال جزئیات — جداشده تا مودال‌ها در سقف طول بمانند */
 function mindDetailsSection(ids) {
   const rows = mindTitlesOf(ids);
   return el('div', { class: 'gmk-detail__sec' },
-    el('b', {}, 'شناسنامهٔ شناختی'),
+    el('b', {}, 'شناسنامه شناختی'),
     rows.length
       ? el('div', { class: 'gmk-mindlist' },
           rows.map((t) => el('div', { class: 'gmk-mindlist__row' },
@@ -293,7 +293,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
 
   const body = el('div', {},
     el('div', { class: 'gmk-detail__grid' },
-      ...detailRow('شناسهٔ بسته', el('span', { class: 'gmk-ltr' }, pkg.id)),
+      ...detailRow('شناسه بسته', el('span', { class: 'gmk-ltr' }, pkg.id)),
       ...detailRow('نسخه', fa(pkg.version)),
       ...detailRow('وضعیت', badge(STATUS_LABEL[pkg.status] ?? pkg.status, STATUS_CLASS[pkg.status])),
       ...detailRow('حالت', MODE_LABEL[pkg.body?.mode] ?? 'تمرین'),
@@ -337,7 +337,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
         close();
         addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
       })
-    }, icon('plus', 15), 'افزودن به جلسهٔ درمانی'));
+    }, icon('plus', 15), 'افزودن به جلسه درمانی'));
   }
   if (pkg.status === 'draft' || pkg.status === 'review') {
     actions.push((close) => el('button', {
@@ -476,7 +476,7 @@ function arcadeCard(entry, band, goSession) {
   );
 }
 
-/* مودال جزئیات بازی تعاملی — همان سه‌گانهٔ اکشن کارت */
+/* مودال جزئیات بازی تعاملی — همان سه‌گانه اکشن کارت */
 function openArcadeDetails(entry, goSession) {
   const game = entry.game;
   const d = REHACOM_GROUP_BY_ID[game.group] ?? FALLBACK_DOMAIN;
@@ -487,7 +487,7 @@ function openArcadeDetails(entry, goSession) {
       ...detailRow('گروه', d.title),
       ...detailRow('نقش در جلسه', rolesTextOf(meta.roles)),
       ...detailRow('مدت', minutesText(meta.minutes) ?? 'ثبت نشده'),
-      ...detailRow('باند سنی', hasAgeRange(ages) ? `${fa(ages.min)} تا ${fa(ages.max)} سال` : 'همهٔ سنین')
+      ...detailRow('باند سنی', hasAgeRange(ages) ? `${fa(ages.min)} تا ${fa(ages.max)} سال` : 'همه سنین')
     ),
     el('p', { class: 'gmk-arcade__desc' }, game.desc),
     mindDetailsSection(mindOfArcade(game.slug))
@@ -517,12 +517,12 @@ function openArcadeDetails(entry, goSession) {
 }
 
 /* موج ۱.۲۷.۱۴۱ — نوار واحد فیلتر زیر کلید قدیمی gmk_sd_domain؛ موج ۱.۲۷.۱۶۶ — مقدار ذخیره‌شده اکنون
-   شناسهٔ «گروه موضوعی» است (مقادیر قدیمی id گروه REHACOM نامعتبر شمرده می‌شوند → ''؛ بدون مایگریشن)؛
+   شناسه «گروه موضوعی» است (مقادیر قدیمی id گروه REHACOM نامعتبر شمرده می‌شوند → ''؛ بدون مایگریشن)؛
    مقدار نامعتبر → '' و localStorage معلول → پیش‌فرض (§۷-۸). */
 const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
 const SD_CLUB_MIND_KEY = 'gmk_sd_mind';
 
-/* موج ۱.۲۷.۱۴۴ — فیلتر «هدف تمرین» از شناسنامهٔ شناختی (تک‌منبع MIND_TARGETS در rehacom.js):
+/* موج ۱.۲۷.۱۴۴ — فیلتر «هدف تمرین» از شناسنامه شناختی (تک‌منبع MIND_TARGETS در rehacom.js):
    انتخاب یک هدف، هم‌زمان بانک و باشگاه را پالایش می‌کند (هم‌الگو با سلکت گروه). */
 function mindLoad() {
   try {
@@ -548,14 +548,14 @@ function mindChipsOf(ids, cls) {
     rows.map((t) => el('span', { class: 'gmk-mind-chip', title: t.desc }, t.title)));
 }
 
-/* موج ۱.۲۷.۱۵۸ — سلکت «هدف تمرین» از نوار جداگانهٔ gmk-mindbar به کارت فیلتر واحد منتقل شد؛
+/* موج ۱.۲۷.۱۵۸ — سلکت «هدف تمرین» از نوار جداگانه gmk-mindbar به کارت فیلتر واحد منتقل شد؛
    aria-label، title، گزینه‌ها و رفتار پایداری بایت‌به‌بیت همان است — فقط ظرف میزبان و برچسب دیدنی تازه شده. */
 function mindSelectEl(onFilter) {
   const sel = el('select', {
-    class: 'select', 'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی',
-    title: 'تمرین‌های کاتالوگ هم‌زمان بر پایهٔ هدف شناختی فیلتر می‌شوند'
+    class: 'select', 'aria-label': 'فیلتر هدف تمرین از شناسنامه شناختی',
+    title: 'تمرین‌های کاتالوگ هم‌زمان بر پایه هدف شناختی فیلتر می‌شوند'
   },
-    el('option', { value: '' }, 'همهٔ هدف‌ها'),
+    el('option', { value: '' }, 'همه هدف‌ها'),
     ...MIND_TARGETS.map((t) => el('option', { value: t.id }, t.title)));
   sel.addEventListener('change', () => { mindState.target = sel.value; mindPersist(); onFilter(); });
   if (mindState.target) sel.value = mindState.target;
@@ -573,7 +573,7 @@ function sdPersist(state) {
   try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, state.group); } catch (e) { /* بی‌اهمیت */ }
 }
 
-/* موج ۱.۲۷.۱۶۶ — پایداری حالت باز/بستهٔ آکاردئون موضوعی؛ فهرست شناسهٔ گروه‌های باز در localStorage.
+/* موج ۱.۲۷.۱۶۶ — پایداری حالت باز/بسته آکاردئون موضوعی؛ فهرست شناسه گروه‌های باز در localStorage.
    مقدار نامعتبر (گروه حذف‌شده) در خواندن صافی می‌شود؛ localStorage معلول → null یعنی «هنوز دست نزده»
    و در آن حالت گروه پیش‌فرض (گروه نخستین فعالیت مسیر پیشنهادی یا کف ورود) باز می‌ماند (§۳-۱ طرح). */
 const ACC_OPEN_KEY = 'gmk_cat_acc';
@@ -638,7 +638,7 @@ function sdCard(ex, goSession, band) {
         ? el('span', { class: 'gmk-fact gmk-fact--age8', title: ageFact.title }, icon('student', 12), ageFact.chip)
         : hasAgeRange(ages)
           ? el('span', { class: 'gmk-fact', title: `باند سنی ثبت‌شده این تمرین — ${fa(ages.min)} تا ${fa(ages.max)} سال` }, icon('student', 12), `سن ${fa(ages.min)} تا ${fa(ages.max)}`)
-          : el('span', { class: 'gmk-fact' }, icon('student', 12), 'همهٔ سنین'),
+          : el('span', { class: 'gmk-fact' }, icon('student', 12), 'همه سنین'),
       fitBadgeEl(fitState === 'fit' ? true : fitState === 'out' ? false : null, band),
       el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
     ),
@@ -676,11 +676,11 @@ function openSdDetails(ex, goSession) {
   const body = el('div', {},
     el('div', { class: 'gmk-detail__grid' },
       ...detailRow('گروه علمی', group.title),
-      ...detailRow('حوزهٔ تمرین', dom.title),
+      ...detailRow('حوزه تمرین', dom.title),
       ...detailRow('توضیح', group.desc),
       ...detailRow('گروه سنی', ageFact
         ? `${ageFact.chip} — ${ageFact.title}`
-        : hasAgeRange(ages) ? `${fa(ages.min)} تا ${fa(ages.max)} سال` : 'همهٔ سنین')
+        : hasAgeRange(ages) ? `${fa(ages.min)} تا ${fa(ages.max)} سال` : 'همه سنین')
     ),
     mindDetailsSection(mindOfSd(ex.id))
   );
@@ -713,7 +713,7 @@ function openSdDetails(ex, goSession) {
    هر گروه یک details با شناسه پایدار gmk-cat-<tid>؛ سربرگ = چیپ رنگی + شمارنده + فلش چرخان؛
    بدنه = دک کارت با همان سه سازنده کارت (pkg/arcade/sd) — کارت‌ها دست‌نخورده‌اند.
    ترتیب درون‌گروه: بانک با compareEntries (تیر/نقش/تناسب سنی) سپس باشگاه با نام فارسی (D7).
-   حالت باز/بسته: با فیلتر فعال همهٔ گروه‌های دارای نتیجه خودکار باز می‌شوند؛ بی‌فیلتر حالت دستی
+   حالت باز/بسته: با فیلتر فعال همه گروه‌های دارای نتیجه خودکار باز می‌شوند؛ بی‌فیلتر حالت دستی
    localStorage (gmk_cat_acc) و در نبود آن گروه پیش‌فرض (نخستین فعالیت مسیر پیشنهادی یا کف ورود).
    کیبورد: Enter/Space بومی summary؛ فلش بالا/پایین فوکوس را بین سربرگ‌ها می‌چرخاند (§۳-۵ طرح). */
 function accordionDeck(bankShown, sdShown, band, goals, goalNames, onDone, goSession, opts) {
@@ -794,7 +794,7 @@ function clubIntroCard() {
       )
     ),
     el('p', { class: 'gmk-card__desc' },
-      `${fa(SD_EXERCISES.length)} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه موضوعی. کافی است تمرین را به جلسه اضافه کنید؛ برای کودک باز می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» دیده می‌شود.`),
+      `${fa(SD_EXERCISES.length)} تمرین بر پایه پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه موضوعی. کافی است تمرین را به جلسه اضافه کنید؛ برای کودک باز می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» دیده می‌شود.`),
     el('div', { class: 'gmk-card__actions' },
       el('button', { class: 'btn btn--primary btn--sm', type: 'button',
         'aria-label': 'اجرای باشگاه ذهن درون اپ',
@@ -820,9 +820,9 @@ function pkgFilterbar(state, ageBarEl, onFilter) {
   /* سلکت گروه موضوعی — اهرم مشترک کاتالوگ: فهرست گزینه‌ها ثابت و کامل است (نه دینامیک از ردیف‌های موجود). */
   const themeSel = el('select', {
     class: 'select', 'aria-label': 'فیلتر گروه موضوعی کاتالوگ',
-    title: 'همهٔ تمرین‌های کاتالوگ هم‌زمان بر پایهٔ گروه موضوعی فیلتر می‌شوند'
+    title: 'همه تمرین‌های کاتالوگ هم‌زمان بر پایه گروه موضوعی فیلتر می‌شوند'
   },
-    el('option', { value: '' }, 'همهٔ گروه‌ها'),
+    el('option', { value: '' }, 'همه گروه‌ها'),
     ...CATALOG_THEMES.map((t) => el('option', { value: t.id }, t.title)));
   themeSel.addEventListener('change', () => { state.group = themeSel.value; sdPersist(state); onFilter(); });
   if (state.group) themeSel.value = state.group;
@@ -839,7 +839,7 @@ function pkgFilterbar(state, ageBarEl, onFilter) {
 
   return {
     root: el('section', { class: 'card gmk-filterbar', role: 'group', 'aria-label': 'فیلتر کاتالوگ تمرین‌ها' },
-      /* ردیف ۱ — جست‌وجو + شمارش واحد + بازکردن همه؛ ظرف gmk-toolbar هوک آزمون است و با پوستهٔ کارت هم‌ریخته می‌شود */
+      /* ردیف ۱ — جست‌وجو + شمارش واحد + بازکردن همه؛ ظرف gmk-toolbar هوک آزمون است و با پوسته کارت هم‌ریخته می‌شود */
       el('div', { class: 'gmk-toolbar' },
         el('div', { class: 'gmk-filterbar__search' }, search),
         count,
@@ -849,7 +849,7 @@ function pkgFilterbar(state, ageBarEl, onFilter) {
         el('div', { class: 'gmk-filterbar__field' },
           el('span', { class: 'gmk-filterbar__label' }, icon('layers', 15), 'گروه موضوعی'),
           themeSel),
-        el('div', { class: 'gmk-filterbar__field', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی تمرین‌ها)' },
+        el('div', { class: 'gmk-filterbar__field', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامه شناختی تمرین‌ها)' },
           el('span', { class: 'gmk-filterbar__label' }, icon('brain', 15), 'هدف تمرین'),
           mindSelectEl(onFilter))),
       /* ردیف ۳ — چیپ‌های باند سنی: تمرین‌های دارای نقشه سنی را واقعاً پالایش می‌کند؛ بی‌داده سنی صادقانه می‌ماند */
@@ -860,7 +860,7 @@ function pkgFilterbar(state, ageBarEl, onFilter) {
     },
     setToggle: (all) => {
       openAllBtn.replaceChildren(icon(all ? 'chevU' : 'chevD', 14), all ? 'جمع‌کردن همه' : 'بازکردن همه');
-      openAllBtn.setAttribute('aria-label', all ? 'جمع‌کردن همهٔ گروه‌های موضوعی' : 'بازکردن همهٔ گروه‌های موضوعی');
+      openAllBtn.setAttribute('aria-label', all ? 'جمع‌کردن همه گروه‌های موضوعی' : 'بازکردن همه گروه‌های موضوعی');
       openAllBtn.setAttribute('aria-pressed', String(all === true));
     }
   };
@@ -889,7 +889,7 @@ function bandOfState(state) {
 
 function matchesBase(entry, state, goalNames) {
   const domain = domainOfEntry(entry);
-  /* موج ۱.۲۷.۱۴۱ (D4/D9) — فیلتر گروه با شناسهٔ گروه؛ موج ۱.۲۷.۱۶۶ — فیلتر «گروه موضوعی» با واژگان واحد
+  /* موج ۱.۲۷.۱۴۱ (D4/D9) — فیلتر گروه با شناسه گروه؛ موج ۱.۲۷.۱۶۶ — فیلتر «گروه موضوعی» با واژگان واحد
      (تک‌منبع THEME_BY_SLUG/THEME_BY_KIND در rehacom.js)؛ بافتار جست‌وجو با عنوان هر دو واژگان گسترش یافته
      تا جست‌وجوی «حافظه» یا «توجه» در بانک و باشگاه رفتار یکسان داشته باشد */
   if (state.group && themeOfEntry(entry) !== state.group) return false;
@@ -929,7 +929,7 @@ function matchesSdBase(ex, state) {
 function matchesFilters(entry, state, goalNames, goals) {
   if (!matchesBase(entry, state, goalNames)) return false;
   if (!state.showOut && bandHides(entry, bandOfState(state), goals)) return false;
-  /* موج ۱.۲۷.۱۴۴ — فیلتر هدف تمرین: بانک با شناسهٔ نوع خود، بازی قدیمی با اسلاگ */
+  /* موج ۱.۲۷.۱۴۴ — فیلتر هدف تمرین: بانک با شناسه نوع خود، بازی قدیمی با اسلاگ */
   if (entry.kind === 'pkg' && !mindPasses(mindOfKind(kindRefOfPkg(entry.pkg)))) return false;
   if (entry.kind === 'arcade' && !mindPasses(mindOfArcade(entry.game.slug))) return false;
   return true;
@@ -977,7 +977,7 @@ async function renderPackagesTab(container, goSession) {
   const draftPkgs = pkgEntries.filter((e) => e.pkg.status === 'draft' || e.pkg.status === 'review');
   const entries = [
     ...publishedPkgs,
-    /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه ذهن» رندر می‌شوند، نه در دستهٔ اصلی */
+    /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه ذهن» رندر می‌شوند، نه در دسته اصلی */
     /* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی از کاتالوگ حذف شدند؛ نتایج/پیش‌نویس‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند */
     ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-') && !g.retired).map((g) => ({ kind: 'arcade', game: g }))
   ];
@@ -992,7 +992,7 @@ async function renderPackagesTab(container, goSession) {
     if (rec.type === 'arcade') {
       const game = ARCADE_GAMES.find((x) => x.slug === rec.ref);
       if (!game) {
-        /* موج ۱.۲۷.۱۴۱ — عنوان میراث نتایج/پیش‌نویس‌های قدیمی؛ اول نقشهٔ میراث، بعد کاتالوگ زنده */
+        /* موج ۱.۲۷.۱۴۱ — عنوان میراث نتایج/پیش‌نویس‌های قدیمی؛ اول نقشه میراث، بعد کاتالوگ زنده */
         return { present: false, legacyTitle: LEGACY_ARCADE_TITLES[rec.ref] ?? null, groupId: null, groupTitle: '', type: rec.type, ref: rec.ref };
       }
       const d = REHACOM_GROUP_BY_ID[game.group] ?? FALLBACK_DOMAIN;
@@ -1009,7 +1009,7 @@ async function renderPackagesTab(container, goSession) {
   }
 
   /* موج ۱.۲۷.۱۶۶ — گروه پیش‌فرض باز (§۳-۱ طرح): گروهِ موضوعیِ نخستین فعالیتِ پیشنهاد مسیر همین
-     باند؛ ساده‌سازی صادقانهٔ فاز ۱: مبنا «مسیر پیشنهادی باند جاری» است نه واکشی آخرین جلسهٔ کودک —
+     باند؛ ساده‌سازی صادقانه فاز ۱: مبنا «مسیر پیشنهادی باند جاری» است نه واکشی آخرین جلسه کودک —
      بدون API تازه و بدون ریسک؛ رکورد در سند موج. بدون مسیر قابل‌حل → کف ورود «توجه و تمرکز». */
   function defaultOpenThemeId() {
     for (const s of pathwaySlotsOf(currentBand().id)) {
@@ -1088,7 +1088,7 @@ async function renderPackagesTab(container, goSession) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'search',
         title: 'با این فیلترها تمرینی پیدا نشد',
-        hint: 'گروه موضوعی یا باند سنی را کمی بازتر کنید، یا واژهٔ جست‌وجو را ساده‌تر بنویسید.'
+        hint: 'گروه موضوعی یا باند سنی را کمی بازتر کنید، یا واژه جست‌وجو را ساده‌تر بنویسید.'
       })].filter(Boolean));
       return;
     }
@@ -1134,7 +1134,7 @@ export async function renderGames(container) {
       el('div', {},
         el('div', { class: 'page-head__title' }, 'بازی‌های تعاملی — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
-          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های موضوعی.')
+          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایه گروه‌های موضوعی.')
       )
     ),
     tabBar.root,

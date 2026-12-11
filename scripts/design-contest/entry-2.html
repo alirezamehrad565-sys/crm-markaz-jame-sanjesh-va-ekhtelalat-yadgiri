@@ -214,7 +214,7 @@ body{font-family:Vazirmatn,Vazir,IRANSansX,-apple-system,"Segoe UI",Tahoma,sans-
 </div>
 <div class="homebar"></div>
 </div>
-<p class="stage-cap">ماکاپ تعاملی — داشبورد درمانگر پرونده‌محور · ۳۷۵px · RTL<br>طراح ۲ — پرسونای موبایل‌نیتیو · برای تب‌سوییچ افقی بکشید · برای بازگشت، لبهٔ راست را بکشید</p>
+<p class="stage-cap">ماکاپ تعاملی — داشبورد درمانگر پرونده‌محور · ۳۷۵px · RTL<br>طراح ۲ — پرسونای موبایل‌نیتیو · برای تب‌سوییچ افقی بکشید · برای بازگشت، لبه راست را بکشید</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -252,16 +252,16 @@ let sessions=[
 {id:6,st:'آرمان صادقی',hue:0,t:'۱۷:۰۰',t2:'۱۷:۴۵',type:'گفتاردرمانی گروهی',att:'cancelled',rep:false,ph:'cancel',room:'اتاق ۱',sub:'لغو توسط خانواده'}];
 let pastMissing=[{id:'p1',d:'۰۴ آذر — نازنین کاظمی',t:'گفتاردرمانی فردی'},{id:'p2',d:'۲۹ آبان — کیان رستمی',t:'کاردرمانی فردی'}];
 let surveys=[
-{id:'s1',ttl:'پرسشنامهٔ Sensory Profile',st:'پارسا محمدی',sent:'۳۰ آذر'},
+{id:'s1',ttl:'پرسشنامه Sensory Profile',st:'پارسا محمدی',sent:'۳۰ آذر'},
 {id:'s2',ttl:'نظرسنجی رضایت خانواده',st:'نازنین کاظمی',sent:'دیروز'},
-{id:'s3',ttl:'فرم سابقهٔ خواب و تغذیه',st:'آوا شریفی',sent:'۲ روز پیش'}];
+{id:'s3',ttl:'فرم سابقه خواب و تغذیه',st:'آوا شریفی',sent:'۲ روز پیش'}];
 let sentToday=5,recentSends=[
 {st:'آرمان صادقی',ex:'هماهنگی چشم و دست — خط‌کشی با چوب',at:'۰۹:۳۲'},
 {st:'نازنین کاظمی',ex:'دقت شنوایی — تمایز صداهای نزدیک',at:'۰۹:۵۱'}];
 const exercises=[
 {id:'e1',ttl:'هماهنگی چشم و دست — خط‌کشی با چوب',lvl:'سطح ۱ · ۱۰ دقیقه',cat:'هماهنگی',desc:'مناسب برای پردازش حسی و دقت حرکتی؛ گزارش تصویری خانواده دریافت می‌شود.'},
 {id:'e2',ttl:'دقت شنوایی — تمایز صداهای نزدیک',lvl:'سطح ۲ · ۱۵ دقیقه',cat:'دقت شنوایی',desc:'تمرین تمایز زنگ‌ها و کلمات هم‌گروه؛ برای پیشرفت گفتار.'},
-{id:'e3',ttl:'توجه و تمرکز — پازل ترتیبی',lvl:'سطح ۱ · ۸ دقیقه',cat:'توجه',desc:'توالی کارت‌ها با بازخورد صوتی؛ مناسب جلسهٔ گروهی.'},
+{id:'e3',ttl:'توجه و تمرکز — پازل ترتیبی',lvl:'سطح ۱ · ۸ دقیقه',cat:'توجه',desc:'توالی کارت‌ها با بازخورد صوتی؛ مناسب جلسه گروهی.'},
 {id:'e4',ttl:'نظم دهانی‌حرکتی — بازی فوت‌کردن',lvl:'سطح ۱ · ۶ دقیقه',cat:'دهانی‌حرکتی',desc:'تقویت کنترل نفس؛ برای کودکان با تأخیر گفتار.'}];
 const students=[
 {id:1,name:'آرمان صادقی',age:'۶ سال',diag:'پردازش حسی',hue:0,last:'دیروز · کاردرمانی فردی',badge:'امروز ۱۵:۰۰',plan:{done:11,total:20},tl:[
@@ -270,7 +270,7 @@ const students=[
 {d:'۰۵ آذر',t:'گفتاردرمانی فردی',s:'ok'},{d:'۰۳ آذر',t:'گفتاردرمانی فردی',s:'miss'},{d:'۰۱ آذر',t:'گفتاردرمانی فردی',s:'ok'},{d:'امروز',t:'گفتاردرمانی فردی',s:'today',time:'۱۰:۰۰'},{d:'۱۲ آذر',t:'گفتاردرمانی فردی',s:'next',time:'۱۰:۰۰'}]},
 {id:3,name:'پارسا محمدی',age:'۵ سال',diag:'طیف اتیسم',hue:3,last:'۳ روز پیش · کاردرمانی گروهی',badge:'امروز ۱۱:۰۰',plan:{done:9,total:24},tl:[
 {d:'۰۴ آذر',t:'کاردرمانی گروهی',s:'ok'},{d:'۰۲ آذر',t:'کاردرمانی فردی',s:'ok'},{d:'۲۹ آبان',t:'کاردرمانی فردی',s:'ok'},{d:'امروز',t:'کاردرمانی گروهی',s:'today',time:'۱۱:۰۰'},{d:'۱۳ آذر',t:'کاردرمانی گروهی',s:'next',time:'۱۱:۰۰'}]},
-{id:4,name:'هلیا احمدی',age:'۷ سال',diag:'لکنت گفتار',hue:4,last:'هفتهٔ پیش · ارزیابی',badge:'ارزیابی امروز',plan:{done:2,total:12},tl:[
+{id:4,name:'هلیا احمدی',age:'۷ سال',diag:'لکنت گفتار',hue:4,last:'هفته پیش · ارزیابی',badge:'ارزیابی امروز',plan:{done:2,total:12},tl:[
 {d:'۲۷ آبان',t:'ارزیابی اولیه',s:'ok'},{d:'امروز',t:'ارزیابی اولیه',s:'today',time:'۱۵:۰۰'},{d:'۱۵ آذر',t:'گفتاردرمانی فردی',s:'next',time:'۱۵:۰۰'}]},
 {id:5,name:'کیان رستمی',age:'۹ سال',diag:'هماهنگی حرکتی',hue:5,last:'۵ روز پیش · کاردرمانی فردی',badge:'',plan:{done:14,total:18},tl:[
 {d:'۰۵ آذر',t:'کاردرمانی فردی',s:'ok'},{d:'۰۳ آذر',t:'کاردرمانی فردی',s:'ok'},{d:'۲۹ آبان',t:'کاردرمانی فردی',s:'miss'},{d:'۱۲ آذر',t:'کاردرمانی فردی',s:'next',time:'۱۶:۰۰'}]},
@@ -305,13 +305,13 @@ const rows=sessions.map((s,i)=>{
 const dn=s.ph==='done'||s.ph==='live';
 return `<button class="tlrow" data-act="sess" data-i="${i}"><span class="tcol"><b>${s.t}</b><span>${s.t2}</span></span><span class="mid"><b>${s.st}</b><span>${s.type}${s.sub?` · ${s.sub}`:''} ${s.ph==='cancel'?'<span class="chip mute">لغو</span>':chipAtt(s.att||'pending')}</span></span><span class="chev">${ic(s.ph==='live'?'clock':'chevL',17)}</span></button>`}).join('');
 $('#v-today').innerHTML=`
-<div class="vhead"><div class="row1"><div><h1>سلام، مریم</h1><div class="date">چهارشنبه ۱۱ آذر ۱۴۰۵ · ${fa(eff.length)} جلسهٔ فعال امروز</div></div><button class="iconbtn" data-act="bell">${ic('bell',20)}<span class="dot" style="${surveys.length?'':'display:none'}"></span></button></div></div>
+<div class="vhead"><div class="row1"><div><h1>سلام، مریم</h1><div class="date">چهارشنبه ۱۱ آذر ۱۴۰۵ · ${fa(eff.length)} جلسه فعال امروز</div></div><button class="iconbtn" data-act="bell">${ic('bell',20)}<span class="dot" style="${surveys.length?'':'display:none'}"></span></button></div></div>
 <div class="pad"><div class="bento">
-<button class="tile w2 hero" data-act="sess" data-i="1"><span class="tl">${ic('clock',16)} جلسهٔ در جریان</span><div class="big">نازنین کاظمی · گفتاردرمانی فردی</div><div class="hsub"><span>۱۰:۰۰ تا ۱۰:۴۵ · اتاق ۱ — تا پایان جلسه ۳۳ دقیقه</span><span class="go">جزئیات ${ic('chevL',14)}</span></div><div class="livebar"><i></i></div></button>
+<button class="tile w2 hero" data-act="sess" data-i="1"><span class="tl">${ic('clock',16)} جلسه در جریان</span><div class="big">نازنین کاظمی · گفتاردرمانی فردی</div><div class="hsub"><span>۱۰:۰۰ تا ۱۰:۴۵ · اتاق ۱ — تا پایان جلسه ۳۳ دقیقه</span><span class="go">جزئیات ${ic('chevL',14)}</span></div><div class="livebar"><i></i></div></button>
 <button class="tile w2" data-act="day"><span class="tl">${ic('cal',16)} روز کاری من</span><div class="big" style="font-size:var(--fs-lg)">۱ انجام‌شده · ۱ در جریان · ${fa(eff.length-2)} پیش‌رو · ۱ لغو</div><div class="seg">${segs}</div><div class="hint">حضور و غیاب و گزارش هر جلسه از همین خط ثبت می‌شود</div></button>
 ${missing?`<button class="tile w2 is-warn" data-act="reports"><span class="tl">${ic('edit',16)} گزارش جلسه مانده است</span><div class="big">${fa(missing)} جلسه بدون گزارش</div><div class="hint">گزارش‌نویسی به‌موقع هم امتیاز رقابت است، هم سند بالینی — ثبت کنید</div></button>`:''}
 <button class="tile" data-act="reports"><span class="tl">${ic('doc',16)} گزارش‌های مانده</span><div class="big">${fa(missing)}</div><div class="hint">از این هفته</div></button>
-<button class="tile" data-act="surveys"><span class="tl">${ic('bell',16)} پاسخ‌های منتظر</span><div class="big">${fa(surveys.length)}</div><div class="hint">پرسشنامهٔ خانواده‌ها</div></button>
+<button class="tile" data-act="surveys"><span class="tl">${ic('bell',16)} پاسخ‌های منتظر</span><div class="big">${fa(surveys.length)}</div><div class="hint">پرسشنامه خانواده‌ها</div></button>
 <button class="tile" data-act="go-cases"><span class="tl">${ic('users',16)} دانش‌آموزان من</span><div class="big">${fa(students.length)}</div><div class="hint">پرونده و خط جلسات</div></button>
 <button class="tile" data-act="go-ex"><span class="tl">${ic('send',16)} تکلیف ارسالی امروز</span><div class="big">${fa(sentToday)}</div><div class="hint">بانک تمرین</div></button>
 </div>
@@ -323,7 +323,7 @@ const rows=list.map((p,i)=>`<button class="crow" data-act="case" data-i="${stude
 $('#v-cases').innerHTML=`
 <div class="vhead"><div class="row1"><div><h1>پرونده‌ها</h1><div class="date">دانش‌آموزان درمانگر — ضربه برای بازکردن پرونده</div></div></div></div>
 <div class="searchbar">${ic('search',17)}<span>جست‌وجوی نام کودک…</span></div>
-<div class="segctl"><button class="${caseFilter==='all'?'on':''}" data-act="cf" data-v="all">همه (${fa(students.length)})</button><button class="${caseFilter==='today'?'on':''}" data-act="cf" data-v="today">جلسهٔ امروز (${fa(students.filter(p=>p.badge.includes('امروز')).length)})</button></div>
+<div class="segctl"><button class="${caseFilter==='all'?'on':''}" data-act="cf" data-v="all">همه (${fa(students.length)})</button><button class="${caseFilter==='today'?'on':''}" data-act="cf" data-v="today">جلسه امروز (${fa(students.filter(p=>p.badge.includes('امروز')).length)})</button></div>
 <div class="list" style="margin-top:12px">${rows||'<div class="empty">برای امروز پرونده‌ای در صف نیست</div>'}</div>`;
 }
 function renderEx(){
@@ -340,12 +340,12 @@ const lbs=LEADERS.map((l,i)=>`<div class="lb ${l.me?'me':''}"><span class="rk">$
 $('#v-stats').innerHTML=`
 <div class="vhead"><div class="row1"><div><h1>آمار من</h1><div class="date">کاردرمانگر · مرکز جامع سنجش و توان‌بخشی</div></div></div></div>
 <div class="pad"><div class="bento">
-<div class="tile w2 hero"><span class="tl">${ic('star',16)} امتیاز کیفیت — هفتهٔ جاری</span><div class="big" style="font-size:34px">${fa(84)}<span style="font-size:var(--fs-sm);font-weight:600;opacity:.8"> از ۱۰۰</span></div><div class="hsub"><span>رتبهٔ ${fa(2)} میان ۶ درمانگر مرکز</span><span class="go">${ic('chevL',14)}</span></div></div>
-<button class="tile w2" data-act="reports" style="text-align:right"><span class="tl">${ic('flame',16)} روند گزارش‌نویسی</span><div class="big" style="font-size:var(--fs-lg)">۱۲ روز پیوسته با گزارش کامل</div><div class="hint">${fa(missing)} جلسهٔ باز مانده برای رسیدن به هفتهٔ بی‌نقص</div></button>
+<div class="tile w2 hero"><span class="tl">${ic('star',16)} امتیاز کیفیت — هفته جاری</span><div class="big" style="font-size:34px">${fa(84)}<span style="font-size:var(--fs-sm);font-weight:600;opacity:.8"> از ۱۰۰</span></div><div class="hsub"><span>رتبه ${fa(2)} میان ۶ درمانگر مرکز</span><span class="go">${ic('chevL',14)}</span></div></div>
+<button class="tile w2" data-act="reports" style="text-align:right"><span class="tl">${ic('flame',16)} روند گزارش‌نویسی</span><div class="big" style="font-size:var(--fs-lg)">۱۲ روز پیوسته با گزارش کامل</div><div class="hint">${fa(missing)} جلسه باز مانده برای رسیدن به هفته بی‌نقص</div></button>
 <button class="tile" data-act="day"><span class="tl">جلسات ماه</span><div class="big">${fa(42)}</div><div class="hint">آذر ۱۴۰۵</div></button>
 <button class="tile" data-act="day"><span class="tl">گزارش ثبت‌شده</span><div class="big">${fa(42-missing)}</div><div class="hint">همان ماه</div></button>
 </div></div>
-<div class="streak">${ic('flame',19)} «گزارش دیرهنگام، پروندهٔ ناتمام است» — امتیاز هفته از گزارش به‌موقع + نظرسنجی‌های تکمیل‌شده ساخته می‌شود</div>
+<div class="streak">${ic('flame',19)} «گزارش دیرهنگام، پرونده ناتمام است» — امتیاز هفته از گزارش به‌موقع + نظرسنجی‌های تکمیل‌شده ساخته می‌شود</div>
 <div class="cardsec"><h3>${ic('star',17)} تابلوی پیشرفت مرکز <span class="cnt">از ۱ آذر</span></h3>${lbs}</div>`;
 }
 function openStudent(i){
@@ -357,7 +357,7 @@ const past=p.tl.filter(n=>['ok','miss','abs'].includes(n.s)).map(n=>`<button cla
 const td=si>=0?`<button class="srow" data-act="sess" data-i="${si}"><span class="d8 live"></span><span class="mid"><b>${sessions[si].type} — ${sessions[si].t}</b><span>امروز · ضربه برای جزئیات و حضور</span></span>${ic('chevL',15)}</button>`:`<div class="empty">امروز جلسه‌ای ندارد</div>`;
 const fut=p.tl.filter(n=>n.s==='next').map(n=>`<div class="srow"><span class="d8 next"></span><span class="mid"><b>${n.t} — ${n.time}</b><span>${n.d} · برنامه‌ریزی‌شده</span></span></div>`).join('');
 $('#push').innerHTML=`
-<div class="phead"><button class="bk" id="bk">${ic('chevR',22)}</button><div><b>${p.name}</b><span>پروندهٔ دانش‌آموز · خط جلسات</span></div></div>
+<div class="phead"><button class="bk" id="bk">${ic('chevR',22)}</button><div><b>${p.name}</b><span>پرونده دانش‌آموز · خط جلسات</span></div></div>
 <div class="pcard"><div class="top">${av(p,56)}<div class="nm"><b>${p.name}</b><span>${p.age} · درمانگر: مریم رضایی</span></div></div>
 <div class="tagrow"><span class="chip">${p.diag}</span><span class="chip">طرح درمان فعال</span></div>
 <div class="planp"><div class="lbl"><span>پیشرفت طرح درمان</span><span>${fa(p.plan.done)} از ${fa(p.plan.total)} جلسه</span></div><div class="pbar"><i style="width:${Math.round(p.plan.done/p.plan.total*100)}%"></i></div></div>
@@ -374,9 +374,9 @@ function sheetSession(i){
 const s=sessions[i];
 const attBtns=['present','late','absent'].map(a=>`<button data-act="att" data-i="${i}" data-a="${a}" class="${s.att===a?(a==='present'?'p-on':a==='late'?'l-on':'a-on'):''}">${ATT[a][0]}</button>`).join('');
 openSheet(`
-<h2>${ic('clock',19)} جلسهٔ ${s.t} تا ${s.t2}</h2><div class="sh-sub">${s.type} · ${s.room}${s.sub?` · ${s.sub}`:''}</div>
+<h2>${ic('clock',19)} جلسه ${s.t} تا ${s.t2}</h2><div class="sh-sub">${s.type} · ${s.room}${s.sub?` · ${s.sub}`:''}</div>
 <div class="sh-row">${av({name:s.st,hue:s.hue},42)}<span class="mid"><b>${s.st}</b><span>ضربه روی حضور، پرونده را به‌روز می‌کند</span></span>${s.ph==='cancel'?chipAtt('cancelled'):chipAtt(s.att||'pending')}</div>
-${s.ph==='cancel'?`<div class="empty">این جلسه توسط خانواده لغو شده است — در محاسبهٔ حضور و امتیاز لحاظ نمی‌شود.</div>`:`
+${s.ph==='cancel'?`<div class="empty">این جلسه توسط خانواده لغو شده است — در محاسبه حضور و امتیاز لحاظ نمی‌شود.</div>`:`
 <div class="attseg">${attBtns}</div>
 <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
 <button class="btn pri" style="flex:1" data-act="rep" data-i="${i}">${ic('edit',17)} ${s.rep?'گزارش ثبت شده':'ثبت گزارش جلسه'}</button>
@@ -387,11 +387,11 @@ function sheetReports(){
 const cur=sessions.map((s,i)=>({s,i})).filter(x=>(x.s.ph==='done'||x.s.ph==='live')&&!x.s.rep).map(x=>`<div class="sh-row">${av({name:x.s.st,hue:x.s.hue},40)}<span class="mid"><b>${x.s.st} — امروز</b><span>${x.s.type} · ${x.s.t} تا ${x.s.t2}</span></span><button class="btn pri sm" data-act="rep" data-i="${x.i}">ثبت</button></div>`).join('');
 const past=pastMissing.map(m=>`<div class="sh-row"><span class="d8 warn"></span><span class="mid"><b>${m.d}</b><span>${m.t} · گزارش ماهانه هنوز ثبت نشده</span></span><button class="btn soft sm" data-act="rep-past" data-id="${m.id}">ثبت</button></div>`).join('');
 openSheet(`<h2>${ic('edit',19)} جلسات بدون گزارش</h2><div class="sh-sub">گزارش ثبت‌شده روی خط جلسات پرونده می‌نشیند و در امتیاز هفته لحاظ می‌شود</div>
-${cur||''}${past||''}${cur||past?'':'<div class="empty">همهٔ جلسات گزارش دارند — عالی!</div>'}`);
+${cur||''}${past||''}${cur||past?'':'<div class="empty">همه جلسات گزارش دارند — عالی!</div>'}`);
 }
 function sheetSurveys(){
-const rows=surveys.map(v=>`<div class="sh-row" data-act="surv" data-id="${v.id}" style="${v.done?'opacity:.5':''}"><span class="mid"><b>${v.ttl}</b><span>خانوادهٔ ${v.st} · ارسال: ${v.sent}${v.done?' · تکمیل‌شده':''}</span></span><button class="btn ghost sm" data-act="surv-resend" data-id="${v.id}" ${v.done?'disabled':''}>${v.done?'ارسال شد':'ارسال دوباره'}</button></div>`).join('');
-openSheet(`<h2>${ic('bell',19)} پرسشنامه‌های خانواده</h2><div class="sh-sub">پاسخ‌ها مستقیم روی خط جلسات پروندهٔ همان دانش‌آموز می‌نشیند</div>${rows}${surveys.length?'':'<div class="empty">پرسشنامهٔ در انتظاری ندارید</div>'}`);
+const rows=surveys.map(v=>`<div class="sh-row" data-act="surv" data-id="${v.id}" style="${v.done?'opacity:.5':''}"><span class="mid"><b>${v.ttl}</b><span>خانواده ${v.st} · ارسال: ${v.sent}${v.done?' · تکمیل‌شده':''}</span></span><button class="btn ghost sm" data-act="surv-resend" data-id="${v.id}" ${v.done?'disabled':''}>${v.done?'ارسال شد':'ارسال دوباره'}</button></div>`).join('');
+openSheet(`<h2>${ic('bell',19)} پرسشنامه‌های خانواده</h2><div class="sh-sub">پاسخ‌ها مستقیم روی خط جلسات پرونده همان دانش‌آموز می‌نشیند</div>${rows}${surveys.length?'':'<div class="empty">پرسشنامه در انتظاری ندارید</div>'}`);
 }
 function sheetDay(){
 const eff=sessions.filter(s=>s.ph!=='cancel');
@@ -406,18 +406,18 @@ const chips=sessions.filter(s=>s.ph!=='cancel'&&s.ph!=='done').map((s,j)=>`<butt
 openSheet(`<h2>${ic('send',19)} ارسال تکلیف</h2><div class="sh-sub">${e.ttl} — ${e.lvl}</div>
 <div class="attchips" style="margin:12px 0 2px">${chips}</div>
 <div class="empty" style="padding:10px">پیوند تمرین با بات برای خانواده ارسال می‌شود؛ بازخورد روی خط جلسات پرونده می‌نشیند.</div>
-<button class="btn pri" style="width:100%" data-act="send-do" data-ex="${e.ttl}">${ic('send',18)} ارسال تکلیف برای جلسهٔ انتخاب‌شده</button>`);
+<button class="btn pri" style="width:100%" data-act="send-do" data-ex="${e.ttl}">${ic('send',18)} ارسال تکلیف برای جلسه انتخاب‌شده</button>`);
 }
 function doSend(ex){
 const pick=$('#sheet .attchips .chip.on');
 const who=pick?pick.textContent:'دانش‌آموز';
 sentToday++;recentSends.unshift({st:who,ex:ex||'تمرین از بانک تمرین',at:'۱۰:۱۲'});
-closeSheet();toast(`تکلیف برای خانوادهٔ ${who} ارسال شد`);renderEx();renderToday();
+closeSheet();toast(`تکلیف برای خانواده ${who} ارسال شد`);renderEx();renderToday();
 if(tab==='ex')setTab('ex',0);
 }
 function doReport(i){
 if(sessions[i]&&sessions[i].rep){toast('گزارش این جلسه قبلاً ثبت شده است');closeSheet();return}
-if(sessions[i]&&!sessions[i].rep){sessions[i].rep=true;toast(`گزارش جلسهٔ ${sessions[i].st} ثبت شد`)}
+if(sessions[i]&&!sessions[i].rep){sessions[i].rep=true;toast(`گزارش جلسه ${sessions[i].st} ثبت شد`)}
 closeSheet();refreshAll();
 }
 function refreshAll(){
@@ -429,10 +429,10 @@ const act=a.dataset.act;
 if(act==='close')closeSheet();
 else if(act==='att'){const s=sessions[a.dataset.i];s.att=a.dataset.a;s.ph=s.ph==='next'?'live':s.ph;sheetSession(+a.dataset.i);refreshAll();toast(`حضور ${s.st}: ${ATT[s.att][0]}`)}
 else if(act==='rep')doReport(+a.dataset.i);
-else if(act==='rep-past'){pastMissing=pastMissing.filter(m=>m.id!==a.dataset.id);toast('گزارش جلسهٔ عقب‌افتاده ثبت شد');refreshAll();sheetReports()}
+else if(act==='rep-past'){pastMissing=pastMissing.filter(m=>m.id!==a.dataset.id);toast('گزارش جلسه عقب‌افتاده ثبت شد');refreshAll();sheetReports()}
 else if(act==='rep-here')sheetReports();
 else if(act==='surv-resend')toast('لینک فرم برای خانواده دوباره ارسال شد');
-else if(act==='surv')toast('پاسخ فرم روی خط جلسات پروندهٔ دانش‌آموز نشسته است');
+else if(act==='surv')toast('پاسخ فرم روی خط جلسات پرونده دانش‌آموز نشسته است');
 else if(act==='pick'){[...a.parentElement.children].forEach(c=>c.classList.remove('on'));a.classList.add('on')}
 else if(act==='sess')sheetSession(+a.dataset.i);
 else if(act==='reports')sheetReports();
@@ -445,7 +445,7 @@ else if(act==='case')openStudent(+a.dataset.i);
 else if(act==='case-idx'){const s=sessions[+a.dataset.i];const pi=students.findIndex(p=>p.name===s.st);closeSheet();openStudent(pi>=0?pi:0)}
 else if(act==='go-cases')setTab('cases',1);
 else if(act==='go-ex')setTab('ex',1);
-else if(act==='hist')toast('نمایش گزارش جلسه در پرونده — نسخهٔ نمایشی');
+else if(act==='hist')toast('نمایش گزارش جلسه در پرونده — نسخه نمایشی');
 else if(act==='cf'){caseFilter=a.dataset.v;renderCases()}
 });
 $('#fab').innerHTML=ic('edit',24);
@@ -473,7 +473,7 @@ else if(P.dx<0&&i>0)setTab(TABS[i-1].k,-1);
 }
 if(P.mode==='pull'&&ptr.classList.contains('on')){
 setTimeout(()=>{ptr.classList.remove('spin');ptr.classList.add('done');
-setTimeout(()=>{ptr.classList.remove('on','done');toast('برنامهٔ امروز به‌روز شد')},700)},650);
+setTimeout(()=>{ptr.classList.remove('on','done');toast('برنامه امروز به‌روز شد')},700)},650);
 }
 P={x:0,y:0,dx:0,dy:0,mode:'',pull:false};
 });

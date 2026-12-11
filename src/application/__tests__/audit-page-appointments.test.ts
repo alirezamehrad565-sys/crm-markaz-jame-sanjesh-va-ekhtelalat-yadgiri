@@ -79,7 +79,7 @@ function landCompetingWrite(A: TestApp, table: 'appointments' | 'assessment_bloc
 
 const at = (day: string, time = '08:00:00.000Z'): string => `2031-03-${day}T${time}`;
 
-describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن با نسخهٔ کهنه باید ۴۰۹ بدهد، نه «موفق»', () => {
+describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن با نسخه کهنه باید ۴۰۹ بدهد، نه «موفق»', () => {
   let A: TestApp;
   let sec: Api;
   let mgr: Api;
@@ -90,7 +90,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
     mgr = await asRole(A, 'manager');
   });
 
-  it('move: رقیب درست پیش از دروازه نوشته → 409 با نسخهٔ تازه؛ زمان نوبت و audit دست‌نخورده', async () => {
+  it('move: رقیب درست پیش از دروازه نوشته → 409 با نسخه تازه؛ زمان نوبت و audit دست‌نخورده', async () => {
     const st = await createStudent(sec);
     const appt = data(await sec.post('/api/appointments', apptBody(MARYAM_ID, at('03'), 45, [st.id])));
     landCompetingWrite(A, 'appointments', appt.id);
@@ -105,7 +105,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
     expect(count(A, `SELECT COUNT(*) AS cnt FROM audit_log WHERE resource_id = ? AND action = 'appointment.move'`, appt.id)).toBe(0);
   });
 
-  it('resize: نسخهٔ کهنه → 409؛ پایان نوبت و audit دست‌نخورده', async () => {
+  it('resize: نسخه کهنه → 409؛ پایان نوبت و audit دست‌نخورده', async () => {
     const st = await createStudent(sec);
     const appt = data(await sec.post('/api/appointments', apptBody(MARYAM_ID, at('04'), 45, [st.id])));
     landCompetingWrite(A, 'appointments', appt.id);
@@ -118,7 +118,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
     expect(count(A, `SELECT COUNT(*) AS cnt FROM audit_log WHERE resource_id = ? AND action = 'appointment.resize'`, appt.id)).toBe(0);
   });
 
-  it('cancel: نسخهٔ کهنه → 409؛ وضعیت و حضور دست‌نخورده، بدون audit و اعلانِ لغو', async () => {
+  it('cancel: نسخه کهنه → 409؛ وضعیت و حضور دست‌نخورده، بدون audit و اعلانِ لغو', async () => {
     const st = await createStudent(sec);
     const appt = data(await sec.post('/api/appointments', apptBody(MARYAM_ID, at('05'), 45, [st.id])));
     const notificationsBefore = count(A, `SELECT COUNT(*) AS cnt FROM notifications WHERE appointment_id = ?`, appt.id);
@@ -134,7 +134,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
     expect(count(A, `SELECT COUNT(*) AS cnt FROM notifications WHERE appointment_id = ?`, appt.id)).toBe(notificationsBefore);
   });
 
-  it('restore: نسخهٔ کهنه → 409؛ نوبت لغوشده می‌ماند', async () => {
+  it('restore: نسخه کهنه → 409؛ نوبت لغوشده می‌ماند', async () => {
     const st = await createStudent(sec);
     const appt = data(await sec.post('/api/appointments', apptBody(MARYAM_ID, at('06'), 45, [st.id])));
     const cancelled = data(await sec.post(`/api/appointments/${appt.id}/cancel`, { version: appt.version }));
@@ -163,7 +163,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
     expect(count(A, `SELECT COUNT(*) AS cnt FROM audit_log WHERE resource_id = ? AND action = 'appointment.update'`, appt.id)).toBe(0);
   });
 
-  it('کارت نوبت سنجش (PATCH /api/assessment-blocks/:id) با نسخهٔ کهنه → 409؛ ردیف دست‌نخورده', async () => {
+  it('کارت نوبت سنجش (PATCH /api/assessment-blocks/:id) با نسخه کهنه → 409؛ ردیف دست‌نخورده', async () => {
     const created = (await mgr.post('/api/assessment-blocks', {
       date: '2031-03-09', start_minute: 600, end_minute: 720, therapist_ids: [ALI_ID]
     })).body as { data: Array<{ id: string; version: number }> };
@@ -179,7 +179,7 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
   });
 });
 
-describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته نباید سابقهٔ بالینی را دور بزند', () => {
+describe('ممیزی تقویم — برگردانی دسته کپی هفته نباید سابقه بالینی را دور بزند', () => {
   const DAY_MS = 24 * 60 * 60 * 1000;
   async function freshApp(): Promise<{ A: TestApp; sec: Api }> {
     const A = createTestApp();
@@ -245,7 +245,7 @@ describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته 
   it('نوبت با یادداشت جلسه یا ارجاع لیست انتظار با برگردانی پاک نمی‌شود', async () => {
     const { A, sec } = await freshApp();
     const { batchId, copies } = await copyTwo(A, sec, '2031-03-22');
-    A.sql.prepare(`UPDATE appointment_students SET session_note = ? WHERE appointment_id = ?`).run('یادداشت جلسهٔ مهم', copies[0].id);
+    A.sql.prepare(`UPDATE appointment_students SET session_note = ? WHERE appointment_id = ?`).run('یادداشت جلسه مهم', copies[0].id);
     A.sql.prepare(
       `INSERT INTO waitlist (id, first_name, last_name, phone, scheduled_appointment_id, status, created_by)
        VALUES (?, 'متقاضی', 'کپی', '09121119977', ?, 'scheduled', ?)`
@@ -259,7 +259,7 @@ describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته 
     expect(count(A, `SELECT COUNT(*) AS cnt FROM waitlist WHERE scheduled_appointment_id = ?`, copies[1].id)).toBe(1);
   });
 
-  it('دستهٔ بدون سابقه مثل قبل کامل برگردانده می‌شود (رفتار موجود حفظ می‌شود)', async () => {
+  it('دسته بدون سابقه مثل قبل کامل برگردانده می‌شود (رفتار موجود حفظ می‌شود)', async () => {
     const { A, sec } = await freshApp();
     const { batchId, copies } = await copyTwo(A, sec, '2031-03-29');
     const undo = await sec.post(`/api/appointments/copy-week/${batchId}/undo`);
@@ -269,7 +269,7 @@ describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته 
   });
 });
 
-describe('ممیزی تقویم — شناسهٔ دانش‌آموزِ نامعتبر باید ۴۰۰ بدهد، نه ۵۰۰', () => {
+describe('ممیزی تقویم — شناسه دانش‌آموزِ نامعتبر باید ۴۰۰ بدهد، نه ۵۰۰', () => {
   let A: TestApp;
   let sec: Api;
   let ali: Api;
@@ -320,7 +320,7 @@ describe('ممیزی تقویم — درمانگرِ مالک پرونده می�
     ali = await asRole(A, 'therapist');
   });
 
-  it('فهرست my-students و قاعدهٔ نوبت‌دهی یک تعریف دارند: پروندهٔ متعلق به درمانگر = دانش‌آموزِ خودش', async () => {
+  it('فهرست my-students و قاعده نوبت‌دهی یک تعریف دارند: پرونده متعلق به درمانگر = دانش‌آموزِ خودش', async () => {
     const owned = await createStudent(ali);
     const list = await ali.get('/api/appointments/my-students');
     expect((list.body as { data: Array<{ id: string }> }).data.some((s) => s.id === owned.id)).toBe(true);
@@ -345,7 +345,7 @@ describe('ممیزی تقویم — درمانگرِ مالک پرونده می�
   });
 });
 
-describe('ممیزی تقویم — لغو نوبت سابقهٔ حضورِ ثبت‌شده را پاک نمی‌کند', () => {
+describe('ممیزی تقویم — لغو نوبت سابقه حضورِ ثبت‌شده را پاک نمی‌کند', () => {
   let A: TestApp;
   let sec: Api;
 
@@ -387,7 +387,7 @@ describe('ممیزی تقویم — لغو نوبت سابقهٔ حضورِ ثب
   });
 });
 
-describe('ممیزی تقویم — فهرست کارکنان برای نقش‌های غیرمدیر بدون دادهٔ حساس', () => {
+describe('ممیزی تقویم — فهرست کارکنان برای نقش‌های غیرمدیر بدون داده حساس', () => {
   let A: TestApp;
   let sec: Api;
   let ali: Api;
@@ -415,7 +415,7 @@ describe('ممیزی تقویم — فهرست کارکنان برای نقش‌
     }
   });
 
-  it('GET /api/staff/:id هم برای غیرمدیر بدون دادهٔ حساس است؛ مدیر مثل قبل کامل می‌بیند', async () => {
+  it('GET /api/staff/:id هم برای غیرمدیر بدون داده حساس است؛ مدیر مثل قبل کامل می‌بیند', async () => {
     const ther = await ali.get(`/api/staff/${ALI_ID}`);
     expect(ther.status).toBe(200);
     for (const key of SENSITIVE) expect(ther.body as { data: Record<string, unknown> }).not.toHaveProperty(`data.${key}`);

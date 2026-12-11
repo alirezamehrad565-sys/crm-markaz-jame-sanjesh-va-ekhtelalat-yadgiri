@@ -167,7 +167,7 @@ function openTypePicker({ student, appointmentId = null, onSaved, allTypes, occu
 
   const PURPOSE = {
     session: 'فرم ثبت جلسه/سنجش — پر کردن توسط شما',
-    checklist: 'پرسش‌نامهٔ رفتاری — پاسخ‌دهی با علامت زدن',
+    checklist: 'پرسش‌نامه رفتاری — پاسخ‌دهی با علامت زدن',
     note: 'یادداشت آزاد پرونده'
   };
 
@@ -241,7 +241,7 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
     submitLabel,
     fields,
     secondary: {
-      label: 'ذخیرهٔ پیش‌نویس',
+      label: 'ذخیره پیش‌نویس',
       onClick: (values) => submitEvent({ student, type, occurredYmd, appointmentId, values, draft: true, onSaved })
     },
     onSubmit: async (values) => {
@@ -317,12 +317,12 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
                 n += 1;
               }
             }
-            toast(n > 0 ? `${fa(n)} پاسخ از جلسهٔ قبل آورده شد — مرور و به‌روز کنید` : 'فیلدها از قبل پر بودند — چیزی جایگزین نشد');
+            toast(n > 0 ? `${fa(n)} پاسخ از جلسه قبل آورده شد — مرور و به‌روز کنید` : 'فیلدها از قبل پر بودند — چیزی جایگزین نشد');
           }
-        }, icon('clock', 14), 'بردن مقادیر جلسهٔ قبل به فرم');
+        }, icon('clock', 14), 'بردن مقادیر جلسه قبل به فرم');
         bar.after(el('details', { style: { gridColumn: '1 / -1', background: 'var(--surface-2)', borderRadius: 'var(--radius-md)', padding: '10px 12px', marginBottom: 'var(--sp-2)' } },
           el('summary', { style: { cursor: 'pointer', fontWeight: 600 } },
-            `ادامه از جلسهٔ قبل — ${previousEvent.typeName ?? 'گزارش'} ثبت‌شده در ${formatJalaliNumeric(String(previousEvent.at).slice(0, 10))}`),
+            `ادامه از جلسه قبل — ${previousEvent.typeName ?? 'گزارش'} ثبت‌شده در ${formatJalaliNumeric(String(previousEvent.at).slice(0, 10))}`),
           prevRows.length > 0
             ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 0' } }, prevRows)
             : el('div', { class: 'cell-sub', style: { padding: '8px 0' } }, 'در گزارش قبلی پاسخی ثبت نشده بود.'),
@@ -387,7 +387,7 @@ function fieldToForm(f) {
       if (f.scaleLabels && f.scaleLabels.length > 0) {
         return { ...base, type: 'chips', labels: f.scaleLabels, hint: 'یکی از گزینه‌ها را انتخاب کنید' };
       }
-      return { ...base, type: 'number', min: 0, max: f.scaleMax ?? 3, hint: `نمرهٔ ۰ تا ${fa(f.scaleMax ?? 3)}` };
+      return { ...base, type: 'number', min: 0, max: f.scaleMax ?? 3, hint: `نمره ۰ تا ${fa(f.scaleMax ?? 3)}` };
     case 'select':
       return {
         ...base,
@@ -619,7 +619,7 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
   }
 
   if (event.status === 'pending_family') {
-    body.appendChild(el('div', { class: 'badge badge--warning', style: { marginBottom: '12px' } }, 'در انتظار پاسخ خانواده — با دکمهٔ «چک‌لیست‌های من» بات پر می‌شود'));
+    body.appendChild(el('div', { class: 'badge badge--warning', style: { marginBottom: '12px' } }, 'در انتظار پاسخ خانواده — با دکمه «چک‌لیست‌های من» بات پر می‌شود'));
   }
   if (event.status === 'draft') {
     body.appendChild(el('div', { class: 'badge badge--warning', style: { marginBottom: '12px' } }, 'پیش‌نویس — پس از تکمیل فیلدهای الزامی نهایی کنید'));
@@ -648,7 +648,7 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
     ));
   }
   if (keys.length === 0) {
-    body.appendChild(el('p', { class: 'cell-sub' }, hasEngineOutput ? 'نمرهٔ خام ثبت و تحلیل خودکار انجام شد.' : 'هنوز پاسخی ثبت نشده است.'));
+    body.appendChild(el('p', { class: 'cell-sub' }, hasEngineOutput ? 'نمره خام ثبت و تحلیل خودکار انجام شد.' : 'هنوز پاسخی ثبت نشده است.'));
   } else {
     const list = el('div', { class: 'info-list' });
     for (const k of keys) {
@@ -716,7 +716,7 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
               onclick: async () => {
                 const ok = await confirmModal({
                   title: 'حذف رویداد (مدیر)',
-                  message: 'رویداد برای همیشه از پرونده حذف شود؟ از همهٔ فهرست‌ها و خط زمانی پنهان می‌شود و این عمل در گزارش رخدادها ثبت می‌گردد.',
+                  message: 'رویداد برای همیشه از پرونده حذف شود؟ از همه فهرست‌ها و خط زمانی پنهان می‌شود و این عمل در گزارش رخدادها ثبت می‌گردد.',
                   confirmLabel: 'حذف رویداد',
                   danger: true
                 });
@@ -1038,7 +1038,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
   };
   teacherWrap.append(
     el('div', { class: 'field', style: { margin: '0 0 var(--sp-3)' } },
-      el('label', { class: 'field__label' }, 'معلم گیرندهٔ فرم‌های مدرسه — هر معلم لینک مستقل خودش را می‌گیرد'),
+      el('label', { class: 'field__label' }, 'معلم گیرنده فرم‌های مدرسه — هر معلم لینک مستقل خودش را می‌گیرد'),
       teacherSel, newWrap,
       el('div', { class: 'cell-sub', style: { marginTop: '4px' } }, 'پاسخ فرم با نام همین معلم روی پرونده ثبت می‌شود («پاسخ معلم: نام معلم»).')
     )
@@ -1190,7 +1190,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
     ));
 
     openModal({
-      title: 'نتیجهٔ ارسال گروهی',
+      title: 'نتیجه ارسال گروهی',
       body: el('div', {},
         okItems.length ? el('div', { class: 'badge badge--success', style: { marginBottom: '10px' } }, `${fa(okItems.length)} از ${fa(results.length)} فرم با موفقیت رفت`) : null,
         ...resultRows

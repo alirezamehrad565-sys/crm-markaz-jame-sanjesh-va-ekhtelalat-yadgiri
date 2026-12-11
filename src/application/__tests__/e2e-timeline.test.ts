@@ -47,7 +47,7 @@ describe('فاز ۶ — تایم‌لاین دانش‌آموز', () => {
     studentId = st.id;
   });
 
-  it('پرونده تشکیل شد — اولین رویداد با بازیگر واقعی؛ 404 برای پروندهٔ ناشناخته', async () => {
+  it('پرونده تشکیل شد — اولین رویداد با بازیگر واقعی؛ 404 برای پرونده ناشناخته', async () => {
     const res = await mgr.get(URL(studentId));
     expect(res.status).toBe(200);
     const body = bodyOf(res);
@@ -73,7 +73,7 @@ describe('فاز ۶ — تایم‌لاین دانش‌آموز', () => {
     expect(body.data.find((e) => e.kind === 'student_created')).toBeTruthy();
   });
 
-  it('خواندن آزاد برای همهٔ نقش‌های داخلی', async () => {
+  it('خواندن آزاد برای همه نقش‌های داخلی', async () => {
     expect((await sec.get(URL(studentId))).status).toBe(200);
     expect((await ali.get(URL(studentId))).status).toBe(200);
   });
@@ -163,8 +163,8 @@ describe('فاز ۶ — تایم‌لاین دانش‌آموز', () => {
     expect(ev!.actor).toBe('زهرا کریمی');
   });
 
-  it('گزارش ساخت‌یافتهٔ جلسه → رویداد case_event روی تایم‌لاین', async () => {
-    const created = await mgr.post('/api/case-events/types', { title: 'گزارش جلسهٔ تایم‌لاین ', category: 'session', fields: [{ key: 'g', label: 'g', type: 'text' }] });
+  it('گزارش ساخت‌یافته جلسه → رویداد case_event روی تایم‌لاین', async () => {
+    const created = await mgr.post('/api/case-events/types', { title: 'گزارش جلسه تایم‌لاین ', category: 'session', fields: [{ key: 'g', label: 'g', type: 'text' }] });
     expect(created.status).toBe(201);
     const sessionType = (created.body as { data: { id: string } }).data;
     const res = await mgr.post(`/api/students/${studentId}/case-events`, {

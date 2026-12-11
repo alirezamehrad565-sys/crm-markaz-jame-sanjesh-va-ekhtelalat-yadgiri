@@ -115,7 +115,7 @@ export const CaseEventBandSchema = z.object({
 });
 
 export const CaseEventSubscaleSchema = z.object({
-  id: z.string().min(1).max(SUBSCALE_ID_MAX).regex(/^[a-zA-Z0-9_]+$/, 'شناسهٔ زیرمقیاس فقط حروف لاتین، رقم و زیرخط'),
+  id: z.string().min(1).max(SUBSCALE_ID_MAX).regex(/^[a-zA-Z0-9_]+$/, 'شناسه زیرمقیاس فقط حروف لاتین، رقم و زیرخط'),
   name: z.string().min(1, 'نام زیرمقیاس الزامی است').max(SUBSCALE_NAME_MAX),
   excludeFromTotal: z.boolean().optional(),
   bands: z.array(CaseEventBandSchema).max(BANDS_MAX).nullish()
@@ -192,7 +192,7 @@ export function validateTypeDefinition(input: {
 
   for (const s of input.subscales ?? []) {
     if (subscaleIds.has(s.id) && [...(input.subscales ?? [])].filter((x) => x.id === s.id).length > 1) {
-      throw new ValidationError(`شناسهٔ زیرمقیاس تکراری است: ${s.id}`);
+      throw new ValidationError(`شناسه زیرمقیاس تکراری است: ${s.id}`);
     }
   }
 
@@ -208,33 +208,33 @@ export function validateTypeDefinition(input: {
     if (f.type === 'scale' && f.scaleLabels && f.scaleLabels.length > 0) {
       const max = f.scaleMax ?? 3;
       if (f.scaleLabels.length !== max + 1) {
-        throw new ValidationError(`برچسب‌های نمرهٔ «${f.label}» باید دقیقاً ${faNum(max + 1)} عدد باشد (از ۰ تا ${faNum(max)})`);
+        throw new ValidationError(`برچسب‌های نمره «${f.label}» باید دقیقاً ${faNum(max + 1)} عدد باشد (از ۰ تا ${faNum(max)})`);
       }
     }
     if (f.type === 'select' && (!f.options || f.options.length < 2)) {
       throw new ValidationError(`فیلد انتخابی «${f.label}» حداقل به دو گزینه نیاز دارد`);
     }
     if (f.type !== 'select' && f.options) {
-      throw new ValidationError(`فیلد «${f.label}» گزینهٔ انتخابی ندارد — نوع آن select نیست`);
+      throw new ValidationError(`فیلد «${f.label}» گزینه انتخابی ندارد — نوع آن select نیست`);
     }
     if (f.type === 'single') {
       if (!isChecklist) {
-        throw new ValidationError(`نوع گزینه‌ای نمره‌دار «${f.label}» فقط در دستهٔ چک‌لیست مجاز است`);
+        throw new ValidationError(`نوع گزینه‌ای نمره‌دار «${f.label}» فقط در دسته چک‌لیست مجاز است`);
       }
       if (!f.scoredOptions || f.scoredOptions.length < 2) {
-        throw new ValidationError(`آیتم گزینه‌ای نمره‌دار «${f.label}» حداقل به دو گزینهٔ نمره‌دار نیاز دارد`);
+        throw new ValidationError(`آیتم گزینه‌ای نمره‌دار «${f.label}» حداقل به دو گزینه نمره‌دار نیاز دارد`);
       }
       const optLabels = new Set<string>();
       for (const o of f.scoredOptions) {
-        if (optLabels.has(o.label)) throw new ValidationError(`برچسب گزینهٔ تکراری در «${f.label}»`);
+        if (optLabels.has(o.label)) throw new ValidationError(`برچسب گزینه تکراری در «${f.label}»`);
         optLabels.add(o.label);
       }
     }
     if (f.type !== 'single' && f.scoredOptions) {
-      throw new ValidationError(`فیلد «${f.label}» گزینهٔ نمره‌دار ندارد — نوع آن گزینه‌ای نمره‌دار نیست`);
+      throw new ValidationError(`فیلد «${f.label}» گزینه نمره‌دار ندارد — نوع آن گزینه‌ای نمره‌دار نیست`);
     }
     if (f.type === 'scale' && f.scaleMax !== undefined && (f.scaleMax < 1 || f.scaleMax > SCALE_MAX_LIMIT)) {
-      throw new ValidationError(`سقف نمرهٔ «${f.label}» باید ۱ تا ${SCALE_MAX_LIMIT} باشد`);
+      throw new ValidationError(`سقف نمره «${f.label}» باید ۱ تا ${SCALE_MAX_LIMIT} باشد`);
     }
     if (f.reverse && f.type !== 'scale') {
       throw new ValidationError(`آیتم معکوس فقط برای نوع نمره‌ای مجاز است — «${f.label}»`);
@@ -246,7 +246,7 @@ export function validateTypeDefinition(input: {
       throw new ValidationError(`آیتم «${f.label}» هم‌زمان معکوس و بحرانی نمی‌تواند باشد`);
     }
     if (f.criticalMin !== undefined && !f.critical) {
-      throw new ValidationError(`آستانهٔ بحرانی فقط همراه با آیتم بحرانی معنا دارد — «${f.label}»`);
+      throw new ValidationError(`آستانه بحرانی فقط همراه با آیتم بحرانی معنا دارد — «${f.label}»`);
     }
     if (f.subscaleId && !subscaleIds.has(f.subscaleId)) {
       throw new ValidationError(`آیتم «${f.label}» به زیرمقیاس تعریف‌نشده وصل است`);
@@ -262,18 +262,18 @@ export function validateTypeDefinition(input: {
     const maxOfSub = input.fields.filter((f) => f.subscaleId === s.id).reduce((sum, f) => sum + itemMaxScore(f), 0);
     const sorted = [...s.bands].sort((a, b) => a.max - b.max);
     if (sorted[sorted.length - 1].max < maxOfSub) {
-      throw new ValidationError(`سقف آخرین باند زیرمقیاس «${s.name}» باید برابر حداکثر نمرهٔ آن (${faNum(maxOfSub)}) باشد`);
+      throw new ValidationError(`سقف آخرین باند زیرمقیاس «${s.name}» باید برابر حداکثر نمره آن (${faNum(maxOfSub)}) باشد`);
     }
   }
 
   if (isChecklist && input.familyFillable !== false && input.bands && input.bands.length > 0) {
     const sorted = [...input.bands].sort((a, b) => a.max - b.max);
     if (sorted[input.bands.length - 1].max < totalPossible(input.fields, input.subscales)) {
-      throw new ValidationError('سقف آخرین باند باید برابر حداکثر نمرهٔ ممکن چک‌لیست باشد');
+      throw new ValidationError('سقف آخرین باند باید برابر حداکثر نمره ممکن چک‌لیست باشد');
     }
   }
   if (!isChecklist && (input.familyFillable || (input.bands && input.bands.length > 0) || (input.subscales && input.subscales.length > 0))) {
-    throw new ValidationError('فقط دستهٔ چک‌لیست قابل پر کردن توسط خانواده، دارای باند تحلیل یا زیرمقیاس است');
+    throw new ValidationError('فقط دسته چک‌لیست قابل پر کردن توسط خانواده، دارای باند تحلیل یا زیرمقیاس است');
   }
 }
 
@@ -296,7 +296,7 @@ export function itemScoreOf(f: CaseEventField, raw: number | null | undefined): 
   }
   const max = f.scaleMax ?? 3;
   if (!Number.isFinite(v) || v < 0 || v > max) {
-    throw new ValidationError(`نمرهٔ آیتم «${f.label}» باید بین ۰ تا ${faNum(max)} باشد`);
+    throw new ValidationError(`نمره آیتم «${f.label}» باید بین ۰ تا ${faNum(max)} باشد`);
   }
   return f.reverse ? max - v : v;
 }
@@ -348,7 +348,7 @@ export function buildEventPayload(fields: CaseEventField[], values: Record<strin
         if (!Number.isFinite(n)) throw new ValidationError(`مقدار فیلد «${f.label}» باید عدد باشد`);
         const max = f.type === 'scale' ? (f.scaleMax ?? 3) : undefined;
         if (max !== undefined && (n < 0 || n > max)) {
-          throw new ValidationError(`نمرهٔ «${f.label}» باید بین ۰ تا ${faNum(max)} باشد`);
+          throw new ValidationError(`نمره «${f.label}» باید بین ۰ تا ${faNum(max)} باشد`);
         }
         normalized = String(n);
         break;
@@ -468,8 +468,8 @@ export function buildInterpretation(
 ): string {
   const lines: string[] = [];
   const head = hit
-    ? `نمرهٔ کل: ${faN(score)} از ${faN(maxScore)} — ${hit.label}`
-    : `نمرهٔ کل: ${faN(score)} از ${faN(maxScore)}`;
+    ? `نمره کل: ${faN(score)} از ${faN(maxScore)} — ${hit.label}`
+    : `نمره کل: ${faN(score)} از ${faN(maxScore)}`;
   lines.push(head);
   if (hit?.advice) lines.push(`توصیه: ${hit.advice}`);
   const flagged = subscaleScores.filter((s) => s.band && s.color === 'danger');
@@ -572,9 +572,9 @@ export function buildSensoryChipPayload(levels: SensoryChipLevels): Record<strin
   for (const it of SENSORY_CHIP_ITEMS) {
     payload[it.key] = { value: SENSORY_CHIP_LEVEL_LABELS[levels[it.key as keyof SensoryChipLevels]], label: it.label };
   }
-  payload['chip_total'] = { value: String(total), label: 'نمرهٔ کل' };
+  payload['chip_total'] = { value: String(total), label: 'نمره کل' };
   payload['chip_band'] = { value: band.label, label: 'باند' };
-  payload['fa_summary'] = { value: sensoryChipFaSummary(levels), label: 'خلاصهٔ چیپ حسی' };
+  payload['fa_summary'] = { value: sensoryChipFaSummary(levels), label: 'خلاصه چیپ حسی' };
   return payload;
 }
 
@@ -589,7 +589,7 @@ export const READ_CORE_LEVEL_LABELS: readonly string[] = ['برقرار', 'مر�
 
 export const READ_CORE_ITEMS: readonly { key: string; label: string }[] = [
   { key: 'pa', label: 'آگاهی واج‌شناختی (بخشیدن و ترکیب صدا، قافیه)' },
-  { key: 'dec', label: 'رمزگشایی (خواندن واژهٔ تازه و بی‌معنی)' },
+  { key: 'dec', label: 'رمزگشایی (خواندن واژه تازه و بی‌معنی)' },
   { key: 'flu', label: 'روانی خواندن (سرعت و سلاست متن هم‌پایه)' },
   { key: 'voc', label: 'واژگان (فهم معنی واژه‌های متن)' },
   { key: 'comp', label: 'درک مطلب (پاسخ به پرسش‌های متن)' }
@@ -606,13 +606,13 @@ export const READ_CORE_FIELDS: CaseEventField[] = READ_CORE_ITEMS.map((it) => ({
 }));
 
 export const READ_CORE_SUBSCALES: CaseEventSubscale[] = [
-  { id: 'rdcore', name: 'هستهٔ خواندن', bands: null }
+  { id: 'rdcore', name: 'هسته خواندن', bands: null }
 ];
 
 export const READ_CORE_BANDS: CaseEventBand[] = [
-  { max: 1, label: 'بدون نشان', color: 'ok', advice: 'هستهٔ خواندن برقرار است — پایش دوره‌ای در جلسات عادی کافی است.' },
+  { max: 1, label: 'بدون نشان', color: 'ok', advice: 'هسته خواندن برقرار است — پایش دوره‌ای در جلسات عادی کافی است.' },
   { max: 3, label: 'گیر مرزی', color: 'warn', advice: 'گیرهای مرزی در مؤلفه‌های خواندن — در جلسات تقویتی هدفمند لحاظ شود و پس از ۸ هفته بازبینی شود.' },
-  { max: 10, label: 'ضعف آشکار', color: 'danger', advice: 'ضعف آشکار در هستهٔ خواندن — ارزیابی هدفمند خواندن (چک‌لیست ملاکی + پروب) آغاز شود.' }
+  { max: 10, label: 'ضعف آشکار', color: 'danger', advice: 'ضعف آشکار در هسته خواندن — ارزیابی هدفمند خواندن (چک‌لیست ملاکی + پروب) آغاز شود.' }
 ];
 
 export interface ReadCoreLevels {
@@ -650,7 +650,7 @@ export function resolveReadCoreBand(total: number): CaseEventBand {
 
 export function readCoreFaSummary(levels: ReadCoreLevels): string {
   const total = readCoreTotalOf(levels);
-  return `هستهٔ خواندن: ${faNum(total)} از ${faNum(10)} — ${resolveReadCoreBand(total).label}`;
+  return `هسته خواندن: ${faNum(total)} از ${faNum(10)} — ${resolveReadCoreBand(total).label}`;
 }
 
 export const READ_CORE_TOOL_FA: Record<string, string> = {
@@ -675,19 +675,19 @@ export function readCoreAdviceOf(levels: ReadCoreLevels): ReadCoreAdvice[] {
     add('ce-sld-read-v1', 'آگاهی واج‌شناختی گیر می‌کند — چک‌لیست ملاکی خواندن برای هم‌گرایی خانه و مدرسه و تمرکز جلسه روی بخشیدن و ترکیب صدا.');
   }
   if (levels.dec >= 1) {
-    add('ce-probe-read-v1', 'رمزگشایی گیر می‌کند — آزمون کوتاه خواندن با بخش واژهٔ بی‌معنی (۲۰ مورد) برای اندازه‌گیری دقیق کدگشایی.');
+    add('ce-probe-read-v1', 'رمزگشایی گیر می‌کند — آزمون کوتاه خواندن با بخش واژه بی‌معنی (۲۰ مورد) برای اندازه‌گیری دقیق کدگشایی.');
   }
   if (levels.flu >= 1) {
-    add('ce-probe-read-v1', 'روانی گیر می‌کند — آزمون کوتاه خواندن (واژهٔ درست در دقیقه) با متن هم‌پایه.');
+    add('ce-probe-read-v1', 'روانی گیر می‌کند — آزمون کوتاه خواندن (واژه درست در دقیقه) با متن هم‌پایه.');
   }
   if (levels.voc >= 1) {
-    add('ce-speech-criteria-v1', 'واژگان گیر می‌کند — چک‌لیست زبان و گفتار برای تفریق ریشهٔ زبانی.');
+    add('ce-speech-criteria-v1', 'واژگان گیر می‌کند — چک‌لیست زبان و گفتار برای تفریق ریشه زبانی.');
   }
   if (levels.comp >= 1 && levels.dec === 0 && levels.flu === 0) {
-    add('ce-speech-criteria-v1', 'درک مطلب گیر می‌کند با رمزگشایی و روانی برقرار — الگوی «درک زبانی» (نمای سادهٔ خواندن): ارزیابی فهم شنیداری و زبان.');
+    add('ce-speech-criteria-v1', 'درک مطلب گیر می‌کند با رمزگشایی و روانی برقرار — الگوی «درک زبانی» (نمای ساده خواندن): ارزیابی فهم شنیداری و زبان.');
   }
   if (readCoreTotalOf(levels) >= 4) {
-    add('ce-sld-read-v1', 'الگوی ضعف گسترده در هستهٔ خواندن — چک‌لیست ملاکی خواندن و پروب خواندن پیش از جلسهٔ بعد آغاز شود.');
+    add('ce-sld-read-v1', 'الگوی ضعف گسترده در هسته خواندن — چک‌لیست ملاکی خواندن و پروب خواندن پیش از جلسه بعد آغاز شود.');
   }
   const order = ['ce-sld-read-v1', 'ce-probe-read-v1', 'ce-speech-criteria-v1'];
   return order
@@ -702,9 +702,9 @@ export function buildReadCorePayload(levels: ReadCoreLevels): Record<string, Pay
   for (const it of READ_CORE_ITEMS) {
     payload[it.key] = { value: READ_CORE_LEVEL_LABELS[levels[it.key as keyof ReadCoreLevels]], label: it.label };
   }
-  payload['chip_total'] = { value: String(total), label: 'نمرهٔ کل' };
+  payload['chip_total'] = { value: String(total), label: 'نمره کل' };
   payload['chip_band'] = { value: band.label, label: 'باند' };
-  payload['fa_summary'] = { value: readCoreFaSummary(levels), label: 'خلاصهٔ چیپ هستهٔ خواندن' };
+  payload['fa_summary'] = { value: readCoreFaSummary(levels), label: 'خلاصه چیپ هسته خواندن' };
   readCoreAdviceOf(levels).forEach((a, i) => {
     payload[`advice_${i + 1}`] = { value: a.text, label: `پیشنهاد گام بعد — ${READ_CORE_TOOL_FA[a.toolKey] ?? a.toolKey}` };
   });
@@ -728,7 +728,7 @@ export const PROBE_DIGITS_2MIN_NORM: Record<string, number> = {
 };
 
 export const PROBE_BANDS: CaseEventBand[] = [
-  { max: 69, label: 'پایین‌تر از انتظار پایه', color: 'danger', advice: 'عملکرد پایین‌تر از انتظار هم‌پایه‌ها — ارزیابی هدفمند حوزه و طراحی مداخلهٔ مستقیم آغاز شود.' },
+  { max: 69, label: 'پایین‌تر از انتظار پایه', color: 'danger', advice: 'عملکرد پایین‌تر از انتظار هم‌پایه‌ها — ارزیابی هدفمند حوزه و طراحی مداخله مستقیم آغاز شود.' },
   { max: 89, label: 'مرزی', color: 'warn', advice: 'عملکرد مرزی نزدیک انتظار پایه — پایش هفتگی پروب و تمرین هدفمند در جلسات توصیه می‌شود.' },
   { max: 2147483647, label: 'در انتظار پایه', color: 'ok', advice: 'عملکرد در انتظار پایه است — پایش دوره‌ای با پروب کافی است.' }
 ];
@@ -756,11 +756,11 @@ const PROBE_FIELD_SPECS: Record<ProbeArea, readonly ProbeFieldSpec[]> = {
     { key: 'errors', label: 'تعداد خطا در همان یک دقیقه', min: 0, max: 200, required: false },
     { key: 'pseudo_correct', label: 'واژه‌های بی‌معنی که درست خواند (از ۲۰)', min: 0, max: 20, required: true },
     { key: 'comprehension', label: 'فهم متن (پاسخ درست از ۳ پرسش ساده)', min: 0, max: 3, required: false },
-    { key: 'notes', label: 'مشاهدهٔ درمانگر', required: false, text: true }
+    { key: 'notes', label: 'مشاهده درمانگر', required: false, text: true }
   ],
   write: [
-    { key: 'dict_grade', label: 'دیکتهٔ استفاده‌شده (پایه)', required: true, grade: true },
-    { key: 'dict_words', label: 'تعداد واژهٔ دیکته', min: 1, max: 100, required: true },
+    { key: 'dict_grade', label: 'دیکته استفاده‌شده (پایه)', required: true, grade: true },
+    { key: 'dict_words', label: 'تعداد واژه دیکته', min: 1, max: 100, required: true },
     { key: 'err_phonetic', label: 'خطای صدا و حرف', min: 0, max: 100, required: true },
     { key: 'err_visual', label: 'خطای شباهت حروف (ب/پ/ت…)', min: 0, max: 100, required: false },
     { key: 'err_rule', label: 'خطای نگارشی (فاصله، «ان/آن»…)', min: 0, max: 100, required: false },
@@ -770,10 +770,10 @@ const PROBE_FIELD_SPECS: Record<ProbeArea, readonly ProbeFieldSpec[]> = {
   calc: [
     { key: 'calc_grade', label: 'سطح آزمون (پایه)', required: true, grade: true },
     { key: 'digits2min', label: 'ارقام درست در دو دقیقه', min: 0, max: 400, required: true },
-    { key: 'compare_errors', label: 'خطای مقایسهٔ مقدار از ۱۰ جفت', min: 0, max: 10, required: true },
+    { key: 'compare_errors', label: 'خطای مقایسه مقدار از ۱۰ جفت', min: 0, max: 10, required: true },
     { key: 'number_line_pct', label: 'میانگین خطای جای‌گذاری روی خط عددی (درصد)', min: 0, max: 100, required: false },
-    { key: 'word_problem_support', label: 'نیاز به راهنمایی در مسئلهٔ کلامی', required: false, options: ['کم', 'متوسط', 'زیاد', 'بی‌راه‌حل'] },
-    { key: 'notes', label: 'مشاهدهٔ درمانگر', required: false, text: true }
+    { key: 'word_problem_support', label: 'نیاز به راهنمایی در مسئله کلامی', required: false, options: ['کم', 'متوسط', 'زیاد', 'بی‌راه‌حل'] },
+    { key: 'notes', label: 'مشاهده درمانگر', required: false, text: true }
   ]
 };
 
@@ -840,10 +840,10 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
     const wcpm = Number(v.wcpm);
     const pct = probePct(wcpm, norm);
     const band = probeBandOf(pct);
-    metrics.push({ value: `${faNumProbe(wcpm)} (انتظار پایهٔ ${grade}: ${faNumProbe(norm)})`, label: 'واژهٔ درست در دقیقه' });
+    metrics.push({ value: `${faNumProbe(wcpm)} (انتظار پایه ${grade}: ${faNumProbe(norm)})`, label: 'واژه درست در دقیقه' });
     const pseudo = Number(v.pseudo_correct);
-    metrics.push({ value: `${faNumProbe(pseudo)} از ${faNumProbe(20)}`, label: 'رمزگشایی واژهٔ بی‌معنی' });
-    if (pseudo < 10) flags.push({ key: 'pseudo_correct', label: 'رمزگشایی واژهٔ بی‌معنی پایین (کمتر از ۱۰ از ۲۰)', value: pseudo });
+    metrics.push({ value: `${faNumProbe(pseudo)} از ${faNumProbe(20)}`, label: 'رمزگشایی واژه بی‌معنی' });
+    if (pseudo < 10) flags.push({ key: 'pseudo_correct', label: 'رمزگشایی واژه بی‌معنی پایین (کمتر از ۱۰ از ۲۰)', value: pseudo });
     if (v.comprehension !== undefined) {
       const comp = Number(v.comprehension);
       metrics.push({ value: `${faNumProbe(comp)} از ${faNumProbe(3)}`, label: 'فهم متن' });
@@ -852,8 +852,8 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
     if (v.errors !== undefined) {
       metrics.push({ value: `${faNumProbe(Number(v.errors))} خطا`, label: 'خطای خواندن در همان دقیقه' });
     }
-    const normFa = `انتظار پایهٔ ${grade}: حدود ${faNumProbe(norm)} واژه درست در دقیقه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
-    return { pct, band, metrics, flags, normFa, faSummary: `آزمون خواندن: ${faNumProbe(pct)}٪ انتظار پایهٔ ${grade} — ${band.label}` };
+    const normFa = `انتظار پایه ${grade}: حدود ${faNumProbe(norm)} واژه درست در دقیقه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
+    return { pct, band, metrics, flags, normFa, faSummary: `آزمون خواندن: ${faNumProbe(pct)}٪ انتظار پایه ${grade} — ${band.label}` };
   }
 
   if (area === 'write') {
@@ -872,12 +872,12 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
       : (errRate > 0.10 || fluPct < 90) ? PROBE_BANDS[1]
         : PROBE_BANDS[2];
     metrics.push({ value: `${faNumProbe(spellPct)}٪ (${faNumProbe(totalErr)} خطا از ${faNumProbe(words)} واژه)`, label: 'دقت املایی' });
-    metrics.push({ value: `${faNumProbe(alpha)} حرف (انتظار پایهٔ ${grade}: ${faNumProbe(norm)})`, label: 'روانی نوشتن در ۱۵ ثانیه' });
+    metrics.push({ value: `${faNumProbe(alpha)} حرف (انتظار پایه ${grade}: ${faNumProbe(norm)})`, label: 'روانی نوشتن در ۱۵ ثانیه' });
     if (phon > 0) metrics.push({ value: faNumProbe(phon), label: 'خطای صدا و حرف' });
     if (visual > 0) metrics.push({ value: faNumProbe(visual), label: 'خطای شباهت حروف' });
     if (rule > 0) metrics.push({ value: faNumProbe(rule), label: 'خطای نگارشی' });
     if (fluPct < 80) flags.push({ key: 'alpha15s', label: `روانی نوشتن پایین‌تر از انتظار پایه (${faNumProbe(fluPct)}٪)`, value: alpha });
-    const normFa = `انتظار پایهٔ ${grade}: حدود ${faNumProbe(norm)} حرف درست در ۱۵ ثانیه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
+    const normFa = `انتظار پایه ${grade}: حدود ${faNumProbe(norm)} حرف درست در ۱۵ ثانیه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
     const head = spellPct >= 0 && spellPct <= 100
       ? `${faNumProbe(spellPct)}٪`
       : `بیش از انتظار — ${faNumProbe(totalErr)} خطا از ${faNumProbe(words)} واژه`;
@@ -890,23 +890,23 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
   const pct = probePct(digits, norm);
   let band = probeBandOf(pct);
   const compareErr = Number(v.compare_errors);
-  metrics.push({ value: `${faNumProbe(digits)} (انتظار پایهٔ ${grade}: ${faNumProbe(norm)})`, label: 'ارقام درست در دو دقیقه' });
-  metrics.push({ value: `${faNumProbe(compareErr)} از ${faNumProbe(10)}`, label: 'خطای مقایسهٔ مقدار' });
+  metrics.push({ value: `${faNumProbe(digits)} (انتظار پایه ${grade}: ${faNumProbe(norm)})`, label: 'ارقام درست در دو دقیقه' });
+  metrics.push({ value: `${faNumProbe(compareErr)} از ${faNumProbe(10)}`, label: 'خطای مقایسه مقدار' });
   if (v.number_line_pct !== undefined) {
     const nl = Number(v.number_line_pct);
     metrics.push({ value: `${faNumProbe(nl)}٪`, label: 'خطای خط عددی' });
   }
   if (v.word_problem_support !== undefined) {
-    metrics.push({ value: String(v.word_problem_support), label: 'راهنمایی مسئلهٔ کلامی' });
+    metrics.push({ value: String(v.word_problem_support), label: 'راهنمایی مسئله کلامی' });
   }
   const nlPct = v.number_line_pct !== undefined ? Number(v.number_line_pct) : 0;
   const support = v.word_problem_support !== undefined ? String(v.word_problem_support) : 'کم';
   if (compareErr >= 6 || nlPct >= 25 || support === 'بی‌راه‌حل') band = PROBE_BANDS[0];
   else if ((compareErr >= 4 || nlPct >= 15 || support === 'زیاد') && band === PROBE_BANDS[2]) band = PROBE_BANDS[1];
-  if (compareErr >= 4) flags.push({ key: 'compare_errors', label: `مقایسهٔ مقدار ضعیف (${faNumProbe(compareErr)} خطا از ۱۰)`, value: compareErr });
+  if (compareErr >= 4) flags.push({ key: 'compare_errors', label: `مقایسه مقدار ضعیف (${faNumProbe(compareErr)} خطا از ۱۰)`, value: compareErr });
   if (nlPct >= 25) flags.push({ key: 'number_line_pct', label: `برآورد خط عددی ضعیف (${faNumProbe(nlPct)}٪ خطا)`, value: nlPct });
-  const normFa = `انتظار پایهٔ ${grade}: حدود ${faNumProbe(norm)} رقم درست در دو دقیقه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
-  return { pct, band, metrics, flags, normFa, faSummary: `آزمون حساب: ${faNumProbe(pct)}٪ انتظار پایهٔ ${grade} — ${band.label}` };
+  const normFa = `انتظار پایه ${grade}: حدود ${faNumProbe(norm)} رقم درست در دو دقیقه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
+  return { pct, band, metrics, flags, normFa, faSummary: `آزمون حساب: ${faNumProbe(pct)}٪ انتظار پایه ${grade} — ${band.label}` };
 }
 
 export function buildProbePayload(area: ProbeArea, v: Record<string, string | number>, result: ProbeResult): Record<string, PayloadEntry> {
@@ -922,7 +922,7 @@ export function buildProbePayload(area: ProbeArea, v: Record<string, string | nu
   });
   payload['chip_band'] = { value: result.band.label, label: 'باند' };
   payload['norm_fa'] = { value: result.normFa, label: 'انتظار پایه (هنجار داخلی مرکز)' };
-  payload['fa_summary'] = { value: result.faSummary, label: `خلاصهٔ آزمون ${PROBE_AREA_LABELS[area]}` };
+  payload['fa_summary'] = { value: result.faSummary, label: `خلاصه آزمون ${PROBE_AREA_LABELS[area]}` };
   return payload;
 }
 
@@ -969,10 +969,10 @@ export interface RehabFxDomainSpec {
 
 export const REHAB_FX_DOMAINS: readonly RehabFxDomainSpec[] = [
   {
-    key: 'att_sus', label: 'توجه پایدار', unit: 'دقیقهٔ تمرکز پیوسته', min: 0, max: 15,
+    key: 'att_sus', label: 'توجه پایدار', unit: 'دقیقه تمرکز پیوسته', min: 0, max: 15,
     kind: 'higher_better', weakMax: 4, okMin: 10,
-    criterionFa: 'پایان‌رساندن کار ساخت‌یافتهٔ ۱۰ دقیقه‌ای بدون یادآوری (ملاک ot-cog-07)',
-    adviceFa: 'توجه پایدار گیر دارد — فعالیت ساخت‌یافته با مدت پلکانی از ۵ دقیقه + تایمر دیداری و استراحت حرکتی کوتاه بین بازه‌ها (حیطهٔ «توجه و مهارت‌های ذهنی» چک‌لیست مهارتی).'
+    criterionFa: 'پایان‌رساندن کار ساخت‌یافته ۱۰ دقیقه‌ای بدون یادآوری (ملاک ot-cog-07)',
+    adviceFa: 'توجه پایدار گیر دارد — فعالیت ساخت‌یافته با مدت پلکانی از ۵ دقیقه + تایمر دیداری و استراحت حرکتی کوتاه بین بازه‌ها (حیطه «توجه و مهارت‌های ذهنی» چک‌لیست مهارتی).'
   },
   {
     key: 'att_sel', label: 'توجه انتخابی — حذف هدف', unit: 'خطا از ۲۰ هدف', min: 0, max: 20,
@@ -981,25 +981,25 @@ export const REHAB_FX_DOMAINS: readonly RehabFxDomainSpec[] = [
     adviceFa: 'توجه انتخابی گیر دارد — تمرین حذف هدف روزانه (۵ دقیقه، از جدول ساده به شلوغ) + کاهش محرک میز کار در جلسه.'
   },
   {
-    key: 'wm', label: 'حافظهٔ کاری', unit: 'طول توالی بازگوشده (رقم)', min: 1, max: 9,
+    key: 'wm', label: 'حافظه کاری', unit: 'طول توالی بازگوشده (رقم)', min: 1, max: 9,
     kind: 'higher_better', weakMax: 2, okMin: 4,
     criterionFa: 'تکرار ۴ رقم در ۲ از ۳ بار (ملاک ot-aud-06)',
-    adviceFa: 'حافظهٔ کاری گیر دارد — بازی دنبالهٔ چندکاری و توالی عددی پلکانی از ۳ رقم؛ دستورهای دو مرحله‌ای با یادآور دیداری.'
+    adviceFa: 'حافظه کاری گیر دارد — بازی دنباله چندکاری و توالی عددی پلکانی از ۳ رقم؛ دستورهای دو مرحله‌ای با یادآور دیداری.'
   },
   {
     key: 'inh', label: 'بازداری — سیگنال معکوس', unit: 'خطا از ۱۰ آزمون', min: 0, max: 10,
     kind: 'lower_better', weakMax: 4, okMin: 2,
     criterionFa: 'بازی سیگنال معکوس با حداکثر ۲ خطا در ۱۰ آزمون (ملاک ot-cog-10)',
-    adviceFa: 'بازداری گیر دارد — بازی توقف-شروع و سیگنال معکوس با تکرار روزانه؛ قاعدهٔ «اول فکر، بعد عمل» با جمله‌سازی آشکار پیش از هر پاسخ.'
+    adviceFa: 'بازداری گیر دارد — بازی توقف-شروع و سیگنال معکوس با تکرار روزانه؛ قاعده «اول فکر، بعد عمل» با جمله‌سازی آشکار پیش از هر پاسخ.'
   },
   {
     key: 'flex', label: 'انعطاف ذهنی', unit: 'کمک لازم پس از تغییر قاعده (بار)', min: 0, max: 4,
     kind: 'lower_better', weakMax: 2, okMin: 1,
-    criterionFa: 'تغییر قاعدهٔ طبقه‌بندی و ادامهٔ کار بدون گِر (ملاک ot-cog-11)',
-    adviceFa: 'انعطاف ذهنی گیر دارد — تغییر قاعدهٔ عمدی در بازی با پیش‌اعلام و کارت «قاعدهٔ جدید»؛ سقف کمک در تکرار بعدی باید یک پله کم شود.'
+    criterionFa: 'تغییر قاعده طبقه‌بندی و ادامه کار بدون گِر (ملاک ot-cog-11)',
+    adviceFa: 'انعطاف ذهنی گیر دارد — تغییر قاعده عمدی در بازی با پیش‌اعلام و کارت «قاعده جدید»؛ سقف کمک در تکرار بعدی باید یک پله کم شود.'
   },
   {
-    key: 'ps', label: 'حل مسئله — پازل', unit: 'تکهٔ درست از ۱۲', min: 0, max: 12,
+    key: 'ps', label: 'حل مسئله — پازل', unit: 'تکه درست از ۱۲', min: 0, max: 12,
     kind: 'higher_better', weakMax: 5, okMin: 9,
     criterionFa: 'پازل ۶–۱۲ تکه و ترتیب درست ۴ تصویر داستانی (ملاک ot-cog-12)',
     adviceFa: 'حل مسئله گیر دارد — پازل پلکانی و توالی داستان با تحلیل «کجا گیر کرد» پیش از هر کمک؛ تمرین گام‌به‌گام با طرح کلی دیداری.'
@@ -1015,13 +1015,13 @@ export function rehabFxTypeFields(): CaseEventField[] {
   for (const d of REHAB_FX_DOMAINS) {
     fields.push({ key: `p_${d.key}`, label: `سطح راهنما — ${d.label}`, type: 'select', options: [...REHAB_FX_PROMPT_OPTIONS], required: false });
   }
-  fields.push({ key: 'notes', label: 'مشاهدهٔ درمانگر (انگیزه، خستگی، راهبرد جالب…)', type: 'longtext', required: false });
+  fields.push({ key: 'notes', label: 'مشاهده درمانگر (انگیزه، خستگی، راهبرد جالب…)', type: 'longtext', required: false });
   return fields;
 }
 
 export const REHAB_FX_BANDS: CaseEventBand[] = [
-  { max: 2, label: 'نیاز به مداخلهٔ همه‌جانبهٔ ذهنی', color: 'danger', advice: 'سه حیطه یا بیشتر ضعیف است — برنامهٔ جلسات از حیطه‌های پایه (توجه/بازداری) شروع شود و هر حیطه یک هدف کوچک هفتگی بگیرد.' },
-  { max: 4, label: 'گیرهای نقطه‌ای — مداخلهٔ حیطه‌ای هدفمند', color: 'warn', advice: 'ترکیب قوت/ضعف نقطه‌ای است — مداخله از حیطه‌های ضعیف آغاز و حیطه‌های قوت به‌عنوان پل انگیزشی به‌کار رود؛ بازسنجی ۸ تا ۱۲ جلسه.' },
+  { max: 2, label: 'نیاز به مداخله همه‌جانبه ذهنی', color: 'danger', advice: 'سه حیطه یا بیشتر ضعیف است — برنامه جلسات از حیطه‌های پایه (توجه/بازداری) شروع شود و هر حیطه یک هدف کوچک هفتگی بگیرد.' },
+  { max: 4, label: 'گیرهای نقطه‌ای — مداخله حیطه‌ای هدفمند', color: 'warn', advice: 'ترکیب قوت/ضعف نقطه‌ای است — مداخله از حیطه‌های ضعیف آغاز و حیطه‌های قوت به‌عنوان پل انگیزشی به‌کار رود؛ بازسنجی ۸ تا ۱۲ جلسه.' },
   { max: 2147483647, label: 'نیم‌رخ پایه در انتظار', color: 'ok', advice: 'نیم‌رخ پایه در انتظار سن است — مداخله روی اهداف عملکردی خانواده‌محور و پایش جلسه‌به‌جلسه ادامه یابد.' }
 ];
 
@@ -1093,8 +1093,8 @@ export function analyzeRehabFx(v: Record<string, string | number>): RehabFxResul
   }
   const band = ok >= 5 ? REHAB_FX_BANDS[2] : weak >= 3 ? REHAB_FX_BANDS[0] : REHAB_FX_BANDS[1];
   const notes = typeof v.notes === 'string' ? v.notes.trim().slice(0, 600) : '';
-  if (notes) metrics.push({ value: notes, label: 'مشاهدهٔ درمانگر' });
-  const normFa = 'ملاک‌ها برگرفته از معیار قبولی مهارت‌های «توجه و مهارت‌های ذهنی/ادراک شنیداری» چک‌لیست ۷ حیطه‌ای است (رشدی-ملاکی — ot-cog-07/08/10/11/12، ot-aud-06)؛ سطح راهنمای هر حیطه، خط پایهٔ محوشدن راهنماست.';
+  if (notes) metrics.push({ value: notes, label: 'مشاهده درمانگر' });
+  const normFa = 'ملاک‌ها برگرفته از معیار قبولی مهارت‌های «توجه و مهارت‌های ذهنی/ادراک شنیداری» چک‌لیست ۷ حیطه‌ای است (رشدی-ملاکی — ot-cog-07/08/10/11/12، ot-aud-06)؛ سطح راهنمای هر حیطه، خط پایه محوشدن راهنماست.';
   const faSummary = `ارزیابی عملکردی ذهنی: ${faNum(ok)} حیطه در انتظار، ${faNum(warn)} مرزی، ${faNum(weak)} ضعف از ${faNum(REHAB_FX_DOMAINS.length)} — ${band.label}`;
   return { domains, counts: { ok, warn, weak }, band, flags, metrics, normFa, faSummary };
 }
@@ -1130,14 +1130,14 @@ export function buildRehabFxPayload(v: Record<string, string | number>, result: 
     if (p !== undefined && String(p).trim() !== '') payload[`p_${d.key}`] = { value: String(p).trim(), label: `سطح راهنما — ${d.label}` };
   }
   if (typeof v.notes === 'string' && v.notes.trim() !== '') {
-    payload['notes'] = { value: v.notes.trim().slice(0, 600), label: 'مشاهدهٔ درمانگر' };
+    payload['notes'] = { value: v.notes.trim().slice(0, 600), label: 'مشاهده درمانگر' };
   }
   result.metrics.forEach((m, i) => {
     payload[`chip_metric_${i + 1}`] = { value: m.value, label: m.label };
   });
   payload['chip_band'] = { value: result.band.label, label: 'باند کلی' };
   payload['norm_fa'] = { value: result.normFa, label: 'ملاک مرجع' };
-  payload['fa_summary'] = { value: result.faSummary, label: 'خلاصهٔ ارزیابی عملکردی' };
+  payload['fa_summary'] = { value: result.faSummary, label: 'خلاصه ارزیابی عملکردی' };
   rehabFxAdviceOf(result).forEach((a, i) => {
     payload[`advice_${i + 1}`] = { value: a.text, label: `پیشنهاد حیطه‌ای — ${a.label}` };
   });
@@ -1168,7 +1168,7 @@ export function validateRehabFxValues(values: unknown): Record<string, string | 
   for (const d of REHAB_FX_DOMAINS) {
     const v = raw[`d_${d.key}`];
     if (v === undefined || v === null || String(v).trim() === '') {
-      throw new ValidationError(`حیطهٔ «${d.label}» بی‌پاسخ مانده است`);
+      throw new ValidationError(`حیطه «${d.label}» بی‌پاسخ مانده است`);
     }
     out[`d_${d.key}`] = typeof v === 'number' ? v : String(v).trim();
     const p = raw[`p_${d.key}`];

@@ -226,7 +226,7 @@ describe('زمان‌بند — گارد محیط تست (درس ④)', () => {
 });
 
 
-describe('گیت‌های مسیر (درس ④ — ریشهٔ ۴۰۱ وسط سناریو)', () => {
+describe('گیت‌های مسیر (درس ④ — ریشه ۴۰۱ وسط سناریو)', () => {
   it('بدون گیت میز → ۴۰۴ کم‌دست (رفتار تولید وب)', async () => {
     const A = createTestApp();
     const token = await loginToken(A, 'manager');
@@ -337,7 +337,7 @@ describe('هم‌گامی دوسویه سالم', () => {
     expect(auditCount(m.A, 'cloud.sync')).toBe(1);
   });
 
-  it('دورهٔ دوم: pull ردیف ابر به محلی و push ردیف تازهٔ محلی به ابر', async () => {
+  it('دوره دوم: pull ردیف ابر به محلی و push ردیف تازه محلی به ابر', async () => {
     const m = await mount();
     await configureViaRoute(m);
     insertLocalAppointment(m.A, 'appt-local-1', '2026-01-05T08:00:00.000Z');
@@ -356,7 +356,7 @@ describe('هم‌گامی دوسویه سالم', () => {
     expect(m.cloud.appointments().map((r) => String(r.id)).sort()).toEqual(['appt-cloud-1', 'appt-local-1', 'appt-local-2'].sort());
   });
 
-  it('حذف محلی در برابر ردیفِ زودترتشکیل‌شده: داور قاعدهٔ FWW را اجرا می‌کند — ردیف برنده است و echo آن را باز زنده می‌کند', async () => {
+  it('حذف محلی در برابر ردیفِ زودترتشکیل‌شده: داور قاعده FWW را اجرا می‌کند — ردیف برنده است و echo آن را باز زنده می‌کند', async () => {
     const m = await mount();
     await configureViaRoute(m);
     insertLocalAppointment(m.A, 'appt-del-1', '2026-01-05T08:00:00.000Z');
@@ -377,14 +377,14 @@ describe('تداخل FWW و echo (همگرایی بازنده)', () => {
   it('ردیف ابرِ زودترتشکیل‌شده بر ردیف محلی تازه‌تر می‌راند + تعارض ثبت می‌شود', async () => {
     const m = await mount();
     await configureViaRoute(m);
-    insertLocalAppointment(m.A, 'appt-x', '2026-01-02T00:00:00.000Z', 'نسخهٔ محلی');
-    m.cloud.addAppointment('appt-x', '2026-01-01T00:00:00.000Z', 'نسخهٔ ابر');
+    insertLocalAppointment(m.A, 'appt-x', '2026-01-02T00:00:00.000Z', 'نسخه محلی');
+    m.cloud.addAppointment('appt-x', '2026-01-01T00:00:00.000Z', 'نسخه ابر');
 
     const body = ((await runNow(m)).body as RunData).data;
     expect(body?.result).toBe('synced');
     expect(body?.conflicts_new).toBeGreaterThanOrEqual(1);
     const local = m.A.sql.prepare("SELECT note FROM appointments WHERE id = 'appt-x'").get() as { note: string };
-    expect(local.note).toBe('نسخهٔ ابر');
+    expect(local.note).toBe('نسخه ابر');
     const conflict = m.A.sql
       .prepare("SELECT winner_side FROM _sync_conflicts WHERE table_name = 'appointments' AND pk = 'appt-x' ORDER BY id DESC LIMIT 1")
       .get() as { winner_side: string };
@@ -394,39 +394,39 @@ describe('تداخل FWW و echo (همگرایی بازنده)', () => {
   it('ردیف محلیِ زودترتشکیل‌شده برنده می‌ماند و ابر با echo به آن همگرا می‌شود', async () => {
     const m = await mount();
     await configureViaRoute(m);
-    insertLocalAppointment(m.A, 'appt-y', '2026-01-01T00:00:00.000Z', 'نسخهٔ محلیِ کهنه');
-    m.cloud.addAppointment('appt-y', '2026-01-03T00:00:00.000Z', 'نسخهٔ ابر تازه');
+    insertLocalAppointment(m.A, 'appt-y', '2026-01-01T00:00:00.000Z', 'نسخه محلیِ کهنه');
+    m.cloud.addAppointment('appt-y', '2026-01-03T00:00:00.000Z', 'نسخه ابر تازه');
 
     const body = ((await runNow(m)).body as RunData).data;
     expect(body?.result).toBe('synced');
     expect(body?.conflicts_new).toBeGreaterThanOrEqual(1);
     const local = m.A.sql.prepare("SELECT note FROM appointments WHERE id = 'appt-y'").get() as { note: string };
-    expect(local.note).toBe('نسخهٔ محلیِ کهنه');
-    expect(m.cloud.appointments()[0].note).toBe('نسخهٔ محلیِ کهنه');
+    expect(local.note).toBe('نسخه محلیِ کهنه');
+    expect(m.cloud.appointments()[0].note).toBe('نسخه محلیِ کهنه');
     const conflict = m.A.sql
       .prepare("SELECT winner_side FROM _sync_conflicts WHERE table_name = 'appointments' AND pk = 'appt-y' ORDER BY id DESC LIMIT 1")
       .get() as { winner_side: string };
     expect(conflict.winner_side).toBe('local');
   });
 
-  it('اعمال echo مستقیم: برندهٔ ابر عیناً می‌نشیند و null یعنی حذف', async () => {
+  it('اعمال echo مستقیم: برنده ابر عیناً می‌نشیند و null یعنی حذف', async () => {
     const m = await mount();
     insertLocalAppointment(m.A, 'appt-e1', '2026-01-01T00:00:00.000Z', 'بازنده');
     insertLocalAppointment(m.A, 'appt-e2', '2026-01-01T00:00:00.000Z', 'حذف‌شدنی');
     const applied = await applyEcho(m.A.db, 'appointments', {
-      'appt-e1': m.cloud.appointment('appt-e1', '2026-01-02T00:00:00.000Z', 'برندهٔ ابر'),
+      'appt-e1': m.cloud.appointment('appt-e1', '2026-01-02T00:00:00.000Z', 'برنده ابر'),
       'appt-e2': null
     });
     expect(applied).toBe(2);
     const w = m.A.sql.prepare("SELECT note FROM appointments WHERE id = 'appt-e1'").get() as { note: string };
-    expect(w.note).toBe('برندهٔ ابر');
+    expect(w.note).toBe('برنده ابر');
     expect((m.A.sql.prepare("SELECT COUNT(*) AS c FROM appointments WHERE id = 'appt-e2'").get() as { c: number }).c).toBe(0);
   });
 });
 
 
 describe('آفلاین — شکست شبکه', () => {
-  it('نتیجهٔ offline صریح، cursor دست‌نخورده، بدون ردیف audit (بی‌اسپم)', async () => {
+  it('نتیجه offline صریح، cursor دست‌نخورده، بدون ردیف audit (بی‌اسپم)', async () => {
     const m = await mount();
     await configureViaRoute(m);
     insertLocalAppointment(m.A, 'appt-off', '2026-01-05T08:00:00.000Z');
@@ -447,7 +447,7 @@ describe('آفلاین — شکست شبکه', () => {
     expect((st.body as { data: { last_sync: { result: string } } }).data.last_sync.result).toBe('offline');
   });
 
-  it('رد Bearer از ابر (۴۰۱) → نتیجهٔ error با پیام فارسی راز', async () => {
+  it('رد Bearer از ابر (۴۰۱) → نتیجه error با پیام فارسی راز', async () => {
     const m = await mount();
     await configureViaRoute(m);
     m.cloud.authDown = true;
@@ -471,7 +471,7 @@ describe('آفلاین — شکست شبکه', () => {
 
 
 describe('single-flight («در جریان»)', () => {
-  it('دورهٔ دوم حین جریان → ۴۰۹ و پایان آن، پرچم آزاد می‌شود', async () => {    const m = await mount();
+  it('دوره دوم حین جریان → ۴۰۹ و پایان آن، پرچم آزاد می‌شود', async () => {    const m = await mount();
     await configureViaRoute(m);
     let release!: () => void;
     const gate = new Promise<void>((r) => {
@@ -505,7 +505,7 @@ describe('single-flight («در جریان»)', () => {
 
 
 describe('چرخش بکاپ پیش از اعمال (درس ③)', () => {
-  it('بکاپ فقط هنگام اعمال ساخته می‌شود؛ سه دورهٔ اعمالی → ۳ فایل، دورهٔ بی‌اعمال بکاپ نمی‌سازد، دورهٔ بعد چرخش می‌کند', async () => {
+  it('بکاپ فقط هنگام اعمال ساخته می‌شود؛ سه دوره اعمالی → ۳ فایل، دوره بی‌اعمال بکاپ نمی‌سازد، دوره بعد چرخش می‌کند', async () => {
     const m = await mount();
     await configureViaRoute(m);
     m.cloud.addAppointment('appt-r1', '2026-01-01T00:00:00.000Z');

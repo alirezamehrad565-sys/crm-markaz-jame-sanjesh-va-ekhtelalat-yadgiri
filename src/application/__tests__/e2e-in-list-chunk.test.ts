@@ -51,7 +51,7 @@ describe('ف۵ — تکه‌بندی IN-list نوبت‌ها (سقف ۱۰۰ پا
     }
   });
 
-  it('قرارداد سازندهٔ کوئری: تکهٔ مجاز ≤۹۰ پارامتر و گارد IN خالی', () => {
+  it('قرارداد سازنده کوئری: تکه مجاز ≤۹۰ پارامتر و گارد IN خالی', () => {
     expect(APPOINTMENT_STUDENT_QUERY_CHUNK).toBe(90);
     const empty = selectStudentsOfAppointments([]);
     expect(empty.params).toEqual([]);
@@ -62,7 +62,7 @@ describe('ف۵ — تکه‌بندی IN-list نوبت‌ها (سقف ۱۰۰ پا
     expect(edge.params).toHaveLength(APPOINTMENT_STUDENT_QUERY_CHUNK);
   });
 
-  it('GET /api/appointments با پنجرهٔ >۱۰۰ نوبت — ۱۲۰ نوبت با دانش‌آموزان درست در مرز تکه‌ها', async () => {
+  it('GET /api/appointments با پنجره >۱۰۰ نوبت — ۱۲۰ نوبت با دانش‌آموزان درست در مرز تکه‌ها', async () => {
     const res = await sec.get(`/api/appointments?from=${WINDOW_FROM}&to=${WINDOW_TO}`);
     expect(res.status).toBe(200);
     const items = dataOf<Array<{ id: string; students: Array<{ studentId: string }> }>>(res);
@@ -75,7 +75,7 @@ describe('ف۵ — تکه‌بندی IN-list نوبت‌ها (سقف ۱۰۰ پا
     }
   });
 
-  it('GET /api/dashboard/summary روی پنجرهٔ >۱۰۰ نوبت — ۲۰۰ و شمارش کامل (در D1 واقعی پیش از رفع ۵۰۰ می‌گرفت)', async () => {
+  it('GET /api/dashboard/summary روی پنجره >۱۰۰ نوبت — ۲۰۰ و شمارش کامل (در D1 واقعی پیش از رفع ۵۰۰ می‌گرفت)', async () => {
     const res = await sec.get('/api/dashboard/summary?from=2031-03-01&to=2031-03-03');
     expect(res.status).toBe(200);
     const summary = dataOf<{ appointments: { total: number; scheduled: number; cancelled: number } }>(res);

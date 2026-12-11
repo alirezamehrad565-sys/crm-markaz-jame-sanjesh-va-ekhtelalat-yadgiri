@@ -28,7 +28,7 @@
 - `limit` پیش‌فرض ۵۰ (سقف ۲۰۰)؛ `offset` برای «نمایش بیشتر»
 - `kinds` نامعتبر بی‌صدا نادیده گرفته می‌شود (whitelist)
 - RBAC: خواندن آزاد برای نقش‌های داخلی (هم‌سطح خواندن پرونده)
-- **nextAction (§14):** نوبت آیندهٔ scheduled نزدیک‌تر مقدم است؛ وگرنه بازترین follow-up (earliest due_at؛ NULL در انتها)؛ وگرنه null
+- **nextAction (§14):** نوبت آینده scheduled نزدیک‌تر مقدم است؛ وگرنه بازترین follow-up (earliest due_at؛ NULL در انتها)؛ وگرنه null
 
 ## مالکیت
 

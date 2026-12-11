@@ -1,7 +1,7 @@
 [package]
 name = "center-desktop"
-version = "1.28.5"
-description = "مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — نسخهٔ میز"
+version = "1.28.6"
+description = "مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — نسخه میز"
 edition = "2021"
 
 [lib]

@@ -2,16 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 sd-fa-durations-patch.py — موج «زمان تمرین بیشتر برای کودکان» (DURATIONS-CHILD)
-پچ بایت‌به‌بیت باندل‌های وندور در public/play/sd/assets برای طولانی‌شدن جلسهٔ
+پچ بایت‌به‌بیت باندل‌های وندور در public/play/sd/assets برای طولانی‌شدن جلسه
 تمرین‌ها (~۱٫۵ تا ۲ برابر) با دست‌نخوردن ماندن:
   · حالت assessment/check (آرگومان دوم count) و practice (آرگومان سوم) —
     سنجش عصبی و چالش روزانه (check) و حالت تمرینِ آموزشی دقیقاً مثل قبل کوتاه می‌مانند؛
-  · نردبان سطح (levels:{min,max,start}، stair)، امتیازدهی، XP و همهٔ منطق‌ها —
-    فقط «تعداد تلاش/معما/گذرهٔ جلسه» در حالت train جابه‌جا می‌شود؛
+  · نردبان سطح (levels:{min,max,start}، stair)، امتیازدهی، XP و همه منطق‌ها —
+    فقط «تعداد تلاش/معما/گذره جلسه» در حالت train جابه‌جا می‌شود؛
   · minutes:[a,b] درون‌باندل (برچسب «⏱️ X–Y min» راهنمای خود وندور) هم‌سو با
     زمان جدید به‌روزرسانی می‌شود تا منبع یکتا بماند (gen-sd-exercises.mjs از
     همین مقدار متادیتای /games را می‌سازد).
-هر ویرایش فقط زمانی اعمال می‌شود که رشتهٔ قدیمی «دقیقاً یک بار» در باندل باشد؛
+هر ویرایش فقط زمانی اعمال می‌شود که رشته قدیمی «دقیقاً یک بار» در باندل باشد؛
 اگر اعمال‌شده باشد (اجرای مجدد) بی‌صدا رد می‌شود. اجرا: python3 scripts/sd-fa-durations-patch.py
 """
 import sys
@@ -35,7 +35,7 @@ PATCHES = [
     (EX, 'ex.reflex.example`,minutes:[1,2],levels:',
          'ex.reflex.example`,minutes:[2,3],levels:',
          'reflex', 'minutes [1,2]→[2,3]'),
-    # path: ۳ نقطهٔ عددی هم‌زمان (تعداد مسیر ۲→۳ + مجموع نمره /2→/3 + نمایش پیشرفت i,2→i,3)
+    # path: ۳ نقطه عددی هم‌زمان (تعداد مسیر ۲→۳ + مجموع نمره /2→/3 + نمایش پیشرفت i,2→i,3)
     (EX, 'for(let i=0;i<2;i++){let o=Ve(n);a=await Ge(t,Ue(o,He(n)),i,2);',
          'for(let i=0;i<3;i++){let o=Ve(n);a=await Ge(t,Ue(o,He(n)),i,3);',
          'path', 'مسیرها ۲→۳ (+ پیشرفت i,3)'),
@@ -52,10 +52,10 @@ PATCHES = [
          'ex.reaction.example`,minutes:[2,3],levels:',
          'reaction', 'minutes [1,2]→[2,3]'),
     # ---------- توجه ----------
-    # pilot: Xe = طول جلسهٔ train به ثانیه (۷۵→۱۱۰)
+    # pilot: Xe = طول جلسه train به ثانیه (۷۵→۱۱۰)
     (EX, 'Xe=75,Ze=20,Qe=12',
          'Xe=110,Ze=20,Qe=12',
-         'pilot', 'طول جلسهٔ train 75s→110s'),
+         'pilot', 'طول جلسه train 75s→110s'),
     (EX, 'ex.pilot.example`,minutes:[1,2],levels:',
          'ex.pilot.example`,minutes:[2,3],levels:',
          'pilot', 'minutes [1,2]→[2,3]'),
@@ -108,7 +108,7 @@ PATCHES = [
     (EX, 'ex.sorting.example`,minutes:[1,2],levels:',
          'ex.sorting.example`,minutes:[2,3],levels:',
          'sorting', 'minutes [1,2]→[2,3]'),
-    # ---------- حافظهٔ کاری ----------
+    # ---------- حافظه کاری ----------
     (EX, 'tn=12,nn=2,rn=.3',
          'tn=12,nn=3,rn=.3',
          'echo', 'سری‌ها در train ۲→۳'),
@@ -134,7 +134,7 @@ PATCHES = [
          'ex.span.example`,minutes:[3,5],levels:',
          'span', 'minutes [2,3]→[3,5]'),
     # ---------- حافظه ----------
-    # vault: تعداد واژهٔ مطالعه در هر سطح 4+2n→6+2n (پروب‌ها = 2r خودکار)
+    # vault: تعداد واژه مطالعه در هر سطح 4+2n→6+2n (پروب‌ها = 2r خودکار)
     (EX, 'Sn=e=>4+e*2',
          'Sn=e=>6+e*2',
          'vault', 'واژه‌ها در هر سطح 4+2n→6+2n'),
@@ -223,7 +223,7 @@ PATCHES = [
     (EX, 'ex.math.example`,minutes:[1,2],levels:',
          'ex.math.example`,minutes:[2,3],levels:',
          'math', 'minutes [1,2]→[2,3]'),
-    # reading: Uc = تعداد متن در جلسهٔ train (۲→۳)؛ همهٔ استفاده‌ها از همین ثابت‌اند
+    # reading: Uc = تعداد متن در جلسه train (۲→۳)؛ همه استفاده‌ها از همین ثابت‌اند
     (EX, 'Uc=2,Wc=`synapse_reading_recent_passages`',
          'Uc=3,Wc=`synapse_reading_recent_passages`',
          'reading', 'متن‌های train ۲→۳'),

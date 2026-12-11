@@ -14,7 +14,7 @@
 | `senders.ts` | اعلان‌های گزارش/نوبت/حضور/تمرین و پیام آزمایشی |
 | `digest.ts` | هلپرهای pure گزارش روزانه + بخش ارسال digest و یادآور پیگیری |
 | `reminders.ts` | برنامه‌ریز pure یادآوری (`planReminders`) — ورودی/خروجی داده‌ای خالص |
-| `lifecycle.ts` | رویدادهای چرخهٔ نوبت و متن‌های زمان‌بندی |
+| `lifecycle.ts` | رویدادهای چرخه نوبت و متن‌های زمان‌بندی |
 | `batch.ts` | زمان‌بندی ارسال دسته‌ای |
 | `case-events-bot.ts` / `exercise-bank-bot.ts` / `exercise-submission-bot.ts` / `awareness-bot.ts` | بات‌های تخصصی هر دامنه |
 | `routes.ts` | مسیرهای REST + webhook بله |

@@ -16,7 +16,7 @@ def patch(path, pairs, root=T):
 
 # A) قفل نسخه‌ها — در اجرای قبلی اعمال شد
 
-# B) قرارداد تازهٔ پوستهٔ پرونده — ۱۲۷۵۲ و ۱۲۷۵۴ در اجرای قبلی اعمال شدند
+# B) قرارداد تازه پوسته پرونده — ۱۲۷۵۲ و ۱۲۷۵۴ در اجرای قبلی اعمال شدند
 patch('front-12756-ux-wave-a.test.ts', [
     ("}, icon('file', 15), 'صدور گزارش قطعی')", "icon('file', 15), 'گزارش قطعی'"),
     ("'(canCreateCaseEvents() || canSendReport)'", "\"el('div', { class: 'profile-head__actions' },\""),
@@ -25,7 +25,7 @@ patch('front-12756-ux-wave-a.test.ts', [
 ])
 patch('front-12757-ux-wave-b-c.test.ts', [
     ("فصل جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}",
-     "مرحلهٔ جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}"),
+     "مرحله جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}"),
 ])
 patch('front-12758-session-desk-shell.test.ts', [
     ("'function buildStatusCard()'", "'function buildProfileHeader()'"),
@@ -109,7 +109,7 @@ if "function buildCardCircles()" not in s:
         : null,
       circle('users', 'معلم‌های پرونده — افزودن و حذف', () =>
         openTeacherManager(student, { onChanged: () => rerenderTabIf(['info']) })),
-      circle('school', 'تاریخچهٔ تحصیلی', () =>
+      circle('school', 'تاریخچه تحصیلی', () =>
         openEducationHistory(student)),
       canManageCase
         ? circle('trash', 'حذف کامل پرونده', () =>
@@ -123,7 +123,7 @@ if "function buildCardCircles()" not in s:
     prof.write_text(s, encoding='utf-8')
     print('ok buildCardCircles restored')
 
-print('--- C) ناحیهٔ استخراج CSS در front-ux-pro-max ---')
+print('--- C) ناحیه استخراج CSS در front-ux-pro-max ---')
 ux = (T / 'front-ux-pro-max.test.ts').read_text(encoding='utf-8')
 lines = ux.splitlines()
 for i, l in enumerate(lines, 1):

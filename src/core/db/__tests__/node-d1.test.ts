@@ -73,7 +73,7 @@ describe('NodeD1', () => {
     d1.close();
   });
 
-  it('۴ — null و رشتهٔ خالی پاریتی MockD1', async () => {
+  it('۴ — null و رشته خالی پاریتی MockD1', async () => {
     const d1 = NodeD1.open(path.join(tempDir(), 'app.db'));
     d1.rawStore.exec('CREATE TABLE t (a TEXT, b TEXT)');
     await d1.prepare('INSERT INTO t (a, b) VALUES (?, ?)').bind(null, '').run();

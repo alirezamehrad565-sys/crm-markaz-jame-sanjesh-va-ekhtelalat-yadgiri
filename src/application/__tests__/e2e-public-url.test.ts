@@ -32,7 +32,7 @@ async function seedChecklistWithLinkedFamily(
 }
 
 describe('PUBLIC_BASE_URL خالی/فاصله‌دار = تنظیم‌نشده', () => {
-  it('رشتهٔ خالی: ارسال چک‌لیست → ۴۰۹ با پیام راهنمای آدرس عمومی (رفتار صریح، نه لینک خراب)', async () => {
+  it('رشته خالی: ارسال چک‌لیست → ۴۰۹ با پیام راهنمای آدرس عمومی (رفتار صریح، نه لینک خراب)', async () => {
     const A = createTestApp(undefined, { publicBaseUrl: '' });
     const manager = await asRole(A, 'manager');
     const therapist = await asRole(A, 'therapist');
@@ -43,7 +43,7 @@ describe('PUBLIC_BASE_URL خالی/فاصله‌دار = تنظیم‌نشده',
     expect((res.body as { message: string }).message).toContain('آدرس عمومی');
   });
 
-  it('رشتهٔ فاصله‌دار: همان ۴۰۹ صریح', async () => {
+  it('رشته فاصله‌دار: همان ۴۰۹ صریح', async () => {
     const A = createTestApp(undefined, { publicBaseUrl: '   ' });
     const manager = await asRole(A, 'manager');
     const therapist = await asRole(A, 'therapist');

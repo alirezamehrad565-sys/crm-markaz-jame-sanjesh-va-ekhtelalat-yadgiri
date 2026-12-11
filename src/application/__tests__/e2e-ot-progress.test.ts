@@ -54,7 +54,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     studentId = s.id;
   });
 
-  it('پروندهٔ نو — تایم‌لاین خالی، خط پایهٔ ثبت‌نشده، جمع‌بندی صفر', async () => {
+  it('پرونده نو — تایم‌لاین خالی، خط پایه ثبت‌نشده، جمع‌بندی صفر', async () => {
     const res = await therapist.get(`/api/students/${studentId}/ot/progress`);
     expect(res.status).toBe(200);
     const body = dataOf(res);
@@ -115,7 +115,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(second.domains.find((d) => d.key === 'auditory')!.withHelp).toBe(1);
   });
 
-  it('خط پایهٔ عملکردی — از آخرین ce-rehab-fx-v1؛ ثبت دوم جایگزین می‌شود', async () => {
+  it('خط پایه عملکردی — از آخرین ce-rehab-fx-v1؛ ثبت دوم جایگزین می‌شود', async () => {
     const weak = await therapist.post(`/api/students/${studentId}/case-events/rehab-fx`, {
       values: {
         d_att_sus: 3, d_att_sel: 8, d_wm: 2, d_inh: 1, d_flex: 1, d_ps: 7,
@@ -147,7 +147,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(body.summary.sessions).toBe(2);
   });
 
-  it('ردیف بدون جلسه = جلسهٔ مستقل (raw:*)؛ ردیف نامعتبر نادیده؛ مکمل‌ها شمرده نمی‌شوند', async () => {
+  it('ردیف بدون جلسه = جلسه مستقل (raw:*)؛ ردیف نامعتبر نادیده؛ مکمل‌ها شمرده نمی‌شوند', async () => {
     const now = new Date().toISOString();
     A.sql.prepare(
       `INSERT INTO ot_progress (id, student_id, skill_id, status, session_id, occurred_at, created_at)
@@ -173,7 +173,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(legacy!.withHelp).toBe(1);
   });
 
-  it('RBAC — منشی/مدیر ۲۰۰؛ درمانگرِ غیرمسئول ۴۰۳؛ پروندهٔ ناموجود ۴۰۴', async () => {
+  it('RBAC — منشی/مدیر ۲۰۰؛ درمانگرِ غیرمسئول ۴۰۳؛ پرونده ناموجود ۴۰۴', async () => {
     expect((await secretary.get(`/api/students/${studentId}/ot/progress`)).status).toBe(200);
     expect((await manager.get(`/api/students/${studentId}/ot/progress`)).status).toBe(200);
     expect((await maryam.get(`/api/students/${studentId}/ot/progress`)).status).toBe(403);

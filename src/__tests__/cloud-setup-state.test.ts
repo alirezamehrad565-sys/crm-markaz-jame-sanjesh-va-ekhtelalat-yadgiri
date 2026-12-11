@@ -17,8 +17,8 @@ afterEach(() => {
   delete (globalThis as Record<string, unknown>)['__TAURI_INTERNALS__'];
 });
 
-describe('فرادادهٔ اتصال ابر', () => {
-  it('رکورد خالی با نسخهٔ ۱ و setup_done=false', () => {
+describe('فراداده اتصال ابر', () => {
+  it('رکورد خالی با نسخه ۱ و setup_done=false', () => {
     const r = emptyCloudRecord();
     expect(r.version).toBe(1);
     expect(r.setup_done).toBe(false);
@@ -46,7 +46,7 @@ describe('فرادادهٔ اتصال ابر', () => {
     expect(loaded.updatedAt).not.toBeNull();
   });
 
-  it('مقدار خراب/نسخهٔ ناشناخته = رکورد خالی، هرگز throw', () => {
+  it('مقدار خراب/نسخه ناشناخته = رکورد خالی، هرگز throw', () => {
     const broken = {
       getItem: () => 'not-json{',
       setItem: () => {},

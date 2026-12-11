@@ -44,21 +44,21 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
     expect(login.cacheControl).toBe('no-store');
   });
 
-  it('مسیر ناشناختهٔ API (۴۰۱ — احراز قبل از ۴۰۴) — هدرهای امنیتی حاضرند', async () => {
+  it('مسیر ناشناخته API (۴۰۱ — احراز قبل از ۴۰۴) — هدرهای امنیتی حاضرند', async () => {
     const res = await rawRequest(A, '/api/no-such-route');
     expect(res.status).toBe(401);
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
   });
 
-  it('مسیر ناشناختهٔ غیر-API (۴۰۴ JSON از notFound) — هدرهای امنیتی حاضرند', async () => {
+  it('مسیر ناشناخته غیر-API (۴۰۴ JSON از notFound) — هدرهای امنیتی حاضرند', async () => {
     const res = await rawRequest(A, '/no-such-page');
     expect(res.status).toBe(404);
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
   });
 
-  it('صفحهٔ مأموریت کودک /m/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — حالت جلسه)', async () => {
+  it('صفحه مأموریت کودک /m/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — حالت جلسه)', async () => {
     const res = await rawRequest(A, '/m/probe-token');
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type') ?? '').toContain('text/html');
@@ -69,7 +69,7 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
     expect(csp).toContain("default-src 'none'");
   });
 
-  it('صفحهٔ پیش‌نمایش /play/preview/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — iframe پخش‌کنندهٔ درون‌اپی درمانگر — ۱.۲۷.۱۴۰)', async () => {
+  it('صفحه پیش‌نمایش /play/preview/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — iframe پخش‌کننده درون‌اپی درمانگر — ۱.۲۷.۱۴۰)', async () => {
     const res = await rawRequest(A, '/play/preview/probe-token');
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
@@ -80,7 +80,7 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
   });
 
-  it('مسیر عمیق‌تر از صفحهٔ پیش‌نمایش (/play/preview/:token/extra) — همچنان DENY (فقط خود صفحه فریم‌شدنی است)', async () => {
+  it('مسیر عمیق‌تر از صفحه پیش‌نمایش (/play/preview/:token/extra) — همچنان DENY (فقط خود صفحه فریم‌شدنی است)', async () => {
     const res = await rawRequest(A, '/play/preview/probe-token/extra');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
   });
@@ -99,7 +99,7 @@ describe('هدرهای امنیتی ورکر مستقل بازی‌ها (createG
     G = createTestGamesApp();
   });
 
-  it('/play/preview/:token — SAMEORIGIN + frame-ancestors self (آینهٔ اپ اصلی)', async () => {
+  it('/play/preview/:token — SAMEORIGIN + frame-ancestors self (آینه اپ اصلی)', async () => {
     const res = await rawRequest(G, '/play/preview/probe-token');
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
@@ -121,10 +121,10 @@ describe('هدرهای امنیتی ورکر مستقل بازی‌ها (createG
   });
 });
 
-describe('هدرهای فریمینگ صفحات فعالیت در لایهٔ دارایی استاتیک (public/_headers)', () => {
+describe('هدرهای فریمینگ صفحات فعالیت در لایه دارایی استاتیک (public/_headers)', () => {
   const headersSrc = readFileSync(join(__dirname, '../../../public/_headers'), 'utf8');
 
-  it('قاعدهٔ /arcade/*: SAMEORIGIN + frame-ancestors self ست می‌شود — بدون سینتکس unset (جمع‌پذیری قواعد)', () => {
+  it('قاعده /arcade/*: SAMEORIGIN + frame-ancestors self ست می‌شود — بدون سینتکس unset (جمع‌پذیری قواعد)', () => {
     // لنگر دقیق سطر قاعده (نه متن کامنت‌ها): قاعده به‌صورت سطر مستقل
     const arcadeAt = headersSrc.search(/^\/arcade\/\*$/m);
     expect(arcadeAt).toBeGreaterThan(-1);
@@ -142,15 +142,15 @@ describe('هدرهای فریمینگ صفحات فعالیت در لایهٔ د
     expect(globalRule).not.toContain('Content-Security-Policy:');
   });
 
-  it('پوستهٔ اپ (index.html) frame-ancestors none و DENY — بقیهٔ دارایی‌ها بدون CSP/XFO متضاد', () => {
+  it('پوسته اپ (index.html) frame-ancestors none و DENY — بقیه دارایی‌ها بدون CSP/XFO متضاد', () => {
     expect(headersSrc).toContain("frame-ancestors 'none'");
     expect(headersSrc).not.toMatch(/frame-ancestors \*|frame-ancestors(?! 'self'| 'none')/);
     const shellAt = headersSrc.search(/^\/index\.html$/m);
     expect(shellAt).toBeGreaterThan(-1);
     const shellBlock = headersSrc.slice(shellAt, headersSrc.search(/^\/arcade\/\*$/m));
     expect(shellBlock).toMatch(/X-Frame-Options: DENY/);
-    // هیچ قاعدهٔ دیگری جز /arcade/* و /play/sd/* و پوسته و worker، CSP با 'self' نمی‌دهد.
-    // موج یکدست‌سازی کارت‌ها: /play/sd/* هم برای iframe پخش‌کنندهٔ درون‌اپی باید هم‌مبدأ
+    // هیچ قاعده دیگری جز /arcade/* و /play/sd/* و پوسته و worker، CSP با 'self' نمی‌دهد.
+    // موج یکدست‌سازی کارت‌ها: /play/sd/* هم برای iframe پخش‌کننده درون‌اپی باید هم‌مبدأ
     // فریم‌شدنی باشد — فریم‌پذیری همچنان 'self'-only است، پس شمارش دقیق از ۱ به ۲ می‌رسد.
     expect(headersSrc.match(/frame-ancestors 'self'/g)?.length).toBe(2);
   });
@@ -176,7 +176,7 @@ describe('سیاست کش مسیرهای عمومی', () => {
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
-  it('GET /public/exercise-files/:id (توکن نامعتبر → ۴۰۴) — private, no-store (دادهٔ شخصی خانواده)', async () => {
+  it('GET /public/exercise-files/:id (توکن نامعتبر → ۴۰۴) — private, no-store (داده شخصی خانواده)', async () => {
     const res = await rawRequest(A, '/public/exercise-files/00000000-0000-0000-0000-0000000000ff?token=bad');
     expect(res.status).toBe(404);
     expect(res.headers.get('Cache-Control')).toBe('private, no-store');

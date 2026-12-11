@@ -242,12 +242,12 @@ batt:'<rect x="3" y="9" width="15" height="7" rx="2"/><path d="M21 11.5v2"/><rec
 const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>';
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const SESS=[
-{id:1,t:'۷:۳۰',e:'۸:۱۵',kid:'آرش نوری',age:'۷ ساله',tp:'کاردرمانی',st:'done',att:'حاضر',rep:true,goal:'تعادل پویا — پرش یک‌پا',note:'تعادل ایستا روی خط‌چین بهتر شد؛ تمرین خانهٔ «پرش روی خط‌های رنگی» ارسال شد.'},
+{id:1,t:'۷:۳۰',e:'۸:۱۵',kid:'آرش نوری',age:'۷ ساله',tp:'کاردرمانی',st:'done',att:'حاضر',rep:true,goal:'تعادل پویا — پرش یک‌پا',note:'تعادل ایستا روی خط‌چین بهتر شد؛ تمرین خانه «پرش روی خط‌های رنگی» ارسال شد.'},
 {id:2,t:'۸:۳۰',e:'۹:۱۵',kid:'رهام صدر',age:'۴ ساله',tp:'گفتاردرمانی',st:'need',att:'حاضر',rep:false,goal:'واج /م/ در پایان واژه',prev:'دیروز: بازی صداها — ۸ از ۱۰ واژه درست'},
-{id:3,t:'۹:۳۰',e:'۱۰:۱۵',kid:'هستی محمدی',age:'۵ ساله',tp:'گفتاردرمانی',st:'now',att:'حاضر',rep:false,goal:'واج /ر/ در ابتدای واژه',prev:'دوشنبه: /ر/ در ۶ واژهٔ جدید تثبیت شد'},
-{id:4,t:'۱۰:۳۰',e:'۱۱:۱۵',kid:'سارینا رستمی',age:'۶ ساله',tp:'کاردرمانی',st:'wait',att:'در انتظار',goal:'ظرفیت توجه ۱۵ دقیقه',prev:'شنبه: مسیر لابی‌ران تا مرحلهٔ ۳ رفت'},
-{id:5,t:'۱۱:۳۰',e:'۱۲:۱۵',kid:'پارسا کاویانی',age:'۸ ساله',tp:'گفتاردرمانی',st:'wait',att:'در انتظار',goal:'روان‌خوانی جملهٔ ۶کلمه‌ای',prev:'دیروز: مکث‌ها از ۹ به ۵ رسید — گزارش ثبت نشده'},
-{id:6,t:'۱۲:۳۰',e:'۱۳:۱۵',kid:'نیکان فرهمند',age:'۶ ساله',tp:'کاردرمانی گروهی',st:'wait',att:'در انتظار',grp:3,goal:'نوبت‌گیری در بازی گروهی',prev:'دوشنبه: ۲ بغض — بهتر از هفتهٔ قبل'}
+{id:3,t:'۹:۳۰',e:'۱۰:۱۵',kid:'هستی محمدی',age:'۵ ساله',tp:'گفتاردرمانی',st:'now',att:'حاضر',rep:false,goal:'واج /ر/ در ابتدای واژه',prev:'دوشنبه: /ر/ در ۶ واژه جدید تثبیت شد'},
+{id:4,t:'۱۰:۳۰',e:'۱۱:۱۵',kid:'سارینا رستمی',age:'۶ ساله',tp:'کاردرمانی',st:'wait',att:'در انتظار',goal:'ظرفیت توجه ۱۵ دقیقه',prev:'شنبه: مسیر لابی‌ران تا مرحله ۳ رفت'},
+{id:5,t:'۱۱:۳۰',e:'۱۲:۱۵',kid:'پارسا کاویانی',age:'۸ ساله',tp:'گفتاردرمانی',st:'wait',att:'در انتظار',goal:'روان‌خوانی جمله ۶کلمه‌ای',prev:'دیروز: مکث‌ها از ۹ به ۵ رسید — گزارش ثبت نشده'},
+{id:6,t:'۱۲:۳۰',e:'۱۳:۱۵',kid:'نیکان فرهمند',age:'۶ ساله',tp:'کاردرمانی گروهی',st:'wait',att:'در انتظار',grp:3,goal:'نوبت‌گیری در بازی گروهی',prev:'دوشنبه: ۲ بغض — بهتر از هفته قبل'}
 ];
 let OV=[{kid:'پارسا کاویانی',when:'سه‌شنبه ۱۰ آذر — ۱۵:۰۰',h:'۲۶ ساعت بدون گزارش'}];
 let SV=[{kid:'هستی محمدی',form:'رفتارخانگی سندباکس',sent:'ارسال ۵ آذر',wait:'۶ روز در انتظار',sid:3},{kid:'نیکان فرهمند',form:'خواب و تغذیه',sent:'ارسال امروز',wait:'روز اول',sid:6}];
@@ -264,16 +264,16 @@ const KCFG={
 2:{done:5,inc:0,todo:11,mileAt:3,mileL:'ارزیابی میان‌دوره',mileD:'۲ آبان',goal:'واج /م/ پایانی',pct:31,diag:'تأخیر گفتار',start:'۸ مهر',today:'فردا ۸:۳۰ — ج۶'},
 3:{done:8,inc:0,todo:4,mileAt:4,mileL:'بازآوری',mileD:'۱۲ آبان',goal:'واج /ر/ ابتدای واژه',pct:60,diag:'اختلال واجی — /ر/',start:'۳ مهر',today:'امروز ۹:۳۰ — ج۹ در جریان'},
 4:{done:6,inc:2,todo:4,mileAt:6,mileL:'بازآوری',mileD:'۱ آذر',goal:'ظرفیت توجه ۱۵ دقیقه',pct:55,diag:'نقص توجه — بی‌تمرکز',start:'۱ مهر',today:'امروز ۱۰:۳۰ — ج۷'},
-5:{done:11,inc:11,todo:13,mileAt:8,mileL:'گزارش میان‌دوره',mileD:'۲۰ آبان',goal:'روان‌خوانی جملهٔ ۶کلمه‌ای',pct:44,diag:'روان‌گویی خفیف',start:'۱ شهریور',today:'امروز ۱۱:۳۰ — ج۱۲'},
+5:{done:11,inc:11,todo:13,mileAt:8,mileL:'گزارش میان‌دوره',mileD:'۲۰ آبان',goal:'روان‌خوانی جمله ۶کلمه‌ای',pct:44,diag:'روان‌گویی خفیف',start:'۱ شهریور',today:'امروز ۱۱:۳۰ — ج۱۲'},
 6:{done:4,inc:0,todo:4,mileAt:2,mileL:'بازآوری',mileD:'۲۹ مهر',goal:'نوبت‌گیری در بازی گروهی',pct:40,diag:'مهارت‌های اجتماعی',start:'۱۵ مهر',today:'امروز ۱۲:۳۰ — ج۵'}
 };
-const NOTES=['تمرین هدف با ۸۰٪ موفقیت؛ سطح بعدی از هفتهٔ بعد','پیشرفت پایدار؛ تمرین خانه برای خانواده ارسال شد','روز خسته‌ای بود؛ تمرین کوتاه‌تر اما متمرکز برگزار شد','همکاری خانواده خوب؛ خلاصهٔ جلسه برای مدرسه هم رفت','هدف اصلی تثبیت شد؛ وارد گام بعدی برنامه شدیم','حضور با تأخیر؛ بخش گرم‌کردن جا ماند'];
+const NOTES=['تمرین هدف با ۸۰٪ موفقیت؛ سطح بعدی از هفته بعد','پیشرفت پایدار؛ تمرین خانه برای خانواده ارسال شد','روز خسته‌ای بود؛ تمرین کوتاه‌تر اما متمرکز برگزار شد','همکاری خانواده خوب؛ خلاصه جلسه برای مدرسه هم رفت','هدف اصلی تثبیت شد؛ وارد گام بعدی برنامه شدیم','حضور با تأخیر؛ بخش گرم‌کردن جا ماند'];
 const EX=[
 {n:'نخ و مهره‌های رنگی',c:'ظرافت',g:'دقت انگشتی و کار دو دستی'},
 {n:'مسیر لابی‌ران',c:'توجه',g:'توجه پایدار ۱۰ دقیقه'},
 {n:'بازی واج /ر/',c:'گفتار',g:'تولید /ر/ در ابتدای واژه'},
 {n:'پرش روی خط‌های رنگی',c:'حرکات درشت',g:'تعادل پویا'},
-{n:'سبد خرید حافظه',c:'حافظه',g:'حافظهٔ کاری شنیداری'}
+{n:'سبد خرید حافظه',c:'حافظه',g:'حافظه کاری شنیداری'}
 ];
 const WD=[{l:'ش',n:'۷',c:4},{l:'ی',n:'۸',c:5},{l:'د',n:'۹',c:6},{l:'س',n:'۱۰',c:6},{l:'چ',n:'۱۱',c:6,on:1},{l:'پ',n:'۱۲',c:2},{l:'ج',n:'۱۳',c:0}];
 const s={tab:'today',sid:0,node:-1,exf:'همه'};
@@ -301,9 +301,9 @@ function vToday(){
  const segs=SESS.map(x=>'<i class="'+(x.st==='done'?'f':x.st==='need'?'r':x.st==='now'?'n':'')+'"></i>').join('');
  const bstat=OV.length?'<div class="tile am" onclick="openOver()"><div class="ti">'+ic('flag')+'</div><div class="num">'+fa(OV.length)+'</div><div class="lbl">گزارش عقب‌افتاده</div></div>':'<div class="tile gn" onclick="openOver()"><div class="ti">'+ic('check')+'</div><div class="num">۰</div><div class="lbl">برگِ عقب‌افتاده ندارید</div></div>';
  return '<div class="appbar"><div class="arow"><h1>خطِ امروز شما</h1><span class="chip ok">'+ic('check')+'ورود شما ۸:۴۲</span></div><div class="sub">چهارشنبه ۱۱ آذر ۱۴۰۵ · شیفت تا ۱۴:۰۰ · ایستگاه ۳ از ۶</div><div class="segbar">'+segs+'</div></div>'
- +'<div class="bento"><div class="tile--big" onclick="openS('+now.id+')"><div class="tb-top"><span class="live"><i></i>همین حالا</span><span class="tb-min">دقیقهٔ ۳۸ از ۴۵ — تا '+now.e+'</span></div><div class="bnm">'+now.kid+'</div><div class="bsb">'+now.t+'–'+now.e+' · '+now.tp+' · هدف: '+now.goal+'</div><div class="bgo">ورود به ایستگاه — حضور، گزارش، تمرین'+ic('chev')+'</div></div>'
+ +'<div class="bento"><div class="tile--big" onclick="openS('+now.id+')"><div class="tb-top"><span class="live"><i></i>همین حالا</span><span class="tb-min">دقیقه ۳۸ از ۴۵ — تا '+now.e+'</span></div><div class="bnm">'+now.kid+'</div><div class="bsb">'+now.t+'–'+now.e+' · '+now.tp+' · هدف: '+now.goal+'</div><div class="bgo">ورود به ایستگاه — حضور، گزارش، تمرین'+ic('chev')+'</div></div>'
  +bstat+'<div class="tile" onclick="openSurv()"><div class="ti">'+ic('bell')+'</div><div class="num">'+fa(SV.length)+'</div><div class="lbl">نظرسنجی خانواده</div></div><div class="tile pu" onclick="go(\'stats\')"><div class="ti">'+ic('star')+'</div><div class="num">۸۴۰</div><div class="lbl">امتیاز این ماه</div></div></div>'
- +'<div class="stitle"><b>هفتهٔ جاری</b><span>روی روز بزنید تا جلساتش روی خط باز شود</span></div><div class="week">'+WD.map(d=>'<div class="wd'+(d.on?' on':'')+'" onclick="weekTap('+d.on+')"><div class="dl">'+d.l+'</div><div class="dn">'+d.n+'</div><div class="dots">'+'<i></i>'.repeat(Math.min(d.c,3))+'</div></div>').join('')+'</div>'
+ +'<div class="stitle"><b>هفته جاری</b><span>روی روز بزنید تا جلساتش روی خط باز شود</span></div><div class="week">'+WD.map(d=>'<div class="wd'+(d.on?' on':'')+'" onclick="weekTap('+d.on+')"><div class="dl">'+d.l+'</div><div class="dn">'+d.n+'</div><div class="dots">'+'<i></i>'.repeat(Math.min(d.c,3))+'</div></div>').join('')+'</div>'
  +'<div class="stitle"><b>داستان امروز</b><span>۶ ایستگاه از ۷:۳۰ تا ۱۳:۱۵</span></div><div class="tl"><div class="chap">صبح</div>'
  +SESS.slice(0,3).map(station).join('')
  +'<div class="chap">ظهر</div>'
@@ -320,12 +320,12 @@ function station(x){
  if(x.st==='wait')inner+='<div class="acts"><button class="ab" onclick="event.stopPropagation();openS('+x.id+')">'+ic('clock')+'پیش‌نمایش جلسه</button></div>';
  return '<div class="st '+cls+'" onclick="openS('+x.id+')"><div class="stc">'+inner+'</div></div>';
 }
-function weekTap(on){if(!on)toast('در نسخهٔ واقعی، جلسات همان روز روی همین خط باز می‌شود — نقطه‌ها شمار جلسات است')}
+function weekTap(on){if(!on)toast('در نسخه واقعی، جلسات همان روز روی همین خط باز می‌شود — نقطه‌ها شمار جلسات است')}
 function openS(id){
  const x=SESS.find(a=>a.id===id),k=KCFG[id];
  const bg=x.st==='done'?'<span class="badge bd">برگزارشده</span>':x.st==='now'?'<span class="badge bn">در جریان</span>':x.st==='need'?'<span class="badge br">نیاز به گزارش</span>':'<span class="badge bw">در انتظار</span>';
  const seg=x.st==='wait'?'':('<div class="seg3" style="margin-top:12px">'+['حاضر','تأخیر','غایب'].map(a=>'<button class="'+(x.att===a?'on':'')+'" onclick="markAtt('+x.id+',\''+a+'\')">'+a+'</button>').join('')+'</div>');
- const goal='<div class="gcard" style="margin-top:10px"><div class="gt"><b>هدف همین جلسه</b><span class="chip ac">'+fa(k.pct)+'٪ از '+k.goal+'</span></div><div class="ptrack"><i style="width:'+k.pct+'%"></i></div><div class="note" style="margin-top:9px">یادداشت جلسهٔ قبل: '+(x.prev||x.note)+'</div></div>';
+ const goal='<div class="gcard" style="margin-top:10px"><div class="gt"><b>هدف همین جلسه</b><span class="chip ac">'+fa(k.pct)+'٪ از '+k.goal+'</span></div><div class="ptrack"><i style="width:'+k.pct+'%"></i></div><div class="note" style="margin-top:9px">یادداشت جلسه قبل: '+(x.prev||x.note)+'</div></div>';
  const exs=exFor(x.tp).map((e,i)=>'<div class="srow2"><div><div class="knm" style="font-size:12px">'+e.n+'</div><div class="ksb">'+e.g+'</div></div><button class="ab" onclick="sendExTo('+x.id+',\''+e.n+'\')">'+ic('send')+'ارسال</button></div>').join('');
  const rep=x.rep?'<button class="gh-b" onclick="openKid('+x.id+')">'+ic('check')+'گزارش ثبت‌شده — دیدن در پرونده</button>':'<button class="pri-b" onclick="saveReport('+x.id+')">'+ic('edit')+'ثبت گزارش جلسه</button>';
  const waitBtns=x.st==='wait'?'<button class="pri-b" onclick="msgFam(\''+x.kid+'\')">'+ic('send')+'پیام آماده‌سازی به خانواده</button><div class="note" style="margin-top:9px">حضور و غیاب همین‌جا، هنگام شروع جلسه فعال می‌شود.</div>':'';
@@ -333,37 +333,37 @@ function openS(id){
 }
 function exFor(tp){return tp.indexOf('گفتار')>-1?[EX[2],EX[4]]:[EX[3],EX[0]]}
 function markAtt(id,a){const x=SESS.find(v=>v.id===id);x.att=a;toast('حضور '+x.kid+': '+a+' — ثبت شد');render();openS(id)}
-function saveReport(id){const x=SESS.find(v=>v.id===id);x.rep=true;x.st=x.st==='now'?'done':'done';x.note='گزارش جلسه در همین ایستگاه ثبت شد و روی پروندهٔ '+x.kid+' نشست.';closeSheet();render();toast('گزارش '+x.kid+' ثبت شد — امتیاز رقابت هم شمارش شد');if(OV.length&&OV[0].kid===x.kid){OV=[];render()}}
-function msgFam(k){toast('یادآوری آماده‌سازی برای خانوادهٔ '+k+' فرستاده شد')}
-function sendExTo(id,n){const x=SESS.find(v=>v.id===id);toast('«'+n+'» به پروندهٔ '+x.kid+' پیوست شد — در «تمرین امروز» ایستگاه بعدی دیده می‌شود')}
+function saveReport(id){const x=SESS.find(v=>v.id===id);x.rep=true;x.st=x.st==='now'?'done':'done';x.note='گزارش جلسه در همین ایستگاه ثبت شد و روی پرونده '+x.kid+' نشست.';closeSheet();render();toast('گزارش '+x.kid+' ثبت شد — امتیاز رقابت هم شمارش شد');if(OV.length&&OV[0].kid===x.kid){OV=[];render()}}
+function msgFam(k){toast('یادآوری آماده‌سازی برای خانواده '+k+' فرستاده شد')}
+function sendExTo(id,n){const x=SESS.find(v=>v.id===id);toast('«'+n+'» به پرونده '+x.kid+' پیوست شد — در «تمرین امروز» ایستگاه بعدی دیده می‌شود')}
 function openOver(){
- if(!OV.length)return openSheet(shH('برگ‌های عقب‌افتاده')+'<div class="sh-b"><div class="note" style="background:var(--tint-g)">همهٔ گزارش‌های شما روی پرونده‌ها نشسته — عالی.</div></div>');
+ if(!OV.length)return openSheet(shH('برگ‌های عقب‌افتاده')+'<div class="sh-b"><div class="note" style="background:var(--tint-g)">همه گزارش‌های شما روی پرونده‌ها نشسته — عالی.</div></div>');
  openSheet(shH('برگ‌های عقب‌افتاده')+'<div class="sh-b">'+OV.map(o=>'<div class="srow2"><div><div class="knm" style="font-size:12.5px">'+o.kid+'</div><div class="ksb">'+o.when+'</div><div class="ksb" style="color:#a5690b">'+o.h+'</div></div><button class="ab pri" onclick="saveOv()">'+ic('edit')+'ثبت گزارش</button></div>').join('')+'<div class="note" style="margin-top:10px">گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.</div></div>');
 }
 function saveOv(){OV=[];closeSheet();render();toast('گزارش پارسا ثبت شد — برگِ عقب‌افتاده بسته شد')}
-function openSurv(){openSheet(shH('نظرسنجی‌های خانواده')+'<div class="sh-b">'+SV.map((v,i)=>'<div class="srow2"><div><div class="knm" style="font-size:12.5px">'+v.kid+'</div><div class="ksb">فرم «'+v.form+'» — '+v.sent+'</div><div class="ksb" style="color:#a5690b">'+v.wait+'</div></div><div style="display:flex;gap:6px"><button class="ab" onclick="toast(\''+'یادآوری برای خانوادهٔ '+v.kid+' فرستاده شد'+'\')">یادآوری</button><button class="ab g" onclick="openKid('+v.sid+')">پرونده</button></div></div>').join('')+'</div>')}
-function openMore(){openSheet(shH('بیشتر')+'<div class="sh-b"><div class="mr" onclick="toast(\'لیست انتظار مرکز — ۳ متقاضی در نوبت ارزیابی\')"><span class="mic">'+ic('cal')+'</span>لیست انتظار مرکز<span class="mv">۳ در انتظار</span></div><div class="mr" onclick="toast(\'طرح‌های درمان شما — ۶ پروندهٔ فعال\')"><span class="mic">'+ic('clip')+'</span>طرح‌های درمان من</div><div class="mr" onclick="toast(\'بازی‌ها — در نسخهٔ واقعی کنسول بازی‌ها باز می‌شود\')"><span class="mic">'+ic('game')+'</span>بازی‌ها</div><div class="mr" onclick="openSurv()"><span class="mic">'+ic('heart')+'</span>پرسشنامه‌های خانواده<span class="mv">'+fa(SV.length)+' باز</span></div><div class="mr" onclick="toast(\'فرم گزارش به پشتیبانی باز شد\')"><span class="mic">'+ic('bug')+'</span>گزارش به پشتیبانی</div></div>')}
+function openSurv(){openSheet(shH('نظرسنجی‌های خانواده')+'<div class="sh-b">'+SV.map((v,i)=>'<div class="srow2"><div><div class="knm" style="font-size:12.5px">'+v.kid+'</div><div class="ksb">فرم «'+v.form+'» — '+v.sent+'</div><div class="ksb" style="color:#a5690b">'+v.wait+'</div></div><div style="display:flex;gap:6px"><button class="ab" onclick="toast(\''+'یادآوری برای خانواده '+v.kid+' فرستاده شد'+'\')">یادآوری</button><button class="ab g" onclick="openKid('+v.sid+')">پرونده</button></div></div>').join('')+'</div>')}
+function openMore(){openSheet(shH('بیشتر')+'<div class="sh-b"><div class="mr" onclick="toast(\'لیست انتظار مرکز — ۳ متقاضی در نوبت ارزیابی\')"><span class="mic">'+ic('cal')+'</span>لیست انتظار مرکز<span class="mv">۳ در انتظار</span></div><div class="mr" onclick="toast(\'طرح‌های درمان شما — ۶ پرونده فعال\')"><span class="mic">'+ic('clip')+'</span>طرح‌های درمان من</div><div class="mr" onclick="toast(\'بازی‌ها — در نسخه واقعی کنسول بازی‌ها باز می‌شود\')"><span class="mic">'+ic('game')+'</span>بازی‌ها</div><div class="mr" onclick="openSurv()"><span class="mic">'+ic('heart')+'</span>پرسشنامه‌های خانواده<span class="mv">'+fa(SV.length)+' باز</span></div><div class="mr" onclick="toast(\'فرم گزارش به پشتیبانی باز شد\')"><span class="mic">'+ic('bug')+'</span>گزارش به پشتیبانی</div></div>')}
 function vStudents(){
- return '<div class="appbar"><div class="arow"><h1>پرونده‌های من</h1><span class="chip">'+fa(KIDS.length)+' کودک فعال</span></div><div class="sub">هر پرونده، خطِ کامل دورهٔ درمان همان کودک است</div></div>'
+ return '<div class="appbar"><div class="arow"><h1>پرونده‌های من</h1><span class="chip">'+fa(KIDS.length)+' کودک فعال</span></div><div class="sub">هر پرونده، خطِ کامل دوره درمان همان کودک است</div></div>'
  +KIDS.map(k=>{const c=KCFG[k.id],badge=k.id===3?'<span class="badge bn">در جریان</span>':k.id===5?'<span class="badge br">گزارش عقب‌افتاده</span>':'<span class="badge bw">'+k.next+'</span>';
- return '<div class="kl" onclick="openKid('+k.id+')"><div class="av" style="background:'+k.hue+'">'+k.kid[0]+'</div><div class="kmain"><div class="srow"><div class="knm">'+k.kid+' <span class="sage">'+k.age+'</span></div>'+badge+'</div><div class="ksb">'+k.tp+' · '+c.diag+' · جلسهٔ '+fa(c.done)+' از '+fa(c.done+c.todo)+'</div><div class="kbar"><i style="width:'+c.pct+'%;background:'+k.hue+'"></i></div></div></div>'}).join('');
+ return '<div class="kl" onclick="openKid('+k.id+')"><div class="av" style="background:'+k.hue+'">'+k.kid[0]+'</div><div class="kmain"><div class="srow"><div class="knm">'+k.kid+' <span class="sage">'+k.age+'</span></div>'+badge+'</div><div class="ksb">'+k.tp+' · '+c.diag+' · جلسه '+fa(c.done)+' از '+fa(c.done+c.todo)+'</div><div class="kbar"><i style="width:'+c.pct+'%;background:'+k.hue+'"></i></div></div></div>'}).join('');
 }
 function studentDetail(id){
  const k=KIDS.find(v=>v.id===id),c=KCFG[id];
- const ns=[{k:'m',l:'ارزیابی ورودی',w:1,txt:'<b>ارزیابی ورودی — '+c.start+'</b><br>خط پایهٔ «'+c.goal+'» ثبت شد و برنامهٔ دوره چیده شد.'}];
+ const ns=[{k:'m',l:'ارزیابی ورودی',w:1,txt:'<b>ارزیابی ورودی — '+c.start+'</b><br>خط پایه «'+c.goal+'» ثبت شد و برنامه دوره چیده شد.'}];
  for(let i=1;i<=c.done;i++){
   const inc=i===c.inc;
-  ns.push({k:inc?'i':'d',l:'ج'+fa(i),txt:'<b>جلسهٔ '+fa(i)+' — '+c.start+'</b><br>'+(inc?'برگزار شد اما گزارش ثبت نشده — برگِ ناقصِ پرونده.':NOTES[i%NOTES.length])});
+  ns.push({k:inc?'i':'d',l:'ج'+fa(i),txt:'<b>جلسه '+fa(i)+' — '+c.start+'</b><br>'+(inc?'برگزار شد اما گزارش ثبت نشده — برگِ ناقصِ پرونده.':NOTES[i%NOTES.length])});
   if(i===c.mileAt)ns.push({k:'m',l:c.mileL,w:1,txt:'<b>'+c.mileL+' — '+c.mileD+'</b><br>وضعیت «'+c.goal+'» دوباره سنجیده شد و مسیر به‌روز شد.'});
  }
- ns.push({k:'t',l:'امروز',txt:'<b>'+c.today+'</b><br>'+(id===3?'جلسهٔ ۹ همین حالا در جریان است.':'نوبت برنامه‌ریزی‌شدهٔ امروز.')});
- for(let j=1;j<=c.todo;j++)ns.push({k:'q',l:'ج'+fa(c.done+j+ (id===3?1:0)),txt:'<b>جلسهٔ '+fa(c.done+j+(id===3?1:0))+' — برنامه‌ریزی‌شده</b><br>هنوز روی خط نیامده؛ با برگزاری، همین‌جا رنگ می‌گیرد.'});
+ ns.push({k:'t',l:'امروز',txt:'<b>'+c.today+'</b><br>'+(id===3?'جلسه ۹ همین حالا در جریان است.':'نوبت برنامه‌ریزی‌شده امروز.')});
+ for(let j=1;j<=c.todo;j++)ns.push({k:'q',l:'ج'+fa(c.done+j+ (id===3?1:0)),txt:'<b>جلسه '+fa(c.done+j+(id===3?1:0))+' — برنامه‌ریزی‌شده</b><br>هنوز روی خط نیامده؛ با برگزاری، همین‌جا رنگ می‌گیرد.'});
  ns.push({k:'m2',l:'گزارش پایان دوره',w:1,txt:'<b>گزارش پایان دوره</b><br>بعد از آخرین جلسه، جمع‌بندی دوره برای خانواده و پرونده صادر می‌شود.'});
  if(s.node<0)s.node=ns.findIndex(n=>n.k==='t');
  const sel=ns[s.node];
  return '<div class="dh"><button class="bk" onclick="go(\'students\')">'+ic('back')+'</button><h2>پرونده</h2></div>'
  +'<div class="prof"><div class="prof-top"><div class="av" style="background:'+k.hue+'">'+k.kid[0]+'</div><div><div class="pnm">'+k.kid+'</div><div class="psb">'+k.age+' · '+k.tp+'<br>تشخیص: '+c.diag+'</div></div></div><div class="pbar"><div class="t"><span>مسیر درمان — '+c.goal+'</span><span>'+fa(c.pct)+'٪ دوره</span></div><div class="ptrack"><i style="width:'+c.pct+'%"></i></div></div></div>'
- +'<div class="stitle"><b>خطِ دورهٔ درمان</b><span>افقی بکشید و روی هر گره بزنید</span></div><div class="prof"><div class="course">'+ns.map((n,i)=>'<div class="cn '+n.k+(n.w?' wd2':'')+(i===s.node?' cnsel':'')+'" onclick="pickNode('+i+')"><div class="cnd">'+(n.k==='d'?ic('check'):'')+'</div><div class="cnl">'+n.l+'</div></div>').join('')+'</div><div class="bub">'+sel.txt+'</div></div>'
+ +'<div class="stitle"><b>خطِ دوره درمان</b><span>افقی بکشید و روی هر گره بزنید</span></div><div class="prof"><div class="course">'+ns.map((n,i)=>'<div class="cn '+n.k+(n.w?' wd2':'')+(i===s.node?' cnsel':'')+'" onclick="pickNode('+i+')"><div class="cnd">'+(n.k==='d'?ic('check'):'')+'</div><div class="cnl">'+n.l+'</div></div>').join('')+'</div><div class="bub">'+sel.txt+'</div></div>'
  +'<div class="gcard"><div class="gt"><b>نخِ هدف جاری</b><span class="chip ac">'+fa(c.pct)+'٪ پیشرفت</span></div><div class="ptrack"><i style="width:'+c.pct+'%"></i></div><div class="note">«'+c.goal+'» — با هر جلسه، نخ یک گره جلو می‌افتد؛ ارزیابی‌ها و تعطیلی‌ها هم روی نخ نشانده می‌شوند.</div><div class="acts"><button class="ab pri" onclick="go(\'exercises\')">'+ic('send')+'تمرین امروز</button><button class="ab" onclick="toast(\'گزارش جلسه از همین پرونده باز شد\')">'+ic('edit')+'ثبت گزارش جلسه</button></div></div>'
  +'<div class="stitle"><b>رویدادهای خانواده</b><span>متصل به همین پرونده</span></div><div class="kl" onclick="openSurv()"><div class="av" style="background:#efe6d2;color:#a5690b">'+ic('heart')+'</div><div class="kmain"><div class="knm">پرسشنامه‌های در انتظار</div><div class="ksb">'+(SV.filter(v=>v.sid===id).map(v=>'فرم «'+v.form+'» — '+v.sent).join(' · ')||'فعلاً فرم بازی برای پاسخ خانواده ندارید')+'</div></div>'+(SV.filter(v=>v.sid===id).length?'<span class="badge br">'+fa(SV.filter(v=>v.sid===id).length)+'</span>':'<span class="badge bw">تمام</span>')+'</div>';
 }
@@ -376,16 +376,16 @@ function vEx(){
  +list.map(e=>'<div class="kl" style="cursor:default"><div class="av" style="background:#efe6d2;color:#7a6b4f">'+ic('grid')+'</div><div class="kmain"><div class="knm">'+e.n+'</div><div class="ksb">'+e.c+' · '+e.g+'</div></div><button class="ab pri" onclick="openSend(\''+e.n+'\')">'+ic('send')+'ارسال برای…</button></div>').join('');
 }
 function setF(c){s.exf=c;render()}
-function openSend(n){openSheet(shH('ارسال «'+n+'»')+'<div class="sh-b"><div class="ksb" style="margin-bottom:6px">به پروندهٔ کدام کودک پیوست شود؟</div>'+KIDS.map(k=>'<div class="srow2"><div><div class="knm" style="font-size:12.5px">'+k.kid+'</div><div class="ksb">'+k.tp+'</div></div><button class="ab pri" onclick="pickKid(\''+n+'\',\''+k.kid+'\')">'+ic('send')+'ارسال</button></div>').join('')+'</div>')}
-function pickKid(n,k){closeSheet();toast('«'+n+'» به پروندهٔ '+k+' پیوست شد — در «تمرین امروز» فردا دیده می‌شود')}
+function openSend(n){openSheet(shH('ارسال «'+n+'»')+'<div class="sh-b"><div class="ksb" style="margin-bottom:6px">به پرونده کدام کودک پیوست شود؟</div>'+KIDS.map(k=>'<div class="srow2"><div><div class="knm" style="font-size:12.5px">'+k.kid+'</div><div class="ksb">'+k.tp+'</div></div><button class="ab pri" onclick="pickKid(\''+n+'\',\''+k.kid+'\')">'+ic('send')+'ارسال</button></div>').join('')+'</div>')}
+function pickKid(n,k){closeSheet();toast('«'+n+'» به پرونده '+k+' پیوست شد — در «تمرین امروز» فردا دیده می‌شود')}
 function vStats(){
- const rows=[['check','جلسات برگزارشدهٔ این ماه','۴۲',0],['edit','گزارش جلسه ثبت‌شده','۳۸',0],['send','تمرین ارسالی به خانواده','۲۷',0],['bell','نظرسنجی در انتظار پاسخ',fa(SV.length),0],['flag','گزارش عقب‌افتاده',fa(OV.length),1]];
+ const rows=[['check','جلسات برگزارشده این ماه','۴۲',0],['edit','گزارش جلسه ثبت‌شده','۳۸',0],['send','تمرین ارسالی به خانواده','۲۷',0],['bell','نظرسنجی در انتظار پاسخ',fa(SV.length),0],['flag','گزارش عقب‌افتاده',fa(OV.length),1]];
  return '<div class="appbar"><div class="arow"><h1>آمار من</h1><span class="chip ok">'+ic('check')+'کاردرمانگر · شیفت صبح</span></div></div>'
- +'<div class="hero"><div class="h1">امتیاز رقابت این ماه</div><div class="h2">۸۴۰ امتیاز</div><div class="h3">رتبهٔ ۳ از ۸ همکار — از ۱ آبان تا امروز</div></div>'
- +'<div class="stitle"><b>کارنامهٔ عملکرد</b><span>از دادهٔ واقعی خط جلسات</span></div>'
+ +'<div class="hero"><div class="h1">امتیاز رقابت این ماه</div><div class="h2">۸۴۰ امتیاز</div><div class="h3">رتبه ۳ از ۸ همکار — از ۱ آبان تا امروز</div></div>'
+ +'<div class="stitle"><b>کارنامه عملکرد</b><span>از داده واقعی خط جلسات</span></div>'
  +rows.map(r=>'<div class="hrow'+(r[3]?' al':'')+'"><span class="hl">'+ic(r[0])+r[1]+'</span><span class="hv">'+r[2]+'</span></div>').join('')
  +'<div class="stitle"><b>تابلوی پیشرفت همکاران</b><span>محرک، نه رتبه‌بندی تنبیهی</span></div><div class="prof">'
- +'<div class="lb"><b>س. توکلی — گفتاردرمانگر</b><span>۹۱۰</span></div><div class="lb"><b>م. فرهادی — کاردرمانگر</b><span>۸۷۵</span></div><div class="lb me"><b>شما — رتبهٔ ۳</b><span>۸۴۰</span></div></div>';
+ +'<div class="lb"><b>س. توکلی — گفتاردرمانگر</b><span>۹۱۰</span></div><div class="lb"><b>م. فرهادی — کاردرمانگر</b><span>۸۷۵</span></div><div class="lb me"><b>شما — رتبه ۳</b><span>۸۴۰</span></div></div>';
 }
 render();
 </script>

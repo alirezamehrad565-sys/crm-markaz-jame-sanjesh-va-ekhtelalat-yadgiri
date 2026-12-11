@@ -26,7 +26,7 @@ describe('RBAC و شکل پاسخ', () => {
     expect((await therapist.get(`/api/reports/advanced?from=${FROM}&to=${TO}`)).status).toBe(403);
   });
 
-  it('R2: شکل کامل پاسخ — weeks با هفتهٔ خالی، همهٔ بخش‌ها', async () => {
+  it('R2: شکل کامل پاسخ — weeks با هفته خالی، همه بخش‌ها', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
     const adv = dataOf<{
@@ -55,7 +55,7 @@ describe('RBAC و شکل پاسخ', () => {
   });
 });
 
-describe('محاسبات با دادهٔ واقعی', () => {
+describe('محاسبات با داده واقعی', () => {
   it('R4: روند هفتگی از نوبت واقعی + پوشش گزارش جلسه', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
@@ -71,7 +71,7 @@ describe('محاسبات با دادهٔ واقعی', () => {
     const appt = appts.find((a) => a.students?.length > 0);
     if (!appt) throw new Error('نوبت با دانش‌آموز پیدا نشد');
     await m.put(`/api/appointments/${appt.id}/students/${appt.students[0].studentId}/note`, {
-      session_note: 'جلسهٔ نخست — گزارش آزمایشی',
+      session_note: 'جلسه نخست — گزارش آزمایشی',
       next_action: 'none'
     });
 

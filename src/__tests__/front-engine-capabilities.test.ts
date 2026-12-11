@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const SRC = readFileSync(join(import.meta.dirname, '../../public/assets/js/views/health-panel.js'), 'utf8');
 
-describe('پایانهٔ قابلیت‌های موتور — استخراج نسخه (تابع خالص)', () => {
+describe('پایانه قابلیت‌های موتور — استخراج نسخه (تابع خالص)', () => {
   it('پاکت معلوم {ok:true, version} → نسخه', () => {
     expect(engineCapabilitiesVersionView({ ok: true, version: '1.27.13' })).toBe('1.27.13');
     expect(engineCapabilitiesVersionView({ ok: true, version: ' ۱.۲۷.۱۳ ' })).toBe('۱.۲۷.۱۳');
@@ -28,7 +28,7 @@ describe('پین‌های سیم‌کشی reload در health-panel.js', () => {
     expect(SRC).toMatch(/api\.get\('\/api\/engine\/capabilities'\)/);
   });
 
-  it('اولویت نسخه: capabilities ← panel ← feed — هر سه منبع در زنجیرهٔ engineVersionText', () => {
+  it('اولویت نسخه: capabilities ← panel ← feed — هر سه منبع در زنجیره engineVersionText', () => {
     expect(SRC).toMatch(/engineCapabilitiesVersionView\(caps\)/);
     expect(SRC).toMatch(/capsOut\.status === 'fulfilled'/);
   });

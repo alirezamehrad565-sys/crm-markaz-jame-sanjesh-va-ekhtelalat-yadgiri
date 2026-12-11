@@ -302,7 +302,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
           }>(`SELECT id, first_name, last_name, guardian_phone, national_id, birth_date, school_id, class_id, active
                 FROM students WHERE id = ?`, [input.studentId]);
           if (!st) throw new NotFoundError('دانش‌آموز');
-          if (!st.active) throw new ValidationError('پروندهٔ این دانش‌آموز غیرفعال است');
+          if (!st.active) throw new ValidationError('پرونده این دانش‌آموز غیرفعال است');
           const dup = await tx.queryOne<{ id: string }>(
             `SELECT id FROM waitlist WHERE student_id = ? AND status IN ('waiting','called','scheduled') AND deleted_at IS NULL`,
             [input.studentId]
@@ -471,7 +471,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
           } else {
             const nid = input.nationalId ?? row.national_id;
             if (!nid) {
-              throw new ValidationError('برای ساخت پروندهٔ جدید کد ملی لازم است — ابتدا کد ملی را از خانواده بگیرید یا پروندهٔ موجود را انتخاب کنید');
+              throw new ValidationError('برای ساخت پرونده جدید کد ملی لازم است — ابتدا کد ملی را از خانواده بگیرید یا پرونده موجود را انتخاب کنید');
             }
             const student = await deps.students.createStudentWithin(
               tx,
@@ -548,7 +548,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
         }>(`SELECT id, first_name, last_name, guardian_phone, national_id, birth_date, school_id, class_id, active
               FROM students WHERE id = ?`, [studentId]);
         if (!st) throw new NotFoundError('دانش‌آموز');
-        if (!st.active) throw new ValidationError('پروندهٔ این دانش‌آموز غیرفعال است');
+        if (!st.active) throw new ValidationError('پرونده این دانش‌آموز غیرفعال است');
 
         const open = await tx.query<{ id: string; status: string; source: string; service_type: string | null; priority: string }>(
           `SELECT id, status, source, service_type, priority FROM waitlist
@@ -648,7 +648,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
             entityType: 'waitlist',
             entityId: row.id,
             studentId: row.admitted_student_id,
-            title: `پیگیری مراجعه‌کنندهٔ نیامده — ${row.first_name} ${row.last_name}`,
+            title: `پیگیری مراجعه‌کننده نیامده — ${row.first_name} ${row.last_name}`,
             assigneeId: actor.staffId
           },
           actor

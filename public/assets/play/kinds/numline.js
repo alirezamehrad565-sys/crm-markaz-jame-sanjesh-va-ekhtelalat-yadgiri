@@ -41,7 +41,7 @@ export function numlineMarkup(item) {
   return '<div class="play-numline">' +
     (item.prompt ? '<p class="play-numline__prompt">' + esc(item.prompt) + '</p>' : '') +
     (num !== null ? '<div class="play-numline__chip">' + faNum(num) + '</div>' : '') +
-    '<div class="play-numline__road" dir="ltr" role="button" tabindex="0" aria-label="جادهٔ عددها">' +
+    '<div class="play-numline__road" dir="ltr" role="button" tabindex="0" aria-label="جاده عددها">' +
       '<div class="play-numline__rail"></div>' + ticks + labels +
       '<span class="play-numline__mark play-numline__mark--truth" hidden></span>' +
       '<span class="play-numline__mark play-numline__mark--guess" hidden></span>' +
@@ -114,16 +114,16 @@ export function stimSvg() {
 
 export function previewSteps() {
   return [
-    { svg: roadSample(false), line: 'این جادهٔ عددهاست؛ از ۰ شروع می‌شود و تا انتهای جاده می‌رود.' },
+    { svg: roadSample(false), line: 'این جاده عددهاست؛ از ۰ شروع می‌شود و تا انتهای جاده می‌رود.' },
     { svg: '<div class="play-numline play-numline--sample"><div class="play-numline__chip">۷</div></div>',
       line: 'یک عدد می‌آید؛ جای درستش را روی جاده لمس کن.' },
-    { svg: roadSample(true), line: 'هر چه دقیق‌تر، ستارهٔ بیشتر! اگر سخت بود، با هم نگاهش می‌کنیم.' }
+    { svg: roadSample(true), line: 'هر چه دقیق‌تر، ستاره بیشتر! اگر سخت بود، با هم نگاهش می‌کنیم.' }
   ];
 }
 
 
 export const intro = {
-  name: 'جادهٔ عددها',
+  name: 'جاده عددها',
   rule: (hint) => {
     const h = hint && hint.numline && typeof hint.numline.label === 'string' ? hint.numline.label.trim() : '';
     return h !== '' ? h : 'عدد که آمد، جای درستش را روی جاده لمس کن.';
@@ -135,7 +135,7 @@ const NUMLINE_PRACTICE = {
   success: (n) => 'آفرین! جای عدد ' + faNum(n) + ' را پیدا کردی.',
   retryNear: 'نزدیک بود! کمی دقیق‌تر لمس کن.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ جای عدد تغییر نمی‌کند.',
-  practiceDone: 'تمرین تمام شد! حالا جادهٔ واقعی شروع می‌شود.'
+  practiceDone: 'تمرین تمام شد! حالا جاده واقعی شروع می‌شود.'
 };
 
 const PRACTICE_RANGE = [0, 10];

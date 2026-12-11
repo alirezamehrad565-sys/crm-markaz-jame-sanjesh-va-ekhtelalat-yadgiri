@@ -293,7 +293,7 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     return {
       planType: 'جامع',
       items: [],
-      basis: `هوش‌بهر کل ${faNum(fsiq ?? 0)} در بازهٔ ناتوانی هوشی است و انطباق روزمره «پایین» گزارش شده — طبق ملاک تفکیک انطباقی، مسیر ارجاع ناتوانی هوشی (ID) فعال می‌شود و سامانه پلن ابزاری پیشنهاد نمی‌کند؛ تصمیم و ارجاع با متخصص است.`,
+      basis: `هوش‌بهر کل ${faNum(fsiq ?? 0)} در بازه ناتوانی هوشی است و انطباق روزمره «پایین» گزارش شده — طبق ملاک تفکیک انطباقی، مسیر ارجاع ناتوانی هوشی (ID) فعال می‌شود و سامانه پلن ابزاری پیشنهاد نمی‌کند؛ تصمیم و ارجاع با متخصص است.`,
       referralFa: 'خط قرمز — مسیر ناتوانی هوشی (FSIQ ≤ ۷۰ همراه انطباق پایین): پلن چک‌لیست رفتاری پیشنهاد نمی‌شود؛ پرونده برای ارجاع تخصصی (روان‌پزشک/مدیر پرونده) علامت خورد.'
     };
   }
@@ -302,32 +302,32 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     band === 'BIF' ||
     (band === 'ID' && (adapt.level === 'normal' || adapt.level === 'border'));
   if (bifCondition) {
-    const bandFa = band === 'BIF' ? 'بازهٔ مرزی/دیرآموزی (۷۰–۸۴)' : 'پایین‌تر از مرز ۷۰ با انطباق حفظ‌شده';
+    const bandFa = band === 'BIF' ? 'بازه مرزی/دیرآموزی (۷۰–۸۴)' : 'پایین‌تر از مرز ۷۰ با انطباق حفظ‌شده';
     const probeReason =
-      `پلن دیرآموز (FSIQ ${faNum(fsiq ?? 0)} — ${bandFa}): سنجش عملکرد واقعی در سه حوزهٔ پایه برای هدف‌گذاری آموزشی واقع‌بینانه (قاعدهٔ ۵).`;
+      `پلن دیرآموز (FSIQ ${faNum(fsiq ?? 0)} — ${bandFa}): سنجش عملکرد واقعی در سه حوزه پایه برای هدف‌گذاری آموزشی واقع‌بینانه (قاعده ۵).`;
     for (const key of [PLAN_TOOL_KEYS.probeRead, PLAN_TOOL_KEYS.probeWrite, PLAN_TOOL_KEYS.probeCalc]) {
       builder.add(key, 'core', probeReason, 'r5');
     }
     builder.add(
       PLAN_TOOL_KEYS.idAdapt,
       'core',
-      'سنجهٔ انطباق روزمره (فرم خانواده) — تفکیک دیرآموزی از مسیر ناتوانی هوشی (§۳.۱) و زمینهٔ خانه.',
+      'سنجه انطباق روزمره (فرم خانواده) — تفکیک دیرآموزی از مسیر ناتوانی هوشی (§۳.۱) و زمینه خانه.',
       'r5'
     );
     if (!existing.has(PLAN_TOOL_KEYS.anamnesisV3)) {
       builder.add(
         PLAN_TOOL_KEYS.anamnesisV3,
         'core',
-        'شرح‌حال ساخت‌یافتهٔ نسخهٔ ۳ — مبنای تفسیر پروب‌ها و پایش ۶ماههٔ دیرآموزی.',
+        'شرح‌حال ساخت‌یافته نسخه ۳ — مبنای تفسیر پروب‌ها و پایش ۶ماهه دیرآموزی.',
         'r5'
       );
     }
     builder.domains.add('academic');
     if (adapt.level === 'unknown') {
-      builder.notes.push('انطباق روزمره هنوز ثبت نشده — سنجهٔ انطباق روزمره (فرم خانواده) آن را می‌سنجد.');
+      builder.notes.push('انطباق روزمره هنوز ثبت نشده — سنجه انطباق روزمره (فرم خانواده) آن را می‌سنجد.');
     }
     if (adapt.level === 'low') {
-      builder.notes.push('انطباق روزمره «پایین» گزارش شده — با وجود بازهٔ هوشی مرزی، مسیر ارجاع تکمیلی را بررسی کنید.');
+      builder.notes.push('انطباق روزمره «پایین» گزارش شده — با وجود بازه هوشی مرزی، مسیر ارجاع تکمیلی را بررسی کنید.');
     }
     const sldComorbid = anam.sld || facts.acid;
     const adhdComorbid = anam.attention || facts.cad ||
@@ -342,14 +342,14 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
       let added = false;
       for (const [on, key, label] of domains) {
         if (!on) continue;
-        builder.add(key, 'core', `نشانهٔ هم‌بودی یادگیری در شرح‌حال/نیم‌رخ (الگوی ACID یا شکایت ${label}) — چک‌لیست ملاکی ${label} در کنار پلن دیرآموز (§۳.۱).`, 'r5+r2');
+        builder.add(key, 'core', `نشانه هم‌بودی یادگیری در شرح‌حال/نیم‌رخ (الگوی ACID یا شکایت ${label}) — چک‌لیست ملاکی ${label} در کنار پلن دیرآموز (§۳.۱).`, 'r5+r2');
         added = true;
       }
       if (added) builder.domains.add('academic');
     }
     if (adhdComorbid) {
-      builder.add(PLAN_TOOL_KEYS.snapP, 'core', 'نشانهٔ هم‌بودی توجه (شرح‌حال یا الگوی CAD/گپ شاخصی) — چک‌لیست توجه خانواده (§۳.۱).', 'r5+r1');
-      builder.add(PLAN_TOOL_KEYS.snapT, 'core', 'نشانهٔ هم‌بودی توجه — چک‌لیست توجه معلم برای هم‌گرایی خانه و مدرسه (§۳.۱).', 'r5+r1');
+      builder.add(PLAN_TOOL_KEYS.snapP, 'core', 'نشانه هم‌بودی توجه (شرح‌حال یا الگوی CAD/گپ شاخصی) — چک‌لیست توجه خانواده (§۳.۱).', 'r5+r1');
+      builder.add(PLAN_TOOL_KEYS.snapT, 'core', 'نشانه هم‌بودی توجه — چک‌لیست توجه معلم برای هم‌گرایی خانه و مدرسه (§۳.۱).', 'r5+r1');
       builder.domains.add('attention');
     }
   } else {
@@ -357,10 +357,10 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
       builder.add(
         PLAN_TOOL_KEYS.idAdapt,
         'core',
-        `هوش‌بهر کل ${faNum(fsiq ?? 0)} پایین‌تر از مرز ۷۰ است ولی انطباق روزمره ثبت نشده — سنجهٔ انطباق روزمره (فرم خانواده) برای تفکیک مسیر ناتوانی هوشی از دیرآموزی لازم است (§۳.۱).`,
+        `هوش‌بهر کل ${faNum(fsiq ?? 0)} پایین‌تر از مرز ۷۰ است ولی انطباق روزمره ثبت نشده — سنجه انطباق روزمره (فرم خانواده) برای تفکیک مسیر ناتوانی هوشی از دیرآموزی لازم است (§۳.۱).`,
         'r6'
       );
-      builder.notes.push('تا تکمیل سنجهٔ انطباق، مسیر ID مهر نمی‌شود — ملاک تفکیک انطباقی دو مسیر را جدای هم نگه می‌دارد.');
+      builder.notes.push('تا تکمیل سنجه انطباق، مسیر ID مهر نمی‌شود — ملاک تفکیک انطباقی دو مسیر را جدای هم نگه می‌دارد.');
     }
     applyProfileRules({ builder, facts, anam, band, abilityMax, wmiGap, psiGap });
   }
@@ -371,7 +371,7 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     builder.add(
       PLAN_TOOL_KEYS.sdqP,
       'core',
-      'باتری پایهٔ غربال عمومی — پرسش‌نامهٔ رفتار کودک فرم خانواده، جدا از هر الگوی پروفایلی (قاعدهٔ همیشه‌برقرار).',
+      'باتری پایه غربال عمومی — پرسش‌نامه رفتار کودک فرم خانواده، جدا از هر الگوی پروفایلی (قاعده همیشه‌برقرار).',
       'r0'
     );
   }
@@ -379,7 +379,7 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     builder.add(
       PLAN_TOOL_KEYS.sdqT,
       'core',
-      'باتری پایهٔ غربال عمومی — فرم معلم برای هم‌گرایی خانه و مدرسه (قاعدهٔ همیشه‌برقرار).',
+      'باتری پایه غربال عمومی — فرم معلم برای هم‌گرایی خانه و مدرسه (قاعده همیشه‌برقرار).',
       'r0'
     );
   }
@@ -431,12 +431,12 @@ function applyProfileRules(args: {
     const declared = domainOf.filter(([on]) => on);
     const chosen = declared.length ? declared : [domainOf[0]];
     for (const [, cKey, label, pKey] of chosen) {
-      builder.add(cKey, 'core', `گپ ${wmiGap !== null && wmiGap >= T.INDEX_GAP_HIGH ? 'حافظهٔ کاری' : 'سرعت پردازش'} ≥۱۰ نمره از توان${facts.acid ? ' با الگوی ACID' : facts.cad ? ' با الگوی CAD' : ' همراه تیراژ ضعیف'} — چک‌لیست ملاکی ${label} (قاعدهٔ ۲).`, 'r2');
-      builder.add(pKey, 'core', `پروب ${label} — سنجش عملکرد واقعی در همان حوزهٔ شکایت (قاعدهٔ ۲).`, 'r2');
+      builder.add(cKey, 'core', `گپ ${wmiGap !== null && wmiGap >= T.INDEX_GAP_HIGH ? 'حافظه کاری' : 'سرعت پردازش'} ≥۱۰ نمره از توان${facts.acid ? ' با الگوی ACID' : facts.cad ? ' با الگوی CAD' : ' همراه تیراژ ضعیف'} — چک‌لیست ملاکی ${label} (قاعده ۲).`, 'r2');
+      builder.add(pKey, 'core', `پروب ${label} — سنجش عملکرد واقعی در همان حوزه شکایت (قاعده ۲).`, 'r2');
     }
     for (const [, cKey, label] of domainOf) {
       if (chosen.some(([, k]) => k === cKey)) continue;
-      builder.add(cKey, 'optional', `حوزهٔ ${label} — برای تفریق هم‌بودی SLD در کنار حوزهٔ اصلی (قاعدهٔ ۲).`, 'r2');
+      builder.add(cKey, 'optional', `حوزه ${label} — برای تفریق هم‌بودی SLD در کنار حوزه اصلی (قاعده ۲).`, 'r2');
     }
     builder.domains.add('academic');
   }
@@ -446,30 +446,30 @@ function applyProfileRules(args: {
     (psiGap !== null && psiGap >= T.INDEX_GAP_HIGH && wmiGap !== null && wmiGap >= T.INDEX_GAP_SECONDARY);
   if (gapHighSecond && !builder.items.has(PLAN_TOOL_KEYS.snapP)) {
     const strong = facts.digitsSpanLow || anam.attention;
-    builder.add(PLAN_TOOL_KEYS.snapP, 'core', `گپ توجه (حافظهٔ کاری/سرعت پردازش) از توان مشاهده می‌شود${facts.digitsSpanLow ? ' با فراخنای ارقام ضعیف' : ''} — چک‌لیست توجه خانواده (قاعدهٔ ۱).`, 'r1');
-    builder.add(PLAN_TOOL_KEYS.snapT, 'core', 'چک‌لیست توجه معلم — هم‌گرایی خانه و مدرسه برای تصمیم شک بیش‌فعالی (قاعدهٔ ۱).', 'r1');
-    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'زیرمقیاس بیش‌فعالی SDQ معلم — مکمل رتبه‌بندی توجه (قاعدهٔ ۱).', 'r1');
+    builder.add(PLAN_TOOL_KEYS.snapP, 'core', `گپ توجه (حافظه کاری/سرعت پردازش) از توان مشاهده می‌شود${facts.digitsSpanLow ? ' با فراخنای ارقام ضعیف' : ''} — چک‌لیست توجه خانواده (قاعده ۱).`, 'r1');
+    builder.add(PLAN_TOOL_KEYS.snapT, 'core', 'چک‌لیست توجه معلم — هم‌گرایی خانه و مدرسه برای تصمیم شک بیش‌فعالی (قاعده ۱).', 'r1');
+    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'زیرمقیاس بیش‌فعالی SDQ معلم — مکمل رتبه‌بندی توجه (قاعده ۱).', 'r1');
     if (strong) builder.notes.push('شکایت توجه در شرح‌حال با نیم‌رخ وکسلر هم‌گراست.');
     builder.domains.add('attention');
   }
 
   if (facts.vci !== null && facts.vci <= T.LOW_INDEX && facts.vocabLow) {
-    builder.add(PLAN_TOOL_KEYS.speech, 'core', `شاخص کلامی ${faNum(facts.vci)} با واژگان/تشابهات ضعیف — چک‌لیست زبان و گفتار (قاعدهٔ ۳).`, 'r3');
-    builder.add(PLAN_TOOL_KEYS.probeRead, 'recommended', 'پروب روانی‌خواندن در سن مدرسه — تفکیک زبان از خواندن (قاعدهٔ ۳).', 'r3');
+    builder.add(PLAN_TOOL_KEYS.speech, 'core', `شاخص کلامی ${faNum(facts.vci)} با واژگان/تشابهات ضعیف — چک‌لیست زبان و گفتار (قاعده ۳).`, 'r3');
+    builder.add(PLAN_TOOL_KEYS.probeRead, 'recommended', 'پروب روانی‌خواندن در سن مدرسه — تفکیک زبان از خواندن (قاعده ۳).', 'r3');
     builder.domains.add('language');
   }
 
   if (facts.wmi !== null && facts.wmi <= T.LOW_INDEX && (facts.digitsSpanLow || facts.letterNumberLow)) {
-    builder.add(PLAN_TOOL_KEYS.speech, 'core', `حافظهٔ کاری ${faNum(facts.wmi)} با فراخنای ارقام/توالی حرف-عدد ضعیف — چک‌لیست زبان + بررسی پردازش شنیداری (قاعدهٔ ۴).`, 'r4');
+    builder.add(PLAN_TOOL_KEYS.speech, 'core', `حافظه کاری ${faNum(facts.wmi)} با فراخنای ارقام/توالی حرف-عدد ضعیف — چک‌لیست زبان + بررسی پردازش شنیداری (قاعده ۴).`, 'r4');
     builder.notes.push('الگوی پردازش شنیداری — ارجاع شنوایی‌شناسی (APD) در نوبت‌گیری در نظر گرفته شود.');
     builder.domains.add('language');
   }
 
   if (facts.vci !== null && facts.pri !== null && facts.psi !== null &&
       facts.vci - facts.pri >= T.INDEX_GAP_HIGH && facts.vci - facts.psi >= T.INDEX_GAP_HIGH) {
-    builder.add(PLAN_TOOL_KEYS.sldCalc, 'core', 'شکاف کلامی/غیرکلامی ≥۱۰ — چک‌لیست ملاکی حساب (تقریب عملیاتی NVLD — قاعدهٔ ۷).', 'r7');
-    builder.add(PLAN_TOOL_KEYS.dcdq, 'core', 'پرسش‌نامهٔ هماهنگی حرکتی — مولفهٔ حرکتی دقیق NVLD (قاعدهٔ ۷).', 'r7');
-    builder.add(PLAN_TOOL_KEYS.asd, 'optional', 'چک‌لیست اتیسم — فقط برای تفریق غربال اجتماعی (قاعدهٔ ۷).', 'r7');
+    builder.add(PLAN_TOOL_KEYS.sldCalc, 'core', 'شکاف کلامی/غیرکلامی ≥۱۰ — چک‌لیست ملاکی حساب (تقریب عملیاتی NVLD — قاعده ۷).', 'r7');
+    builder.add(PLAN_TOOL_KEYS.dcdq, 'core', 'پرسش‌نامه هماهنگی حرکتی — مولفه حرکتی دقیق NVLD (قاعده ۷).', 'r7');
+    builder.add(PLAN_TOOL_KEYS.asd, 'optional', 'چک‌لیست اتیسم — فقط برای تفریق غربال اجتماعی (قاعده ۷).', 'r7');
     builder.domains.add('academic');
     builder.domains.add('motor');
   }
@@ -478,27 +478,27 @@ function applyProfileRules(args: {
       ((facts.wmi !== null && facts.wmi <= T.LOW_INDEX) || (facts.psi !== null && facts.psi <= T.LOW_INDEX)) &&
       facts.codingBelowSymbol && !facts.acid && !facts.cad) {
     if (anam.social) {
-      builder.add(PLAN_TOOL_KEYS.asd, 'core', 'الگوی وکسلری نشانه‌دار + نشانهٔ اجتماعی شرح‌حال — چک‌لیست اتیسم (قاعدهٔ ۸).', 'r8');
+      builder.add(PLAN_TOOL_KEYS.asd, 'core', 'الگوی وکسلری نشانه‌دار + نشانه اجتماعی شرح‌حال — چک‌لیست اتیسم (قاعده ۸).', 'r8');
     } else {
-      builder.add(PLAN_TOOL_KEYS.asd, 'optional', 'الگوی وکسلری مشکوک ولی بدون نشانهٔ اجتماعی شرح‌حال — چک‌لیست اتیسم با احتیاط (قاعدهٔ ۸).', 'r8');
+      builder.add(PLAN_TOOL_KEYS.asd, 'optional', 'الگوی وکسلری مشکوک ولی بدون نشانه اجتماعی شرح‌حال — چک‌لیست اتیسم با احتیاط (قاعده ۸).', 'r8');
     }
     builder.domains.add('social');
   }
 
   if (((facts.psi !== null && facts.psi <= T.LOW_INDEX) || (facts.wmi !== null && facts.wmi <= T.LOW_INDEX)) && anam.crisis) {
-    builder.add(PLAN_TOOL_KEYS.scared, 'core', 'شاخص ضعیف همراه رخداد مهم زندگی در شرح‌حال — پرسش‌نامهٔ اضطراب کودک (قاعدهٔ ۹).', 'r9');
-    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'زیرمقیاس هیجانی SDQ معلم — مکمل عامل خلقی (قاعدهٔ ۹).', 'r9');
+    builder.add(PLAN_TOOL_KEYS.scared, 'core', 'شاخص ضعیف همراه رخداد مهم زندگی در شرح‌حال — پرسش‌نامه اضطراب کودک (قاعده ۹).', 'r9');
+    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'زیرمقیاس هیجانی SDQ معلم — مکمل عامل خلقی (قاعده ۹).', 'r9');
     builder.domains.add('emotional');
   } else if (anam.crisis) {
-    builder.add(PLAN_TOOL_KEYS.scared, 'recommended', 'رخداد مهم زندگی در شرح‌حال — غربال اضطراب حتی با نیم‌رخ سالم (قاعدهٔ ۹).', 'r9');
+    builder.add(PLAN_TOOL_KEYS.scared, 'recommended', 'رخداد مهم زندگی در شرح‌حال — غربال اضطراب حتی با نیم‌رخ سالم (قاعده ۹).', 'r9');
     builder.domains.add('emotional');
   }
 
   if (facts.psi !== null && facts.wmi !== null && facts.vci !== null && facts.pri !== null &&
       facts.psi < facts.wmi && facts.psi < facts.vci && facts.psi < facts.pri &&
       abilityMax !== null && abilityMax - facts.psi >= T.INDEX_GAP_HIGH && anam.injury) {
-    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'PSI منفردِ پایین‌ترین با سابقهٔ آسیب/بیماری — باتری پایه در کنار ارجاع پزشکی (قاعدهٔ ۱۰).', 'r10');
-    builder.referral = 'خط قرمز — الگوی PSI منفردِ پایین‌ترین همراه سابقهٔ آسیب/بیماری در شرح‌حال: ارجاع پزشکی (مغز و اعصاب) پیش از مداخله آموزشی بررسی شود.';
+    builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'PSI منفردِ پایین‌ترین با سابقه آسیب/بیماری — باتری پایه در کنار ارجاع پزشکی (قاعده ۱۰).', 'r10');
+    builder.referral = 'خط قرمز — الگوی PSI منفردِ پایین‌ترین همراه سابقه آسیب/بیماری در شرح‌حال: ارجاع پزشکی (مغز و اعصاب) پیش از مداخله آموزشی بررسی شود.';
     builder.domains.add('attention');
   }
 
@@ -506,13 +506,13 @@ function applyProfileRules(args: {
   const execWeak = (facts.wmi !== null && facts.wmi <= T.EXEC_WEAK) || (facts.psi !== null && facts.psi <= T.EXEC_WEAK);
   if (strongIdx.length > 0 && execWeak && facts.indexScatter !== null && facts.indexScatter >= T.SCATTER_TWO_E) {
     const weakDomain = anam.sldDomains.write ? [PLAN_TOOL_KEYS.sldWri, 'نوشتن'] : anam.sldDomains.calc ? [PLAN_TOOL_KEYS.sldCalc, 'حساب'] : [PLAN_TOOL_KEYS.sldRead, 'خواندن'];
-    builder.add(weakDomain[0] as string, 'core', `شاخص قوی ${faNum(Math.max(...strongIdx))} با ضعف اجرایی و پراکندگی ${faNum(facts.indexScatter)} — بستهٔ SLD حوزهٔ ضعف (${weakDomain[1]}) + تگ استعداد (قاعدهٔ ۱۱).`, 'r11');
+    builder.add(weakDomain[0] as string, 'core', `شاخص قوی ${faNum(Math.max(...strongIdx))} با ضعف اجرایی و پراکندگی ${faNum(facts.indexScatter)} — بسته SLD حوزه ضعف (${weakDomain[1]}) + تگ استعداد (قاعده ۱۱).`, 'r11');
     builder.domains.add('academic');
   }
 
   if (facts.fsiq !== null && facts.fsiq >= 90 && facts.step5Weak.length > 0) {
     const map: Record<string, [string, string]> = {
-      WMI: [PLAN_TOOL_KEYS.snapP, 'حافظهٔ کاری'],
+      WMI: [PLAN_TOOL_KEYS.snapP, 'حافظه کاری'],
       PSI: [PLAN_TOOL_KEYS.snapP, 'سرعت پردازش'],
       VCI: [PLAN_TOOL_KEYS.speech, 'کلامی'],
       PRI: [PLAN_TOOL_KEYS.dcdq, 'دیداری-حرکتی']
@@ -523,7 +523,7 @@ function applyProfileRules(args: {
       const m = map[k];
       if (!m || seen.has(m[0])) continue;
       seen.add(m[0]);
-      builder.add(m[0], 'recommended', `گام ۵ پروفایل شخصی: ضعف ${m[1]} با هوش‌بهر کل سالم — چک‌لیست همان حوزه (قاعدهٔ ۱۲).`, 'r12');
+      builder.add(m[0], 'recommended', `گام ۵ پروفایل شخصی: ضعف ${m[1]} با هوش‌بهر کل سالم — چک‌لیست همان حوزه (قاعده ۱۲).`, 'r12');
       builder.domains.add(domainOfKey[k] ?? 'attention');
     }
   }
@@ -538,10 +538,10 @@ function applyProfileRules(args: {
       facts.vci !== null && facts.pri !== null && facts.wmi !== null && facts.psi !== null &&
       [facts.vci, facts.pri, facts.wmi, facts.psi].every((v) => v >= 90 && v <= T.NORMAL_INDEX_MAX) &&
       (facts.indexScatter ?? 0) <= T.SCATTER_SEVERE - 1 && !facts.acid && !facts.cad && builder.items.size === 0) {
-    builder.notes.push('نیم‌رخ هم‌نواز در بازهٔ متوسط — باتری پایهٔ سبک و پایان زودهنگام مسیر شناسایی (قاعدهٔ ۱۳).');
+    builder.notes.push('نیم‌رخ هم‌نواز در بازه متوسط — باتری پایه سبک و پایان زودهنگام مسیر شناسایی (قاعده ۱۳).');
   }
   if ((facts.indexScatter ?? 0) >= T.SCATTER_SEVERE && !facts.acid && !facts.cad && builder.items.size === 0) {
-    builder.notes.push(`پراکندگی بین‌شاخصی ${faNum(facts.indexScatter ?? 0)} (≥۲۳) بدون الگوی معنادار — ابتدا اعتبار اجرای آزمون بازبینی شود؛ تفسیر به سطح شاخص‌ها منتقل می‌شود (قاعدهٔ ۱۴).`);
+    builder.notes.push(`پراکندگی بین‌شاخصی ${faNum(facts.indexScatter ?? 0)} (≥۲۳) بدون الگوی معنادار — ابتدا اعتبار اجرای آزمون بازبینی شود؛ تفسیر به سطح شاخص‌ها منتقل می‌شود (قاعده ۱۴).`);
   }
 
   void band;
@@ -579,19 +579,19 @@ function buildBasis(args: {
     ? `نیم‌رخ وکسلر: FSIQ ${faNum(facts.fsiq)}${args.band ? ` — ${bandLabelFa(args.band)}` : ''}`
     : 'نیم‌رخ وکسلر: ثبت‌نشده');
   parts.push(anam.signals.size > 0
-    ? `شرح‌حال ساخت‌یافته: ${faNum(anam.signals.size)} نشانهٔ ثبت‌شده`
-    : (anam.text.length > 0 ? 'شرح‌حال: نسخهٔ قدیمی (بدون سیگنال ساخت‌یافته)' : 'شرح‌حال نسخهٔ ۳: ثبت‌نشده'));
+    ? `شرح‌حال ساخت‌یافته: ${faNum(anam.signals.size)} نشانه ثبت‌شده`
+    : (anam.text.length > 0 ? 'شرح‌حال: نسخه قدیمی (بدون سیگنال ساخت‌یافته)' : 'شرح‌حال نسخه ۳: ثبت‌نشده'));
   parts.push(`انطباق روزمره: ${ADAPT_FA[adapt.level]}`);
   const domainFa = [...domains].map((d) => DOMAIN_FA[d] ?? d);
-  parts.push(domainFa.length ? `حوزه‌های درگیر: ${domainFa.join('، ')}` : 'حوزهٔ درگیر مشخص نشده');
+  parts.push(domainFa.length ? `حوزه‌های درگیر: ${domainFa.join('، ')}` : 'حوزه درگیر مشخص نشده');
   parts.push(`پلن پیشنهادی: ${planType}`);
   return [...parts, ...notes].join(' — ');
 }
 
 function bandLabelFa(band: WechslerFsiqBand): string {
   const map: Partial<Record<WechslerFsiqBand, string>> = {
-    ID: 'بازهٔ ناتوانی هوشی',
-    BIF: 'بازهٔ مرزی/دیرآموزی (۷۰–۸۴)',
+    ID: 'بازه ناتوانی هوشی',
+    BIF: 'بازه مرزی/دیرآموزی (۷۰–۸۴)',
     LOW_BORDER: 'مرز پایین (۸۵–۸۹)',
     AVERAGE: 'متوسط',
     HIGH_AVERAGE: 'بالاتر از متوسط',

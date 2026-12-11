@@ -39,7 +39,7 @@ describe('tutorial-steps — شمارش و یکتایی', () => {
     expect(allTutorialSteps()).toHaveLength(31);
   });
 
-  it('شناسهٔ گام‌ها در کل سه نقش یکتاست و stepsForRole همان آرایهٔ نقش را می‌دهد', () => {
+  it('شناسه گام‌ها در کل سه نقش یکتاست و stepsForRole همان آرایه نقش را می‌دهد', () => {
     const ids = allTutorialSteps().map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(stepsForRole('manager')).toBe(MANAGER_STEPS);
@@ -66,7 +66,7 @@ describe('tutorial-steps — سلامت محتوای فارسی و مسیر', ()
   });
 });
 
-describe('tutorial-steps — یکپارچگی با app.js واقعی و قاعدهٔ «هرگز مسیر قفل نشود»', () => {
+describe('tutorial-steps — یکپارچگی با app.js واقعی و قاعده «هرگز مسیر قفل نشود»', () => {
   it('هر مسیر گام در سورس واقعی app.js ثبت شده است (NAV یا register)', () => {
     for (const s of allTutorialSteps()) {
       expect(APP_JS.includes(`'${s.path}'`), `مسیر ${s.path} گام ${s.id} در app.js نیست`).toBe(true);
@@ -107,7 +107,7 @@ describe('tutorial-steps — قالب نقش‌محور (خوش‌آمد/پای�
     expect(allText).not.toContain('#/health-panel');
   });
 
-  it('منشی سه‌گانهٔ روزمره (نوبت/تابلوی امروز/لیست انتظار) را دارد', () => {
+  it('منشی سه‌گانه روزمره (نوبت/تابلوی امروز/لیست انتظار) را دارد', () => {
     const paths = SECRETARY_STEPS.map((s) => s.path);
     expect(paths).toContain('#/appointments');
     expect(paths).toContain('#/working-day');

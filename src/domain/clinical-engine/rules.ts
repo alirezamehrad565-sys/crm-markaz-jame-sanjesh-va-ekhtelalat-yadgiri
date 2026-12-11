@@ -31,7 +31,7 @@ export const RULES: RuleSet[] = [
     evidence: [
       { kind: 'probe', toolKey: 'ce-probe-read-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب خواندن، سرعت یا دقت پایین‌تر از انتظار پایه بود.' },
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی خواندن، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانهٔ محوری خواندن گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری خواندن گزارش شده است.' }
     ],
     consensus: { parent: 'ce-sld-read-v1', teacher: 'ce-sld-read-v1' },
     criteriaMap: [
@@ -43,7 +43,7 @@ export const RULES: RuleSet[] = [
       { criterionId: 'sld.d', toolKey: 'ce-sld-read-v1', itemRefs: ['rD1'], passScore: 2 }
     ],
     differentials: [
-      { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم است، شکاف در پایه‌های مشخص و سابقهٔ جابه‌جایی/غیبت دارد → فقر فرصت آموزشی را بررسی کنید.' },
+      { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم است، شکاف در پایه‌های مشخص و سابقه جابه‌جایی/غیبت دارد → فقر فرصت آموزشی را بررسی کنید.' },
       { targetKey: 'dysgraphia', fa: 'اگر خطای املای آوایی با WCPM پایین همراه است، خواندن و نوشتن با هم ارزیابی شوند.' }
     ],
     nextInstrument: ['ce-probe-read-v1', 'ce-sld-read-v1']
@@ -54,7 +54,7 @@ export const RULES: RuleSet[] = [
     evidence: [
       { kind: 'probe', toolKey: 'ce-probe-write-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب نوشتن، خطای دیکته یا روانی نوشتن پایین‌تر از انتظار پایه بود.' },
       { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی نوشتن، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانهٔ محوری نوشتن گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری نوشتن گزارش شده است.' }
     ],
     consensus: { parent: 'ce-sld-wri-v1', teacher: 'ce-sld-wri-v1' },
     criteriaMap: [
@@ -67,7 +67,7 @@ export const RULES: RuleSet[] = [
     ],
     differentials: [
       { targetKey: 'motor_coordination', fa: 'اگر دکمه/قیچی/توپ هم مشکل دارند → DCDQ بگیرید؛ مشکل ممکن است حرکتی باشد نه صرفاً نوشتاری.' },
-      { targetKey: 'dyslexia', fa: 'خطای دیکتهٔ آوایی + WCPM پایین → نارساخوانی همراه را بررسی کنید.' }
+      { targetKey: 'dyslexia', fa: 'خطای دیکته آوایی + WCPM پایین → نارساخوانی همراه را بررسی کنید.' }
     ],
     nextInstrument: ['ce-probe-write-v1', 'ce-sld-wri-v1']
   },
@@ -75,9 +75,9 @@ export const RULES: RuleSet[] = [
     targetKey: 'dyscalculia',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'probe', toolKey: 'ce-probe-calc-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب حساب، سلیقه یا مقایسهٔ مقدار پایین‌تر از انتظار پایه بود.' },
+      { kind: 'probe', toolKey: 'ce-probe-calc-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب حساب، سلیقه یا مقایسه مقدار پایین‌تر از انتظار پایه بود.' },
       { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی ریاضی، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانهٔ محوری ریاضی گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری ریاضی گزارش شده است.' }
     ],
     consensus: { parent: 'ce-sld-calc-v1', teacher: 'ce-sld-calc-v1' },
     criteriaMap: [
@@ -98,10 +98,10 @@ export const RULES: RuleSet[] = [
     targetKey: 'adhd',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'ia', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ کم‌توجهی در فرم والد بالای حد انتظار است.' },
-      { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'hi', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ بیش‌فعالی/تکانشگری در فرم والد بالای حد انتظار است.' },
-      { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'ia', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ کم‌توجهی در فرم معلم بالای حد انتظار است.' },
-      { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'hi', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ بیش‌فعالی/تکانشگری در فرم معلم بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'ia', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کم‌توجهی در فرم والد بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'hi', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره بیش‌فعالی/تکانشگری در فرم والد بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'ia', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کم‌توجهی در فرم معلم بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'hi', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره بیش‌فعالی/تکانشگری در فرم معلم بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'hyper', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس بیش‌فعالی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'hyper', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس بیش‌فعالی SDQ معلم قابل توجه است.' }
     ],
@@ -116,8 +116,8 @@ export const RULES: RuleSet[] = [
     ],
     differentials: [
       { targetKey: 'odd', fa: 'اگر نافرمانی بر تکانشگری غالب است → چک‌لیست ODD بگیرید و تفکیک کنید.' },
-      { targetKey: 'working_memory', fa: 'اگر فقط دستورهای چندمرحله‌ای ناقص می‌ماند ولی کار کوتاه را کامل می‌کند → حافظهٔ کاری را بررسی کنید.' },
-      { targetKey: 'anxiety', fa: 'اگر بی‌دقتی با نگرانی فراوان و نشانهٔ جسمانی همراه است → SCARED بگیرید.' }
+      { targetKey: 'working_memory', fa: 'اگر فقط دستورهای چندمرحله‌ای ناقص می‌ماند ولی کار کوتاه را کامل می‌کند → حافظه کاری را بررسی کنید.' },
+      { targetKey: 'anxiety', fa: 'اگر بی‌دقتی با نگرانی فراوان و نشانه جسمانی همراه است → SCARED بگیرید.' }
     ],
     nextInstrument: ['ce-snap-iv-t-v1', 'ce-snap-iv-p-v1']
   },
@@ -127,7 +127,7 @@ export const RULES: RuleSet[] = [
     evidence: [
       { kind: 'instrument', toolKey: 'ce-asd-criteria-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نشانه‌های محوری ارتباط اجتماعی بالا گزارش شده است.' },
       { kind: 'instrument', toolKey: 'ce-asd-criteria-v1', subscaleId: 'critb', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'الگوهای تکراری/حسی بالا گزارش شده است.' },
-      { kind: 'instrument', toolKey: 'ce-asd-criteria-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانهٔ اجتماعی گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-asd-criteria-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه اجتماعی گزارش شده است.' }
     ],
     consensus: { parent: 'ce-asd-criteria-v1', teacher: 'ce-asd-criteria-v1' },
     criteriaMap: [
@@ -141,7 +141,7 @@ export const RULES: RuleSet[] = [
     ],
     differentials: [
       { targetKey: 'speech_language', fa: 'اگر فقط فهم/بیان زبان دشوار است و الگوی تکراری/حسی ندارد → چک‌لیست زبان بگیرید.' },
-      { targetKey: 'anxiety', fa: 'اگر اجتناب اجتماعی فقط در جمع‌های جدید است و رابطهٔ صمیمی سالم دارد → اضطراب اجتماعی را بررسی کنید.' }
+      { targetKey: 'anxiety', fa: 'اگر اجتناب اجتماعی فقط در جمع‌های جدید است و رابطه صمیمی سالم دارد → اضطراب اجتماعی را بررسی کنید.' }
     ],
     nextInstrument: ['ce-asd-criteria-v1']
   },
@@ -170,11 +170,11 @@ export const RULES: RuleSet[] = [
     targetKey: 'anxiety',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'instrument', toolKey: 'ce-scared-p-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ کل SCARED بالای مرز ۲۵ است.' },
+      { kind: 'instrument', toolKey: 'ce-scared-p-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل SCARED بالای مرز ۲۵ است.' },
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ معلم قابل توجه است.' },
-      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانهٔ جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانه جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
     ],
     consensus: { parent: 'ce-scared-p-v1', teacher: 'ce-sdq-t-v1' },
     criteriaMap: [
@@ -192,8 +192,8 @@ export const RULES: RuleSet[] = [
     targetKey: 'motor_coordination',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'instrument', toolKey: 'ce-dcdq-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمرهٔ کل DCDQ پایین‌تر از مرزِ گروه سنی است.' },
-      { kind: 'instrument', toolKey: 'ce-dcdq-v1', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'نمرهٔ کل DCDQ بسته به سن در بازهٔ مرزی است — با مرزِ گروه سنی مقایسه شود.' }
+      { kind: 'instrument', toolKey: 'ce-dcdq-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل DCDQ پایین‌تر از مرزِ گروه سنی است.' },
+      { kind: 'instrument', toolKey: 'ce-dcdq-v1', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'نمره کل DCDQ بسته به سن در بازه مرزی است — با مرزِ گروه سنی مقایسه شود.' }
     ],
     consensus: undefined,
     criteriaMap: [
@@ -211,7 +211,7 @@ export const RULES: RuleSet[] = [
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'instrument', toolKey: 'ce-odd-criteria-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'الگوی مقابله‌گری بالای حد انتظار گزارش شده است.' },
-      { kind: 'instrument', toolKey: 'ce-odd-criteria-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند ملاک مقابله‌گری با نمرهٔ کامل گزارش شده است.' },
+      { kind: 'instrument', toolKey: 'ce-odd-criteria-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند ملاک مقابله‌گری با نمره کامل گزارش شده است.' },
       { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'odd', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'زیرمقیاس نافرمانی SNAP-IV والد بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'cond', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس رفتاری SDQ والد قابل توجه است.' }
     ],
@@ -255,7 +255,7 @@ export const RULES: RuleSet[] = [
     targetKey: 'slow_learner',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدودهٔ مرزی (۷۰ تا ۸۵) است.' },
+      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدوده مرزی (۷۰ تا ۸۵) است.' },
       { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'افت تحصیلی تدریجی همه‌درسی در شرح حال ثبت شده است.' }
     ],
     consensus: undefined,
@@ -266,7 +266,7 @@ export const RULES: RuleSet[] = [
     ],
     differentials: [
       { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم و شکاف پایه‌ای است → فقر فرصت؛ وکسلر فرق اصلی را می‌گوید.' },
-      { targetKey: 'working_memory', fa: 'اگر فقط بار پردازش مشکل دارد و استدلال خوب است → حافظهٔ کاری.' }
+      { targetKey: 'working_memory', fa: 'اگر فقط بار پردازش مشکل دارد و استدلال خوب است → حافظه کاری.' }
     ],
     nextInstrument: ['ce-anamnesis-v3']
   }

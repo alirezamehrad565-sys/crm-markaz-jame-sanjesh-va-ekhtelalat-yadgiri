@@ -37,7 +37,7 @@ describe('surveyTrendSlices — قرارداد برش‌ها', () => {
   });
 });
 
-describe('classifySurveyNote — تم‌ها و نشانهٔ منفی', () => {
+describe('classifySurveyNote — تم‌ها و نشانه منفی', () => {
   it('نوبت/ساعت/تأخیر → تم نوبت‌دهی + منفی', () => {
     const c = classifySurveyNote('لطفاً ساعت نوبت‌ها را جمع‌تر کنید — تأخیر زیاد بود');
     expect(c.themes).toEqual(['scheduling']);
@@ -53,7 +53,7 @@ describe('classifySurveyNote — تم‌ها و نشانهٔ منفی', () => {
     expect(classifySurveyNote(null)).toEqual({ themes: [], negative: false });
     expect(classifySurveyNote('   ')).toEqual({ themes: [], negative: false });
   });
-  it('همهٔ تم‌های تعریف‌شده برچسب یکتا دارند', () => {
+  it('همه تم‌های تعریف‌شده برچسب یکتا دارند', () => {
     const labels = SURVEY_NOTE_THEMES.map((t) => t.label);
     expect(new Set(labels).size).toBe(SURVEY_NOTE_THEMES.length);
   });
@@ -85,7 +85,7 @@ describe('buildSurveyInsights — ریاضی تابلو', () => {
     expect(ins.previous.nps_index).toBe(-100);
   });
 
-  it('تفکیک فرم + کارنامهٔ درمانگران + معلق/مهلت‌گذشته', () => {
+  it('تفکیک فرم + کارنامه درمانگران + معلق/مهلت‌گذشته', () => {
     const ins = buildSurveyInsights(rows, { days: 30, now: NOW });
     expect(ins.by_kind.discharge.sent).toBe(3);
     expect(ins.by_kind.discharge.filled).toBe(2);
@@ -120,7 +120,7 @@ describe('buildSurveyInsights — ریاضی تابلو', () => {
     expect(ins.trend[0].center_avg).toBeNull();
   });
 
-  it('پنجرهٔ ۷روزه: b بیرون می‌ماند و قبلی خالی می‌شود', () => {
+  it('پنجره ۷روزه: b بیرون می‌ماند و قبلی خالی می‌شود', () => {
     const ins = buildSurveyInsights(rows, { days: 7, now: NOW });
     expect(ins.previous.sent).toBe(0);
     expect(ins.previous.response_rate).toBeNull();
@@ -172,7 +172,7 @@ describe('buildSurveyStructuredInsight — فرم چندحیطه‌ای با ز�
     expect(ins.level_label).toBe('بالا');
   });
 
-  it('گویه‌های نشانه‌دار: متن گویه + برچسب پاسخ همان که خانواده دیده (بله / برچسب نمرهٔ مقیاس)', () => {
+  it('گویه‌های نشانه‌دار: متن گویه + برچسب پاسخ همان که خانواده دیده (بله / برچسب نمره مقیاس)', () => {
     const ins = buildSurveyStructuredInsight(SURVEY_FIELDS, SURVEY_VALUES, SURVEY_SUBS)!;
     expect(ins.flagged.map((f) => f.key)).toEqual(['t1', 't2', 'o1', 'v1']);
     expect(ins.flagged[0]).toEqual({ key: 't1', question: 'گویه لمس یک', answer: 'بله' });
@@ -195,11 +195,11 @@ describe('buildSurveyStructuredInsight — فرم بدون گروه', () => {
     { key: 'a', label: 'گویه یک', type: 'single', scoredOptions: YES_NO },
     { key: 'b', label: 'گویه دو', type: 'single', scoredOptions: YES_NO }
   ];
-  it('بدون زیرمقیاس و سربرگ → تک‌حیطهٔ «همهٔ آیتم‌ها» با همان ریاضی', () => {
+  it('بدون زیرمقیاس و سربرگ → تک‌حیطه «همه آیتم‌ها» با همان ریاضی', () => {
     const ins = buildSurveyStructuredInsight(fields, { a: 0, b: 0 })!;
     expect(ins.grouped_by).toBe('none');
     expect(ins.domains).toHaveLength(1);
-    expect(ins.domains[0].name).toBe('همهٔ آیتم‌ها');
+    expect(ins.domains[0].name).toBe('همه آیتم‌ها');
     expect(ins.domains[0]).toMatchObject({ items: 2, answered: 2, concerning: 2, concern_pct: 100 });
     expect(ins.concern_pct).toBe(100);
     expect(ins.level).toBe('high');
@@ -227,26 +227,26 @@ describe('buildSurveyStructuredInsight — فرم بدون گروه', () => {
 });
 
 describe('applySurveyStructuredAnalysis — الحاق بدون شکستن مسیر قدیمی', () => {
-  it('maxScore صفر («نمرهٔ کل: ۰ از ۰») → تفسیر جایگزین می‌شود', () => {
-    const legacy = { score: 0, band: null, answered: 7, total: 7, maxScore: 0, subscaleScores: [], interpretation: 'نمرهٔ کل: ۰ از ۰' };
+  it('maxScore صفر («نمره کل: ۰ از ۰») → تفسیر جایگزین می‌شود', () => {
+    const legacy = { score: 0, band: null, answered: 7, total: 7, maxScore: 0, subscaleScores: [], interpretation: 'نمره کل: ۰ از ۰' };
     const ins = buildSurveyStructuredInsight(SURVEY_FIELDS, SURVEY_VALUES, SURVEY_SUBS)!;
     const merged = applySurveyStructuredAnalysis(legacy, ins);
     expect(merged.survey).toBe(ins);
     expect(merged.interpretation).toBe(ins.interpretation);
-    expect(merged.interpretation).not.toContain('نمرهٔ کل');
+    expect(merged.interpretation).not.toContain('نمره کل');
   });
   it('maxScore>0 → پاراگراف توصیفی به انتهای تفسیر موجود اضافه می‌شود (extend نه break)', () => {
-    const legacy = { score: 2, band: null, answered: 2, total: 2, maxScore: 2, subscaleScores: [], interpretation: 'نمرهٔ کل: ۲ از ۲' };
+    const legacy = { score: 2, band: null, answered: 2, total: 2, maxScore: 2, subscaleScores: [], interpretation: 'نمره کل: ۲ از ۲' };
     const ins = buildSurveyStructuredInsight(
       [{ key: 'a', label: 'گویه یک', type: 'single', scoredOptions: YES_NO }, { key: 'b', label: 'گویه دو', type: 'single', scoredOptions: YES_NO }],
       { a: 1, b: 0 }
     )!;
     const merged = applySurveyStructuredAnalysis(legacy, ins);
-    expect(merged.interpretation?.startsWith('نمرهٔ کل: ۲ از ۲')).toBe(true);
+    expect(merged.interpretation?.startsWith('نمره کل: ۲ از ۲')).toBe(true);
     expect(merged.interpretation).toContain('بدون هنجار روان‌سنجی');
     expect(merged.survey).toBe(ins);
   });
-  it('خلاصهٔ تک‌خطی فهرست‌ها: کوتاه، توصیفی و با شمار نشانه‌ها', () => {
+  it('خلاصه تک‌خطی فهرست‌ها: کوتاه، توصیفی و با شمار نشانه‌ها', () => {
     const ins = buildSurveyStructuredInsight(SURVEY_FIELDS, SURVEY_VALUES, SURVEY_SUBS)!;
     const s = surveyStructuredSummaryFa(ins);
     expect(Array.from(s).length).toBeLessThanOrEqual(300);

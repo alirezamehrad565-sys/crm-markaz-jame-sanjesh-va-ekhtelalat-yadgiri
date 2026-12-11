@@ -251,7 +251,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
 
         const refs: Array<[string, string, number]> = [
           ['نوبت', `SELECT COUNT(*) AS cnt FROM appointments WHERE staff_id = ?`, 1],
-          ['بازهٔ کاری', `SELECT COUNT(*) AS cnt FROM working_hours WHERE staff_id = ?`, 1],
+          ['بازه کاری', `SELECT COUNT(*) AS cnt FROM working_hours WHERE staff_id = ?`, 1],
           ['حضور همکار', `SELECT COUNT(*) AS cnt FROM staff_attendance WHERE staff_id = ?`, 1],
           ['مسئول پرونده', `SELECT COUNT(*) AS cnt FROM students WHERE owner_staff_id = ?`, 1],
           ['کار روزانه', `SELECT COUNT(*) AS cnt FROM todos WHERE assigner_id = ? OR assignee_id = ?`, 2],
@@ -266,7 +266,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
         for (const [label, sql, paramCount] of refs) {
           const hit = await tx.queryOne<{ cnt: number }>(sql, Array(paramCount).fill(id));
           if ((hit?.cnt ?? 0) > 0) {
-            throw new ConflictError(`«${row.full_name}» سابقهٔ ${label} دارد و حذف نمی‌شود — از «غیرفعال‌سازی» استفاده کنید`);
+            throw new ConflictError(`«${row.full_name}» سابقه ${label} دارد و حذف نمی‌شود — از «غیرفعال‌سازی» استفاده کنید`);
           }
         }
 

@@ -7,7 +7,7 @@ import { resolveWorkshopLanding } from '../../public/assets/js/profile/landing.j
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-describe('landing — خانهٔ تازهٔ پیگیری‌ها و اطلاعات پایه (۱.۲۷.۶۶)', () => {
+describe('landing — خانه تازه پیگیری‌ها و اطلاعات پایه (۱.۲۷.۶۶)', () => {
   const clinical = { canSeeClinical: true, canSeeGames: true };
   it('۱) ?section=followups → کشوی پیگیری‌ها؛ ?section=info → پنل نوار بالا (فرود بی‌پارامتر دست‌نخورده)', () => {
     expect(resolveWorkshopLanding({ ...clinical, query: { section: 'followups' } })).toMatchObject({ drawer: 'followups' });
@@ -57,7 +57,7 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   });
 });
 
-describe('۱.۲۷.۶۷ (sdt145) — ردیف فشردهٔ «همه‌چیز» نوار بالا + بلور یکدست', () => {
+describe('۱.۲۷.۶۷ (sdt145) — ردیف فشرده «همه‌چیز» نوار بالا + بلور یکدست', () => {
   const view = read('public/assets/js/views/student-profile.js');
   const css = read('public/assets/css/views.css');
   const comp = read('public/assets/css/components.css');

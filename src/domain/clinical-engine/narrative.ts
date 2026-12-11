@@ -9,7 +9,7 @@ const CERTAINTY_WORDS = ['قطعاً', 'بلاشک', 'حتماً تشخیص', '�
 
 export function assertPlainTone(text: string): void {
   for (const w of CERTAINTY_WORDS) {
-    if (text.includes(w)) throw new Error(`لحن ساده: واژهٔ ممنوع «${w}» در متن خروجی`);
+    if (text.includes(w)) throw new Error(`لحن ساده: واژه ممنوع «${w}» در متن خروجی`);
   }
 }
 
@@ -37,7 +37,7 @@ function sawOf(h: RankedHypothesis): string {
       shortLine(`در جدول ملاک‌ها: ${faNum(counts.met)} ملاک برآورده، ${faNum(counts.partial)} ناقص از مجموع ملاک‌های DSM.`)
     );
   }
-  if (parts.length === 0) parts.push('شواهد کمی ثبت شده است — برای قوی‌شدن فرضیه دادهٔ بیشتری لازم است.');
+  if (parts.length === 0) parts.push('شواهد کمی ثبت شده است — برای قوی‌شدن فرضیه داده بیشتری لازم است.');
   return parts.join(' ');
 }
 
@@ -49,7 +49,7 @@ function meansOf(h: RankedHypothesis): string {
 function nextOf(h: RankedHypothesis): string {
   const target = targetOf(h.targetKey);
   const gap = h.missingFa.length > 0 ? ` ${h.missingFa[0]}` : '';
-  return shortLine(target ? `${target.texts.next}${gap}` : `${h.missingFa[0] ?? 'دادهٔ بیشتری جمع کنید.'}`);
+  return shortLine(target ? `${target.texts.next}${gap}` : `${h.missingFa[0] ?? 'داده بیشتری جمع کنید.'}`);
 }
 
 export function narrativeOfHypothesis(h: RankedHypothesis): HypothesisNarrative {
@@ -68,10 +68,10 @@ export function narrativeOf(result: InferenceOutput): FullNarrative {
 
   const lines: string[] = [];
   if (top) {
-    lines.push(`فرضیهٔ برتر: ${result.ranked[0].targetTitle} (اطمینان ${result.ranked[0].confidence})`, '');
+    lines.push(`فرضیه برتر: ${result.ranked[0].targetTitle} (اطمینان ${result.ranked[0].confidence})`, '');
     lines.push('چه دیدیم:', top.saw, '', 'یعنی چه:', top.means, '', 'گام بعدی:', top.next);
   } else {
-    lines.push('هنوز فرضیهٔ روشنی ساخته نشده است.', 'گام بعدی:', result.nextActions[0] ?? 'دادهٔ بیشتری جمع کنید.');
+    lines.push('هنوز فرضیه روشنی ساخته نشده است.', 'گام بعدی:', result.nextActions[0] ?? 'داده بیشتری جمع کنید.');
   }
   if (result.discrepancies.length > 0) {
     lines.push('', 'نیاز به بررسی:', ...result.discrepancies.slice(0, 2).map(shortLine));

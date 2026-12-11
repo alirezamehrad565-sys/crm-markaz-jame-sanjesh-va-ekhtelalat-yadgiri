@@ -22,8 +22,8 @@
   var MAX_ATTEMPTS = 1000;
   var PAUSE_LONG_MS = 4000;
 
-  /* موج ۱.۲۷.۱۷۱ — ثابت‌های فشردهٔ قاب کوتاه (ارتفاع بورد < ۴۸۰px): رفع ممیزی
-     هندسهٔ قاب کوتاه؛ رفعِ CSS-محض سطوح متراکم را به همپوشانی نقطه‌ها می‌کشید
+  /* موج ۱.۲۷.۱۷۱ — ثابت‌های فشرده قاب کوتاه (ارتفاع بورد < ۴۸۰px): رفع ممیزی
+     هندسه قاب کوتاه؛ رفعِ CSS-محض سطوح متراکم را به همپوشانی نقطه‌ها می‌کشید
      (لنداسکیپ ۳۷۵×۳۹۰: usable ۲۴۳×۱۴۰ → sepMax ۴۴٫۳ < جداکی ۶۰). با این ثابت‌ها
      لنداسکیپ usable ۲۷۵×۲۱۲ → sepMax ۵۸ ≥ ۴۶ ✓ و پرتره usable ۲۴۳×۲۹۹ → ۶۴٫۸ ≥ ۶۰ ✓. */
   var DOT_SIZE_SHORT = 52;
@@ -87,12 +87,12 @@
     { title: "مسیر دوصدا", kind: "mixed8", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، ۳، ج، ۴، د.", dense: false },
     { title: "مسیر بلند", kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن.", dense: false },
     { title: "مسیر پرپیچ", kind: "mixed15", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «۸».", dense: true },
-    { title: "نقشهٔ قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
+    { title: "نقشه قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
   ];
 
   /* موج ۱.۲۷.۱۷۱ — پرچم اعتبار رکورد: passed دیگر بی‌اطلاع نیست (عین یافت موج ۱۷۰
      جفت‌یابی). خطای ≥ سقفِ نیمی از گام‌ها = لمس تصادفی و رکورد ناعتمد؛ کلید و
-     دامنهٔ ۰/۱ قرارداد arcade-schema دست‌نخورده می‌ماند و هر چهار پین موجود
+     دامنه ۰/۱ قرارداد arcade-schema دست‌نخورده می‌ماند و هر چهار پین موجود
      (f(0,20)=1، f(0,10)=1، f(3,8)=1، f(7,15)=1) پابرجاست. */
   function passedOf(wrong, steps) {
     return wrong <= Math.ceil(steps / 2) ? 1 : 0;
@@ -272,7 +272,7 @@
     }
     var sr = document.createElement("p");
     sr.className = "play-sr";
-    sr.textContent = "مرحلهٔ " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    sr.textContent = "مرحله " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -374,7 +374,7 @@
       dot.style.fontSize = (session.dotSize >= DOT_SIZE ? 30 : 24) + "px";
       dot.setAttribute("role", "button");
       dot.setAttribute("tabindex", "0");
-      dot.setAttribute("aria-label", "نقطهٔ " + session.labels[i]);
+      dot.setAttribute("aria-label", "نقطه " + session.labels[i]);
       dot.textContent = session.labels[i];
       placeDot(dot, i, width, height);
       dot.addEventListener("click", onDotEvent);
@@ -495,7 +495,7 @@
     var step = Math.min(session.expected + 1, total);
     els.levelBadge.textContent = session.practice ?
       PRACTICE_TITLE :
-      "مرحلهٔ " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
+      "مرحله " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
     els.stepBadge.textContent =
       "گام " + faNum(step) + " از " + faNum(total);
   }
@@ -509,7 +509,7 @@
     if (practice !== null) {
       practicePlayed = true;
     }
-    /* موج ۱.۲۷.۱۷۱ — قاب کوتاه: نقطهٔ کوچک‌تر و جداکی متراکم‌تر با پد لبهٔ کمتر
+    /* موج ۱.۲۷.۱۷۱ — قاب کوتاه: نقطه کوچک‌تر و جداکی متراکم‌تر با پد لبه کمتر
        تا چیدمان در لنداسکیپ ۳۷۵×۳۹۰ بدون همپوشانی جا شود (جدول ممیزی F2-④). */
     var shortFrame = height > 0 && height < SHORT_FRAME_MAX;
     session.edgePad = shortFrame ? EDGE_PAD_SHORT : EDGE_PAD_EXTRA;
@@ -519,7 +519,7 @@
     session.dotSize = shortFrame ?
       (level.dense ? DOT_SIZE_DENSE_SHORT : DOT_SIZE_SHORT) :
       (level.dense ? DOT_SIZE_DENSE : DOT_SIZE);
-    /* موج ۱.۲۷.۱۷۱ — ستارهٔ ۳ در سطوح متراکم با آستانهٔ مکث نرم‌تر: ۱۹ گذار
+    /* موج ۱.۲۷.۱۷۱ — ستاره ۳ در سطوح متراکم با آستانه مکث نرم‌تر: ۱۹ گذار
        متوالی زیر ۴ ثانیه برای ۶-۷ ساله تقریباً دست‌نیافتنی بود (ممیزی F7).
        پین‌های آزمون به مقدار عددی وابسته نیستند. */
     session.pauseMs = level.dense ? 6000 : PAUSE_LONG_MS;
@@ -552,7 +552,7 @@
     session.locked = true;
     if (session.practice) {
       els.levelStars.innerHTML = "";
-      els.nextBtn.textContent = "شروع مرحلهٔ اول";
+      els.nextBtn.textContent = "شروع مرحله اول";
       els.donePanel.hidden = false;
       return;
     }
@@ -571,7 +571,7 @@
     if (session.level + 1 >= LEVELS.length) {
       els.nextBtn.textContent = "پایان";
     } else {
-      els.nextBtn.textContent = "مرحلهٔ بعد";
+      els.nextBtn.textContent = "مرحله بعد";
     }
     els.donePanel.hidden = false;
   }
@@ -627,8 +627,8 @@
   });
 
   /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): سطحِ در جریان با پنهان‌شدن برگه بی‌ثبات
-     می‌شود — بدون گزارش پل؛ سطح‌های کامل‌شدهٔ همان دست با ستاره‌هایشان در progress مانده‌اند
-     و «شروع» از همان‌جا ادامه می‌دهد. الگوی چالش ده‌ثانیهٔ ۱۷۴. */
+     می‌شود — بدون گزارش پل؛ سطح‌های کامل‌شده همان دست با ستاره‌هایشان در progress مانده‌اند
+     و «شروع» از همان‌جا ادامه می‌دهد. الگوی چالش ده‌ثانیه ۱۷۴. */
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && !session.locked && session.labels.length) {
       session.locked = true;
@@ -637,7 +637,7 @@
     }
   });
 
-  /* موج ۱.۲۷.۱۷۱ — نقشهٔ شروع پس از اتمام کامل: گرهٔ آخر «done» نه «current» (ممیزی F6). */
+  /* موج ۱.۲۷.۱۷۱ — نقشه شروع پس از اتمام کامل: گره آخر «done» نه «current» (ممیزی F6). */
   renderMap(
     els.mapOpen,
     loadProgress(),

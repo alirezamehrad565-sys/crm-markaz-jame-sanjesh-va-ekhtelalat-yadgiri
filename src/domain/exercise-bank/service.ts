@@ -471,7 +471,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     if (raw === undefined || raw === null || String(raw).trim() === '') return null;
     const coId = String(raw).trim();
     if (coId === creatorId) {
-      throw new ValidationError('هم‌ساز نمی‌تواند همان سازندهٔ اصلی تمرین باشد');
+      throw new ValidationError('هم‌ساز نمی‌تواند همان سازنده اصلی تمرین باشد');
     }
     const staffRow = await db.queryOne<{ id: string }>(
       `SELECT id FROM staff WHERE id = ? AND active = 1`,
@@ -987,7 +987,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     async reassign(id: string, input: ReassignExerciseInput, actor: AuthContext): Promise<ReassignExerciseResult> {
       assertStaffRole(actor);
       if (actor.role !== 'manager') {
-        throw new ForbiddenError('تغییر سازندهٔ تمرین فقط توسط مدیر مجاز است');
+        throw new ForbiddenError('تغییر سازنده تمرین فقط توسط مدیر مجاز است');
       }
       const row = await requireExerciseRow(id);
 
@@ -1283,7 +1283,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     async updatePackage(id: string, input: UpdatePackageInput, actor: AuthContext): Promise<ExercisePackageRecord> {
       assertStaffRole(actor);
       const row = await db.queryOne<PackageDbRow>(`SELECT * FROM exercise_packages WHERE id = ? AND deleted_at IS NULL`, [id]);
-      if (!row) throw new NotFoundError('بستهٔ تمرینی');
+      if (!row) throw new NotFoundError('بسته تمرینی');
 
       if (input.exerciseIds) {
         const uniqueIds = [...new Set(input.exerciseIds)];
@@ -1343,7 +1343,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     async softDeletePackage(id: string, actor: AuthContext): Promise<void> {
       assertStaffRole(actor);
       const row = await db.queryOne<{ id: string }>(`SELECT id FROM exercise_packages WHERE id = ? AND deleted_at IS NULL`, [id]);
-      if (!row) throw new NotFoundError('بستهٔ تمرینی');
+      if (!row) throw new NotFoundError('بسته تمرینی');
       const at = now().toISOString();
       await db.transaction(async (tx) => {
         await tx.execute(`UPDATE exercise_packages SET deleted_at = ?, updated_at = datetime('now') WHERE id = ?`, [at, id]);
@@ -1465,8 +1465,8 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           `SELECT * FROM exercise_packages WHERE id = ? AND deleted_at IS NULL`,
           [input.packageId]
         );
-        if (!pkg) throw new NotFoundError('بستهٔ تمرینی');
-        if (pkg.published !== 1) throw new ConflictError('بستهٔ تمرینی منتشرشده نیست — ابتدا آن را منتشر کنید');
+        if (!pkg) throw new NotFoundError('بسته تمرینی');
+        if (pkg.published !== 1) throw new ConflictError('بسته تمرینی منتشرشده نیست — ابتدا آن را منتشر کنید');
         packageTitle = pkg.title;
         const itemRows = await db.query<{ exercise_id: string; title: string }>(
           `SELECT pi.exercise_id, e.title
@@ -1476,7 +1476,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             ORDER BY pi.position, pi.exercise_id`,
           [input.packageId]
         );
-        if (itemRows.length === 0) throw new ConflictError('بستهٔ تمرینی هیچ تمرین منتشرشده‌ای ندارد');
+        if (itemRows.length === 0) throw new ConflictError('بسته تمرینی هیچ تمرین منتشرشده‌ای ندارد');
         exercises = itemRows.map((r) => ({ id: r.exercise_id, title: r.title }));
       } else {
         const ids = [...new Set(input.exerciseIds ?? [])];
@@ -1623,7 +1623,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           WHERE b.id = ?`,
         [batchId]
       );
-      if (!batch) throw new NotFoundError('بستهٔ تکلیف');
+      if (!batch) throw new NotFoundError('بسته تکلیف');
 
       const chats = await guardianChatsOf(batch.student_id);
       if (chats.length === 0) {
@@ -1638,7 +1638,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           ORDER BY e.created_at, a.id`,
         [batchId]
       );
-      if (items.length === 0) throw new ConflictError('این بستهٔ تکلیف تمرین فعالی ندارد');
+      if (items.length === 0) throw new ConflictError('این بسته تکلیف تمرین فعالی ندارد');
 
       const base = deps.publicBaseUrl ?? null;
       const lines: string[] = [`«${batch.title}»`];
@@ -1829,7 +1829,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       const isClassAssigner = row.assigned_by.startsWith('class:');
       if (!isClassAssigner && row.assigned_by !== actor.staffId && actor.role !== 'manager') {
-        throw new ForbiddenError('تصحیح فقط توسط ثبت‌کنندهٔ تکلیف یا مدیر مجاز است');
+        throw new ForbiddenError('تصحیح فقط توسط ثبت‌کننده تکلیف یا مدیر مجاز است');
       }
 
       await db.execute(

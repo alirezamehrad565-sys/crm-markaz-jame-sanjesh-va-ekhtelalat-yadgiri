@@ -1,18 +1,18 @@
-/* موتور جلسهٔ درمانی — ترکیب‌گر RehaCom‌گونه (موج «اتصال بازی‌ها به موتور»)
+/* موتور جلسه درمانی — ترکیب‌گر RehaCom‌گونه (موج «اتصال بازی‌ها به موتور»)
  *
  * منابع طراحی:
  *  · docs/games/rehacom-order-research.md §۳-۳ — ساختار سه‌فازی جلسه: گرم‌کردن (۲-۴ دقیقه) →
  *    بلوک اصلی (۱-۲ فعالیت هدف) → خاتمه‌کننده (۲-۴ دقیقه با حس موفقیت).
  *  · docs/games/rehacom-order-research.md §۳-۱ — سلسله‌مراتب توجه Sohlberg & Mateer:
- *    پایدار → انتخابی → متناوب → تقسیم‌شده به‌عنوان ترتیب درون‌بلوکِ خانوادهٔ توجه.
- *  · docs/games/PIVOT-REHACOM-CAPTAINSLOG.md §۲ — «ترکیب جلسه» با همان خط لولهٔ
+ *    پایدار → انتخابی → متناوب → تقسیم‌شده به‌عنوان ترتیب درون‌بلوکِ خانواده توجه.
+ *  · docs/games/PIVOT-REHACOM-CAPTAINSLOG.md §۲ — «ترکیب جلسه» با همان خط لوله
  *    prescription→mission/attempts و لینک‌های جلسه؛ صفر اسکیما تازه، صفر نمره‌دهی تازه.
  *  · توصیه‌گر v19.1 (recommender.ts) — همان منطق امتیاز (هدف پرونده، ضعف اجرایی با روند
  *    خودِ کودک، تازگی، تناسب سنی، شواهد) تک‌منبعی بازمصرف می‌شود؛ این موتور «ترکیب» را
- *    روی همان امتیاز می‌سازد و دو قاعدهٔ تازه می‌افزاید: چرخش ماژول نسبت به جلسهٔ پیش
- *    و پیوستگی پلهٔ ثبت‌شدهٔ R8-BL برای تمرین‌های نسخه‌دار (kind).
+ *    روی همان امتیاز می‌سازد و دو قاعده تازه می‌افزاید: چرخش ماژول نسبت به جلسه پیش
+ *    و پیوستگی پله ثبت‌شده R8-BL برای تمرین‌های نسخه‌دار (kind).
  *
- * قرارداد خالص‌بودن: هیچ I/O؛ ورودی دادهٔ آماده، خروجی پیش‌نویس قابل‌توضیح. تشخیص نهایی
+ * قرارداد خالص‌بودن: هیچ I/O؛ ورودی داده آماده، خروجی پیش‌نویس قابل‌توضیح. تشخیص نهایی
  * همیشه با درمانگر است — موتور فقط پیش‌نویس می‌چیند و دلیل هر نشاندن را فارسی می‌گوید.
  */
 
@@ -34,13 +34,13 @@ import type { GameKind } from './registry';
 
 export const SESSION_ENGINE_VERSION = '1.0.0';
 
-/** بودجهٔ پیش‌فرض نشست به دقیقه — جلسهٔ کوتاه کودک سند پژوهش §۳-۳. */
+/** بودجه پیش‌فرض نشست به دقیقه — جلسه کوتاه کودک سند پژوهش §۳-۳. */
 export const SESSION_ENGINE_BUDGET_MINUTES = 15;
 
-/** نمایندهٔ مدت تمرین نسخه‌دار (kind) در ترکیب نشست — دوز درون‌بسته خودش مدیریت می‌شود. */
+/** نماینده مدت تمرین نسخه‌دار (kind) در ترکیب نشست — دوز درون‌بسته خودش مدیریت می‌شود. */
 export const KIND_MINUTES = 5;
 
-/** گروه هر kind معتبر — آینهٔ KIND_ROLES در rehacom.js؛ gonogo بازنشستهٔ مایگریشن ۰۱۶۳ نهاده نمی‌شود. */
+/** گروه هر kind معتبر — آینه KIND_ROLES در rehacom.js؛ gonogo بازنشسته مایگریشن ۰۱۶۳ نهاده نمی‌شود. */
 export const KIND_GROUP: Partial<Record<GameKind, string>> = {
   scan: 'attention',
   stroop: 'attention',
@@ -70,9 +70,9 @@ const ATTENTION_ORDER: Record<string, number> = {
   'sd-dualTask-fa': 5
 };
 
-const ROTATION_REASON_FA = 'چرخش ماژول — در جلسهٔ پیش تکرار نشود';
-const STAGE_REASON_FA = 'پیوستگی پله — ادامه از پلهٔ ثبت‌شده';
-const FALLBACK_NOTE_FA = 'بر پایهٔ باند سنی';
+const ROTATION_REASON_FA = 'چرخش ماژول — در جلسه پیش تکرار نشود';
+const STAGE_REASON_FA = 'پیوستگی پله — ادامه از پله ثبت‌شده';
+const FALLBACK_NOTE_FA = 'بر پایه باند سنی';
 
 const STAGE_ID_RE = /^s[1-6]$/;
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -86,7 +86,7 @@ function ageFits(ages: { min: number; max: number } | null, ageYears: number | n
   return ageYears >= ages.min && ageYears <= ages.max;
 }
 
-/** شناسهٔ kind از شناسهٔ بسته — «flanker1» → «flanker»؛ اعتبار با KIND_GROUP سنجیده می‌شود. */
+/** شناسه kind از شناسه بسته — «flanker1» → «flanker»؛ اعتبار با KIND_GROUP سنجیده می‌شود. */
 export function kindOfPackageId(packageId: string): GameKind | null {
   const kind = packageId.replace(/\d+$/, '');
   return kind !== '' && KIND_GROUP[kind as GameKind] ? (kind as GameKind) : null;
@@ -128,9 +128,9 @@ export interface SessionEngineInput {
   focusKeys: string[];
   arcadeRows: ProgressRow[];
   prescriptions: Array<{ ref: string; status: string }>;
-  /** اسلاگ/کیندهای جلسهٔ پیشِ همین کودک — چرخش ماژول این‌ها را کنار می‌گذارد. */
+  /** اسلاگ/کیندهای جلسه پیشِ همین کودک — چرخش ماژول این‌ها را کنار می‌گذارد. */
   lastQueueRefs?: string[];
-  /** kind → پلهٔ ثبت‌شدهٔ بعدی (R8-BL proposal) برای پیوستگی پله. */
+  /** kind → پله ثبت‌شده بعدی (R8-BL proposal) برای پیوستگی پله. */
   kindStageHints?: Record<string, string>;
   budgetMinutes?: number;
 }
@@ -197,7 +197,7 @@ function kindCandidatesOf(
   for (let i = 0; i < activeKinds.length; i++) {
     const { kind } = activeKinds[i];
     const group = KIND_GROUP[kind] ?? 'general';
-    let score = 2; // تجویز فعال — ماژول‌های برنامهٔ درمانی حاکم‌اند
+    let score = 2; // تجویز فعال — ماژول‌های برنامه درمانی حاکم‌اند
     const focusTitle = ctx.focusTitlesByGroup.get(group) ?? null;
     if (focusTitle) score += 2;
     if (ctx.weakGroups.has(group)) score += 3;
@@ -233,7 +233,7 @@ function arcadeCandidatesOf(ctx: ReturnType<typeof runContextOf>, ageYears: numb
   }));
 }
 
-/** رتبهٔ ترکیبی: امتیاز نزولی؛ هم‌امتیاز: هدف پرونده مقدم (اصل RehaCom — برنامه بر باند عمومی)؛
+/** رتبه ترکیبی: امتیاز نزولی؛ هم‌امتیاز: هدف پرونده مقدم (اصل RehaCom — برنامه بر باند عمومی)؛
  *  هم‌گروه توجه با سلسله‌مراتب (پایدار→…→تقسیم‌شده)؛ بعد تازگی؛ بعد kind پیش از arcade؛ بعد ترتیب کاتالوگ.
  *  قرارداد تازگی عین rankScored توصیه‌گر است: هرگز-اجرا = کهنه‌ترین = اولِ صف (NEGATIVE_INFINITY)؛
  *  قفل جهت در آزمون‌های session-engine و recommender. */
@@ -264,7 +264,7 @@ function pickWarmup(ageYears: number | null, exclude: Set<string>, ctx: ReturnTy
   const focusTitle = (g: string) => ctx.focusTitlesByGroup.get(g) ?? null;
   for (const c of candidates) {
     if (!ageFits(c.ages, ageYears)) continue;
-    if (exclude.has(c.ref)) continue; // چرخش ماژول — همین گزینه در اجراهای تازه/جلسهٔ پیش بوده
+    if (exclude.has(c.ref)) continue; // چرخش ماژول — همین گزینه در اجراهای تازه/جلسه پیش بوده
     return {
       ref: c.ref,
       group: c.group,
@@ -311,7 +311,7 @@ export function composeSession(input: SessionEngineInput): SessionEngineDraft {
 
   const sortedFacts = [...factsOf(rows)].sort((a, b) => a.ts - b.ts);
   const ctx = runContextOf(sortedFacts, focusTitlesOf(focusKeys));
-  // چرخش ماژول: اجرای تازهٔ هر اسلاگ تازگی می‌آورد؛ جلسهٔ پیش کامل کنار گذاشته می‌شود.
+  // چرخش ماژول: اجرای تازه هر اسلاگ تازگی می‌آورد؛ جلسه پیش کامل کنار گذاشته می‌شود.
   for (const ref of lastQueue) if (!ctx.freshExcluded.has(ref)) ctx.freshExcluded.add(ref);
 
   const activeKinds: Array<{ kind: GameKind; ts: number | null }> = [];
@@ -399,15 +399,15 @@ export function composeSession(input: SessionEngineInput): SessionEngineDraft {
   };
 }
 
-/** عنوان فارسی گروه برای پنجرهٔ «چرا این پیشنهاد؟» — عین GROUP_TITLES_FA. */
+/** عنوان فارسی گروه برای پنجره «چرا این پیشنهاد؟» — عین GROUP_TITLES_FA. */
 export function groupTitleOf(group: string): string {
   return GROUP_TITLES_FA[group] ?? SLUG_GROUP[group] ?? group;
 }
 
 export const SESSION_ENGINE_MAX_QUEUE_REFS = 6;
 
-/** پالایش last_queue_refs ورودی endpoint: فقط رشتهٔ پس‌از-trim نام‌خالی با سقف ۶۴ نویسه،
- *  مقدار نگه‌داشته‌شده همیشه نسخهٔ trim‌شده است تا چرخش ماژول با شناسهٔ صف در composeSession هم‌خوان شود. */
+/** پالایش last_queue_refs ورودی endpoint: فقط رشته پس‌از-trim نام‌خالی با سقف ۶۴ نویسه،
+ *  مقدار نگه‌داشته‌شده همیشه نسخه trim‌شده است تا چرخش ماژول با شناسه صف در composeSession هم‌خوان شود. */
 export function sanitizeLastQueueRefs(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   return input

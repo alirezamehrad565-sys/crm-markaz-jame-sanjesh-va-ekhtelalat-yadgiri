@@ -11,7 +11,7 @@ function gonogoBody(pkgId: string) {
   return {
     package_id: pkgId,
     version: '1.0.0',
-    title_fa: 'بستهٔ پیش‌نمایش',
+    title_fa: 'بسته پیش‌نمایش',
     evidence_level: 'B',
     dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
     body: {
@@ -67,12 +67,12 @@ describe('پیش‌نمایش فقط-پرسنلی بازی (۱.۲۵.۲۰)', () =
     expect((await secretary.post('/api/games/preview', { package_id: PKG, version: '1.0.0' })).status).toBe(403);
   });
 
-  it('بستهٔ پیش‌نویس پیش‌نمایش نمی‌گیرد — فقط منتشرشده', async () => {
+  it('بسته پیش‌نویس پیش‌نمایش نمی‌گیرد — فقط منتشرشده', async () => {
     await mgr.post('/api/games/packages', gonogoBody('attention-draft'));
     expect((await mgr.post('/api/games/preview', { package_id: 'attention-draft', version: '1.0.0' })).status).toBe(409);
   });
 
-  it('صفحهٔ پیش‌نمایش: پخش‌کننده با data-protocol و بدون هیچ کلید پاسخی در DOM', async () => {
+  it('صفحه پیش‌نمایش: پخش‌کننده با data-protocol و بدون هیچ کلید پاسخی در DOM', async () => {
     const raw = await A.app.request(new URL(preview.url, 'http://test').pathname, {}, A.env as never);
     expect(raw.status).toBe(200);
     const html = await raw.text();

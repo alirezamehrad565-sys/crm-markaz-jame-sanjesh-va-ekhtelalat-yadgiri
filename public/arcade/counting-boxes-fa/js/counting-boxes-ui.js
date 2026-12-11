@@ -2,15 +2,15 @@
   counting-boxes-ui.js — شمارش مکعب‌ها (arcade/counting-boxes-fa)
   پورت وفادار vanilla از GameComponent.tsx بازی Counting Boxes
   (https://github.com/loethen/freefocusgames @ 4b413da — AGPL-3.0)؛ اقتباس کد از
-  منبع با اجازهٔ کارفرما برای پروژهٔ آموزشی. مستند: docs/provenance/counting-boxes-fa-source.md
+  منبع با اجازه کارفرما برای پروژه آموزشی. مستند: docs/provenance/counting-boxes-fa-source.md
 
   ساختار: <script type="module"> بومی مرورگر که Three.js را از همین پوشه وارد می‌کند.
-  نکتهٔ ابزار: خطِ «import * as THREE from './three.module.min.js';» معادلِ پویای همان
+  نکته ابزار: خطِ «import * as THREE from './three.module.min.js';» معادلِ پویای همان
   واردکردن است — چون js/package.json {"type":"commonjs"} است (قیدِ آزمون معیار)،
-  دستور پین‌شدهٔ «node --check js/counting-boxes-ui.js» فقط با فرم پویای import پاس می‌شود.
+  دستور پین‌شده «node --check js/counting-boxes-ui.js» فقط با فرم پویای import پاس می‌شود.
   بدون importmap و بدون اسکریپت خطی (CSP اجازه نمی‌دهد).
 
-  چسبِ جلسهٔ مرکز: ArcadeBridge.begin() در شروع/دوباره، ArcadeBridge.report(core.buildPayload(...))
+  چسبِ جلسه مرکز: ArcadeBridge.begin() در شروع/دوباره، ArcadeBridge.report(core.buildPayload(...))
   در پایان؛ نگه‌داشتن شناسه‌های cb-open/cb-start/cb-canvas؛ سن از ?age= یا
   localStorage «counting-boxes-fa-age» (نگه‌داشتن منطق AGE_KEY موجود). ارقام فارسی،
   بدون هیچ ایموجی؛ به‌جای «تبریک» ایموجیِ منبع، متن فارسی.
@@ -36,7 +36,7 @@ import('./three.module.min.js').then(function (THREE) {
     REDUCED_MOTION = false;
   }
 
-  /* رشته‌های رابط — ترجمهٔ games.countingBoxes.gameUI (messages/en/games.json منبع) */
+  /* رشته‌های رابط — ترجمه games.countingBoxes.gameUI (messages/en/games.json منبع) */
   var T = {
     observing: "در حال مشاهده…",                                              // observing
     howMany: "چند مکعب دیدی؟",                                                // howMany
@@ -64,11 +64,11 @@ import('./three.module.min.js').then(function (THREE) {
       good: "خوب بود! همین‌طور پیگیر تمرین کن؛ حافظه‌ات بهتر و بهتر می‌شود!",    // encouragement.good
       keepTrying: "ناامید نشو؛ بیشتر تمرین کن تا قطعاً بهتر می‌شوی!"             // encouragement.keepTrying
     },
-    /* موج ۱۷۲ (F-A2) — بی‌WebGL یا کانتکستِ لُست؛ بدون ایموجی و بدون واژهٔ خشن */
+    /* موج ۱۷۲ (F-A2) — بی‌WebGL یا کانتکستِ لُست؛ بدون ایموجی و بدون واژه خشن */
     threeUnavailable: "نمایش سه‌بعدی روی این دستگاه در دسترس نیست"
   };
 
-  /* آیکن‌های نتیجه — معادل inline CheckCircle/XCircle کتابخانهٔ lucide منبع (w-8 h-8 = ۳۲px) */
+  /* آیکن‌های نتیجه — معادل inline CheckCircle/XCircle کتابخانه lucide منبع (w-8 h-8 = ۳۲px) */
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
   var ICON_X = '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
   var GREEN_500 = "#22c55e";
@@ -157,7 +157,7 @@ import('./three.module.min.js').then(function (THREE) {
     countdownTimer: null,
     observeTimer: null,
     flyRaf: null,
-    /* موج ۱۷۲ — پیوست‌های رفع F-A1/A2/A4: نقشهٔ ساخته‌شدهٔ جاری، پرچم وقفهٔ تب،
+    /* موج ۱۷۲ — پیوست‌های رفع F-A1/A2/A4: نقشه ساخته‌شده جاری، پرچم وقفه تب،
        مهر ورود به فاز پاسخ برای RT و گارد بی‌WebGL */
     lastBuilt: null,
     interrupted: false,
@@ -219,7 +219,7 @@ import('./three.module.min.js').then(function (THREE) {
     scene = new THREE.Scene();
     scene.background = BACKGROUND_COLOR;
 
-    /* ۳. رندرر — عین گزینه‌های منبع؛ روی بوم #cb-canvas (چسب جلسهٔ مرکز).
+    /* ۳. رندرر — عین گزینه‌های منبع؛ روی بوم #cb-canvas (چسب جلسه مرکز).
        موج ۱۷۲ (F-A2): بی‌WebGL یا شکست کانتکست → threeFailed و پیام فارسی؛
        جریان هرگز کورکورانه وارد observing/input نمی‌شود. */
     try {
@@ -252,7 +252,7 @@ import('./three.module.min.js').then(function (THREE) {
     canvas.style.height = size + "px";
     canvas.style.display = "block";
 
-    /* ۴. شبکهٔ زمین ۵×۵ */
+    /* ۴. شبکه زمین ۵×۵ */
     gridHelper = new THREE.GridHelper(GRID, GRID, GRID_COLOR, GRID_COLOR);
     gridHelper.position.y = -0.01;
     scene.add(gridHelper);
@@ -290,7 +290,7 @@ import('./three.module.min.js').then(function (THREE) {
     cubesGroup.visible = false;
     scene.add(cubesGroup);
 
-    /* حلقهٔ رندر پیوسته — عین منبع */
+    /* حلقه رندر پیوسته — عین منبع */
     var animate = function () {
       requestAnimationFrame(animate);
       renderer.render(scene, camera);
@@ -419,7 +419,7 @@ import('./three.module.min.js').then(function (THREE) {
     }
   };
 
-  /* ---------- تولید سطح — معادل generateLevel منبع با مولدهای هستهٔ پین‌شده ---------- */
+  /* ---------- تولید سطح — معادل generateLevel منبع با مولدهای هسته پین‌شده ---------- */
 
   function generateLevel() {
     clearBoard();
@@ -427,14 +427,14 @@ import('./three.module.min.js').then(function (THREE) {
 
     if (S.level > LEVELS_TOTAL) { return; }
 
-    /* نردبان عین LEVEL_CONFIGS منبع؛ انتخاب الگو/بازه/زمان مشاهده در هستهٔ پین‌شده */
+    /* نردبان عین LEVEL_CONFIGS منبع؛ انتخاب الگو/بازه/زمان مشاهده در هسته پین‌شده */
     var built = core.buildLevel(S.level, Math.random);
     var selectedAnimation = built.flyIn ? "flyIn" : ""; /* animation:["flyIn",""] منبع = شانس ۵۰٪ در سطح‌های ۲ تا ۴ */
     S.selectedAnimation = selectedAnimation;
 
-    S.lastBuilt = built; /* موج ۱۷۲ (F-A1) — همان نقشه برای بازپخش پس از وقفهٔ تب نگه داشته می‌شود */
+    S.lastBuilt = built; /* موج ۱۷۲ (F-A1) — همان نقشه برای بازپخش پس از وقفه تب نگه داشته می‌شود */
 
-    /* نقشهٔ ارتفاع ۲بعدی هسته به آرایهٔ تخت ۲۵تایی منبع (index = row*5+col) */
+    /* نقشه ارتفاع ۲بعدی هسته به آرایه تخت ۲۵تایی منبع (index = row*5+col) */
     var heightMap = [];
     for (var r = 0; r < GRID; r++) {
       for (var c = 0; c < GRID; c++) {
@@ -450,7 +450,7 @@ import('./three.module.min.js').then(function (THREE) {
     renderCubesFromHeightMap(heightMap, CUBE_COLOR);
     /* موج ۱۷۲ (F-A12 — بحرانی): گروه مکعب‌ها در init پنهان می‌ماند و در پورت فقط
        checkAnswer آن را روشن می‌کرد — یعنی مکعب‌ها در فاز مشاهده هرگز رندر نمی‌شدند
-       و کودک به شبکهٔ خالی پاسخ می‌داد (اثبات تصویری موج ۱۷۲). رفع: همان‌جا که نقشه
+       و کودک به شبکه خالی پاسخ می‌داد (اثبات تصویری موج ۱۷۲). رفع: همان‌جا که نقشه
        رندر می‌شود، گروه دیده می‌شود؛ پنهان‌شدن‌های بعدی (پایان fly-in، فاز ورود)
        عین خودشان می‌مانند و فاز نتیجه همان true خودش را دارد. */
     if (cubesGroup) { cubesGroup.visible = true; }
@@ -472,7 +472,7 @@ import('./three.module.min.js').then(function (THREE) {
       return;
     }
 
-    /* جریان عادی: زمان‌سنج مشاهده (زمان تصادفی در بازهٔ سطح، همان‌جا در هسته انتخاب شده) */
+    /* جریان عادی: زمان‌سنج مشاهده (زمان تصادفی در بازه سطح، همان‌جا در هسته انتخاب شده) */
     startTimer(built.observeMs);
   }
 
@@ -525,9 +525,9 @@ import('./three.module.min.js').then(function (THREE) {
     }
 
     var isCorrect = userAnswerNum === S.correctBlockCount;
-    /* موج ۱۷۲ (F-A4) — سنجهٔ خام دوره‌ای: زمان پاسخ هر دور ثبت می‌شود و جهت خطا
+    /* موج ۱۷۲ (F-A4) — سنجه خام دوره‌ای: زمان پاسخ هر دور ثبت می‌شود و جهت خطا
        (بیش‌شماری/کم‌شماری) از زوج u/a در مصرف‌کننده استخراج می‌شود؛ کلیدهای
-       بارنامه عددی/بولی خالص می‌مانند — بدون رشتهٔ فارسی و بدون duration_ms. */
+       بارنامه عددی/بولی خالص می‌مانند — بدون رشته فارسی و بدون duration_ms. */
     var rtMs = Math.max(0, Math.round(performance.now() - (S.inputAt || 0)));
     S.stats.totalLevels = S.level;
     S.stats.correctAnswers += isCorrect ? 1 : 0;
@@ -586,8 +586,8 @@ import('./three.module.min.js').then(function (THREE) {
     S.stats.totalTime = Date.now() - S.gameStartTime;
     setPhase("gameOver");
 
-    /* چسب جلسهٔ مرکز — گزارش بارنامه در پایان دور، دقیقاً مانند سیم‌کشی موجود؛
-       موج ۱۷۲ (F-A4): سنجهٔ خام دوره‌ای در metrics.cb_detail می‌رود */
+    /* چسب جلسه مرکز — گزارش بارنامه در پایان دور، دقیقاً مانند سیم‌کشی موجود؛
+       موج ۱۷۲ (F-A4): سنجه خام دوره‌ای در metrics.cb_detail می‌رود */
     window.ArcadeBridge && window.ArcadeBridge.report(core.buildPayload({
       correct: S.stats.correctAnswers,
       rounds: S.stats.totalLevels,
@@ -604,7 +604,7 @@ import('./three.module.min.js').then(function (THREE) {
   }
 
   function startGame() {
-    /* موج ۱۷۲ (F-A2) — با بی‌WebGL شروع نمی‌کنیم؛ پیام فارسی روی قرص و پردهٔ آغاز */
+    /* موج ۱۷۲ (F-A2) — با بی‌WebGL شروع نمی‌کنیم؛ پیام فارسی روی قرص و پرده آغاز */
     if (S.threeFailed) {
       showThreeFailure();
       return;
@@ -628,7 +628,7 @@ import('./three.module.min.js').then(function (THREE) {
     enterObserving();
   }
 
-  /* پیام ناکامی نمایش سه‌بعدی — موج ۱۷۲ (F-A2): روی قرص و روی پردهٔ آغاز */
+  /* پیام ناکامی نمایش سه‌بعدی — موج ۱۷۲ (F-A2): روی قرص و روی پرده آغاز */
   function showThreeFailure() {
     els.pill.textContent = T.threeUnavailable;
     els.pill.hidden = false;
@@ -636,7 +636,7 @@ import('./three.module.min.js').then(function (THREE) {
     if (hint) { hint.textContent = T.threeUnavailable; }
   }
 
-  /* توقف جلسه — چسب جلسهٔ مرکز (بدون معادل در منبع)؛ بازگشت امن به صفحهٔ آغاز */
+  /* توقف جلسه — چسب جلسه مرکز (بدون معادل در منبع)؛ بازگشت امن به صفحه آغاز */
   function stopSession() {
     clearTimers();
     S.state = "start";
@@ -683,7 +683,7 @@ import('./three.module.min.js').then(function (THREE) {
     }
 
     /* قرص بالای صحنه — عین منبع: در مشاهده فقط قرص ایستا (بدون شمارش معکوس)؛
-       در نتیجهٔ سطوح ۱ تا ۵ «سطح بعدی: N ثانیه» */
+       در نتیجه سطوح ۱ تا ۵ «سطح بعدی: N ثانیه» */
     var pillText = "";
     if (st === "observing") {
       pillText = T.observing;
@@ -735,7 +735,7 @@ import('./three.module.min.js').then(function (THREE) {
     var PALETTE = ["#26ccff", "#a13afd", "#ff5293", "#c2e9ff", "#70ddff"];
     var parts = [];
     for (var i = 0; i < 100; i++) {
-      var rad = ((90 + (Math.random() * 70 - 35)) * Math.PI) / 180; /* زاویهٔ ۹۰ با پراکندگی ۷۰ */
+      var rad = ((90 + (Math.random() * 70 - 35)) * Math.PI) / 180; /* زاویه ۹۰ با پراکندگی ۷۰ */
       var v = 16 * (0.8 + Math.random() * 0.5);
       parts.push({
         x: w * 0.5, y: h * 0.6, /* origin y=۰٫۶ */
@@ -785,7 +785,7 @@ import('./three.module.min.js').then(function (THREE) {
   els.againBtn.addEventListener("click", startGame);
   els.stopBtn.addEventListener("click", stopSession);
 
-  /* موج ۱۷۲ (F-A2) — ازدست‌رفتن کانتکست وسط دور: جلسه امن به پردهٔ آغاز برمی‌گردد
+  /* موج ۱۷۲ (F-A2) — ازدست‌رفتن کانتکست وسط دور: جلسه امن به پرده آغاز برمی‌گردد
        و پیام فارسی نشان داده می‌شود؛ preventDefault طبق دستورالعمل مرورگر */
   els.canvas.addEventListener("webglcontextlost", function (event) {
     event.preventDefault();
@@ -794,9 +794,9 @@ import('./three.module.min.js').then(function (THREE) {
     showThreeFailure();
   });
 
-  /* موج ۱۷۲ (F-A1) — وقفهٔ واقعی تب مخفی (الگوی ترمز موج ۱۶۹ و حافظه/قورباغهٔ ۱۷۰):
+  /* موج ۱۷۲ (F-A1) — وقفه واقعی تب مخفی (الگوی ترمز موج ۱۶۹ و حافظه/قورباغه ۱۷۰):
      آزمونِ در جریانِ مشاهده/پرواز بی‌ثبت لغو می‌شود — بدون scored/misses، بدون لغزش
-     شمارهٔ مرحله — و با بازگشت تب، همان نقشهٔ همان مرحله با همان زمان مشاهده از نو */
+     شماره مرحله — و با بازگشت تب، همان نقشه همان مرحله با همان زمان مشاهده از نو */
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       if (S.state === "observing" || S.state === "animating") {
@@ -837,7 +837,7 @@ import('./three.module.min.js').then(function (THREE) {
     startTimer(S.lastBuilt.observeMs);
   }
 
-  /* تغییر اندازه — معادل هر دو handler منبع: نسبت پیکسل + اندازهٔ مجدد مربعی */
+  /* تغییر اندازه — معادل هر دو handler منبع: نسبت پیکسل + اندازه مجدد مربعی */
   window.addEventListener("resize", function () {
     if (!renderer) { return; }
     if (renderer.getPixelRatio() !== (window.devicePixelRatio || 1)) {
@@ -859,6 +859,6 @@ import('./three.module.min.js').then(function (THREE) {
   if (cubesGroup) { cubesGroup.visible = false; }
   syncUi();
 }).catch(function (err) {
-  /* خطای بارگذاری Three.js فقط در کنسول می‌رود؛ صفحهٔ آغاز همچنان کار می‌کند */
+  /* خطای بارگذاری Three.js فقط در کنسول می‌رود؛ صفحه آغاز همچنان کار می‌کند */
   if (window.console && window.console.error) { window.console.error(err); }
 });

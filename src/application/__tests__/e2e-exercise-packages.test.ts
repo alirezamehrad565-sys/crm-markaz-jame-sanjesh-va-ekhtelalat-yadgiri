@@ -40,7 +40,7 @@ interface BatchRec {
   }[];
 }
 
-describe('بستهٔ تمرینی: CRUD و انتشار', () => {
+describe('بسته تمرینی: CRUD و انتشار', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Awaited<ReturnType<typeof asRole>>;
   let secretary: Awaited<ReturnType<typeof asRole>>;
@@ -60,30 +60,30 @@ describe('بستهٔ تمرینی: CRUD و انتشار', () => {
     ).id;
   });
 
-  it('منشی بستهٔ دو‌تمرینه با برچسب می‌سازد (همگانی) — ترتیب آیتم‌ها حفظ می‌شود', async () => {
+  it('منشی بسته دو‌تمرینه با برچسب می‌سازد (همگانی) — ترتیب آیتم‌ها حفظ می‌شود', async () => {
     const res = await secretary.post('/api/exercises/packages', {
-      title: 'بستهٔ توجه خانه',
+      title: 'بسته توجه خانه',
       description: 'روزی ۱۰ دقیقه',
       exercise_ids: [ex1, ex2],
       tag_ids: [ADHD_TAG]
     });
     expect(res.status).toBe(201);
     const pkg = dataOf<PackageRec>(res);
-    expect(pkg.title).toBe('بستهٔ توجه خانه');
+    expect(pkg.title).toBe('بسته توجه خانه');
     expect(pkg.published).toBe(true);
     expect(pkg.items.map((i) => i.exerciseId)).toEqual([ex1, ex2]);
     expect(pkg.tags.some((t) => t.id === ADHD_TAG)).toBe(true);
     pkgId = pkg.id;
   });
 
-  it('بسته با تمرین ناموجود → ۴۰۴؛ بستهٔ بدون تمرین → ۴۰۰', async () => {
+  it('بسته با تمرین ناموجود → ۴۰۴؛ بسته بدون تمرین → ۴۰۰', async () => {
     const bad = await manager.post('/api/exercises/packages', {
-      title: 'بستهٔ خیالی',
+      title: 'بسته خیالی',
       exercise_ids: ['00000000-0000-4000-8000-0000000000aa']
     });
     expect(bad.status).toBe(404);
 
-    const empty = await manager.post('/api/exercises/packages', { title: 'بستهٔ خالی', exercise_ids: [] });
+    const empty = await manager.post('/api/exercises/packages', { title: 'بسته خالی', exercise_ids: [] });
     expect(empty.status).toBe(400);
   });
 
@@ -96,7 +96,7 @@ describe('بستهٔ تمرینی: CRUD و انتشار', () => {
     expect(dataOf<PackageRec>(back).published).toBe(true);
 
     const tmp = dataOf<PackageRec>(
-      await manager.post('/api/exercises/packages', { title: 'بستهٔ موقت', exercise_ids: [ex1] })
+      await manager.post('/api/exercises/packages', { title: 'بسته موقت', exercise_ids: [ex1] })
     );
     const del = await manager.delete(`/api/exercises/packages/${tmp.id}`);
     expect(del.status).toBe(200);
@@ -105,7 +105,7 @@ describe('بستهٔ تمرینی: CRUD و انتشار', () => {
   });
 });
 
-describe('پیشنهاد برچسب‌محور + بستهٔ تکلیف + ارسال پنل', () => {
+describe('پیشنهاد برچسب‌محور + بسته تکلیف + ارسال پنل', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Awaited<ReturnType<typeof asRole>>;
   let therapist: Awaited<ReturnType<typeof asRole>>;
@@ -132,24 +132,24 @@ describe('پیشنهاد برچسب‌محور + بستهٔ تکلیف + ارس�
       )
       .run(studentId);
     ex1 = dataOf<ExerciseRec>(
-      await manager.post('/api/exercises', { title: 'بازی چرتکهٔ توجه', format: 'game', tag_ids: [ADHD_TAG] })
+      await manager.post('/api/exercises', { title: 'بازی چرتکه توجه', format: 'game', tag_ids: [ADHD_TAG] })
     ).id;
     ex2 = dataOf<ExerciseRec>(
-      await manager.post('/api/exercises', { title: 'کاربرگ دنبالهٔ عدد', format: 'worksheet', tag_ids: [ADHD_TAG] })
+      await manager.post('/api/exercises', { title: 'کاربرگ دنباله عدد', format: 'worksheet', tag_ids: [ADHD_TAG] })
     ).id;
     draftEx = dataOf<ExerciseRec>(
       await manager.post('/api/exercises', { title: 'تمرین پیش‌نویس', format: 'worksheet', published: false })
     ).id;
     pkgId = dataOf<PackageRec>(
       await secretary.post('/api/exercises/packages', {
-        title: 'بستهٔ ADHD خانه',
+        title: 'بسته ADHD خانه',
         exercise_ids: [ex1, ex2],
         tag_ids: [ADHD_TAG]
       })
     ).id;
   });
 
-  it('پیشنهاد: تمرین/بستهٔ برچسب‌دار سر فهرست با matched؛ شامل آمار مصرف', async () => {
+  it('پیشنهاد: تمرین/بسته برچسب‌دار سر فهرست با matched؛ شامل آمار مصرف', async () => {
     const sug = dataOf<{ exercises: { exercise: ExerciseRec; matched: { id: string }[]; score: number }[]; packages: { pkg: PackageRec; score: number }[] }>(
       await therapist.get(`/api/students/${studentId}/exercises/suggest`)
     );
@@ -161,7 +161,7 @@ describe('پیشنهاد برچسب‌محور + بستهٔ تکلیف + ارس�
     expect(top?.score).toBeGreaterThanOrEqual(1);
   });
 
-  it('بستهٔ تکلیف از بستهٔ آماده → دو تکلیف + آمار مصرف تمرین و بسته بالا می‌رود', async () => {
+  it('بسته تکلیف از بسته آماده → دو تکلیف + آمار مصرف تمرین و بسته بالا می‌رود', async () => {
     const res = await therapist.post(`/api/students/${studentId}/exercises/batches`, {
       package_id: pkgId,
       note: 'روزی ده دقیقه'
@@ -206,7 +206,7 @@ describe('پیشنهاد برچسب‌محور + بستهٔ تکلیف + ارس�
   it('فهرست تب پروفایل — بسته با وضعیت آیتم‌ها؛ منشی هم دسترسی دارد', async () => {
     const list = dataOf<BatchRec[]>(await secretary.get(`/api/students/${studentId}/exercises/batches`));
     const found = list.find((b) => b.id === batchId)!;
-    expect(found.title).toBe('بستهٔ ADHD خانه');
+    expect(found.title).toBe('بسته ADHD خانه');
     expect(found.items.length).toBe(2);
     expect(found.items.every((i) => i.status === 'assigned')).toBe(true);
   });

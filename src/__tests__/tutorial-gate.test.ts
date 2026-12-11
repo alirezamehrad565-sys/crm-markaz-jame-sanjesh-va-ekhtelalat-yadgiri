@@ -85,7 +85,7 @@ describe('tutorial-gate — سیم‌کشی شل (چانک تور در وب fetc
     expect(SETTINGS_JS).toContain('tutorialRerunSection');
   });
 
-  it('چرخهٔ کامل: شروع → گام بعد → رد کردن → اجرای دوبارهٔ اجباری از تنظیمات', async () => {
+  it('چرخه کامل: شروع → گام بعد → رد کردن → اجرای دوباره اجباری از تنظیمات', async () => {
     TUTORIAL_FEATURE.enabled = true;
     SHELL.__DESKTOP_SHELL__ = true;
     const doc = new FakeDocument([

@@ -31,8 +31,8 @@ export async function renderSettings(container, ctx = {}) {
 
   const isManager = session.user?.role === 'manager';
   const tabDefs = [
-    { key: 'center', label: 'بازهٔ کاری مرکز', icon: 'clock' },
-    { key: 'staff', label: 'بازهٔ کاری کارکنان', icon: 'users' },
+    { key: 'center', label: 'بازه کاری مرکز', icon: 'clock' },
+    { key: 'staff', label: 'بازه کاری کارکنان', icon: 'users' },
     { key: 'notify', label: 'اعلان‌ها و بات', icon: 'bell' },
     ...(isManager ? [{ key: 'sanj', label: 'شاخص سنجش', icon: 'dashboard' }] : []),
     ...(isManager ? [{ key: 'scoring', label: 'امتیازبندی همکاران', icon: 'trophy' }] : []),
@@ -42,9 +42,9 @@ export async function renderSettings(container, ctx = {}) {
 
   const TAB_DESCS = {
     center: 'بازه‌های کاری مرکز عمدتاً ثابت هستند — یک‌بار اینجا تنظیم کنید و روی همه کارکنان اعمال کنید.',
-    staff: 'ساعت کاری هر همکار برای جلوگیری از نوبت‌دهی بیرون از بازهٔ مجاز او.',
+    staff: 'ساعت کاری هر همکار برای جلوگیری از نوبت‌دهی بیرون از بازه مجاز او.',
     notify: 'قالب پیام‌ها و کانال‌های اطلاع‌رسانی بات و پست الکترونیکی.',
-    sanj: 'شاخص‌های سنجش ساخت‌یافتهٔ مرکز.',
+    sanj: 'شاخص‌های سنجش ساخت‌یافته مرکز.',
     scoring: 'قواعد امتیازدهی تابلوی پیشرفت همکاران.',
     announce: 'ثبت و مدیریت اعلان‌های داخلی مرکز.',
     knowledge: 'پایگاه دانش مرکز — نکته، پروتکل و مقاله.',
@@ -133,7 +133,7 @@ function drawCenter(body, settings) {
       saveBtn.disabled = true;
       try {
         await api.put('/api/settings/center-hours', { items: editor.getItems() });
-        toast('بازهٔ کاری مرکز ذخیره شد', 'success');
+        toast('بازه کاری مرکز ذخیره شد', 'success');
       } catch (err) {
         toastError(err);
       } finally {
@@ -147,7 +147,7 @@ function drawCenter(body, settings) {
     onclick: async () => {
       if (!(await confirmModal({
         title: 'اعمال روی همه کارکنان',
-        message: 'برنامه هفتگی فعلی همه کارکنان فعال با بازهٔ کاری مرکز جایگزین می‌شود. ادامه می‌دهید؟',
+        message: 'برنامه هفتگی فعلی همه کارکنان فعال با بازه کاری مرکز جایگزین می‌شود. ادامه می‌دهید؟',
         confirmLabel: 'اعمال کن'
       }))) return;
       applyBtn.disabled = true;
@@ -164,7 +164,7 @@ function drawCenter(body, settings) {
 
   body.appendChild(
     el('div', { class: 'settings-section' },
-      el('h3', {}, 'بازهٔ کاری مرکز'),
+      el('h3', {}, 'بازه کاری مرکز'),
       el('p', { class: 'hint-text' },
         'این بازه‌ها به‌عنوان ساعت کاری ثابت مرکز استفاده می‌شوند؛ تقویم نوبت‌ها و برنامه هفتگی کارکنان بر همین اساس نمایش داده می‌شود.'),
       el('div', { class: 'toolbar', style: { marginBottom: 'var(--sp-3)' } },
@@ -211,7 +211,7 @@ function drawSanjGoal(body, settings) {
     class: 'btn btn--primary btn--sm',
     disabled: true,
     onclick: save
-  }, icon('check', 16), 'ذخیرهٔ شاخص سنجش');
+  }, icon('check', 16), 'ذخیره شاخص سنجش');
 
   const addBtn = el('button', {
     class: 'btn btn--soft btn--sm',
@@ -240,7 +240,7 @@ function drawSanjGoal(body, settings) {
     if (items.length === 0) {
       rowsBox.replaceChildren(
         el('div', { class: 'hint-text', style: { margin: 'var(--sp-3) 0' } },
-          'هنوز هدفی تعریف نشده — با «افزودن هدف» شروع کنید: کل سال، یک ماه یا هر بازهٔ دلخواه.')
+          'هنوز هدفی تعریف نشده — با «افزودن هدف» شروع کنید: کل سال، یک ماه یا هر بازه دلخواه.')
       );
       drawSummary();
       return;
@@ -256,7 +256,7 @@ function drawSanjGoal(body, settings) {
         const modeSelect = el('select', { class: 'input', 'aria-label': 'نوع بازه', style: { maxWidth: '150px' } },
           el('option', { value: 'all' }, 'کل سال'),
           el('option', { value: 'month' }, 'یک ماه'),
-          el('option', { value: 'custom' }, 'بازهٔ سفارشی')
+          el('option', { value: 'custom' }, 'بازه سفارشی')
         );
         modeSelect.value = item.mode;
         modeSelect.addEventListener('change', () => {
@@ -409,7 +409,7 @@ function drawSanjGoal(body, settings) {
     el('div', { class: 'settings-section' },
       el('h3', {}, 'شاخص سنجش (هدفگذاری غربال)'),
       el('p', { class: 'hint-text' },
-        'برای هر هدف، بازهٔ زمانی و عدد دلخواه را تنظیم کنید: کل سال، یک ماه، یا هر بازهٔ سفارشی (مثلاً «فصل پاییز ۱۴۰۵: ۱۵۰ سنجش» یا «ترم اول: ۲۰۰ سنجش»). ',
+        'برای هر هدف، بازه زمانی و عدد دلخواه را تنظیم کنید: کل سال، یک ماه، یا هر بازه سفارشی (مثلاً «فصل پاییز ۱۴۰۵: ۱۵۰ سنجش» یا «ترم اول: ۲۰۰ سنجش»). ',
         'می‌توانید چند هدف همزمان داشته باشید — بازه‌ها حتی می‌توانند همپوشانی داشته باشند و هر هدف جداگانه در داشبورد دنبال می‌شود. ',
         'سامانه مجموع سنجش‌های ثبت‌شده در ماژول «سنجش روزانه» را با هر هدف می‌سنجد و نمودار تحقق را نشان می‌دهد.'),
       summaryBox,
@@ -469,7 +469,7 @@ function drawNotify(body, settings) {
 
   const aboutPreview = (settings.botAbout ?? '').trim();
   const aboutRow = el('div', { class: 'info-list__row' },
-    el('span', { class: 'info-list__key' }, 'دربارهٔ مرکز (متن بات)'),
+    el('span', { class: 'info-list__key' }, 'درباره مرکز (متن بات)'),
     el('span', { class: 'info-list__val', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
       aboutPreview
         ? el('span', { style: { color: 'var(--text-2)' } }, aboutPreview.length > 60 ? `${aboutPreview.slice(0, 60)}…` : aboutPreview)
@@ -486,7 +486,7 @@ function drawNotify(body, settings) {
     el('span', { class: 'info-list__val', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
       settings.botUsername
         ? el('span', { dir: 'ltr', style: { fontFamily: 'monospace' } }, `@${settings.botUsername}`)
-        : el('span', { class: 'badge badge--neutral' }, 'ثبت‌نشده — با دکمهٔ روبه‌رو تشخیص داده می‌شود'),
+        : el('span', { class: 'badge badge--neutral' }, 'ثبت‌نشده — با دکمه روبه‌رو تشخیص داده می‌شود'),
       el('button', {
         class: 'btn btn--soft btn--sm',
         onclick: async (e) => {
@@ -522,7 +522,7 @@ function drawNotify(body, settings) {
       el('details', { class: 'hint-collapse' },
         el('summary', {}, 'توضیح اعلان‌ها'),
         el('p', { class: 'hint-text' },
-          'با ثبت/جابه‌جایی/لغو هر نوبت، اعلان خودکار برای معلم و ولیّ دانش‌آموزانِ متصل صف می‌شود. یادآوری قبل از نوبت هم طبق تنظیمات هر دانش‌آموز ارسال می‌شود. هر صبح ۰۷:۳۰ «خلاصهٔ روز» به‌صورت خودکار برای همکاران، خانواده‌های دارای نوبتِ امروز و معلمان کلاس ارسال می‌شود — روزِ خالی پوش نمی‌گیرد. والدین و همکاران می‌توانند خودشان در بات، با فرستادن کد ملی یا شماره همراه، متصل شوند؛ دستورهای بات: «نوبت‌های من» · «پیگیری‌های من» · «حضور فرزند» · «وضعیت مرکز» · /today · /week · /link CODE · /myid.')
+          'با ثبت/جابه‌جایی/لغو هر نوبت، اعلان خودکار برای معلم و ولیّ دانش‌آموزانِ متصل صف می‌شود. یادآوری قبل از نوبت هم طبق تنظیمات هر دانش‌آموز ارسال می‌شود. هر صبح ۰۷:۳۰ «خلاصه روز» به‌صورت خودکار برای همکاران، خانواده‌های دارای نوبتِ امروز و معلمان کلاس ارسال می‌شود — روزِ خالی پوش نمی‌گیرد. والدین و همکاران می‌توانند خودشان در بات، با فرستادن کد ملی یا شماره همراه، متصل شوند؛ دستورهای بات: «نوبت‌های من» · «پیگیری‌های من» · «حضور فرزند» · «وضعیت مرکز» · /today · /week · /link CODE · /myid.')
       ),
       botStatus,
       el('div', { class: 'info-list' },
@@ -536,7 +536,7 @@ function drawNotify(body, settings) {
         row('اعلان جابه‌جایی نوبت', toggleText(settings.notifyOnMove)),
         row('اعلان لغو نوبت', toggleText(settings.notifyOnCancel)),
         row('ساعت ارسال صف نوبت‌های جدید', `${fa(settings.notifyBatchHour)}:۰۰`),
-        row('خلاصهٔ روز (پوش ۰۷:۳۰)', toggleText(settings.notifyDigest)),
+        row('خلاصه روز (پوش ۰۷:۳۰)', toggleText(settings.notifyDigest)),
         row('خالی شدن نوبت → دفتر', toggleText(settings.notifyWaitlist))
       ),
       el('div', { style: { marginTop: 'var(--sp-4)', display: 'flex', justifyContent: 'flex-end' } }, editBtn)
@@ -572,24 +572,24 @@ function openBotTokenForm() {
 
 function openBotAboutForm(settings) {
   formModal({
-    title: 'ویرایش «دربارهٔ مرکز»',
+    title: 'ویرایش «درباره مرکز»',
     submitLabel: 'ذخیره',
     wide: true,
     fields: [
       {
         name: 'bot_about',
-        label: 'متن «دربارهٔ مرکز» در بات',
+        label: 'متن «درباره مرکز» در بات',
         type: 'textarea',
         rows: 7,
         required: false,
         maxLength: 1500,
         value: settings.botAbout ?? '',
-        hint: 'این متن در پاسخ بات به دکمهٔ «درباره مرکز» می‌رود. خالی = متن پیش‌فرض سامانه. حداکثر ۱۵۰۰ نویسه.'
+        hint: 'این متن در پاسخ بات به دکمه «درباره مرکز» می‌رود. خالی = متن پیش‌فرض سامانه. حداکثر ۱۵۰۰ نویسه.'
       }
     ],
     onSubmit: async (values) => {
       await api.put('/api/settings', { bot_about: (values.bot_about ?? '').trim() });
-      toast('متن «دربارهٔ مرکز» ذخیره شد', 'success');
+      toast('متن «درباره مرکز» ذخیره شد', 'success');
       navigate(location.hash);
     }
   });
@@ -609,14 +609,14 @@ function openNotifyForm(settings) {
     submitLabel: 'ذخیره',
     fields: [
       { name: 'clinic_name', label: 'نام مرکز (در متن پیام‌ها)', required: true, value: settings.clinicName },
-      { name: 'clinic_phone', label: 'شمارهٔ تماس عمومی مرکز', required: false, value: settings.clinicPhone ?? '', hint: 'در دکمهٔ «شماره تماس» بات نشان داده می‌شود — خالی = پیام «ثبت‌نشده»', ltr: true },
-      { name: 'bot_username', label: 'نام کاربری بات (بدون @ — برای لینک احراز خودکار)', required: false, value: settings.botUsername ?? '', hint: 'مثلاً MyCenterBot — لینک‌های ble.ir/<bot>?start=<کد> با همین نام ساخته می‌شوند. خالی = تشخیص خودکار با دکمهٔ «تشخیص خودکار»', ltr: true },
+      { name: 'clinic_phone', label: 'شماره تماس عمومی مرکز', required: false, value: settings.clinicPhone ?? '', hint: 'در دکمه «شماره تماس» بات نشان داده می‌شود — خالی = پیام «ثبت‌نشده»', ltr: true },
+      { name: 'bot_username', label: 'نام کاربری بات (بدون @ — برای لینک احراز خودکار)', required: false, value: settings.botUsername ?? '', hint: 'مثلاً MyCenterBot — لینک‌های ble.ir/<bot>?start=<کد> با همین نام ساخته می‌شوند. خالی = تشخیص خودکار با دکمه «تشخیص خودکار»', ltr: true },
       { name: 'default_reminder_hours', label: 'یادآوری پیش‌فرض (ساعت قبل)', type: 'number', required: true, min: 1, max: 48, value: String(settings.defaultReminderHours), hint: 'برای دانش‌آموزانی که تنظیمات شخصی ندارند' },
       { name: 'notify_batch_hour', label: 'ساعت ارسال صف نوبت‌های جدید (۰ تا ۲۳)', type: 'number', required: true, min: 0, max: 23, value: String(settings.notifyBatchHour), hint: 'اعلان «ثبت نوبت جدید» به‌جای ارسال فوری، تا این ساعت تهران پیش‌نویس می‌ماند و یک‌جا برای خانواده و معلم می‌رود؛ تغییر و لغو همیشه فوری است' },
       { name: 'notify_on_create', label: 'اعلان ثبت نوبت جدید', type: 'switch', value: settings.notifyOnCreate },
       { name: 'notify_on_move', label: 'اعلان جابه‌جایی نوبت', type: 'switch', value: settings.notifyOnMove },
       { name: 'notify_on_cancel', label: 'اعلان لغو نوبت', type: 'switch', value: settings.notifyOnCancel },
-      { name: 'notify_digest', label: 'خلاصهٔ روز بات (پوش صبحگاهی ۰۷:۳۰)', type: 'switch', value: settings.notifyDigest, hint: 'برنامهٔ امروز برای همکاران و خانواده‌ها + یادآور پیگیری‌ها؛ روزِ خالی پوش نمی‌گیرد' },
+      { name: 'notify_digest', label: 'خلاصه روز بات (پوش صبحگاهی ۰۷:۳۰)', type: 'switch', value: settings.notifyDigest, hint: 'برنامه امروز برای همکاران و خانواده‌ها + یادآور پیگیری‌ها؛ روزِ خالی پوش نمی‌گیرد' },
       { name: 'notify_waitlist', label: 'اطلاع دفتر از خالی شدن نوبت', type: 'switch', value: settings.notifyWaitlist, hint: 'با لغو هر نوبت، اگر متقاضیِ بازی در لیست انتظار باشد، به گفتگوی مدیر/منشی پیام می‌رود' }
     ],
     onSubmit: async (values) => {
@@ -643,7 +643,7 @@ const SCORING_WEIGHT_GROUPS = [
     title: 'تولید محتوا',
     items: [
       { key: 'exercises', label: 'هر تمرین جدید' },
-      { key: 'packages', label: 'هر بستهٔ تمرینی' },
+      { key: 'packages', label: 'هر بسته تمرینی' },
       { key: 'templates', label: 'هر قالب مسیر' },
       { key: 'forms', label: 'هر فرم دست‌ساز' }
     ]
@@ -659,7 +659,7 @@ const SCORING_WEIGHT_GROUPS = [
   {
     title: 'ارجاع — مصرف توسط همکار دیگر',
     items: [
-      { key: 'exerciseRefs', label: 'هر استفادهٔ همکار از تمرین' },
+      { key: 'exerciseRefs', label: 'هر استفاده همکار از تمرین' },
       { key: 'templateRefs', label: 'هر مسیرِ ساخته‌شده توسط همکار از قالب' },
       { key: 'formRefs', label: 'هر تکمیل فرم توسط همکار' }
     ]
@@ -667,7 +667,7 @@ const SCORING_WEIGHT_GROUPS = [
   {
     title: 'اقدام‌های پایه و سقف‌ها',
     items: [
-      { key: 'baseAction', label: 'هر اقدام پایهٔ سامانه (پرونده، نوبت، گزارش، …)' },
+      { key: 'baseAction', label: 'هر اقدام پایه سامانه (پرونده، نوبت، گزارش، …)' },
       { key: 'adminCap', label: 'سقف امتیاز فعالیت اداری مدیر/منشی در هر دوره' }
     ]
   }
@@ -691,11 +691,11 @@ async function drawScoringConfig(body) {
     placeholder: '۱۴۰۵/۰۷/۲۳', 'aria-label': 'تاریخ شروع شمارش امتیاز (شمسی)', style: { maxWidth: '160px' }
   });
   const epochHint = el('div', { class: 'hint-text', style: { marginTop: 'var(--sp-2)' } },
-    `شروع فعلی: ${formatJalaliFull(cfg.epochYmd)} — همهٔ امتیازهای قبل از نیمه‌شب این روز صفر در نظر گرفته می‌شود.`);
+    `شروع فعلی: ${formatJalaliFull(cfg.epochYmd)} — همه امتیازهای قبل از نیمه‌شب این روز صفر در نظر گرفته می‌شود.`);
   const syncEpochHint = () => {
     const g = parseJalaliInput(epochInput.value);
     epochHint.textContent = g
-      ? `شروع تازه: ${formatJalaliFull(g)} — همهٔ امتیازهای قبل از نیمه‌شب این روز صفر در نظر گرفته می‌شود.`
+      ? `شروع تازه: ${formatJalaliFull(g)} — همه امتیازهای قبل از نیمه‌شب این روز صفر در نظر گرفته می‌شود.`
       : 'تاریخ را به شکل ۱۴۰۵/۰۷/۲۳ وارد کنید.';
   };
   epochInput.addEventListener('input', () => { syncEpochHint(); if (saveBtn) saveBtn.disabled = false; });
@@ -746,7 +746,7 @@ async function drawScoringConfig(body) {
     class: 'btn btn--primary btn--sm',
     disabled: true,
     onclick: save
-  }, icon('check', 16), 'ذخیرهٔ امتیازبندی');
+  }, icon('check', 16), 'ذخیره امتیازبندی');
 
   async function save() {
     const epochYmd = parseJalaliInput(epochInput.value);
