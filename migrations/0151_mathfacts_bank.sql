@@ -1,8 +1,8 @@
--- 0151 — ۱.۲۷.۱۳۳ — seed بانک بازی «قطار حساب» (mathfacts1 شش‌تا‌هشت‌سال — نسخهٔ ۱.۰.۰) — idempotent
--- ردیف هدف math_facts از 0087 با package_id='numsense' آویزان بود (بستهٔ numsense هرگز ساخته نشد)؛ UPDATE گارددار همان ردیف واژه‌نامهٔ ثابت را به mathfacts1 می‌بندد — ردیف یا id تازه‌ای ساخته نمی‌شود تا FK تجویزها سالم بماند.
--- سنجهٔ accuracy_facts_math از 0087 حاضر است؛ سطر تازهٔ game_metrics لازم نیست (افزودن مجدد فقط ریسک واگرایی متن دارد).
--- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ باندهای قطار: a جمع تا ۱۰ · b جمع تا ۲۰ · c تفریق با a>b · d ضرب ۲..۵ · پروب آمیخته؛ پریشان‌ساز off_by_one/operand_swap/plus_ten بر پایهٔ باند + چرخش متوازن جایگاه پاسخ)؛ گیت طلایی هم‌بایتی: src/__tests__/mathfacts-bank-golden.test.ts ↔ migrations/0151_mathfacts_bank.sql
--- نقشهٔ تجویز: mathfacts1 ← هدف math_facts (ستون package_id ردیف هدف).
+-- 0151 — ۱.۲۷.۱۳۳ — seed بانک بازی «قطار حساب» (mathfacts1 شش‌تا‌هشت‌سال — نسخه ۱.۰.۰) — idempotent
+-- ردیف هدف math_facts از 0087 با package_id='numsense' آویزان بود (بسته numsense هرگز ساخته نشد)؛ UPDATE گارددار همان ردیف واژه‌نامه ثابت را به mathfacts1 می‌بندد — ردیف یا id تازه‌ای ساخته نمی‌شود تا FK تجویزها سالم بماند.
+-- سنجه accuracy_facts_math از 0087 حاضر است؛ سطر تازه game_metrics لازم نیست (افزودن مجدد فقط ریسک واگرایی متن دارد).
+-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ باندهای قطار: a جمع تا ۱۰ · b جمع تا ۲۰ · c تفریق با a>b · d ضرب ۲..۵ · پروب آمیخته؛ پریشان‌ساز off_by_one/operand_swap/plus_ten بر پایه باند + چرخش متوازن جایگاه پاسخ)؛ گیت طلایی هم‌بایتی: src/__tests__/mathfacts-bank-golden.test.ts ↔ migrations/0151_mathfacts_bank.sql
+-- نقشه تجویز: mathfacts1 ← هدف math_facts (ستون package_id ردیف هدف).
 UPDATE game_goals SET package_id = 'mathfacts1'
   WHERE id = 'math_facts' AND package_id <> 'mathfacts1';
 INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES

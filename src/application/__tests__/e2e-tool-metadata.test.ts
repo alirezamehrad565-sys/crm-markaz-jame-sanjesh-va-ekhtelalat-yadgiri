@@ -27,7 +27,7 @@ const NO_NORM_KEYS = ['ce-anamnesis-v2', 'ce-anamnesis-v3'];
 const CODE_RESIDENT_KEYS = ['ce-sensory-chip-v1', 'ce-read-core-v1'];
 const DB_BLOCKS = BLOCKS.filter((b) => !CODE_RESIDENT_KEYS.includes(b.key));
 
-describe('شناسنامهٔ ابزار باتری (0126 — ممیزی روان‌سنجی)', () => {
+describe('شناسنامه ابزار باتری (0126 — ممیزی روان‌سنجی)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
   let rows: Map<string, TypeRow>;
@@ -74,7 +74,7 @@ describe('شناسنامهٔ ابزار باتری (0126 — ممیزی روان
     expect(outside!.toolSource).toBeNull();
   });
 
-  it('فرم ورودی نسخهٔ ۳ فعال و نسخهٔ ۲ برای ورودی جدید خاموش است (0127 — تضمین مجدد ممیزی)', () => {
+  it('فرم ورودی نسخه ۳ فعال و نسخه ۲ برای ورودی جدید خاموش است (0127 — تضمین مجدد ممیزی)', () => {
     expect(rows.get('ce-anamnesis-v2')!.active).toBe(false);
     expect(rows.get('ce-anamnesis-v3')!.active).toBe(true);
   });

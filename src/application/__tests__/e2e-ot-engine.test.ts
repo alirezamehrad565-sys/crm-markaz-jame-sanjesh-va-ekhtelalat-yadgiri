@@ -62,7 +62,7 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
     studentId = (await createStudent(ali)).id;
   });
 
-  it('پروندهٔ نو → فاز شناسایی با ۵ گیتِ ثبت‌نشده + پیشنهاد پروتکل', async () => {
+  it('پرونده نو → فاز شناسایی با ۵ گیتِ ثبت‌نشده + پیشنهاد پروتکل', async () => {
     const res = await ali.get(`/api/students/${studentId}/clinical-gates`);
     expect(res.status).toBe(200);
     const body = dataOf<GatesBody>(res);
@@ -87,13 +87,13 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
     expect((await maryam.get(`/api/students/${studentId}/clinical-gates`)).status).toBe(403);
   });
 
-  it('RBAC — ثبت جلسهٔ کاردرمانی: منشی ۴۰۳؛ درمانگرِ غیرمسئول ۴۰۳', async () => {
+  it('RBAC — ثبت جلسه کاردرمانی: منشی ۴۰۳؛ درمانگرِ غیرمسئول ۴۰۳', async () => {
     const items = [{ skill_id: 'ot-gross-01', status: 'mastered' }];
     expect((await sec.post(`/api/students/${studentId}/ot/sessions`, { items })).status).toBe(403);
     expect((await maryam.post(`/api/students/${studentId}/ot/sessions`, { items })).status).toBe(403);
   });
 
-  it('شناسهٔ مهارت نامعتبر → ۴۰۰', async () => {
+  it('شناسه مهارت نامعتبر → ۴۰۰', async () => {
     const res = await ali.post(`/api/students/${studentId}/ot/sessions`, {
       items: [{ skill_id: 'ot-nope-99', status: 'mastered' }]
     });
@@ -126,7 +126,7 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
     expect(anam.detail).toBe('ثبت شده');
   });
 
-  it('T4 () — ثبت شرح‌حال نسخهٔ ۳ → گیت شرح‌حال سبز می‌شود (فرم فعال ورودی جدید)', async () => {
+  it('T4 () — ثبت شرح‌حال نسخه ۳ → گیت شرح‌حال سبز می‌شود (فرم فعال ورودی جدید)', async () => {
     const fresh = await createStudent(ali);
     const v2Row = await A.db.queryOne<{ id: string; active: number }>(`SELECT id, active FROM case_event_types WHERE key = 'ce-anamnesis-v2'`);
     const v3Row = await A.db.queryOne<{ id: string; active: number }>(`SELECT id, active FROM case_event_types WHERE key = 'ce-anamnesis-v3'`);
@@ -144,7 +144,7 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
   });
 });
 
-describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط دوجلسه‌ای و ثبت جلسه', () => {
+describe('/ — پروفایل مهارتی، نقطه ادامه، تسلط دوجلسه‌ای و ثبت جلسه', () => {
   let A: ReturnType<typeof createTestApp>;
   let ali: Api;
   let mgr: Api;
@@ -157,7 +157,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     studentId = (await createStudent(ali)).id;
   });
 
-  it('پروفایل نو — ۷ حیطه، بازهٔ سنی، primary/مکمل، ترتیب سختی', async () => {
+  it('پروفایل نو — ۷ حیطه، بازه سنی، primary/مکمل، ترتیب سختی', async () => {
     const res = await ali.get(`/api/students/${studentId}/ot/profile`);
     expect(res.status).toBe(200);
     const body = dataOf<ProfileBody>(res);
@@ -178,7 +178,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(body.totals.sessions).toBe(0);
   });
 
-  it('ثبت جلسه — با سطح راهنما؛ تسلط تک‌جلسه‌ای هنوز تأیید نیست؛ نقطهٔ ادامه ثابت می‌ماند', async () => {
+  it('ثبت جلسه — با سطح راهنما؛ تسلط تک‌جلسه‌ای هنوز تأیید نیست؛ نقطه ادامه ثابت می‌ماند', async () => {
     const res = await ali.post(`/api/students/${studentId}/ot/sessions`, {
       items: [
         { skill_id: 'ot-gross-01', status: 'mastered' },
@@ -228,7 +228,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(events.some((e) => e.typeTitle === 'گزارش جلسه کاردرمانی ذهنی')).toBe(true);
   });
 
-  it('جلسهٔ دوم «بلد است» → تسلط دوجلسه‌ای تأیید و نقطهٔ ادامه جلو می‌رود', async () => {
+  it('جلسه دوم «بلد است» → تسلط دوجلسه‌ای تأیید و نقطه ادامه جلو می‌رود', async () => {
     const res = await ali.post(`/api/students/${studentId}/ot/sessions`, {
       items: [{ skill_id: 'ot-gross-01', status: 'mastered' }]
     });
@@ -259,7 +259,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
   });
 });
 
-describe('/ — نتیجهٔ نیاز ویژه و فعال‌سازی پروتکل', () => {
+describe('/ — نتیجه نیاز ویژه و فعال‌سازی پروتکل', () => {
   let A: ReturnType<typeof createTestApp>;
   let ali: Api;
   let sec: Api;
@@ -302,7 +302,7 @@ describe('/ — نتیجهٔ نیاز ویژه و فعال‌سازی پروتک
       protocol: 'mental_ot',
       protocol_secondary: 'learning',
       evidence: 'وکسلر FSIQ=78 — ضعف پراکنده در حیطه‌های حرکتی',
-      goals: 'پیمایش کامل حیطهٔ حرکات درشت تا جلسهٔ دهم',
+      goals: 'پیمایش کامل حیطه حرکات درشت تا جلسه دهم',
       session_plan: 'هفته‌ای ۲ جلسه کاردرمانی ذهنی'
     });
     expect(res.status).toBe(201);

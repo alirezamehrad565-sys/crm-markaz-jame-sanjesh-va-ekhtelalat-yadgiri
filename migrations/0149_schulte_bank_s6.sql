@@ -1,7 +1,7 @@
--- 0149 — ۱.۲۷.۱۳۳ — seed نسخهٔ ۱٫۱٫۰ بانک schulte2 (مرحلهٔ ششم نردبان ۷–۱۲) — idempotent
+-- 0149 — ۱.۲۷.۱۳۳ — seed نسخه ۱٫۱٫۰ بانک schulte2 (مرحله ششم نردبان ۷–۱۲) — idempotent
 -- تولید قطعی: scripts/make-schulte-seed-sql.mjs --bank2-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item؛ گروه‌های e7/g7 همیشه در انتهای GROUPS تا salt آیتم‌های موجود و خروجی پیش‌فرضِ هم‌بایت با 0144 دست‌نخورده بماند)؛ گیت طلایی هم‌بایتی: src/__tests__/schulte-bank-wave2.test.ts ↔ migrations/0149_schulte_bank_s6.sql
--- سه‌گانهٔ رجیستری موج ۱ عیناً بازتابیده می‌شود؛ تنها یک ردیف بستهٔ تازه: schulte2@1.1.0 با همان title_fa و dose و evidence_level و status و mastery و tone_rules و parent_copy موج ۱ — ردیف schulte1 تکرار نمی‌شود (بانک ۴–۶ آیتم تازه ندارد)؛ کلید (id,version) — نسخهٔ 1.0.0 و تجویزهای قفل‌برنسخه دست‌نخورده می‌مانند.
--- بانک ۲ از ۳۸ به ۴۶ آیتم: گروه‌های تازهٔ آموزشی ۷×۷ با پنجرهٔ ۱۲۰۰۰۰ (سقف موتور) — e7 چهار جدول صعودی و g7 چهار جدول گوربوو (warm ۲۵ / cool ۲۴، ترتیب warm1، cool24، warm2، cool23…)؛ هر آیتم تازه stim.band صریح دارد تا در هیچ مرحلهٔ s1 تا s5 نشت نکند (قاعدهٔ گروه-تهی-مجاز registry)؛ بدون پروب تازه — پروب در همهٔ مراحل مجاز است (registry).
+-- سه‌گانه رجیستری موج ۱ عیناً بازتابیده می‌شود؛ تنها یک ردیف بسته تازه: schulte2@1.1.0 با همان title_fa و dose و evidence_level و status و mastery و tone_rules و parent_copy موج ۱ — ردیف schulte1 تکرار نمی‌شود (بانک ۴–۶ آیتم تازه ندارد)؛ کلید (id,version) — نسخه 1.0.0 و تجویزهای قفل‌برنسخه دست‌نخورده می‌مانند.
+-- بانک ۲ از ۳۸ به ۴۶ آیتم: گروه‌های تازه آموزشی ۷×۷ با پنجره ۱۲۰۰۰۰ (سقف موتور) — e7 چهار جدول صعودی و g7 چهار جدول گوربوو (warm ۲۵ / cool ۲۴، ترتیب warm1، cool24، warm2، cool23…)؛ هر آیتم تازه stim.band صریح دارد تا در هیچ مرحله s1 تا s5 نشت نکند (قاعده گروه-تهی-مجاز registry)؛ بدون پروب تازه — پروب در همه مراحل مجاز است (registry).
 INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES
   ('accuracy_schulte', 'دقت لمس اعداد به ترتیب', 'percent', 1, 'auto', 'accuracy'),
   ('total_time_ms', 'کل زمان مأموریت جدول شولته', 'ms', 0, 'auto', 'none'),

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS finance_invoices (
   title TEXT NOT NULL,                 -- عنوان فاکتور / فروشنده
   amount INTEGER NOT NULL,             -- مبلغ (تومان، مثبت)
   invoice_date TEXT NOT NULL,          -- YMD میلادی
-  category TEXT NOT NULL DEFAULT '',   -- دستهٔ آزاد (اجاره، ملزومات، …)
+  category TEXT NOT NULL DEFAULT '',   -- دسته آزاد (اجاره، ملزومات، …)
   description TEXT NOT NULL DEFAULT '',
   created_by TEXT NOT NULL REFERENCES staff(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

@@ -1,4 +1,4 @@
--- 1.25.46 — کتابخانهٔ شبکه (محور دوم): محتوای همرسان‌شدهٔ محلی + برگزیده‌های توزیع‌شده از CP
+-- 1.25.46 — کتابخانه شبکه (محور دوم): محتوای همرسان‌شده محلی + برگزیده‌های توزیع‌شده از CP
 -- قرارداد: docs/cp-node-content-hub.md — سه نوع محتوا: تمرین/کارت آماده (exercise)،
 -- طرح درمان (plan)، سند خام (doc).
 --   origin='local'  → ردیف‌هایی که خود مرکز می‌سازد و برای همرسانی صف می‌کند
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS network_content (
   title         TEXT NOT NULL,
   summary       TEXT,
   body          TEXT,                          -- JSON ساختارمند محتوا (مراحل/موارد/متن سند)
-  tags          TEXT NOT NULL DEFAULT '[]',    -- JSON آرایهٔ برچسب‌های متنی
+  tags          TEXT NOT NULL DEFAULT '[]',    -- JSON آرایه برچسب‌های متنی
   origin        TEXT NOT NULL DEFAULT 'local' CHECK (origin IN ('local', 'cp')),
   status        TEXT NOT NULL DEFAULT 'draft'
                 CHECK (status IN ('draft', 'queued', 'submitted', 'withdrawn', 'published')),

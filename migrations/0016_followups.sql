@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS followups (
   due_at       TEXT,                             -- ISO UTC نرمال‌شده؛ NULL = بدون مهلت
   status       TEXT NOT NULL DEFAULT 'open'
                CHECK (status IN ('open', 'in_progress', 'done', 'cancelled')),
-  completed_at TEXT,                             -- لحظهٔ رسیدن به done
+  completed_at TEXT,                             -- لحظه رسیدن به done
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );

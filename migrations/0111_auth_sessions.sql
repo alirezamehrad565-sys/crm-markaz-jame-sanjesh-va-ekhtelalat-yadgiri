@@ -6,12 +6,12 @@
 -- باطل می‌کند؛ هرس فرصت‌طلب ردیف‌های منقضی در login انجام می‌شود.
 -- سخت‌گیری عمدی: توکن بدون sid (صدور پیش از 0111) ۴۰۱ می‌گیرد — کاربران یک‌بار ورود
 -- دوباره لازم دارند. مسیرهای CF-Access / X-Dev-Staff-Id / X-Api-Key از این چک عبور
--- نمی‌کنند چون اصلاً توکن سشن اپ نیستند (زنجیرهٔ جدا در middleware).
+-- نمی‌کنند چون اصلاً توکن سشن اپ نیستند (زنجیره جدا در middleware).
 -- مهاجرت خط main (تولید وب) بعداً با wrangler migrations apply اعمال می‌شود — این
 -- تغییر در خط rust توسعه یافته و هیچ عملیات Cloudflare اجرا نکرده است.
 
 CREATE TABLE IF NOT EXISTS auth_sessions (
-  sid        TEXT PRIMARY KEY,                     -- شناسهٔ یکتای نشست — claim `sid` در JWT
+  sid        TEXT PRIMARY KEY,                     -- شناسه یکتای نشست — claim `sid` در JWT
   staff_id   TEXT NOT NULL REFERENCES staff(id),
   issued_at  TEXT NOT NULL,                        -- ISO UTC
   expires_at TEXT NOT NULL,                        -- ISO UTC — هم‌مقدار exp توکن

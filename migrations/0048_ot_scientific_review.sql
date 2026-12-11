@@ -16,16 +16,16 @@ UPDATE ot_skills SET
 WHERE id = 'ot-aud-01';
 
 UPDATE ot_skills SET criterion = 'گیر سه‌انگشتی (شست-اشاره-میانه) با فضای باز بین انگشتان — در ۱۰ دقیقه نوشتن، نوک مداد نشکند و کاغذ پاره نشود' WHERE id = 'ot-fine-05';
-UPDATE ot_skills SET criterion = '۳ توپ‌گیری موفق از ۵ پرتاب از فاصلهٔ ۲ متر با توپ بادی حدود ۲۰ سانتی‌متر' WHERE id = 'ot-gross-10';
+UPDATE ot_skills SET criterion = '۳ توپ‌گیری موفق از ۵ پرتاب از فاصله ۲ متر با توپ بادی حدود ۲۰ سانتی‌متر' WHERE id = 'ot-gross-10';
 UPDATE ot_skills SET criterion = 'خوردن کامل یک وعده با کمتر از ۳ قاشق ریخته' WHERE id = 'ot-adl-01';
 UPDATE ot_skills SET criterion = 'لیوان ۲/۳ پر — ریزش کمتر از ۱۰ میلی‌لیتر' WHERE id = 'ot-adl-02';
-UPDATE ot_skills SET criterion = 'لوزی با ۴ ضلع بسته و زاویه‌های مجاور ۹۰±۳۰ درجه — یا ستارهٔ ۵ رأس کامل' WHERE id = 'ot-visual-10';
+UPDATE ot_skills SET criterion = 'لوزی با ۴ ضلع بسته و زاویه‌های مجاور ۹۰±۳۰ درجه — یا ستاره ۵ رأس کامل' WHERE id = 'ot-visual-10';
 UPDATE ot_skills SET criterion = 'ساختن الگوی سه‌عضوی با ترتیب درست و ۲ تکرار بی‌خطا' WHERE id = 'ot-visual-12';
 UPDATE ot_skills SET criterion = 'رو به رو شدن و حفظ تماس چشمی حداقل ۲ ثانیه در شروع و پایان' WHERE id = 'ot-soc-02';
 UPDATE ot_skills SET criterion = 'اجرای قواعد با حداکثر ۱ یادآوری کلامی در ۱۰ دقیقه بازی' WHERE id = 'ot-soc-06';
-UPDATE ot_skills SET criterion = 'بدون کمک فیزیکی — ناراحتی کمتر از ۳۰ ثانیه؛ بدون پرتاب و بدون گریهٔ بیش از ۱ دقیقه' WHERE id = 'ot-soc-11';
-UPDATE ot_skills SET criterion = 'تغییر قاعدهٔ طبقه‌بندی و ادامهٔ کار بدون ترک فعالیت یا ابراز ناراحتی آشکار' WHERE id = 'ot-cog-11';
-UPDATE ot_skills SET criterion = 'اجرای دستور با نویز پس‌زمینهٔ حدود ۶۰ دسی‌بل (نسبت سیگنال به نویز حدود ۱۰+ دسی‌بل)' WHERE id = 'ot-aud-11';
+UPDATE ot_skills SET criterion = 'بدون کمک فیزیکی — ناراحتی کمتر از ۳۰ ثانیه؛ بدون پرتاب و بدون گریه بیش از ۱ دقیقه' WHERE id = 'ot-soc-11';
+UPDATE ot_skills SET criterion = 'تغییر قاعده طبقه‌بندی و ادامه کار بدون ترک فعالیت یا ابراز ناراحتی آشکار' WHERE id = 'ot-cog-11';
+UPDATE ot_skills SET criterion = 'اجرای دستور با نویز پس‌زمینه حدود ۶۰ دسی‌بل (نسبت سیگنال به نویز حدود ۱۰+ دسی‌بل)' WHERE id = 'ot-aud-11';
 
 UPDATE ot_skills SET ord = 2 WHERE id = 'ot-gross-03';
 UPDATE ot_skills SET ord = 3 WHERE id = 'ot-gross-02';
@@ -129,5 +129,5 @@ UPDATE ot_skills SET expected_age = CASE id
 WHERE domain = 'social';
 
 UPDATE case_event_types SET fields =
-  '[{"key":"evidence","label":"خلاصهٔ شواهد شناسایی (شرح‌حال / چک‌لیست‌های رفتاری / وکسلر / ارزیابی مهارتی)","type":"longtext"},{"key":"need_type","label":"نیاز ویژهٔ نهایی","type":"select","options":["نارساخوانی (دیس‌لکسی)","نارسانویسی (دیس‌گرافی)","نارساریاضی (دیس‌کالکولی)","بیش‌فعالی و کم‌توجهی","طیف اتیسم","اختلال زبانی و بیان","اضطراب","اختلال هماهنگی حرکتی","دیرآموز","ناتوانی هوشی","تأخیر رشدی جهانی","اختلال ارتباط اجتماعی (پراگماتیک)","اختلال تیک","سایر"],"required":true},{"key":"protocol","label":"پروتکل مداخله","type":"select","options":["پروتکل اختلال یادگیری","پروتکل دیرآموز","پروتکل کاردرمانی ذهنی","پروتکل توانبخشی ذهنی-جسمی"],"required":true},{"key":"protocol_secondary","label":"پروتکل پشتیبان (اختیاری)","type":"select","options":["هیچ","پروتکل اختلال یادگیری","پروتکل دیرآموز","پروتکل کاردرمانی ذهنی","پروتکل توانبخشی ذهنی-جسمی"]},{"key":"goals","label":"اهداف کوچک دورهٔ اول","type":"longtext"},{"key":"session_plan","label":"برنامهٔ جلسات پیشنهادی","type":"text","placeholder":"مثلاً: هفته‌ای ۲ جلسهٔ فردی ۴۵ دقیقه + هفته‌ای یک جلسهٔ خانواده‌محور"}]'
+  '[{"key":"evidence","label":"خلاصه شواهد شناسایی (شرح‌حال / چک‌لیست‌های رفتاری / وکسلر / ارزیابی مهارتی)","type":"longtext"},{"key":"need_type","label":"نیاز ویژه نهایی","type":"select","options":["نارساخوانی (دیس‌لکسی)","نارسانویسی (دیس‌گرافی)","نارساریاضی (دیس‌کالکولی)","بیش‌فعالی و کم‌توجهی","طیف اتیسم","اختلال زبانی و بیان","اضطراب","اختلال هماهنگی حرکتی","دیرآموز","ناتوانی هوشی","تأخیر رشدی جهانی","اختلال ارتباط اجتماعی (پراگماتیک)","اختلال تیک","سایر"],"required":true},{"key":"protocol","label":"پروتکل مداخله","type":"select","options":["پروتکل اختلال یادگیری","پروتکل دیرآموز","پروتکل کاردرمانی ذهنی","پروتکل توانبخشی ذهنی-جسمی"],"required":true},{"key":"protocol_secondary","label":"پروتکل پشتیبان (اختیاری)","type":"select","options":["هیچ","پروتکل اختلال یادگیری","پروتکل دیرآموز","پروتکل کاردرمانی ذهنی","پروتکل توانبخشی ذهنی-جسمی"]},{"key":"goals","label":"اهداف کوچک دوره اول","type":"longtext"},{"key":"session_plan","label":"برنامه جلسات پیشنهادی","type":"text","placeholder":"مثلاً: هفته‌ای ۲ جلسه فردی ۴۵ دقیقه + هفته‌ای یک جلسه خانواده‌محور"}]'
 WHERE key = 'ce-needs-v1' AND is_system = 1;

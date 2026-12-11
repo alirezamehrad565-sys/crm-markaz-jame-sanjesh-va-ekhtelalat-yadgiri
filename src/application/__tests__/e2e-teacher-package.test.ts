@@ -113,7 +113,7 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
     expect(types.find((x) => x.key === 'ce-comp-teacher-v2')).toBeUndefined();
   });
 
-  it('قرارداد تکی‌های v1 معلم: خانواده‌پذیر/معلم و زیرمقیاس‌های هم‌سان با نسخهٔ والد', async () => {
+  it('قرارداد تکی‌های v1 معلم: خانواده‌پذیر/معلم و زیرمقیاس‌های هم‌سان با نسخه والد', async () => {
     const subsOf = (key: string): string[] =>
       JSON.parse((A.sql.prepare(`SELECT subscales FROM case_event_types WHERE key = ?`).get(key) as { subscales: string }).subscales ?? '[]').map((x: { id: string }) => x.id);
     expect(subsOf('ce-snap-iv-t-v1')).toEqual(subsOf('ce-snap-iv-p-v1'));
@@ -163,7 +163,7 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
     expect(a.subscaleScores.map((x) => x.id)).toEqual(['emo', 'cond', 'hyper', 'peer', 'pros']);
     expect(a.score).toBe(20);
     expect(a.subscaleScores.find((x) => x.id === 'hyper')!.score).toBe(5);
-    expect(a.subscaleScores.find((x) => x.id === 'hyper')!.band).toBe('در محدودهٔ عادی');
+    expect(a.subscaleScores.find((x) => x.id === 'hyper')!.band).toBe('در محدوده عادی');
   });
 
   it('پاسخ معلم دوم (ملاک‌های کلاسی) → «پاسخ معلم: جناب کاظمی» + باندهای sld_read/write/calc', async () => {
@@ -189,7 +189,7 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
     expect(a.subscaleScores.find((x) => x.id === 'sld_read')!.score).toBe(3);
     expect(a.subscaleScores.find((x) => x.id === 'sld_read')!.band).toBe('مرزی — نیاز به توجه');
     expect(a.subscaleScores.find((x) => x.id === 'sld_calc')!.score).toBe(8);
-    expect(a.subscaleScores.find((x) => x.id === 'sld_write')!.band).toBe('در محدودهٔ عادی');
+    expect(a.subscaleScores.find((x) => x.id === 'sld_write')!.band).toBe('در محدوده عادی');
   });
 
   it('ارسال بله با اتصال معلم → قالب bot_teacher_checklist_link + لینک در پاسخ + اتصال ثبت می‌شود', async () => {
@@ -221,7 +221,7 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
     expect(notif.recipient).toBe('9152');
   });
 
-  it('رگرسیون تکی معلم بدون اتصال: payload بدون «پاسخ معلم»؛ صفحهٔ تکی بدون «فرم شما —»', async () => {
+  it('رگرسیون تکی معلم بدون اتصال: payload بدون «پاسخ معلم»؛ صفحه تکی بدون «فرم شما —»', async () => {
     const created = dataOf<{ id: string }>(await manager.post(`/api/students/${studentId}/case-events`, { eventTypeId: typeIds['ce-sdq-t-v1'], values: {} }));
     const tokenRow = A.sql.prepare(`SELECT fill_token FROM case_events WHERE id = ?`).get(created.id) as { fill_token: string };
     const page = await A.app.request(`/public/case-events/${created.id}/fill?token=${tokenRow.fill_token}`);

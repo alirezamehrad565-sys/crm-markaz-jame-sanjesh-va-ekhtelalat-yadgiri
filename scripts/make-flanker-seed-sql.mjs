@@ -23,12 +23,12 @@ const BANDS = {
 };
 
 // ---------------------------------------------------------------------------
-// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0156):
+// بانک «آهسته کودک» نسخه ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0156):
 // آموزش هر باند ۸/۶/۶/۶ → ۱۲/۱۰/۱۰/۱۰ و پروب ۱۰ → ۱۲ (۳۴ → ۵۴ آیتم)؛
-// پنجرهٔ محرک هر باند برای کودک نقص‌توجه بلندتر می‌شود (شیب سختی a→d حفظ می‌شود):
+// پنجره محرک هر باند برای کودک نقص‌توجه بلندتر می‌شود (شیب سختی a→d حفظ می‌شود):
 // a ۳۵۰۰→۴۲۰۰ · b ۳۰۰۰→۳۸۰۰ · c ۳۰۰۰→۳۶۰۰ · d ۲۶۰۰→۳۲۰۰ · p ۲۸۰۰→۳۶۰۰
-// (موتور پنجرهٔ بانک را تا سقف ۸۰۰۰ms می‌پذیرد — engine/session.js شاخهٔ choice زمان‌دار).
-// آیتم‌های پایه با همان salt بازتولید می‌شوند و فقط window_ms بر پایهٔ جدول
+// (موتور پنجره بانک را تا سقف ۸۰۰۰ms می‌پذیرد — engine/session.js شاخه choice زمان‌دار).
+// آیتم‌های پایه با همان salt بازتولید می‌شوند و فقط window_ms بر پایه جدول
 // نسخه عوض می‌شود؛ آیتم‌های تازه با saltهای ۶۱ به بعد ساخته می‌شوند.
 // ---------------------------------------------------------------------------
 const DUR_BANDS = {
@@ -41,7 +41,7 @@ const DUR_BANDS = {
 
 const DUR_TRAIN_TOTAL = { a: 12, b: 10, c: 10, d: 10 };
 const DUR_PROBE_TOTAL = 12;
-// saltهای آیتم‌های تازه — بیرون از بازهٔ ۱..۵۰ پایه
+// saltهای آیتم‌های تازه — بیرون از بازه ۱..۵۰ پایه
 const DUR_SALT_BASE = 61;
 
 const other = (d) => (d === 'L' ? 'R' : 'L');
@@ -107,7 +107,7 @@ const items = [
 items.forEach(assertItem);
 
 // ---------------------------------------------------------------------------
-// ساخت بانک آهسته: بازتولید پایه با جدول پنجرهٔ نسخه (همان salt، فقط win عوض
+// ساخت بانک آهسته: بازتولید پایه با جدول پنجره نسخه (همان salt، فقط win عوض
 // می‌شود — rand مستقل از window است) + آیتم‌های تازه با saltهای ۶۱+.
 // ---------------------------------------------------------------------------
 const BASE_TRAIN_COUNT = { a: 8, b: 6, c: 6, d: 6 };
@@ -126,7 +126,7 @@ function durItemsOf() {
     if (rebuilt[i].id !== items[i].id || rebuilt[i].correct !== items[i].correct ||
       JSON.stringify(rebuilt[i].stim.arrows) !== JSON.stringify(items[i].stim.arrows) ||
       JSON.stringify(rebuilt[i].stim.jitter ?? null) !== JSON.stringify(items[i].stim.jitter ?? null)) {
-      throw new Error('آیتم پایه در بازتولید نسخهٔ آهسته تغییر کرده: ' + items[i].id);
+      throw new Error('آیتم پایه در بازتولید نسخه آهسته تغییر کرده: ' + items[i].id);
     }
   }
   const extras = [];
@@ -147,7 +147,7 @@ function durItemsOf() {
     ...extras.filter((it) => it.phase === 'probe')
   ];
   dur.forEach(assertItem);
-  if (new Set(dur.map((it) => it.id)).size !== dur.length) throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+  if (new Set(dur.map((it) => it.id)).size !== dur.length) throw new Error('شناسه تکراری آیتم بانک آهسته');
   if (!dur.slice(-12).every((it) => it.phase === 'probe')) throw new Error('پروب‌های بانک آهسته در انتها نیستند');
   return dur;
 }
@@ -155,16 +155,16 @@ function durItemsOf() {
 const DUR_ITEMS = durItemsOf();
 
 // ---------------------------------------------------------------------------
-// بانک «تداخل» نسخهٔ ۱٫۲٫۰ (موج گسترش بانک تداخل — 0164):
-// گیت پذیرش سنجهٔ تداخل (G5، سند متخصص D3.1 — pure.ts INTERFERENCE_MIN_CONGRUENT_RT=8)
-// در نسخهٔ ۱٫۱٫۰ هرگز برقرار نمی‌شد: پروب ۱۲ آیتمی فقط ۶ هم‌خوان دارد (flp1,3,5,7,9,11)
-// و شمار هم‌خوانِ سنجش‌پذیر سقف ۶ است. نسخهٔ تجویز کامنت G5 «حداقل ۱۲ هم‌خوان» است و
+// بانک «تداخل» نسخه ۱٫۲٫۰ (موج گسترش بانک تداخل — 0164):
+// گیت پذیرش سنجه تداخل (G5، سند متخصص D3.1 — pure.ts INTERFERENCE_MIN_CONGRUENT_RT=8)
+// در نسخه ۱٫۱٫۰ هرگز برقرار نمی‌شد: پروب ۱۲ آیتمی فقط ۶ هم‌خوان دارد (flp1,3,5,7,9,11)
+// و شمار هم‌خوانِ سنجش‌پذیر سقف ۶ است. نسخه تجویز کامنت G5 «حداقل ۱۲ هم‌خوان» است و
 // سمت ناهم‌خوان هم به همان تراز می‌رود تا هر دو سرِ interferenceRtCountOf(s, true/false)
 // با اطمینان پاس شوند: پروب ۱۲ → ۲۴ (۱۲ هم‌خوان + ۱۲ ناهم‌خوان؛ بانک ۵۴ → ۶۶ آیتم).
 // آیتم‌های پایه و آهسته عیناً می‌مانند؛ تازه‌ها flp13..flp24 با saltهای ۷۹ به بعد
-// (ادامهٔ دنبالهٔ ۶۱+ موج آهسته که در flp12 روی ۷۹ خاتمه یافته) ساخته می‌شوند؛
+// (ادامه دنباله ۶۱+ موج آهسته که در flp12 روی ۷۹ خاتمه یافته) ساخته می‌شوند؛
 // الگوی باند p دست‌نخورده: ناهم‌سویی از parity هم‌گام salt (pi زوج → ناهم‌خوان) و
-// آرایهٔ سه‌پیکانه در pi≡۴ (mod 5) — فلانکرها/جهت مرکزی/پنجره از همان salt می‌آیند.
+// آرایه سه‌پیکانه در pi≡۴ (mod 5) — فلانکرها/جهت مرکزی/پنجره از همان salt می‌آیند.
 // ---------------------------------------------------------------------------
 const INTER_PROBE_TOTAL = 24;
 const INTER_SALT_BASE = 79;
@@ -179,11 +179,11 @@ function interItemsOf() {
   const inter = [...DUR_ITEMS, ...probes];
   for (let i = 0; i < DUR_ITEMS.length; i++) {
     if (JSON.stringify(inter[i]) !== JSON.stringify(DUR_ITEMS[i])) {
-      throw new Error('آیتم بانک آهسته در نسخهٔ تداخل تغییر کرده: ' + DUR_ITEMS[i].id);
+      throw new Error('آیتم بانک آهسته در نسخه تداخل تغییر کرده: ' + DUR_ITEMS[i].id);
     }
   }
   inter.forEach(assertItem);
-  if (new Set(inter.map((it) => it.id)).size !== inter.length) throw new Error('شناسهٔ تکراری آیتم بانک تداخل');
+  if (new Set(inter.map((it) => it.id)).size !== inter.length) throw new Error('شناسه تکراری آیتم بانک تداخل');
   if (!inter.slice(-INTER_PROBE_TOTAL).every((it) => it.phase === 'probe')) throw new Error('پروب‌های بانک تداخل در انتها نیستند');
   const pInter = inter.filter((it) => it.phase === 'probe');
   const cong = pInter.filter((it) => it.stim.cond === 'congruent').length;
@@ -203,7 +203,7 @@ function bodyOf(missionItems) {
     missions: [{
       id: 'flanker_v1', game: 'flanker', goal: 'flanker_attention', metric: 'accuracy_flanker',
       metrics: ['accuracy_flanker', 'flanker_congruent_acc_pct', 'flanker_incongruent_acc_pct', 'median_rt_flanker'],
-      title: 'گلهٔ فریبکار',
+      title: 'گله فریبکار',
       mastery: { threshold: 78, sessions: 2 },
       items: missionItems
     }],
@@ -220,7 +220,7 @@ const DUR_STAMP = '2026-12-11T00:00:00.000Z';
 export const FLANKER_BANKS = [{
   package_id: 'flanker1',
   version: '1.0.0',
-  title_fa: 'توجه و تمرکز — گلهٔ فریبکار',
+  title_fa: 'توجه و تمرکز — گله فریبکار',
   evidence_level: 'B',
   status: 'published',
   dose,
@@ -230,7 +230,7 @@ export const FLANKER_BANKS = [{
 export const FLANKER_DURATION_BANK = {
   package_id: 'flanker1',
   version: '1.1.0',
-  title_fa: 'توجه و تمرکز — گلهٔ فریبکار',
+  title_fa: 'توجه و تمرکز — گله فریبکار',
   evidence_level: 'B',
   status: 'published',
   dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
@@ -247,10 +247,10 @@ export function buildFlankerSeedSql() {
   const pkgRow = "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + now + "', '" + now + "')";
-  return `-- seed flanker1 ۱.۰.۰ «توجه و تمرکز — گلهٔ فریبکار» (idempotent) — ۱.۲۵.۳۲
+  return `-- seed flanker1 ۱.۰.۰ «توجه و تمرکز — گله فریبکار» (idempotent) — ۱.۲۵.۳۲
 INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES
   ('accuracy_flanker', 'دقت دنبال‌کردن نگاه گرگِ وسط', 'percent', 1, 'auto', 'accuracy'),
-  ('median_rt_flanker', 'میانهٔ زمان پاسخ به گرگِ وسط', 'ms', 0, 'auto', 'median_rt');
+  ('median_rt_flanker', 'میانه زمان پاسخ به گرگِ وسط', 'ms', 0, 'auto', 'median_rt');
 INSERT OR REPLACE INTO game_goals (id, title_fa, package_id, metric_id, age_min, age_max) VALUES
   ('flanker_attention', 'توجه و تمرکز — دنبال‌کردن نگاه گرگ', 'flanker1', 'accuracy_flanker', 4, 12);
 INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES
@@ -264,12 +264,12 @@ export function buildFlankerDurationSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + DUR_STAMP + "', '" + DUR_STAMP + "')";
   return [
-    '-- 0156 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک flanker1 «آهستهٔ کودک» — idempotent',
+    '-- 0156 — موج افزایش زمان تمرین‌ها — seed نسخه ۱٫۱٫۰ بانک flanker1 «آهسته کودک» — idempotent',
     '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — آموزش هر باند ۸/۶/۶/۶ → ۱۲/۱۰/۱۰/۱۰ و پروب ۱۰ → ۱۲ — بار هر مرحله: s1 هجده→بیست‌وچهار، s2 بیست‌وچهار→سی‌وچهار، s3 سی→چهل‌وچهار، s4/s5 سی‌وچهار→پنجاه‌وچهار.',
-    '-- پنجرهٔ محرک هر باند برای کودک نقص‌توجه بلندتر شد و شیب سختی a→d حفظ شد: a ۳۵۰۰→۴۲۰۰ · b ۳۰۰۰→۳۸۰۰ · c ۳۰۰۰→۳۶۰۰ · d ۲۶۰۰→۳۲۰۰ · p ۲۸۰۰→۳۶۰۰ (موتور سقف ۸۰۰۰ms — engine/session.js شاخهٔ choice زمان‌دار)؛ ترکیب فلانکرها/جهت مرکزی/جیتر هر آیتم پایه با همان salt عیناً برقرار است.',
+    '-- پنجره محرک هر باند برای کودک نقص‌توجه بلندتر شد و شیب سختی a→d حفظ شد: a ۳۵۰۰→۴۲۰۰ · b ۳۰۰۰→۳۸۰۰ · c ۳۰۰۰→۳۶۰۰ · d ۲۶۰۰→۳۲۰۰ · p ۲۸۰۰→۳۶۰۰ (موتور سقف ۸۰۰۰ms — engine/session.js شاخه choice زمان‌دار)؛ ترکیب فلانکرها/جهت مرکزی/جیتر هر آیتم پایه با همان salt عیناً برقرار است.',
     '-- بانک ۵۴ آیتمی — شناسه‌های آیتم‌های پایه (fla1..fla8، flb1..flb6، flc1..flc6، fld1..fld6، flp1..flp10) عیناً حفظ شده و تازه‌ها fla9..fla12، flb7..flb10، flc7..flc10، fld7..fld10، flp11 و flp12 با saltهای ۶۱+ ساخته می‌شوند.',
     '-- تولید قطعی: scripts/make-flanker-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0156_flanker_bank_duration.sql',
-    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخه 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
     pkgRow + ';',
     "-- پیوند هدف با بسته (همان ردیف هدف موج ۰ — UPDATE گارددار، no-op روی نصب موجود):",
@@ -282,7 +282,7 @@ export function buildFlankerDurationSeedSql() {
 export const FLANKER_INTERFERENCE_BANK = {
   package_id: 'flanker1',
   version: '1.2.0',
-  title_fa: 'توجه و تمرکز — گلهٔ فریبکار',
+  title_fa: 'توجه و تمرکز — گله فریبکار',
   evidence_level: 'B',
   status: 'published',
   dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },

@@ -31,10 +31,10 @@ VALUES (
     {"key":"i20","label":"برای کمک به دیگران بدون چشمداشت پیش‌قدم می‌شود","type":"scale","scaleMax":2,"required":true},
     {"key":"i21","label":"پیش از فکر کردن کار می‌کند","type":"scale","scaleMax":2,"required":true},
     {"key":"i22","label":"کارهایی می‌کند که برای خودش یا دیگران دردسرساز است","type":"scale","scaleMax":2,"required":true},
-    {"key":"i23","label":"با هم‌سالانش رابطهٔ خوبی دارد","type":"scale","scaleMax":2,"required":true},
+    {"key":"i23","label":"با هم‌سالانش رابطه خوبی دارد","type":"scale","scaleMax":2,"required":true},
     {"key":"i24","label":"خوب تمرکز می‌کند و به‌راحتی از کارش منصرف نمی‌شود","type":"scale","scaleMax":2,"required":true},
     {"key":"i25","label":"در رفتارش با بزرگ‌سالان مؤدب و مودب است","type":"scale","scaleMax":2,"required":true}]',
-  '[{"max":13,"label":"در محدودهٔ عادی"},{"max":16,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
+  '[{"max":13,"label":"در محدوده عادی"},{"max":16,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
   NULL, 'family', 1, 'seed-m76'
 );
 
@@ -54,7 +54,7 @@ VALUES (
     {"key":"c08","label":"در کارهای ظریف (نوشتن، بریدن، کشیدن) مشکل دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"c09","label":"به‌راحتی اغراق می‌کند یا موج‌های خشم می‌گیرد","type":"scale","scaleMax":3,"required":true},
     {"key":"c10","label":"با هم‌سالانش درگیری و کتک‌کاری دارد","type":"scale","scaleMax":3,"required":true}]',
-  '[{"max":14,"label":"در محدودهٔ عادی"},{"max":19,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
+  '[{"max":14,"label":"در محدوده عادی"},{"max":19,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
   '["aaaaaaaa-0000-4000-8000-000000000004"]', 'both', 1, 'seed-m76'
 );
 
@@ -84,7 +84,7 @@ VALUES (
     {"key":"a18","label":"به قوانین بازی‌ها پایبند نیست","type":"scale","scaleMax":2,"required":true},
     {"key":"a19","label":"از تغییر روتین روزانه ناراحت می‌شود","type":"scale","scaleMax":2,"required":true},
     {"key":"a20","label":"ترس‌های بیش از اندازه از چیزهای خاص دارد","type":"scale","scaleMax":2,"required":true}]',
-  '[{"max":12,"label":"در محدودهٔ عادی"},{"max":20,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
+  '[{"max":12,"label":"در محدوده عادی"},{"max":20,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
   '["aaaaaaaa-0000-4000-8000-000000000004","aaaaaaaa-0000-4000-8000-000000000007"]', 'family', 1, 'seed-m76'
 );
 
@@ -98,7 +98,7 @@ VALUES (
     {"key":"t02","label":"در فعالیت‌های گروهی همکاری می‌کند","type":"scale","scaleMax":3,"required":true},
     {"key":"t03","label":"قوانین کلاس را رعایت می‌کند","type":"scale","scaleMax":3,"required":true},
     {"key":"t04","label":"در مهارت‌های خواندن/نوشتن/ریاضی به هم‌سن‌هایش می‌رسد","type":"scale","scaleMax":3,"required":true},
-    {"key":"t05","label":"رابطهٔ مناسب با هم‌کلاسی‌ها دارد","type":"scale","scaleMax":3,"required":true},
+    {"key":"t05","label":"رابطه مناسب با هم‌کلاسی‌ها دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"t06","label":"در طول کلاس تمرکز و توجه کافی دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"t07","label":"بی‌قراری و بلند شدن مکرر از جا دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"t08","label":"با هم‌کلاسی‌ها درگیری یا اذیت‌گری می‌کند","type":"scale","scaleMax":3,"required":true},
@@ -106,6 +106,6 @@ VALUES (
     {"key":"t10","label":"از حضور در مدرسه ناراضی است یا غیبت زیاد دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"t11","label":"در مهارت‌های حرکتی درسی (نوشتن/بریدن/نقاشی) ضعف دارد","type":"scale","scaleMax":3,"required":true},
     {"key":"t12","label":"به تذکر واکنش‌های شدید نشان می‌دهد","type":"scale","scaleMax":3,"required":true}]',
-  '[{"max":12,"label":"در محدودهٔ عادی"},{"max":20,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
+  '[{"max":12,"label":"در محدوده عادی"},{"max":20,"label":"مرزی — نیاز به توجه"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی"}]',
   '["aaaaaaaa-0000-4000-8000-000000000004","aaaaaaaa-0000-4000-8000-000000000001","aaaaaaaa-0000-4000-8000-000000000002","aaaaaaaa-0000-4000-8000-000000000003"]', 'teacher', 1, 'seed-m76'
 );

@@ -23,11 +23,11 @@ CREATE TABLE IF NOT EXISTS case_events (
   student_id       TEXT NOT NULL REFERENCES students(id),
   staff_id         TEXT REFERENCES staff(id),    -- ثبت‌کننده (پر کردن خانواده → NULL)
   appointment_id   TEXT REFERENCES appointments(id), -- لینک اختیاری به نوبت (+)
-  occurred_at      TEXT NOT NULL,                -- ISO UTC — زمان وقوع (پیش‌فرض: لحظهٔ ثبت)
+  occurred_at      TEXT NOT NULL,                -- ISO UTC — زمان وقوع (پیش‌فرض: لحظه ثبت)
   status           TEXT NOT NULL DEFAULT 'completed', -- completed | pending_family | cancelled — ماتریس در کد
   payload          TEXT,                         -- JSON پاسخ‌های فرم {key: {value,label}}
   analysis         TEXT,                         -- JSON چک‌لیست: {score,band,answered,total}
-  summary          TEXT,                         -- خط خلاصهٔ تایم‌لاین (سقف ۳۰۰ — سرور تولید می‌کند)
+  summary          TEXT,                         -- خط خلاصه تایم‌لاین (سقف ۳۰۰ — سرور تولید می‌کند)
   assigned_chat_id TEXT,                         -- چت ولیّ هدف چک‌لیست در انتظار (اطلاعی)
   fill_token       TEXT,                         -- توکن وب‌فرم خانواده (چک‌لیست بلند)
   fill_expires_at  TEXT,                         -- انقضای توکن (۷ روز)
@@ -49,21 +49,21 @@ ALTER TABLE exercise_assignments ADD COLUMN graded_at TEXT;
 INSERT INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, created_by)
 VALUES (
   'seed-anamnesis-0001', 'anamnesis', 'شرح حال', 'session', '📋', 0,
-  '[{"key":"source","label":"منبع اطلاعات","type":"select","options":["مادر","پدر","هر دو والد","سایر اعضای خانواده"],"required":true},{"key":"chief_complaint","label":"شکایت اصلی و سیر مشکل","type":"longtext","required":true},{"key":"pregnancy_birth","label":"سابقهٔ بارداری و تولد","type":"longtext"},{"key":"development","label":"سابقهٔ رشدی (راه‌رفتن، تکلم، …)","type":"longtext"},{"key":"medical","label":"سابقهٔ پزشکی و دارویی","type":"longtext"},{"key":"family","label":"سابقهٔ خانوادگی","type":"longtext"},{"key":"school","label":"وضعیت تحصیلی / مهد","type":"longtext"},{"key":"strengths","label":"نقاط قوت کودک","type":"longtext"},{"key":"notes","label":"توضیحات تکمیلی","type":"longtext"}]',
+  '[{"key":"source","label":"منبع اطلاعات","type":"select","options":["مادر","پدر","هر دو والد","سایر اعضای خانواده"],"required":true},{"key":"chief_complaint","label":"شکایت اصلی و سیر مشکل","type":"longtext","required":true},{"key":"pregnancy_birth","label":"سابقه بارداری و تولد","type":"longtext"},{"key":"development","label":"سابقه رشدی (راه‌رفتن، تکلم، …)","type":"longtext"},{"key":"medical","label":"سابقه پزشکی و دارویی","type":"longtext"},{"key":"family","label":"سابقه خانوادگی","type":"longtext"},{"key":"school","label":"وضعیت تحصیلی / مهد","type":"longtext"},{"key":"strengths","label":"نقاط قوت کودک","type":"longtext"},{"key":"notes","label":"توضیحات تکمیلی","type":"longtext"}]',
   NULL, 'system'
 ) ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, created_by)
 VALUES (
-  'seed-intervention-0001', 'intervention', 'گزارش جلسهٔ مداخله', 'session', '🧩', 0,
+  'seed-intervention-0001', 'intervention', 'گزارش جلسه مداخله', 'session', '🧩', 0,
   '[{"key":"goal","label":"هدف جلسه","type":"text","required":true},{"key":"activities","label":"فعالیت‌های انجام‌شده","type":"longtext","required":true},{"key":"performance","label":"عملکرد کودک","type":"longtext"},{"key":"participation","label":"میزان مشارکت","type":"scale","scaleMax":5},{"key":"home_task","label":"تکلیف خانه","type":"text"},{"key":"recommendations","label":"توصیه به خانواده","type":"longtext"}]',
   NULL, 'system'
 ) ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, created_by)
 VALUES (
-  'seed-home-behavior-0001', 'home_behavior', 'چک‌لیست مشاهدهٔ رفتار در خانه', 'checklist', '🏠', 1,
+  'seed-home-behavior-0001', 'home_behavior', 'چک‌لیست مشاهده رفتار در خانه', 'checklist', '🏠', 1,
   '[{"key":"i1","label":"بی‌قراری و ناآرامی در طول روز","type":"scale","scaleMax":3},{"key":"i2","label":"پرخاشگری یا لجبازی با اعضای خانواده","type":"scale","scaleMax":3},{"key":"i3","label":"ناتوانی در پیگیری دستور تا پایان","type":"scale","scaleMax":3},{"key":"i4","label":"مشکل در خواب و آرامش شبانه","type":"scale","scaleMax":3},{"key":"i5","label":"اجتناب از تکالیف و فعالیت‌های ساخت‌یافته","type":"scale","scaleMax":3},{"key":"i6","label":"دعوا بر سر موبایل یا تلویزیون","type":"scale","scaleMax":3},{"key":"i7","label":"گفتار تند یا رفتار بی‌احترامی","type":"scale","scaleMax":3},{"key":"i8","label":"نگرانی و ترس‌های شبانه","type":"scale","scaleMax":3}]',
-  '[{"max":8,"label":"در محدودهٔ مطلوب"},{"max":16,"label":"نیاز به توجه و پیگیری"},{"max":24,"label":"نیاز به مداخلهٔ جدی"}]',
+  '[{"max":8,"label":"در محدوده مطلوب"},{"max":16,"label":"نیاز به توجه و پیگیری"},{"max":24,"label":"نیاز به مداخله جدی"}]',
   'system'
 ) ON CONFLICT(id) DO NOTHING;

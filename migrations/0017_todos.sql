@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS todos (
                CHECK (priority IN ('normal', 'urgent')),
   status       TEXT NOT NULL DEFAULT 'pending'
                CHECK (status IN ('pending', 'done')),
-  completed_at TEXT,                                 -- لحظهٔ رسیدن به done
+  completed_at TEXT,                                 -- لحظه رسیدن به done
   deleted_at   TEXT,                                 -- soft delete (§28)
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now'))

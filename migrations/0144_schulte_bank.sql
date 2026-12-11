@@ -1,7 +1,7 @@
--- 0144 — ۱.۲۷.۱۲۱ — seed بانک بازی «جدول اعداد شولته» (schulte1 چهار‌تا‌شش‌سال / schulte2 هفت‌تا‌دوازده‌سال — نسخهٔ ۱.۰.۰) — idempotent
--- سه‌گانهٔ رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — بستهٔ schulte پیش‌تر وجود نداشته است (بدون بازنشستگی و بدون حذف).
--- تولید قطعی: scripts/make-schulte-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ placement بی‌نقطهٔ ثابت)؛ گیت طلایی هم‌بایتی: src/__tests__/schulte-copy-wave1.test.ts ↔ migrations/0144_schulte_bank.sql
--- نقشهٔ تجویز: schulte1 ← هدف sustained_attention · schulte2 ← هدف processing_speed (ستون package_id ردیف هدف).
+-- 0144 — ۱.۲۷.۱۲۱ — seed بانک بازی «جدول اعداد شولته» (schulte1 چهار‌تا‌شش‌سال / schulte2 هفت‌تا‌دوازده‌سال — نسخه ۱.۰.۰) — idempotent
+-- سه‌گانه رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — بسته schulte پیش‌تر وجود نداشته است (بدون بازنشستگی و بدون حذف).
+-- تولید قطعی: scripts/make-schulte-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ placement بی‌نقطه ثابت)؛ گیت طلایی هم‌بایتی: src/__tests__/schulte-copy-wave1.test.ts ↔ migrations/0144_schulte_bank.sql
+-- نقشه تجویز: schulte1 ← هدف sustained_attention · schulte2 ← هدف processing_speed (ستون package_id ردیف هدف).
 INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES
   ('accuracy_schulte', 'دقت لمس اعداد به ترتیب', 'percent', 1, 'auto', 'accuracy'),
   ('total_time_ms', 'کل زمان مأموریت جدول شولته', 'ms', 0, 'auto', 'none'),

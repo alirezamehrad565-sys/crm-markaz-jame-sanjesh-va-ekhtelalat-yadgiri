@@ -23,9 +23,9 @@ const WAVES = {
 };
 
 // ---------------------------------------------------------------------------
-// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0158):
-// موج هر باند ۸/۶/۶/۶ → ۱۰/۹/۹/۹ و پروب ۸ → ۱۰ (۳۴ → ۴۷ موج)؛ پنجرهٔ موج
-// (wave_ms) تا سقف پنجرهٔ مرحله‌ای رجیستری (SCAN_STAGE_WAVE_MS در
+// بانک «آهسته کودک» نسخه ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0158):
+// موج هر باند ۸/۶/۶/۶ → ۱۰/۹/۹/۹ و پروب ۸ → ۱۰ (۳۴ → ۴۷ موج)؛ پنجره موج
+// (wave_ms) تا سقف پنجره مرحله‌ای رجیستری (SCAN_STAGE_WAVE_MS در
 // src/domain/games/registry.ts — موتور min(item, cap) می‌گیرد) بلندتر می‌شود:
 // a ۲۰۰۰۰→۲۲۰۰۰ · b ۱۸۰۰۰→۱۹۰۰۰ · c ۱۶۰۰۰→۱۷۰۰۰ · d ۱۵۰۰۰ (هم‌سقف) · p ۱۶۰۰۰→۱۷۰۰۰.
 // آیتم‌های پایه با همان salt بازتولید می‌شوند و آیتم‌های تازه با saltهای ۶۱+.
@@ -95,10 +95,10 @@ function durItemsOf() {
     const reb = rebuilt[i];
     if (reb.id !== base.id || JSON.stringify(reb.correct) !== JSON.stringify(base.correct) ||
       JSON.stringify(reb.stim.tiles) !== JSON.stringify(base.stim.tiles)) {
-      throw new Error('موج پایه در بازتولید نسخهٔ آهسته تغییر کرده: ' + base.id);
+      throw new Error('موج پایه در بازتولید نسخه آهسته تغییر کرده: ' + base.id);
     }
     if (reb.stim.wave_ms < base.stim.wave_ms) {
-      throw new Error('پنجرهٔ موج آهسته کوتاه‌تر شده: ' + base.id);
+      throw new Error('پنجره موج آهسته کوتاه‌تر شده: ' + base.id);
     }
   }
   const extras = [];
@@ -118,7 +118,7 @@ function durItemsOf() {
     ...rebuilt.filter((it) => it.phase === 'probe'),
     ...extras.filter((it) => it.phase === 'probe')
   ];
-  if (new Set(dur.map((it) => it.id)).size !== dur.length) throw new Error('شناسهٔ تکراری موج بانک آهسته');
+  if (new Set(dur.map((it) => it.id)).size !== dur.length) throw new Error('شناسه تکراری موج بانک آهسته');
   if (!dur.slice(-10).every((it) => it.phase === 'probe')) throw new Error('پروب‌های بانک آهسته در انتها نیستند');
   return dur;
 }
@@ -134,7 +134,7 @@ function bodyOf(missionItems, afterCopy) {
     missions: [{
       id: 'scan_v1', game: 'scan', goal: 'scan_attention', metric: 'accuracy_scan',
       metrics: ['accuracy_scan', 'scan_fa_pct', 'scan_miss_pct', 'median_rt_scan'],
-      title: 'حملهٔ جاسوس‌ها',
+      title: 'حمله جاسوس‌ها',
       mastery: { threshold: 78, sessions: 2 },
       items: missionItems
     }],
@@ -150,7 +150,7 @@ const DUR_STAMP = '2026-12-11T00:00:00.000Z';
 export const SWARM_BANKS = [{
   package_id: 'swarm1',
   version: '1.0.0',
-  title_fa: 'توجه و تمرکز — حملهٔ جاسوس‌ها',
+  title_fa: 'توجه و تمرکز — حمله جاسوس‌ها',
   evidence_level: 'B',
   status: 'published',
   dose,
@@ -160,7 +160,7 @@ export const SWARM_BANKS = [{
 export const SWARM_DURATION_BANK = {
   package_id: 'swarm1',
   version: '1.1.0',
-  title_fa: 'توجه و تمرکز — حملهٔ جاسوس‌ها',
+  title_fa: 'توجه و تمرکز — حمله جاسوس‌ها',
   evidence_level: 'B',
   status: 'published',
   dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
@@ -176,10 +176,10 @@ function pkgRowOf(b, stamp) {
 }
 
 export function buildScanSeedSql() {
-  return `-- seed swarm1 ۱.۰.۰ «توجه و تمرکز — حملهٔ جاسوس‌ها» (idempotent) — ۱.۲۵.۳۰
+  return `-- seed swarm1 ۱.۰.۰ «توجه و تمرکز — حمله جاسوس‌ها» (idempotent) — ۱.۲۵.۳۰
 INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES
   ('accuracy_scan', 'دقت گرفتن جاسوس‌ها', 'percent', 1, 'auto', 'accuracy'),
-  ('median_rt_scan', 'میانهٔ زمان نخستین لمس موج', 'ms', 0, 'auto', 'median_rt');
+  ('median_rt_scan', 'میانه زمان نخستین لمس موج', 'ms', 0, 'auto', 'median_rt');
 INSERT OR REPLACE INTO game_goals (id, title_fa, package_id, metric_id, age_min, age_max) VALUES
   ('scan_attention', 'توجه و تمرکز — کشف جاسوس‌ها', 'swarm1', 'accuracy_scan', 4, 12);
 INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES
@@ -189,12 +189,12 @@ ${pkgRowOf(SWARM_BANKS[0], now)};
 
 export function buildScanDurationSeedSql() {
   return [
-    '-- 0158 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک swarm1 «آهستهٔ کودک» — idempotent',
+    '-- 0158 — موج افزایش زمان تمرین‌ها — seed نسخه ۱٫۱٫۰ بانک swarm1 «آهسته کودک» — idempotent',
     '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — موج هر باند ۸/۶/۶/۶ → ۱۰/۹/۹/۹ و پروب ۸ → ۱۰ — بار هر مرحله: s1 شانزده→بیست، s2 بیست‌ودو→بیست‌ونُه، s3 بیست‌وهشت→سی‌وهشت، s4/s5 سی‌وچهار→چهل‌وهفت.',
-    '-- پنجرهٔ موج (wave_ms) تا سقف پنجرهٔ مرحله‌ای رجیستری بلندتر شد تا کودک نقص‌توجه برای جست‌وجوی صحنه فرصت کافی داشته باشد: a ۲۰۰۰۰→۲۲۰۰۰ · b ۱۸۰۰۰→۱۹۰۰۰ · c ۱۶۰۰۰→۱۷۰۰۰ · d ۱۵۰۰۰ (هم‌سقف مرحلهٔ s4) · p ۱۶۰۰۰→۱۷۰۰۰؛ موتور min(item, cap مرحله) می‌گیرد (engine/session.js شاخهٔ scan) و سقف‌های رجیستری برای نسخه‌های قدیمی هم برقرارند.',
+    '-- پنجره موج (wave_ms) تا سقف پنجره مرحله‌ای رجیستری بلندتر شد تا کودک نقص‌توجه برای جست‌وجوی صحنه فرصت کافی داشته باشد: a ۲۰۰۰۰→۲۲۰۰۰ · b ۱۸۰۰۰→۱۹۰۰۰ · c ۱۶۰۰۰→۱۷۰۰۰ · d ۱۵۰۰۰ (هم‌سقف مرحله s4) · p ۱۶۰۰۰→۱۷۰۰۰؛ موتور min(item, cap مرحله) می‌گیرد (engine/session.js شاخه scan) و سقف‌های رجیستری برای نسخه‌های قدیمی هم برقرارند.',
     '-- بانک ۴۷ موجی — شناسه‌های پایه (wa1..8، wb1..6، wc1..6، wd1..6، wp1..8) حفظ شده و تازه‌ها wa9..10، wb7..9، wc7..9، wd7..9، wp9..10 با saltهای ۶۱+ ساخته می‌شوند؛ چیدمان جاسوس‌ها هر موج پایه با همان salt عیناً برقرار است.',
     '-- تولید قطعی: scripts/make-scan-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0158_swarm_bank_duration.sql',
-    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخه 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
     pkgRowOf(SWARM_DURATION_BANK, DUR_STAMP) + ';',
     "-- پیوند هدف با بسته (UPDATE گارددار، no-op روی نصب موجود):",

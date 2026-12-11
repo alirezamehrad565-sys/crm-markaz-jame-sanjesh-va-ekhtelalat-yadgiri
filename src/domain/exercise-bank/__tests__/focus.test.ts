@@ -25,7 +25,7 @@ import {
   sortFocusKeys
 } from '../focus';
 
-describe('درخت هدف کتابخانهٔ کارت ()', () => {
+describe('درخت هدف کتابخانه کارت ()', () => {
   it('ساختار درخت سالم است — کلیدها یکتا، هر ستون حوزه و هر حوزه دست‌کم یک مهارت دارد', () => {
     const seen = new Set<string>();
     expect(FOCUS_TREE.length).toBe(4);
@@ -47,7 +47,7 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
     }
   });
 
-  it('allFocusKeys/allSkillKeys — کلیدهای برگ زیرمجموعهٔ کل کلیدها هستند و اعتبارسنجی کار می‌کند', () => {
+  it('allFocusKeys/allSkillKeys — کلیدهای برگ زیرمجموعه کل کلیدها هستند و اعتبارسنجی کار می‌کند', () => {
     const all = allFocusKeys();
     const skills = allSkillKeys();
     expect(skills.length).toBeGreaterThanOrEqual(30);
@@ -56,7 +56,7 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
     expect(isValidFocusKey('memory')).toBe(true);
     expect(isValidFocusKey('info')).toBe(true);
     expect(isValidFocusKey('nope_missing')).toBe(false);
-    expect(focusLabel('memory_working')).toBe('حافظهٔ کاری');
+    expect(focusLabel('memory_working')).toBe('حافظه کاری');
   });
 
   it('expandFocusKeys — مهارت = خودش؛ حوزه = خودش + مهارت‌ها؛ ستون = همه', () => {
@@ -105,7 +105,7 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
     }
   });
 
-  it('مهاجرت 0083 همهٔ نگاشت‌های backfill را دارد و کلیدها با درخت هم‌خوان‌اند', () => {
+  it('مهاجرت 0083 همه نگاشت‌های backfill را دارد و کلیدها با درخت هم‌خوان‌اند', () => {
     const sql = readFileSync(path.resolve(__dirname, '../../../../migrations/0083_exercise_focus_m229.sql'), 'utf8');
     for (const [tag, key] of Object.entries(FOCUS_BACKFILL_BY_TAG_NAME)) {
       expect(sql).toContain(`'${tag}'`);
@@ -131,7 +131,7 @@ describe('درخت ستون اختلال‌ها () — خانواده‌های �
     { id: 't10', name: 'رفتاری و نافرمانی (ODD)' }
   ];
 
-  it('خانواده‌ها سالم‌اند: کلید یکتا، برچسب/راهنما و دست‌کم یک قاعدهٔ تطبیق', () => {
+  it('خانواده‌ها سالم‌اند: کلید یکتا، برچسب/راهنما و دست‌کم یک قاعده تطبیق', () => {
     const seen = new Set<string>();
     expect(DISORDER_FAMILIES.length).toBeGreaterThanOrEqual(5);
     for (const fam of DISORDER_FAMILIES) {
@@ -146,7 +146,7 @@ describe('درخت ستون اختلال‌ها () — خانواده‌های �
     expect(isDisorderFamilyKey('fam_nope')).toBe(false);
   });
 
-  it('disorderFamilyOf — تطبیق فارسی برچسب‌های seed به خانوادهٔ بالینی درست', () => {
+  it('disorderFamilyOf — تطبیق فارسی برچسب‌های seed به خانواده بالینی درست', () => {
     expect(disorderFamilyOf('نارساخوانی (دیس‌لکسی)')).toBe('fam_learning');
     expect(disorderFamilyOf('نارسانویسی (دیس‌گرافی)')).toBe('fam_learning');
     expect(disorderFamilyOf('نارساریاضی (دیس‌کالکولی)')).toBe('fam_learning');
@@ -208,7 +208,7 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
     { id: 'g12', name: 'دوازدهم' }
   ];
 
-  it('دوره‌ها سالم‌اند: کلید یکتا، برچسب/راهنما و دست‌کم یک قاعدهٔ تطبیق', () => {
+  it('دوره‌ها سالم‌اند: کلید یکتا، برچسب/راهنما و دست‌کم یک قاعده تطبیق', () => {
     const seen = new Set<string>();
     expect(GRADE_BANDS.length).toBe(2);
     for (const band of GRADE_BANDS) {
@@ -223,7 +223,7 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
     expect(isGradeBandKey('band_nope')).toBe(false);
   });
 
-  it('gradeBandOf — تطبیق فارسی برچسب‌های seed به دورهٔ درست', () => {
+  it('gradeBandOf — تطبیق فارسی برچسب‌های seed به دوره درست', () => {
     expect(gradeBandOf('پیش‌دبستانی')).toBe('band_preschool');
     for (const g of ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم']) expect(gradeBandOf(g)).toBe('band_primary');
     for (const g of ['هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم']) expect(gradeBandOf(g)).toBe(GRADE_BAND_OTHER_KEY);
@@ -282,7 +282,7 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
     expect(tree[5].source).toBe('tag');
   });
 
-  it('برگ‌های ستون علمی کلید هدف دارند؛ برگ‌های برچسبی شناسهٔ برچسب واقعی', () => {
+  it('برگ‌های ستون علمی کلید هدف دارند؛ برگ‌های برچسبی شناسه برچسب واقعی', () => {
     const tree = buildTaxonomyTree({ disorderTags, gradeTags });
     const memory = tree[0].domains.find((d) => d.key === 'memory')!;
     expect(memory.leaves.some((l) => l.key === 'memory_working' && !l.tagId)).toBe(true);

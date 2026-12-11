@@ -1,5 +1,5 @@
 -- m251-ب — M1 (۱.۲۵.۰۷) بستر بک‌اند بازی: تجویز، مأموریت، جلسه، پاسخ
--- اصول غیرقابل مذاکرهٔ نقشهٔ راه (§۱):
+-- اصول غیرقابل مذاکره نقشه راه (§۱):
 --   · game_attempts فقط اضافه‌شونده است (append-only)؛ idem_key یگانه → تکرار ایمن است.
 --   · حذف فیزیکی ممنوع؛ status/validity روایت می‌کند.
 --   · کلید پاسخ هیچ‌گاه به کلاینت نمی‌رسد — نمره‌دهی فقط سمت سرور.
@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS game_prescriptions (
   id              TEXT PRIMARY KEY,
   child_id        TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   package_id      TEXT NOT NULL,
-  package_version TEXT NOT NULL,                -- تجویز به نسخهٔ خودش وصل می‌ماند (§۱۳)
+  package_version TEXT NOT NULL,                -- تجویز به نسخه خودش وصل می‌ماند (§۱۳)
   goal_id         TEXT NOT NULL REFERENCES game_goals(id),
   pathway_id      TEXT REFERENCES intervention_paths(id) ON DELETE SET NULL,
   dose_override   TEXT,                          -- JSON جزئی؛ فقط کلیدهای حاضر بازنویسی می‌شوند
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS game_attempts (
   item_id       TEXT NOT NULL,
   phase         TEXT NOT NULL CHECK (phase IN ('train','probe')),
   response_json TEXT NOT NULL,
-  correct       INTEGER CHECK (correct IN (0,1)), -- NULL = پاسخ باز (سنجهٔ دستی)
+  correct       INTEGER CHECK (correct IN (0,1)), -- NULL = پاسخ باز (سنجه دستی)
   rt_ms         INTEGER,
   rt_valid      INTEGER NOT NULL DEFAULT 1,
   idem_key      TEXT NOT NULL UNIQUE,

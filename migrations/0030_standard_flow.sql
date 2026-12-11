@@ -16,14 +16,14 @@ CREATE INDEX IF NOT EXISTS idx_committee_items_event ON committee_items(case_eve
 INSERT INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, created_by)
 VALUES (
   'seed-legacy-assessment-0001', 'legacy_assessment', 'ارزیابی بالینی (سند قدیم)', 'session', '📄', 0,
-  '[{"key":"scope","label":"حوزهٔ ارزیابی","type":"select","options":["ارزیابی اولیه","ارزیابی پیگیری","ارزیابی تخصصی","ارزیابی پیشرفت"]},{"key":"findings","label":"یافته‌ها","type":"longtext"},{"key":"recommendation","label":"توصیه‌ها","type":"longtext"}]',
+  '[{"key":"scope","label":"حوزه ارزیابی","type":"select","options":["ارزیابی اولیه","ارزیابی پیگیری","ارزیابی تخصصی","ارزیابی پیشرفت"]},{"key":"findings","label":"یافته‌ها","type":"longtext"},{"key":"recommendation","label":"توصیه‌ها","type":"longtext"}]',
   NULL, 'system'
 ) ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, created_by)
 VALUES (
-  'seed-wechsler-0001', 'wechsler', 'پروندهٔ وکسلر', 'session', '🧠', 0,
-  '[{"key":"version","label":"نسخهٔ آزمون","type":"select","options":["وکسلر پیش‌دبستانی (WPPSI)","وکسلر کودکان (WISC)"],"required":true},{"key":"fsiq","label":"هوشبهر کلی (FSIQ)","type":"number"},{"key":"verbal","label":"درک کلامی","type":"number"},{"key":"spatial","label":"استدلال دیداری-فضایی","type":"number"},{"key":"working","label":"حافظهٔ فعال","type":"number"},{"key":"speed","label":"سرعت پردازش","type":"number"},{"key":"interpretation","label":"تفسیر و تحلیل پروفایل","type":"longtext"},{"key":"recommendation","label":"توصیه‌ها","type":"longtext"},{"key":"next_action","label":"اقدام بعدی","type":"select","options":["هیچ","پیگیری","نوبت بعدی","تماس با خانواده","ارجاع"]}]',
+  'seed-wechsler-0001', 'wechsler', 'پرونده وکسلر', 'session', '🧠', 0,
+  '[{"key":"version","label":"نسخه آزمون","type":"select","options":["وکسلر پیش‌دبستانی (WPPSI)","وکسلر کودکان (WISC)"],"required":true},{"key":"fsiq","label":"هوشبهر کلی (FSIQ)","type":"number"},{"key":"verbal","label":"درک کلامی","type":"number"},{"key":"spatial","label":"استدلال دیداری-فضایی","type":"number"},{"key":"working","label":"حافظه فعال","type":"number"},{"key":"speed","label":"سرعت پردازش","type":"number"},{"key":"interpretation","label":"تفسیر و تحلیل پروفایل","type":"longtext"},{"key":"recommendation","label":"توصیه‌ها","type":"longtext"},{"key":"next_action","label":"اقدام بعدی","type":"select","options":["هیچ","پیگیری","نوبت بعدی","تماس با خانواده","ارجاع"]}]',
   NULL, 'system'
 ) ON CONFLICT(id) DO NOTHING;
 
@@ -45,7 +45,7 @@ SELECT a.id,
                        WHEN 'specialized' THEN 'ارزیابی تخصصی'
                        WHEN 'progress' THEN 'ارزیابی پیشرفت'
                        ELSE 'ارزیابی تخصصی' END,
-           'label', 'حوزهٔ ارزیابی'),
+           'label', 'حوزه ارزیابی'),
          'findings', json_object('value', COALESCE(a.findings, ''), 'label', 'یافته‌ها'),
          'recommendation', json_object('value', COALESCE(a.recommendation, ''), 'label', 'توصیه‌ها')
        ),

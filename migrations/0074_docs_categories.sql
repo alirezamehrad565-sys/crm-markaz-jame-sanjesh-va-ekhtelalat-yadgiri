@@ -7,13 +7,13 @@
 --   tablo_mohr_poster تابلو/مُهر/پوستر
 --   ayinnameha       آیین‌نامه‌ها
 --   other            سایر
--- نگاشت اسناد موجود (طبقهٔ قدیمی m201 → جدید):
+-- نگاشت اسناد موجود (طبقه قدیمی m201 → جدید):
 --   circular (بخشنامه) و regulation (آیین‌نامه) → ayinnameha
 --   finance (مالی)                             → hesabdari
 --   report  (گزارش)                            → bazdidha
 --   form    (فرم اداری)                        → other
 -- سایر دسته‌های نامشخص (اگر روزی دستی درج شده باشند) سرویس هنگام خواندن به other نگاشت می‌کند.
--- کوئری‌ها ذاتاً idempotent هستند (پس از اجرای اول، هیچ ردیفی با دستهٔ قدیمی نمی‌ماند).
+-- کوئری‌ها ذاتاً idempotent هستند (پس از اجرای اول، هیچ ردیفی با دسته قدیمی نمی‌ماند).
 
 UPDATE docs SET category = 'ayinnameha' WHERE category IN ('circular', 'regulation');
 UPDATE docs SET category = 'hesabdari'   WHERE category = 'finance';

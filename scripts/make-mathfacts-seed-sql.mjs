@@ -75,11 +75,11 @@ const EQUATIONS = [
 ];
 
 // ---------------------------------------------------------------------------
-// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0155):
+// بانک «آهسته کودک» نسخه ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0155):
 // آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله ۱٫۴ تا ۱٫۵ برابر؛
-// پنجرهٔ پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه) می‌آید
+// پنجره پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه) می‌آید
 // و مستقل از stim.window_ms بانک است؛ پس زمانِ جلسه با شمار تمرین‌ها بالا می‌رود.
-// آیتم‌های پایهٔ 1.0.0 (0151) عیناً می‌مانند و آیتم‌های تازه با ادامهٔ salt ماژول
+// آیتم‌های پایه 1.0.0 (0151) عیناً می‌مانند و آیتم‌های تازه با ادامه salt ماژول
 // ساخته می‌شوند (الگوی 0149 schulte).
 // ---------------------------------------------------------------------------
 const DUR_EQUATIONS_EXTRA = [
@@ -207,7 +207,7 @@ function assertItem(it) {
     const ok = fam === 'off_by_one' ? Math.abs(v - ans) === 1
       : fam === 'plus_ten' ? Math.abs(v - ans) === 10
         : v === swapValueOf(s, ans);
-    if (!ok) throw new Error('خانوادهٔ پریشان‌ساز ناهم‌خوان در ' + it.id);
+    if (!ok) throw new Error('خانواده پریشان‌ساز ناهم‌خوان در ' + it.id);
   }
   return true;
 }
@@ -217,7 +217,7 @@ allItems.forEach(assertItem);
 const cleanItems = allItems.map(({ _families, ...rest }) => rest);
 
 // ---------------------------------------------------------------------------
-// ساخت بانک آهستهٔ کودک — گروه‌های تازه با ادامهٔ salt ماژول؛ آیتم‌های پایه
+// ساخت بانک آهسته کودک — گروه‌های تازه با ادامه salt ماژول؛ آیتم‌های پایه
 // (salt ۱ تا پایان گروه‌های پایه) دست‌نخورده می‌مانند.
 // ---------------------------------------------------------------------------
 const DUR_BASE_TRAIN_COUNT = { a: 7, b: 7, c: 6, d: 6 };
@@ -238,7 +238,7 @@ const durItemsRaw = [
 durItemsRaw.forEach(assertItem);
 
 if (new Set(durItemsRaw.map((it) => it.id)).size !== durItemsRaw.length) {
-  throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+  throw new Error('شناسه تکراری آیتم بانک آهسته');
 }
 if (!durItemsRaw.slice(-8).every((it) => it.phase === 'probe')) {
   throw new Error('پروب‌های بانک آهسته در انتهای مأموریت نیستند');
@@ -246,7 +246,7 @@ if (!durItemsRaw.slice(-8).every((it) => it.phase === 'probe')) {
 for (const base of cleanItems) {
   const keep = durItemsRaw.find((it) => it.id === base.id);
   if (!keep || keep.correct !== base.correct || JSON.stringify(keep.stim) !== JSON.stringify(base.stim)) {
-    throw new Error('آیتم پایهٔ 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
+    throw new Error('آیتم پایه 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
   }
 }
 const durItems = durItemsRaw;
@@ -338,11 +338,11 @@ export function buildMathfactsDurationSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + STAMP + "', '" + STAMP + "')";
   return [
-    '-- 0155 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک mathfacts1 «آهستهٔ کودک» — idempotent',
-    '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله: s1 سیزده→هجده، s2 بیست→بیست‌وهشت، s3 بیست‌وشش→سی‌وهشت، s4/s5 سی‌ودو→چهل‌وهشت؛ پنجرهٔ پاسخ موتور برای choice عمومی ۳۰ثانیه است و مستقل از بانک.',
-    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخهٔ 1.0.0 (0151) عیناً با همان شناسه/معادله/گزینه‌ها می‌مانند + ۱۴ آموزش و ۲ پروب تازه (mf1-train-a08..a10، b08..b10، c07..c10، d07..d10 و mf1-probe-a07 و d08) با همان پریشان‌سازهای قاعده‌دار و چرخش متوازن جایگاه پاسخ.',
-    '-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، گروه‌های تازه ادامهٔ salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0155_mathfacts_bank_duration.sql',
-    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    '-- 0155 — موج افزایش زمان تمرین‌ها — seed نسخه ۱٫۱٫۰ بانک mathfacts1 «آهسته کودک» — idempotent',
+    '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله: s1 سیزده→هجده، s2 بیست→بیست‌وهشت، s3 بیست‌وشش→سی‌وهشت، s4/s5 سی‌ودو→چهل‌وهشت؛ پنجره پاسخ موتور برای choice عمومی ۳۰ثانیه است و مستقل از بانک.',
+    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخه 1.0.0 (0151) عیناً با همان شناسه/معادله/گزینه‌ها می‌مانند + ۱۴ آموزش و ۲ پروب تازه (mf1-train-a08..a10، b08..b10، c07..c10، d07..d10 و mf1-probe-a07 و d08) با همان پریشان‌سازهای قاعده‌دار و چرخش متوازن جایگاه پاسخ.',
+    '-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، گروه‌های تازه ادامه salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0155_mathfacts_bank_duration.sql',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخه 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
     pkgRow + ';',
     '-- پیوند هدف با بسته (همان UPDATE گارددار 0151 — no-op روی نصب موجود):',
@@ -359,11 +359,11 @@ export function buildMathfactsSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + STAMP + "', '" + STAMP + "')";
   return [
-    '-- 0151 — ' + RELEASE + ' — seed بانک بازی «قطار حساب» (mathfacts1 شش‌تا‌هشت‌سال — نسخهٔ ۱.۰.۰) — idempotent',
-    '-- ردیف هدف math_facts از 0087 با package_id=\'numsense\' آویزان بود (بستهٔ numsense هرگز ساخته نشد)؛ UPDATE گارددار همان ردیف واژه‌نامهٔ ثابت را به mathfacts1 می‌بندد — ردیف یا id تازه‌ای ساخته نمی‌شود تا FK تجویزها سالم بماند.',
-    '-- سنجهٔ accuracy_facts_math از 0087 حاضر است؛ سطر تازهٔ game_metrics لازم نیست (افزودن مجدد فقط ریسک واگرایی متن دارد).',
-    '-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ باندهای قطار: a جمع تا ۱۰ · b جمع تا ۲۰ · c تفریق با a>b · d ضرب ۲..۵ · پروب آمیخته؛ پریشان‌ساز off_by_one/operand_swap/plus_ten بر پایهٔ باند + چرخش متوازن جایگاه پاسخ)؛ گیت طلایی هم‌بایتی: src/__tests__/mathfacts-bank-golden.test.ts ↔ migrations/0151_mathfacts_bank.sql',
-    '-- نقشهٔ تجویز: mathfacts1 ← هدف math_facts (ستون package_id ردیف هدف).',
+    '-- 0151 — ' + RELEASE + ' — seed بانک بازی «قطار حساب» (mathfacts1 شش‌تا‌هشت‌سال — نسخه ۱.۰.۰) — idempotent',
+    '-- ردیف هدف math_facts از 0087 با package_id=\'numsense\' آویزان بود (بسته numsense هرگز ساخته نشد)؛ UPDATE گارددار همان ردیف واژه‌نامه ثابت را به mathfacts1 می‌بندد — ردیف یا id تازه‌ای ساخته نمی‌شود تا FK تجویزها سالم بماند.',
+    '-- سنجه accuracy_facts_math از 0087 حاضر است؛ سطر تازه game_metrics لازم نیست (افزودن مجدد فقط ریسک واگرایی متن دارد).',
+    '-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ باندهای قطار: a جمع تا ۱۰ · b جمع تا ۲۰ · c تفریق با a>b · d ضرب ۲..۵ · پروب آمیخته؛ پریشان‌ساز off_by_one/operand_swap/plus_ten بر پایه باند + چرخش متوازن جایگاه پاسخ)؛ گیت طلایی هم‌بایتی: src/__tests__/mathfacts-bank-golden.test.ts ↔ migrations/0151_mathfacts_bank.sql',
+    '-- نقشه تجویز: mathfacts1 ← هدف math_facts (ستون package_id ردیف هدف).',
     "UPDATE game_goals SET package_id = 'mathfacts1'",
     "  WHERE id = 'math_facts' AND package_id <> 'mathfacts1';",
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',

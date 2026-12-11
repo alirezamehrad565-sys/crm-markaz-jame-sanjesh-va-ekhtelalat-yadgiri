@@ -1,10 +1,10 @@
 -- 1.25.48 — m6 «امتیاز شناسنامه + هم‌قراردادسازی برگزیده‌ها با قرارداد واقعی CP»
 -- ─────────────────────────────────────────────────────────────────────────────────────
--- ① مولد امتیاز: امتیاز هر آیتم (میزان ارجاع و استفاده) را «خودِ سامانهٔ کلاینت» تولید
+-- ① مولد امتیاز: امتیاز هر آیتم (میزان ارجاع و استفاده) را «خودِ سامانه کلاینت» تولید
 --    می‌کند و در content_score_report مادی می‌شود؛ CP هنگام جمع‌آوری فقط-خواندنی می‌خواند.
 --    فرمول v1 ثابت دو طرفه: min(50,refs×5)+min(50,uses×2) — کل ۰..۱۰۰.
 -- ② هم‌قرارداد با قرارداد واقعی CP (cp-repo m5/m6): گونه‌های کامل کتابخانه
---    (card=document/clearbook هم اضافه می‌شوند) + ستون‌های شناسنامهٔ طراح/فایل/زیردسته/امتیاز.
+--    (card=document/clearbook هم اضافه می‌شوند) + ستون‌های شناسنامه طراح/فایل/زیردسته/امتیاز.
 -- ③ پیوند کارت محلی: exercises.source_ref_network — «افزودن به بانک کارت» از برگزیده‌های CP.
 -- هیچ ردیفی حذف نمی‌شود؛ بازسازی جدول با حفظ کامل (SQLite ویرایش CHECK ندارد).
 
@@ -12,7 +12,7 @@
 CREATE TABLE IF NOT EXISTS content_score_report (
   source_table     TEXT NOT NULL,               -- 'exercises' | 'pathway_templates'
   source_id        TEXT NOT NULL,
-  refs             INTEGER NOT NULL DEFAULT 0,  -- ارجاع: کارت در کارت‌های جلسهٔ pathway + exercise_ids مسیر
+  refs             INTEGER NOT NULL DEFAULT 0,  -- ارجاع: کارت در کارت‌های جلسه pathway + exercise_ids مسیر
   uses             INTEGER NOT NULL DEFAULT 0,  -- استفاده: تخصیص واقعی (لغوشده شمرده نمی‌شود) / مسیر برخاسته از قالب
   score            INTEGER NOT NULL DEFAULT 0,
   formula_version  INTEGER NOT NULL DEFAULT 1,
@@ -30,13 +30,13 @@ CREATE TABLE network_content_new (
   summary       TEXT,
   body          TEXT,
   tags          TEXT NOT NULL DEFAULT '[]',
-  subcategory   TEXT,                          -- زیردستهٔ واقعی ماژول مبدأ (calendar/phase برای clearbook)
+  subcategory   TEXT,                          -- زیردسته واقعی ماژول مبدأ (calendar/phase برای clearbook)
   author_name   TEXT,                          -- طراح تمرین — پایان‌بندی اعتبار اثر (m6)
   co_author_name TEXT,
-  file_name     TEXT,                          -- شناسنامهٔ فایل مبدأ (بایت در CP می‌ماند — دانلود فقط-خواندنی)
+  file_name     TEXT,                          -- شناسنامه فایل مبدأ (بایت در CP می‌ماند — دانلود فقط-خواندنی)
   file_size     INTEGER,
   external_url  TEXT,
-  quality       TEXT,                          -- JSON شناسنامهٔ CP (امتیاز ارجاع/استفاده + منبع تولید)
+  quality       TEXT,                          -- JSON شناسنامه CP (امتیاز ارجاع/استفاده + منبع تولید)
   origin        TEXT NOT NULL DEFAULT 'local' CHECK (origin IN ('local', 'cp')),
   status        TEXT NOT NULL DEFAULT 'draft'
                 CHECK (status IN ('draft', 'queued', 'submitted', 'withdrawn', 'published')),

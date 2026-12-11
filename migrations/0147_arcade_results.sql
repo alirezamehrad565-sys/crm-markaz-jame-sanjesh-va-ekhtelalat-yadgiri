@@ -1,6 +1,6 @@
--- 0147 — پل نتیجهٔ بازی‌های arcade (سند ARCADE-BRIDGE-DESIGN بند ۳) — فقط-افزودنی
+-- 0147 — پل نتیجه بازی‌های arcade (سند ARCADE-BRIDGE-DESIGN بند ۳) — فقط-افزودنی
 -- arcade_bridge_tokens: توکن پل کوتاه‌عمر (۱۲۰ دقیقه) برای آیتم‌های arcade در نشست چندفعالیتی؛ هش SHA-256 توکن کلید است
--- arcade_results: نتیجهٔ هر دور arcade با UNIQUE(group_id, game_slug) — آخرین‌نویس برنده؛ بدون دست‌زدن به game_sessions/game_attempts
+-- arcade_results: نتیجه هر دور arcade با UNIQUE(group_id, game_slug) — آخرین‌نویس برنده؛ بدون دست‌زدن به game_sessions/game_attempts
 CREATE TABLE IF NOT EXISTS arcade_bridge_tokens (
   token_hash TEXT PRIMARY KEY,
   group_id TEXT NOT NULL,

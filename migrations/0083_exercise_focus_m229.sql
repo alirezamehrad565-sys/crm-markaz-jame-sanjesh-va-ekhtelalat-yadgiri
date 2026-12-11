@@ -1,4 +1,4 @@
--- m229 — درخت هدف‌های کتابخانهٔ کارت آماده: پیوند کارت ↔ مهارت هدف
+-- m229 — درخت هدف‌های کتابخانه کارت آماده: پیوند کارت ↔ مهارت هدف
 -- درخت علمی (پردازش اطلاعات + کارکردهای اجرایی) در کد تعریف می‌شود: src/domain/exercise-bank/focus.ts
 -- اینجا فقط جدول پیوند چندبه‌چند ذخیره می‌شود؛ کلیدهای ناشناخته در سرویس رد می‌شوند (اعتبارسنجی کد).
 CREATE TABLE IF NOT EXISTS exercise_focus_links (
@@ -9,11 +9,11 @@ CREATE TABLE IF NOT EXISTS exercise_focus_links (
 );
 CREATE INDEX IF NOT EXISTS idx_exercise_focus_key ON exercise_focus_links(focus_key);
 
--- backfill — کارت‌های موجود بر پایهٔ برچسب‌های فعلی به مهارت هدف متصل می‌شوند (نگاشت: FOCUS_BACKFILL_BY_TAG_NAME)
+-- backfill — کارت‌های موجود بر پایه برچسب‌های فعلی به مهارت هدف متصل می‌شوند (نگاشت: FOCUS_BACKFILL_BY_TAG_NAME)
 INSERT OR IGNORE INTO exercise_focus_links (exercise_id, focus_key)
-  SELECT et.exercise_id, 'memory_working' FROM exercise_tags et JOIN tags t ON t.id = et.tag_id WHERE t.name = 'حافظهٔ فعال';
+  SELECT et.exercise_id, 'memory_working' FROM exercise_tags et JOIN tags t ON t.id = et.tag_id WHERE t.name = 'حافظه فعال';
 INSERT OR IGNORE INTO exercise_focus_links (exercise_id, focus_key)
-  SELECT et.exercise_id, 'memory_working' FROM exercise_tags et JOIN tags t ON t.id = et.tag_id WHERE t.name = 'حافظهٔ کاری';
+  SELECT et.exercise_id, 'memory_working' FROM exercise_tags et JOIN tags t ON t.id = et.tag_id WHERE t.name = 'حافظه کاری';
 INSERT OR IGNORE INTO exercise_focus_links (exercise_id, focus_key)
   SELECT et.exercise_id, 'attention_sustained' FROM exercise_tags et JOIN tags t ON t.id = et.tag_id WHERE t.name = 'دقت و تمرکز';
 INSERT OR IGNORE INTO exercise_focus_links (exercise_id, focus_key)

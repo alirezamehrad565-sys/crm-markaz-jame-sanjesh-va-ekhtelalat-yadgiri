@@ -4,11 +4,11 @@ ALTER TABLE case_event_types ADD COLUMN subscales TEXT;
 
 UPDATE case_event_types SET
 subscales = '[
-  {"id":"emotional","name":"هیجانی و اضطرابی","bands":[{"max":2,"label":"در محدودهٔ عادی","color":"ok","advice":"نشانهٔ هیجانی برجسته نیست — پایش دوره‌ای کافی است."},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های اضطرابی-هیجانی مرزی است؛ پایش ماهانه و گفت‌وگو با خانواده توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های هیجانی بالا است؛ ارزیابی بالینی و مشاورهٔ خانواده پیشنهاد می‌شود."}]},
-  {"id":"conduct","name":"رفتاری و قاعده‌شکنی","bands":[{"max":2,"label":"در محدودهٔ عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"الگوی رفتاری مرزی؛ تقویت مثبت قواعد و هماهنگی خانه-مرکز توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"الگوی قاعده‌شکنی بالا؛ ارزیابی تخصصی رفتار و آموزش والدگری لازم است."}]},
-  {"id":"hyper","name":"بیش‌فعالی و کم‌توجهی","bands":[{"max":3,"label":"در محدودهٔ عادی","color":"ok"},{"max":4,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های توجه/بیش‌فعالی مرزی است؛ چک‌لیست معلم و مشاهدهٔ کلاس مکمل شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های بیش‌فعالی/کم‌توجهی بالا؛ ارزیابی چندمرجعی (والد + معلم) پیشنهاد می‌شود."}]},
-  {"id":"peer","name":"مشکلات با هم‌سالان","bands":[{"max":2,"label":"در محدودهٔ عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"روابط هم‌سالان مرزی؛ فعالیت گروهی ساخت‌یافته توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"مشکلات هم‌سالان بالا؛ ارزیابی مهارت‌های اجتماعی و مداخلهٔ گروهی لازم است."}]},
-  {"id":"prosocial","name":"رفتار اجتماعی مطلوب (نقطهٔ قوت)","excludeFromTotal":true,"bands":[{"max":5,"label":"نیازمند تقویت — قابل توجه","color":"danger","advice":"مهارت‌های اجتماعی مطلوب پایین است؛ آموزش اجتماعی هدفمند و تمرین خانه توصیه می‌شود."},{"max":7,"label":"مرزی","color":"warn"},{"max":9999,"label":"در محدودهٔ مطلوب","color":"ok"}]}
+  {"id":"emotional","name":"هیجانی و اضطرابی","bands":[{"max":2,"label":"در محدوده عادی","color":"ok","advice":"نشانه هیجانی برجسته نیست — پایش دوره‌ای کافی است."},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های اضطرابی-هیجانی مرزی است؛ پایش ماهانه و گفت‌وگو با خانواده توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های هیجانی بالا است؛ ارزیابی بالینی و مشاوره خانواده پیشنهاد می‌شود."}]},
+  {"id":"conduct","name":"رفتاری و قاعده‌شکنی","bands":[{"max":2,"label":"در محدوده عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"الگوی رفتاری مرزی؛ تقویت مثبت قواعد و هماهنگی خانه-مرکز توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"الگوی قاعده‌شکنی بالا؛ ارزیابی تخصصی رفتار و آموزش والدگری لازم است."}]},
+  {"id":"hyper","name":"بیش‌فعالی و کم‌توجهی","bands":[{"max":3,"label":"در محدوده عادی","color":"ok"},{"max":4,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های توجه/بیش‌فعالی مرزی است؛ چک‌لیست معلم و مشاهده کلاس مکمل شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های بیش‌فعالی/کم‌توجهی بالا؛ ارزیابی چندمرجعی (والد + معلم) پیشنهاد می‌شود."}]},
+  {"id":"peer","name":"مشکلات با هم‌سالان","bands":[{"max":2,"label":"در محدوده عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn","advice":"روابط هم‌سالان مرزی؛ فعالیت گروهی ساخت‌یافته توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"مشکلات هم‌سالان بالا؛ ارزیابی مهارت‌های اجتماعی و مداخله گروهی لازم است."}]},
+  {"id":"prosocial","name":"رفتار اجتماعی مطلوب (نقطه قوت)","excludeFromTotal":true,"bands":[{"max":5,"label":"نیازمند تقویت — قابل توجه","color":"danger","advice":"مهارت‌های اجتماعی مطلوب پایین است؛ آموزش اجتماعی هدفمند و تمرین خانه توصیه می‌شود."},{"max":7,"label":"مرزی","color":"warn"},{"max":9999,"label":"در محدوده مطلوب","color":"ok"}]}
 ]',
 fields = '[
   {"key":"i01","label":"نسبت به دیگران مهربان و با ملاحظه است","type":"scale","scaleMax":2,"required":true,"subscaleId":"prosocial"},
@@ -33,29 +33,29 @@ fields = '[
   {"key":"i20","label":"برای کمک به دیگران بدون چشمداشت پیش‌قدم می‌شود","type":"scale","scaleMax":2,"required":true,"subscaleId":"prosocial"},
   {"key":"i21","label":"پیش از فکر کردن کار می‌کند","type":"scale","scaleMax":2,"required":true,"subscaleId":"hyper"},
   {"key":"i22","label":"کارهایی می‌کند که برای خودش یا دیگران دردسرساز است","type":"scale","scaleMax":2,"required":true,"subscaleId":"conduct"},
-  {"key":"i23","label":"با هم‌سالانش رابطهٔ خوبی دارد","type":"scale","scaleMax":2,"required":true,"subscaleId":"peer","reverse":true},
+  {"key":"i23","label":"با هم‌سالانش رابطه خوبی دارد","type":"scale","scaleMax":2,"required":true,"subscaleId":"peer","reverse":true},
   {"key":"i24","label":"خوب تمرکز می‌کند و به‌راحتی از کارش منصرف نمی‌شود","type":"scale","scaleMax":2,"required":true,"subscaleId":"hyper","reverse":true},
   {"key":"i25","label":"در رفتارش با بزرگ‌سالان مؤدب و مودب است","type":"scale","scaleMax":2,"required":true,"subscaleId":"prosocial"}]',
 bands = '[
-  {"max":13,"label":"در محدودهٔ عادی","color":"ok","advice":"نمرهٔ کل دشواری‌ها عادی است — پایش دوره‌ای و تقویت نقاط قوت کافی است."},
-  {"max":16,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمرهٔ کل مرزی است؛ بازپرسانی چک‌لیست پس از ۴ تا ۶ هفته مداخله و هماهنگی با معلم توصیه می‌شود."},
-  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نمرهٔ کل بالاست؛ ارزیابی تخصصی چندمرجعی (والد + معلم + مشاهدهٔ بالینی) و جلسهٔ کمیسیون پیشنهاد می‌شود."}]',
+  {"max":13,"label":"در محدوده عادی","color":"ok","advice":"نمره کل دشواری‌ها عادی است — پایش دوره‌ای و تقویت نقاط قوت کافی است."},
+  {"max":16,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمره کل مرزی است؛ بازپرسانی چک‌لیست پس از ۴ تا ۶ هفته مداخله و هماهنگی با معلم توصیه می‌شود."},
+  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نمره کل بالاست؛ ارزیابی تخصصی چندمرجعی (والد + معلم + مشاهده بالینی) و جلسه کمیسیون پیشنهاد می‌شود."}]',
 updated_at = updated_at
 WHERE key = 'sdq-parent' AND deleted_at IS NULL;
 
 UPDATE case_event_types SET
 bands = '[
-  {"max":14,"label":"در محدودهٔ عادی","color":"ok","advice":"نشانه‌های بیش‌فعالی/کم‌توجهی عادی است — پایش دوره‌ای کافی است."},
-  {"max":19,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمرهٔ مرزی؛ تکمیل هم‌زمان چک‌لیست معلم و مشاهدهٔ کلاس توصیه می‌شود."},
-  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌ها بالاست؛ ارزیابی چندمرجعی ADHD و برنامهٔ مداخلهٔ ساخت‌یافته لازم است."}]'
+  {"max":14,"label":"در محدوده عادی","color":"ok","advice":"نشانه‌های بیش‌فعالی/کم‌توجهی عادی است — پایش دوره‌ای کافی است."},
+  {"max":19,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمره مرزی؛ تکمیل هم‌زمان چک‌لیست معلم و مشاهده کلاس توصیه می‌شود."},
+  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌ها بالاست؛ ارزیابی چندمرجعی ADHD و برنامه مداخله ساخت‌یافته لازم است."}]'
 WHERE key = 'conners-short' AND deleted_at IS NULL;
 
 UPDATE case_event_types SET
 subscales = '[
-  {"id":"emo","name":"هیجانی و اضطرابی","bands":[{"max":7,"label":"در محدودهٔ عادی","color":"ok"},{"max":11,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های هیجانی مرزی؛ پایش ماهانه توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های هیجانی/اضطرابی بالا؛ مداخلهٔ بالینی لازم است."}]},
-  {"id":"beh","name":"رفتار و قاعده‌شکنی","bands":[{"max":4,"label":"در محدودهٔ عادی","color":"ok"},{"max":7,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]},
-  {"id":"att","name":"توجه و بیش‌فعالی","bands":[{"max":2,"label":"در محدودهٔ عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]},
-  {"id":"soc","name":"تعامل اجتماعی","bands":[{"max":2,"label":"در محدودهٔ عادی","color":"ok"},{"max":4,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]}
+  {"id":"emo","name":"هیجانی و اضطرابی","bands":[{"max":7,"label":"در محدوده عادی","color":"ok"},{"max":11,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های هیجانی مرزی؛ پایش ماهانه توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌های هیجانی/اضطرابی بالا؛ مداخله بالینی لازم است."}]},
+  {"id":"beh","name":"رفتار و قاعده‌شکنی","bands":[{"max":4,"label":"در محدوده عادی","color":"ok"},{"max":7,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]},
+  {"id":"att","name":"توجه و بیش‌فعالی","bands":[{"max":2,"label":"در محدوده عادی","color":"ok"},{"max":3,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]},
+  {"id":"soc","name":"تعامل اجتماعی","bands":[{"max":2,"label":"در محدوده عادی","color":"ok"},{"max":4,"label":"مرزی — نیاز به توجه","color":"warn"},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger"}]}
 ]',
 fields = '[
   {"key":"a01","label":"از جدا شدن از والدین ناراحت و مضطرب می‌شود","type":"scale","scaleMax":2,"required":true,"subscaleId":"emo"},
@@ -79,22 +79,22 @@ fields = '[
   {"key":"a19","label":"از تغییر روتین روزانه ناراحت می‌شود","type":"scale","scaleMax":2,"required":true,"subscaleId":"emo"},
   {"key":"a20","label":"ترس‌های بیش از اندازه از چیزهای خاص دارد","type":"scale","scaleMax":2,"required":true,"subscaleId":"emo"}]',
 bands = '[
-  {"max":12,"label":"در محدودهٔ عادی","color":"ok","advice":"جمع نشانه‌ها عادی است — پایش دوره‌ای و تقویت نقاط قوت کافی است."},
+  {"max":12,"label":"در محدوده عادی","color":"ok","advice":"جمع نشانه‌ها عادی است — پایش دوره‌ای و تقویت نقاط قوت کافی است."},
   {"max":20,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشانه‌های مرزی؛ به زیرمقیاس‌ها دقت کنید و پس از مداخله، بازپرسانی کنید."},
-  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌ها بالاست؛ ارزیابی تخصصی و جلسهٔ کمیسیون پرونده پیشنهاد می‌شود."}]'
+  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشانه‌ها بالاست؛ ارزیابی تخصصی و جلسه کمیسیون پرونده پیشنهاد می‌شود."}]'
 WHERE key = 'achenbach-practical' AND deleted_at IS NULL;
 
 UPDATE case_event_types SET
 subscales = '[
-  {"id":"competence","name":"شایستگی کلاسی (نقطهٔ قوت)","excludeFromTotal":true,"bands":[{"max":8,"label":"ضعیف — نیازمند پیگیری","color":"danger","advice":"شایستگی کلاسی پایین است؛ هماهنگی معلم-مرکز و تمرین مهارتی لازم است."},{"max":12,"label":"متوسط","color":"warn"},{"max":9999,"label":"مطلوب","color":"ok"}]},
-  {"id":"symptoms","name":"نشان‌های اختلال در کلاس","bands":[{"max":6,"label":"در محدودهٔ عادی","color":"ok"},{"max":10,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشان‌های کلاسی مرزی؛ بازپرسانی پس از مداخلهٔ چهار هفته‌ای توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشان‌ها بالاست؛ نتایج چک‌لیست والدین را برای مقایسهٔ چندمرجعی ببینید."}]}
+  {"id":"competence","name":"شایستگی کلاسی (نقطه قوت)","excludeFromTotal":true,"bands":[{"max":8,"label":"ضعیف — نیازمند پیگیری","color":"danger","advice":"شایستگی کلاسی پایین است؛ هماهنگی معلم-مرکز و تمرین مهارتی لازم است."},{"max":12,"label":"متوسط","color":"warn"},{"max":9999,"label":"مطلوب","color":"ok"}]},
+  {"id":"symptoms","name":"نشان‌های اختلال در کلاس","bands":[{"max":6,"label":"در محدوده عادی","color":"ok"},{"max":10,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشان‌های کلاسی مرزی؛ بازپرسانی پس از مداخله چهار هفته‌ای توصیه می‌شود."},{"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشان‌ها بالاست؛ نتایج چک‌لیست والدین را برای مقایسه چندمرجعی ببینید."}]}
 ]',
 fields = '[
   {"key":"t01","label":"تکالیف کلاس را سر وقت و کامل انجام می‌دهد","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
   {"key":"t02","label":"در فعالیت‌های گروهی همکاری می‌کند","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
   {"key":"t03","label":"قوانین کلاس را رعایت می‌کند","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
   {"key":"t04","label":"در مهارت‌های خواندن/نوشتن/ریاضی به هم‌سن‌هایش می‌رسد","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
-  {"key":"t05","label":"رابطهٔ مناسب با هم‌کلاسی‌ها دارد","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
+  {"key":"t05","label":"رابطه مناسب با هم‌کلاسی‌ها دارد","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
   {"key":"t06","label":"در طول کلاس تمرکز و توجه کافی دارد","type":"scale","scaleMax":3,"required":true,"subscaleId":"competence","reverse":true},
   {"key":"t07","label":"بی‌قراری و بلند شدن مکرر از جا دارد","type":"scale","scaleMax":3,"required":true,"subscaleId":"symptoms"},
   {"key":"t08","label":"با هم‌کلاسی‌ها درگیری یا اذیت‌گری می‌کند","type":"scale","scaleMax":3,"required":true,"subscaleId":"symptoms"},
@@ -103,9 +103,9 @@ fields = '[
   {"key":"t11","label":"در مهارت‌های حرکتی درسی (نوشتن/بریدن/نقاشی) ضعف دارد","type":"scale","scaleMax":3,"required":true,"subscaleId":"symptoms"},
   {"key":"t12","label":"به تذکر واکنش‌های شدید نشان می‌دهد","type":"scale","scaleMax":3,"required":true,"subscaleId":"symptoms"}]',
 bands = '[
-  {"max":6,"label":"در محدودهٔ عادی","color":"ok","advice":"نشان‌های کلاسی عادی است — نمرهٔ شایستگی کلاسی را هم ببینید."},
+  {"max":6,"label":"در محدوده عادی","color":"ok","advice":"نشان‌های کلاسی عادی است — نمره شایستگی کلاسی را هم ببینید."},
   {"max":10,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نشان‌های مرزی؛ هماهنگی با خانواده و بازپرسانی چهار هفته بعد توصیه می‌شود."},
-  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشان‌ها بالاست؛ ارزیابی چندمرجعی و مداخلهٔ کلاسی ساخت‌یافته لازم است."}]'
+  {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نشان‌ها بالاست؛ ارزیابی چندمرجعی و مداخله کلاسی ساخت‌یافته لازم است."}]'
 WHERE key = 'teacher-classroom' AND deleted_at IS NULL;
 
 INSERT OR IGNORE INTO case_event_types (id, key, title, category, icon, family_fillable, fields, bands, tags, audience, active, created_by, subscales)
@@ -128,9 +128,9 @@ VALUES (
      "critical":true,"criticalMin":3}
   ]',
   '[
-    {"max":8,"label":"در محدودهٔ عادی","color":"ok","advice":"نمرهٔ غربال عادی است — در صورت نگرانی خاص، چک‌لیست تخصصی را بفرستید."},
-    {"max":13,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمرهٔ مرزی؛ چک‌لیست کامل SDQ یا کانرز برای تکمیل ارزیابی پیشنهاد می‌شود."},
-    {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نمرهٔ غربال بالاست؛ ارزیابی تخصصی و مصاحبهٔ والدین لازم است."}
+    {"max":8,"label":"در محدوده عادی","color":"ok","advice":"نمره غربال عادی است — در صورت نگرانی خاص، چک‌لیست تخصصی را بفرستید."},
+    {"max":13,"label":"مرزی — نیاز به توجه","color":"warn","advice":"نمره مرزی؛ چک‌لیست کامل SDQ یا کانرز برای تکمیل ارزیابی پیشنهاد می‌شود."},
+    {"max":9999,"label":"قابل توجه — نیاز به ارزیابی تخصصی","color":"danger","advice":"نمره غربال بالاست؛ ارزیابی تخصصی و مصاحبه والدین لازم است."}
   ]',
   '["aaaaaaaa-0000-4000-8000-000000000004","aaaaaaaa-0000-4000-8000-000000000001"]',
   'family', 1, 'seed-m78',

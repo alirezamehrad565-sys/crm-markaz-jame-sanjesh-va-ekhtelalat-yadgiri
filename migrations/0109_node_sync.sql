@@ -8,7 +8,7 @@
 --                      idempotency با PRIMARY KEY (node_code, id) — همان قرارداد m1.5.
 -- بدون CHECK در SQL (الگوی D7 — enum در کد با zod)؛ بدون FK تازه بین جدول‌های تازه؛
 -- مالک منطق: src/node-sync/ — سند قرارداد: docs/rust/node-sync.md
--- ممنوعیت ساختاری: دادهٔ بالینی (مراجعان/جلسات/تجویزها/فعالیت بازی فردی) هرگز در این
+-- ممنوعیت ساختاری: داده بالینی (مراجعان/جلسات/تجویزها/فعالیت بازی فردی) هرگز در این
 -- جدول‌ها نمی‌نشیند — فهرست سفید دامنه‌ها هم سمت ورکر و هم سمت کلاینت در کد اعمال می‌شود.
 
 CREATE TABLE IF NOT EXISTS sync_nodes (
@@ -29,7 +29,7 @@ CREATE INDEX IF NOT EXISTS idx_sync_nodes_active ON sync_nodes(active);
 
 CREATE TABLE IF NOT EXISTS node_push_events (
   node_code   TEXT NOT NULL,
-  id          TEXT NOT NULL,                     -- شناسهٔ سمت نود — idempotency با جفت (node_code, id)
+  id          TEXT NOT NULL,                     -- شناسه سمت نود — idempotency با جفت (node_code, id)
   domain      TEXT NOT NULL,                     -- usage_summary | client_errors | health_ping (فهرست سفید در کد)
   payload     TEXT NOT NULL,                     -- JSON اعتبارسنجی‌شده بر حسب دامنه
   occurred_at TEXT,                              -- زمان سمت نود (اختیاری؛ ساعت نود قابل‌اعتماد نیست)

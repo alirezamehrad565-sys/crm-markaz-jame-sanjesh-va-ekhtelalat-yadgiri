@@ -24,7 +24,7 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل کودک', () => {
+describe('مقایسه گله‌ها (numcompare) — زنجیره کامل کودک', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let anon: Api;
@@ -39,7 +39,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     studentId = (await createStudent(mgr)).id;
 
     const metric = await mgr.post('/api/games/metrics', {
-      id: 'accuracy_numcompare', title_fa: 'دقت مقایسهٔ کمیتی', unit: 'percent',
+      id: 'accuracy_numcompare', title_fa: 'دقت مقایسه کمیتی', unit: 'percent',
       higher_is_better: true, source: 'auto', formula: 'accuracy'
     });
     expect([200, 201, 409]).toContain(metric.status);
@@ -55,7 +55,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect(seeded?.body.missions[0]?.items).toHaveLength(32);
 
     const goal = await mgr.post('/api/games/goals', {
-      id: 'numcompare', title_fa: 'مقایسهٔ کمیتی', package_id: 'numcompare1', metric_id: 'accuracy_numcompare'
+      id: 'numcompare', title_fa: 'مقایسه کمیتی', package_id: 'numcompare1', metric_id: 'accuracy_numcompare'
     });
     expect([200, 201]).toContain(goal.status);
 
@@ -70,7 +70,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     link = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m).id}/link`, {}));
   });
 
-  it('start: مرحلهٔ ۱ «چمنزار آشنا» با گله‌های باند a — کلاینت هیچ کلیدی نمی‌بیند', async () => {
+  it('start: مرحله ۱ «چمنزار آشنا» با گله‌های باند a — کلاینت هیچ کلیدی نمی‌بیند', async () => {
     const st = dataOf<Record<string, unknown>>(await anon.post(`/api/m/${link.token}/start`, {}));
     expect(st.playGame).toBe('numcompare');
     const stage = st.playStage as { id: string; title_fa: string; total: number; index: number };
@@ -96,7 +96,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect(s).not.toContain('tolerance');
   });
 
-  it('بازخورد دو-حالتهٔ آرام: درست/نادرست با نمایش گلهٔ درست — پروب بی‌پیام', async () => {
+  it('بازخورد دو-حالته آرام: درست/نادرست با نمایش گله درست — پروب بی‌پیام', async () => {
     const tk = link.token;
     const exact = dataOf<{ message: string; correct: boolean; answer_display: string | null }>(
       await anon.post(`/api/m/${tk}/attempts`, { item_id: 'nc1-train-a01', response: { option: truthOf('nc1-train-a01') }, rt_ms: 1400, idem_key: 'nc-exact-01' }));
@@ -121,7 +121,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect(again.message).toBe(FA_OK);
   });
 
-  it('finish: سنجهٔ accuracy_numcompare از پروب‌ها + سه‌ستارهٔ چمنزار آشنا + دعوت چمنزار سبز', async () => {
+  it('finish: سنجه accuracy_numcompare از پروب‌ها + سه‌ستاره چمنزار آشنا + دعوت چمنزار سبز', async () => {
     const tk = link.token;
     for (const id of ['nc1-train-a03', 'nc1-train-a04', 'nc1-train-a05', 'nc1-train-a06', 'nc1-train-a07',
       'nc1-probe-p02', 'nc1-probe-p03', 'nc1-probe-p04', 'nc1-probe-p05', 'nc1-probe-p06']) {
@@ -139,7 +139,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect(byId['accuracy_numcompare']).toBe(100);
   });
 
-  it('جلسهٔ بعد: چمنزار سبز باز می‌شود — باند a و b با هر شش پروب (۲۰ آیتم)', async () => {
+  it('جلسه بعد: چمنزار سبز باز می‌شود — باند a و b با هر شش پروب (۲۰ آیتم)', async () => {
     const m2 = await mgr.post('/api/games/missions', {
       prescription_id: rxId, mission_ref: 'numcompare_m1', scheduled_for: todayYmd()
     });
@@ -173,7 +173,7 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect(fb.data.message).toBe(FA_OK);
   });
 
-  it('گزارش درمانگر: خلاصهٔ جلسه با دقت ۱۲ از ۱۳ و سه‌ستارهٔ مرحله', async () => {
+  it('گزارش درمانگر: خلاصه جلسه با دقت ۱۲ از ۱۳ و سه‌ستاره مرحله', async () => {
     const rep = dataOf<{ sessions: { computed: { summary: { pct?: { accuracy?: number | null }; stage?: { stars?: number } } | null } | null }[] }>(
       await mgr.get(`/api/games/children/${studentId}/report`));
     expect(rep.sessions.length).toBeGreaterThan(0);

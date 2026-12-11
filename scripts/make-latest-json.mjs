@@ -42,7 +42,7 @@ if (sigPath) {
 
 const latest = {
   version,
-  notes: `نسخهٔ ${version} — یادداشت کامل در بدنهٔ ریلیز گیت‌هاب`,
+  notes: `نسخه ${version} — یادداشت کامل در بدنه ریلیز گیت‌هاب`,
   pub_date: new Date().toISOString(),
   platforms: {
     'windows-x86_64': {
@@ -53,4 +53,4 @@ const latest = {
 };
 
 writeFileSync(resolve(outPath), `${JSON.stringify(latest, null, 2)}\n`, 'utf8');
-console.log(`latest.json ساخته شد — نسخهٔ ${version} · ${basename(installer)} · ${slug} · امضا: ${signature ? 'دارد' : 'ندارد'}`);
+console.log(`latest.json ساخته شد — نسخه ${version} · ${basename(installer)} · ${slug} · امضا: ${signature ? 'دارد' : 'ندارد'}`);

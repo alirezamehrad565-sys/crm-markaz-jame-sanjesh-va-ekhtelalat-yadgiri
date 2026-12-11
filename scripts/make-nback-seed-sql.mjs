@@ -27,17 +27,17 @@ const BANK_SPECS = [
   {
     bankId: 'nback1', band: '4-6', salt: 0x4E31, chainLens: { 1: 8, 2: 8, 3: 9 }, matchCount: 2, lureCount: 1,
     windows: { 1: 3400, 2: 3600, 3: 3800 },
-    titleFa: 'حافظهٔ کاری — آلبوم خرچنگ (۴ تا ۶ سال)',
+    titleFa: 'حافظه کاری — آلبوم خرچنگ (۴ تا ۶ سال)',
     goalId: 'nback_wm_4_6',
-    goalTitle: 'حافظهٔ کاری — ن‌پشت برای ۴ تا ۶ سال',
+    goalTitle: 'حافظه کاری — ن‌پشت برای ۴ تا ۶ سال',
     missionId: 'nback_46_v1'
   },
   {
     bankId: 'nback2', band: '7-12', salt: 0x4E32, chainLens: { 1: 10, 2: 10, 3: 10 }, matchCount: 3, lureCount: 1,
     windows: { 1: 3000, 2: 3200, 3: 3400 },
-    titleFa: 'حافظهٔ کاری — آلبوم خرچنگ (۷ تا ۱۲ سال)',
+    titleFa: 'حافظه کاری — آلبوم خرچنگ (۷ تا ۱۲ سال)',
     goalId: 'nback_wm_7_12',
-    goalTitle: 'حافظهٔ کاری — ن‌پشت برای ۷ تا ۱۲ سال',
+    goalTitle: 'حافظه کاری — ن‌پشت برای ۷ تا ۱۲ سال',
     missionId: 'nback_712_v1'
   }
 ];
@@ -277,10 +277,10 @@ function assertBankConstraints(items) {
     if (chains.length !== CHAINS_PER_LEVEL) throw new Error('شمار زنجیره‌های سطح ' + level);
     const L = chains[0].length;
     for (const ch of chains) {
-      if (ch.length !== L) throw new Error('زنجیرهٔ ناهم‌طول در سطح ' + level);
+      if (ch.length !== L) throw new Error('زنجیره ناهم‌طول در سطح ' + level);
       if (ch[0].stim.rot_start !== true) throw new Error('سر زنجیره بی‌rot_start');
       for (let i = 1; i < ch.length; i++) {
-        if (ch[i].stim.rot_start === true) throw new Error('rot_start در میانهٔ زنجیره: ' + ch[i].id);
+        if (ch[i].stim.rot_start === true) throw new Error('rot_start در میانه زنجیره: ' + ch[i].id);
       }
       for (let i = 0; i < ch.length; i++) {
         const s = ch[i].stim;
@@ -299,7 +299,7 @@ function assertBankConstraints(items) {
         if (p === c) continue;
         for (let i = 0; i < n; i++) {
           if (c[i].stim.fish === p[L - n + i].stim.fish) {
-            throw new Error('سر زنجیره با دُم زنجیرهٔ دیگر هم‌ماهی: ' + c[i].id);
+            throw new Error('سر زنجیره با دُم زنجیره دیگر هم‌ماهی: ' + c[i].id);
           }
         }
       }
@@ -395,13 +395,13 @@ export function buildNbackSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + STAMP + "', '" + STAMP + "')";
   return [
-    '-- seed بانک بازی ن‌پشت «آلبوم خرچنگ» (nback1 چهار‌تا‌شش‌سال / nback2 هفت‌تا‌دوازده‌سال — نسخهٔ ۱.۰.۰) — idempotent — ' + RELEASE,
-    '-- سه‌گانهٔ رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — بستهٔ ن‌پشت پیش‌تر وجود نداشته است (بدون بازنشستگی و بدون حذف).',
-    '-- تولید قطعی: scripts/make-nback-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت؛ نسبت همسان ~۳۰٪/۲۵٪، lure ن±۱، بیشینهٔ دو پیاپی، توزیع متوازن ده ماهی، پنجرهٔ پله‌ای درون بازهٔ پروتکل).',
-    '-- مایگریشن بانک با شمارهٔ اختصاصی از coordinator در موج بعد بازتولید می‌شود؛ تا آن زمان خروجی این مولد فقط در /tmp می‌نشیند.',
+    '-- seed بانک بازی ن‌پشت «آلبوم خرچنگ» (nback1 چهار‌تا‌شش‌سال / nback2 هفت‌تا‌دوازده‌سال — نسخه ۱.۰.۰) — idempotent — ' + RELEASE,
+    '-- سه‌گانه رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — بسته ن‌پشت پیش‌تر وجود نداشته است (بدون بازنشستگی و بدون حذف).',
+    '-- تولید قطعی: scripts/make-nback-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت؛ نسبت همسان ~۳۰٪/۲۵٪، lure ن±۱، بیشینه دو پیاپی، توزیع متوازن ده ماهی، پنجره پله‌ای درون بازه پروتکل).',
+    '-- مایگریشن بانک با شماره اختصاصی از coordinator در موج بعد بازتولید می‌شود؛ تا آن زمان خروجی این مولد فقط در /tmp می‌نشیند.',
     'INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES',
     "  ('accuracy_nback', 'دقت حکم همسانی ن‌پشت', 'percent', 1, 'auto', 'accuracy'),",
-    "  ('median_rt_nback', 'میانهٔ زمان حکم همسانی ن‌پشت', 'ms', 0, 'auto', 'median_rt');",
+    "  ('median_rt_nback', 'میانه زمان حکم همسانی ن‌پشت', 'ms', 0, 'auto', 'median_rt');",
     'INSERT OR REPLACE INTO game_goals (id, title_fa, package_id, metric_id, age_min, age_max) VALUES',
     "  ('nback_wm_4_6', '" + BANK_SPECS[0].goalTitle + "', 'nback1', 'accuracy_nback', 4, 6),",
     "  ('nback_wm_7_12', '" + BANK_SPECS[1].goalTitle + "', 'nback2', 'accuracy_nback', 7, 12);",

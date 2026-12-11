@@ -46,11 +46,11 @@ export const PILLAR_INFO: FocusPillar = {
       fa: 'حافظه',
       icon: 'brain',
       skills: [
-        { key: 'memory_working', fa: 'حافظهٔ کاری', hint: 'نگه‌داشتن چیزی در ذهن و هم‌زمان کار کردن با آن — مثل جمع ذهنی عددها' },
+        { key: 'memory_working', fa: 'حافظه کاری', hint: 'نگه‌داشتن چیزی در ذهن و هم‌زمان کار کردن با آن — مثل جمع ذهنی عددها' },
         { key: 'memory_shortterm', fa: 'نگهداری کوتاه', hint: 'یادماندن چیزی که همین الان دیده یا شنیده، تا لحظه‌ای بعد' },
-        { key: 'memory_visual', fa: 'حافظهٔ دیداری', hint: 'یادماندن شکل حرف، الگو و موقعیت' },
-        { key: 'memory_auditory', fa: 'حافظهٔ شنیداری', hint: 'یادماندن دستور و پیام شنیده‌شده — تا رسیدن به میز فراموش نکند' },
-        { key: 'memory_sequence', fa: 'حافظهٔ ترتیبی', hint: 'یادماندن ردیف چیزها — ترتیب حروف، عددها و مراحل کار' },
+        { key: 'memory_visual', fa: 'حافظه دیداری', hint: 'یادماندن شکل حرف، الگو و موقعیت' },
+        { key: 'memory_auditory', fa: 'حافظه شنیداری', hint: 'یادماندن دستور و پیام شنیده‌شده — تا رسیدن به میز فراموش نکند' },
+        { key: 'memory_sequence', fa: 'حافظه ترتیبی', hint: 'یادماندن ردیف چیزها — ترتیب حروف، عددها و مراحل کار' },
         { key: 'memory_longterm', fa: 'تثبیت و یادماندن', hint: 'چند روز بعد هم بلد بودن — درس با مرور درست جا می‌افتد' }
       ]
     },
@@ -59,10 +59,10 @@ export const PILLAR_INFO: FocusPillar = {
       fa: 'زبان',
       icon: 'speech',
       skills: [
-        { key: 'lang_phonology', fa: 'بازی با صداهای واژه', hint: 'پیداکردن صدای اول/وسط/آخر، شکستن و سرهم‌کردن واژه — پایهٔ اصلی خواندن' },
+        { key: 'lang_phonology', fa: 'بازی با صداهای واژه', hint: 'پیداکردن صدای اول/وسط/آخر، شکستن و سرهم‌کردن واژه — پایه اصلی خواندن' },
         { key: 'lang_ran', fa: 'نام‌بردن سریع', hint: 'سرعت یادآمدن و گفتن اسم چیزها — می‌داند ولی کند اسم می‌برد' },
         { key: 'lang_comprehension', fa: 'درک مطلب', hint: 'فهمیدن آنچه می‌شنود یا می‌خواند و توانستن تعریف‌کردنش' },
-        { key: 'lang_expression', fa: 'ساختن جمله و بیان', hint: 'گفتن و نوشتن حرفش با جملهٔ کامل و مرتب' }
+        { key: 'lang_expression', fa: 'ساختن جمله و بیان', hint: 'گفتن و نوشتن حرفش با جمله کامل و مرتب' }
       ]
     },
     {
@@ -71,7 +71,7 @@ export const PILLAR_INFO: FocusPillar = {
       icon: 'compass',
       skills: [
         { key: 'spatial_relations', fa: 'روابط فضایی', hint: 'فهمیدن بالا/پایین، راست/چپ و جایگاه چیزها روی صفحه و خط' },
-        { key: 'spatial_rotation', fa: 'چرخش ذهنی', hint: 'چرخاندن شکل در ذهن و دیدنش از زاویهٔ دیگر' },
+        { key: 'spatial_rotation', fa: 'چرخش ذهنی', hint: 'چرخاندن شکل در ذهن و دیدنش از زاویه دیگر' },
         { key: 'spatial_maze', fa: 'مسیریابی فضایی', hint: 'پیداکردن راه در ماز و نقشه و دیدن تناسب و اندازه' }
       ]
     },
@@ -80,7 +80,7 @@ export const PILLAR_INFO: FocusPillar = {
       fa: 'تفکر و استدلال',
       icon: 'sparkles',
       skills: [
-        { key: 'reason_verbal', fa: 'استدلال کلامی', hint: 'فهمیدن رابطهٔ معناها — شباهت‌ها، مفهوم‌ها و قاعدهٔ پشت حرف‌ها' },
+        { key: 'reason_verbal', fa: 'استدلال کلامی', hint: 'فهمیدن رابطه معناها — شباهت‌ها، مفهوم‌ها و قاعده پشت حرف‌ها' },
         { key: 'reason_nonverbal', fa: 'استدلال غیرکلامی', hint: 'با شکل‌ها فکر کردن — ادامه دادن الگو و پیداکردن قسمت گم‌شده' },
         { key: 'reason_problem', fa: 'حل مسئله', hint: 'شکستن مسئله به قسمت‌های کوچک، راه گذاشتن و عوض‌کردن راه اگر نشد' }
       ]
@@ -173,7 +173,7 @@ export const PILLAR_SCHOOL: FocusPillar = {
       skills: [
         { key: 'spelling', fa: 'املای واژه', hint: 'نوشتن درست دیکته — رساندن صدای واژه به حرف درست، بدون غلط تکراری' },
         { key: 'written_expr', fa: 'نوشتن جمله و متن', hint: 'رساندن ایده به جمله و بند مرتب — نوشته معنا بدهد و ادامه داشته باشد' },
-        { key: 'handwriting_tidy', fa: 'تمیزی و خوانایی خط', hint: 'خط خوانا — اندازه و فاصلهٔ ثابت و روی خط، بدون زود خسته‌شدن دست' }
+        { key: 'handwriting_tidy', fa: 'تمیزی و خوانایی خط', hint: 'خط خوانا — اندازه و فاصله ثابت و روی خط، بدون زود خسته‌شدن دست' }
       ]
     },
     {
@@ -182,8 +182,8 @@ export const PILLAR_SCHOOL: FocusPillar = {
       icon: 'board',
       skills: [
         { key: 'number_sense', fa: 'حس عدد', hint: 'فهمیدن مقدار — مقایسه، ترتیب و خط عددی، بدون شمارش انگشتی' },
-        { key: 'calc_facts', fa: 'حقایق پایهٔ حساب', hint: 'جواب حفظی و سریع جمع و تفریق و ضرب‌های ساده' },
-        { key: 'word_problems', fa: 'مسئلهٔ کلامی', hint: 'فهمیدن خواستهٔ جملهٔ مسئله و رسیدن به عمل حساب درست' }
+        { key: 'calc_facts', fa: 'حقایق پایه حساب', hint: 'جواب حفظی و سریع جمع و تفریق و ضرب‌های ساده' },
+        { key: 'word_problems', fa: 'مسئله کلامی', hint: 'فهمیدن خواسته جمله مسئله و رسیدن به عمل حساب درست' }
       ]
     },
     {
@@ -192,7 +192,7 @@ export const PILLAR_SCHOOL: FocusPillar = {
       icon: 'clipboard',
       skills: [
         { key: 'study_review', fa: 'مرور و یادآوری', hint: 'مرور فاصله‌دار و خودآزمایی — نه فقط خواندن؛ یادآوری بدون برگه' },
-        { key: 'test_taking', fa: 'مدیریت جلسهٔ امتحان', hint: 'خواندن کامل سؤال، چیدن وقت، عبور از سؤال سخت و برگشتن' }
+        { key: 'test_taking', fa: 'مدیریت جلسه امتحان', hint: 'خواندن کامل سؤال، چیدن وقت، عبور از سؤال سخت و برگشتن' }
       ]
     }
   ]
@@ -208,8 +208,8 @@ export const PILLAR_HEART: FocusPillar = {
       fa: 'انگیزه و باور به خود',
       icon: 'sparkles',
       skills: [
-        { key: 'motivation_learning', fa: 'انگیزهٔ یادگیری', hint: 'خواستن یادگیری — شروع کار درسی با میل و دیدن موفقیت‌های کوچک' },
-        { key: 'academic_selfesteem', fa: 'خودپندارهٔ تحصیلی', hint: 'باور «من می‌توانم یاد بگیرم» — دیدن خودش با توانایی‌ها، نه فقط اشتباه‌ها' },
+        { key: 'motivation_learning', fa: 'انگیزه یادگیری', hint: 'خواستن یادگیری — شروع کار درسی با میل و دیدن موفقیت‌های کوچک' },
+        { key: 'academic_selfesteem', fa: 'خودپنداره تحصیلی', hint: 'باور «من می‌توانم یاد بگیرم» — دیدن خودش با توانایی‌ها، نه فقط اشتباه‌ها' },
         { key: 'effort_belief', fa: 'باور به تلاش', hint: 'فهمیدن اینکه بهتر شدن با تمرین می‌آید — دیدن رشد خودش با نمونه‌های تاریخ‌دار' }
       ]
     },
@@ -277,7 +277,7 @@ export const DISORDER_FAMILIES: DisorderFamily[] = [
     key: 'fam_development',
     fa: 'رشد و حرکت',
     icon: 'activity',
-    hint: 'طیف اتیسم، هماهنگی حرکتی و اختلال‌های دورهٔ رشد',
+    hint: 'طیف اتیسم، هماهنگی حرکتی و اختلال‌های دوره رشد',
     match: [/اتیسم/, /طیف/, /هماهنگی/, /حرکت/, /موتور/, /رشد/]
   }
 ];
@@ -358,7 +358,7 @@ export const GRADE_BANDS: GradeBand[] = [
     key: 'band_primary',
     fa: 'دبستان — اول تا ششم',
     icon: 'book',
-    hint: 'دورهٔ ابتدایی — جای اصلی مداخله‌های خواندن، نوشتن و حساب',
+    hint: 'دوره ابتدایی — جای اصلی مداخله‌های خواندن، نوشتن و حساب',
     match: [/اول/, /دوم/, /سوم/, /چهارم/, /پنجم/, /ششم/, /ابتدایی/]
   }
 ];
@@ -541,8 +541,8 @@ export function sortFocusKeys(keys: string[]): string[] {
 }
 
 export const FOCUS_BACKFILL_BY_TAG_NAME: Record<string, string> = {
-  'حافظهٔ فعال': 'memory_working',
-  'حافظهٔ کاری': 'memory_working',
+  'حافظه فعال': 'memory_working',
+  'حافظه کاری': 'memory_working',
   'دقت و تمرکز': 'attention_sustained',
   'هماهنگی حرکتی': 'perception_visomotor',
   'تنظیم رفتار': 'ef_inhibition',

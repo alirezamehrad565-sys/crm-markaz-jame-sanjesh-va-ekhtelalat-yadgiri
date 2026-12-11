@@ -1,15 +1,15 @@
 -- m188 — کلر بوک مرکز: خط زمانی فعالیت‌ها (عکس/مستند) + تقویم اجرایی سالانه
--- دسترسی: فقط مدیر و منشی (خواندن و نوشتن) — کنترل در لایهٔ routes
+-- دسترسی: فقط مدیر و منشی (خواندن و نوشتن) — کنترل در لایه routes
 -- فایل‌ها با همان ObjectStore پیوست‌های موجود ذخیره می‌شوند (کلید: clearbook/{entryId}/{attId})
 
--- ─── فازهای تقویم اجرایی (برنامهٔ سالانه مرکز) ───
+-- ─── فازهای تقویم اجرایی (برنامه سالانه مرکز) ───
 CREATE TABLE IF NOT EXISTS clearbook_plans (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,                          -- خطیه اجرایی
   admin_actions TEXT NOT NULL DEFAULT '',       -- اقدامات اداری و جلسات (بخشنامه‌ها، توجیهی‌ها)
   center_actions TEXT NOT NULL DEFAULT '',      -- خروجی / اقدام عملیاتی مرکز
-  from_date TEXT NOT NULL,                      -- بازهٔ اجرا از (Gregorian YMD)
-  to_date TEXT,                                 -- بازهٔ اجرا تا (Gregorian YMD؛ NULL = یک‌روزه)
+  from_date TEXT NOT NULL,                      -- بازه اجرا از (Gregorian YMD)
+  to_date TEXT,                                 -- بازه اجرا تا (Gregorian YMD؛ NULL = یک‌روزه)
   status TEXT NOT NULL DEFAULT 'planned',       -- planned | active | done
   tag TEXT,                                     -- برچسب پیشنهادی فعالیت‌های این فاز
   sort_order INTEGER NOT NULL DEFAULT 0,        -- ترتیب دستی در نمای جدول تقویم

@@ -16,7 +16,7 @@ const STAMP = '2026-12-10T00:00:00.000Z';
 const RELEASE = '۱.۲۷.۱۳۳';
 
 const PROMPT = 'کدام گله بزرگ‌تر است؟';
-const OPT_LABELS = ['گلهٔ اول', 'گلهٔ دوم'];
+const OPT_LABELS = ['گله اول', 'گله دوم'];
 const VIEW_W = 100;
 const VIEW_H = 70;
 const DOT_MIN = 9;
@@ -54,11 +54,11 @@ const PROBE_SPECS = [
 ];
 
 // ---------------------------------------------------------------------------
-// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0154):
+// بانک «آهسته کودک» نسخه ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0154):
 // آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله ۱٫۴ تا ۱٫۵ برابر تا
-// جلسهٔ کودک اختلال یادگیری به زمان تثبیت برسد؛ نسبت و باند و قواعد هم‌وسعت‌سازی
+// جلسه کودک اختلال یادگیری به زمان تثبیت برسد؛ نسبت و باند و قواعد هم‌وسعت‌سازی
 // همان 1.0.0 است (0150) و هیچ آیتم پایه‌ای بازتولید یا ویرایش نمی‌شود — آیتم‌های
-// تازه با ادامهٔ salt ماژول (بعد از ۳۴) ساخته می‌شوند. پنجرهٔ پاسخ این بازی در
+// تازه با ادامه salt ماژول (بعد از ۳۴) ساخته می‌شوند. پنجره پاسخ این بازی در
 // موتور از response_window_extended_ms (۳۰ثانیه) می‌آید و مستقل از بانک است.
 // ---------------------------------------------------------------------------
 const DUR_TRAIN_TOTAL = { a: 10, b: 10, c: 10, d: 10 };
@@ -139,7 +139,7 @@ function equalDotPair(m, M) {
       if (best === null || lexLess(key, best.key)) best = { pair: [d1, d2], key };
     }
   }
-  if (best === null) throw new Error('جفت نقطهٔ هم‌وسعت برای ' + m + '/' + M + ' یافت نشد');
+  if (best === null) throw new Error('جفت نقطه هم‌وسعت برای ' + m + '/' + M + ' یافت نشد');
   return best.pair;
 }
 
@@ -232,10 +232,10 @@ function minPairDistance(pts) {
 
 function assertHerd(h, label, id) {
   if (!Number.isInteger(h.count) || h.count < COUNT_MIN || h.count > COUNT_MAX) {
-    throw new Error('شمار گلهٔ بیرون دامنه در ' + label + ' آیتم ' + id);
+    throw new Error('شمار گله بیرون دامنه در ' + label + ' آیتم ' + id);
   }
   if (!Number.isInteger(h.dot_mm) || h.dot_mm < DOT_MIN || h.dot_mm > DOT_MAX) {
-    throw new Error('اندازهٔ نقطه بیرون دامنه در ' + label + ' آیتم ' + id);
+    throw new Error('اندازه نقطه بیرون دامنه در ' + label + ' آیتم ' + id);
   }
   if (!Array.isArray(h.pts) || h.pts.length !== h.count) {
     throw new Error('طول pts ≠ count در ' + label + ' آیتم ' + id);
@@ -243,12 +243,12 @@ function assertHerd(h, label, id) {
   const margin = h.dot_mm / 2;
   for (const p of h.pts) {
     if (p[0] < margin || p[0] > VIEW_W - margin || p[1] < margin || p[1] > VIEW_H - margin) {
-      throw new Error('نقطه بیرون شبکهٔ viewBox در ' + label + ' آیتم ' + id);
+      throw new Error('نقطه بیرون شبکه viewBox در ' + label + ' آیتم ' + id);
     }
   }
   const need = h.dot_mm + 6;
   if (minPairDistance(h.pts) < need - 1e-6) {
-    throw new Error('فاصلهٔ نقاط زیر کف در ' + label + ' آیتم ' + id);
+    throw new Error('فاصله نقاط زیر کف در ' + label + ' آیتم ' + id);
   }
 }
 
@@ -271,13 +271,13 @@ function assertItem(it) {
   assertHerd(h[1], 'herd1', it.id);
   const bigIdx = h[0].count > h[1].count ? 0 : 1;
   if (h[0].count === h[1].count) throw new Error('تساوی شمار گله‌ها: ' + it.id);
-  if (it.correct !== bigIdx) throw new Error('correct با گلهٔ بزرگ‌تر نمی‌خواند: ' + it.id);
+  if (it.correct !== bigIdx) throw new Error('correct با گله بزرگ‌تر نمی‌خواند: ' + it.id);
   const big = h[bigIdx];
   const small = h[1 - bigIdx];
   const actualRatio = round1(big.count / small.count);
   if (Math.abs(s.ratio - actualRatio) > 1e-9) throw new Error('ratio ثبت‌شده ناهم‌خوان: ' + it.id);
   const band = BANDS[s.band];
-  if (s.ratio < band.lo - 1e-9 || s.ratio > band.hi + 1e-9) throw new Error('ratio بیرون پنجرهٔ باند: ' + it.id);
+  if (s.ratio < band.lo - 1e-9 || s.ratio > band.hi + 1e-9) throw new Error('ratio بیرون پنجره باند: ' + it.id);
   if (it.phase === 'probe' && (s.ratio < PROBE_RATIO_LO - 1e-9 || s.ratio > PROBE_RATIO_HI + 1e-9)) {
     throw new Error('ratio پروب بیرون پراکندگی: ' + it.id);
   }
@@ -296,7 +296,7 @@ function assertItem(it) {
 allItems.forEach(assertItem);
 
 // ---------------------------------------------------------------------------
-// ساخت بانک آهستهٔ کودک — آیتم‌های تازه با ادامهٔ salt ماژول (۳۵ به بعد)؛
+// ساخت بانک آهسته کودک — آیتم‌های تازه با ادامه salt ماژول (۳۵ به بعد)؛
 // آیتم‌های پایه (salt ۱..۳۴) دست‌نخورده می‌مانند (الگوی 0149 schulte).
 // ---------------------------------------------------------------------------
 const durTrainRandCorrect = shuffle([0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], nextRand());
@@ -340,7 +340,7 @@ const durItems = [
 durItems.forEach(assertItem);
 
 if (new Set(durItems.map((it) => it.id)).size !== durItems.length) {
-  throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+  throw new Error('شناسه تکراری آیتم بانک آهسته');
 }
 if (!durItems.slice(-8).every((it) => it.phase === 'probe')) {
   throw new Error('پروب‌های بانک آهسته در انتهای مأموریت نیستند');
@@ -348,7 +348,7 @@ if (!durItems.slice(-8).every((it) => it.phase === 'probe')) {
 for (const base of allItems) {
   const keep = durItems.find((it) => it.id === base.id);
   if (!keep || keep.correct !== base.correct || JSON.stringify(keep.stim) !== JSON.stringify(base.stim)) {
-    throw new Error('آیتم پایهٔ 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
+    throw new Error('آیتم پایه 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
   }
 }
 
@@ -359,7 +359,7 @@ function missionFor() {
     goal: 'numcompare',
     metric: 'accuracy_numcompare',
     metrics: ['accuracy_numcompare'],
-    title: 'مقایسهٔ گله‌ها',
+    title: 'مقایسه گله‌ها',
     probe: { items: 6, feedback: false, position: 'end' },
     mastery: { threshold: 78, sessions: 2 },
     items: allItems
@@ -370,7 +370,7 @@ function bankFor() {
   return {
     package_id: 'numcompare1',
     version: '1.0.0',
-    title_fa: 'حس عدد — مقایسهٔ گله‌ها',
+    title_fa: 'حس عدد — مقایسه گله‌ها',
     evidence_level: 'B',
     status: 'published',
     dose: { days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 },
@@ -385,7 +385,7 @@ function bankFor() {
       tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
       missions: [missionFor()],
       parent_copy: {
-        before: 'این بازی تمرین حس عدد تقریبی است؛ کودک بدون شمردن، گلهٔ بزرگ‌تر را می‌بیند. تمرین مهارت است، نه درمان.',
+        before: 'این بازی تمرین حس عدد تقریبی است؛ کودک بدون شمردن، گله بزرگ‌تر را می‌بیند. تمرین مهارت است، نه درمان.',
         after: 'فردا ۱۰ دقیقه کافی است؛ از او بپرسید کدام گله بیشتر بوده و چه چیزی به چشمش آمده.'
       }
     }
@@ -401,7 +401,7 @@ function durMissionFor() {
     goal: 'numcompare',
     metric: 'accuracy_numcompare',
     metrics: ['accuracy_numcompare'],
-    title: 'مقایسهٔ گله‌ها',
+    title: 'مقایسه گله‌ها',
     probe: { items: 8, feedback: false, position: 'end' },
     mastery: { threshold: 78, sessions: 2 },
     items: durItems
@@ -411,7 +411,7 @@ function durMissionFor() {
 export const NUMCOMPARE_DURATION_BANK = {
   package_id: 'numcompare1',
   version: '1.1.0',
-  title_fa: 'حس عدد — مقایسهٔ گله‌ها',
+  title_fa: 'حس عدد — مقایسه گله‌ها',
   evidence_level: 'B',
   status: 'published',
   dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
@@ -426,7 +426,7 @@ export const NUMCOMPARE_DURATION_BANK = {
     tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
     missions: [durMissionFor()],
     parent_copy: {
-      before: 'این بازی تمرین حس عدد تقریبی است؛ کودک بدون شمردن، گلهٔ بزرگ‌تر را می‌بیند. تمرین مهارت است، نه درمان.',
+      before: 'این بازی تمرین حس عدد تقریبی است؛ کودک بدون شمردن، گله بزرگ‌تر را می‌بیند. تمرین مهارت است، نه درمان.',
       after: 'فردا ۱۵ دقیقه کافی است؛ از او بپرسید کدام گله بیشتر بوده و چه چیزی به چشمش آمده.'
     }
   }
@@ -439,11 +439,11 @@ export function buildNumcompareDurationSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + STAMP + "', '" + STAMP + "')";
   return [
-    '-- 0154 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک numcompare1 «آهستهٔ کودک» — idempotent',
+    '-- 0154 — موج افزایش زمان تمرین‌ها — seed نسخه ۱٫۱٫۰ بانک numcompare1 «آهسته کودک» — idempotent',
     '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — مخاطب کودک اختلال یادگیری؛ آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله: s1 سیزده→هجده، s2 بیست→بیست‌وهشت، s3 بیست‌وشش→سی‌وهشت، s4/s5 سی‌ودو→چهل‌وهشت.',
-    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخهٔ 1.0.0 (0150) عیناً با همان شناسه/نسبت/چیدمان گله می‌مانند + ۱۴ آموزش و ۲ پروب تازه (nc1-train-a08..a10، b08..b10، c07..c10، d07..d10 و nc1-probe-p07 و p08)؛ آیتم p07 نسبت ۶/۱۵ (باند b) و p08 نسبت ۸/۱۲ هم‌وسعت (باند d)؛ پنجرهٔ پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه کش‌دار) می‌آید و مستقل از بانک است.',
-    '-- تولید قطعی: scripts/make-numcompare-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، آیتم‌های تازه ادامهٔ salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0154_numcompare_bank_duration.sql',
-    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخه 1.0.0 (0150) عیناً با همان شناسه/نسبت/چیدمان گله می‌مانند + ۱۴ آموزش و ۲ پروب تازه (nc1-train-a08..a10، b08..b10، c07..c10، d07..d10 و nc1-probe-p07 و p08)؛ آیتم p07 نسبت ۶/۱۵ (باند b) و p08 نسبت ۸/۱۲ هم‌وسعت (باند d)؛ پنجره پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه کش‌دار) می‌آید و مستقل از بانک است.',
+    '-- تولید قطعی: scripts/make-numcompare-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، آیتم‌های تازه ادامه salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0154_numcompare_bank_duration.sql',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخه 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
     pkgRow + ';',
     '-- پیوند هدف با بسته (همان UPDATE گارددار 0150 — no-op روی نصب موجود):',
@@ -460,10 +460,10 @@ export function buildNumcompareSeedSql() {
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
     "', NULL, '" + STAMP + "', '" + STAMP + "')";
   return [
-    '-- 0150 — ' + RELEASE + ' — seed بانک بازی «حس عدد — مقایسهٔ گله‌ها» (numcompare1 شش‌تا‌هشت‌سال — نسخهٔ ۱.۰.۰) — idempotent',
-    '-- سه‌گانهٔ رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — هدف numcompare از ۰۰۸۷ با UPDATE گارددار به این بسته می‌پیوندد (ردیف معلق package_id=numsense بدون حذف و بدون بازنشستگی ترمیم می‌شود).',
-    '-- تولید قطعی: scripts/make-numcompare-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ مختصات نقاط هر گله authored در شبکهٔ viewBox ۱۰۰×۷۰ و بدون RNG سمت کلاینت)؛ گیت طلایی هم‌بایتی: src/__tests__/numcompare-bank-golden.test.ts ↔ migrations/0150_numcompare_bank.sql',
-    '-- نقشهٔ تجویز: numcompare1 ← هدف numcompare؛ سنجهٔ accuracy_numcompare از ۰۰۸۷ حاضر است — بدون سطر تازهٔ game_metrics.',
+    '-- 0150 — ' + RELEASE + ' — seed بانک بازی «حس عدد — مقایسه گله‌ها» (numcompare1 شش‌تا‌هشت‌سال — نسخه ۱.۰.۰) — idempotent',
+    '-- سه‌گانه رجیستری بازی: سنجه + هدف + بسته؛ فقط-افزودنی — هدف numcompare از ۰۰۸۷ با UPDATE گارددار به این بسته می‌پیوندد (ردیف معلق package_id=numsense بدون حذف و بدون بازنشستگی ترمیم می‌شود).',
+    '-- تولید قطعی: scripts/make-numcompare-seed-sql.mjs (mulberry32 تک‌منبع، seed ثابت + salt per item؛ مختصات نقاط هر گله authored در شبکه viewBox ۱۰۰×۷۰ و بدون RNG سمت کلاینت)؛ گیت طلایی هم‌بایتی: src/__tests__/numcompare-bank-golden.test.ts ↔ migrations/0150_numcompare_bank.sql',
+    '-- نقشه تجویز: numcompare1 ← هدف numcompare؛ سنجه accuracy_numcompare از ۰۰۸۷ حاضر است — بدون سطر تازه game_metrics.',
     'UPDATE game_goals SET package_id = \'numcompare1\'',
     '  WHERE id = \'numcompare\' AND package_id <> \'numcompare1\';',
     'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',

@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS document_requests (
   id TEXT PRIMARY KEY,
   student_id TEXT NOT NULL REFERENCES students(id),
-  templates TEXT NOT NULL,                      -- JSON آرایهٔ قالب‌ها (dictation/report_card/teacher_report/prev_eval)
+  templates TEXT NOT NULL,                      -- JSON آرایه قالب‌ها (dictation/report_card/teacher_report/prev_eval)
   custom_note TEXT,                             -- یادداشت آزاد درمانگر در پیام خانواده
   status TEXT NOT NULL DEFAULT 'sent',          -- sent → received (اولین مدرک) → closed
   sent_at TEXT NOT NULL DEFAULT (datetime('now')),
