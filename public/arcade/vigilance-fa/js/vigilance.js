@@ -10,7 +10,9 @@
     { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1300, stim: 900, mainBlocks: 3, minAge: 7 },
     { title: 'دوربین جنگل', ratio: 0.11, soa: 1150, stim: 850, mainBlocks: 3, minAge: 8 },
     { title: 'پاس شبانه', ratio: 0.10, soa: 1000, stim: 800, mainBlocks: 3, minAge: 9 },
-    { title: 'نگهبان اسطوره', ratio: 0.08, soa: 900, stim: 750, mainBlocks: 3, minAge: 10 }
+    { title: 'نگهبان اسطوره', ratio: 0.08, soa: 900, stim: 750, mainBlocks: 3, minAge: 10 },
+    { title: 'پاس کربنی', ratio: 0.07, soa: 850, stim: 720, mainBlocks: 3, minAge: 11 },
+    { title: 'چشمِ عقاب', ratio: 0.06, soa: 800, stim: 700, mainBlocks: 3, minAge: 12 }
   ];
 
   var CFG = {

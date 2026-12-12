@@ -43,7 +43,9 @@
     { title: "دوازده ثانیهٔ پنهان", targetMs: 12000, hidden: true, minAge: 7 },
     { title: "پانزده ثانیهٔ پنهان", targetMs: 15000, hidden: true, minAge: 8 },
     { title: "هجده ثانیهٔ پنهان", targetMs: 18000, hidden: true, minAge: 9 },
-    { title: "بیست ثانیهٔ پنهان", targetMs: 20000, hidden: true, minAge: 10 }
+    { title: "بیست ثانیهٔ پنهان", targetMs: 20000, hidden: true, minAge: 10 },
+    { title: "بیست‌ودو ثانیهٔ پنهان", targetMs: 22000, hidden: true, minAge: 11 },
+    { title: "بیست‌وپنج ثانیهٔ پنهان", targetMs: 25000, hidden: true, minAge: 12 }
   ];
   var PASS_ERROR_MS = 100;
   var LEVEL_KEY = "challenge-10-seconds-fa-level";

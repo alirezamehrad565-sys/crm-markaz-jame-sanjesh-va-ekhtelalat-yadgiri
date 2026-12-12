@@ -239,13 +239,15 @@ type ArcadeResultRule = {
 const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   {
     slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستاره ۰ تا ۳ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان عمیق‌شده نه‌مرحله‌ای (سقف تندتر ۹۰۰ میلی‌ثانیه) */
-    levelMax: 9, levelMessage: 'شماره مرحله چراغ واکنش باید ۱ تا ۹ باشد', keys: AlertnessCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان عمیق‌شده نه‌مرحله‌ای (سقف تندتر ۹۰۰ میلی‌ثانیه)؛
+       موج ۱.۲۸.۱۷ — سقف قهرمان پایه پنجم/ششم: برق‌آسا ۸۵۰ و آذرخش ۸۰۰ (۱ تا ۱۱) */
+    levelMax: 11, levelMessage: 'شماره مرحله چراغ واکنش باید ۱ تا ۱۱ باشد', keys: AlertnessCompletedMetricKeys
   },
   {
     slug: 'pursuit-rotor-fa', scoreMax: 100, scoreMessage: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای؛ دو پلهٔ سرعت‌محور روی مسیر هشت */
-    levelMax: 11, levelMessage: 'شماره مرحله دنبال‌رو باید ۱ تا ۱۱ باشد', keys: PursuitRotorCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای؛ دو پلهٔ سرعت‌محور روی مسیر هشت؛
+       موج ۱.۲۸.۱۷ — چرخهٔ بی‌همتا ۰٫۵۴ و افسانه ۰٫۵۸ (۱ تا ۱۳) */
+    levelMax: 13, levelMessage: 'شماره مرحله دنبال‌رو باید ۱ تا ۱۳ باشد', keys: PursuitRotorCompletedMetricKeys
   },
   {
     slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظه مکان باید ۰ تا ۲۰۰ باشد',
@@ -254,8 +256,9 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستاره ۰ تا ۳ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام */
-    levelMax: 9, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۹ باشد', keys: TrailCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام؛
+       موج ۱.۲۸.۱۷ — پین سنی همهٔ پله‌ها + نقشهٔ ۳۵ و ۴۰ گامی (۱ تا ۱۱) */
+    levelMax: 11, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۱۱ باشد', keys: TrailCompletedMetricKeys
   },
   {
     slug: 'pinball-recall-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد',
@@ -269,18 +272,21 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'vigilance-fa', scoreMax: 3, scoreMessage: 'امتیاز خام نگهبان توجه باید ستاره ۰ تا ۳ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ SOA تندتر تا ۹۰۰ میلی‌ثانیه */
-    levelMax: 9, levelMessage: 'شماره مرحله نگهبان توجه باید ۱ تا ۹ باشد', keys: VigilanceCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ SOA تندتر تا ۹۰۰ میلی‌ثانیه؛
+       موج ۱.۲۸.۱۷ — پاس کربنی ۸۵۰ و چشم عقاب ۸۰۰ (۱ تا ۱۱) */
+    levelMax: 11, levelMessage: 'شماره مرحله نگهبان توجه باید ۱ تا ۱۱ باشد', keys: VigilanceCompletedMetricKeys
   },
   {
     slug: 'schulte-table-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: ۸×۸ در ۹ سالگی و سقف قهرمان ۸×۸ بی‌نشانگر (۱ تا ۸) */
-    levelMax: 8, levelMessage: 'شماره مرحله جدول شولته باید ۱ تا ۸ باشد', keys: SchulteTableCompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای؛ موج ۱.۲۸.۱۷ — نه‌درنه ۸۱ لمسی در ۱۱+ و
+       اسطورهٔ هشتادویک بی‌نشانگر در ۱۲+ (۱ تا ۱۰) */
+    levelMax: 10, levelMessage: 'شماره مرحله جدول شولته باید ۱ تا ۱۰ باشد', keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولته چرخان باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۶ — نردبان هفت‌مرحله‌ای: پلهٔ تندتر ۴۲ عددی در ۹ سالگی (۱ تا ۷) */
-    levelMax: 7, levelMessage: 'شماره مرحله شولته چرخان باید ۱ تا ۷ باشد', keys: RotatingSchulteCompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — پلهٔ تندتر ۴۲ عددی در ۹ سالگی؛ موج ۱.۲۸.۱۷ — پنجاه‌وچهار و
+       تندترش برای پایه پنجم/ششم (۱ تا ۹) */
+    levelMax: 9, levelMessage: 'شماره مرحله شولته چرخان باید ۱ تا ۹ باشد', keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: 'baby-animal-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد',
@@ -288,19 +294,22 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
     levelMax: 8, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۸ باشد', keys: BabyAnimalCompletedMetricKeys
   },
   {
-    slug: 'frog-memory-fa', scoreMax: 12, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۱۲ باشد',
-    /* موج ۱.۲۸.۱۳ — کشیدن سقف فرمول از ۹ به ۱۲ */
-    levelMax: 12, levelMessage: 'شماره مرحله پرش قورباغه باید ۱ تا ۱۲ باشد', keys: FrogMemoryCompletedMetricKeys
+    slug: 'frog-memory-fa', scoreMax: 14, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۱۴ باشد',
+    /* موج ۱.۲۸.۱۳ — کشیدن سقف فرمول از ۹ به ۱۲؛ موج ۱.۲۸.۱۷ — تا ۱۴ با پین سنی
+       باندی (۴/۶/۸/۱۰/۱۱/۱۲) و سقف سن‌گوش درون‌روند */
+    levelMax: 14, levelMessage: 'شماره مرحله پرش قورباغه باید ۱ تا ۱۴ باشد', keys: FrogMemoryCompletedMetricKeys
   },
   {
-    slug: 'counting-boxes-fa', scoreMax: 9, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۹ باشد',
-    /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر روی نردبان نُه‌مرحله‌ای */
-    levelMax: 9, levelMessage: 'شماره مرحله شمارش مکعب‌ها باید ۱ تا ۹ باشد', keys: CountingBoxesCompletedMetricKeys
+    slug: 'counting-boxes-fa', scoreMax: 11, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۱۱ باشد',
+    /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر؛ موج ۱.۲۸.۱۷ — پین سنی همهٔ پله‌ها (تا امروز بی‌پین
+       بود) + دو پلهٔ قهرمان پایه پنجم/ششم (L10/L11) با سقف سن‌گوش درون‌روند (۱ تا ۱۱) */
+    levelMax: 11, levelMessage: 'شماره مرحله شمارش مکعب‌ها باید ۱ تا ۱۱ باشد', keys: CountingBoxesCompletedMetricKeys
   },
   {
     slug: 'challenge-10-seconds-fa', scoreMax: 180000, scoreMessage: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد',
-    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: دوازده و هجده ثانیهٔ پنهان (۱ تا ۸) */
-    levelMax: 8, levelMessage: 'شماره مرحله توقف در ده ثانیه باید ۱ تا ۸ باشد', keys: Challenge10CompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — دوازده و هجده ثانیهٔ پنهان؛ موج ۱.۲۸.۱۷ — بیست‌ودو و بیست‌وپنج
+       ثانیهٔ پنهان برای پایه پنجم/ششم (۱ تا ۱۰) */
+    levelMax: 10, levelMessage: 'شماره مرحله توقف در ده ثانیه باید ۱ تا ۱۰ باشد', keys: Challenge10CompletedMetricKeys
   }
 ];
 

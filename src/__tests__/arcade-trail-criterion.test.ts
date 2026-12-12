@@ -61,7 +61,7 @@ const bodyOf = (fnName: string): string => {
   return trailJs.slice(start, next === -1 ? trailJs.length : next);
 };
 
-const STEPS_BY_KIND: Record<string, number> = { digits8: 8, mixed8: 8, digits10: 10, digits12: 12, mixed12: 12, mixed15: 15, mixed20: 20, mixed25: 25, mixed30: 30 };
+const STEPS_BY_KIND: Record<string, number> = { digits8: 8, mixed8: 8, digits10: 10, digits12: 12, mixed12: 12, mixed15: 15, mixed20: 20, mixed25: 25, mixed30: 30, mixed35: 35, mixed40: 40 };
 
 const trailStarsOf = (wrong: number, longPauses: number): number => {
   let stars = 1;
@@ -83,15 +83,15 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade 
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('موج ۱.۲۸.۱۳ — طلایی پایان مسیرهای نه‌گانه بدون خطا و بدون مکث: سی گام و سه ستاره — score_raw ۳', () => {
-    expect(core.LEVELS.length).toBe(9);
+  test('موج ۱.۲۸.۱۳/۱۷ — طلایی پایان مسیرهای یازده‌گانه بدون خطا و بدون مکث: سی گام و سه ستاره — score_raw ۳', () => {
+    expect(core.LEVELS.length).toBe(11);
     expect(core.LEVELS[8].kind).toBe('mixed30');
     const payload = core.buildPayload({
       wrong: 0,
       longPauses: 0,
       steps: STEPS_BY_KIND[core.LEVELS[8].kind],
       stars: trailStarsOf(0, 0),
-      levelIndex: core.LEVELS.length,
+      levelIndex: 9,
       ageYears: 9
     });
     expect(payload).toEqual({
@@ -152,12 +152,12 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade 
     expect(failish.score_raw).toBeLessThanOrEqual(3);
   });
 
-  test('موج ۱.۲۸.۱۳ — جدول LEVELS: نه مسیر با گام‌های ۸/۸/۱۰/۱۲/۱۲/۱۵/۲۰/۲۵/۳۰ در دامنه ۸ تا ۳۰', () => {
-    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30']);
-    expect(core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])).toEqual([8, 8, 10, 12, 12, 15, 20, 25, 30]);
+  test('موج ۱.۲۸.۱۳/۱۷ — جدول LEVELS: یازده مسیر با گام‌های ۸/۸/۱۰/۱۲/۱۲/۱۵/۲۰/۲۵/۳۰/۳۵/۴۰ در دامنه ۸ تا ۴۰ و پین سنی صعودی', () => {
+    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30', 'mixed35', 'mixed40']);
+    expect(core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])).toEqual([8, 8, 10, 12, 12, 15, 20, 25, 30, 35, 40]);
     for (const steps of core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])) {
       expect(steps).toBeGreaterThanOrEqual(8);
-      expect(steps).toBeLessThanOrEqual(30);
+      expect(steps).toBeLessThanOrEqual(40);
     }
   });
 
@@ -223,9 +223,9 @@ describe('پله ۰ تمرینی مسیر پیوند (CL-5) — چهار نقط�
     expect(bodyOf('gotoNextLevel')).toContain('startLevel(0)');
   });
 
-  test('نه مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
-    expect(core.LEVELS).toHaveLength(9);
-    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30']);
+  test('موج ۱.۲۸.۱۷ — یازده مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
+    expect(core.LEVELS).toHaveLength(11);
+    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30', 'mixed35', 'mixed40']);
     expect(trailJs).toContain('session.practice = practice !== null;');
     expect(trailJs).toContain('practiceRoundFor(CHILD_AGE, loadProgress())');
     expect(trailJs).toContain('var practicePlayed = false;');
@@ -296,8 +296,8 @@ describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیون
     expect(trailJs).toContain('var PAUSE_LONG_MS = 4000;');
   });
 
-  test('نقشه شروع پس از اتمام کامل گره آخر را done می‌بیند، نه current', () => {
-    expect(trailJs).toContain('loadProgress() >= LEVELS.length ? -1 : Math.min(loadProgress(), LEVELS.length - 1)');
+  test('نقشه شروع پس از اتمام کامل گره آخر را done می‌بیند، نه current (موج ۱.۲۸.۱۷: طول نقشه سقف سن‌گوش است)', () => {
+    expect(trailJs).toContain('loadProgress() >= runTotalOf() ? -1 : Math.min(loadProgress(), runTotalOf() - 1)');
   });
 
   test('کنتراست‌های میانه ممیزی: متن نقطه گذشته ۵٫۱۵:۱ و خط مسیر ≥۳:۱ در هر دو تم', () => {

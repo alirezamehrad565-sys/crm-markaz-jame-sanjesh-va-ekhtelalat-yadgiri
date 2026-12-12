@@ -65,14 +65,15 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
       { name: 'vigilance-fa', ages: minAgesOf(vgJs) },
       { name: 'pursuit-rotor-fa', ages: minAgesOf(prJs) }
     ];
-    expect(ladders[0].ages).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10]);
-    expect(ladders[1].ages).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10]);
-    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای دنبال‌رو: دو پلهٔ سرعت‌محور تازه روی هشت (۱۰+) */
-    expect(ladders[2].ages).toEqual([4, 4, 6, 7, 7, 8, 8, 9, 10, 10, 10]);
-    expect(ladders[2].ages).toHaveLength(11);
+    expect(ladders[0].ages).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10, 11, 12]);
+    expect(ladders[1].ages).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10, 11, 12]);
+    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای دنبال‌رو: دو پلهٔ سرعت‌محور تازه روی هشت (۱۰+)؛
+       موج ۱.۲۸.۱۷ — چرخهٔ بی‌همتا و افسانه برای پایه پنجم/ششم (۱۱+/۱۲+) */
+    expect(ladders[2].ages).toEqual([4, 4, 6, 7, 7, 8, 8, 9, 10, 10, 10, 11, 12]);
+    expect(ladders[2].ages).toHaveLength(13);
     for (const ladder of ladders.slice(0, 2)) {
       expect(capFor(ladder.ages, 5)).toBeLessThan(ladder.ages.length);
-      expect(capFor(ladder.ages, 10)).toBe(ladder.ages.length);
+      expect(capFor(ladder.ages, 12)).toBe(ladder.ages.length);
       expect(capFor(ladder.ages, 15)).toBe(ladder.ages.length);
     }
     expect(capFor(ladders[2].ages, 5)).toBeLessThan(ladders[2].ages.length);
@@ -83,6 +84,8 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
     expect(capFor(ladders[2].ages, 7)).toBe(5);
     expect(capFor(ladders[2].ages, 9)).toBe(8);
     expect(capFor(ladders[2].ages, 10)).toBe(11);
+    expect(capFor(ladders[2].ages, 11)).toBe(12);
+    expect(capFor(ladders[2].ages, 12)).toBe(13);
   });
 
   test('نگهبان توجه: پرده آغاز فقط یک خط آموزش دارد و دوز پایان با رقم فارسی اعلام می‌شود؛ نوت منبع/یادداشت سنی حذف شده‌اند', () => {

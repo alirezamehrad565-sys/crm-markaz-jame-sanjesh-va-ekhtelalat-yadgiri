@@ -100,22 +100,42 @@
         labels.push(faNum(i));
         labels.push(letters30[i - 1]);
       }
+    } else if (kind === "mixed35") {
+      /* موج ۱.۲۸.۱۷ — ادامهٔ ترتیب مأخذ (ع، ف)؛ ۱۸ رقم + ۱۷ حرف */
+      var letters35 = ["الف", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ی", "ک", "ل", "م", "ن", "س", "ع", "ف"];
+      for (i = 1; i <= 18; i++) {
+        labels.push(faNum(i));
+        labels.push(letters35[i - 1]);
+      }
+    } else if (kind === "mixed40") {
+      /* موج ۱.۲۸.۱۷ — ادامهٔ ترتیب مأخذ (ص، ق، ر)؛ ۲۰ رقم + ۲۰ حرف */
+      var letters40 = ["الف", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ی", "ک", "ل", "م", "ن", "س", "ع", "ف", "ص", "ق", "ر"];
+      for (i = 1; i <= 20; i++) {
+        labels.push(faNum(i));
+        labels.push(letters40[i - 1]);
+      }
     }
     return labels;
   }
 
-  /* نردبان نه‌مرحله‌ای (موج ۱.۲۸.۱۳) — جهش میان‌پلهٔ digits12/mixed12 پر شد؛
-     سقف قهرمان mixed25 و mixed30 با پلهٔ فشرده؛ مکانیک لمس ترتیبی بی‌تایمر بی‌تغییر */
+  /* نردبان یازده‌مرحله‌ای (موج ۱.۲۸.۱۳ + ۱.۲۸.۱۷) — جهش میان‌پلهٔ digits12/mixed12 پر شد؛
+     سقف قهرمان mixed25 و mixed30 با پلهٔ فشرده؛ موج ۱.۲۸.۱۷ «همه پایه‌ها»: پین سنی هر پله
+     (قرارداد نردبان سراسری — تا امروز این بازی هیچ پینی نداشت و کودک ۴ ساله به نقشهٔ ۳۰ گامی
+     می‌رسید؛ سقف نشست با ageCap به آخرین پلهٔ مجازِ سنِ او کامل می‌شود، نه بریده) + دو پلهٔ
+     قهرمان پایه پنجم و ششم (mixed35/mixed40 فشرده) با ادامهٔ ترتیب مأخذ حروف؛
+     مکانیک لمس ترتیبی بی‌تایمر بی‌تغییر */
   var LEVELS = [
-    { title: "نخستین مسیر", kind: "digits8", hint: "ارقام را به ترتیب از ۱ تا ۸ لمس کن.", dense: false },
-    { title: "مسیر دوصدا", kind: "mixed8", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، ۳، ج، ۴، د.", dense: false },
-    { title: "مسیر بلند", kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن.", dense: false },
-    { title: "مسیر بلندتر", kind: "digits12", hint: "ارقام را به ترتیب از ۱ تا ۱۲ لمس کن.", dense: false },
-    { title: "دوصدای بلند", kind: "mixed12", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «و».", dense: true },
-    { title: "مسیر پرپیچ", kind: "mixed15", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «۸».", dense: true },
-    { title: "نقشه قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true },
-    { title: "نقشه استادان", kind: "mixed25", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «م».", dense: true, compact: true },
-    { title: "نقشه اسطوره‌ها", kind: "mixed30", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «س».", dense: true, compact: true }
+    { title: "نخستین مسیر", kind: "digits8", hint: "ارقام را به ترتیب از ۱ تا ۸ لمس کن.", dense: false, minAge: 4 },
+    { title: "مسیر دوصدا", kind: "mixed8", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، ۳، ج، ۴، د.", dense: false, minAge: 5 },
+    { title: "مسیر بلند", kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن.", dense: false, minAge: 6 },
+    { title: "مسیر بلندتر", kind: "digits12", hint: "ارقام را به ترتیب از ۱ تا ۱۲ لمس کن.", dense: false, minAge: 7 },
+    { title: "دوصدای بلند", kind: "mixed12", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «و».", dense: true, minAge: 8 },
+    { title: "مسیر پرپیچ", kind: "mixed15", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «۸».", dense: true, minAge: 8 },
+    { title: "نقشه قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true, minAge: 9 },
+    { title: "نقشه استادان", kind: "mixed25", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «م».", dense: true, compact: true, minAge: 10 },
+    { title: "نقشه اسطوره‌ها", kind: "mixed30", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «س».", dense: true, compact: true, minAge: 10 },
+    { title: "نقشهٔ سی‌وپنج", kind: "mixed35", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ف».", dense: true, compact: true, minAge: 11 },
+    { title: "نقشهٔ چهل", kind: "mixed40", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ر».", dense: true, compact: true, minAge: 12 }
   ];
 
   /* موج ۱.۲۷.۱۷۱ — پرچم اعتبار رکورد: passed دیگر بی‌اطلاع نیست (عین یافت موج ۱۷۰
@@ -199,6 +219,21 @@
     CHILD_AGE = readStoredAge();
   }
 
+  /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
+     بی‌سن = همهٔ پله‌ها (عین قرارداد ageCap بازی‌های منودار) */
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return Math.max(1, cap);
+  }
+
+  function runTotalOf() {
+    return Math.min(LEVELS.length, ageCap());
+  }
+
   var els = {
     levelBadge: document.getElementById("trail-level"),
     stepBadge: document.getElementById("trail-step"),
@@ -269,7 +304,8 @@
     return svg;
   }
 
-  function renderMap(container, doneCount, curIndex) {
+  function renderMap(container, doneCount, curIndex, total) {
+    var mapTotal = typeof total === "number" && isFinite(total) && total >= 1 ? Math.min(total, LEVELS.length) : LEVELS.length;
     container.innerHTML = "";
     var row = document.createElement("div");
     row.className = "play-map__row";
@@ -277,7 +313,7 @@
     var cap = document.createElement("p");
     cap.className = "play-map__cap";
     cap.textContent = "مسیر مراحل امروز";
-    for (var i = 0; i < LEVELS.length; i++) {
+    for (var i = 0; i < mapTotal; i++) {
       if (i > 0) {
         var trail = document.createElement("span");
         trail.className = "play-map__trail";
@@ -300,7 +336,7 @@
     }
     var sr = document.createElement("p");
     sr.className = "play-sr";
-    sr.textContent = "مرحله " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    sr.textContent = "مرحله " + faNum(Math.min(doneCount + 1, mapTotal)) + " از " + faNum(mapTotal);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -523,7 +559,7 @@
     var step = Math.min(session.expected + 1, total);
     els.levelBadge.textContent = session.practice ?
       PRACTICE_TITLE :
-      "مرحله " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
+      "مرحله " + faNum(session.level + 1) + " از " + faNum(runTotalOf());
     els.stepBadge.textContent =
       "گام " + faNum(step) + " از " + faNum(total);
   }
@@ -598,7 +634,7 @@
     if (session.level + 1 > doneCount) {
       saveProgress(session.level + 1);
     }
-    if (session.level + 1 >= LEVELS.length) {
+    if (session.level + 1 >= runTotalOf()) {
       els.nextBtn.textContent = "پایان";
     } else {
       els.nextBtn.textContent = "مرحله بعد";
@@ -612,7 +648,7 @@
       startLevel(0);
       return;
     }
-    if (session.level + 1 >= LEVELS.length) {
+    if (session.level + 1 >= runTotalOf()) {
       showFinish();
       return;
     }
@@ -628,7 +664,7 @@
       levelIndex: session.level + 1,
       ageYears: CHILD_AGE
     }));
-    renderMap(els.mapFinish, LEVELS.length, -1);
+    renderMap(els.mapFinish, runTotalOf(), -1, runTotalOf());
     els.finishScreen.hidden = false;
   }
 
@@ -644,7 +680,7 @@
 
   els.nextBtn.addEventListener("click", gotoNextLevel);
   els.startBtn.addEventListener("click", function () {
-    beginRun(Math.min(loadProgress(), LEVELS.length - 1));
+    beginRun(Math.min(loadProgress(), runTotalOf() - 1));
   });
   els.againBtn.addEventListener("click", function () {
     beginRun(0);
@@ -667,10 +703,12 @@
     }
   });
 
-  /* موج ۱.۲۷.۱۷۱ — نقشه شروع پس از اتمام کامل: گره آخر «done» نه «current» (ممیزی F6). */
+  /* موج ۱.۲۷.۱۷۱ — نقشه شروع پس از اتمام کامل: گره آخر «done» نه «current» (ممیزی F6).
+     موج ۱.۲۸.۱۷ — نقشه سن‌گوش: طول نقشه = سقف نشستِ کودکِ همان سن */
   renderMap(
     els.mapOpen,
-    loadProgress(),
-    loadProgress() >= LEVELS.length ? -1 : Math.min(loadProgress(), LEVELS.length - 1)
+    Math.min(loadProgress(), runTotalOf()),
+    loadProgress() >= runTotalOf() ? -1 : Math.min(loadProgress(), runTotalOf() - 1),
+    runTotalOf()
   );
 })();

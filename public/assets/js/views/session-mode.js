@@ -8,6 +8,7 @@ import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, reh
 import { fetchAllStudents } from '../student-fetch.js';
 import { arcadeLineOf } from '../arcade-lines.js';
 import { capMinutesOf, childAgeUrlOf } from '../session-child-plan.js';
+import { gradeAgeOf } from '../child-grade.js';
 
 const DRAFT_KEY = 'gmk_session_draft';
 const LIVE_KEY = 'gmk_session_live';
@@ -208,6 +209,7 @@ const state = {
   childId: null,
   childName: '',
   childBirthDate: null,
+  childGrade: null,
   suggestBand: null,
   slots: { warmup: [], main: [], closing: [] },
   catalog: null,
@@ -290,7 +292,8 @@ function isChildPlanOf(age) {
 
 function childAgeOf() {
   const age = ageYearsOf(state.childBirthDate);
-  return Number.isInteger(age) ? age : null;
+  if (Number.isInteger(age)) return age;
+  return gradeAgeOf(state.childGrade);
 }
 
 function childBandOf() {
@@ -660,7 +663,8 @@ function persistLive() {
       ready: [...state.ready],
       childId: state.childId,
       childName: state.childName,
-      childBirthDate: state.childBirthDate
+      childBirthDate: state.childBirthDate,
+      childGrade: state.childGrade
     }));
   } catch {}
 }
@@ -687,6 +691,7 @@ function restoreLive(sid) {
       state.childId = saved.childId;
       state.childName = saved.childName ?? '';
       state.childBirthDate = saved.childBirthDate ?? null;
+      state.childGrade = saved.childGrade ?? null;
     }
     return true;
   } catch {
@@ -833,6 +838,7 @@ function pickStudent(s) {
   state.childId = s.id;
   state.childName = [s.firstName, s.lastName].filter(Boolean).join(' ') || '—';
   state.childBirthDate = s.birthDate ?? null;
+  state.childGrade = s.grade ?? null;
   state.suggestBand = null;
   renderSlots(host);
 }
@@ -1965,6 +1971,7 @@ async function resolveChildName() {
     if (found) {
       state.childName = [found.firstName, found.lastName].filter(Boolean).join(' ');
       state.childBirthDate = state.childBirthDate ?? found.birthDate ?? null;
+      state.childGrade = state.childGrade ?? found.grade ?? null;
     }
   } catch {}
 }

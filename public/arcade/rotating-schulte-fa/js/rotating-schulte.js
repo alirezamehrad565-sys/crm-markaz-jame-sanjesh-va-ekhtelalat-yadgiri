@@ -38,8 +38,8 @@
     { duration: 33, turn: 1, delay: -21 }
   ];
 
-  /* نردبان شش‌مرحله‌ای (موج ۱.۲۸.۱۳) — از تک‌حلقهٔ آهستهٔ ۱۲ عددی تا سقف ۴۸ عددی؛
-     پین سنی هر پله و گشایش با دقت ۸۵٪؛ مکانیک همان چرخش و ترتیب است، فقط پله‌ها بیشترند */
+  /* نردبان نه‌مرحله‌ای (موج ۱.۲۸.۱۳ + ۱.۲۸.۱۶ + ۱.۲۸.۱۷) — از تک‌حلقهٔ آهستهٔ ۱۲ عددی تا
+     سقف ۵۴ عددی؛ پین سنی هر پله و گشایش با دقت ۸۵٪؛ مکانیک همان چرخش و ترتیب است، فقط پله‌ها بیشترند */
   var LEVELS = [
     {
       title: "حلقهٔ تنها", total: 12, minAge: 4,
@@ -77,6 +77,19 @@
       title: "چهل‌وهشت", total: 48, minAge: 10,
       layout: [{ innerRadius: 7, outerRadius: 19, count: 8 }, { innerRadius: 20, outerRadius: 34, count: 14 }, { innerRadius: 35, outerRadius: 48, count: 26 }],
       motion: [{ duration: 12, turn: 1, delay: -2 }, { duration: 16, turn: -1, delay: -7 }, { duration: 20, turn: 1, delay: -13 }]
+    },
+    /* موج ۱.۲۸.۱۷ — همه پایه‌ها: سقف قهرمان پایه پنجم و ششم؛ تراکم ۵۴ عددی با همان
+       سه حلقه و همان حرکت چهل‌وهشتی (سختی از شمار عدد می‌آید نه از تندترکردن ناگهانی)،
+       و پلهٔ تندترِ همان تراکم برای ششمِ قوی */
+    {
+      title: "پنجاه‌وچهار", total: 54, minAge: 11,
+      layout: [{ innerRadius: 7, outerRadius: 19, count: 8 }, { innerRadius: 20, outerRadius: 34, count: 18 }, { innerRadius: 35, outerRadius: 48, count: 28 }],
+      motion: [{ duration: 12, turn: 1, delay: -2 }, { duration: 16, turn: -1, delay: -7 }, { duration: 20, turn: 1, delay: -13 }]
+    },
+    {
+      title: "پنجاه‌وچهار تندتر", total: 54, minAge: 12,
+      layout: [{ innerRadius: 7, outerRadius: 19, count: 8 }, { innerRadius: 20, outerRadius: 34, count: 18 }, { innerRadius: 35, outerRadius: 48, count: 28 }],
+      motion: [{ duration: 10, turn: 1, delay: -2 }, { duration: 13, turn: -1, delay: -6 }, { duration: 17, turn: 1, delay: -11 }]
     }
   ];
   var UNLOCK_ACCURACY = 85;

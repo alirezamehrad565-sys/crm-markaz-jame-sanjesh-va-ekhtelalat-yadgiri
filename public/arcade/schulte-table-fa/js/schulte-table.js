@@ -21,10 +21,11 @@
   var ERR_FLASH_MS = 300;
   var WRONG_TAPS_MAX = 200;
 
-  /* نردبان هشت‌مرحله‌ای (موج ۱.۲۸.۱۶ — نردبان تخصصی کودک) — پین سنی هر پله؛
+  /* نردبان ده‌مرحله‌ای (موج ۱.۲۸.۱۶ نردبان تخصصی کودک + ۱.۲۸.۱۷ همه پایه‌ها) — پین سنی هر پله؛
      روانشناسانه: نخست تراکم (اندازهٔ جدول تا ۸×۸) و بعد شفافیت (حذف نشانگر) — هر سن
-     ۴ تا ۱۰ پلهٔ تازهٔ خودش را دارد (فلات ۹ ساله با ۸×۸ بسته شد) و سقف قهرمان
-     ۸×۸ بی‌نشانگر است؛ مکانیک و ملاک گشایش ۸۵٪ بی‌تغییر */
+     ۴ تا ۱۰ پلهٔ تازهٔ خودش را دارد (فلات ۹ ساله با ۸×۸ بسته شد)؛ موج ۱.۲۸.۱۷ سقف قهرمان
+     پایه پنجم و ششم را داد: نه‌درنه (۸۱ لمس) در ۱۱+ و اسطورهٔ هشتادویک بی‌نشانگر در ۱۲+ —
+     همان محور تراکم‌سپس‌شفافیت، مکانیک و ملاک گشایش ۸۵٪ بی‌تغییر */
   var LEVELS = [
     { title: "گرمایش", size: 3, hiddenNext: false, minAge: 4 },
     { title: "کوچک", size: 4, hiddenNext: false, minAge: 5 },
@@ -33,7 +34,9 @@
     { title: "پیشه‌ور", size: 7, hiddenNext: false, minAge: 8 },
     { title: "بزرگ‌تر", size: 8, hiddenNext: false, minAge: 9 },
     { title: "بدون نشانگر", size: 7, hiddenNext: true, minAge: 10 },
-    { title: "اسطورهٔ بی‌نشانگر", size: 8, hiddenNext: true, minAge: 10 }
+    { title: "اسطورهٔ بی‌نشانگر", size: 8, hiddenNext: true, minAge: 10 },
+    { title: "نه‌درنه", size: 9, hiddenNext: false, minAge: 11 },
+    { title: "اسطورهٔ هشتادویک", size: 9, hiddenNext: true, minAge: 12 }
   ];
   var UNLOCK_ACCURACY = 85;
   var LEVEL_KEY = "schulte-table-fa-level";

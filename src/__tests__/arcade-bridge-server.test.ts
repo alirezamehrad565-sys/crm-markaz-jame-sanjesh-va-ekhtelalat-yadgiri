@@ -564,7 +564,7 @@ const FIVE_GAME_SUITES: Array<{
     ownKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'srt_rounds'],
     completedKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'srt_rounds', 'stars', 'passed'],
     scoreCap: 3,
-    levelCap: 9,
+    levelCap: 11,
     chain: true
   },
   {
@@ -573,7 +573,7 @@ const FIVE_GAME_SUITES: Array<{
     ownKeys: ['pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2'],
     completedKeys: ['pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'stars', 'passed'],
     scoreCap: 100,
-    levelCap: 11
+    levelCap: 13
   },
   {
     slug: 'spatial-nback-fa',
@@ -590,7 +590,7 @@ const FIVE_GAME_SUITES: Array<{
     ownKeys: ['tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total'],
     completedKeys: ['tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'stars', 'passed'],
     scoreCap: 3,
-    levelCap: 9
+    levelCap: 11
   },
   {
     slug: 'vigilance-fa',
@@ -598,7 +598,7 @@ const FIVE_GAME_SUITES: Array<{
     ownKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds'],
     completedKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars', 'passed'],
     scoreCap: 3,
-    levelCap: 9
+    levelCap: 11
   }
 ];
 

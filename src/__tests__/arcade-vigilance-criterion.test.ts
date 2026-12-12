@@ -324,22 +324,22 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
 });
 
 describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجره واکنش نگهبان توجه (دستور کارفرما: زمان واکنش بسیار کم بود) — بازپذیر برای کودک ۷ تا ۱۰ ساله روی موبایل', () => {
-  test('موج ۱.۲۸.۱۳ — نردبان پنجره واکنش (soa هر آزمون): پایه ۲۶۰۰ در بازه توصیه‌شده ۲۲۰۰..۲۸۰۰؛ سقف قهرمان ۹۰۰ میلی‌ثانیه؛ تنش تدریجی است', () => {
+  test('موج ۱.۲۸.۱۳/۱۷ — نردبان پنجره واکنش (soa هر آزمون): پایه ۲۶۰۰ در بازه توصیه‌شده ۲۲۰۰..۲۸۰۰؛ سقف قهرمان ۸۰۰ میلی‌ثانیه (پایه پنجم/ششم)؛ تنش تدریجی است', () => {
     const soas = soasOf(vigilanceJs);
-    expect(soas).toEqual([2600, 2400, 2200, 1900, 1600, 1300, 1150, 1000, 900]);
+    expect(soas).toEqual([2600, 2400, 2200, 1900, 1600, 1300, 1150, 1000, 900, 850, 800]);
     expect(soas[0]).toBeGreaterThanOrEqual(2200);
     expect(soas[0]).toBeLessThanOrEqual(2800);
-    expect(Math.min(...soas)).toBeGreaterThanOrEqual(900);
+    expect(Math.min(...soas)).toBeGreaterThanOrEqual(800);
     for (let i = 1; i < soas.length; i++) {
       expect(soas[i]).toBeLessThan(soas[i - 1]);
     }
   });
 
-  test('نمایش محرّک سطوحی شد: STIM_MS ثابت ۲۵۰ حذف و ستون stim جای آن نشسته — سطح پایه ≥۱۵۰۰ و همیشه کوتاه‌تر از پنجره همان سطح', () => {
+  test('نمایش محرّک سطوحی شد: STIM_MS ثابت ۲۵۰ حذف و ستون stim جای آن نشسته — نه سطح پایه ≥۱۵۰۰، پله‌های قهرمان ۱۱+/۱۲+ تنگ‌تر ولی همیشه کوتاه‌تر از پنجره همان سطح', () => {
     expect(vigilanceJs).not.toContain('STIM_MS');
     const stims = stimsOf(vigilanceJs);
     const soas = soasOf(vigilanceJs);
-    expect(stims).toEqual([1600, 1500, 1400, 1200, 1050, 900, 850, 800, 750]);
+    expect(stims).toEqual([1600, 1500, 1400, 1200, 1050, 900, 850, 800, 750, 720, 700]);
     expect(stims[0]).toBeGreaterThanOrEqual(1500);
     expect(stims).toHaveLength(soas.length);
     for (let i = 0; i < stims.length; i++) {
@@ -351,10 +351,10 @@ describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجره واکنش نگه
     expect(vigilanceJs).toContain('later(finishTrial, isiFor());');
   });
 
-  test('موج ۱.۲۸.۱۳ — نردبان مراحل و قاعده SART دست‌نخورده ماند: نه سطح با نردبان سنی ۴..۴..۴..۷..۷..۷..۸..۹..۱۰ و ستاره خواب‌آلود همان «۳»', () => {
+  test('موج ۱.۲۸.۱۳/۱۷ — نردبان مراحل و قاعده SART دست‌نخورده ماند: یازده سطح با نردبان سنی ۴..۴..۴..۷..۷..۷..۸..۹..۱۰..۱۱..۱۲ و ستاره خواب‌آلود همان «۳»', () => {
     const minAges = (vigilanceJs.match(/minAge: (\d+)/g) ?? []).map((m) => Number(m.match(/minAge: (\d+)/)![1]));
-    expect(minAges).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10]);
-    expect((vigilanceJs.match(/title: '/g) ?? []).length).toBe(9);
+    expect(minAges).toEqual([4, 4, 4, 7, 7, 7, 8, 9, 10, 11, 12]);
+    expect((vigilanceJs.match(/title: '/g) ?? []).length).toBe(11);
     expect(vigilanceJs).toContain('NO_GO: 3');
   });
 });

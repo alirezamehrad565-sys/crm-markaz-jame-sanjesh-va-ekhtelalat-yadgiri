@@ -16,20 +16,24 @@
     });
   }
 
-  var LEVELS_TOTAL = 9;
+  var LEVELS_TOTAL = 11;
   var GRID = 5;
   var FLY_IN_MS = 3000;
 
   /* نردبان سطوح — پایه از LEVEL_CONFIGS منبع؛ موج ۱.۲۷.۱۷۶ به حکم کارفرما «زمانش کمه»:
      زمان مشاهده همه مراحل بلندتر شد (سطح‌های پرشمار random_fill تا ۳ برابر) —
-     انحراف آگاهانه از مأخذ به دستور مالک؛ در سند منشأ ثبت شده است. */
+     انحراف آگاهانه از مأخذ به دستور مالک؛ در سند منشأ ثبت شده است.
+     موج ۱.۲۸.۱۷ — همه پایه‌ها: پین سنی هر پله (قرارداد نردبان سراسری — کودک کم‌سن‌تر
+     ناحیهٔ بالاتر را نمی‌بیند؛ این بازی تا امروز هیچ پینی نداشت و کودک ۴ ساله به شمارش
+     پرشمار می‌رسید) + دو پلهٔ قهرمان پایه پنجم و ششم (L10/L11) — سختی فقط از شمار مکعب،
+     پرواز و وقت دیدنِ هم‌فلسفهٔ ۱۷۶؛ مکانیک دست نخورده */
   var LEVELS = [
-    { blocks: [3, 4], patterns: ["corner"], observeMs: [1200, 1500], flyInChance: 0 },
-    { blocks: [4, 6], patterns: ["line", "tower"], observeMs: [1000, 1300], flyInChance: 0.5 },
-    { blocks: [5, 7], patterns: ["cross", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
-    { blocks: [7, 9], patterns: ["scattered", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
-    { blocks: [3, 4], patterns: ["random_fill"], observeMs: [650, 800], flyInChance: 0 },
-    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0 },
+    { blocks: [3, 4], patterns: ["corner"], observeMs: [1200, 1500], flyInChance: 0, minAge: 4 },
+    { blocks: [4, 6], patterns: ["line", "tower"], observeMs: [1000, 1300], flyInChance: 0.5, minAge: 5 },
+    { blocks: [5, 7], patterns: ["cross", "tower"], observeMs: [900, 1200], flyInChance: 0.5, minAge: 6 },
+    { blocks: [7, 9], patterns: ["scattered", "tower"], observeMs: [900, 1200], flyInChance: 0.5, minAge: 7 },
+    { blocks: [3, 4], patterns: ["random_fill"], observeMs: [650, 800], flyInChance: 0, minAge: 8 },
+    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0, minAge: 8 },
     /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر نردبان: پراکندهٔ تند، پرندهٔ پراکنده، شمارش تندِ پرشمار؛
        بازهٔ مکعب‌ها زیر ظرفیت ۲۵ خانه می‌ماند
        موج ۱.۲۸.۱۵ — حکم کارفرما «شمارش مکعب ها زمانش کمه» به این سه پلهٔ تازه هم رسید:
@@ -39,9 +43,12 @@
        بلند شد: L7/L8 هم‌دورهٔ L4 پراکنده (۹۰۰–۱۲۰۰) و L9 هم‌الگوی L6 پرشمارِ random_fill
        (۹۰۰–۱۱۰۰)؛ سخت‌ترشدن فقط از راه شمار مکعب و پرواز و الگو می‌آید، نه از بریدن وقت دیدن —
        انحراف آگاهانهٔ دوم از مأخذ به دستور مالک؛ در سند منشأ ثبت شده است. */
-    { blocks: [8, 10], patterns: ["scattered"], observeMs: [900, 1150], flyInChance: 0.5 },
-    { blocks: [10, 13], patterns: ["scattered", "tower"], observeMs: [900, 1150], flyInChance: 0.75 },
-    { blocks: [18, 22], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0 }
+    { blocks: [8, 10], patterns: ["scattered"], observeMs: [900, 1150], flyInChance: 0.5, minAge: 9 },
+    { blocks: [10, 13], patterns: ["scattered", "tower"], observeMs: [900, 1150], flyInChance: 0.75, minAge: 9 },
+    { blocks: [18, 22], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0, minAge: 10 },
+    /* پله‌های قهرمان پایه پنجم و ششم — تراکم تا ظرفیت ۲۵ خانه، وقت دیدن هم‌فلسفهٔ L6/L9 */
+    { blocks: [20, 24], patterns: ["random_fill"], observeMs: [850, 1050], flyInChance: 0.5, minAge: 11 },
+    { blocks: [22, 25], patterns: ["random_fill"], observeMs: [800, 1000], flyInChance: 0, minAge: 12 }
   ];
 
   /* قواعد برج — عین مولد tower منبع: یک تا دو برج روی خانه‌های گوشه، ارتفاع ۲ تا ۳؛
@@ -214,17 +221,18 @@
   }
 
   /* بارنامه نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشته فارسی.
-     موج ۱۷۲ (F-A4): سنجه خام دوره‌ای metrics.cb_detail — آرایه حداکثر ۹ آیتم
+     موج ۱۷۲ (F-A4): سنجه خام دوره‌ای metrics.cb_detail — آرایه حداکثر ۱۱ آیتم
      {l,u,a,ok,rt} عددی/بولی خالص؛ هر آیتم بی‌اعتبار دور ریخته می‌شود.
-     موج ۱.۲۸.۱۳: سقف‌ها با نردبان نه‌مرحله‌ای همگام شد (۶ → ۹). */
+     موج ۱.۲۸.۱۳: سقف‌ها با نردبان نه‌مرحله‌ای همگام شد (۶ → ۹).
+     موج ۱.۲۸.۱۷: سقف‌ها با نردبان یازده‌مرحله‌ای همگام شد (۹ → ۱۱). */
   function normalizeDetail(raw) {
     if (!Array.isArray(raw)) { return []; }
     var out = [];
-    for (var i = 0; i < raw.length && out.length < 9; i++) {
+    for (var i = 0; i < raw.length && out.length < LEVELS_TOTAL; i++) {
       var it = raw[i] || {};
       if (typeof it.level !== "number" || !isFinite(it.level)) { continue; }
       out.push({
-        l: Math.min(9, Math.max(1, Math.round(it.level))),
+        l: Math.min(LEVELS_TOTAL, Math.max(1, Math.round(it.level))),
         u: typeof it.userAnswer === "number" && isFinite(it.userAnswer)
           ? Math.min(99, Math.max(0, Math.round(it.userAnswer))) : 0,
         a: typeof it.correctAnswer === "number" && isFinite(it.correctAnswer)
@@ -239,14 +247,15 @@
 
   function buildPayload(input) {
     var data = input || {};
+    /* موج ۱.۲۸.۱۷ — کلمپ‌ها از ۹ ثابت به LEVELS_TOTAL رسیدند (۱۱ پله؛ دو پلهٔ قهرمان تازه) */
     var correct = typeof data.correct === "number" && isFinite(data.correct)
-      ? Math.min(9, Math.max(0, Math.round(data.correct))) : 0;
+      ? Math.min(LEVELS_TOTAL, Math.max(0, Math.round(data.correct))) : 0;
     var rounds = typeof data.rounds === "number" && isFinite(data.rounds)
-      ? Math.min(9, Math.max(1, Math.round(data.rounds))) : 1;
+      ? Math.min(LEVELS_TOTAL, Math.max(1, Math.round(data.rounds))) : 1;
     var blocks = typeof data.blocks === "number" && isFinite(data.blocks)
       ? Math.min(200, Math.max(0, Math.round(data.blocks))) : 0;
     var level = typeof data.levelIndex === "number" && isFinite(data.levelIndex)
-      ? Math.min(9, Math.max(1, Math.round(data.levelIndex))) : 1;
+      ? Math.min(LEVELS_TOTAL, Math.max(1, Math.round(data.levelIndex))) : 1;
     return {
       schema_version: 1,
       game_slug: "counting-boxes-fa",

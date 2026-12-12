@@ -34,13 +34,17 @@
   ];
 
   /* موج ۱.۲۸.۱۳ — سقف نردبان ۹ به ۱۲: پرش تا ۱۲ (سقف jumpCount از ۹ به ۱۲ کشیده شد)
-     و کف تأخیر ۵۰۰ms؛ پدها سقف ۱۰ می‌مانند (همهٔ برکهٔ منبع)؛ مکانیک بی‌تغییر */
-  var MAX_LEVEL = 12;
+     و کف تأخیر ۵۰۰ms؛ پدها سقف ۱۰ می‌مانند (همهٔ برکهٔ منبع)؛ مکانیک بی‌تغییر
+     موج ۱.۲۸.۱۷ — همه پایه‌ها: سقف قهرمان پایه پنجم و ششم (۱۲→۱۴؛ توالی ۱۵تایی) و
+     پین سنی هر پله با باند سه‌پله‌ای رشدی (۴/۶/۸/۱۰) + پله‌های ۱۱/۱۲ — کودک کم‌سن‌تر
+     ناحیهٔ بالاتر را نمی‌بیند؛ نشست با آخرین پلهٔ مجازِ سنِ او کامل می‌شود */
+  var MAX_LEVEL = 14;
+  var LEVEL_MIN_AGE = [4, 4, 4, 6, 6, 6, 8, 8, 8, 10, 10, 10, 11, 12];
 
   function levelParams(level) {
     return {
       padCount: Math.min(4 + Math.floor((level - 1) / 2), 10),
-      jumpCount: Math.min(1 + level, 12),
+      jumpCount: Math.min(1 + level, 14),
       jumpDelay: Math.max(Math.round(1200 * Math.pow(0.94, level - 1)), 500)
     };
   }
@@ -101,6 +105,8 @@
   var FrogMemoryCore = {
     ALL_POSITIONS: ALL_POSITIONS,
     MAX_LEVEL: MAX_LEVEL,
+    LEVEL_MIN_AGE: LEVEL_MIN_AGE,
+    ageCapOf: ageCapOf,
     levelParams: levelParams,
     pickPads: pickPads,
     generateSequence: generateSequence,
@@ -154,6 +160,21 @@
     storeAge(CHILD_AGE);
   } else {
     CHILD_AGE = readStoredAge();
+  }
+
+  /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
+     بی‌سن = همهٔ پله‌ها (عین قرارداد ageCap بازی‌های منوِدار) */
+  function ageCapOf() {
+    if (CHILD_AGE === null) { return MAX_LEVEL; }
+    var cap = 0;
+    for (var i = 0; i < LEVEL_MIN_AGE.length; i++) {
+      if (LEVEL_MIN_AGE[i] <= CHILD_AGE) { cap = i + 1; }
+    }
+    return Math.max(1, cap);
+  }
+
+  function runCapOf() {
+    return Math.min(MAX_LEVEL, ageCapOf());
   }
 
   /* صحنه بوم — کلاس‌های پورت‌شده engine/pond/frog در frog-scene.js (همیشه با هم عرضه می‌شوند) */
@@ -568,7 +589,7 @@
     renderDots();
 
     later(function () {
-      if (session.level >= MAX_LEVEL) {
+      if (session.level >= runCapOf()) {
         completeSession(true);
       } else {
         startRound(session.level + 1);
@@ -588,15 +609,16 @@
   function completeSession(passedAll) {
     clearTimers();
     session.phase = "idle";
+    var runCap = runCapOf();
     window.ArcadeBridge && window.ArcadeBridge.report(FrogMemoryCore.buildPayload({
-      topLevel: Math.min(MAX_LEVEL, session.roundsDone),
+      topLevel: Math.min(runCap, session.roundsDone),
       roundsDone: session.roundsDone,
       wrongTaps: session.wrongTaps,
       ageYears: CHILD_AGE
     }));
-    var reached = Math.min(MAX_LEVEL, session.roundsDone);
+    var reached = Math.min(runCap, session.roundsDone);
     els.finishMsg.textContent = passedAll
-      ? "همه " + faNum(MAX_LEVEL) + " مرحله را رد کردی؛ حافظه‌ات شگفت‌انگیز است."
+      ? "همه " + faNum(runCap) + " مرحله را رد کردی؛ حافظه‌ات شگفت‌انگیز است."
       : "تا مرحله " + faNum(Math.max(1, reached)) + " پیش رفتی؛ هر پرش تمرینی برای حافظه است.";
     els.finishScreen.hidden = false;
   }

@@ -138,6 +138,21 @@ import('./three.module.min.js').then(function (THREE) {
     CHILD_AGE = readStoredAge();
   }
 
+  /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
+     نشست با آخرین پلهٔ مجازِ سنِ او کامل و «تمام‌شده» گزارش می‌شود، نه بریده؛ بی‌سن = همهٔ پله‌ها */
+  function ageCapOf() {
+    if (CHILD_AGE === null) { return LEVELS_TOTAL; }
+    var cap = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return Math.max(1, cap);
+  }
+
+  function runTotalOf() {
+    return Math.min(LEVELS_TOTAL, ageCapOf());
+  }
+
   /* ---------- وضعیت بازی — معادل useStateهای GameComponent ---------- */
   var S = {
     state: "start",            /* start | observing | animating | input | result | gameOver */
@@ -425,7 +440,7 @@ import('./three.module.min.js').then(function (THREE) {
     clearBoard();
     S.correctBlockCount = 0;
 
-    if (S.level > LEVELS_TOTAL) { return; }
+    if (S.level > runTotalOf()) { return; }
 
     /* نردبان عین LEVEL_CONFIGS منبع؛ انتخاب الگو/بازه/زمان مشاهده در هسته پین‌شده */
     var built = core.buildLevel(S.level, Math.random);
@@ -478,7 +493,7 @@ import('./three.module.min.js').then(function (THREE) {
 
   /* معادل startTimer منبع — زمان مشاهده در هسته همان توزیع randomInRange(observer) را دارد */
   function startTimer(observeTime) {
-    if (S.level > LEVELS_TOTAL) { return; }
+    if (S.level > runTotalOf()) { return; }
     S.observeTimer = later(startInputPhase, observeTime);
   }
 
@@ -552,7 +567,7 @@ import('./three.module.min.js').then(function (THREE) {
     S.countdown = 3; /* پیش از گذار حالت — مانند منبع که setCountdown(3) همان رندر با result است */
     setPhase("result");
     startCountdown();
-    if (S.level < LEVELS_TOTAL) {
+    if (S.level < runTotalOf()) {
       later(goToNextLevel, 3000);
     } else {
       later(finishGame, 1000);

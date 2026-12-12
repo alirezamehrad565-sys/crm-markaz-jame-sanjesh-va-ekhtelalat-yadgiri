@@ -13,6 +13,7 @@ type Payload = {
 type FrogMemoryCoreApi = {
   ALL_POSITIONS: Array<{ id: number; px: number; py: number }>;
   MAX_LEVEL: number;
+  LEVEL_MIN_AGE: number[];
   levelParams: (level: number) => { padCount: number; jumpCount: number; jumpDelay: number };
   generateSequence: (padIds: number[], jumpCount: number) => number[];
   buildPayload: (input: { topLevel: number; roundsDone: number; wrongTaps: number; ageYears: number | null }) => Payload;
@@ -39,14 +40,16 @@ describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجه
     expect(payload.score_raw).toBe(4);
   });
 
-  test('موج ۱.۲۸.۱۳ — ده جای ثابت نیلوفر و نردبان کشیده‌شده: نیلوفر ۴+⌊(ل−۱)/۲⌋ تا ۱۰، پرش ۱+ل تا ۱۲، فاصله ۱۲۰۰×۰٫۹۴^(ل−۱) تا ۵۰۰', () => {
+  test('موج ۱.۲۸.۱۳/۱۷ — ده جای ثابت نیلوفر و نردبان کشیده‌شده: نیلوفر ۴+⌊(ل−۱)/۲⌋ تا ۱۰، پرش ۱+ل تا ۱۴، فاصله ۱۲۰۰×۰٫۹۴^(ل−۱) تا ۵۰۰', () => {
     expect(core.ALL_POSITIONS).toHaveLength(10);
     expect(core.levelParams(1)).toEqual({ padCount: 4, jumpCount: 2, jumpDelay: 1200 });
     expect(core.levelParams(3)).toEqual({ padCount: 5, jumpCount: 4, jumpDelay: Math.round(1200 * 0.94 * 0.94) });
     expect(core.levelParams(20).padCount).toBe(10);
-    expect(core.levelParams(20).jumpCount).toBe(12);
+    expect(core.levelParams(20).jumpCount).toBe(14);
     expect(core.levelParams(20).jumpDelay).toBe(500);
-    expect(core.MAX_LEVEL).toBe(12);
+    expect(core.MAX_LEVEL).toBe(14);
+    /* موج ۱.۲۸.۱۷ — پین سنی باندی رشدی؛ دو پلهٔ پایه پنجم/ششم ۱۱/۱۲ */
+    expect(core.LEVEL_MIN_AGE).toEqual([4, 4, 4, 6, 6, 6, 8, 8, 8, 10, 10, 10, 11, 12]);
   });
 
   test('دنباله: طول پرش+۱، بدون پرش تکراری پیاپی، همه در استخر نیلوفرها؛ گذر از مرحله ۳', () => {
