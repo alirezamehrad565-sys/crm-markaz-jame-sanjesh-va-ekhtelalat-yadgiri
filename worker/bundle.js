@@ -43558,7 +43558,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.18";
+var APP_VERSION = "1.28.19";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -50519,8 +50519,120 @@ function buildProgressReport(rows, opts = {}) {
 }
 __name(buildProgressReport, "buildProgressReport");
 
+// src/domain/games/age-fit.ts
+var RECO_CATALOG = [
+  { ref: "alertness-fa", group: "attention", tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
+  { ref: "vigilance-fa", group: "attention", tier: null, ages: { min: 4, max: 15 }, minutes: 6 },
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/بساط بازار/ماهی/پیرامون با حذف بازی‌ها از کاتالوگ پیشنهاد رفتند */
+  { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  { ref: "trail-fa", group: "executive", tier: null, ages: { min: 4, max: 15 }, minutes: 4 },
+  { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 4, max: 12 }, minutes: 2 },
+  { ref: "pinball-recall-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  { ref: "train-of-thoughts-fa", group: "attention", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
+  { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reflex-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-binding-fa", group: "attention", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-flanker-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-gonogo-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-msit-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-pilot-fa", group: "attention", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-radar-fa", group: "attention", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-digits-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-echo-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-grid-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-span-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-memoria-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-pairs-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-stories-fa", group: "memory", tier: 2, ages: null, minutes: 3 },
+  { ref: "sd-vault-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-clash-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-sorting-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-switch-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-matrix-fa", group: "spatial", tier: 2, ages: null, minutes: 3 },
+  { ref: "sd-nonogram-fa", group: "spatial", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-rotate-fa", group: "spatial", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-tangram-fa", group: "spatial", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-fluency-fa", group: "reading", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-math-fa", group: "numeric", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reading-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-crossMove-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجه شواهد) */
+  { ref: "schulte-table-fa", group: "attention", tier: 2, ages: { min: 4, max: 15 }, minutes: 2 },
+  { ref: "rotating-schulte-fa", group: "attention", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
+     موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
+  { ref: "baby-animal-fa", group: "memory", tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
+  { ref: "frog-memory-fa", group: "memory", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  { ref: "counting-boxes-fa", group: "numeric", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
+  { ref: "challenge-10-seconds-fa", group: "general", tier: 2, ages: { min: 4, max: 15 }, minutes: 2 }
+];
+var CHILD_LAYOUT_MAX_AGE = 7;
+var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-dualTask-fa", "sd-reading-fa"]);
+function isChildLayoutAge(ageYears2) {
+  return Number.isInteger(ageYears2) && ageYears2 <= CHILD_LAYOUT_MAX_AGE;
+}
+__name(isChildLayoutAge, "isChildLayoutAge");
+function ageFits(ages, ageYears2) {
+  if (!ages || ageYears2 === null || !Number.isFinite(ageYears2)) return true;
+  return ageYears2 >= ages.min && ageYears2 <= ages.max;
+}
+__name(ageFits, "ageFits");
+function catalogSubstituteOf(group, ageYears2, used) {
+  for (const pass of [true, false]) {
+    for (const c of RECO_CATALOG) {
+      if (c.group !== group || used.has(c.ref)) continue;
+      if (isChildLayoutAge(ageYears2) && CHILD_LAYOUT_UNDER8_EXCLUDES.has(c.ref)) continue;
+      if (pass ? !(c.ages && ageFits(c.ages, ageYears2)) : c.ages !== null) continue;
+      return c.ref;
+    }
+  }
+  return null;
+}
+__name(catalogSubstituteOf, "catalogSubstituteOf");
+function ageFitRecipe(items, ageYears2) {
+  if (!Number.isInteger(ageYears2)) return items;
+  const age = ageYears2;
+  const used = /* @__PURE__ */ new Set();
+  for (const item of items) {
+    if (item.type === "arcade") used.add(item.ref);
+  }
+  const out = [];
+  for (const item of items) {
+    if (item.type !== "arcade") {
+      out.push(item);
+      continue;
+    }
+    const entry = RECO_CATALOG.find((c) => c.ref === item.ref);
+    const excluded = entry && isChildLayoutAge(age) && CHILD_LAYOUT_UNDER8_EXCLUDES.has(item.ref);
+    if (!entry || !excluded && ageFits(entry.ages, age)) {
+      out.push(item);
+      continue;
+    }
+    const sub = catalogSubstituteOf(entry.group, age, used);
+    if (sub) {
+      used.add(sub);
+      out.push({ ...item, ref: sub });
+    }
+  }
+  return out;
+}
+__name(ageFitRecipe, "ageFitRecipe");
+
 // src/domain/games/recommender.ts
-var RECOMMENDER_VERSION = "19.1.0";
+var RECOMMENDER_VERSION = "19.2.0";
 var RECOMMENDER_DISCLAIMER_FA = "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0633\u0627\u0645\u0627\u0646\u0647 \u0627\u0633\u062A\u061B \u0627\u0646\u062A\u062E\u0627\u0628 \u0646\u0647\u0627\u06CC\u06CC \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631.";
 var GROUP_TITLES_FA = {
   attention: "\u062A\u0648\u062C\u0647",
@@ -50644,71 +50756,6 @@ var FOCUS_TITLES_FA = {
   speed_processing: "\u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634",
   lang_ran: "\u0646\u0627\u0645\u200C\u0628\u0631\u062F\u0646 \u0633\u0631\u06CC\u0639"
 };
-var RECO_CATALOG = [
-  { ref: "alertness-fa", group: "attention", tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: "vigilance-fa", group: "attention", tier: null, ages: { min: 7, max: 15 }, minutes: 6 },
-  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/بساط بازار/ماهی/پیرامون با حذف بازی‌ها از کاتالوگ پیشنهاد رفتند */
-  { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
-  { ref: "trail-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
-  { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
-  { ref: "pinball-recall-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
-  { ref: "train-of-thoughts-fa", group: "attention", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
-  { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 3 },
-  { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-reflex-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-binding-fa", group: "attention", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-flanker-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-gonogo-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-msit-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-pilot-fa", group: "attention", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-radar-fa", group: "attention", tier: 1, ages: null, minutes: 3 },
-  { ref: "sd-digits-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
-  { ref: "sd-echo-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-grid-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-span-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
-  { ref: "sd-memoria-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-pairs-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-stories-fa", group: "memory", tier: 2, ages: null, minutes: 3 },
-  { ref: "sd-vault-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-clash-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-sorting-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-switch-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-matrix-fa", group: "spatial", tier: 2, ages: null, minutes: 3 },
-  { ref: "sd-nonogram-fa", group: "spatial", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-rotate-fa", group: "spatial", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-tangram-fa", group: "spatial", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 3 },
-  { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-fluency-fa", group: "reading", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-math-fa", group: "numeric", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-reading-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-crossMove-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجه شواهد) */
-  { ref: "schulte-table-fa", group: "attention", tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
-  { ref: "rotating-schulte-fa", group: "attention", tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
-     موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
-  { ref: "baby-animal-fa", group: "memory", tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: "frog-memory-fa", group: "memory", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
-  { ref: "counting-boxes-fa", group: "numeric", tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
-  { ref: "challenge-10-seconds-fa", group: "general", tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
-];
-var CHILD_LAYOUT_MAX_AGE = 7;
-var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-dualTask-fa", "sd-reading-fa"]);
-function isChildLayoutAge(ageYears2) {
-  return Number.isInteger(ageYears2) && ageYears2 <= CHILD_LAYOUT_MAX_AGE;
-}
-__name(isChildLayoutAge, "isChildLayoutAge");
 var METRIC_NORM = {
   srt_median_ms: { min: 200, max: 2e3, direction: "lower" },
   vg_inhib_rate: { min: 0, max: 1, direction: "higher" },
@@ -50796,11 +50843,6 @@ function norm01(key, value) {
   return band.direction === "lower" ? 1 - clamped : clamped;
 }
 __name(norm01, "norm01");
-function ageFits(ages, ageYears2) {
-  if (!ages || ageYears2 === null || !Number.isFinite(ageYears2)) return true;
-  return ageYears2 >= ages.min && ageYears2 <= ages.max;
-}
-__name(ageFits, "ageFits");
 function reasonOf(item) {
   if (item.focusTitle) return `\u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
@@ -51002,7 +51044,8 @@ function buildRecipe(ranked, ctx, ageYears2) {
     recipe.push(recipeItemOf("main", item.ref, reasonOf(item)));
   }
   const closingCandidates = [];
-  if (ageFits({ min: 5, max: 12 }, ageYears2)) closingCandidates.push({ ref: "pursuit-rotor-fa", group: "visualmotor" });
+  const pursuitAges = RECO_CATALOG.find((c) => c.ref === "pursuit-rotor-fa")?.ages ?? { min: 4, max: 12 };
+  if (ageFits(pursuitAges, ageYears2)) closingCandidates.push({ ref: "pursuit-rotor-fa", group: "visualmotor" });
   closingCandidates.push({ ref: "sd-path-fa", group: "executive" }, { ref: "sd-tapSeq-fa", group: "visualmotor" });
   const closing = closingCandidates.find((c) => !usedRefs.has(c.ref));
   if (closing) {
@@ -51043,7 +51086,10 @@ function recommendGames(input2) {
     version: RECOMMENDER_VERSION
   }), "set");
   if (rows.length === 0 && focusKeys.length === 0) {
-    const recipe2 = (BAND_RECIPE[band ?? "all"] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA }));
+    const recipe2 = ageFitRecipe(
+      (BAND_RECIPE[band ?? "all"] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA })),
+      ageYears2
+    );
     return set2(recipe2, []);
   }
   const sortedFacts = [...factsOf(rows)].sort((a, b) => a.ts - b.ts);

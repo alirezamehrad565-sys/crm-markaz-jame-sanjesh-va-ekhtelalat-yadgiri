@@ -69,6 +69,26 @@ describe('توصیه‌گر — حالت بی‌داده و دستور جلسه 
     const teen = recommendGames({ ageYears: 14, band: 'band13_15', focusKeys: [], arcadeRows: [], prescriptions: [] });
     expect(teen.session_recipe.map((i) => i.ref)).toEqual(['alertness-fa', 'spatial-nback-fa', 'sd-towers-fa', 'sd-game2048-fa']);
   });
+
+  it('گیت پنجرهٔ سنی بی‌داده (موج ۲۸.۱۹): سن ۴ در باند نامعلوم حافظه مکان (۷+) به جفت‌یابی هم‌گروه می‌چسبد؛ نگهبان و دنبال‌رو با کف نردبان می‌مانند', () => {
+    const four = recommendGames({ ageYears: 4, band: 'all', focusKeys: [], arcadeRows: [], prescriptions: [] });
+    const refs = four.session_recipe.map((i) => i.ref);
+    expect(refs).not.toContain('spatial-nback-fa');
+    expect(refs).toContain('baby-animal-fa');
+    expect(refs).toContain('vigilance-fa');
+    expect(refs).toContain('pursuit-rotor-fa');
+    /* جانشین جای همان اسلات می‌نشیند و دلیل باندی عین خودش می‌ماند */
+    const sub = four.session_recipe.find((i) => i.ref === 'baby-animal-fa');
+    expect(sub && sub.slot).toBe('main');
+    expect(sub && sub.reason_fa).toBe('بر پایه باند سنی');
+  });
+
+  it('گیت پنجرهٔ سنی بی‌داده: نوجوان ۱۶ ساله چراغ و نگهبان (سقف ۱۵) را با هم‌گروهِ سازگار جابه‌جا می‌کند؛ سن نامعلوم بدون گیت', () => {
+    const teen = recommendGames({ ageYears: 16, band: 'band13_15', focusKeys: [], arcadeRows: [], prescriptions: [] });
+    expect(teen.session_recipe.map((i) => i.ref)).toEqual(['sd-binding-fa', 'sd-digits-fa', 'sd-towers-fa', 'sd-game2048-fa']);
+    const unknown = recommendGames({ ageYears: null, band: 'band13_15', focusKeys: [], arcadeRows: [], prescriptions: [] });
+    expect(unknown.session_recipe.map((i) => i.ref)).toEqual(['alertness-fa', 'spatial-nback-fa', 'sd-towers-fa', 'sd-game2048-fa']);
+  });
 });
 
 describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
@@ -136,20 +156,26 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(set.inputs.distinct_games).toBe(2);
   });
 
-  it('تناسب سنی: سن ۵ نگهبان توجه (۷-۱۵) را از همه خروجی‌ها بیرون می‌گذارد؛ خاتمه ۴ ساله جبرانی می‌شود', () => {
+  it('تناسب سنی از خود نردبان (موج ۲۸.۱۹): سن ۵ حافظه مکان و آینه‌ها و قطار افکار (۷+) را بیرون می‌گذارد؛ نگهبان و دنبال‌رو با کف پنجرهٔ نردبان می‌مانند', () => {
     const rows = [row('alertness-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { srt_median_ms: 700 } })];
     const five = recommendGames({ ageYears: 5, band: 'band4_6', focusKeys: [], arcadeRows: rows, prescriptions: [] });
-    expect(refsOf(five)).not.toContain('vigilance-fa');
+    for (const late of ['spatial-nback-fa', 'pinball-recall-fa', 'train-of-thoughts-fa']) {
+      expect(refsOf(five)).not.toContain(late);
+    }
     expect(five.session_recipe[0].ref).toBe('alertness-fa');
+    /* موج ۲۸.۱۹ — دنبال‌رو کف پنجره‌اش ۴ شد؛ خاتمهٔ ۵ ساله همان دنبال‌رو می‌ماند */
     expect(five.session_recipe[five.session_recipe.length - 1].ref).toBe('pursuit-rotor-fa');
 
-    // سن ۴: دنبال‌رو (۵-۱۲) بیرون؛ مسیر اعداد به‌عنوان اصلی صدر می‌نشیند → جبرانی دوم sd-tapSeq-fa
+    // سن ۴: هم‌قرارداد — سه بازی ۷+ بیرون؛ خاتمهٔ ۴ ساله هم دنبال‌رو است (پنجرهٔ ۴-۱۲)
     const four = recommendGames({ ageYears: 4, band: 'band4_6', focusKeys: [], arcadeRows: rows, prescriptions: [] });
-    expect(refsOf(four)).not.toContain('pursuit-rotor-fa');
-    expect(four.session_recipe[four.session_recipe.length - 1].ref).toBe('sd-tapSeq-fa');
+    for (const late of ['spatial-nback-fa', 'pinball-recall-fa', 'train-of-thoughts-fa']) {
+      expect(refsOf(four)).not.toContain(late);
+    }
+    expect(four.session_recipe[four.session_recipe.length - 1].ref).toBe('pursuit-rotor-fa');
 
     const teen = recommendGames({ ageYears: 16, band: 'band13_15', focusKeys: [], arcadeRows: rows, prescriptions: [] });
     expect(refsOf(teen)).not.toContain('vigilance-fa');
+    expect(refsOf(teen)).not.toContain('alertness-fa');
     expect(teen.session_recipe[0].ref).toBe('sd-reaction-fa');
   });
 

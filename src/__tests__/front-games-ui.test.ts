@@ -138,7 +138,7 @@ describe('داده تیر، نقش و باند سنی (تک‌منبع rehacom.j
   test('هر فعالیت مستقل تیر، نقش، بازه سنی و مدت دارد — چراغ واکنش گام بیداری، نگهبان گام پایدار و «حافظه مکان» با عنوان تازه', () => {
     const bySlug = Object.fromEntries(R.ARCADE_GAMES.map((g: any) => [g.slug, g]));
     expect(bySlug['alertness-fa']).toMatchObject({ tier: 0, roles: ['warmup'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } });
-    expect(bySlug['vigilance-fa']).toMatchObject({ tier: 1, roles: ['main'], ages: { min: 7, max: 15 } });
+    expect(bySlug['vigilance-fa']).toMatchObject({ tier: 1, roles: ['main'], ages: { min: 4, max: 15 } });
     /* موج ۱.۲۷.۱۴۱ — تغییر نام بدون تغییر اسلاگ */
     expect(bySlug['spatial-nback-fa'].titleFa).toBe('حافظه مکان');
     expect(bySlug['pursuit-rotor-fa']).toMatchObject({ roles: ['closing'] });

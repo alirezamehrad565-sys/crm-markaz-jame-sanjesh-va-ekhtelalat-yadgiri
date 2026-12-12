@@ -13,8 +13,14 @@
  */
 
 import { primaryMetricOf, SLUG_GROUP, type ProgressRow } from './progress';
+import { RECO_CATALOG, CHILD_LAYOUT_MAX_AGE, CHILD_LAYOUT_UNDER8_EXCLUDES, isChildLayoutAge, ageFits, ageFitRecipe, type RecoCatalogEntry } from './age-fit';
 
-export const RECOMMENDER_VERSION = '19.1.0';
+/* قرارداد صادراتی پابرجا — کاتالوگ و ثابت‌های چیدمان کودک در age-fit.ts زندگی می‌کنند
+ * (موج ۱.۲۸.۱۹: جدا کردن گیت پنجرهٔ سنی از این فایل برای پایداری گیت کمپلکسیتی). */
+export { RECO_CATALOG, CHILD_LAYOUT_MAX_AGE, CHILD_LAYOUT_UNDER8_EXCLUDES, isChildLayoutAge };
+export type { RecoCatalogEntry };
+
+export const RECOMMENDER_VERSION = '19.2.0';
 
 export const RECOMMENDER_DISCLAIMER_FA = 'پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.';
 
@@ -154,91 +160,11 @@ export const FOCUS_TITLES_FA: Record<string, string> = {
   lang_ran: 'نام‌بردن سریع'
 };
 
-export interface RecoCatalogEntry {
+export interface RecipeItem {
+  slot: 'warmup' | 'main' | 'closing';
   ref: string;
-  group: string;
-  /** درجه شواهد فقط برای ۴۰ تمرین sd (۱=A پایه آزمون استاندارد / ۲=B پارادایم شناخته‌شده / ۳=C بازی الهام‌گرفته).
-   *  هشت بازی قدیمی tier خودشان «گام نردبان توجه» است نه درجه شواهد → null تا با شواهد اشتباه نشود. */
-  tier: 1 | 2 | 3 | null;
-  ages: { min: number; max: number } | null;
-  /** نماینده مدت = کف بازه minutes در rehacom.js (برای سنجش «کوتاه بودن» گرم‌کردن/خاتمه). */
-  minutes: number;
-}
-
-/* کاتالوگ امتیازدهی = ۵۶ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
- * tier: هشت بازی قدیمی null؛ sd از ستون tier همان ردیف. ages/minutes هم‌بایت با rehacom.js.
- * آزمون پاریتی هر چهار ستون را ردیف‌به‌ردیف با rehacom.js می‌بندد. */
-export const RECO_CATALOG: RecoCatalogEntry[] = [
-  { ref: 'alertness-fa', group: 'attention', tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: 'vigilance-fa', group: 'attention', tier: null, ages: { min: 7, max: 15 }, minutes: 6 },
-  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/بساط بازار/ماهی/پیرامون با حذف بازی‌ها از کاتالوگ پیشنهاد رفتند */
-  { ref: 'spatial-nback-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
-  { ref: 'trail-fa', group: 'executive', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
-  { ref: 'pursuit-rotor-fa', group: 'visualmotor', tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
-  { ref: 'pinball-recall-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
-  { ref: 'train-of-thoughts-fa', group: 'attention', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
-  { ref: 'sd-glance-fa', group: 'speed', tier: 1, ages: null, minutes: 3 },
-  { ref: 'sd-path-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-reaction-fa', group: 'speed', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-reflex-fa', group: 'speed', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-binding-fa', group: 'attention', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-flanker-fa', group: 'attention', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-gonogo-fa', group: 'attention', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-msit-fa', group: 'attention', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-pilot-fa', group: 'attention', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-radar-fa', group: 'attention', tier: 1, ages: null, minutes: 3 },
-  { ref: 'sd-digits-fa', group: 'memory', tier: 1, ages: null, minutes: 3 },
-  { ref: 'sd-echo-fa', group: 'memory', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-grid-fa', group: 'memory', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-span-fa', group: 'memory', tier: 1, ages: null, minutes: 3 },
-  { ref: 'sd-memoria-fa', group: 'memory', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-pairs-fa', group: 'memory', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-stories-fa', group: 'memory', tier: 2, ages: null, minutes: 3 },
-  { ref: 'sd-vault-fa', group: 'memory', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-clash-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-sorting-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-switch-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-matrix-fa', group: 'spatial', tier: 2, ages: null, minutes: 3 },
-  { ref: 'sd-nonogram-fa', group: 'spatial', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-rotate-fa', group: 'spatial', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-tangram-fa', group: 'spatial', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-crackTheCode-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-game2048-fa', group: 'numeric', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-odd-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-towers-fa', group: 'executive', tier: 1, ages: null, minutes: 3 },
-  { ref: 'sd-anagrams-fa', group: 'reading', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-dots-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-fluency-fa', group: 'reading', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-math-fa', group: 'numeric', tier: 1, ages: null, minutes: 2 },
-  { ref: 'sd-reading-fa', group: 'reading', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-crossMove-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-dualTask-fa', group: 'visualmotor', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-rhythm-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-swipePattern-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجه شواهد) */
-  { ref: 'schulte-table-fa', group: 'attention', tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
-  { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
-     موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
-  { ref: 'baby-animal-fa', group: 'memory', tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: 'frog-memory-fa', group: 'memory', tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
-  { ref: 'counting-boxes-fa', group: 'numeric', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
-  { ref: 'challenge-10-seconds-fa', group: 'general', tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
-];
-
-/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پله کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند
- * (§۴-۹ بساط بازار فقط حذف؛ §۵-۲ تکلیف دوگانه → ضربه دوطرفه؛ §۵-۶ تندخوانی → شکار واژه).
- * جانشین‌ها جایگزین کدشده نیستند — هم‌گروهِ همان قاعده امتیازدهی طبیعتاً جای آن‌ها می‌نشینند
- * (tapSeq/fluency خودشان در همین کاتالوگ رتبه می‌گیرند). برای ۸+ هیچ چیز عوض نمی‌شود.
- * این فهرست با UNSUITABLE_UNDER8 در rehacom.js هم‌ارز است — آزمون پاریتی می‌بندد. */
-export const CHILD_LAYOUT_MAX_AGE = 7;
-
-export const CHILD_LAYOUT_UNDER8_EXCLUDES: ReadonlySet<string> = new Set(['sd-dualTask-fa', 'sd-reading-fa']);
-
-export function isChildLayoutAge(ageYears: number | null): boolean {
-  return Number.isInteger(ageYears) && (ageYears as number) <= CHILD_LAYOUT_MAX_AGE;
+  type: 'arcade' | 'kind';
+  reason_fa: string;
 }
 
 /* باند مرجع نرمال‌سازی سنجه اصلی به ۰-۱ — فقط برای سنجه‌های با کمتر از دو اجرای ثبت‌شده
@@ -388,11 +314,6 @@ function norm01(key: string, value: number | null): number | null {
   const raw01 = (value - band.min) / (band.max - band.min);
   const clamped = Math.min(1, Math.max(0, raw01));
   return band.direction === 'lower' ? 1 - clamped : clamped;
-}
-
-function ageFits(ages: { min: number; max: number } | null, ageYears: number | null): boolean {
-  if (!ages || ageYears === null || !Number.isFinite(ageYears)) return true;
-  return ageYears >= ages.min && ageYears <= ages.max;
 }
 
 export interface Scored {
@@ -646,9 +567,10 @@ function buildRecipe(ranked: Scored[], ctx: RunContext, ageYears: number | null)
     recipe.push(recipeItemOf('main', item.ref, reasonOf(item)));
   }
 
-  // خاتمه: دنبال‌رو (۵-۱۲)؛ جبرانی sd-path-fa / sd-tapSeq-fa.
+  // خاتمه: دنبال‌رو (پنجرهٔ کاتالوگ از خود نردبان — موج ۲۸.۱۹: ۴-۱۲)؛ جبرانی sd-path-fa / sd-tapSeq-fa.
   const closingCandidates: Array<{ ref: string; group: string }> = [];
-  if (ageFits({ min: 5, max: 12 }, ageYears)) closingCandidates.push({ ref: 'pursuit-rotor-fa', group: 'visualmotor' });
+  const pursuitAges = RECO_CATALOG.find((c) => c.ref === 'pursuit-rotor-fa')?.ages ?? { min: 4, max: 12 };
+  if (ageFits(pursuitAges, ageYears)) closingCandidates.push({ ref: 'pursuit-rotor-fa', group: 'visualmotor' });
   closingCandidates.push({ ref: 'sd-path-fa', group: 'executive' }, { ref: 'sd-tapSeq-fa', group: 'visualmotor' });
   const closing = closingCandidates.find((c) => !usedRefs.has(c.ref));
   if (closing) {
@@ -691,9 +613,12 @@ export function recommendGames(input: RecommendationInput): RecommendationSet {
     version: RECOMMENDER_VERSION
   });
 
-  // حالت بی‌داده: صفر اجرا و صفر هدف → دستور جلسه باندی PATHWAY_SUGGEST.
+  // حالت بی‌داده: صفر اجرا و صفر هدف → دستور جلسه باندی PATHWAY_SUGGEST با گیت پنجرهٔ سنی.
   if (rows.length === 0 && focusKeys.length === 0) {
-    const recipe = (BAND_RECIPE[band ?? 'all'] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA }));
+    const recipe = ageFitRecipe(
+      (BAND_RECIPE[band ?? 'all'] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA })),
+      ageYears
+    );
     return set(recipe, []);
   }
 

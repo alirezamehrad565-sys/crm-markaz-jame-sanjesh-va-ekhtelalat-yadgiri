@@ -227,7 +227,8 @@ export const ARCADE_GAMES = [
     source: 'پورت مفهومی پارادایم توجه پایدار — پیاده‌سازی آزاد مرکز',
     tier: 1,
     roles: ['main'],
-    ages: { min: 7, max: 15 },
+    /* موج ۱.۲۸.۱۹ — کف پنجرهٔ سنی از خود نردبان مشتق شد: پلهٔ نخست minAge ۴ دارد. */
+    ages: { min: 4, max: 15 },
     minutes: { min: 6, max: 10 }
   },
   /* موج ۱.۲۷.۱۷۶ — «ترمز» (stop-signal-fa) به حکم کارفرما حذف شد؛ ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. */
@@ -244,6 +245,7 @@ export const ARCADE_GAMES = [
     minutes: { min: 5, max: 10 }
   },
   {
+    /* کف از نردبان: پلهٔ نخست «نخستین مسیر» minAge ۴ (موج ۱.۲۸.۱۹). */
     slug: 'trail-fa',
     titleFa: 'مسیر پیوند',
     group: 'executive',
@@ -252,7 +254,7 @@ export const ARCADE_GAMES = [
     source: 'پورت پارادایم دنباله‌یابی — پیاده‌سازی آزاد مرکز',
     tier: null,
     roles: ['main', 'closing'],
-    ages: { min: 7, max: 15 },
+    ages: { min: 4, max: 15 },
     minutes: { min: 4, max: 8 }
   },
   {
@@ -264,7 +266,8 @@ export const ARCADE_GAMES = [
     source: 'پورت پارادایم دیداری‌حرکتی — پیاده‌سازی آزاد مرکز',
     tier: null,
     roles: ['closing'],
-    ages: { min: 5, max: 12 },
+    /* کف از نردبان: پلهٔ نخست «دایره آهسته» minAge ۴ (موج ۱.۲۸.۱۹). */
+    ages: { min: 4, max: 12 },
     minutes: { min: 2, max: 4 }
   },
   {
@@ -339,17 +342,17 @@ export const ARCADE_GAMES = [
   /* موج ۱.۲۷.۱۶۰ — دو شولته تازه؛ پورت وفادار FreeFocusGames (loethen/freefocusgames، AGPL-3.0) —
      پیاده‌سازی پاک‌اسکریپت از مشخصات مکانیک (بدون کپی کد)، بدون تایمر به فرمان کارفرما،
      ارقام با فونت فارسی وزیرمتن (واریانت FD). تایر ۲ = پارادایم شناخته‌شده جدول شولته (۱۹۵۷). */
-  { slug: 'schulte-table-fa', titleFa: 'جدول شولته', group: 'attention', reha: 'شولته — جست‌وجوی دیداری', desc: 'جدول ۵×۵ شماره‌ها را به ترتیب از ۱ تا ۲۵ پیدا کن؛ بدون تایمر، با آرامش و تمرکز.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 2, max: 4 } },
-  { slug: 'rotating-schulte-fa', titleFa: 'شولته چرخان', group: 'attention', reha: 'شولته چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقه چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } },
+  { slug: 'schulte-table-fa', titleFa: 'جدول شولته', group: 'attention', reha: 'شولته — جست‌وجوی دیداری', desc: 'جدول ۵×۵ شماره‌ها را به ترتیب از ۱ تا ۲۵ پیدا کن؛ بدون تایمر، با آرامش و تمرکز.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
+  { slug: 'rotating-schulte-fa', titleFa: 'شولته چرخان', group: 'attention', reha: 'شولته چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقه چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 6 } },
   /* موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
   { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظه دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظه بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
   /* موج ۱.۲۷.۱۷۶ — «ردیابی ماهی درخشان» و «نگاه مرکز، نشانه پیرامون» به حکم کارفرما حذف شدند؛
      ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. پرش قورباغه پابرجاست. */
   { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظه ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
-  { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها', group: 'numeric', reha: 'حس عددی — شمارش تصویری', desc: 'مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
+  { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها', group: 'numeric', reha: 'حس عددی — شمارش تصویری', desc: 'مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانه §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعده بی‌تایمر شولته تفاوت دارد */
-  { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه', group: 'general', reha: 'ادراک زمان — شمارش درونی', desc: 'زمان را در دل خودت بشمار و درست روی ده ثانیه متوقف کن؛ در حالت پنهان بدون نگاه کردن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 2, max: 4 } }
+  { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه', group: 'general', reha: 'ادراک زمان — شمارش درونی', desc: 'زمان را در دل خودت بشمار و درست روی ده ثانیه متوقف کن؛ در حالت پنهان بدون نگاه کردن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } }
 ];
 
 const SCHOOL_PATH_ROWS = [
@@ -466,19 +469,10 @@ export function childLayoutAgeOf(ageYears, bandId) {
   return (bandId === '۴تا۶' || bandId === 'band4_6') ? 6 : null;
 }
 
-/* CL-6: چیدمان سن‌گوش ردیف‌های مسیر — برای کودک ≤۷ سه اسلاگ کنار می‌روند و جانشین‌های سند می‌نشینند؛
-   ورودی جهش نمی‌کند و برای سن بزرگ‌تر/null خروجی همان ورودی است */
-export function ageLayoutOf(rows, ageYears) {
-  if (!Array.isArray(rows) || !Number.isInteger(ageYears) || ageYears > 7) return rows;
-  const out = [];
-  for (const row of rows) {
-    const entry = unsuitableUnder8EntryOf(row && row.ref);
-    if (!entry) { out.push(row); continue; }
-    if (!entry.insteadOf) continue;
-    out.push(Object.assign({}, row, { ref: entry.insteadOf }));
-  }
-  return out;
-}
+/* موج ۱.۲۸.۱۹ — پنجرهٔ سنی و گیت چیدمان هم‌سن به ماژول خالص تازهٔ arcade-age-fit.js
+   منتقل شد تا نردبان سنی یک منبع داشته باشد و این فایل از آستانهٔ ۶۰۰LOC رد نشود؛
+   قرارداد صادراتی عین قبل است (ageLayoutOf / ageWindowOf از همین‌جا صادر می‌شوند). */
+export { ageLayoutOf, ageWindowOf } from './arcade-age-fit.js';
 
 export function ageFitsBand(age, band) {
   if (!band || band.min == null || band.max == null) return true;
