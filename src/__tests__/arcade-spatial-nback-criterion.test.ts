@@ -37,7 +37,7 @@ type SpatialNbackPayload = {
   };
 };
 
-type SpatialNbackLevel = { n: number; trials: number; stim: number; isiMin: number; isiMax: number; title: string };
+type SpatialNbackLevel = { n: number; trials: number; stim: number; isiMin: number; isiMax: number; title: string; heroMinAge?: number };
 
 type SpatialNbackCoreApi = {
   LEVELS: SpatialNbackLevel[];
@@ -184,17 +184,54 @@ describe('اتصال حافظه مکان (spatial-nback-fa) به پل نتیجه
     expect(JSON.stringify(payload)).not.toContain('undefined');
   });
 
-  test('موج ۱.۲۸.۱۳ — جدول LEVELS: نه مرحله با n از ۱ به ۳ و scored = trials − n در دامنه ۱ تا ۲۰۰', () => {
-    expect(core.LEVELS.length).toBe(9);
-    expect(core.LEVELS.map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3]);
-    expect(core.LEVELS.map((l) => l.trials - l.n)).toEqual([11, 13, 14, 16, 18, 20, 15, 17, 19]);
+  test('موج ۱.۲۸.۱۴ — جدول LEVELS: یازده مرحله با n از ۱ به ۴ و scored = trials − n در دامنه ۱ تا ۲۰۰', () => {
+    expect(core.LEVELS.length).toBe(11);
+    expect(core.LEVELS.map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4]);
+    expect(core.LEVELS.map((l) => l.trials - l.n)).toEqual([11, 13, 14, 16, 18, 20, 15, 17, 19, 16, 18]);
     for (const level of core.LEVELS) {
       expect(level.n).toBeGreaterThanOrEqual(1);
-      expect(level.n).toBeLessThanOrEqual(3);
+      expect(level.n).toBeLessThanOrEqual(4);
       const scored = level.trials - level.n;
       expect(scored).toBeGreaterThanOrEqual(1);
       expect(scored).toBeLessThanOrEqual(200);
     }
+  });
+
+  test('موج ۱.۲۸.۱۴ — سقف قهرمان: دو پلهٔ چهارپشتی با پین سنی ۱۰ — پایهٔ نُه‌مرحله‌ای دست‌نخورده', () => {
+    const base = core.LEVELS.slice(0, 9);
+    expect(base.map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3]);
+    const hero = core.LEVELS.slice(9);
+    expect(hero).toHaveLength(2);
+    expect(hero.map((l) => l.n)).toEqual([4, 4]);
+    expect(hero.every((l) => l.heroMinAge === 10)).toBe(true);
+    expect(core.LEVELS[9].title).toBe('چهار قدم عقب‌تر');
+    expect(core.LEVELS[10].title).toBe('آلبوم بی‌همتا');
+    expect(core.LEVELS[9].trials).toBe(20);
+    expect(core.LEVELS[10].trials).toBe(22);
+  });
+
+  test('موج ۱.۲۸.۱۴ — طلایی چهارپشتی مرحله ۱۱: payload کامل در کران اسکیما می‌نشیند', () => {
+    const heroLast = core.LEVELS[10];
+    const scored = heroLast.trials - heroLast.n;
+    const payload = core.buildPayload({
+      levelIndex: 11,
+      n: heroLast.n,
+      scored,
+      correct: scored - 2,
+      hits: 4,
+      misses: 1,
+      falseAlarms: 1,
+      acc: (scored - 2) / scored,
+      passed: nbackRuleOf(scored, scored - 2, 4),
+      ageYears: 10
+    });
+    expect(payload.level_index).toBe(11);
+    expect(payload.metrics.nb_n_level).toBe(4);
+    expect(payload.metrics.nb_scored).toBe(18);
+    expect(payload.metrics.passed).toBe(1);
+    expect(payload.level_index).toBeGreaterThanOrEqual(1);
+    expect(payload.level_index).toBeLessThanOrEqual(11);
+    expect(payload.metrics.nb_n_level).toBeLessThanOrEqual(4);
   });
 
   test('مرزهای دامنه اسکیمای routes.ts روی طلایی دوپشتی برقرار است', () => {
@@ -242,7 +279,7 @@ describe('پله نرم‌کن کودک حافظه مکان (CL-4) — نردب�
     expect(spatialNbackJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };");
   });
 
-  test('موج ۱.۲۸.۱۳ — نردبان سن ≤۷: ده گام با پله آرام میان مرحله ۲ و ۳ — نه مرحله پایه بدون تغییر جابه‌جا نمی‌شوند', () => {
+  test('موج ۱.۲۸.۱۳ — نردبان سن ≤۷: ده گام با پله آرام میان مرحله ۲ و ۳ — نه مرحله پایه بدون تغییر جابه‌جا نمی‌شوند و سقف قهرمان دیده نمی‌شود', () => {
     const child = core.levelsForAge(6);
     expect(child).toHaveLength(10);
     expect(child[0]).toBe(core.LEVELS[0]);
@@ -254,25 +291,38 @@ describe('پله نرم‌کن کودک حافظه مکان (CL-4) — نردب�
     expect(child.map((l) => l.trials)).toEqual([12, 14, 16, 16, 18, 20, 22, 18, 20, 22]);
     expect(child.filter((l) => l === core.SOFT_LEVEL)).toHaveLength(1);
     expect(core.levelsForAge(7)).toHaveLength(10);
+    expect(core.levelsForAge(6).some((l) => l.n === 4)).toBe(false);
   });
 
-  test('سن >۷ یا نامعلوم: نردبان دقیقاً همان نه مرحله امروز است', () => {
-    expect(core.levelsForAge(8)).toBe(core.LEVELS);
+  test('موج ۱.۲۸.۱۴ — باند سنی: ۸ و ۹ سال نُه پلهٔ پایه بی‌سقف قهرمان؛ ۱۰ سال به بالا و سن نامعلوم یازده پلهٔ کامل', () => {
+    const mid = core.levelsForAge(9);
+    expect(mid).toHaveLength(9);
+    expect(mid.map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3]);
+    expect(mid.some((l) => l.n === 4)).toBe(false);
+    expect(core.levelsForAge(8)).toHaveLength(9);
+    expect(core.levelsForAge(10)).toBe(core.LEVELS);
+    expect(core.levelsForAge(12)).toBe(core.LEVELS);
     expect(core.levelsForAge(15)).toBe(core.LEVELS);
     expect(core.levelsForAge(null)).toBe(core.LEVELS);
     expect(core.levelsForAge(undefined)).toBe(core.LEVELS);
-    expect(core.levelsForAge(8)).toHaveLength(9);
-    expect(core.levelsForAge(8).map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3]);
-    expect(core.levelsForAge(8).map((l) => l.trials)).toEqual([12, 14, 16, 18, 20, 22, 18, 20, 22]);
+    expect(core.levelsForAge(10)).toHaveLength(11);
+    expect(core.levelsForAge(10).map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4]);
+    expect(core.levelsForAge(10).some((l) => l.n === 4)).toBe(true);
   });
 
-  test('نگاشت سطح گزارش: نه مرحله پایه در هر دو باند ۱ تا ۹ می‌مانند و پله آرام درون کران اسکیما می‌نشیند', () => {
+  test('نگاشت سطح گزارش: پایهٔ نُه‌مرحله‌ای در هر سه باند کران ۱ تا ۹ می‌ماند و سقف قهرمان در باند ۱۰+ تا ۱۱ می‌رسد', () => {
     const child = core.levelsForAge(6);
     expect(child.map((_, i) => core.reportLevelIndex(child, i))).toEqual([1, 2, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(core.LEVELS.map((_, i) => core.reportLevelIndex(core.LEVELS, i))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const mid = core.levelsForAge(9);
+    expect(mid.map((_, i) => core.reportLevelIndex(mid, i))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(core.LEVELS.map((_, i) => core.reportLevelIndex(core.LEVELS, i))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     for (const reportIndex of child.map((_, i) => core.reportLevelIndex(child, i))) {
       expect(reportIndex).toBeGreaterThanOrEqual(1);
-      expect(reportIndex).toBeLessThanOrEqual(9);
+      expect(reportIndex).toBeLessThanOrEqual(11);
+    }
+    for (const reportIndex of core.LEVELS.map((_, i) => core.reportLevelIndex(core.LEVELS, i))) {
+      expect(reportIndex).toBeGreaterThanOrEqual(1);
+      expect(reportIndex).toBeLessThanOrEqual(11);
     }
   });
 

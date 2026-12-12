@@ -24,7 +24,8 @@ export const ArcadeResultMetricsSchema = z.object({
   pr_on_target_round1: z.number().min(0).max(100),
   pr_on_target_round2: z.number().min(0).max(100),
   // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
-  nb_n_level: z.number().int().min(1).max(3),
+  // موج ۱.۲۸.۱۴ — سقف قهرمان چهارپشتی: nb_n_level تا ۴
+  nb_n_level: z.number().int().min(1).max(4),
   nb_scored: z.number().int().min(1).max(200),
   nb_correct: z.number().int().min(0).max(200),
   nb_hits: z.number().int().min(0).max(200),
@@ -248,8 +249,8 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظه مکان باید ۰ تا ۲۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — باز شدن سقف دوپشتی؛ سه پلهٔ سه‌پشتی */
-    levelMax: 9, levelMessage: 'شماره مرحله حافظه مکان باید ۱ تا ۹ باشد', keys: SpatialNbackCompletedMetricKeys
+    /* موج ۱.۲۸.۱۴ — سقف قهرمان نردبان: دو پلهٔ چهارپشتی با پین سنی ۱۰+ (levelMax ۹→۱۱) */
+    levelMax: 11, levelMessage: 'شماره مرحله حافظه مکان باید ۱ تا ۱۱ باشد', keys: SpatialNbackCompletedMetricKeys
   },
   {
     slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستاره ۰ تا ۳ باشد',

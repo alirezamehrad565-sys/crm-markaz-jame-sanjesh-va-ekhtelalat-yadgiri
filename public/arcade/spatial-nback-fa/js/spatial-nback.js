@@ -38,7 +38,9 @@
   var MIN_TARGETS = 3;
   var PASS_ACC = 0.8;
 
-  var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی', 3: 'سه‌پشتی' };
+  var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی', 3: 'سه‌پشتی', 4: 'چهارپشتی' };
+
+  var HERO_MIN_AGE = 10;
 
   var LEVELS = [
     { n: 1, trials: 12, stim: 500, isiMin: 2600, isiMax: 3200, title: 'آلبوم گرم می‌شود' },
@@ -49,7 +51,9 @@
     { n: 2, trials: 22, stim: 450, isiMin: 1800, isiMax: 2400, title: 'آلبوم قهرمان‌ها' },
     { n: 3, trials: 18, stim: 450, isiMin: 2000, isiMax: 2600, title: 'سه قدم عقب‌تر' },
     { n: 3, trials: 20, stim: 450, isiMin: 1800, isiMax: 2400, title: 'سه قدم تندتر' },
-    { n: 3, trials: 22, stim: 400, isiMin: 1600, isiMax: 2200, title: 'آلبوم اسطوره‌ها' }
+    { n: 3, trials: 22, stim: 400, isiMin: 1600, isiMax: 2200, title: 'آلبوم اسطوره‌ها' },
+    { n: 4, trials: 20, stim: 450, isiMin: 1800, isiMax: 2400, title: 'چهار قدم عقب‌تر', heroMinAge: HERO_MIN_AGE },
+    { n: 4, trials: 22, stim: 400, isiMin: 1600, isiMax: 2200, title: 'آلبوم بی‌همتا', heroMinAge: HERO_MIN_AGE }
   ];
 
   var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };
@@ -59,10 +63,17 @@
   var LEVELS_BASE = LEVELS;
 
   function levelsForAge(age) {
+    var filtered = false;
+    var base = LEVELS_BASE.filter(function (lv) {
+      if (!lv.heroMinAge) return true;
+      if (age !== null && age !== undefined && age < lv.heroMinAge) { filtered = true; return false; }
+      return true;
+    });
+    if (!filtered) base = LEVELS_BASE;
     if (age !== null && age !== undefined && age <= CHILD_MAX_AGE) {
-      return LEVELS_BASE.slice(0, 2).concat([SOFT_LEVEL], LEVELS_BASE.slice(2));
+      return base.slice(0, 2).concat([SOFT_LEVEL], base.slice(2));
     }
-    return LEVELS_BASE;
+    return base;
   }
 
   function reportLevelIndex(ladder, index) {

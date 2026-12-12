@@ -581,7 +581,8 @@ const FIVE_GAME_SUITES: Array<{
     ownKeys: ['nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy'],
     completedKeys: ['nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy', 'passed'],
     scoreCap: 200,
-    levelCap: 9
+    /* موج ۱.۲۸.۱۴ — سقف قهرمان چهارپشتی: نردبان ۱۱ مرحله‌ای */
+    levelCap: 11
   },
   {
     slug: 'trail-fa',

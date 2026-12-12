@@ -45,16 +45,19 @@ const PIN_MAP = moduleShim.exports.PIN_START_LEVELS;
 const FA_LEVEL = (n: number): string => (n === 1 ? '۱' : '۲');
 
 describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم‌بیت با سند نقد', () => {
-  /* موج ۱.۲۷.۱۶۷ — ردیف تازه binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پله مخصوص بچه ۴-۵ ساله») */
+  /* موج ۱.۲۷.۱۶۷ — ردیف تازه binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پله مخصوص بچه ۴-۵ ساله»)
+     موج ۱.۲۸.۱۴ — تکمیل نردبان آسان وندور به دستور کارفرما «رو نردبان بقیه بازی ها هم کار کن»:
+     هفت تمرین با ردیف سند «آغاز = سطح ۱» و شروع پیش‌فرض وندور ۲ (path بدون ردیف سند) */
   const EXPECTED_MAP: Record<string, number> = {
     digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
-    swipePattern: 1, tapSeq: 1
+    swipePattern: 1, tapSeq: 1,
+    path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1
   };
 
-  it('نقشه صادرشده عین ۱۴ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
+  it('نقشه صادرشده عین ۲۱ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
     expect(PIN_MAP).toEqual(EXPECTED_MAP);
-    expect(Object.keys(PIN_MAP).length).toBe(14);
+    expect(Object.keys(PIN_MAP).length).toBe(21);
   });
 
   it('هر ردیف نقشه در بخش همان تمرین از سند «پین سطح ۱ یا ۲» دارد — هم‌بیت با متن سند', () => {
@@ -67,12 +70,12 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     }
   });
 
-  it('سند دقیقاً ۳۸ بخش تمرین وندور با «پین سطح» دارد — ردیف‌های تثبیت/سقف مؤثر نقشه نمی‌گیرند', () => {
+  it('سند دقیقاً ۳۹ بخش تمرین وندور دارد و ۲۱ بخش «پین سطح» — ردیف‌های تثبیت بدون پینِ آغاز سطح نمی‌گیرند', () => {
     const vendorSections = DOC.split(/\n(?=### )/).filter((s) => /^### [۲۳۴۵]-/.test(s));
     const pinned = vendorSections.filter((s) => s.includes('پین سطح'));
-    expect(vendorSections.length).toBe(38);
-    expect(pinned.length).toBe(14);
-    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'clash', 'switch', 'echo', 'matrix', 'odd', 'rotate', 'pairs', 'stories', 'vault', 'sorting', 'crossMove', 'dualTask', 'reading']) {
+    expect(vendorSections.length).toBe(39);
+    expect(pinned.length).toBe(21);
+    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'clash', 'switch', 'echo', 'odd', 'rotate', 'crossMove', 'dualTask', 'reading']) {
       const sec = vendorSections.find((s) => s.includes(`(${exId})`));
       expect(sec, `بخش ${exId}`).toBeTruthy();
       expect(sec!, `ردیف ${exId} پین سطح ندارد`).not.toContain('پین سطح');
@@ -107,8 +110,8 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     expect(pinOf('digits', '6')).toBeNull();
   });
 
-  it('تمرین‌های بیرون نقشه حتی برای ۶ سال پین نمی‌گیرند (فلنکر/برو-نرو/کلش/پژواک/ماتریس)', () => {
-    for (const exId of ['flanker', 'gonogo', 'clash', 'echo', 'matrix', 'reaction', 'sorting', 'reading']) {
+  it('تمرین‌های بیرون نقشه حتی برای ۶ سال پین نمی‌گیرند (فلنکر/برو-نرو/کلش/پژواک/تندخوانی)', () => {
+    for (const exId of ['flanker', 'gonogo', 'clash', 'echo', 'reaction', 'reading', 'resources']) {
       expect(pinOf(exId, 6)).toBeNull();
     }
     expect(pinOf('', 6)).toBeNull();

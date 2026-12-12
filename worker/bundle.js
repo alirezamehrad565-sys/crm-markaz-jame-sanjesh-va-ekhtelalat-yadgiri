@@ -43558,7 +43558,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.13";
+var APP_VERSION = "1.28.14";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -57772,7 +57772,8 @@ var ArcadeResultMetricsSchema = external_exports.object({
   pr_on_target_round1: external_exports.number().min(0).max(100),
   pr_on_target_round2: external_exports.number().min(0).max(100),
   // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
-  nb_n_level: external_exports.number().int().min(1).max(3),
+  // موج ۱.۲۸.۱۴ — سقف قهرمان چهارپشتی: nb_n_level تا ۴
+  nb_n_level: external_exports.number().int().min(1).max(4),
   nb_scored: external_exports.number().int().min(1).max(200),
   nb_correct: external_exports.number().int().min(0).max(200),
   nb_hits: external_exports.number().int().min(0).max(200),
@@ -58008,9 +58009,9 @@ var GAME_RESULT_RULES = [
     slug: "spatial-nback-fa",
     scoreMax: 200,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — باز شدن سقف دوپشتی؛ سه پلهٔ سه‌پشتی */
-    levelMax: 9,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۴ — سقف قهرمان نردبان: دو پلهٔ چهارپشتی با پین سنی ۱۰+ (levelMax ۹→۱۱) */
+    levelMax: 11,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F1 \u0628\u0627\u0634\u062F",
     keys: SpatialNbackCompletedMetricKeys
   },
   {
