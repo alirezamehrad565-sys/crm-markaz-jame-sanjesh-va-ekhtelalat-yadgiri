@@ -1,0 +1,30 @@
+name: Runner probe (تشخیصی)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    name: پراب ubuntu-latest
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ubuntu-latest OK — runner=${RUNNER_NAME} image=${ImageOS}-${ImageVersion}"
+        env:
+          RUNNER_NAME: ${{ runner.name }}
+  pinned2404:
+    name: پراب ubuntu-24.04 (پین‌شده)
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "ubuntu-24.04 OK — runner=${RUNNER_NAME} image=${ImageOS}-${ImageVersion}"
+        env:
+          RUNNER_NAME: ${{ runner.name }}
+  pinned2204:
+    name: پراب ubuntu-22.04 (پین‌شده)
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "ubuntu-22.04 OK — runner=${RUNNER_NAME} image=${ImageOS}-${ImageVersion}"
+        env:
+          RUNNER_NAME: ${{ runner.name }}
