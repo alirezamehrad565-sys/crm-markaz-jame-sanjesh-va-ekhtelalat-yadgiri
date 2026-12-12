@@ -68,7 +68,7 @@ describe('سید دموی نمایشی — شمارش‌ها و پایداری �
   it('شمارش جدول‌ها پس از سید: کودکان، نتایج، فاکتور، حضور — و سید دوم صفر اضافه می‌کند (idempotent)', () => {
     const db = open();
     expect(count(db, `SELECT COUNT(*) AS c FROM students`)).toBe(EXPECTED.new_children + 2);
-    expect(count(db, `SELECT COUNT(*) AS c FROM students WHERE first_name LIKE 'نمونه — %'`)).toBe(EXPECTED.new_children);
+    expect(count(db, `SELECT COUNT(*) AS c FROM students WHERE first_name LIKE 'نمونه — %'`)).toBe(EXPECTED.new_children + 2);
     expect(count(db, `SELECT COUNT(*) AS c FROM arcade_results`)).toBe(EXPECTED.results);
     expect(count(db, `SELECT COUNT(*) AS c FROM finance_invoices`)).toBe(EXPECTED.invoices);
     expect(count(db, `SELECT COUNT(*) AS c FROM staff_attendance`)).toBe(EXPECTED.attendance);
@@ -86,7 +86,7 @@ describe('سید دموی نمایشی — شمارش‌ها و پایداری �
 
   it('همهٔ دادهٔ سید unmistakably demo است: پیشوند نام کودکان و group_id نتایج', () => {
     const db = open();
-    const foreignNames = db.prepare(`SELECT COUNT(*) AS c FROM students WHERE first_name NOT LIKE 'نمونه — %' AND id LIKE '50000000-0000-4000-8000-00000000051%'`).get()?.c ?? 0;
+    const foreignNames = db.prepare(`SELECT COUNT(*) AS c FROM students WHERE first_name NOT LIKE 'نمونه — %'`).get()?.c ?? 0;
     expect(Number(foreignNames)).toBe(0);
     expect(count(db, `SELECT COUNT(*) AS c FROM arcade_results WHERE group_id NOT LIKE 'demo-%'`)).toBe(0);
     db.close();
@@ -94,14 +94,17 @@ describe('سید دموی نمایشی — شمارش‌ها و پایداری �
 });
 
 describe('سید دموی نمایشی — پخش سنی و روند چندهفته‌ای', () => {
-  it('شش کودک چندسن با باندهای سنی نردبان دمو (۴-۶ / ۷-۱۲ / ۱۳-۱۵) و سنِ محاسبه‌شده از تاریخ تولد پایدار', () => {
+  it('شش کودک چندسن خانوادهٔ دمو با باندهای سنی نردبان دمو (۴-۶ / ۷-۱۲ / ۱۳-۱۵) و سنِ محاسبه‌شده از تاریخ تولد پایدار — و دو فیکسچر قدیمی mark‌شده', () => {
     const db = open();
-    const rows = db.prepare(`SELECT first_name, birth_date FROM students WHERE first_name LIKE 'نمونه — %' ORDER BY birth_date DESC`).all() as Array<{ first_name: string; birth_date: string }>;
+    const rows = db.prepare(`SELECT first_name, birth_date FROM students WHERE first_name LIKE 'نمونه — %' AND last_name = 'خانوادهٔ دمو' ORDER BY birth_date DESC`).all() as Array<{ first_name: string; birth_date: string }>;
     expect(rows).toHaveLength(6);
     const YEAR_MS = 365.2425 * 24 * 3600 * 1000;
     const ages = rows.map((r) => Math.floor((Date.now() - Date.parse(`${r.birth_date}T00:00:00Z`)) / YEAR_MS)).sort((a, b) => a - b);
     expect(ages).toEqual([6, 8, 9, 10, 12, 14]);
-    for (const r of rows) {
+    // هر هشت کودک (شش‌تای خانوادهٔ دمو + دو فیکسچر قدیمی mark‌شدهٔ موج 1.30.0) پیشوند نمایشی دارند
+    const allNames = db.prepare(`SELECT first_name FROM students`).all() as Array<{ first_name: string }>;
+    expect(allNames).toHaveLength(8);
+    for (const r of allNames) {
       expect(r.first_name.startsWith('نمونه — '), `پیشوند نمایشی ${r.first_name}`).toBe(true);
     }
     db.close();

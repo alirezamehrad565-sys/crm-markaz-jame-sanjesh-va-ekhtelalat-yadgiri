@@ -345,8 +345,8 @@ function seedDemo(dbPath) {
   const insertStudent = db.prepare(`INSERT OR IGNORE INTO students
     (id, national_id, first_name, last_name, birth_date, gender, grade, school_id, guardian_name, guardian_relation, guardian_phone, active)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`);
-  insertStudent.run("50000000-0000-4000-8000-000000000501", "5000010101", "امیر", "رضایی", null, "male", "سه", "40000000-0000-4000-8000-000000000401", "حسین رضایی", "پدر", "09121110501");
-  insertStudent.run("50000000-0000-4000-8000-000000000502", "5000010102", "سارا", "محمدی", null, "female", "چهارم", "40000000-0000-4000-8000-000000000401", "مریم محمدی", "مادر", "09121110502");
+  insertStudent.run("50000000-0000-4000-8000-000000000501", "5000010101", "نمونه — امیر", "رضایی", null, "male", "سه", "40000000-0000-4000-8000-000000000401", "ولی نمایشی امیر (پدر)", "پدر", "09121110501");
+  insertStudent.run("50000000-0000-4000-8000-000000000502", "5000010102", "نمونه — سارا", "محمدی", null, "female", "چهارم", "40000000-0000-4000-8000-000000000401", "ولی نمایشی سارا (مادر)", "مادر", "09121110502");
   const children = demoChildren(nowMs);
   let childrenCreated = 0;
   for (const child of children) {
