@@ -133,6 +133,7 @@
     UNLOCK_ACCURACY: UNLOCK_ACCURACY,
     buildBoard: buildBoard,
     accuracyOf: accuracyOf,
+    entryLevelNum: entryLevelNum,
     buildPayload: buildPayload
   };
 
@@ -199,17 +200,35 @@
     }
   }
 
-  function ageCap() {
-    if (CHILD_AGE === null) { return LEVELS.length; }
-    var cap = 1;
+  /* موج ۱.۲۸.۱۸ — سقف سنی خالص: از آرگومان می‌خواند تا در هارنس بی‌DOM هم تعیین‌رفتار باشد */
+  function capLevelNum(age) {
+    if (age === null || age === undefined) { return LEVELS.length; }
+    var cap = 0;
     for (var i = 0; i < LEVELS.length; i++) {
-      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+      if (LEVELS[i].minAge <= age) { cap = i + 1; }
     }
-    return cap;
+    return Math.max(1, cap);
+  }
+
+  function ageCap() { return capLevelNum(CHILD_AGE); }
+
+  /* موج ۱.۲۸.۱۸ — آغاز سنی نردبان (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه»):
+     نخستین پله‌ای که برای «سن − ۲» یا بالاتر ساخته شده است نقطهٔ آغاز کودک است —
+     پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک.
+     بی‌سن = پلهٔ ۱ (قرارداد کهن). خروجی هرگز از سقف سنی فراتر نمی‌رود. */
+  function entryLevelNum(age) {
+    if (age === null || age === undefined) { return 1; }
+    var entry = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge >= age - 2) { entry = i + 1; break; }
+    }
+    if (entry === 0) { entry = LEVELS.length; }
+    return Math.min(Math.max(1, entry), capLevelNum(age));
   }
 
   function playLevelNum() {
-    return Math.min(readProgress(), ageCap());
+    /* موج ۱.۲۸.۱۸ — آغاز سنی: ادامهٔ پیشرفت هرگز پایین‌تر از پلهٔ هم‌سنِ کودک نمی‌افتد */
+    return Math.max(Math.min(readProgress(), ageCap()), entryLevelNum(CHILD_AGE));
   }
 
   var els = {

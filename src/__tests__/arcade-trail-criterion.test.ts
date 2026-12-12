@@ -213,14 +213,16 @@ describe('پله ۰ تمرینی مسیر پیوند (CL-5) — چهار نقط�
     expect(branchStart).toBeGreaterThan(-1);
     expect(branchEnd).toBeGreaterThan(branchStart);
     const practiceBranch = completeBody.slice(branchStart, branchEnd);
-    expect(practiceBranch).toContain('شروع مرحله اول');
+    /* موج ۱.۲۸.۱۸ — پس از تمرین، دعوت به پلهٔ هم‌سن است نه همیشه پلهٔ ۱ (آغاز سنی) */
+    expect(practiceBranch).toContain('"شروع مرحله " + faNum(entryLevelNum(CHILD_AGE))');
     expect(completeBody.indexOf('session.lastStars = stars')).toBeGreaterThan(branchEnd);
     expect(completeBody.indexOf('saveProgress')).toBeGreaterThan(branchEnd);
     expect(completeBody).not.toContain('buildPayload');
     const finishBody = bodyOf('showFinish');
     expect(finishBody).toContain('TrailCore.buildPayload');
     expect((trailJs.match(/ArcadeBridge\.report/g) ?? [])).toHaveLength(1);
-    expect(bodyOf('gotoNextLevel')).toContain('startLevel(0)');
+    /* موج ۱.۲۸.۱۸ — پس از تمرین، به پلهٔ هم‌سن می‌رویم نه پلهٔ ۱ (آغاز سنی) */
+    expect(bodyOf('gotoNextLevel')).toContain('startLevel(entryLevelNum(CHILD_AGE) - 1)');
   });
 
   test('موج ۱.۲۸.۱۷ — یازده مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
@@ -306,5 +308,26 @@ describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیون
     /* مقدار کهن دیگر در هیچ قاعده‌ای نیست — فقط ممکن است در متنِ توضیح حکم باشد */
     expect(trailCss).not.toContain('stroke: #8fb2d0');
     expect(trailCss).not.toContain('color: #7189a1');
+  });
+});
+
+
+/* ---------- موج ۱.۲۸.۱۸ — آغاز سنی: نخستین پلهٔ هم‌سن (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه») ----------
+   قاعدهٔ روان‌شناختی: پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک؛
+   بی‌سن = پلهٔ ۱ (قرارداد کهن) و خروجی هرگز از سقف سنی فراتر نمی‌رود.
+   در هارنس، سنِ نشستِ هسته null است پس ageCap کامل است و تابع فقط نسبت به آرگومان خودش رفتار می‌کند. */
+describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان دنبال‌رو (entryLevelNum)', () => {
+  const entryOf = (core as TrailCoreApi & { entryLevelNum: (age: number | null | undefined) => number }).entryLevelNum;
+  test('قاعدهٔ هم‌سن: نخستین پله با minAge ≥ سن−۲؛ کلامپ به سقف سنی', () => {
+    expect(entryOf(null)).toBe(1);
+    expect(entryOf(3)).toBe(1);
+    expect(entryOf(6)).toBe(1);
+    expect(entryOf(7)).toBe(2);
+    expect(entryOf(8)).toBe(3);
+    expect(entryOf(9)).toBe(4);
+    expect(entryOf(10)).toBe(5);
+    expect(entryOf(11)).toBe(7);
+    expect(entryOf(12)).toBe(8);
+    expect(entryOf(15)).toBe(11);
   });
 });

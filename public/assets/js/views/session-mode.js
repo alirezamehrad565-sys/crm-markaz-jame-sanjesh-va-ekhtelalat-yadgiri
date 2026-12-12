@@ -8,7 +8,6 @@ import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, reh
 import { fetchAllStudents } from '../student-fetch.js';
 import { arcadeLineOf } from '../arcade-lines.js';
 import { capMinutesOf, childAgeUrlOf } from '../session-child-plan.js';
-import { gradeAgeOf } from '../child-grade.js';
 
 const DRAFT_KEY = 'gmk_session_draft';
 const LIVE_KEY = 'gmk_session_live';
@@ -291,9 +290,7 @@ function isChildPlanOf(age) {
 }
 
 function childAgeOf() {
-  const age = ageYearsOf(state.childBirthDate);
-  if (Number.isInteger(age)) return age;
-  return gradeAgeOf(state.childGrade);
+  return ageYearsOf(state.childBirthDate);
 }
 
 function childBandOf() {

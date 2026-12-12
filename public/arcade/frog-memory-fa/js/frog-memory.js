@@ -107,6 +107,7 @@
     MAX_LEVEL: MAX_LEVEL,
     LEVEL_MIN_AGE: LEVEL_MIN_AGE,
     ageCapOf: ageCapOf,
+    entryLevelNum: entryLevelNum,
     levelParams: levelParams,
     pickPads: pickPads,
     generateSequence: generateSequence,
@@ -164,17 +165,35 @@
 
   /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
      بی‌سن = همهٔ پله‌ها (عین قرارداد ageCap بازی‌های منوِدار) */
-  function ageCapOf() {
-    if (CHILD_AGE === null) { return MAX_LEVEL; }
+  /* موج ۱.۲۸.۱۸ — سقف سنی خالص: از آرگومان می‌خواند تا در هارنس بی‌DOM هم تعیین‌رفتار باشد */
+  function capLevelNum(age) {
+    if (age === null || age === undefined) { return MAX_LEVEL; }
     var cap = 0;
     for (var i = 0; i < LEVEL_MIN_AGE.length; i++) {
-      if (LEVEL_MIN_AGE[i] <= CHILD_AGE) { cap = i + 1; }
+      if (LEVEL_MIN_AGE[i] <= age) { cap = i + 1; }
     }
     return Math.max(1, cap);
   }
 
+  function ageCapOf() { return capLevelNum(CHILD_AGE); }
+
   function runCapOf() {
     return Math.min(MAX_LEVEL, ageCapOf());
+  }
+
+  /* موج ۱.۲۸.۱۸ — آغاز سنی نردبان (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه»):
+     نخستین پله‌ای که برای «سن − ۲» یا بالاتر ساخته شده است نقطهٔ آغاز کودک است —
+     پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک.
+     بی‌سن = پلهٔ ۱ (قرارداد کهن). خروجی هرگز از سقف سنی فراتر نمی‌رود؛
+     نشست با نخستین خطا تمام می‌شود، پس آغازِ هم‌سن یعنی چالش واقعی، نه پله‌های نوزادانه. */
+  function entryLevelNum(age) {
+    if (age === null || age === undefined) { return 1; }
+    var entry = 0;
+    for (var i = 0; i < LEVEL_MIN_AGE.length; i++) {
+      if (LEVEL_MIN_AGE[i] >= age - 2) { entry = i + 1; break; }
+    }
+    if (entry === 0) { entry = LEVEL_MIN_AGE.length; }
+    return Math.min(Math.max(1, entry), capLevelNum(age));
   }
 
   /* صحنه بوم — کلاس‌های پورت‌شده engine/pond/frog در frog-scene.js (همیشه با هم عرضه می‌شوند) */
@@ -610,13 +629,16 @@
     clearTimers();
     session.phase = "idle";
     var runCap = runCapOf();
+    /* موج ۱.۲۸.۱۸ — «تا مرحله» با آغاز سنی مطلق می‌شود: بالاترین پلهٔ تلاش‌شده،
+       نه شمارِ موفقیت‌های همین نشست (کودکی که از پلهٔ ۷ آغاز کرد و در ۱۰ ایستاد،
+       تا ۱۰ پیش رفته است، نه تا ۳). */
+    var reached = Math.min(runCap, session.level);
     window.ArcadeBridge && window.ArcadeBridge.report(FrogMemoryCore.buildPayload({
-      topLevel: Math.min(runCap, session.roundsDone),
+      topLevel: reached,
       roundsDone: session.roundsDone,
       wrongTaps: session.wrongTaps,
       ageYears: CHILD_AGE
     }));
-    var reached = Math.min(runCap, session.roundsDone);
     els.finishMsg.textContent = passedAll
       ? "همه " + faNum(runCap) + " مرحله را رد کردی؛ حافظه‌ات شگفت‌انگیز است."
       : "تا مرحله " + faNum(Math.max(1, reached)) + " پیش رفتی؛ هر پرش تمرینی برای حافظه است.";
@@ -624,7 +646,9 @@
   }
 
   function resetAndBegin() {
-    session.level = 1;
+    /* موج ۱.۲۸.۱۸ — آغاز سنی: کودک از پلهٔ هم‌سنِ خودش بالا می‌رود، نه همیشه از پلهٔ ۱ */
+    var entry = entryLevelNum(CHILD_AGE);
+    session.level = entry;
     session.score = 0;
     session.roundsDone = 0;
     session.wrongTaps = 0;
@@ -633,7 +657,7 @@
     els.finishScreen.hidden = true;
     els.scoreBadge.textContent = "امتیاز: " + faNum(0);
     window.ArcadeBridge && window.ArcadeBridge.begin();
-    startRound(1);
+    startRound(entry);
   }
 
   els.startBtn.addEventListener("click", resetAndBegin);

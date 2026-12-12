@@ -202,3 +202,24 @@ describe('دقت درصدی و صداقت بی‌تایمر', () => {
     expect(schulteJs).toContain('game_slug: "schulte-table-fa"');
   });
 });
+
+
+/* ---------- موج ۱.۲۸.۱۸ — آغاز سنی: نخستین پلهٔ هم‌سن (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه») ----------
+   قاعدهٔ روان‌شناختی: پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک؛
+   بی‌سن = پلهٔ ۱ (قرارداد کهن) و خروجی هرگز از سقف سنی فراتر نمی‌رود.
+   در هارنس، سنِ نشستِ هسته null است پس ageCap کامل است و تابع فقط نسبت به آرگومان خودش رفتار می‌کند. */
+describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان جدول شولته (entryLevelNum)', () => {
+  const entryOf = (core as SchulteCoreApi & { entryLevelNum: (age: number | null | undefined) => number }).entryLevelNum;
+  test('قاعدهٔ هم‌سن: نخستین پله با minAge ≥ سن−۲؛ کلامپ به سقف سنی', () => {
+    expect(entryOf(null)).toBe(1);
+    expect(entryOf(3)).toBe(1);
+    expect(entryOf(6)).toBe(1);
+    expect(entryOf(7)).toBe(2);
+    expect(entryOf(8)).toBe(3);
+    expect(entryOf(9)).toBe(4);
+    expect(entryOf(10)).toBe(5);
+    expect(entryOf(11)).toBe(6);
+    expect(entryOf(12)).toBe(7);
+    expect(entryOf(15)).toBe(10);
+  });
+});

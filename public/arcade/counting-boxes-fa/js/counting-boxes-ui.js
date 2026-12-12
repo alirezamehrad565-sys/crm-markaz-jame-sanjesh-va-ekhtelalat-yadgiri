@@ -26,6 +26,9 @@ import('./three.module.min.js').then(function (THREE) {
 
   var GRID = core.GRID;                 /* ۵ — GAME_CONFIG.gridSize منبع */
   var LEVELS_TOTAL = core.LEVELS_TOTAL; /* ۹ — موج ۱.۲۸.۱۳ نردبان نه‌مرحله‌ای */
+  /* موج ۱.۲۸.۱۸ — رفع کرش واقعی: ageCapOf از LEVELS می‌خواند که در همین حوزه تعریف نشده بود و
+     با هر نشستِ سن‌دار ReferenceError می‌گرفت (پنهان از آزمون criterion که فقط هسته را بار می‌کند) */
+  var LEVELS = core.LEVELS;
   var FLY_IN_MS = core.FLY_IN_MS;       /* ۳۰۰۰ — کنترلر flyIn منبع */
 
   /* موج ۱۷۲ (F-A7) — گارد کاهش‌جنبش؛ الگوی جفت‌یابی موج ۱۷۰ */
@@ -140,17 +143,34 @@ import('./three.module.min.js').then(function (THREE) {
 
   /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
      نشست با آخرین پلهٔ مجازِ سنِ او کامل و «تمام‌شده» گزارش می‌شود، نه بریده؛ بی‌سن = همهٔ پله‌ها */
-  function ageCapOf() {
-    if (CHILD_AGE === null) { return LEVELS_TOTAL; }
+  /* موج ۱.۲۸.۱۸ — سقف سنی خالص: از آرگومان می‌خواند تا تعیین‌رفتار مستقیم باشد */
+  function capLevelNum(age) {
+    if (age === null || age === undefined) { return LEVELS_TOTAL; }
     var cap = 0;
     for (var i = 0; i < LEVELS.length; i++) {
-      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+      if (LEVELS[i].minAge <= age) { cap = i + 1; }
     }
     return Math.max(1, cap);
   }
 
+  function ageCapOf() { return capLevelNum(CHILD_AGE); }
+
   function runTotalOf() {
     return Math.min(LEVELS_TOTAL, ageCapOf());
+  }
+
+  /* موج ۱.۲۸.۱۸ — آغاز سنی نردبان (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه»):
+     نخستین پله‌ای که برای «سن − ۲» یا بالاتر ساخته شده است نقطهٔ آغاز کودک است —
+     پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک.
+     بی‌سن = پلهٔ ۱ (قرارداد کهن). خروجی هرگز از سقف سنی فراتر نمی‌رود. */
+  function entryLevelNum(age) {
+    if (age === null || age === undefined) { return 1; }
+    var entry = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge >= age - 2) { entry = i + 1; break; }
+    }
+    if (entry === 0) { entry = LEVELS.length; }
+    return Math.min(Math.max(1, entry), Math.min(LEVELS_TOTAL, capLevelNum(age)));
   }
 
   /* ---------- وضعیت بازی — معادل useStateهای GameComponent ---------- */
@@ -629,7 +649,8 @@ import('./three.module.min.js').then(function (THREE) {
     S.interrupted = false;
     S.inputAt = 0;
     S.stats = { totalLevels: 0, correctAnswers: 0, totalTime: 0, levelResults: [] };
-    S.level = 1;
+    /* موج ۱.۲۸.۱۸ — آغاز سنی: کودک از پلهٔ هم‌سنِ خودش بالا می‌رود، نه همیشه از پلهٔ ۱ */
+    S.level = entryLevelNum(CHILD_AGE);
     S.userAnswer = "";
     S.timerDisplay = "";
     S.lastResult = null;

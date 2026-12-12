@@ -171,6 +171,7 @@
     PRACTICE_TITLE: PRACTICE_TITLE,
     PRACTICE_LABELS: PRACTICE_LABELS,
     practiceRoundFor: practiceRoundFor,
+    entryLevelNum: entryLevelNum,
     buildPayload: buildPayload
   };
 
@@ -221,17 +222,35 @@
 
   /* موج ۱.۲۸.۱۷ — سقف سن‌گوش نردبان درون‌روند: کودکِ کم‌سن‌تر ناحیهٔ بالاتر را نمی‌بیند؛
      بی‌سن = همهٔ پله‌ها (عین قرارداد ageCap بازی‌های منودار) */
-  function ageCap() {
-    if (CHILD_AGE === null) { return LEVELS.length; }
+  /* موج ۱.۲۸.۱۸ — سقف سنی خالص: از آرگومان می‌خواند تا در هارنس بی‌DOM هم تعیین‌رفتار باشد */
+  function capLevelNum(age) {
+    if (age === null || age === undefined) { return LEVELS.length; }
     var cap = 0;
     for (var i = 0; i < LEVELS.length; i++) {
-      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+      if (LEVELS[i].minAge <= age) { cap = i + 1; }
     }
     return Math.max(1, cap);
   }
 
+  function ageCap() { return capLevelNum(CHILD_AGE); }
+
   function runTotalOf() {
     return Math.min(LEVELS.length, ageCap());
+  }
+
+  /* موج ۱.۲۸.۱۸ — آغاز سنی نردبان (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه»):
+     نخستین پله‌ای که برای «سن − ۲» یا بالاتر ساخته شده است نقطهٔ آغاز کودک است —
+     پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک.
+     بی‌سن = پلهٔ ۱ (قرارداد کهن). خروجی هرگز از سقف سنی فراتر نمی‌رود.
+     ادامهٔ پیشرفت همیشه برنده است: آغاز فقط کفِ سن است، نه سقفِ راه. */
+  function entryLevelNum(age) {
+    if (age === null || age === undefined) { return 1; }
+    var entry = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge >= age - 2) { entry = i + 1; break; }
+    }
+    if (entry === 0) { entry = LEVELS.length; }
+    return Math.min(Math.max(1, entry), capLevelNum(age));
   }
 
   var els = {
@@ -568,7 +587,9 @@
     var width = els.board.clientWidth;
     var height = els.board.clientHeight;
     var level = LEVELS[index];
-    var practice = index === 0 && !practicePlayed ?
+    /* موج ۱.۲۸.۱۸ — تمرینِ آموختنِ کار به سن بسته است نه به پله: کودک ≤۷ سال حتی وقتی
+       آغاز سنی او را به پلهٔ ۲ یا ۳ می‌برد، نخست مسیر کوتاه تمرینی را می‌بیند. */
+    var practice = !practicePlayed && loadProgress() === 0 ?
       practiceRoundFor(CHILD_AGE, loadProgress()) : null;
     if (practice !== null) {
       practicePlayed = true;
@@ -618,7 +639,7 @@
     session.locked = true;
     if (session.practice) {
       els.levelStars.innerHTML = "";
-      els.nextBtn.textContent = "شروع مرحله اول";
+      els.nextBtn.textContent = "شروع مرحله " + faNum(entryLevelNum(CHILD_AGE));
       els.donePanel.hidden = false;
       return;
     }
@@ -645,7 +666,7 @@
   function gotoNextLevel() {
     els.donePanel.hidden = true;
     if (session.practice) {
-      startLevel(0);
+      startLevel(entryLevelNum(CHILD_AGE) - 1);
       return;
     }
     if (session.level + 1 >= runTotalOf()) {
@@ -680,10 +701,12 @@
 
   els.nextBtn.addEventListener("click", gotoNextLevel);
   els.startBtn.addEventListener("click", function () {
-    beginRun(Math.min(loadProgress(), runTotalOf() - 1));
+    /* موج ۱.۲۸.۱۸ — آغاز سنی: ادامهٔ پیشرفت هرگز پایین‌تر از پلهٔ هم‌سنِ کودک نمی‌افتد */
+    beginRun(Math.max(Math.min(loadProgress(), runTotalOf() - 1), entryLevelNum(CHILD_AGE) - 1));
   });
   els.againBtn.addEventListener("click", function () {
-    beginRun(0);
+    /* موج ۱.۲۸.۱۸ — دوباره هم از کفِ سن آغاز می‌کند، نه از پلهٔ ۱ */
+    beginRun(entryLevelNum(CHILD_AGE) - 1);
   });
 
   var resizeTimer = null;

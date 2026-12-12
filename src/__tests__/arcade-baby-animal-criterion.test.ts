@@ -89,3 +89,23 @@ describe('موج ۱.۲۷.۱۷۰ — passed معنادار و کنتراست مت
     expect(css).toMatch(/\.ba-difficulty-label \{[^}]*color: #14532d/);
   });
 });
+
+
+/* ---------- موج ۱.۲۸.۱۸ — آغاز سنی: نخستین پلهٔ هم‌سن (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه») ----------
+   قاعدهٔ روان‌شناختی: پلهٔ دو سال کوچک‌تر فقط گرم‌کردن است و پلهٔ سه سال کوچک‌تر زیرِ افتخار کودک؛
+   بی‌سن = پلهٔ ۱ (قرارداد کهن) و خروجی هرگز از سقف سنی فراتر نمی‌رود.
+   در هارنس، سنِ نشستِ هسته null است پس ageCap کامل است و تابع فقط نسبت به آرگومان خودش رفتار می‌کند. */
+describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان جفت‌یابی بچه‌جانوران (entryLevelNum)', () => {
+  const entryOf = (core as BabyAnimalCoreApi & { entryLevelNum: (age: number | null | undefined) => number }).entryLevelNum;
+  test('قاعدهٔ هم‌سن: نخستین پله با minAge ≥ سن−۲؛ کلامپ به سقف سنی', () => {
+    expect(entryOf(null)).toBe(1);
+    expect(entryOf(3)).toBe(1);
+    expect(entryOf(6)).toBe(1);
+    expect(entryOf(7)).toBe(3);
+    expect(entryOf(8)).toBe(4);
+    expect(entryOf(9)).toBe(5);
+    expect(entryOf(10)).toBe(6);
+    expect(entryOf(12)).toBe(8);
+    expect(entryOf(15)).toBe(8);
+  });
+});

@@ -101,7 +101,7 @@
     };
   }
 
-  var VigilanceCore = { buildPayload: buildPayload };
+  var VigilanceCore = { buildPayload: buildPayload, entryLevelNum: entryLevelNum };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = VigilanceCore;
@@ -118,17 +118,29 @@
     CHILD_AGE = readStoredAge();
   }
 
-  function ageCap() {
-    if (CHILD_AGE === null) return LEVELS.length;
-    var cap = 1;
+  function capLevelNum(age) {
+    if (age === null || age === undefined) { return LEVELS.length; }
+    var cap = 0;
     for (var i = 0; i < LEVELS.length; i++) {
-      if (LEVELS[i].minAge <= CHILD_AGE) cap = i + 1;
+      if (LEVELS[i].minAge <= age) { cap = i + 1; }
     }
-    return cap;
+    return Math.max(1, cap);
+  }
+
+  function ageCap() { return capLevelNum(CHILD_AGE); }
+
+  function entryLevelNum(age) {
+    if (age === null || age === undefined) { return 1; }
+    var entry = 0;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge >= age - 2) { entry = i + 1; break; }
+    }
+    if (entry === 0) { entry = LEVELS.length; }
+    return Math.min(Math.max(1, entry), capLevelNum(age));
   }
 
   function playLevelNum() {
-    return Math.min(progress.unlocked, ageCap());
+    return Math.max(Math.min(progress.unlocked, ageCap()), entryLevelNum(CHILD_AGE));
   }
 
   var el = {

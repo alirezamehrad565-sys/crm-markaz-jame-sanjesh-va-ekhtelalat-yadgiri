@@ -161,6 +161,15 @@
     return UPSTREAM_CONFIG.TICK_BASE_MS / clampDifficulty(difficulty);
   }
 
+  /* موج ۱.۲۸.۱۸ — آغاز سنی دشواری قطار (فرمان کارفرما: «از نردبان و متناسب سنش بازی رو شروع کنه»):
+     بی‌سن و ≤۶ سال دشواری ۱ · ۷–۹ سال دشواری ۲ · ۱۰ سال و بالاتر دشواری ۳ —
+     این فقط پیش‌گزینش منوست؛ کودک می‌تواند هر دشواری را برگزیند. */
+  function startDifficultyOf(age) {
+    if (!Number.isInteger(age) || age <= 6) { return 1; }
+    if (age <= 9) { return 2; }
+    return 3;
+  }
+
   function clampDifficulty(value) {
     var d = Number(value);
     if (!Number.isFinite(d)) {
@@ -476,6 +485,7 @@
     mulberry32: mulberry32,
     newSeed: newSeed,
     clampDifficulty: clampDifficulty,
+    startDifficultyOf: startDifficultyOf,
     tickMsFor: tickMsFor,
     spawnDelayMs: spawnDelayMs,
     spawnTickOf: spawnTickOf,

@@ -54,8 +54,10 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
       expect(src).toContain('function ageCap()');
       expect(src).toContain('function playLevelNum()');
       expect(src).toMatch(/(state\.)?levelIndex = playLevelNum\(\) - 1;/);
-      expect(src).toMatch(/progress\.unlocked <= ageCap\(\)/);
-      expect(src).toMatch(/if \(LEVELS\[i\]\.minAge <= CHILD_AGE\)/);
+      /* موج ۱.۲۸.۱۸ — آغاز سنی: floor = max(min(پیشرفت، سقف)، آغاز هم‌سن)؛ سقف خالص از آرگومان */
+      expect(src).toMatch(/Math\.max\(Math\.min\(progress\.unlocked, ageCap\(\)\), entryLevelNum\(CHILD_AGE\)\)/);
+      expect(src).toMatch(/if \(LEVELS\[i\]\.minAge <= age\)/);
+      expect(src).toContain('function entryLevelNum(age)');
     }
   });
 
