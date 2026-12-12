@@ -1,0 +1,273 @@
+{
+  "generatedAt": "2026-12-12T17:10:37.388Z",
+  "total": 53,
+  "ok": 53,
+  "failed": 0,
+  "rows": [
+    {
+      "slug": "alertness-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "baby-animal-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "challenge-10-seconds-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "counting-boxes-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "frog-memory-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "pinball-recall-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "pursuit-rotor-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "rotating-schulte-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "schulte-table-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-anagrams-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-binding-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-clash-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-crackTheCode-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-crossMove-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-digits-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-dots-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-dualTask-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-echo-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-flanker-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-fluency-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-game2048-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-glance-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-gonogo-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-grid-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-math-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-matrix-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-memoria-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-msit-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-nonogram-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-odd-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-pairs-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-path-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-pilot-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-radar-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-reaction-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-reading-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-reflex-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-rhythm-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-rotate-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-sorting-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-span-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-stories-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-swipePattern-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-switch-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-tangram-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-tapSeq-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-towers-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "sd-vault-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "spatial-nback-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "trail-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "train-of-thoughts-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "vigilance-fa",
+      "ok": true,
+      "note": "کامل و هم‌بایت با سورس"
+    },
+    {
+      "slug": "باشگاه ذهن (rehacom)",
+      "ok": true,
+      "note": "در مونت حاضر و ورکر آگاه"
+    }
+  ]
+}

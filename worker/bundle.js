@@ -43608,7 +43608,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.29.1";
+var APP_VERSION = "1.29.2";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -57402,7 +57402,7 @@ function createGamesService(deps) {
   __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
   async function arcadeRowsOfChild(childId) {
     return db.query(
-      `SELECT * FROM (SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
+      `SELECT * FROM (SELECT id, game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }

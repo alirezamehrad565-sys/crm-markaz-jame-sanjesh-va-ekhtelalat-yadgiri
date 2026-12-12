@@ -2409,8 +2409,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
      (باند سنی/صداقت با نسخه) که از موج ۱۷۷ در جدول ثبت می‌شود، تا تحلیل بالادستی به آن دسترسی داشته باشد. */
   async function arcadeRowsOfChild(childId: string): Promise<ProgressRow[]> {
     // موج ۱.۲۹.۱ — سقف داخلی: فقط ۵۰۰ ردیف آخرِ زمانی (progress/توصیه‌گر/موتور جلسه روی آخرین تاریخچه‌اند)؛ ترتیب خروجی صعودی می‌ماند.
+    // رفع شکاف e2e طلایی: ستون id باید در پروجکشن داخلی هم بیاید وگرنه ORDER BY id بیرونی «no such column: id» می‌دهد
+    // و هر سه مسیر فقط‌خواندنی progress/recommendations/session-engine با ۵۰۰ می‌شکند (رفتار پیش از سقف، صرفاً بازیابی).
     return db.query<ProgressRow>(
-      `SELECT * FROM (SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
+      `SELECT * FROM (SELECT id, game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }
