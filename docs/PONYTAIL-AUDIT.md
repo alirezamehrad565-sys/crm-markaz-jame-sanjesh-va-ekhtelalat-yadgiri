@@ -218,3 +218,67 @@ worker/bundle.js و desktop/src-tauri (آرتیفکت بیلد)، src/domain/exa
 **گیت‌ها و انتشار موج دوم:** دیوار کامل gates:parallel — ۱۲ گیت سبز در ۳۲۱٫۹ ثانیه؛ vitest کامل ۴٬۵۲۸/۴٬۵۲۸ (۴۰۶ فایل)؛ سقف ratchet پین‌های سورس فرانت ۱۱۶۳→۱۱۷۶ (۱۳ پین تازهٔ رفتارمحمود این موج)؛ tsc صفر؛ بامپ 1.28.8→1.28.9 با bump-version.mjs + بازسازی کامل به ترتیب مخزن؛ check-versions سبز (۹ پین @1.28.9) و smoke:games سبز.
 
 **گیت‌ها و انتشار:** tsc صفر؛ vitest کامل ۴٬۵۰۵/۴٬۵۰۵ (۴۰۵ فایل)؛ دیوار کامل gates:parallel — ۱۲ گیت سبز در ۳۱۸٫۱ ثانیه (vitest 318.1، typecheck 24.8، desktop-check 2.5، sec-audit 1.2، complexity 1، qa-games 0.9، bundle-smoke 0.7، ui-voice 0.4، migrations-doc 0.2، csp-hash 0.2، contrast 0، check-versions 0). بامپ ۳۰ جایگزینی 1.28.7→1.28.8 با bump-version.mjs؛ بازسازی کامل به ترتیب مخزن (build:client → build-worker-bundle → build:games-worker → build:engine-server → build:selfhost → build-installer-runtime): client dist ۸۱ فایل (۱۵۶۸KB خام → ۵۰۱KB gzip؛ بوت boot.E5VBKWCD)؛ worker/bundle.js ۴٫۶۲MB و worker/games-bundle.js ۱٫۴۸MB @1.28.8؛ رانتایم نصاب public ۴۱۲ فایل · d1-seed ۱۶۳ مایگریشن؛ check-versions سبز (۹ پین @1.28.8) و smoke:games سبز.
+
+---
+
+# دور ۷ — ممیزی پونی‌تیل کل مخزن روی 1.29.0 (2026-12-12)
+
+مبنا: HEAD bf6828a @1.29.0 — پس از ادغام موج همکار 1.28.10→1.29.0 (موتور تحلیل بازی‌ها + نردبان سنی، ~۱۱۱ فایل). پنج کاوشگر مستقل با خوانش کامل ماژول‌ها: ① بازی‌ها/تحلیل ② بالینی/درمان ③ مالی/رکورد/پیوست ④ هسته/زیرساخت/سینک/دیپلوی ⑤ فرانت‌اند کامل. ارائه سامانه: فردا 2026-12-13 — یافته‌های شکنندهٔ ارائه اولویت رفع‌اند.
+
+## یافته‌ها — بالا (شکنندهٔ ارائه/امنیت بحرانی)
+
+1. **درست/ارائه | سقف سنجه‌های zod با نردبان قهرمان همگام نیست — ثبت نتیجهٔ سه بازی ۴۰۰ می‌گیرد.** موج 1.28.17 فقط `GAME_RESULT_RULES` را بالا برد ولی `ArcadeResultMetricsSchema` جا ماند: شمارش مکعب‌ها `cb_level/cb_rounds/cb_detail` max(9) در برابر `LEVELS_TOTAL=11` کلاینت (arcade-schema.ts:72-85 · counting-boxes.js:19,250-258)؛ قورباغه `fg_top_level/fg_rounds_done` max(12) در برابر `MAX_LEVEL=14` (arcade-schema.ts:68-69 · frog-memory.js:41-42)؛ مسیر پیوند `tr_steps_total` max(30) در برابر نقشه‌های mixed35@۱۱/mixed40@۱۲ (arcade-schema.ts:38 · trail.js:137-138). مورد عینی: کودک ۱۱/۱۲ ساله اجرای کامل تا پلهٔ قهرمان → `POST /api/arcade/:token/results` با 400 — نتیجهٔ نشست کامل گم می‌شود و در پنل «ناتمام» می‌ماند؛ دقیقاً سناریوی دموی «نردبان بر اساس سن». رفع: نُه سقف zod هم‌تراز نردبان — بدون مایگریشن، بدون تغییر قرارداد.
+2. **امن/IDOR | دانلود پیوست رویداد پرونده بدون نقش و بدون scope.** `case-events/routes.ts:220,225` — GET files/:fileId نه requireRole دارد نه assertStudentScope (برخلاف GET /:id در :125). مورد عینی: دستیار با شناسهٔ رویداد (از لاگ/لینک) عکس و گزارش کودک دیگر را می‌گیرد. رفع: همان گارد route:125 در دو مسیر فایل.
+3. **امن/XSS منعکس | صفحهٔ عمومی معرفی.** `waitlist/referral-page.ts:711` تزریق `window.__REFERRAL_TOKEN__=${JSON.stringify(token)}` با توکن از کوئری (routes.ts:229) — JSON.stringify `</script>` را escape نمی‌کند و CSP همان روت `script-src 'unsafe-inline'` است (routes.ts:236-238). مورد عینی: توکن `</script><script>…` در URL اجرا می‌شود. رفع یک‌خطی: `.replace(/</g,'\\u003c')`.
+
+## یافته‌ها — متوسط
+
+4. **درست/زیربار | کوئری بی‌سقف مادر سه endpoint بازی‌ها** — `games/service.ts:2412` arcadeRowsOfChild بدون LIMIT با metrics_json فربه، خوراک progress/توصیه‌گر/موتور جلسه؛ پروفایل با چندصد اجرا هر بار پنل را فول‌اسکن می‌کند. رفع: سقف ۵۰۰ ردیف آخر یا projection سبک.
+5. **درست/تراکنش | وضعیت‌گذاری مسیر بالینی بیرون tx** — شمارش MAX_ACTIVE_PATHS و چک وضعیت بیرون تراکنش و UPDATE بدون گارد status (clinical-engine/service.ts:841-849,891-894)؛ دو تأیید هم‌زمان → سه مسیر فعال یا تصمیم روی مسیر بسته‌شده. رفع: گارد `AND status IN ('suggested','reviewed')` + شمارش داخل tx.
+6. **درست | بمب سنی جلالی در فرمولاسیون** — `case-formulation/engine.js:1922-1924` شرط هاردکد `gy<=2026`؛ از 2027-01-01 تا 2027-03-20 سن جلالی +۱. ارائه فردا سالم، ولی رفع قبل از سال نو. رفع: تبدیل با BREAKS موجود در time.ts.
+7. **درست | تاریخ regex خام سراسری** — `core/shared/schemas.ts:119` TehranYmdSchema فقط regex + screening regex جدا (service.ts:228-229,289)؛ `2026-02-31` ذخیره و در tehranDayRange → NaN → RangeError/500 (time.ts:14). رفع: isRealGregorianYmd داخل TehranYmdSchema — کل مخزن واکسینه می‌شود.
+8. **زیربار | کوئری بی‌سقف KPI** — `clinical-engine/service.ts:1502-1504` pathway_probes بدون LIMIT برای کل مرکز؛ داشبورد مدیر بعد از چند هزار پراپ کند. رفع: تجمیع SQL یا LIMIT.
+9. **درست/تراکنش | سه TOCTOU در جریان معرفی لیست انتظار** — dedup بیرون tx (waitlist/service.ts:794-803 + 0119 فاقد UNIQUE جزئی)؛ دو پذیرش هم‌زمان (887-935، UPDATE بدون `AND status='new'`)؛ سقف نرم لیمیتر LRU واقعی نیست (routes.ts:38-42). رفع: UNIQUE جزئی + گارد وضعیت در WHERE + تخلیه سخت 5000.
+10. **امن | نشتی خواندن بین‌درمانگری** — سه GET پروفایل `/:id/appointments · /education-history · /teachers` بدون assertAccess (student-profile/routes.ts:305-339؛ خود GET/PATCH /:id رفع دور ۱ سر جایش است). رفع: یک خط assertAccess در هر سه.
+11. **درست | put-بدون-جبران در بانک تمرین** — exercise-bank/service.ts:1051,1928,847 شیء پیش از tx و در شکست tx یتیم (الگوی فینانس 1.28.9 منتقل نشده). رفع: catch → deleteStorageQuietly.
+12. **امن | دانلود فایل بازگشتی بانک تمرین بدون scope** — سه GET فایل بدون requireRole/assertStudentScope (exercise-bank/routes.ts:160-167,294-301,356-365) در برابر document-requests که scope دارد (service.ts:399). رفع: assertStudentScope بر student_id سطر.
+13. **فینانس — دو بازِ عمدی 1.28.9 هنوز باز:** DELETE بدون CAS (finance/routes.ts:173/231/329) و فرانت finance.js هنوز meta.totalAmount نمی‌خواند و updated_at نمی‌فرستد (views/finance.js:80-82,787).
+14. **زیرساخت/زیربار | سیکل‌های کرن بدون زره خطا** — runNotificationCycle/runBatchDispatchCycle بدون .catch (src/index.ts:90-97,176) و dispatchPending لخت در runDigestCycle (:121)؛ پرتاب D1 سیکل را می‌کشد و هشدار نمی‌رود. رفع: helper «سیکل‌باگارد» عین الگوی :117-120.
+15. **زیرساخت | CP_SYNC_CRON مرده** — constants.ts:195 `*/15 * * * *` در crons wrangler.toml نیست (wrangler.toml:18)؛ سینک CP فقط فرصت‌طلبی روی ترافیک fetch؛ شب بی‌ترافیک می‌ایستد. رفع: افزودن cron یا مستندسازی وابستگی به ترافیک.
+16. **ops | زنجیرهٔ سکرت دانلود** — EXB→AUTH→random-هر-ایزولیت (index.ts:73 + composition.ts:226): اگر EXB_DOWNLOAD_SECRET و AUTH_SECRET ست نباشند توکن‌های dl. بین ایزولیت‌ها ناپایدار می‌شوند؛ قبل از ارائه provision/راستی‌آزمایی شود.
+17. **ops | مایگریشن 0165 «در انتظار اعمال»** (docs/MIGRATIONS.md:266 — سویپ همزه ۱۲ جدول/۵۸ UPDATE)؛ فردا update-remote آن را می‌گذارد — ترتیب بکاپ→مایگریت→دیپلوی→سلامت×۳ رد نشود. دیپلوی فقط دستی (رانر CI مرده).
+18. **فرانت | دریفت آینه سن** — arcade-age-fit.js:36 جانشین زیر-۸ را از insteadOf می‌گیرد ولی سرور هم‌گروه طبیعی‌اول برمی‌دارد (age-fit.ts:101-113) → کودک ≤۷ در «پیشنهاد خودکار» tapSeq و در «موتور جلسه» crossMove می‌بیند؛ + seed تکرار در آینه (age-fit.ts:127-130 در برابر arcade-age-fit.js:49). رفع: ترجیح insteadOf در catalogSubstituteOf + پیش‌پُرکردن usedRefs.
+19. **امن/فرانت | tooltip نمودار innerHTML** — charts.js:39,393 note/label بدون escape (مصرف فعلی عددی، الگو ورود آزاد). رفع: escape در hitTarget.
+20. **زیربار/فرانت | نشت شنونده و fetch خام** — games-console.js:97 document.addEventListener('click') بدون teardown در هر باز-رندر؛ fetchReportBlob بیرون api.js (:575) — با 401 هیچ رفتاری ندارد. رفع: teardown/unmount + مسیر api.downloadBlob.
+
+## یافته‌ها — کم
+
+- بازی‌ها: «از ۶» هاردکد در تحلیل‌گر مکعب‌ها (analyzers-flow.ts:178)؛ vigilanceAnalyzer d′ بدون گارد hits (analyzers-attention.ts:165)؛ خاتمهٔ دنبال‌رو {5,12} هاردکد در session-engine.ts:355 در برابر {4,12} کاتالوگ؛ کلیدهای درون‌جلسهٔ تازه در GAME_METRIC_DROPS بازی دیگر نیست (arcade-schema.ts:320-460 — بادکنندهٔ metrics_json)؛ باند نرمال توصیه‌گر کهنه (recommender.ts:188-189)؛ کامنت‌های مرده («۵۶ اسلاگ» progress.ts:60، «حداکثر ۶ دور» arcade-schema.ts:76، «سقف ۳۰ گام» :259، «۵۶ ردیف» rehacom.js:18).
+- بالینی: گارد closed ناقص در update/deletePathSession و updatePathProbe (clinical-engine/service.ts:1091,1144,1318 در برابر addPathSession:1057)؛ ناهم‌خوانی نقش حسابرسی route:284 در برابر service:1537؛ PATCH رویداد بدون zod/سقف summary (case-events/routes.ts:186-187)؛ دابل‌سابمیت فرم خانواده بدون گارد status (case-events/service.ts:1428-1434)؛ اکسپورت مرده assertPlainTone/dsmOf/basisTargetsCovered.
+- رکورد: week-copy per-row دوکوئری (week-copy.ts:84-102)؛ sendBatch حلقه‌ای (exercise-bank/service.ts:1652-1654)؛ LIKE خام network-content/docs (service.ts:185-187, docs:250)؛ optYmd regex در clearbook/routes.ts:52-55 (2024-13-45 می‌گذرد)؛ listPlans دوکوئری per فاز و حذف همکار ۱۲ COUNT (clearbook/service.ts:483-489 · staff/service.ts:266-271)؛ attendance stats با staff_id='' صفر (routes.ts:35-38)؛ national_id همکار بدون UNIQUE.
+- هسته: متن کهنهٔ MIGRATIONS.md:249؛ audit.log() مستقل از tx (writer.ts:76-79 — الگوی پذیرفته، مهاجرت تدریجی به logInTransaction)؛ خواندن داخل transaction به base می‌رود (core/db/client.ts:42-52 — مستندسازی/ممنوعیت tx.query)؛ ورکر بازی‌ها بدون scheduled (اطلاع‌رسانی)؛ لیمیتر درون‌ایزولیت (قابل‌قبول).
+- فرانت: state مرده childGrade در session-mode.js (211/664/691/838/1971)؛ شاخه مرده external در app.js:113؛ جدول ۵ اجرا بدون overflow-x در 375px (progress-panel.js:424-460)؛ select حضور بدون disable هنگام PATCH (appointments.js:1472-1483 — dedupe api.js می‌گیرد).
+
+## صریحاً تمیز (شواهد کاوشگرها)
+
+- **رگرسیون‌های همهٔ موج‌های قبل سالم از ادغام:** شش رفع فینانس 1.28.9 (assertStudentRef:269-273 · delete پس از کامیت:665-667 · put جبرانی:615-621 · WHERE مشترک meta:470-482/695-711 · CAS runGuardedUpdate:291-311 · isRealGregorianYmd:120+routes:45-48,118)؛ پیوست promote در COMPLETE (attachment-suite.ts:195-287)؛ گارد updated_at سینک میز (internal-sync/service.ts:87-97)؛ سوییپ فقط در maintenance (games/service.ts:547-548,585 + index.ts:122)؛ sanitizePathwayExerciseIds/exerciseTitles/metricTitle (clinical-engine/service.ts:613-621,663-664,738-739,811,907 + report.ts:29,1421)؛ jalali-picker فوکوس (103,121)؛ appointments تازه‌سازی current پس از PATCH (1669-1682)؛ هشدار جلسه بی‌عنوان (treatment-plans:152-161)؛ decide بولین سه مودال (clinical-insights:1181-1237)؛ student-profile scope در GET/PATCH/by-national-id (197/206/214)؛ per-chat limiter بات (notify/routes.ts:177-198).
+- **موتور تحلیل همکار:** d′/probit با گارد کامل و بدون صفر مخرج (analyzer-core.ts:277-313)؛ تاب‌آوری try/catch + fallback (:443-447)؛ صفر حکم بالینی و دیس‌کلیمر حفظ‌شده (report.ts:680)؛ کاتالوگ‌ها هر سه ۵۲ اسلاگ بدون شکاف (شمارش ماشینی — «اختلاف ۴تایی» وجود ندارد)؛ آینهٔ فرانت از تک‌منبع (arcade-age-fit.js:10-23).
+- **مسیر نتیجه:** stripServerOwnedMetrics روی همهٔ مسیرها (routes.ts:645)؛ idempotency ON CONFLICT با شرط end_state (service.ts:2352-2359)؛ توکن پل hash+انقضا (:2319-2332).
+- **زیرساخت:** مانیفست نصاب تازه (sha256 باندل‌ها بایت‌برابر) و ۹ پین @1.29.0 و ۱۶۳/۱۶۳ مایگریشن (اجرای مستقیم سه چک)؛ ادعای «صفر مایگریشن» موج همکار صحیح؛ تrottle سه‌لایه ورود + PBKDF2 + مقایسه زمان‌ثابت؛ توکن دانلود dl. با HMAC/TTL ۷روزه (exercise-bank/service.ts:1108-1140)؛ کلیدهای R2 همه سرورساخت — صفر کلید user-controlled؛ تاکسونومی خطا (Zod→400، AppError→status، بقیه 500 بی‌نشت)؛ CSP پوسته با hash و frame-ancestors none؛ صفر emoji/U+06C0/console.log در اسلایس فرانت.
+- **اکسپشن فرانت:** ۴۰۱ با گیت ۲ثانیه‌ای و معافیت auth (api.js:53-63)؛ تحلیل null/absent بی‌کرش رندر می‌شود (progress-panel.js:323-348)؛ dataTable همیشه در table-wrap overflow-x (components.css:294)؛ سقف‌دار بودن همهٔ لیست‌های فرانت.
+
+## سه الگوی سیستمی این دور
+
+1. **«سقف در سه لایه، همگامی در یک لایه»** — پلهٔ تازهٔ نردبان باید هم‌زمان rule جدول، اسکیمای سنجه و کلاینت را بالا ببرد؛ هیچ گیت پاریتی بین `MAX_LEVEL/LEVELS_TOTAL` کلاینت و zod اسکیما نیست و موج 1.28.17 دقیقاً از همین شکاف گذشت (یافتهٔ ۱). رفع ساختاری: گیت پاریتی اسکیما↔کلاینت.
+2. **«چک-سپس-عمل بیرون تراکنش» در جریان‌های تازه** — waitlist referral/accept، وضعیت‌گذاری مسیر، فرم خانواده — در برابر الگوی درست موجود (assessment-blocks versioning، finance CAS). قانون نوشته‌شدهٔ دور ۶ باز هم رعایت نشده.
+3. **«الگوهای تثبیت‌شده به همهٔ ماژول‌ها نشت نکرده»** — isRealGregorianYmd (فقط finance)، LIKE+ESCAPE (network-content/docs خام)، put-جبرانی (exercise-bank خام)، assertAccess فایل (case-events/exercise-bank خام). هر الگو یک نسخهٔ اصلاح واحد دارد که باید در موج رفع به همهٔ نقاط اعمال شود.
+
+## برنامهٔ رفع پیشنهادی (سه موج کوچک)
+
+- **موج رفع ۷-الف (شکنندهٔ ارائه):** یافته‌های ۱ (نُه سقف zod) + 18 (دریفت آینه سن + seed) + کـ خاتمهٔ دنبال‌رو — @1.29.1 با تست پین پاریتی اسکیما↔نردبان.
+- **موج رفع ۷-ب (امن):** یافته‌های 2، 3، 10، 12، 19 + سقف zod PATCH رویداد — گارد نقش/scope و escape.
+- **موج رفع ۷-ج (درست/زیربار/ops):** یافته‌های 4، 5، 7، 8، 9، 11، 14، 15، 20 + کم‌های تراکنشی — بعد از ارائه.
+
+## خوانده نشد (شفاف)
+
+registry/stages/protocol/stimuli/evidence/quality/page/glossary و بدنهٔ ~۲۰۰۰ سطر نخست games/service.ts (packages/missions/links/attempts)؛ بدنهٔ جدول‌های نرم وکسلر و قواعد محتوایی infer/rules/signals؛ exercise-bank focus.ts/activities-page.ts/pure.ts؛ بدنهٔ referral-page خارج از الگوی تزریق؛ cloud-setup بدنه؛ tutorial گام‌به‌گام؛ scoring.js بدنه؛ cp-link/cp-sync درونیات؛ tail گردش‌کارهای CI؛ بدنهٔ build-installer-runtime.mjs؛ ~۲۰ نمای فرانت خارج از چهار نمای کامل (grep سطحی شد).
