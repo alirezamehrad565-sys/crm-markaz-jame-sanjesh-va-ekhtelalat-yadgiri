@@ -28,3 +28,10 @@ jobs:
       - run: echo "ubuntu-22.04 OK — runner=${RUNNER_NAME} image=${ImageOS}-${ImageVersion}"
         env:
           RUNNER_NAME: ${{ runner.name }}
+  selfhost:
+    name: پراب رانر خودمیزبان (ci-selfhost)
+    runs-on: [self-hosted, ci-selfhost]
+    steps:
+      - run: echo "self-hosted OK — runner=${RUNNER_NAME} os=${RUNNER_OS} arch=${RUNNER_ARCH} node=$(node --version)"
+        env:
+          RUNNER_NAME: ${{ runner.name }}
