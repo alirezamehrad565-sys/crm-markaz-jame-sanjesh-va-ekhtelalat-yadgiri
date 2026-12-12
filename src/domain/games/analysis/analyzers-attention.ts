@@ -161,8 +161,9 @@ export const vigilanceAnalyzer: Analyzer = (ctx) => {
     }
     if (com !== null && nogo !== null && nogo > 0) {
       lines.push(`پاس به چراغ فریب: ${U_COUNT(com)} از ${U_COUNT(nogo)}`);
-      /* d′ کشف سیگنال — توصیفی؛ تصحیح لگ-خطی؛ رد صحیح = فریب‌های که پرهیز شدند */
-      const dp = dPrimeOf(hits ?? 0, om ?? 0, com, Math.max(0, nogo - com));
+      /* d′ کشف سیگنال — توصیفی؛ تصحیح لگ-خطی؛ رد صحیح = فریب‌های که پرهیز شدند؛
+         موج ۱.۲۹.۱ — گارد: بدون hits/omissions واقعی d′ بی‌معناست و ساخته نمی‌شود (هم‌الگوی سایر گاردها) */
+      const dp = (hits === null || om === null) ? null : dPrimeOf(hits, om, com, Math.max(0, nogo - com));
       if (dp !== null) lines.push(`قدرت تفکیک هدف از فریب (d′): ${faNum(dp)}`);
     }
   }

@@ -52,6 +52,17 @@ const ExpectedUpdatedAtSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/, 'مقدار updated_at باید به قالب YYYY-MM-DD HH:MM:SS باشد');
 
+// گارد حذف فینانس — بدنهٔ DELETE اختیاری است: بدون بدنه رفتار قدیمی (بدون گارد)، با updated_at گارد CAS
+const DeleteGuardSchema = z.object({
+  updated_at: ExpectedUpdatedAtSchema.optional()
+});
+
+async function optionalDeleteBody(c: { req: { json: <T = unknown>() => Promise<T> } }): Promise<{ updated_at?: string } | undefined> {
+  const raw = await c.req.json<unknown>().catch(() => undefined);
+  if (raw === undefined) return undefined;
+  return DeleteGuardSchema.parse(raw);
+}
+
 const FinanceAmountSchema = z
   .number({ error: (iss) => (iss.input === undefined ? 'مبلغ الزامی است' : 'مبلغ باید عدد باشد') })
   .int('مبلغ باید عدد صحیح باشد')
@@ -173,7 +184,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
   app.delete('/api/finance/budgets/:id', manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param('id'));
-    const result = await service.removeBudget(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeBudget(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
 
@@ -231,7 +243,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
   app.delete('/api/finance/invoices/:id', manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param('id'));
-    const result = await service.removeInvoice(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeInvoice(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
 
@@ -329,7 +342,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
   app.delete('/api/finance/donations/:id', manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param('id'));
-    const result = await service.removeDonation(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeDonation(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
 }

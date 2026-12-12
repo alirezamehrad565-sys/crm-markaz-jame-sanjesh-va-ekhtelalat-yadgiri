@@ -10,7 +10,8 @@ import {
   STUDENT1_ID,
   STUDENT2_ID,
   TAG_DISORDER_1,
-  TAG_GRADE_5
+  TAG_GRADE_5,
+  ALI_ID
 } from '../../test/harness';
 
 function dataOf<T>(res: { body: unknown }): T {
@@ -337,6 +338,8 @@ describe('پرونده رویداد (جایگزین ارزیابی)', () => {
     therapist = await asRole(A, 'therapist');
     const s = await createStudent(manager);
     studentId = s.id;
+    // درمانگرِ در محدوده: مالکیت پرونده به علی داده می‌شود تا assertStudentScope خواندن پیوست‌ها را باز کند
+    expect((await manager.patch(`/api/students/${studentId}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
     typeId = await simpleType();
   });
 

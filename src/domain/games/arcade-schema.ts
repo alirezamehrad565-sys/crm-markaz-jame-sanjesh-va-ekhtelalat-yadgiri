@@ -33,9 +33,10 @@ export const ArcadeResultMetricsSchema = z.object({
   nb_false_alarms: z.number().int().min(0).max(200),
   nb_accuracy: z.number().min(0).max(1),
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
+  // موج ۱.۲۹.۱ — سقف گام هم‌تراز نردبان کلاینت (trail.js: steps = labels.length؛ نقشه‌های mixed35@۱۱ و mixed40@۱۲)
   tr_wrong_taps: z.number().int().min(0).max(200),
   tr_long_pauses: z.number().int().min(0).max(200),
-  tr_steps_total: z.number().int().min(8).max(30),
+  tr_steps_total: z.number().int().min(8).max(40),
   // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: z.number().int().min(1).max(30),
   pb_hits: z.number().int().min(0).max(30),
@@ -65,24 +66,26 @@ export const ArcadeResultMetricsSchema = z.object({
   bm_moves: z.number().int().min(0).max(200),
   bm_pairs: z.number().int().min(2).max(12),
   bm_level: z.number().int().min(1).max(7),
-  fg_top_level: z.number().int().min(1).max(12),
-  fg_rounds_done: z.number().int().min(1).max(12),
+  // موج ۱.۲۹.۱ — سقف قورباغه هم‌تراز MAX_LEVEL=۱۴ کلاینت (frog-memory.js:41)
+  fg_top_level: z.number().int().min(1).max(14),
+  fg_rounds_done: z.number().int().min(1).max(14),
   fg_wrong_taps: z.number().int().min(0).max(100),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
-  cb_correct: z.number().int().min(0).max(9),
-  cb_rounds: z.number().int().min(1).max(9),
+  // موج ۱.۲۹.۱ — همهٔ سقف‌های شمارش مکعب‌ها هم‌تراز LEVELS_TOTAL=۱۱ کلاینت (counting-boxes.js:19)
+  cb_correct: z.number().int().min(0).max(11),
+  cb_rounds: z.number().int().min(1).max(11),
   cb_blocks: z.number().int().min(0).max(200),
-  cb_level: z.number().int().min(1).max(9),
-  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  cb_level: z.number().int().min(1).max(11),
+  // سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه تا ۱۱ دور (سقف نردبان کلاینت، نه «حداکثر ۶ دور» کهنه) با شکل پیلود کلاینت
   // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
   // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
   cb_detail: z.array(z.object({
-    l: z.number().int().min(1).max(9),
+    l: z.number().int().min(1).max(11),
     u: z.number().int().min(0).max(99),
     a: z.number().int().min(0).max(99),
     ok: z.boolean(),
     rt: z.number().int().min(0).max(600000)
-  })).max(9),
+  })).max(11),
   // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
   srt_rounds: z.array(z.object({
     median_ms: z.number().int().min(80).max(3000).nullable(),
@@ -256,7 +259,7 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستاره ۰ تا ۳ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام؛
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۴۰ گام؛
        موج ۱.۲۸.۱۷ — پین سنی همهٔ پله‌ها + نقشهٔ ۳۵ و ۴۰ گامی (۱ تا ۱۱) */
     levelMax: 11, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۱۱ باشد', keys: TrailCompletedMetricKeys
   },
@@ -317,6 +320,9 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
 // برای هر بازی فهرست «حذف‌ها» عیناً از شاخه‌های destructuring پیشین استخراج شده (استخراج مکانیکی، نه دستی).
 // الگوی آبشاری همان گذشته است: هر شاخه فقط کلیدهای شناخته‌شده در زمان نوشتنِ همان شاخه را حذف می‌کند —
 // کلیدهای افزوده موج‌های بعدی در شاخه‌های قدیمی‌تر باقی می‌مانند (رفتار پین‌شده؛ اثبات: هارنس پاریتی).
+// موج ۱.۲۹.۱ — کلیدهای درون‌جلسهٔ تازهٔ موج تحلیل (srt_rounds/vg_rounds/st_detail/rs_detail) به حذفِ
+// بازی‌های دیگر افزوده شد — هم‌شکل کلیدهای هم‌خانوادهٔ خودشان (srt_* و vg_* همه به‌جز مالک؛
+// st_* و rs_* از بازی بعدیِ مالک به بعد) تا metrics_json پارشیال فربه نشود؛ رفتار آبشاری پین‌شده حفظ است.
 const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
   'alertness-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
@@ -324,122 +330,122 @@ const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits',
     'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate',
-    'sd_detail', 'sd_level'
+    'vg_rounds', 'sd_detail', 'sd_level'
   ],
   'pursuit-rotor-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses',
+    'srt_omission_rate', 'srt_rounds', 'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses',
     'nb_false_alarms', 'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total',
     'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate',
-    'sd_detail', 'sd_level'
+    'vg_rounds', 'sd_detail', 'sd_level'
   ],
   'spatial-nback-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'sd_detail',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars', 'sd_detail',
     'sd_level'
   ],
   'trail-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate',
-    'vg_omission_rate', 'sd_detail', 'sd_level'
+    'vg_omission_rate', 'vg_rounds', 'sd_detail', 'sd_level'
   ],
   'pinball-recall-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits',
-    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars',
+    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars',
     'sd_detail', 'sd_level'
   ],
   'train-of-thoughts-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'vg_hits',
-    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars',
+    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars',
     'sd_detail', 'sd_level'
   ],
   'vigilance-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'sd_detail', 'sd_level'
   ],
   'schulte-table-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'bm_moves', 'bm_pairs',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'bm_moves', 'bm_pairs',
     'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
     'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
-    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'rs_wrong_taps', 'sd_detail',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'rs_wrong_taps', 'rs_detail', 'sd_detail',
     'sd_level'
   ],
   'rotating-schulte-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'bm_moves', 'bm_pairs',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'bm_moves', 'bm_pairs',
     'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
     'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
-    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'st_wrong_taps', 'sd_detail',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'st_wrong_taps', 'st_detail', 'sd_detail',
     'sd_level'
   ],
   'baby-animal-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'st_wrong_taps',
+    'st_detail', 'rs_wrong_taps', 'rs_detail', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
     'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
     'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
   ],
   'frog-memory-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'st_wrong_taps',
+    'st_detail', 'rs_wrong_taps', 'rs_detail', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
     'ft_rounds', 'ft_level', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
     'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
   ],
   'counting-boxes-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'st_wrong_taps',
+    'st_detail', 'rs_wrong_taps', 'rs_detail', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
     'ft_rounds', 'ft_level', 'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'ps_trials',
     'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level',
     'ps_fastest_ms', 'c10_error_ms', 'c10_result_ms', 'c10_mode', 'sd_detail', 'sd_level'
@@ -447,13 +453,13 @@ const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
   'challenge-10-seconds-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'srt_omission_rate', 'srt_rounds', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
     'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
     'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
     'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
     'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'st_wrong_taps',
+    'st_detail', 'rs_wrong_taps', 'rs_detail', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
     'ft_rounds', 'ft_level', 'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'ps_trials',
     'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level',
     'ps_fastest_ms', 'cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'cb_detail', 'sd_detail', 'sd_level'

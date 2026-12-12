@@ -450,13 +450,15 @@ function runsTableOf(title, key, series) {
       el('td', {}, dur),
       el('td', {}, state));
   });
-  return el('table', { class: 'gmk-pr-game__table', 'aria-label': `${title} — اجراهای اخیر` },
-    el('thead', {}, el('tr', {},
-      el('th', { scope: 'col' }, 'تاریخ'),
-      el('th', { scope: 'col' }, 'مقدار اصلی'),
-      el('th', { scope: 'col' }, 'مدت'),
-      el('th', { scope: 'col' }, 'وضعیت'))),
-    el('tbody', {}, ...rows));
+  /* جدول در wrapper با overflow-x:auto (الگوی .table-wrap components.css) تا در موبایل صفحه را نشکند */
+  return el('div', { class: 'table-wrap' },
+    el('table', { class: 'gmk-pr-game__table', 'aria-label': `${title} — اجراهای اخیر` },
+      el('thead', {}, el('tr', {},
+        el('th', { scope: 'col' }, 'تاریخ'),
+        el('th', { scope: 'col' }, 'مقدار اصلی'),
+        el('th', { scope: 'col' }, 'مدت'),
+        el('th', { scope: 'col' }, 'وضعیت'))),
+      el('tbody', {}, ...rows)));
 }
 
 /* قاب «پیشنهاد برای جلسه بعد» — §۵ سند طراحی؛ نقاش بلوک fetch نمی‌کند */

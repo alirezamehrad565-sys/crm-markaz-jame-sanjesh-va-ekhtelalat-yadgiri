@@ -84,7 +84,7 @@ import {
   REFERRAL_FAMILY_LEVELS,
 } from './constants';
 import { isValidIranianNationalId, normalizeNationalId } from './national-id';
-import { isOnGrid, tehranTodayYmd } from './time';
+import { isOnGrid, isRealGregorianYmd, tehranTodayYmd } from './time';
 
 const UUID_LOOSE_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 export const UuidSchema = z.string().regex(UUID_LOOSE_RE, 'شناسه معتبر نیست');
@@ -118,7 +118,8 @@ export const AttendanceStatusSchema = z.enum([
 
 export const TehranYmdSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید به قالب YYYY-MM-DD باشد');
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید به قالب YYYY-MM-DD باشد')
+  .refine(isRealGregorianYmd, 'تاریخ واردشده در تقویم میلادی وجود ندارد — روز و ماه باید معتبر باشند');
 
 export const AppointmentStudentRefSchema = z.object({
   student_id: UuidSchema,

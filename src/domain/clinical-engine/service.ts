@@ -837,16 +837,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
 
     switch (input.action) {
       case 'confirm':
-        {
-          const activeRow = await db.queryOne<{ n: number }>(
-            `SELECT COUNT(*) AS n FROM intervention_paths
-              WHERE student_id = ? AND status = 'active' AND deleted_at IS NULL AND id != ?`,
-            [row.student_id, pathId]
-          );
-          if ((activeRow?.n ?? 0) >= MAX_ACTIVE_PATHS) {
-            throw new ConflictError(`حداکثر ${MAX_ACTIVE_PATHS} مسیر فعال هم‌زمان مجاز است — یکی را ببندید`);
-          }
-        }
         newStatus = 'active';
         if (input.exerciseIds) {
           const ids = await sanitizePathwayExerciseIds(input.exerciseIds);
@@ -886,21 +876,48 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       changes.reassess_at = { from: row.reassess_at ?? null, to: reassessAt };
     }
 
-    await db.transaction(async (tx) => {
-      await tx.execute(
+    // یافتهٔ دور ۷ — گارد رقابتی اتمیک، الگوی runGuardedUpdate فینانس: شرط وضعیت
+    // (AND status IN ('suggested','reviewed')) و شرط سقف مسیر فعال هر دو داخل همان UPDATE مشروط
+    // می‌نشینند و meta.changes از همان دستهٔ اتمیک db.batch خوانده می‌شود — صفر بودنش یعنی وضعیت یا
+    // سقف بین خواندن و نوشتن دست‌خورده و باید ۴۰۹ برگردد، نه موفقِ جعلی. رخداد audit هم در همان دسته است.
+    const capClause = newStatus === 'active'
+      ? ` AND (SELECT COUNT(*) FROM intervention_paths
+               WHERE student_id = ? AND status = 'active' AND deleted_at IS NULL AND id != ?) < ?`
+      : '';
+    const capParams: unknown[] = newStatus === 'active' ? [row.student_id, pathId, MAX_ACTIVE_PATHS] : [];
+    const stmts: ReturnType<DbClient['prepare']>[] = [
+      db.prepare(
         `UPDATE intervention_paths
             SET status = ?, target_key = ?, decision = ?, steps = ?, exercise_ids = ?, reassess_at = ?, updated_at = ?
-          WHERE id = ?`,
-        [newStatus, targetKey, JSON.stringify(decision), row.steps, JSON.stringify(exerciseIds), reassessAt, iso(), pathId]
-      );
-      await audit.logInTransaction(tx, {
-        actorId: actor.staffId,
-        action: 'clinical_path.decision',
-        resourceType: 'intervention_path',
-        resourceId: pathId,
-        changes
-      });
+          WHERE id = ? AND status IN ('suggested', 'reviewed')${capClause}`,
+        [newStatus, targetKey, JSON.stringify(decision), row.steps, JSON.stringify(exerciseIds), reassessAt, iso(), pathId, ...capParams]
+      )
+    ];
+    const collector = {
+      execute: (sql: string, params: unknown[] = []) => {
+        stmts.push(db.prepare(sql, params));
+        return Promise.resolve({ success: true, meta: {} });
+      }
+    } as unknown as DbClient;
+    await audit.logInTransaction(collector, {
+      actorId: actor.staffId,
+      action: 'clinical_path.decision',
+      resourceType: 'intervention_path',
+      resourceId: pathId,
+      changes
     });
+    const batchResults = await db.batch(stmts);
+    const decisionChanges = Number((batchResults[0]?.meta as { changes?: unknown } | undefined)?.changes ?? 0);
+    if (decisionChanges === 0) {
+      const fresh = await db.queryOne<{ status: string }>(`SELECT status FROM intervention_paths WHERE id = ?`, [pathId]);
+      const freshStatus = (fresh?.status ?? status) as InterventionPathStatus;
+      const statusOpen = freshStatus === 'suggested' || freshStatus === 'reviewed';
+      throw new ConflictError(
+        statusOpen
+          ? `حداکثر ${MAX_ACTIVE_PATHS} مسیر فعال هم‌زمان مجاز است — یکی را ببندید`
+          : `این مسیر در وضعیت «${INTERVENTION_PATH_STATUS_LABELS[freshStatus] ?? freshStatus}» است و تصمیم جدید نمی‌پذیرد`
+      );
+    }
 
     log.info('path decision', { pathId, action: input.action, status: newStatus });
     const decidedRow = await loadPathRow(pathId);
@@ -1092,6 +1109,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === 'closed') {
+      throw new ConflictError('مسیر بسته‌شده ویرایش جلسه نمی‌پذیرد');
+    }
     const session = await db.queryOne<PathSessionRow>(
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
@@ -1145,6 +1165,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === 'closed') {
+      throw new ConflictError('مسیر بسته‌شده حذف جلسه نمی‌پذیرد');
+    }
     const session = await db.queryOne<PathSessionRow>(
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
@@ -1319,6 +1342,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === 'closed') {
+      throw new ConflictError('مسیر بسته‌شده ویرایش پراپ نمی‌پذیرد');
+    }
     const probe = await db.queryOne<PathProbeRow>(
       `SELECT * FROM pathway_probes WHERE id = ? AND pathway_id = ?`,
       [probeId, pathId]
@@ -1499,9 +1525,14 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       `SELECT pathway_id, MAX(done_at) AS last_done, COUNT(*) AS n FROM pathway_sessions
         WHERE status = 'done' AND done_at IS NOT NULL GROUP BY pathway_id`
     )).map((r): ValidationSessionAgg => ({ pathwayId: r.pathway_id, lastDoneAt: r.last_done, doneCount: r.n }));
-    const probeRows = await db.query<{ pathway_id: string; metric: string; value: number; taken_at: string }>(
-      `SELECT pathway_id, metric, value, taken_at FROM pathway_probes ORDER BY taken_at ASC, created_at ASC`
-    );
+    // یافتهٔ دور ۷ — خواندن کل pathway_probes برای کل مرکز بی‌سقف بود؛ سقف سخت ۵۰۰۰ پراپ آخر
+    // (جدیدترین‌ها، سپس بازچینش صعودی برای حفظ ترتیب سری‌ها). سری‌های خیلی قدیمی‌تر از محاسبهٔ
+    // slope/verdict داشبورد خارج می‌شوند ولی داشبورد دیگر با چند هزار پراپ فول‌اسکن نمی‌کند؛
+    // خروجی قرارداد getValidationKpis دست‌نخورده است.
+    const probeRows = (await db.query<{ pathway_id: string; metric: string; value: number; taken_at: string }>(
+      `SELECT pathway_id, metric, value, taken_at FROM pathway_probes
+        ORDER BY taken_at DESC, created_at DESC LIMIT 5000`
+    )).reverse();
     const probeGroups = new Map<string, ValidationProbeAgg>();
     for (const r of probeRows) {
       const g = probeGroups.get(`${r.pathway_id}\u0000${r.metric}`);
@@ -1534,8 +1565,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   }
 
   async function createCaseAudit(input: CaseAuditCreateInput, actor: AuthContext): Promise<CaseAuditRecord> {
-    if (actor.role !== 'manager') {
-      throw new ForbiddenError('ثبت حسابرسی موردی فقط توسط مدیر مجاز است');
+    if (actor.role !== 'manager' && actor.role !== 'secretary') {
+      throw new ForbiddenError('ثبت حسابرسی موردی فقط توسط مدیر یا منشی مجاز است');
     }
     const student = await loadStudent(input.studentId);
     const id = crypto.randomUUID();

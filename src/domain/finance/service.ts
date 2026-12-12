@@ -426,21 +426,24 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return rowToBudget(await getBudgetRow(id));
     },
 
-    async removeBudget(id, actor) {
+    async removeBudget(id, actor, expectedUpdatedAt?) {
       assertManager(actor);
       const existing = await getBudgetRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_budgets SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      // گارد حذف (فینانس) — همان CAS روی updated_at که PATCH دارد؛ بدون مقدار، رفتار قدیمی حفظ می‌شود
+      await runGuardedUpdate({
+        id,
+        resource: 'بودجه',
+        freshSql: `SELECT id FROM finance_budgets WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_budgets SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.budget.delete',
           resourceType: 'finance_budget',
           resourceId: id,
           changes: { title: { from: existing.title, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info('finance.budget.deleted', { id });
       return { id };
@@ -555,21 +558,24 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return rowToInvoice(await getInvoiceRow(id), attMap.get(id) ?? null);
     },
 
-    async removeInvoice(id, actor) {
+    async removeInvoice(id, actor, expectedUpdatedAt?) {
       assertManager(actor);
       const existing = await getInvoiceRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_invoices SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      // گارد حذف (فینانس) — همان CAS روی updated_at که PATCH دارد؛ بدون مقدار، رفتار قدیمی حفظ می‌شود
+      await runGuardedUpdate({
+        id,
+        resource: 'فاکتور',
+        freshSql: `SELECT id FROM finance_invoices WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_invoices SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.invoice.delete',
           resourceType: 'finance_invoice',
           resourceId: id,
           changes: { title: { from: existing.title, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info('finance.invoice.deleted', { id });
       return { id };
@@ -783,21 +789,24 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return rowToDonation(await getDonationRow(id));
     },
 
-    async removeDonation(id, actor) {
+    async removeDonation(id, actor, expectedUpdatedAt?) {
       assertManager(actor);
       const existing = await getDonationRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_donations SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      // گارد حذف (فینانس) — همان CAS روی updated_at که PATCH دارد؛ بدون مقدار، رفتار قدیمی حفظ می‌شود
+      await runGuardedUpdate({
+        id,
+        resource: 'کمک مالی',
+        freshSql: `SELECT id FROM finance_donations WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_donations SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.donation.delete',
           resourceType: 'finance_donation',
           resourceId: id,
           changes: { donor_name: { from: existing.donor_name, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info('finance.donation.deleted', { id });
       return { id };

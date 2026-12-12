@@ -23069,7 +23069,7 @@ var AttendanceStatusSchema = external_exports.enum([
   ATTENDANCE_STATUS.ABSENT,
   ATTENDANCE_STATUS.CANCELLED
 ]);
-var TehranYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
+var TehranYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F").refine(isRealGregorianYmd, "\u062A\u0627\u0631\u06CC\u062E \u0648\u0627\u0631\u062F\u0634\u062F\u0647 \u062F\u0631 \u062A\u0642\u0648\u06CC\u0645 \u0645\u06CC\u0644\u0627\u062F\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F \u2014 \u0631\u0648\u0632 \u0648 \u0645\u0627\u0647 \u0628\u0627\u06CC\u062F \u0645\u0639\u062A\u0628\u0631 \u0628\u0627\u0634\u0646\u062F");
 var AppointmentStudentRefSchema = external_exports.object({
   student_id: UuidSchema,
   facet_id: external_exports.string().min(1).max(64).optional()
@@ -30401,6 +30401,8 @@ function registerRoutes3(app, service) {
     return c.json({ data: student }, 200);
   });
   app.get("/api/students/:id/appointments", async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     const items = await service.listStudentAppointments(c.req.param("id"), {
       from: c.req.query("from") || void 0,
       to: c.req.query("to") || void 0,
@@ -30409,6 +30411,8 @@ function registerRoutes3(app, service) {
     return c.json({ data: items }, 200);
   });
   app.get("/api/students/:id/education-history", async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     const items = await service.listEducationHistory(c.req.param("id"));
     return c.json({ data: items }, 200);
   });
@@ -30428,6 +30432,8 @@ function registerRoutes3(app, service) {
     return c.body(null, 204);
   });
   app.get("/api/students/:id/teachers", async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     const items = await service.listStudentTeachers(c.req.param("id"));
     return c.json({ data: items }, 200);
   });
@@ -32576,20 +32582,18 @@ function createWaitlistService(deps) {
       const group = input2.children.length > 1 ? crypto.randomUUID() : null;
       const created = [];
       for (const child of input2.children) {
-        const dup = await db.queryOne(
-          `SELECT id FROM waitlist_referrals
-            WHERE first_name = ? AND referrer_phone = ? AND academic_year = ?
-              AND status != 'rejected' AND deleted_at IS NULL`,
-          [child.first_name, input2.referrer_phone, academicYear]
-        );
-        if (dup) {
-          throw new ConflictError("\u0627\u06CC\u0646 \u06A9\u0648\u062F\u06A9 \u0642\u0628\u0644\u0627\u064B \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0628\u0627 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F");
-        }
-      }
-      for (const child of input2.children) {
         const id = crypto.randomUUID();
         const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
         await db.transaction(async (tx) => {
+          const dup = await tx.queryOne(
+            `SELECT id FROM waitlist_referrals
+              WHERE first_name = ? AND referrer_phone = ? AND academic_year = ?
+                AND status != 'rejected' AND deleted_at IS NULL`,
+            [child.first_name, input2.referrer_phone, academicYear]
+          );
+          if (dup) {
+            throw new ConflictError("\u0627\u06CC\u0646 \u06A9\u0648\u062F\u06A9 \u0642\u0628\u0644\u0627\u064B \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0628\u0627 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F");
+          }
           await tx.execute(
             `INSERT INTO waitlist_referrals
                (id, ref_role, referrer_name, referrer_phone, first_name, birth_date, guardian_phone, school_text, grade_text,
@@ -32669,35 +32673,44 @@ function createWaitlistService(deps) {
       if (referral.status !== "new") {
         throw new ConflictError("\u0627\u06CC\u0646 \u0645\u0639\u0631\u0641\u06CC \u0642\u0628\u0644\u0627\u064B \u0628\u0631\u0631\u0633\u06CC \u0634\u062F\u0647 \u0627\u0633\u062A");
       }
-      const entry = await service.create(
-        {
-          firstName: referral.firstName,
-          lastName: "",
-          phone: referral.guardianPhone || referral.referrerPhone,
-          source: referral.refRole === "teacher" ? "teacher" : "self",
-          serviceType: referral.concernCategory ? REFERRAL_CATEGORY_LABELS[referral.concernCategory] ?? void 0 : void 0,
-          priority: "normal",
-          note: appendNote(
-            null,
-            "\u0645\u0639\u0631\u0641\u06CC \u0622\u0646\u0644\u0627\u06CC\u0646",
-            [
-              referral.schoolText ? `\u0645\u062F\u0631\u0633\u0647: ${referral.schoolText}` : null,
-              referral.gradeText ? `\u067E\u0627\u06CC\u0647: ${referral.gradeText}` : null,
-              referral.classText ? `\u06A9\u0644\u0627\u0633: ${referral.classText}` : null,
-              referral.concernText ? `\u062F\u063A\u062F\u063A\u0647: ${referral.concernText.slice(0, 200)}` : null,
-              `\u0645\u0639\u0631\u0641: ${referral.referrerName} (${referral.refRole === "teacher" ? "\u0645\u0639\u0644\u0645" : "\u062E\u0627\u0646\u0648\u0627\u062F\u0647"})`
-            ].filter(Boolean).join(" \xB7 ")
-          ),
-          studentId: void 0
-        },
-        actor
+      const claim2 = await db.execute(
+        `UPDATE waitlist_referrals SET status = 'accepted', updated_at = ? WHERE id = ? AND status = 'new'`,
+        [(/* @__PURE__ */ new Date()).toISOString(), referral.id]
       );
+      if (Number(claim2.meta?.changes ?? 0) === 0) {
+        throw new ConflictError("\u0627\u06CC\u0646 \u0645\u0639\u0631\u0641\u06CC \u0642\u0628\u0644\u0627\u064B \u0628\u0631\u0631\u0633\u06CC \u0634\u062F\u0647 \u0627\u0633\u062A");
+      }
+      let entry;
       try {
+        const created = await service.create(
+          {
+            firstName: referral.firstName,
+            lastName: "",
+            phone: referral.guardianPhone || referral.referrerPhone,
+            source: referral.refRole === "teacher" ? "teacher" : "self",
+            serviceType: referral.concernCategory ? REFERRAL_CATEGORY_LABELS[referral.concernCategory] ?? void 0 : void 0,
+            priority: "normal",
+            note: appendNote(
+              null,
+              "\u0645\u0639\u0631\u0641\u06CC \u0622\u0646\u0644\u0627\u06CC\u0646",
+              [
+                referral.schoolText ? `\u0645\u062F\u0631\u0633\u0647: ${referral.schoolText}` : null,
+                referral.gradeText ? `\u067E\u0627\u06CC\u0647: ${referral.gradeText}` : null,
+                referral.classText ? `\u06A9\u0644\u0627\u0633: ${referral.classText}` : null,
+                referral.concernText ? `\u062F\u063A\u062F\u063A\u0647: ${referral.concernText.slice(0, 200)}` : null,
+                `\u0645\u0639\u0631\u0641: ${referral.referrerName} (${referral.refRole === "teacher" ? "\u0645\u0639\u0644\u0645" : "\u062E\u0627\u0646\u0648\u0627\u062F\u0647"})`
+              ].filter(Boolean).join(" \xB7 ")
+            ),
+            studentId: void 0
+          },
+          actor
+        );
+        entry = created;
         await db.transaction(async (tx) => {
-          await tx.execute(`UPDATE waitlist SET referral_id = ? WHERE id = ?`, [referral.id, entry.id]);
+          await tx.execute(`UPDATE waitlist SET referral_id = ? WHERE id = ?`, [referral.id, created.id]);
           await tx.execute(
-            `UPDATE waitlist_referrals SET status = 'accepted', waitlist_id = ?, updated_at = ? WHERE id = ?`,
-            [entry.id, (/* @__PURE__ */ new Date()).toISOString(), referral.id]
+            `UPDATE waitlist_referrals SET waitlist_id = ?, updated_at = ? WHERE id = ? AND status = 'accepted'`,
+            [created.id, (/* @__PURE__ */ new Date()).toISOString(), referral.id]
           );
           await audit.logInTransaction(tx, {
             actorId: actor.staffId,
@@ -32706,16 +32719,20 @@ function createWaitlistService(deps) {
             resourceId: referral.id,
             changes: {
               status: { from: "new", to: "accepted" },
-              waitlist_id: { from: null, to: entry.id }
+              waitlist_id: { from: null, to: created.id }
             }
           });
         });
+        log.info("waitlist.referral.accepted", { referralId: referral.id, waitlistId: created.id });
+        return created;
       } catch (err) {
-        await service.softDelete(entry.id, actor).catch(() => void 0);
+        await db.execute(
+          `UPDATE waitlist_referrals SET status = 'new', updated_at = ? WHERE id = ? AND waitlist_id IS NULL`,
+          [(/* @__PURE__ */ new Date()).toISOString(), referral.id]
+        ).catch(() => void 0);
+        if (entry) await service.softDelete(entry.id, actor).catch(() => void 0);
         throw err;
       }
-      log.info("waitlist.referral.accepted", { referralId: referral.id, waitlistId: entry.id });
-      return entry;
     },
     async rejectReferral(id, reason, actor) {
       const referral = await loadReferral(id);
@@ -33448,7 +33465,7 @@ function renderReferralPage(opts = {}) {
 <body>
 <div class="bar"><div class="bar__fill" id="bar"></div></div>
 <div class="app" id="app"></div>
-<script>window.__REFERRAL_TOKEN__=${JSON.stringify(token)};</script>
+<script>window.__REFERRAL_TOKEN__=${JSON.stringify(token).replace(/</g, "\\u003c")};</script>
 <script>${PAGE_SCRIPT}</script>
 </body>
 </html>`;
@@ -33691,6 +33708,11 @@ function referralRateGuard(ip, chatKey) {
   if (referralHits.size > 5e3) {
     for (const [key, val] of referralHits) {
       if (val.resetAt < nowMs) referralHits.delete(key);
+    }
+    const overflow = referralHits.size - 5e3;
+    if (overflow > 0) {
+      const oldest = [...referralHits.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt).slice(0, overflow);
+      for (const [key] of oldest) referralHits.delete(key);
     }
   }
 }
@@ -36495,6 +36517,15 @@ function createExerciseBankService(deps) {
     return { bytes: base64ToBytes(b64), mime, filename, size: estimateBase64Bytes(b64) };
   }
   __name(validateFile, "validateFile");
+  async function deleteStorageQuietly(key) {
+    await storage.delete(key).catch((err) => {
+      log.warn("exercise.storage.delete.failed", {
+        key,
+        error: err instanceof Error ? err.message : String(err)
+      });
+    });
+  }
+  __name(deleteStorageQuietly, "deleteStorageQuietly");
   function validatePreparedBytes(file2) {
     const verdict = validateExerciseFileBytes({ filename: file2.filename, mimeType: file2.mimeType, size: file2.size }, storage.maxObjectBytes);
     if (!verdict.ok) throw new ValidationError(verdict.reason);
@@ -36863,6 +36894,9 @@ function createExerciseBankService(deps) {
             storage: { from: null, to: storage.name }
           }
         });
+      }).catch(async (err) => {
+        if (fileMeta) await deleteStorageQuietly(`exercise/${id}`);
+        throw err;
       });
       log.info("exercise.created", { id, hasFile: Boolean(fileMeta) });
       const created = await this.getById(id);
@@ -37027,6 +37061,9 @@ function createExerciseBankService(deps) {
             sizeBytes: { from: row.file_size, to: prepared.size }
           }
         });
+      }).catch(async (err) => {
+        await deleteStorageQuietly(key);
+        throw err;
       });
       log.info("exercise.file.replaced", { id, size: prepared.size });
       const updated = await this.getById(id);
@@ -37837,6 +37874,9 @@ function createExerciseBankService(deps) {
             sizeBytes: { from: null, to: prepared.size }
           }
         });
+      }).catch(async (err) => {
+        await deleteStorageQuietly(key);
+        throw err;
       });
       log.info("exercise.submitted", { id, assignmentId: input2.assignmentId, size: prepared.size });
       const records = await this.listSubmissions({ assignmentId: input2.assignmentId, limit: 50 });
@@ -37888,12 +37928,14 @@ function createExerciseBankService(deps) {
         }
       }));
     },
-    async getSubmissionFile(submissionId) {
+    async getSubmissionFile(submissionId, actor) {
       const row = await db.queryOne(
-        `SELECT file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
+        `SELECT student_id, file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
         [submissionId]
       );
-      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
+      if (!row) return null;
+      await assertStudentScope(db, actor, row.student_id);
+      return fileFromStorage(row.file_key, row.file_name, row.file_mime);
     }
   };
 }
@@ -38159,8 +38201,9 @@ function registerExerciseBankRoutes(app, service) {
     });
     return c.json({ data: items }, 200);
   });
-  app.get("/api/exercises/submissions/:id/file", async (c) => {
-    const file2 = await service.getSubmissionFile(UuidSchema.parse(c.req.param("id")));
+  app.get("/api/exercises/submissions/:id/file", requireRole("manager", "therapist", "secretary"), async (c) => {
+    const actor = getAuthContext(c);
+    const file2 = await service.getSubmissionFile(UuidSchema.parse(c.req.param("id")), actor);
     if (!file2) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u0628\u0627\u0632\u06AF\u0634\u062A\u06CC");
     return new Response(file2.bytes, {
       status: 200,
@@ -38278,7 +38321,7 @@ function registerExerciseBankRoutes(app, service) {
     );
     return c.json({ data: updated }, 200);
   });
-  app.get("/api/exercises/:id/file", async (c) => {
+  app.get("/api/exercises/:id/file", requireRole("manager", "therapist", "secretary"), async (c) => {
     const file2 = await service.getFile(c.req.param("id"));
     if (!file2) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u062A\u0645\u0631\u06CC\u0646");
     return new Response(file2.bytes, {
@@ -38333,7 +38376,7 @@ function registerExerciseBankRoutes(app, service) {
     const updated = await service.completeChunkedUpload(id, fileId, actor);
     return c.json({ data: updated }, 200);
   });
-  app.get("/api/exercises/:id/files/:fileId", async (c) => {
+  app.get("/api/exercises/:id/files/:fileId", requireRole("manager", "therapist", "secretary"), async (c) => {
     const id = UuidSchema.parse(c.req.param("id"));
     const fileId = UuidSchema.parse(c.req.param("fileId"));
     const file2 = await service.getAttachmentFile(id, fileId);
@@ -39058,6 +39101,10 @@ var CaseEventTypeInputSchema = external_exports.object({
   toolNorm: external_exports.string().max(TYPE_DESCRIPTION_MAX).nullish()
 });
 var CaseEventTypeUpdateSchema = CaseEventTypeInputSchema.partial();
+var CaseEventPatchSchema = external_exports.object({
+  values: external_exports.record(external_exports.string(), external_exports.union([external_exports.string(), external_exports.number(), external_exports.null()])).optional(),
+  summary: external_exports.string().max(EVENT_SUMMARY_MAX, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A").optional()
+});
 var SurveyCreateSchema = external_exports.object({
   student_ids: external_exports.array(external_exports.string().min(1).max(64)).min(1, "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F").max(200, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631"),
   therapist_id: external_exports.string().min(1).max(64).nullish(),
@@ -43405,13 +43452,16 @@ function createCaseEventsService(deps) {
       const baseSummary = buildSummary(payload, analysis);
       const summary = analysis.survey ? analysis.maxScore === 0 ? surveyStructuredSummaryFa(analysis.survey) : [baseSummary, surveyStructuredSummaryFa(analysis.survey)].filter(Boolean).join(" \u2014 ") : baseSummary;
       const sourceTag = input2.viaWeb ? `web:${now().toISOString()}` : input2.sourceChatId ?? "unknown";
-      await db.execute(
+      const fillRes = await db.execute(
         `UPDATE case_events
             SET status = 'completed', payload = ?, analysis = ?, summary = ?,
                 filled_by_chat_id = ?, updated_at = ?
-          WHERE id = ?`,
+          WHERE id = ? AND status = 'pending_family'`,
         [JSON.stringify(payload), JSON.stringify(analysis), summary, sourceTag, now().toISOString(), id]
       );
+      if (Number(fillRes.meta?.changes ?? 0) === 0) {
+        throw new ConflictError("\u0627\u06CC\u0646 \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0642\u0628\u0644\u0627\u064B \u067E\u0627\u0633\u062E \u06AF\u0631\u0641\u062A\u0647 \u0627\u0633\u062A");
+      }
       await audit.log({
         actorId: actor.staffId,
         action: "case_event.family_filled",
@@ -43558,7 +43608,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.29.0";
+var APP_VERSION = "1.29.1";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -48912,7 +48962,7 @@ function registerCaseEventsRoutes(app, service) {
   });
   app.patch("/api/case-events/:id", requireRole("manager", "therapist"), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json();
+    const body = CaseEventPatchSchema.parse(await c.req.json());
     const item = await service.updateEvent(c.req.param("id"), { values: body.values, summary: body.summary }, actor);
     return c.json({ data: item }, 200);
   });
@@ -48941,11 +48991,19 @@ function registerCaseEventsRoutes(app, service) {
     );
     return c.json({ data: file2 }, 201);
   });
-  app.get("/api/case-events/:id/files", async (c) => {
+  app.get("/api/case-events/:id/files", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const event = await service.getEventById(c.req.param("id"));
+    if (!event) return c.json({ error: { code: "NOT_FOUND", message: "\u0631\u0648\u06CC\u062F\u0627\u062F \u06CC\u0627\u0641\u062A \u0646\u0634\u062F" } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, event.studentId);
     const items = await service.listEventFiles(c.req.param("id"));
     return c.json({ data: items }, 200);
   });
-  app.get("/api/case-events/:id/files/:fileId", async (c) => {
+  app.get("/api/case-events/:id/files/:fileId", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const event = await service.getEventById(c.req.param("id"));
+    if (!event) return c.json({ error: { code: "NOT_FOUND", message: "\u0631\u0648\u06CC\u062F\u0627\u062F \u06CC\u0627\u0641\u062A \u0646\u0634\u062F" } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, event.studentId);
     const file2 = await service.getEventFile(c.req.param("id"), c.req.param("fileId"));
     return new Response(file2.bytes, {
       status: 200,
@@ -49708,7 +49766,7 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
     }
     if (com !== null && nogo !== null && nogo > 0) {
       lines.push(`\u067E\u0627\u0633 \u0628\u0647 \u0686\u0631\u0627\u063A \u0641\u0631\u06CC\u0628: ${U_COUNT(com)} \u0627\u0632 ${U_COUNT(nogo)}`);
-      const dp = dPrimeOf(hits ?? 0, om ?? 0, com, Math.max(0, nogo - com));
+      const dp = hits === null || om === null ? null : dPrimeOf(hits, om, com, Math.max(0, nogo - com));
       if (dp !== null) lines.push(`\u0642\u062F\u0631\u062A \u062A\u0641\u06A9\u06CC\u06A9 \u0647\u062F\u0641 \u0627\u0632 \u0641\u0631\u06CC\u0628 (d\u2032): ${faNum6(dp)}`);
     }
   }
@@ -50130,7 +50188,7 @@ var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
   let watchHead = null;
   const correct = metricValues(ctx.metrics, "cb_correct");
   const phrase = trendPhraseFa(correct, U_COUNT);
-  if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase} \u0627\u0632 \u06F6`);
+  if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase}`);
   const sig = trendSignalOf(correct, "higher", TREND_EPS.count);
   if (sig) signals.push(sig);
   const levels = metricValues(ctx.metrics, "cb_level");
@@ -50581,6 +50639,10 @@ var RECO_CATALOG = [
 ];
 var CHILD_LAYOUT_MAX_AGE = 7;
 var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-dualTask-fa", "sd-reading-fa"]);
+var CHILD_LAYOUT_UNDER8_INSTEAD_OF = {
+  "sd-dualTask-fa": "sd-tapSeq-fa",
+  "sd-reading-fa": "sd-fluency-fa"
+};
 function isChildLayoutAge(ageYears2) {
   return Number.isInteger(ageYears2) && ageYears2 <= CHILD_LAYOUT_MAX_AGE;
 }
@@ -50590,7 +50652,8 @@ function ageFits(ages, ageYears2) {
   return ageYears2 >= ages.min && ageYears2 <= ages.max;
 }
 __name(ageFits, "ageFits");
-function catalogSubstituteOf(group, ageYears2, used) {
+function catalogSubstituteOf(group, ageYears2, used, insteadOf) {
+  if (insteadOf && !used.has(insteadOf)) return insteadOf;
   for (const pass of [true, false]) {
     for (const c of RECO_CATALOG) {
       if (c.group !== group || used.has(c.ref)) continue;
@@ -50621,7 +50684,7 @@ function ageFitRecipe(items, ageYears2) {
       out.push(item);
       continue;
     }
-    const sub = catalogSubstituteOf(entry.group, age, used);
+    const sub = catalogSubstituteOf(entry.group, age, used, isChildLayoutAge(age) ? CHILD_LAYOUT_UNDER8_INSTEAD_OF[item.ref] : void 0);
     if (sub) {
       used.add(sub);
       out.push({ ...item, ref: sub });
@@ -50770,8 +50833,9 @@ var METRIC_NORM = {
    * بازه‌ها مرجع نسبی درون‌گروهی‌اند، نه معیار بالینی — هم‌قرارداد بقیهٔ جدول. */
   tt_accuracy: { min: 0, max: 1, direction: "higher" },
   bm_moves: { min: 8, max: 60, direction: "lower" },
-  fg_top_level: { min: 1, max: 9, direction: "higher" },
-  cb_correct: { min: 0, max: 6, direction: "higher" },
+  /* موج ۱.۲۹.۱ — باند نرمال هم‌تراز نردبان: قورباغه تا MAX_LEVEL=۱۴ و مکعب‌ها تا LEVELS_TOTAL=۱۱ (فقط توصیفی) */
+  fg_top_level: { min: 1, max: 14, direction: "higher" },
+  cb_correct: { min: 0, max: 11, direction: "higher" },
   c10_error_ms: { min: 200, max: 1e4, direction: "lower" }
 };
 var WEAKNESS_THRESHOLD_01 = 0.5;
@@ -51292,6 +51356,11 @@ function closingReasonOf() {
   return "\u062E\u0627\u062A\u0645\u0647\u200C\u06A9\u0646\u0646\u062F\u0647 \u2014 \u062D\u0633 \u0645\u0648\u0641\u0642\u06CC\u062A \u0628\u0627 \u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0648\u062A\u0627\u0647 \u062F\u06CC\u062F\u0627\u0631\u06CC\u200C\u062D\u0631\u06A9\u062A\u06CC";
 }
 __name(closingReasonOf, "closingReasonOf");
+var SESSION_ENGINE_CLOSING_CANDIDATES = [
+  { ref: "pursuit-rotor-fa", group: "visualmotor", ages: RECO_CATALOG.find((e) => e.ref === "pursuit-rotor-fa")?.ages ?? null },
+  { ref: "sd-path-fa", group: "executive", ages: RECO_CATALOG.find((e) => e.ref === "sd-path-fa")?.ages ?? null },
+  { ref: "sd-tapSeq-fa", group: "visualmotor", ages: RECO_CATALOG.find((e) => e.ref === "sd-tapSeq-fa")?.ages ?? null }
+];
 function composeSession(input2) {
   const rows = (Array.isArray(input2.arcadeRows) ? input2.arcadeRows : []).filter((r) => r && typeof r.game_slug === "string");
   const focusKeys = (Array.isArray(input2.focusKeys) ? input2.focusKeys : []).filter((k) => typeof k === "string" && k !== "");
@@ -51339,12 +51408,7 @@ function composeSession(input2) {
     exclude.add(c.ref);
     usedMinutes += c.minutes;
   }
-  const closingCandidates = [
-    { ref: "pursuit-rotor-fa", group: "visualmotor", ages: { min: 5, max: 12 } },
-    { ref: "sd-path-fa", group: "executive", ages: null },
-    { ref: "sd-tapSeq-fa", group: "visualmotor", ages: null }
-  ];
-  for (const c of closingCandidates) {
+  for (const c of SESSION_ENGINE_CLOSING_CANDIDATES) {
     if (picked.some((p) => p.slot === "closing")) break;
     if (!ageFits2(c.ages, ageYears2)) continue;
     if (exclude.has(c.ref) || ctx.freshExcluded.has(c.ref)) continue;
@@ -57338,7 +57402,7 @@ function createGamesService(deps) {
   __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
   async function arcadeRowsOfChild(childId) {
     return db.query(
-      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      `SELECT * FROM (SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }
@@ -57827,9 +57891,10 @@ var ArcadeResultMetricsSchema = external_exports.object({
   nb_false_alarms: external_exports.number().int().min(0).max(200),
   nb_accuracy: external_exports.number().min(0).max(1),
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
+  // موج ۱.۲۹.۱ — سقف گام هم‌تراز نردبان کلاینت (trail.js: steps = labels.length؛ نقشه‌های mixed35@۱۱ و mixed40@۱۲)
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
-  tr_steps_total: external_exports.number().int().min(8).max(30),
+  tr_steps_total: external_exports.number().int().min(8).max(40),
   // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: external_exports.number().int().min(1).max(30),
   pb_hits: external_exports.number().int().min(0).max(30),
@@ -57859,24 +57924,26 @@ var ArcadeResultMetricsSchema = external_exports.object({
   bm_moves: external_exports.number().int().min(0).max(200),
   bm_pairs: external_exports.number().int().min(2).max(12),
   bm_level: external_exports.number().int().min(1).max(7),
-  fg_top_level: external_exports.number().int().min(1).max(12),
-  fg_rounds_done: external_exports.number().int().min(1).max(12),
+  // موج ۱.۲۹.۱ — سقف قورباغه هم‌تراز MAX_LEVEL=۱۴ کلاینت (frog-memory.js:41)
+  fg_top_level: external_exports.number().int().min(1).max(14),
+  fg_rounds_done: external_exports.number().int().min(1).max(14),
   fg_wrong_taps: external_exports.number().int().min(0).max(100),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
-  cb_correct: external_exports.number().int().min(0).max(9),
-  cb_rounds: external_exports.number().int().min(1).max(9),
+  // موج ۱.۲۹.۱ — همهٔ سقف‌های شمارش مکعب‌ها هم‌تراز LEVELS_TOTAL=۱۱ کلاینت (counting-boxes.js:19)
+  cb_correct: external_exports.number().int().min(0).max(11),
+  cb_rounds: external_exports.number().int().min(1).max(11),
   cb_blocks: external_exports.number().int().min(0).max(200),
-  cb_level: external_exports.number().int().min(1).max(9),
-  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  cb_level: external_exports.number().int().min(1).max(11),
+  // سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه تا ۱۱ دور (سقف نردبان کلاینت، نه «حداکثر ۶ دور» کهنه) با شکل پیلود کلاینت
   // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
   // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
   cb_detail: external_exports.array(external_exports.object({
-    l: external_exports.number().int().min(1).max(9),
+    l: external_exports.number().int().min(1).max(11),
     u: external_exports.number().int().min(0).max(99),
     a: external_exports.number().int().min(0).max(99),
     ok: external_exports.boolean(),
     rt: external_exports.number().int().min(0).max(6e5)
-  })).max(9),
+  })).max(11),
   // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
   srt_rounds: external_exports.array(external_exports.object({
     median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
@@ -58066,7 +58133,7 @@ var GAME_RESULT_RULES = [
     slug: "trail-fa",
     scoreMax: 3,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام؛
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۴۰ گام؛
        موج ۱.۲۸.۱۷ — پین سنی همهٔ پله‌ها + نقشهٔ ۳۵ و ۴۰ گامی (۱ تا ۱۱) */
     levelMax: 11,
     levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F1 \u0628\u0627\u0634\u062F",
@@ -58188,6 +58255,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -58204,6 +58272,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "nb_n_level",
     "nb_scored",
     "nb_correct",
@@ -58220,6 +58289,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -58236,6 +58306,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58248,6 +58319,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -58265,6 +58337,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58281,6 +58354,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -58297,6 +58371,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58316,6 +58391,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -58333,6 +58409,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58359,6 +58436,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -58376,6 +58454,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58405,6 +58484,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58436,6 +58516,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -58454,6 +58535,7 @@ var GAME_METRIC_DROPS = {
     "ps_field_level",
     "ps_fastest_ms",
     "rs_wrong_taps",
+    "rs_detail",
     "sd_detail",
     "sd_level"
   ],
@@ -58470,6 +58552,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58501,6 +58584,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -58519,6 +58603,7 @@ var GAME_METRIC_DROPS = {
     "ps_field_level",
     "ps_fastest_ms",
     "st_wrong_taps",
+    "st_detail",
     "sd_detail",
     "sd_level"
   ],
@@ -58535,6 +58620,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58566,8 +58652,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "ft_hits",
     "ft_wrong",
     "ft_missed",
@@ -58598,6 +58687,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58629,8 +58719,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -58661,6 +58754,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58692,8 +58786,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -58730,6 +58827,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -58761,8 +58859,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -63887,15 +63988,18 @@ function ageYearsFromBirthDate(birthDate) {
       age2 -= 1;
     return age2 >= 0 && age2 < 25 ? age2 : void 0;
   }
-  const gy = nowD.getFullYear();
-  const gMonth = nowD.getMonth() + 1;
-  const gDay = nowD.getDate();
-  const jNow = gy <= 2026 ? gy - 621 - (gMonth < 3 || gMonth === 3 && gDay < 21 ? 1 : 0) : gy - 621;
+  const jNow = jalaliYearAt(nowD);
   const age = jNow - y;
   return age >= 3 && age < 25 ? age : void 0;
 }
 __name(ageYearsFromBirthDate, "ageYearsFromBirthDate");
 __name3(ageYearsFromBirthDate, "ageYearsFromBirthDate");
+function jalaliYearAt(d) {
+  return toJalaliParts(d.getFullYear(), d.getMonth() + 1, d.getDate()).jy;
+}
+__name(jalaliYearAt, "jalaliYearAt");
+__name3(jalaliYearAt, "jalaliYearAt");
+__name23(jalaliYearAt, "jalaliYearAt");
 __name23(ageYearsFromBirthDate, "ageYearsFromBirthDate");
 
 // src/domain/case-formulation/index.ts
@@ -65286,16 +65390,6 @@ function createClinicalEngineService(deps) {
     const changes = {};
     switch (input2.action) {
       case "confirm":
-        {
-          const activeRow = await db.queryOne(
-            `SELECT COUNT(*) AS n FROM intervention_paths
-              WHERE student_id = ? AND status = 'active' AND deleted_at IS NULL AND id != ?`,
-            [row.student_id, pathId]
-          );
-          if ((activeRow?.n ?? 0) >= MAX_ACTIVE_PATHS) {
-            throw new ConflictError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_ACTIVE_PATHS} \u0645\u0633\u06CC\u0631 \u0641\u0639\u0627\u0644 \u0647\u0645\u200C\u0632\u0645\u0627\u0646 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0628\u0628\u0646\u062F\u06CC\u062F`);
-          }
-        }
         newStatus = "active";
         if (input2.exerciseIds) {
           const ids = await sanitizePathwayExerciseIds(input2.exerciseIds);
@@ -65330,21 +65424,40 @@ function createClinicalEngineService(deps) {
     if (newStatus === "active") {
       changes.reassess_at = { from: row.reassess_at ?? null, to: reassessAt };
     }
-    await db.transaction(async (tx) => {
-      await tx.execute(
+    const capClause = newStatus === "active" ? ` AND (SELECT COUNT(*) FROM intervention_paths
+               WHERE student_id = ? AND status = 'active' AND deleted_at IS NULL AND id != ?) < ?` : "";
+    const capParams = newStatus === "active" ? [row.student_id, pathId, MAX_ACTIVE_PATHS] : [];
+    const stmts = [
+      db.prepare(
         `UPDATE intervention_paths
             SET status = ?, target_key = ?, decision = ?, steps = ?, exercise_ids = ?, reassess_at = ?, updated_at = ?
-          WHERE id = ?`,
-        [newStatus, targetKey, JSON.stringify(decision), row.steps, JSON.stringify(exerciseIds), reassessAt, iso(), pathId]
-      );
-      await audit.logInTransaction(tx, {
-        actorId: actor.staffId,
-        action: "clinical_path.decision",
-        resourceType: "intervention_path",
-        resourceId: pathId,
-        changes
-      });
+          WHERE id = ? AND status IN ('suggested', 'reviewed')${capClause}`,
+        [newStatus, targetKey, JSON.stringify(decision), row.steps, JSON.stringify(exerciseIds), reassessAt, iso(), pathId, ...capParams]
+      )
+    ];
+    const collector = {
+      execute: /* @__PURE__ */ __name((sql, params = []) => {
+        stmts.push(db.prepare(sql, params));
+        return Promise.resolve({ success: true, meta: {} });
+      }, "execute")
+    };
+    await audit.logInTransaction(collector, {
+      actorId: actor.staffId,
+      action: "clinical_path.decision",
+      resourceType: "intervention_path",
+      resourceId: pathId,
+      changes
     });
+    const batchResults = await db.batch(stmts);
+    const decisionChanges = Number(batchResults[0]?.meta?.changes ?? 0);
+    if (decisionChanges === 0) {
+      const fresh = await db.queryOne(`SELECT status FROM intervention_paths WHERE id = ?`, [pathId]);
+      const freshStatus = fresh?.status ?? status;
+      const statusOpen = freshStatus === "suggested" || freshStatus === "reviewed";
+      throw new ConflictError(
+        statusOpen ? `\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_ACTIVE_PATHS} \u0645\u0633\u06CC\u0631 \u0641\u0639\u0627\u0644 \u0647\u0645\u200C\u0632\u0645\u0627\u0646 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A \u2014 \u06CC\u06A9\u06CC \u0631\u0627 \u0628\u0628\u0646\u062F\u06CC\u062F` : `\u0627\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u0648\u0636\u0639\u06CC\u062A \xAB${INTERVENTION_PATH_STATUS_LABELS[freshStatus] ?? freshStatus}\xBB \u0627\u0633\u062A \u0648 \u062A\u0635\u0645\u06CC\u0645 \u062C\u062F\u06CC\u062F \u0646\u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F`
+      );
+    }
     log.info("path decision", { pathId, action: input2.action, status: newStatus });
     const decidedRow = await loadPathRow(pathId);
     return pathRowToRecord(decidedRow, [], null, await exerciseTitlesOf(parseJson4(decidedRow.exercise_ids, [])));
@@ -65524,6 +65637,9 @@ function createClinicalEngineService(deps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === "closed") {
+      throw new ConflictError("\u0645\u0633\u06CC\u0631 \u0628\u0633\u062A\u0647\u200C\u0634\u062F\u0647 \u0648\u06CC\u0631\u0627\u06CC\u0634 \u062C\u0644\u0633\u0647 \u0646\u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F");
+    }
     const session = await db.queryOne(
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
@@ -65572,6 +65688,9 @@ function createClinicalEngineService(deps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === "closed") {
+      throw new ConflictError("\u0645\u0633\u06CC\u0631 \u0628\u0633\u062A\u0647\u200C\u0634\u062F\u0647 \u062D\u0630\u0641 \u062C\u0644\u0633\u0647 \u0646\u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F");
+    }
     const session = await db.queryOne(
       `SELECT * FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
       [sessionId, pathId]
@@ -65742,6 +65861,9 @@ function createClinicalEngineService(deps) {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
     assertCanDecide(student, actor);
+    if (row.status === "closed") {
+      throw new ConflictError("\u0645\u0633\u06CC\u0631 \u0628\u0633\u062A\u0647\u200C\u0634\u062F\u0647 \u0648\u06CC\u0631\u0627\u06CC\u0634 \u067E\u0631\u0627\u067E \u0646\u0645\u06CC\u200C\u067E\u0630\u06CC\u0631\u062F");
+    }
     const probe = await db.queryOne(
       `SELECT * FROM pathway_probes WHERE id = ? AND pathway_id = ?`,
       [probeId, pathId]
@@ -65911,9 +66033,10 @@ function createClinicalEngineService(deps) {
       `SELECT pathway_id, MAX(done_at) AS last_done, COUNT(*) AS n FROM pathway_sessions
         WHERE status = 'done' AND done_at IS NOT NULL GROUP BY pathway_id`
     )).map((r) => ({ pathwayId: r.pathway_id, lastDoneAt: r.last_done, doneCount: r.n }));
-    const probeRows = await db.query(
-      `SELECT pathway_id, metric, value, taken_at FROM pathway_probes ORDER BY taken_at ASC, created_at ASC`
-    );
+    const probeRows = (await db.query(
+      `SELECT pathway_id, metric, value, taken_at FROM pathway_probes
+        ORDER BY taken_at DESC, created_at DESC LIMIT 5000`
+    )).reverse();
     const probeGroups = /* @__PURE__ */ new Map();
     for (const r of probeRows) {
       const g = probeGroups.get(`${r.pathway_id}\0${r.metric}`);
@@ -65945,8 +66068,8 @@ function createClinicalEngineService(deps) {
   }
   __name(getValidationKpis, "getValidationKpis");
   async function createCaseAudit(input2, actor) {
-    if (actor.role !== "manager") {
-      throw new ForbiddenError("\u062B\u0628\u062A \u062D\u0633\u0627\u0628\u0631\u0633\u06CC \u0645\u0648\u0631\u062F\u06CC \u0641\u0642\u0637 \u062A\u0648\u0633\u0637 \u0645\u062F\u06CC\u0631 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+    if (actor.role !== "manager" && actor.role !== "secretary") {
+      throw new ForbiddenError("\u062B\u0628\u062A \u062D\u0633\u0627\u0628\u0631\u0633\u06CC \u0645\u0648\u0631\u062F\u06CC \u0641\u0642\u0637 \u062A\u0648\u0633\u0637 \u0645\u062F\u06CC\u0631 \u06CC\u0627 \u0645\u0646\u0634\u06CC \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
     }
     const student = await loadStudent(input2.studentId);
     const id = crypto.randomUUID();
@@ -68084,8 +68207,8 @@ function createScreeningService(deps) {
         throw new ValidationError("\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F2 \u062A\u0627 \u06F8\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F");
       }
       const tags = mergeTags(parsed, sanitizeTags(input2.tags));
-      const day = /^\d{4}-\d{2}-\d{2}$/.test(input2.day ?? "") ? input2.day : tehranTodayYmd();
-      const birthDate = /^\d{4}-\d{2}-\d{2}$/.test(input2.birth_date ?? "") ? input2.birth_date : null;
+      const day = TehranYmdSchema.safeParse(input2.day ?? "").success ? input2.day : tehranTodayYmd();
+      const birthDate = TehranYmdSchema.safeParse(input2.birth_date ?? "").success ? input2.birth_date : null;
       const readinessScore = typeof input2.readiness_score === "number" && Number.isFinite(input2.readiness_score) ? Math.trunc(input2.readiness_score) : null;
       const note = typeof input2.note === "string" && input2.note.trim().length > 0 ? input2.note.trim() : null;
       const id = crypto.randomUUID();
@@ -68127,7 +68250,7 @@ function createScreeningService(deps) {
         }
       }
       const tags = input2.tags !== void 0 || parsed.hashTags.length > 0 ? mergeTags(parsed, sanitizeTags(input2.tags ?? [])) : prevTags;
-      const birthDate = input2.birth_date === void 0 ? current.birth_date : /^\d{4}-\d{2}-\d{2}$/.test(input2.birth_date ?? "") ? input2.birth_date : null;
+      const birthDate = input2.birth_date === void 0 ? current.birth_date : TehranYmdSchema.safeParse(input2.birth_date ?? "").success ? input2.birth_date : null;
       const readinessScore = input2.readiness_score === void 0 ? current.readiness_score : typeof input2.readiness_score === "number" && Number.isFinite(input2.readiness_score) ? Math.trunc(input2.readiness_score) : null;
       const note = input2.note === void 0 ? current.note : typeof input2.note === "string" && input2.note.trim().length > 0 ? input2.note.trim() : null;
       await db.transaction(async (tx) => {
@@ -69750,7 +69873,7 @@ __name(fileHeaders, "fileHeaders");
 var YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 function optYmd(raw2) {
   if (!raw2) return void 0;
-  if (!YMD_RE.test(raw2)) throw new ValidationError("\u0628\u0627\u0632\u0647 \u062A\u0627\u0631\u06CC\u062E \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+  if (!YMD_RE.test(raw2) || !isRealGregorianYmd(raw2)) throw new ValidationError("\u0628\u0627\u0632\u0647 \u062A\u0627\u0631\u06CC\u062E \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
   return raw2;
 }
 __name(optYmd, "optYmd");
@@ -70928,8 +71051,8 @@ function createNetworkContentService(deps) {
         params.push(opts.kind);
       }
       if (opts.q && opts.q.trim()) {
-        where.push("(nc.title LIKE ? OR nc.summary LIKE ?)");
-        const like = `%${opts.q.trim()}%`;
+        where.push(`(nc.title LIKE ? ESCAPE '\\' OR nc.summary LIKE ? ESCAPE '\\')`);
+        const like = `%${String(opts.q.trim()).replace(/[%_\\]/g, (ch) => `\\${ch}`)}%`;
         params.push(like, like);
       }
       const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
@@ -73395,21 +73518,23 @@ function createFinanceService(deps) {
       log.info("finance.budget.updated", { id });
       return rowToBudget(await getBudgetRow(id));
     },
-    async removeBudget(id, actor) {
+    async removeBudget(id, actor, expectedUpdatedAt) {
       assertManager(actor);
       const existing = await getBudgetRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_budgets SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: "\u0628\u0648\u062F\u062C\u0647",
+        freshSql: `SELECT id FROM finance_budgets WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_budgets SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.budget.delete",
           resourceType: "finance_budget",
           resourceId: id,
           changes: { title: { from: existing.title, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info("finance.budget.deleted", { id });
       return { id };
@@ -73516,21 +73641,23 @@ function createFinanceService(deps) {
       const attMap = await attachmentsOfInvoices([id]);
       return rowToInvoice(await getInvoiceRow(id), attMap.get(id) ?? null);
     },
-    async removeInvoice(id, actor) {
+    async removeInvoice(id, actor, expectedUpdatedAt) {
       assertManager(actor);
       const existing = await getInvoiceRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_invoices SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: "\u0641\u0627\u06A9\u062A\u0648\u0631",
+        freshSql: `SELECT id FROM finance_invoices WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_invoices SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.invoice.delete",
           resourceType: "finance_invoice",
           resourceId: id,
           changes: { title: { from: existing.title, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info("finance.invoice.deleted", { id });
       return { id };
@@ -73729,21 +73856,23 @@ function createFinanceService(deps) {
       log.info("finance.donation.updated", { id });
       return rowToDonation(await getDonationRow(id));
     },
-    async removeDonation(id, actor) {
+    async removeDonation(id, actor, expectedUpdatedAt) {
       assertManager(actor);
       const existing = await getDonationRow(id);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_donations SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
-          [id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: "\u06A9\u0645\u06A9 \u0645\u0627\u0644\u06CC",
+        freshSql: `SELECT id FROM finance_donations WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_donations SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+        updateParams: [id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.donation.delete",
           resourceType: "finance_donation",
           resourceId: id,
           changes: { donor_name: { from: existing.donor_name, to: null }, amount: { from: existing.amount, to: null } }
-        });
+        },
+        expectedUpdatedAt
       });
       log.info("finance.donation.deleted", { id });
       return { id };
@@ -73787,6 +73916,15 @@ function fileHeaders3(filename, mimeType, inline) {
 __name(fileHeaders3, "fileHeaders");
 var FinanceYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F").refine(isRealGregorianYmd, "\u062A\u0627\u0631\u06CC\u062E \u0645\u06CC\u0644\u0627\u062F\u06CC \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0686\u0646\u06CC\u0646 \u0645\u0627\u0647 \u06CC\u0627 \u0631\u0648\u0632\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F");
 var ExpectedUpdatedAtSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/, "\u0645\u0642\u062F\u0627\u0631 updated_at \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD HH:MM:SS \u0628\u0627\u0634\u062F");
+var DeleteGuardSchema = external_exports.object({
+  updated_at: ExpectedUpdatedAtSchema.optional()
+});
+async function optionalDeleteBody(c) {
+  const raw2 = await c.req.json().catch(() => void 0);
+  if (raw2 === void 0) return void 0;
+  return DeleteGuardSchema.parse(raw2);
+}
+__name(optionalDeleteBody, "optionalDeleteBody");
 var FinanceAmountSchema = external_exports.number({ error: /* @__PURE__ */ __name((iss) => iss.input === void 0 ? "\u0645\u0628\u0644\u063A \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A" : "\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F", "error") }).int("\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").positive("\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0628\u0632\u0631\u06AF\u200C\u062A\u0631 \u0627\u0632 \u0635\u0641\u0631 \u0628\u0627\u0634\u062F");
 var ShortText = /* @__PURE__ */ __name((label) => external_exports.string().trim().min(1, `${label} \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A`).max(200, `${label} \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`), "ShortText");
 var BudgetCreateSchema = external_exports.object({
@@ -73888,7 +74026,8 @@ function registerFinanceRoutes(app, service) {
   app.delete("/api/finance/budgets/:id", manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param("id"));
-    const result = await service.removeBudget(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeBudget(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
   app.get("/api/finance/invoices", manager, async (c) => {
@@ -73939,7 +74078,8 @@ function registerFinanceRoutes(app, service) {
   app.delete("/api/finance/invoices/:id", manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param("id"));
-    const result = await service.removeInvoice(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeInvoice(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
   app.post("/api/finance/invoices/:id/attachment", manager, async (c) => {
@@ -74028,7 +74168,8 @@ function registerFinanceRoutes(app, service) {
   app.delete("/api/finance/donations/:id", manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param("id"));
-    const result = await service.removeDonation(id, actor);
+    const body = await optionalDeleteBody(c);
+    const result = await service.removeDonation(id, actor, body?.updated_at);
     return c.json({ data: result }, 200);
   });
 }
@@ -87794,13 +87935,16 @@ async function runNotificationCycle(env) {
     teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
     ...await buildRuntimeEnv(env, db)
   });
-  const summary = await services.notify.enqueueUpcomingReminders(
-    /* @__PURE__ */ new Date(),
-    REMINDER_HORIZON_HOURS
-  );
+  const summary = await services.notify.enqueueUpcomingReminders(/* @__PURE__ */ new Date(), REMINDER_HORIZON_HOURS).catch((err) => {
+    logger.error("notify.reminders.failed", { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   const nudges = await services.notify.enqueuePendingAttendanceNudges().catch(() => 0);
   const retried = await createNotifyService({ db, logger }).retryFailed(50).catch(() => 0);
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err) => {
+    logger.error("notify.dispatch.failed", { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   logger.info("cycle.done", { ...summary, nudges, retried, dispatch });
 }
 __name(runNotificationCycle, "runNotificationCycle");
@@ -87824,7 +87968,10 @@ async function runDigestCycle(env) {
     logger.error("digest.failed", { error: err instanceof Error ? err.message : String(err) });
     return null;
   });
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err) => {
+    logger.error("digest.dispatch.failed", { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   const gamesMaintenance = await services.games.maintenance().catch((err) => {
     logger.error("games.maintenance.failed", { error: err instanceof Error ? err.message : String(err) });
     return null;
@@ -87878,7 +88025,10 @@ async function runBatchDispatchCycle(env) {
     teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
     ...await buildRuntimeEnv(env, db)
   });
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err) => {
+    logger.error("batch.dispatch.failed", { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   logger.info("batch.cycle.done", { dispatch });
 }
 __name(runBatchDispatchCycle, "runBatchDispatchCycle");

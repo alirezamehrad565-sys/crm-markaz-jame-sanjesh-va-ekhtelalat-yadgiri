@@ -1425,13 +1425,18 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         : baseSummary;
       const sourceTag = input.viaWeb ? `web:${now().toISOString()}` : (input.sourceChatId ?? 'unknown');
 
-      await db.execute(
+      // گارد دابل‌سابمیت بات/وب — UPDATE مشروط به وضعیت؛ صفر بودن changes یعنی یکی دیگر
+      // همین حالا فرم را پر کرده و باید ۴۰۹ برگردد، نه موفقِ جعلی (الگوی runGuardedUpdate فینانس).
+      const fillRes = await db.execute(
         `UPDATE case_events
             SET status = 'completed', payload = ?, analysis = ?, summary = ?,
                 filled_by_chat_id = ?, updated_at = ?
-          WHERE id = ?`,
+          WHERE id = ? AND status = 'pending_family'`,
         [JSON.stringify(payload), JSON.stringify(analysis), summary, sourceTag, now().toISOString(), id]
       );
+      if (Number((fillRes.meta as { changes?: unknown } | undefined)?.changes ?? 0) === 0) {
+        throw new ConflictError('این چک‌لیست قبلاً پاسخ گرفته است');
+      }
       await audit.log({
         actorId: actor.staffId,
         action: 'case_event.family_filled',

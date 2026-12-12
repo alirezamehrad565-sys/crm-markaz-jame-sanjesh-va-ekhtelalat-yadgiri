@@ -1,4 +1,4 @@
-import { api, getDevStaffId } from './api.js';
+import { api } from './api.js';
 import { fa, formatJalaliDateTime, tehranTodayYmd } from './format.js';
 import {
   el, icon, toast, toastError, lockBtn, openModal, confirmModal, formModal,
@@ -41,6 +41,24 @@ const CHART_COLORS = {
   commission_pct: '#E4AA46',
   omission_pct: '#B4552D'
 };
+
+/* نشت شنودهٔ document — فقط یک شنودهٔ سراسری ثبت می‌شود؛ فیلدهای زنده در Set نگه داشته می‌شوند و
+   فیلدهایی که ریشه‌شان از DOM جدا شده در همان تیک پاک‌سازی می‌شوند تا حافظه نریزد. */
+const childSearchLive = new Set();
+let childSearchDocBound = false;
+function registerChildSearchDismiss(wrap, hide) {
+  if (!childSearchDocBound) {
+    childSearchDocBound = true;
+    document.addEventListener('click', (e) => {
+      const target = e.target instanceof Node ? e.target : null;
+      for (const f of [...childSearchLive]) {
+        if (!f.wrap.isConnected) { childSearchLive.delete(f); continue; }
+        if (!target || !f.wrap.contains(target)) f.hide();
+      }
+    });
+  }
+  childSearchLive.add({ wrap, hide });
+}
 
 function badge(label, cls) {
   return el('span', { class: `badge ${cls ?? 'badge--neutral'}` }, label);
@@ -94,7 +112,7 @@ export function childSearchField({ onPick, placeholder = 'نام دانش‌آم
     timer = setTimeout(() => search(q), 300);
   });
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') results.style.display = 'none'; });
-  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) results.style.display = 'none'; });
+  registerChildSearchDismiss(wrap, () => { results.style.display = 'none'; });
   return { root: wrap, input };
 }
 
@@ -569,12 +587,9 @@ function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
 }
 
 async function fetchReportBlob(childId, format) {
-  const headers = { Accept: format === 'csv' ? 'text/csv' : 'text/html' };
-  const staffId = getDevStaffId();
-  if (staffId) headers['X-Dev-Staff-Id'] = staffId;
-  const res = await fetch(`/api/games/children/${encodeURIComponent(childId)}/report?format=${format}`, { headers });
-  if (!res.ok) throw new Error(`دریافت گزارش ناموفق بود (${res.status})`);
-  return res.blob();
+  return api.fetchBlob(`/api/games/children/${encodeURIComponent(childId)}/report?format=${format}`, {
+    accept: format === 'csv' ? 'text/csv' : 'text/html'
+  });
 }
 
 function downloadBlob(blob, filename) {

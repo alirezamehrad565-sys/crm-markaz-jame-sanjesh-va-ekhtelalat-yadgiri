@@ -110,15 +110,13 @@ function buildSidebar() {
       const items = group.items.map((item) => {
         const btn = el(
           'button',
-          { class: 'nav__item', dataset: { nav: item.hash }, onclick: () => { if (item.external) { window.open(item.external, '_blank', 'noopener'); closeSidebar(); return; } location.hash = item.hash; } },
+          { class: 'nav__item', dataset: { nav: item.hash }, onclick: () => { location.hash = item.hash; } },
           icon(item.icon),
           el('span', {}, item.label)
         );
-        if (!item.external) {
-          btn.addEventListener('pointerenter', () => prefetchView(item.hash));
-          btn.addEventListener('focus', () => prefetchView(item.hash));
-          btn.addEventListener('touchstart', () => prefetchView(item.hash), { passive: true });
-        }
+        btn.addEventListener('pointerenter', () => prefetchView(item.hash));
+        btn.addEventListener('focus', () => prefetchView(item.hash));
+        btn.addEventListener('touchstart', () => prefetchView(item.hash), { passive: true });
         if (item.hash === '#/waitlist') btn.appendChild(el('span', { class: 'nav__badge nav__badge--waitlist', hidden: true }));
         if (item.hash === '#/dashboard') btn.appendChild(el('span', { class: 'nav__badge nav__badge--todos', hidden: true }));
         return btn;

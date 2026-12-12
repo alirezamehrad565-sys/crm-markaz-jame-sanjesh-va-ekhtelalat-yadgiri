@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.29.0";
+var APP_VERSION = "1.29.1";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -22655,6 +22655,14 @@ function isOnGrid(isoUtc, slotMinutes) {
   return seconds % (slotMinutes * 60) === 0;
 }
 __name(isOnGrid, "isOnGrid");
+function isRealGregorianYmd(ymd) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [gy, gm, gd] = ymd.split("-").map(Number);
+  if (gm < 1 || gm > 12 || gd < 1 || gd > 31) return false;
+  const dt = new Date(Date.UTC(gy, gm - 1, gd));
+  return dt.getUTCFullYear() === gy && dt.getUTCMonth() + 1 === gm && dt.getUTCDate() === gd;
+}
+__name(isRealGregorianYmd, "isRealGregorianYmd");
 var div = /* @__PURE__ */ __name((a, b) => Math.trunc(a / b), "div");
 var mod = /* @__PURE__ */ __name((a, b) => a - Math.trunc(a / b) * b, "mod");
 var BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
@@ -22779,7 +22787,7 @@ var AttendanceStatusSchema = external_exports.enum([
   ATTENDANCE_STATUS.ABSENT,
   ATTENDANCE_STATUS.CANCELLED
 ]);
-var TehranYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
+var TehranYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F").refine(isRealGregorianYmd, "\u062A\u0627\u0631\u06CC\u062E \u0648\u0627\u0631\u062F\u0634\u062F\u0647 \u062F\u0631 \u062A\u0642\u0648\u06CC\u0645 \u0645\u06CC\u0644\u0627\u062F\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F \u2014 \u0631\u0648\u0632 \u0648 \u0645\u0627\u0647 \u0628\u0627\u06CC\u062F \u0645\u0639\u062A\u0628\u0631 \u0628\u0627\u0634\u0646\u062F");
 var AppointmentStudentRefSchema = external_exports.object({
   student_id: UuidSchema,
   facet_id: external_exports.string().min(1).max(64).optional()
@@ -24728,7 +24736,7 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
     }
     if (com !== null && nogo !== null && nogo > 0) {
       lines.push(`\u067E\u0627\u0633 \u0628\u0647 \u0686\u0631\u0627\u063A \u0641\u0631\u06CC\u0628: ${U_COUNT(com)} \u0627\u0632 ${U_COUNT(nogo)}`);
-      const dp = dPrimeOf(hits ?? 0, om ?? 0, com, Math.max(0, nogo - com));
+      const dp = hits === null || om === null ? null : dPrimeOf(hits, om, com, Math.max(0, nogo - com));
       if (dp !== null) lines.push(`\u0642\u062F\u0631\u062A \u062A\u0641\u06A9\u06CC\u06A9 \u0647\u062F\u0641 \u0627\u0632 \u0641\u0631\u06CC\u0628 (d\u2032): ${faNum(dp)}`);
     }
   }
@@ -25150,7 +25158,7 @@ var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
   let watchHead = null;
   const correct = metricValues(ctx.metrics, "cb_correct");
   const phrase = trendPhraseFa(correct, U_COUNT);
-  if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase} \u0627\u0632 \u06F6`);
+  if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase}`);
   const sig = trendSignalOf(correct, "higher", TREND_EPS.count);
   if (sig) signals.push(sig);
   const levels = metricValues(ctx.metrics, "cb_level");
@@ -25601,6 +25609,10 @@ var RECO_CATALOG = [
 ];
 var CHILD_LAYOUT_MAX_AGE = 7;
 var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-dualTask-fa", "sd-reading-fa"]);
+var CHILD_LAYOUT_UNDER8_INSTEAD_OF = {
+  "sd-dualTask-fa": "sd-tapSeq-fa",
+  "sd-reading-fa": "sd-fluency-fa"
+};
 function isChildLayoutAge(ageYears) {
   return Number.isInteger(ageYears) && ageYears <= CHILD_LAYOUT_MAX_AGE;
 }
@@ -25610,7 +25622,8 @@ function ageFits(ages, ageYears) {
   return ageYears >= ages.min && ageYears <= ages.max;
 }
 __name(ageFits, "ageFits");
-function catalogSubstituteOf(group, ageYears, used) {
+function catalogSubstituteOf(group, ageYears, used, insteadOf) {
+  if (insteadOf && !used.has(insteadOf)) return insteadOf;
   for (const pass of [true, false]) {
     for (const c of RECO_CATALOG) {
       if (c.group !== group || used.has(c.ref)) continue;
@@ -25641,7 +25654,7 @@ function ageFitRecipe(items, ageYears) {
       out.push(item);
       continue;
     }
-    const sub = catalogSubstituteOf(entry.group, age, used);
+    const sub = catalogSubstituteOf(entry.group, age, used, isChildLayoutAge(age) ? CHILD_LAYOUT_UNDER8_INSTEAD_OF[item.ref] : void 0);
     if (sub) {
       used.add(sub);
       out.push({ ...item, ref: sub });
@@ -25790,8 +25803,9 @@ var METRIC_NORM = {
    * بازه‌ها مرجع نسبی درون‌گروهی‌اند، نه معیار بالینی — هم‌قرارداد بقیهٔ جدول. */
   tt_accuracy: { min: 0, max: 1, direction: "higher" },
   bm_moves: { min: 8, max: 60, direction: "lower" },
-  fg_top_level: { min: 1, max: 9, direction: "higher" },
-  cb_correct: { min: 0, max: 6, direction: "higher" },
+  /* موج ۱.۲۹.۱ — باند نرمال هم‌تراز نردبان: قورباغه تا MAX_LEVEL=۱۴ و مکعب‌ها تا LEVELS_TOTAL=۱۱ (فقط توصیفی) */
+  fg_top_level: { min: 1, max: 14, direction: "higher" },
+  cb_correct: { min: 0, max: 11, direction: "higher" },
   c10_error_ms: { min: 200, max: 1e4, direction: "lower" }
 };
 var WEAKNESS_THRESHOLD_01 = 0.5;
@@ -26312,6 +26326,11 @@ function closingReasonOf() {
   return "\u062E\u0627\u062A\u0645\u0647\u200C\u06A9\u0646\u0646\u062F\u0647 \u2014 \u062D\u0633 \u0645\u0648\u0641\u0642\u06CC\u062A \u0628\u0627 \u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0648\u062A\u0627\u0647 \u062F\u06CC\u062F\u0627\u0631\u06CC\u200C\u062D\u0631\u06A9\u062A\u06CC";
 }
 __name(closingReasonOf, "closingReasonOf");
+var SESSION_ENGINE_CLOSING_CANDIDATES = [
+  { ref: "pursuit-rotor-fa", group: "visualmotor", ages: RECO_CATALOG.find((e) => e.ref === "pursuit-rotor-fa")?.ages ?? null },
+  { ref: "sd-path-fa", group: "executive", ages: RECO_CATALOG.find((e) => e.ref === "sd-path-fa")?.ages ?? null },
+  { ref: "sd-tapSeq-fa", group: "visualmotor", ages: RECO_CATALOG.find((e) => e.ref === "sd-tapSeq-fa")?.ages ?? null }
+];
 function composeSession(input2) {
   const rows = (Array.isArray(input2.arcadeRows) ? input2.arcadeRows : []).filter((r) => r && typeof r.game_slug === "string");
   const focusKeys = (Array.isArray(input2.focusKeys) ? input2.focusKeys : []).filter((k) => typeof k === "string" && k !== "");
@@ -26359,12 +26378,7 @@ function composeSession(input2) {
     exclude.add(c.ref);
     usedMinutes += c.minutes;
   }
-  const closingCandidates = [
-    { ref: "pursuit-rotor-fa", group: "visualmotor", ages: { min: 5, max: 12 } },
-    { ref: "sd-path-fa", group: "executive", ages: null },
-    { ref: "sd-tapSeq-fa", group: "visualmotor", ages: null }
-  ];
-  for (const c of closingCandidates) {
+  for (const c of SESSION_ENGINE_CLOSING_CANDIDATES) {
     if (picked.some((p) => p.slot === "closing")) break;
     if (!ageFits2(c.ages, ageYears)) continue;
     if (exclude.has(c.ref) || ctx.freshExcluded.has(c.ref)) continue;
@@ -32358,7 +32372,7 @@ function createGamesService(deps) {
   __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
   async function arcadeRowsOfChild(childId) {
     return db.query(
-      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      `SELECT * FROM (SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }
@@ -32856,9 +32870,10 @@ var ArcadeResultMetricsSchema = external_exports.object({
   nb_false_alarms: external_exports.number().int().min(0).max(200),
   nb_accuracy: external_exports.number().min(0).max(1),
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
+  // موج ۱.۲۹.۱ — سقف گام هم‌تراز نردبان کلاینت (trail.js: steps = labels.length؛ نقشه‌های mixed35@۱۱ و mixed40@۱۲)
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
-  tr_steps_total: external_exports.number().int().min(8).max(30),
+  tr_steps_total: external_exports.number().int().min(8).max(40),
   // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: external_exports.number().int().min(1).max(30),
   pb_hits: external_exports.number().int().min(0).max(30),
@@ -32888,24 +32903,26 @@ var ArcadeResultMetricsSchema = external_exports.object({
   bm_moves: external_exports.number().int().min(0).max(200),
   bm_pairs: external_exports.number().int().min(2).max(12),
   bm_level: external_exports.number().int().min(1).max(7),
-  fg_top_level: external_exports.number().int().min(1).max(12),
-  fg_rounds_done: external_exports.number().int().min(1).max(12),
+  // موج ۱.۲۹.۱ — سقف قورباغه هم‌تراز MAX_LEVEL=۱۴ کلاینت (frog-memory.js:41)
+  fg_top_level: external_exports.number().int().min(1).max(14),
+  fg_rounds_done: external_exports.number().int().min(1).max(14),
   fg_wrong_taps: external_exports.number().int().min(0).max(100),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
-  cb_correct: external_exports.number().int().min(0).max(9),
-  cb_rounds: external_exports.number().int().min(1).max(9),
+  // موج ۱.۲۹.۱ — همهٔ سقف‌های شمارش مکعب‌ها هم‌تراز LEVELS_TOTAL=۱۱ کلاینت (counting-boxes.js:19)
+  cb_correct: external_exports.number().int().min(0).max(11),
+  cb_rounds: external_exports.number().int().min(1).max(11),
   cb_blocks: external_exports.number().int().min(0).max(200),
-  cb_level: external_exports.number().int().min(1).max(9),
-  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  cb_level: external_exports.number().int().min(1).max(11),
+  // سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه تا ۱۱ دور (سقف نردبان کلاینت، نه «حداکثر ۶ دور» کهنه) با شکل پیلود کلاینت
   // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
   // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
   cb_detail: external_exports.array(external_exports.object({
-    l: external_exports.number().int().min(1).max(9),
+    l: external_exports.number().int().min(1).max(11),
     u: external_exports.number().int().min(0).max(99),
     a: external_exports.number().int().min(0).max(99),
     ok: external_exports.boolean(),
     rt: external_exports.number().int().min(0).max(6e5)
-  })).max(9),
+  })).max(11),
   // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
   srt_rounds: external_exports.array(external_exports.object({
     median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
@@ -33095,7 +33112,7 @@ var GAME_RESULT_RULES = [
     slug: "trail-fa",
     scoreMax: 3,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام؛
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۴۰ گام؛
        موج ۱.۲۸.۱۷ — پین سنی همهٔ پله‌ها + نقشهٔ ۳۵ و ۴۰ گامی (۱ تا ۱۱) */
     levelMax: 11,
     levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F1 \u0628\u0627\u0634\u062F",
@@ -33217,6 +33234,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -33233,6 +33251,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "nb_n_level",
     "nb_scored",
     "nb_correct",
@@ -33249,6 +33268,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -33265,6 +33285,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33277,6 +33298,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -33294,6 +33316,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33310,6 +33333,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "sd_detail",
     "sd_level"
   ],
@@ -33326,6 +33350,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33345,6 +33370,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -33362,6 +33388,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33388,6 +33415,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "stars",
     "sd_detail",
     "sd_level"
@@ -33405,6 +33433,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33434,6 +33463,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33465,6 +33495,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -33483,6 +33514,7 @@ var GAME_METRIC_DROPS = {
     "ps_field_level",
     "ps_fastest_ms",
     "rs_wrong_taps",
+    "rs_detail",
     "sd_detail",
     "sd_level"
   ],
@@ -33499,6 +33531,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33530,6 +33563,7 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -33548,6 +33582,7 @@ var GAME_METRIC_DROPS = {
     "ps_field_level",
     "ps_fastest_ms",
     "st_wrong_taps",
+    "st_detail",
     "sd_detail",
     "sd_level"
   ],
@@ -33564,6 +33599,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33595,8 +33631,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "ft_hits",
     "ft_wrong",
     "ft_missed",
@@ -33627,6 +33666,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33658,8 +33698,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -33690,6 +33733,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33721,8 +33765,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",
@@ -33759,6 +33806,7 @@ var GAME_METRIC_DROPS = {
     "srt_omissions",
     "srt_trials",
     "srt_omission_rate",
+    "srt_rounds",
     "pr_on_target_mean",
     "pr_on_target_round1",
     "pr_on_target_round2",
@@ -33790,8 +33838,11 @@ var GAME_METRIC_DROPS = {
     "vg_nogo",
     "vg_inhib_rate",
     "vg_omission_rate",
+    "vg_rounds",
     "st_wrong_taps",
+    "st_detail",
     "rs_wrong_taps",
+    "rs_detail",
     "bm_moves",
     "bm_pairs",
     "bm_level",

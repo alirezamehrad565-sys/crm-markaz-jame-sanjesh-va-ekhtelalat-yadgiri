@@ -42,22 +42,31 @@ function ageFitSubstituteOf(group, ageYears, usedRefs) {
 
 /* CL-6 + موج ۱.۲۸.۱۹: چیدمان سن‌گوش ردیف‌های مسیر — برای کودک ≤۷ دو اسلاگ «نامناسب ۶ تا ۷ سال»
    با جانشین سند می‌نشینند؛ و برای هر سن معلوم، ردیف آرکیدِ ناهم‌سن با هم‌گروهِ سازگار جابه‌جا
-   می‌شود. ورودی جهش نمی‌کند؛ اگر هیچ ردیفی عوض نشود خروجی همان ورودی است (بی‌کپی). */
+   می‌شود. موج ۱.۲۹.۱ — seed تزریقی: همهٔ refهای ورودی پیش از حلقه مصرف‌اند تا جانشین هرگز با
+   ref ردیف دیگری دوبل نشود (هم‌تا با ageFitRecipe سرور)؛ جانشینِ زیر-۸ نخست insteadOf سند است
+   و اگر مصرف‌شده بود طبیعی-اول هم‌گروه (پاریتی سرور↔آینه از هر دو جهت). ورودی جهش نمی‌کند؛
+   اگر هیچ ردیفی عوض نشود خروجی همان ورودی است (بی‌کپی). */
 export function ageLayoutOf(rows, ageYears) {
   if (!Array.isArray(rows) || !Number.isInteger(ageYears)) return rows;
   const out = [];
   const usedRefs = new Set();
+  for (const row of rows) {
+    if (row && row.ref) usedRefs.add(row.ref);
+  }
   let changed = false;
   for (const row of rows) {
     const entry = unsuitableUnder8EntryOf(row && row.ref);
+    const game = arcadeRowOf(row && row.ref);
     if (entry && ageYears <= 7) {
       changed = true;
-      if (!entry.insteadOf) continue;
-      usedRefs.add(entry.insteadOf);
-      out.push(Object.assign({}, row, { ref: entry.insteadOf }));
+      const sub = (entry.insteadOf && !usedRefs.has(entry.insteadOf))
+        ? entry.insteadOf
+        : (game ? ageFitSubstituteOf(game.group, ageYears, usedRefs) : null);
+      if (!sub) continue;
+      usedRefs.add(sub);
+      out.push(Object.assign({}, row, { ref: sub }));
       continue;
     }
-    const game = arcadeRowOf(row && row.ref);
     if (game && game.ages && !ageFitsWindow(game.ages, ageYears)) {
       changed = true;
       const sub = ageFitSubstituteOf(game.group, ageYears, usedRefs);
@@ -67,7 +76,6 @@ export function ageLayoutOf(rows, ageYears) {
       }
       continue;
     }
-    if (row && row.ref) usedRefs.add(row.ref);
     out.push(row);
   }
   return changed ? out : rows;

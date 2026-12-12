@@ -182,8 +182,9 @@ export function createNetworkContentService(deps: {
         params.push(opts.kind);
       }
       if (opts.q && opts.q.trim()) {
-        where.push('(nc.title LIKE ? OR nc.summary LIKE ?)');
-        const like = `%${opts.q.trim()}%`;
+        // یافتهٔ دور ۷ — LIKE خام؛ % و _ ورودی کاربر نباید wildcard شوند (الگوی escapeLike در docs/service.ts)
+        where.push(`(nc.title LIKE ? ESCAPE '\\' OR nc.summary LIKE ? ESCAPE '\\')`);
+        const like = `%${String(opts.q.trim()).replace(/[%_\\]/g, (ch) => `\\${ch}`)}%`;
         params.push(like, like);
       }
       const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';

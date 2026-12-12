@@ -175,7 +175,7 @@ export const countingBoxesAnalyzer: Analyzer = (ctx) => {
 
   const correct = metricValues(ctx.metrics, 'cb_correct');
   const phrase = trendPhraseFa(correct, U_COUNT);
-  if (phrase) lines.push(`پاس درست ${phrase} از ۶`);
+  if (phrase) lines.push(`پاس درست ${phrase}`);
   const sig = trendSignalOf(correct, 'higher', TREND_EPS.count);
   if (sig) signals.push(sig);
 

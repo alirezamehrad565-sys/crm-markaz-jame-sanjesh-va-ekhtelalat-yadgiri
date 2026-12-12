@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-ignore
-import { wechslerFromEvent, ageYearsFromBirthDate, __tables } from '../engine.js';
+import { wechslerFromEvent, ageYearsFromBirthDate, jalaliYearAt, __tables } from '../engine.js';
 
 type WResult = { ok?: boolean; snapshot?: { fsiq?: number; indexScatter?: number; indices?: Record<string, { scaled?: number }> } } | null;
 
@@ -50,6 +50,13 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
     expect(y).toBeGreaterThanOrEqual(8);
     expect(y).toBeLessThanOrEqual(9);
     expect(ageYearsFromBirthDate('1400/01/01')).toBeGreaterThanOrEqual(5);
+  });
+
+  it('پین مرزی بمب سنی جلالی — سال جلالیِ امروز از تبدیل درست می‌آید (رفع شرط هاردکد gy<=2026)', () => {
+    expect(jalaliYearAt(new Date('2026-12-12T12:00:00Z'))).toBe(1405);
+    expect(jalaliYearAt(new Date('2027-01-01T12:00:00Z'))).toBe(1405);
+    expect(jalaliYearAt(new Date('2027-03-20T12:00:00Z'))).toBe(1405);
+    expect(jalaliYearAt(new Date('2027-03-21T12:00:00Z'))).toBe(1406);
   });
 
   it('جدول‌های آستانه از __tables — تک‌منبعِ level/اجماع/سقف نمره', () => {

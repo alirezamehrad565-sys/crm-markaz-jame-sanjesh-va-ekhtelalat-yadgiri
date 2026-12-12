@@ -2408,8 +2408,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
      موج r10b (ممیزی ۱.۲۸.۱): age_years و metrics_version هم با ردیف می‌آیند — ورودی مقایسه‌پذیری §۶
      (باند سنی/صداقت با نسخه) که از موج ۱۷۷ در جدول ثبت می‌شود، تا تحلیل بالادستی به آن دسترسی داشته باشد. */
   async function arcadeRowsOfChild(childId: string): Promise<ProgressRow[]> {
+    // موج ۱.۲۹.۱ — سقف داخلی: فقط ۵۰۰ ردیف آخرِ زمانی (progress/توصیه‌گر/موتور جلسه روی آخرین تاریخچه‌اند)؛ ترتیب خروجی صعودی می‌ماند.
     return db.query<ProgressRow>(
-      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      `SELECT * FROM (SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 500) ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }

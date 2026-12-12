@@ -15,7 +15,7 @@ export interface RecoCatalogEntry {
   minutes: number;
 }
 
-/* کاتالوگ امتیازدهی = ۵۶ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
+/* کاتالوگ امتیازدهی = ۵۲ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
  * tier: هشت بازی قدیمی null؛ sd از ستون tier همان ردیف. ages/minutes هم‌بایت با rehacom.js.
  * آزمون پاریتی هر چهار ستون را ردیف‌به‌ردیف با rehacom.js می‌بندد. */
 /* موج ۱.۲۸.۱۹ — کف پنجرهٔ سنی هفت بازی از خود نردبان مشتق شد (کفِ جدول LEVELS):
@@ -89,6 +89,14 @@ export const CHILD_LAYOUT_MAX_AGE = 7;
 
 export const CHILD_LAYOUT_UNDER8_EXCLUDES: ReadonlySet<string> = new Set(['sd-dualTask-fa', 'sd-reading-fa']);
 
+/* موج ۱.۲۹.۱ — جانشین سند CL-۶ برای دو تمرین «نامناسب ۶ تا ۷ سال» — هم‌بایت با UNSUITABLE_UNDER8
+ * در rehacom.js: نخستِ جانشینِ ردیف از همین نقشه گرفته می‌شود و اگر مصرف‌شده بود،
+ * طبیعی-اول هم‌گروه جای آن می‌نشیند (هم‌تا با ageLayoutOf در arcade-age-fit.js). */
+export const CHILD_LAYOUT_UNDER8_INSTEAD_OF: Readonly<Record<string, string>> = {
+  'sd-dualTask-fa': 'sd-tapSeq-fa',
+  'sd-reading-fa': 'sd-fluency-fa'
+};
+
 export function isChildLayoutAge(ageYears: number | null): boolean {
   return Number.isInteger(ageYears) && (ageYears as number) <= CHILD_LAYOUT_MAX_AGE;
 }
@@ -98,9 +106,12 @@ export function ageFits(ages: { min: number; max: number } | null, ageYears: num
   return ageYears >= ages.min && ageYears <= ages.max;
 }
 
-function catalogSubstituteOf(group: string, ageYears: number, used: Set<string>): string | null {
-  /* دو گذر: نخست بازی‌های با پنجرهٔ صریحِ هم‌سن (طراحی‌شده برای همین سن)، بعد تمرین‌های
+function catalogSubstituteOf(group: string, ageYears: number, used: Set<string>, insteadOf?: string | null): string | null {
+  /* موج ۱.۲۹.۱ — ترجیح insteadOf (سند CL-۶؛ هم‌تا با آینهٔ فرانت): جانشینِ ردیفِ «نامناسب ۶ تا ۷ سال»
+   * نخست از نقشهٔ سند گرفته می‌شود و اگر مصرف‌شده بود، طبیعی-اول هم‌گروه.
+   * دو گذر: نخست بازی‌های با پنجرهٔ صریحِ هم‌سن (طراحی‌شده برای همین سن)، بعد تمرین‌های
    * بی‌پنجرهٔ باشگاه — تا جانشینِ کودکِ کوچک «بازی هم‌سنِ واقعی» باشد نه نخستین تمرین عمومی. */
+  if (insteadOf && !used.has(insteadOf)) return insteadOf;
   for (const pass of [true, false] as const) {
     for (const c of RECO_CATALOG) {
       if (c.group !== group || used.has(c.ref)) continue;
@@ -124,6 +135,8 @@ export interface RecipeItem {
 export function ageFitRecipe(items: RecipeItem[], ageYears: number | null): RecipeItem[] {
   if (!Number.isInteger(ageYears)) return items;
   const age = ageYears as number;
+  /* seed تزریقی (موج ۱.۲۹.۱): همهٔ refهای دستور پیش از حلقه مصرف‌اند — جانشین هرگز با
+   * ref ردیف دیگری دوبل نمی‌شود (هم‌تا با prefill آینهٔ arcade-age-fit.js). */
   const used = new Set<string>();
   for (const item of items) {
     if (item.type === 'arcade') used.add(item.ref);
@@ -134,7 +147,7 @@ export function ageFitRecipe(items: RecipeItem[], ageYears: number | null): Reci
     const entry = RECO_CATALOG.find((c) => c.ref === item.ref);
     const excluded = entry && isChildLayoutAge(age) && CHILD_LAYOUT_UNDER8_EXCLUDES.has(item.ref);
     if (!entry || (!excluded && ageFits(entry.ages, age))) { out.push(item); continue; }
-    const sub = catalogSubstituteOf(entry.group, age, used);
+    const sub = catalogSubstituteOf(entry.group, age, used, isChildLayoutAge(age) ? CHILD_LAYOUT_UNDER8_INSTEAD_OF[item.ref] : undefined);
     if (sub) {
       used.add(sub);
       out.push({ ...item, ref: sub });

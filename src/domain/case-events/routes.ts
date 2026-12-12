@@ -2,7 +2,7 @@ import type { AppHono, AppBindings } from '@core/shared';
 import { getAuthContext, requireRole, verifySessionJwt, resolveSessionSecret, getStaffById, readSessionCookie } from '@core/auth';
 import type { StaffRow } from '@core/auth';
 import { AuthError, ForbiddenError, ValidationError } from '@core/errors';
-import { CaseEventTypeInputSchema, CaseEventTypeUpdateSchema, SurveyCreateSchema, teacherBindingOfPayload, analyzeChecklist, buildSummary } from './pure';
+import { CaseEventTypeInputSchema, CaseEventTypeUpdateSchema, CaseEventPatchSchema, SurveyCreateSchema, teacherBindingOfPayload, analyzeChecklist, buildSummary } from './pure';
 import type { CaseEventsService, CaseEventTypeInput } from './types';
 import { renderFillFormPage, familySectionsOf } from './public-form';
 import { renderPreviewPage, renderPreviewErrorPage } from './preview-form';
@@ -183,8 +183,8 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
 
   app.patch('/api/case-events/:id', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json<{ values?: Record<string, string | number | null>; summary?: string }>();
-    const item = await service.updateEvent(c.req.param('id'), { values: body.values, summary: body.summary }, actor);
+    const body = CaseEventPatchSchema.parse(await c.req.json<unknown>());
+    const item = await service.updateEvent(c.req.param('id'), { values: body.values as Record<string, string | number | null> | undefined, summary: body.summary }, actor);
     return c.json({ data: item }, 200);
   });
 
@@ -217,12 +217,20 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: file }, 201);
   });
 
-  app.get('/api/case-events/:id/files', async (c) => {
+  app.get('/api/case-events/:id/files', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const event = await service.getEventById(c.req.param('id'));
+    if (!event) return c.json({ error: { code: 'NOT_FOUND', message: 'رویداد یافت نشد' } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, event.studentId);
     const items = await service.listEventFiles(c.req.param('id'));
     return c.json({ data: items }, 200);
   });
 
-  app.get('/api/case-events/:id/files/:fileId', async (c) => {
+  app.get('/api/case-events/:id/files/:fileId', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const event = await service.getEventById(c.req.param('id'));
+    if (!event) return c.json({ error: { code: 'NOT_FOUND', message: 'رویداد یافت نشد' } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, event.studentId);
     const file = await service.getEventFile(c.req.param('id'), c.req.param('fileId'));
     return new Response(file.bytes as unknown as BodyInit, {
       status: 200,

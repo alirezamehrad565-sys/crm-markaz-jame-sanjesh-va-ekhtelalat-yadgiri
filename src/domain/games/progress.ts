@@ -57,7 +57,7 @@ export function primaryMetricOf(slug: string): { key: string; direction: 'lower'
   return PRIMARY_METRIC[slug] ?? { key: 'score_raw', direction: 'higher' };
 }
 
-/* نقشه گروه REHACOM برای ۵۶ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
+/* نقشه گروه REHACOM برای ۵۲ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
  * آزمون پاریتی با خواندن rehacom.js این جدول را به منبع یگانه می‌بندد (الگوی front-games-ui). */
 export const SLUG_GROUP: Record<string, string> = {
   'alertness-fa': 'attention',

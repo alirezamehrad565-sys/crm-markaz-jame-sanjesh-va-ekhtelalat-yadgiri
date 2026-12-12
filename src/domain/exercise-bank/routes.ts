@@ -157,8 +157,9 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: items }, 200);
   });
 
-  app.get('/api/exercises/submissions/:id/file', async (c) => {
-    const file = await service.getSubmissionFile(UuidSchema.parse(c.req.param('id')));
+  app.get('/api/exercises/submissions/:id/file', requireRole('manager', 'therapist', 'secretary'), async (c) => {
+    const actor = getAuthContext(c);
+    const file = await service.getSubmissionFile(UuidSchema.parse(c.req.param('id')), actor);
     if (!file) throw new NotFoundError('فایل بازگشتی');
     return new Response(file.bytes as unknown as BodyInit, {
       status: 200,
@@ -291,7 +292,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: updated }, 200);
   });
 
-  app.get('/api/exercises/:id/file', async (c) => {
+  app.get('/api/exercises/:id/file', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const file = await service.getFile(c.req.param('id'));
     if (!file) throw new NotFoundError('فایل تمرین');
     return new Response(file.bytes as unknown as BodyInit, {
@@ -353,7 +354,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: updated }, 200);
   });
 
-  app.get('/api/exercises/:id/files/:fileId', async (c) => {
+  app.get('/api/exercises/:id/files/:fileId', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const id = UuidSchema.parse(c.req.param('id'));
     const fileId = UuidSchema.parse(c.req.param('fileId'));
     const file = await service.getAttachmentFile(id, fileId);

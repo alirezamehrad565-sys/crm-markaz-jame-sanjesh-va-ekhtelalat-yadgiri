@@ -4,7 +4,8 @@ import {
   Api,
   asRole,
   createStudent,
-  makeNationalId
+  makeNationalId,
+  ALI_ID
 } from '../../test/harness';
 
 interface StudentBody {
@@ -103,6 +104,7 @@ describe('تاریخچه تحصیلی', () => {
   let sec: Api;
   let ali: Api;
   let stId: string;
+  let stIdOut: string;
 
   beforeAll(async () => {
     A = createTestApp();
@@ -114,6 +116,16 @@ describe('تاریخچه تحصیلی', () => {
       archived: true
     });
     stId = bodyOf<StudentBody>(created).id;
+    // درمانگرِ در محدوده: مالکیت پرونده به علی (درمانگر) داده می‌شود تا assertAccess بخواند را باز کند
+    const own = await sec.patch(`/api/students/${stId}/owner`, { owner_staff_id: ALI_ID });
+    expect(own.status).toBe(200);
+    // پروندهٔ بیرون از محدودهٔ علی — برای پینِ سخت‌گیر assertAccess (۴۰۴)
+    const createdOut = await sec.post('/api/students', {
+      first_name: 'بیرون',
+      last_name: 'از محدوده',
+      archived: true
+    });
+    stIdOut = bodyOf<StudentBody>(createdOut).id;
   });
 
   it('افزودن پشت‌سرهم چند سال + فهرست با همان ترتیب ثبت', async () => {
@@ -152,6 +164,13 @@ describe('تاریخچه تحصیلی', () => {
     const first = list[0];
     const del = await ali.delete(`/api/students/${stId}/education-history/${first.id}`);
     expect(del.status).toBe(403);
+  });
+
+  it('سخت‌گیری موج ۷ — درمانگرِ بیرون از محدوده، خواندن تاریخچه → ۴۰۴ (assertAccess)', async () => {
+    const out = await ali.get(`/api/students/${stIdOut}/education-history`);
+    expect(out.status).toBe(404);
+    const body = out.body as { error: string };
+    expect(body.error).toBe('NOT_FOUND');
   });
 
   it('حذف یک سال — فقط دفتر؛ بعد از حذف از فهرست می‌رود', async () => {

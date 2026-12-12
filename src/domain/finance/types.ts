@@ -151,12 +151,12 @@ export interface FinanceService {
   listBudgets(): Promise<BudgetRecord[]>;
   createBudget(input: NewBudgetInput, actor: AuthContext): Promise<BudgetRecord>;
   updateBudget(id: string, input: UpdateBudgetInput, actor: AuthContext): Promise<BudgetRecord>;
-  removeBudget(id: string, actor: AuthContext): Promise<{ id: string }>;
+  removeBudget(id: string, actor: AuthContext, expectedUpdatedAt?: string): Promise<{ id: string }>;
 
   listInvoices(opts: FinanceListOpts): Promise<FinanceListPage<InvoiceRecord>>;
   createInvoice(input: NewInvoiceInput, actor: AuthContext): Promise<InvoiceRecord>;
   updateInvoice(id: string, input: UpdateInvoiceInput, actor: AuthContext): Promise<InvoiceRecord>;
-  removeInvoice(id: string, actor: AuthContext): Promise<{ id: string }>;
+  removeInvoice(id: string, actor: AuthContext, expectedUpdatedAt?: string): Promise<{ id: string }>;
 
   setInvoiceAttachment(id: string, file: FinanceFileBytesInput, actor: AuthContext): Promise<InvoiceRecord>;
   getInvoiceAttachmentFile(id: string): Promise<FinanceAttachmentFile | null>;
@@ -165,5 +165,5 @@ export interface FinanceService {
   listDonations(opts: FinanceListOpts): Promise<FinanceListPage<DonationRecord>>;
   createDonation(input: NewDonationInput, actor: AuthContext): Promise<DonationRecord>;
   updateDonation(id: string, input: UpdateDonationInput, actor: AuthContext): Promise<DonationRecord>;
-  removeDonation(id: string, actor: AuthContext): Promise<{ id: string }>;
+  removeDonation(id: string, actor: AuthContext, expectedUpdatedAt?: string): Promise<{ id: string }>;
 }

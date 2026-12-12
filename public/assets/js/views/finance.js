@@ -53,6 +53,9 @@ const state = {
   invoices: [],
   donations: [],
   budgets: [],
+  // یافتهٔ فینانس — جمع/تعداد کل دامنهٔ فیلترشده از meta سرویس می‌آید، نه جمعِ صفحهٔ ۵۰۰تایی data
+  invMeta: { totalAmount: 0, totalCount: 0 },
+  donMeta: { totalAmount: 0, totalCount: 0 },
   qInv: '',
   qDon: ''
 };
@@ -79,6 +82,8 @@ async function loadAll() {
   state.invoices = i?.data ?? [];
   state.donations = d?.data ?? [];
   state.budgets = b?.data ?? [];
+  state.invMeta = i?.meta ?? state.invMeta;
+  state.donMeta = d?.meta ?? state.donMeta;
   try {
     const st = await api.get('/api/settings');
     if (myGen === loadGen && st?.data?.clinicName) state.clinicName = st.data.clinicName;
@@ -153,6 +158,14 @@ function drawBar() {
 }
 
 
+// چیپ‌های خلاصه/شمارشگر از meta سرویس (جمع و تعداد کل دامنهٔ فیلترشده) پر می‌شوند
+function metaChips(meta) {
+  return [
+    el('span', { class: 'chip' }, `جمع کل: ${moneyLabel(meta?.totalAmount ?? 0)}`),
+    el('span', { class: 'chip' }, `${fa(meta?.totalCount ?? 0)} مورد`)
+  ];
+}
+
 function invoicesPanel() {
   const tbody = el('tbody');
   const table = el('div', { class: 'table-wrap' },
@@ -213,6 +226,7 @@ function invoicesPanel() {
   return el('div', {},
     el('div', { class: 'fin-panel-head' },
       search,
+      metaChips(state.invMeta),
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn btn--primary btn--sm', onclick: () => openInvoiceModal() }, icon('plus', 15), 'ثبت فاکتور')
     ),
@@ -267,7 +281,7 @@ async function removeInvoice(inv) {
   });
   if (!ok) return;
   try {
-    await api.del(`/api/finance/invoices/${inv.id}`);
+    await api.del(`/api/finance/invoices/${inv.id}`, inv.updatedAt ? { updated_at: inv.updatedAt } : undefined);
     toast('فاکتور حذف شد', 'success');
     await refresh({ silent: true });
   } catch (err) {
@@ -368,6 +382,7 @@ function openInvoiceModal(existing = null) {
       category: category.value.trim(),
       description: description.value.trim()
     };
+    if (isEdit && existing.updatedAt) payload.updated_at = existing.updatedAt;
     await lockBtn(btn, async () => {
       try {
         const res = isEdit
@@ -553,6 +568,7 @@ function donationsPanel() {
   return el('div', {},
     el('div', { class: 'fin-panel-head' },
       search,
+      metaChips(state.donMeta),
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn btn--primary btn--sm', onclick: () => openDonationModal() }, icon('plus', 15), 'ثبت کمک')
     ),
@@ -569,7 +585,7 @@ async function removeDonation(don) {
   });
   if (!ok) return;
   try {
-    await api.del(`/api/finance/donations/${don.id}`);
+    await api.del(`/api/finance/donations/${don.id}`, don.updatedAt ? { updated_at: don.updatedAt } : undefined);
     toast('کمک حذف شد', 'success');
     await refresh({ silent: true });
   } catch (err) {
@@ -616,6 +632,7 @@ function openDonationModal(existing = null) {
       student_id: picker.studentId,
       note: note.value.trim()
     };
+    if (isEdit && existing.updatedAt) payload.updated_at = existing.updatedAt;
     await lockBtn(btn, async () => {
       try {
         if (isEdit) await api.patch(`/api/finance/donations/${existing.id}`, payload);
@@ -688,7 +705,7 @@ async function removeBudget(b) {
   });
   if (!ok) return;
   try {
-    await api.del(`/api/finance/budgets/${b.id}`);
+    await api.del(`/api/finance/budgets/${b.id}`, b.updatedAt ? { updated_at: b.updatedAt } : undefined);
     toast('بودجه حذف شد', 'success');
     await refresh({ silent: true });
   } catch (err) {
@@ -737,6 +754,7 @@ function openBudgetModal(existing = null) {
       period_to: periodTo,
       notes: notes.value.trim()
     };
+    if (isEdit && existing.updatedAt) payload.updated_at = existing.updatedAt;
     await lockBtn(btn, async () => {
       try {
         if (isEdit) await api.patch(`/api/finance/budgets/${existing.id}`, payload);
@@ -788,11 +806,11 @@ function buildReportSheet() {
       ['فاکتورها — هزینه (در بازه)', money(s.invoicesTotal)],
       ['مانده تراز', money(s.balance)]
     ]),
-    el('h3', {}, `فاکتورها (${fa(invRows.length)} مورد)`),
+    el('h3', {}, `فاکتورها (${fa(state.invMeta?.totalCount ?? invRows.length)} مورد)`),
     invRows.length > 0
       ? reportTable(['عنوان', 'دسته', 'مبلغ (تومان)', 'تاریخ'], invRows)
       : el('p', { class: 'fin-report__meta' }, 'فاکتوری در این بازه ثبت نشده است.'),
-    el('h3', {}, `کمک‌های دریافتی (${fa(donRows.length)} مورد)`),
+    el('h3', {}, `کمک‌های دریافتی (${fa(state.donMeta?.totalCount ?? donRows.length)} مورد)`),
     donRows.length > 0
       ? reportTable(['اهداکننده', 'مبلغ (تومان)', 'تاریخ', 'دانش‌آموز', 'یادداشت'], donRows)
       : el('p', { class: 'fin-report__meta' }, 'کمکی در این بازه ثبت نشده است.'),

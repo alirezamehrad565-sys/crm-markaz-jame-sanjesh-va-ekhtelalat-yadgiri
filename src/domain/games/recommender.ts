@@ -185,8 +185,9 @@ const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower'
    * بازه‌ها مرجع نسبی درون‌گروهی‌اند، نه معیار بالینی — هم‌قرارداد بقیهٔ جدول. */
   tt_accuracy: { min: 0, max: 1, direction: 'higher' },
   bm_moves: { min: 8, max: 60, direction: 'lower' },
-  fg_top_level: { min: 1, max: 9, direction: 'higher' },
-  cb_correct: { min: 0, max: 6, direction: 'higher' },
+  /* موج ۱.۲۹.۱ — باند نرمال هم‌تراز نردبان: قورباغه تا MAX_LEVEL=۱۴ و مکعب‌ها تا LEVELS_TOTAL=۱۱ (فقط توصیفی) */
+  fg_top_level: { min: 1, max: 14, direction: 'higher' },
+  cb_correct: { min: 0, max: 11, direction: 'higher' },
   c10_error_ms: { min: 200, max: 10000, direction: 'lower' }
 };
 

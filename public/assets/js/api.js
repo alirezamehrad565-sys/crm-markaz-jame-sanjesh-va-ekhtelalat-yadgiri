@@ -147,7 +147,7 @@ export const api = {
   post: (path, body) => request('POST', path, body ?? {}),
   patch: (path, body) => request('PATCH', path, body ?? {}),
   put: (path, body) => request('PUT', path, body ?? {}),
-  del: (path) => request('DELETE', path)
+  del: (path, body) => request('DELETE', path, body)
 };
 
 async function requestForm(method, path, formData) {
@@ -224,6 +224,31 @@ api.downloadBlob = async (path) => {
 };
 
 api.putRaw = (path, arrayBuffer) => requestRaw('PUT', path, arrayBuffer);
+
+/* دریافت Blob از مسیر استاندارد api — همان 401-رفتار و الگوی پیام سایر هلپرها؛ هدر Accept قابل تعیین است */
+api.fetchBlob = async (path, { accept = '*/*' } = {}) => {
+  const headers = { Accept: accept };
+  const staffId = getDevStaffId();
+  if (staffId) headers['X-Dev-Staff-Id'] = staffId;
+  let res;
+  try {
+    res = await fetch(path, { headers });
+  } catch {
+    const err = new Error(ERROR_TEXT.NETWORK);
+    err.code = 'NETWORK';
+    throw err;
+  }
+  if (!res.ok) {
+    if (res.status === 401) authLostRedirect(path);
+    let payload = null;
+    try { payload = await res.json(); } catch {}
+    const err = new Error(payload?.message || ERROR_TEXT[payload?.error] || `خطا (${res.status})`);
+    err.status = res.status;
+    err.code = payload?.error;
+    throw err;
+  }
+  return res.blob();
+};
 
 async function requestRaw(method, path, arrayBuffer) {
   const headers = { Accept: 'application/json', 'Content-Type': 'application/octet-stream' };

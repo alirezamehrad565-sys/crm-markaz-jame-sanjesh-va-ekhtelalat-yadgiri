@@ -94,15 +94,23 @@ describe('رفع موج بازی‌ها: cb_detail در پل arcade (e2e HTTP)',
     expect(hit!.message).toContain('اجباری');
   });
 
-  it('موج ۱.۲۸.۱۳ — cb_detail با بیش از نه دور یا آیتم بی‌مرز رد می‌شود (سقف با نردبان نه‌مرحله‌ای)', async () => {
+  it('موج ۱.۲۹.۱ — cb_detail با بیش از یازده دور یا آیتم بی‌مرز رد می‌شود (سقف با نردبان یازده‌مرحله‌ای با دو پلهٔ قهرمان)', async () => {
     const token = await issueTokenFor('counting-boxes-fa');
-    const ten = Array.from({ length: 10 }, (_, i) => ({ l: 1, u: 2, a: 2, ok: true, rt: 900 + i }));
-    const res = await anon.post(`/api/arcade/${token}/results`, countingBoxesPayload({ cb_detail: ten }));
+    const twelve = Array.from({ length: 12 }, (_, i) => ({ l: 1, u: 2, a: 2, ok: true, rt: 900 + i }));
+    const res = await anon.post(`/api/arcade/${token}/results`, countingBoxesPayload({ cb_detail: twelve }));
     expect(res.status).toBe(400);
     const badItem = await anon.post(`/api/arcade/${token}/results`, countingBoxesPayload({
       cb_detail: [{ l: 1, u: 4, a: 4, ok: 1, rt: 100 }]
     }));
     expect(badItem.status).toBe(400);
+    const badLevel = await anon.post(`/api/arcade/${token}/results`, countingBoxesPayload({
+      cb_detail: [{ l: 12, u: 4, a: 4, ok: true, rt: 100 }]
+    }));
+    expect(badLevel.status).toBe(400);
+    const elevenToken = await issueTokenFor('counting-boxes-fa');
+    const eleven = Array.from({ length: 11 }, (_, i) => ({ l: (i % 11) + 1, u: 2, a: 2, ok: true, rt: 900 + i }));
+    const okRes = await anon.post(`/api/arcade/${elevenToken}/results`, countingBoxesPayload({ cb_detail: eleven }));
+    expect(okRes.status).toBe(200);
   });
 });
 

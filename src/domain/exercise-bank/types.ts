@@ -416,7 +416,7 @@ export interface ExerciseBankService {
   resolveSubmissionTarget(studentIds: string[]): Promise<SubmissionTarget>;
   addSubmission(input: AddSubmissionInput, actor: AuthContext): Promise<SubmissionRecord>;
   listSubmissions(filters: ListSubmissionsFilters): Promise<SubmissionRecord[]>;
-  getSubmissionFile(submissionId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null>;
+  getSubmissionFile(submissionId: string, actor: AuthContext): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null>;
 }
 
 export interface PublicActivityItem {

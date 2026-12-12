@@ -303,6 +303,8 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
   });
 
   app.get('/api/students/:id/appointments', async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const items = await service.listStudentAppointments(c.req.param('id'), {
       from: c.req.query('from') || undefined,
       to: c.req.query('to') || undefined,
@@ -312,6 +314,8 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
   });
 
   app.get('/api/students/:id/education-history', async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const items = await service.listEducationHistory(c.req.param('id'));
     return c.json({ data: items }, 200);
   });
@@ -334,6 +338,8 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
   });
 
   app.get('/api/students/:id/teachers', async (c) => {
+    const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const items = await service.listStudentTeachers(c.req.param('id'));
     return c.json({ data: items }, 200);
   });

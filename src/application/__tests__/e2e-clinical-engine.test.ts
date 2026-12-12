@@ -239,6 +239,31 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(decided.decision?.note).toContain('ADHD');
   });
 
+  it('مسیر بسته — ویرایش/حذف جلسه و ویرایش پراپ ۴۰۹؛ تصمیمِ دوباره هم ۴۰۹', async () => {
+    const { body } = await createPath(ali);
+    const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${body.id}/sessions`, { title: 'جلسه پیش از بستن' }));
+    await ali.post(`/api/clinical-paths/${body.id}/probes`, { metric: 'واژه درست در دقیقه', value: 30, unit: 'واژه' });
+    const probeId = (A.sql.prepare(`SELECT id FROM pathway_probes WHERE pathway_id = ?`).get(body.id) as { id: string }).id;
+    await ali.post(`/api/clinical-paths/${body.id}/decision`, { action: 'reject', note: 'بستن برای آزمون گارد' });
+    expect((await ali.patch(`/api/clinical-paths/${body.id}/sessions/${ses.id}`, { title: 'دستکاری' })).status).toBe(409);
+    expect((await ali.delete(`/api/clinical-paths/${body.id}/sessions/${ses.id}`)).status).toBe(409);
+    expect((await ali.patch(`/api/clinical-paths/${body.id}/probes/${probeId}`, { value: 44 })).status).toBe(409);
+    expect((await ali.post(`/api/clinical-paths/${body.id}/decision`, { action: 'confirm' })).status).toBe(409);
+  });
+
+  it('دو تأیید هم‌زمان با یک جا خالی فعال — دقیقاً یکی ۲۰۰ و دیگری ۴۰۹ (گارد اتمیک UPDATE مشروط)', async () => {
+    const sid = (await createStudent(ali)).id;
+    const p1 = dataOf<{ id: string }>(await ali.post(`/api/students/${sid}/clinical-paths`, { target_key: 'dyslexia' }));
+    expect((await ali.post(`/api/clinical-paths/${p1.id}/decision`, { action: 'confirm' })).status).toBe(200);
+    const p2 = dataOf<{ id: string }>(await ali.post(`/api/students/${sid}/clinical-paths`, { target_key: 'adhd' }));
+    const p3 = dataOf<{ id: string }>(await ali.post(`/api/students/${sid}/clinical-paths`, { target_key: 'anxiety' }));
+    const [r2, r3] = await Promise.all([
+      ali.post(`/api/clinical-paths/${p2.id}/decision`, { action: 'confirm' }),
+      ali.post(`/api/clinical-paths/${p3.id}/decision`, { action: 'confirm' })
+    ]);
+    expect([r2.status, r3.status].sort((a, b) => a - b)).toEqual([200, 409]);
+  });
+
   it('اصلاح هدف → reviewed + targetKey جدید؛ target ناموجود ۴۰۰', async () => {
     const { body } = await createPath(ali);
     const bad = await ali.post(`/api/clinical-paths/${body.id}/decision`, { action: 'edit', target_key: 'nope' });

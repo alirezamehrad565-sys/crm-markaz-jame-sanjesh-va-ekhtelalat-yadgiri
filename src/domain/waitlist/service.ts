@@ -791,20 +791,19 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
       const group = input.children.length > 1 ? crypto.randomUUID() : null;
       const created: WaitlistReferral[] = [];
       for (const child of input.children) {
-        const dup = await db.queryOne<{ id: string }>(
-          `SELECT id FROM waitlist_referrals
-            WHERE first_name = ? AND referrer_phone = ? AND academic_year = ?
-              AND status != 'rejected' AND deleted_at IS NULL`,
-          [child.first_name, input.referrer_phone, academicYear]
-        );
-        if (dup) {
-          throw new ConflictError('این کودک قبلاً ثبت شده است — برای تغییر اطلاعات با مرکز تماس بگیرید');
-        }
-      }
-      for (const child of input.children) {
         const id = crypto.randomUUID();
         const nowIso = new Date().toISOString();
         await db.transaction(async (tx) => {
+          // گارد دوبارثبت داخل همان تراکنشِ INSERT — چکِ بیرونِ tx پنجرهٔ TOCTOU می‌ساخت.
+          const dup = await tx.queryOne<{ id: string }>(
+            `SELECT id FROM waitlist_referrals
+              WHERE first_name = ? AND referrer_phone = ? AND academic_year = ?
+                AND status != 'rejected' AND deleted_at IS NULL`,
+            [child.first_name, input.referrer_phone, academicYear]
+          );
+          if (dup) {
+            throw new ConflictError('این کودک قبلاً ثبت شده است — برای تغییر اطلاعات با مرکز تماس بگیرید');
+          }
           await tx.execute(
             `INSERT INTO waitlist_referrals
                (id, ref_role, referrer_name, referrer_phone, first_name, birth_date, guardian_phone, school_text, grade_text,
@@ -888,39 +887,51 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
       if (referral.status !== 'new') {
         throw new ConflictError('این معرفی قبلاً بررسی شده است');
       }
-      const entry = await service.create(
-        {
-          firstName: referral.firstName,
-          lastName: '',
-          phone: referral.guardianPhone || referral.referrerPhone,
-          source: referral.refRole === 'teacher' ? 'teacher' : 'self',
-          serviceType: referral.concernCategory
-            ? REFERRAL_CATEGORY_LABELS[referral.concernCategory] ?? undefined
-            : undefined,
-          priority: 'normal',
-          note: appendNote(
-            null,
-            'معرفی آنلاین',
-            [
-              referral.schoolText ? `مدرسه: ${referral.schoolText}` : null,
-              referral.gradeText ? `پایه: ${referral.gradeText}` : null,
-              referral.classText ? `کلاس: ${referral.classText}` : null,
-              referral.concernText ? `دغدغه: ${referral.concernText.slice(0, 200)}` : null,
-              `معرف: ${referral.referrerName} (${referral.refRole === 'teacher' ? 'معلم' : 'خانواده'})`
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          ),
-          studentId: undefined
-        },
-        actor
+      // گارد TOCTOU پذیرش — رزروِ اتمی وضعیت پیش از ساخت ورودی: فقط نخ اولی از 'new' عبور می‌کند
+      // (الگوی مخزن: UPDATE مشروط + changes===0 → 409). meta.changes فقط از execute واقعی
+      // خواندنی است؛ tx.execute داخل db.transaction مقدار جعلی برمی‌گرداند.
+      const claim = await db.execute(
+        `UPDATE waitlist_referrals SET status = 'accepted', updated_at = ? WHERE id = ? AND status = 'new'`,
+        [new Date().toISOString(), referral.id]
       );
+      if (Number((claim.meta as { changes?: unknown } | undefined)?.changes ?? 0) === 0) {
+        throw new ConflictError('این معرفی قبلاً بررسی شده است');
+      }
+      let entry: WaitlistEntry | undefined;
       try {
+        const created = await service.create(
+          {
+            firstName: referral.firstName,
+            lastName: '',
+            phone: referral.guardianPhone || referral.referrerPhone,
+            source: referral.refRole === 'teacher' ? 'teacher' : 'self',
+            serviceType: referral.concernCategory
+              ? REFERRAL_CATEGORY_LABELS[referral.concernCategory] ?? undefined
+              : undefined,
+            priority: 'normal',
+            note: appendNote(
+              null,
+              'معرفی آنلاین',
+              [
+                referral.schoolText ? `مدرسه: ${referral.schoolText}` : null,
+                referral.gradeText ? `پایه: ${referral.gradeText}` : null,
+                referral.classText ? `کلاس: ${referral.classText}` : null,
+                referral.concernText ? `دغدغه: ${referral.concernText.slice(0, 200)}` : null,
+                `معرف: ${referral.referrerName} (${referral.refRole === 'teacher' ? 'معلم' : 'خانواده'})`
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            ),
+            studentId: undefined
+          },
+          actor
+        );
+        entry = created;
         await db.transaction(async (tx) => {
-          await tx.execute(`UPDATE waitlist SET referral_id = ? WHERE id = ?`, [referral.id, entry.id]);
+          await tx.execute(`UPDATE waitlist SET referral_id = ? WHERE id = ?`, [referral.id, created.id]);
           await tx.execute(
-            `UPDATE waitlist_referrals SET status = 'accepted', waitlist_id = ?, updated_at = ? WHERE id = ?`,
-            [entry.id, new Date().toISOString(), referral.id]
+            `UPDATE waitlist_referrals SET waitlist_id = ?, updated_at = ? WHERE id = ? AND status = 'accepted'`,
+            [created.id, new Date().toISOString(), referral.id]
           );
           await audit.logInTransaction(tx, {
             actorId: actor.staffId,
@@ -929,16 +940,21 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
             resourceId: referral.id,
             changes: {
               status: { from: 'new', to: 'accepted' },
-              waitlist_id: { from: null, to: entry.id }
+              waitlist_id: { from: null, to: created.id }
             }
           });
         });
+        log.info('waitlist.referral.accepted', { referralId: referral.id, waitlistId: created.id });
+        return created;
       } catch (err) {
-        await service.softDelete(entry.id, actor).catch(() => undefined);
+        // بازگردانی رزرو وضعیت به 'new' و پاک‌سازی ورودی نیمه‌ساختهٔ لیست انتظار.
+        await db.execute(
+          `UPDATE waitlist_referrals SET status = 'new', updated_at = ? WHERE id = ? AND waitlist_id IS NULL`,
+          [new Date().toISOString(), referral.id]
+        ).catch(() => undefined);
+        if (entry) await service.softDelete(entry.id, actor).catch(() => undefined);
         throw err;
       }
-      log.info('waitlist.referral.accepted', { referralId: referral.id, waitlistId: entry.id });
-      return entry;
     },
 
     async rejectReferral(id: string, reason: string, actor: AuthContext): Promise<WaitlistReferral> {

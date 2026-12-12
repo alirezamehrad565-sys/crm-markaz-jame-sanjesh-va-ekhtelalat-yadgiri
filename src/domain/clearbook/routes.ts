@@ -11,6 +11,7 @@ import {
   UuidSchema
 } from '@core/shared';
 import { NotFoundError, ValidationError } from '@core/errors';
+import { isRealGregorianYmd } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { parseMultipartStream } from '@core/shared';
 import type { ClearbookService } from './types';
@@ -51,7 +52,8 @@ const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function optYmd(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  if (!YMD_RE.test(raw)) throw new ValidationError('بازه تاریخ نامعتبر است');
+  // یافتهٔ دور ۷ — regex تنها کافی نیست؛ 2024-13-45 از قالب می‌گذرد ولی چنین روزی وجود ندارد
+  if (!YMD_RE.test(raw) || !isRealGregorianYmd(raw)) throw new ValidationError('بازه تاریخ نامعتبر است');
   return raw;
 }
 

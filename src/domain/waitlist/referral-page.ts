@@ -708,7 +708,7 @@ export function renderReferralPage(opts: ReferralPageOpts = {}): string {
 <body>
 <div class="bar"><div class="bar__fill" id="bar"></div></div>
 <div class="app" id="app"></div>
-<script>window.__REFERRAL_TOKEN__=${JSON.stringify(token)};</script>
+<script>window.__REFERRAL_TOKEN__=${JSON.stringify(token).replace(/</g, '\\u003c')};</script>
 <script>${PAGE_SCRIPT}</script>
 </body>
 </html>`;

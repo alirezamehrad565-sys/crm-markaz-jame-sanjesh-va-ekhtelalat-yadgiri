@@ -39,6 +39,15 @@ function referralRateGuard(ip: string, chatKey: string | null): void {
     for (const [key, val] of referralHits) {
       if (val.resetAt < nowMs) referralHits.delete(key);
     }
+    // سقف سخت: اگر پس از تخلیهٔ منقضی‌ها هنوز بالای سقف است، قدیمی‌ترین کلیدها (کوچک‌ترین resetAt)
+    // صرف‌نظر از انقضا تخلیه می‌شوند تا حافظهٔ ماژول بدون سقف رشد نکند.
+    const overflow = referralHits.size - 5000;
+    if (overflow > 0) {
+      const oldest = [...referralHits.entries()]
+        .sort((a, b) => a[1].resetAt - b[1].resetAt)
+        .slice(0, overflow);
+      for (const [key] of oldest) referralHits.delete(key);
+    }
   }
 }
 

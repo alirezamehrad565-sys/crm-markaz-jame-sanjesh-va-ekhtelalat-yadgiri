@@ -293,6 +293,14 @@ function closingReasonOf(): string {
   return 'خاتمه‌کننده — حس موفقیت با فعالیت کوتاه دیداری‌حرکتی';
 }
 
+/* موج ۱.۲۹.۱ — خاتمهٔ دستور جلسه: پنجرهٔ سنی دنبال‌رو از RECO_CATALOG خوانده می‌شود
+ * (نه هاردکد {5,12}) تا کودک ۴ ساله هم خاتمهٔ دنبال‌رو بگیرد — کاتالوگ: {min:4, max:12}. */
+export const SESSION_ENGINE_CLOSING_CANDIDATES: ReadonlyArray<{ ref: string; group: string; ages: { min: number; max: number } | null }> = [
+  { ref: 'pursuit-rotor-fa', group: 'visualmotor', ages: RECO_CATALOG.find((e) => e.ref === 'pursuit-rotor-fa')?.ages ?? null },
+  { ref: 'sd-path-fa', group: 'executive', ages: RECO_CATALOG.find((e) => e.ref === 'sd-path-fa')?.ages ?? null },
+  { ref: 'sd-tapSeq-fa', group: 'visualmotor', ages: RECO_CATALOG.find((e) => e.ref === 'sd-tapSeq-fa')?.ages ?? null }
+];
+
 export function composeSession(input: SessionEngineInput): SessionEngineDraft {
   const rows = (Array.isArray(input.arcadeRows) ? input.arcadeRows : []).filter((r) => r && typeof r.game_slug === 'string');
   const focusKeys = (Array.isArray(input.focusKeys) ? input.focusKeys : []).filter((k) => typeof k === 'string' && k !== '');
@@ -351,12 +359,7 @@ export function composeSession(input: SessionEngineInput): SessionEngineDraft {
     usedMinutes += c.minutes;
   }
 
-  const closingCandidates: Array<{ ref: string; group: string; ages: { min: number; max: number } | null }> = [
-    { ref: 'pursuit-rotor-fa', group: 'visualmotor', ages: { min: 5, max: 12 } },
-    { ref: 'sd-path-fa', group: 'executive', ages: null },
-    { ref: 'sd-tapSeq-fa', group: 'visualmotor', ages: null }
-  ];
-  for (const c of closingCandidates) {
+  for (const c of SESSION_ENGINE_CLOSING_CANDIDATES) {
     if (picked.some((p) => p.slot === 'closing')) break;
     if (!ageFits(c.ages, ageYears)) continue;
     if (exclude.has(c.ref) || ctx.freshExcluded.has(c.ref)) continue;

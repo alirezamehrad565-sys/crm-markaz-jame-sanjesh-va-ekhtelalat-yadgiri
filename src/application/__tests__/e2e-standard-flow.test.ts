@@ -84,6 +84,8 @@ describe('چرخه پیش‌نویس/نهایی‌سازی + هوک اقدام �
     therapist = await asRole(A, 'therapist');
     const s = await createStudent(manager, { first_name: 'ارسیا', last_name: 'واستاندارد' });
     studentId = s.id;
+    // درمانگرِ در محدوده: مالکیت پرونده به علی داده می‌شود تا assertStudentScope مسیر پیوست‌ها بخواند را باز کند
+    expect((await manager.patch(`/api/students/${studentId}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
     const types = dataOf<Array<{ key: string; id: string }>>(await manager.get('/api/case-events/types?active=true'));
     const created = dataOf<{ id: string }>(await manager.post('/api/case-events/types', {
       title: 'فرم تست اقدام بعدی',

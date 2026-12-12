@@ -159,6 +159,11 @@ export const CaseEventTypeInputSchema = z.object({
 
 export const CaseEventTypeUpdateSchema = CaseEventTypeInputSchema.partial();
 
+export const CaseEventPatchSchema = z.object({
+  values: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).optional(),
+  summary: z.string().max(EVENT_SUMMARY_MAX, 'حداکثر ۳۰۰ نویسه برای خلاصه مجاز است').optional()
+});
+
 export const SurveyCreateSchema = z.object({
   student_ids: z.array(z.string().min(1).max(64)).min(1, 'حداقل یک دانش‌آموز انتخاب کنید').max(200, 'حداکثر ۲۰۰ خانواده در هر بار'),
   therapist_id: z.string().min(1).max(64).nullish(),

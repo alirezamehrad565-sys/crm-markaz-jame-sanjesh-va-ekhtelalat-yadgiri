@@ -95,7 +95,7 @@ describe('دامنه بازگشت فایل روی DB واقعی (migrations)', (
     expect(subs[0].note).toBe('صفحه اول');
     expect(subs[0].sourceChatId).toBe('9900');
 
-    const file = await service.getSubmissionFile(subs[0].id);
+    const file = await service.getSubmissionFile(subs[0].id, SUB_ACTOR());
     expect(file).not.toBeNull();
     expect(file!.filename).toBe('javab.jpg');
     expect(Array.from(file!.bytes)).toEqual([1, 2, 3]);

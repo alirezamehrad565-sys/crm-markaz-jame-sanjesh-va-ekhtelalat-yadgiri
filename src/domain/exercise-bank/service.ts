@@ -2,6 +2,7 @@ import type { AuthContext, TagCategory, TagRef } from '@core/shared';
 import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_AUDIENCES, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
 import { EXERCISE_BATCH_NOTE_MAX, MAX_EXB_BATCH_ATTACH, MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_BATCH_LINKS, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_FILE_BYTES } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
+import { assertStudentScope } from '@core/shared/student-scope';
 import { createAttachmentSuite } from '@core/db/attachment-suite';
 import type { AttachmentRow as SuiteAttachmentRow } from '@core/db/attachment-suite';
 import {
@@ -505,6 +506,17 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     return { bytes: base64ToBytes(b64), mime, filename, size: estimateBase64Bytes(b64) };
   }
 
+  // الگوی فینانس (حذف جبرانی پس از شکست تراکنش): کلید فایل داخل ردیف DB ذخیره می‌شود، پس شیء پیش از
+  // تراکنش نوشته می‌شود؛ اگر تراکنش شکست بخورد شیء تازه‌نوشته حذف می‌شود تا آبجکت یتیم در ObjectStore نماند.
+  async function deleteStorageQuietly(key: string): Promise<void> {
+    await storage.delete(key).catch((err: unknown) => {
+      log.warn('exercise.storage.delete.failed', {
+        key,
+        error: err instanceof Error ? err.message : String(err)
+      });
+    });
+  }
+
   function validatePreparedBytes(file: NewExerciseFileBytesInput): { segments: Uint8Array[]; mime: string; filename: string; size: number } {
     const verdict = validateExerciseFileBytes({ filename: file.filename, mimeType: file.mimeType, size: file.size }, storage.maxObjectBytes);
     if (!verdict.ok) throw new ValidationError(verdict.reason);
@@ -897,6 +909,10 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             storage: { from: null, to: storage.name }
           }
         });
+      }).catch(async (err) => {
+        // شیء پیش از تراکنش نوشته شده؛ در شکست تراکنش جبران‌سازی و حذف می‌شود تا آبجکت یتیم نماند (الگوی فینانس).
+        if (fileMeta) await deleteStorageQuietly(`exercise/${id}`);
+        throw err;
       });
 
       log.info('exercise.created', { id, hasFile: Boolean(fileMeta) });
@@ -1079,6 +1095,10 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             sizeBytes: { from: row.file_size, to: prepared.size }
           }
         });
+      }).catch(async (err) => {
+        // شیء پیش از تراکنش نوشته شده؛ در شکست تراکنش جبران‌سازی و حذف می‌شود تا آبجکت یتیم نماند (الگوی فینانس).
+        await deleteStorageQuietly(key);
+        throw err;
       });
 
       log.info('exercise.file.replaced', { id, size: prepared.size });
@@ -1961,6 +1981,10 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             sizeBytes: { from: null, to: prepared.size }
           }
         });
+      }).catch(async (err) => {
+        // شیء پیش از تراکنش نوشته شده؛ در شکست تراکنش جبران‌سازی و حذف می‌شود تا آبجکت یتیم نماند (الگوی فینانس).
+        await deleteStorageQuietly(key);
+        throw err;
       });
 
       log.info('exercise.submitted', { id, assignmentId: input.assignmentId, size: prepared.size });
@@ -2018,12 +2042,15 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       }));
     },
 
-    async getSubmissionFile(submissionId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
-      const row = await db.queryOne<{ file_key: string | null; file_name: string | null; file_mime: string | null }>(
-        `SELECT file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
+    async getSubmissionFile(submissionId: string, actor: AuthContext): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
+      const row = await db.queryOne<{ student_id: string; file_key: string | null; file_name: string | null; file_mime: string | null }>(
+        `SELECT student_id, file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
         [submissionId]
       );
-      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
+      if (!row) return null;
+      // scope پیش از خواندن فایل از storage — الگوی document-requests.getDocFile
+      await assertStudentScope(db, actor, row.student_id);
+      return fileFromStorage(row.file_key, row.file_name, row.file_mime);
     }
   };
 }

@@ -1,5 +1,5 @@
 import type { AuthContext } from '@core/shared';
-import { schoolYearOfYmd, tehranTodayYmd } from '@core/shared';
+import { schoolYearOfYmd, tehranTodayYmd, TehranYmdSchema } from '@core/shared';
 import { NotFoundError, ValidationError } from '@core/errors';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
@@ -225,8 +225,8 @@ export function createScreeningService(deps: ScreeningDeps) {
         throw new ValidationError('نام و فامیل باید بین ۲ تا ۸۰ نویسه باشد');
       }
       const tags = mergeTags(parsed, sanitizeTags(input.tags));
-      const day = /^\d{4}-\d{2}-\d{2}$/.test(input.day ?? '') ? (input.day as string) : tehranTodayYmd();
-      const birthDate = /^\d{4}-\d{2}-\d{2}$/.test(input.birth_date ?? '') ? (input.birth_date as string) : null;
+      const day = TehranYmdSchema.safeParse(input.day ?? '').success ? (input.day as string) : tehranTodayYmd();
+      const birthDate = TehranYmdSchema.safeParse(input.birth_date ?? '').success ? (input.birth_date as string) : null;
       const readinessScore =
         typeof input.readiness_score === 'number' && Number.isFinite(input.readiness_score)
           ? Math.trunc(input.readiness_score)
@@ -286,7 +286,7 @@ export function createScreeningService(deps: ScreeningDeps) {
       const birthDate =
         input.birth_date === undefined
           ? current.birth_date
-          : /^\d{4}-\d{2}-\d{2}$/.test(input.birth_date ?? '')
+          : TehranYmdSchema.safeParse(input.birth_date ?? '').success
             ? (input.birth_date as string)
             : null;
       const readinessScore =

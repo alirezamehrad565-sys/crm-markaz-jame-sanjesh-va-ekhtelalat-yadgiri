@@ -1,5 +1,6 @@
 import { rulesOf, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA } from '../clinical-engine/rules.ts';
 import { SNAP_IV_CUTOFFS, SCARED_CUTOFFS, DCDQ_WARN_CEILING, dcdqDangerCutoffFor } from '../clinical-engine/instruments.ts';
+import { toJalaliParts } from '../../core/shared/time.ts';
 
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -1922,20 +1923,24 @@ function ageYearsFromBirthDate(birthDate) {
       age2 -= 1;
     return age2 >= 0 && age2 < 25 ? age2 : void 0;
   }
-  const gy = nowD.getFullYear();
-  const gMonth = nowD.getMonth() + 1;
-  const gDay = nowD.getDate();
-  const jNow = gy <= 2026 ? gy - 621 - (gMonth < 3 || gMonth === 3 && gDay < 21 ? 1 : 0) : gy - 621;
+  // یافتهٔ دور ۷ — سال جلالیِ امروز از تبدیل درست میلادی↔جلالی (toJalaliParts در time.ts) می‌آید؛
+  // شرط هاردکد gy<=2026 «بمب سنی» بود: از 2027-01-01 تا 2027-03-20 سن جلالی یکی کم می‌شد.
+  const jNow = jalaliYearAt(nowD);
   const age = jNow - y;
   return age >= 3 && age < 25 ? age : void 0;
 }
 __name(ageYearsFromBirthDate, "ageYearsFromBirthDate");
+function jalaliYearAt(d) {
+  return toJalaliParts(d.getFullYear(), d.getMonth() + 1, d.getDate()).jy;
+}
+__name(jalaliYearAt, "jalaliYearAt");
+__name2(jalaliYearAt, "jalaliYearAt");
 __name2(ageYearsFromBirthDate, "ageYearsFromBirthDate");
 
 
 
 
-export { buildCaseFormulation as formulateCase, buildCaseFormulation, wechslerFromEvent, ageYearsFromBirthDate };
+export { buildCaseFormulation as formulateCase, buildCaseFormulation, wechslerFromEvent, ageYearsFromBirthDate, jalaliYearAt };
 
 export const __tables = {
   ANAMNESIS_KEYWORDS, REDFLAG_KEYWORDS, SNAP_CUTOFFS, CRITERIA_CUTOFFS,

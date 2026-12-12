@@ -87,14 +87,19 @@ async function runNotificationCycle(env: Env): Promise<void> {
     ...(await buildRuntimeEnv(env, db))
   });
 
-  const summary = await services.notify.enqueueUpcomingReminders(
-    new Date(),
-    REMINDER_HORIZON_HOURS
-  );
+  const summary = await services.notify
+    .enqueueUpcomingReminders(new Date(), REMINDER_HORIZON_HOURS)
+    .catch((err: unknown) => {
+      logger.error('notify.reminders.failed', { error: err instanceof Error ? err.message : String(err) });
+      return null;
+    });
   const nudges = await services.notify.enqueuePendingAttendanceNudges().catch(() => 0);
   // همان مسیر مدیر (POST /api/notifications/failed/retry): ردیف‌های failed پیش از dispatch دوباره به pending برمی‌گردند.
   const retried = await createNotifyService({ db, logger }).retryFailed(50).catch(() => 0);
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err: unknown) => {
+    logger.error('notify.dispatch.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   logger.info('cycle.done', { ...summary, nudges, retried, dispatch });
 }
 
@@ -118,7 +123,10 @@ async function runDigestCycle(env: Env): Promise<void> {
     logger.error('digest.failed', { error: err instanceof Error ? err.message : String(err) });
     return null;
   });
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err: unknown) => {
+    logger.error('digest.dispatch.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   const gamesMaintenance = await services.games.maintenance().catch((err: unknown) => {
     logger.error('games.maintenance.failed', { error: err instanceof Error ? err.message : String(err) });
     return null;
@@ -173,7 +181,10 @@ async function runBatchDispatchCycle(env: Env): Promise<void> {
     ...(await buildRuntimeEnv(env, db))
   });
 
-  const dispatch = await services.notify.dispatchPending(100);
+  const dispatch = await services.notify.dispatchPending(100).catch((err: unknown) => {
+    logger.error('batch.dispatch.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
   logger.info('batch.cycle.done', { dispatch });
 }
 

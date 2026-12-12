@@ -332,8 +332,8 @@ describe('پر بودن شکاف METRIC_NORM توصیه‌گر', () => {
     const cases: Array<{ slug: string; metrics: Record<string, unknown>; expectNorm: number }> = [
       { slug: 'train-of-thoughts-fa', metrics: { tt_accuracy: 1 }, expectNorm: 1 },
       { slug: 'baby-animal-fa', metrics: { bm_moves: 8 }, expectNorm: 1 },
-      { slug: 'frog-memory-fa', metrics: { fg_top_level: 9 }, expectNorm: 1 },
-      { slug: 'counting-boxes-fa', metrics: { cb_correct: 6 }, expectNorm: 1 },
+      { slug: 'frog-memory-fa', metrics: { fg_top_level: 14 }, expectNorm: 1 },
+      { slug: 'counting-boxes-fa', metrics: { cb_correct: 11 }, expectNorm: 1 },
       { slug: 'challenge-10-seconds-fa', metrics: { c10_error_ms: 200 }, expectNorm: 1 }
     ];
     for (const c of cases) {
