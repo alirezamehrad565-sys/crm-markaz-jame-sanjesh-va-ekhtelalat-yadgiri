@@ -66,6 +66,13 @@
       layout: RING_LAYOUT,
       motion: [{ duration: 15, turn: 1, delay: -3 }, { duration: 20, turn: -1, delay: -9 }, { duration: 25, turn: 1, delay: -16 }]
     },
+    /* موج ۱.۲۸.۱۶ — پلهٔ ۹ ساله میان «تند» و «چهل‌وهشت»: چرخشی میان ۲۵ و ۲۰ ثانیه
+       تا فلات سنی ۹ سال بسته شود؛ گام پارامتری نرم، نه جهش */
+    {
+      title: "سه حلقهٔ تندتر", total: 42, minAge: 9,
+      layout: RING_LAYOUT,
+      motion: [{ duration: 13, turn: 1, delay: -3 }, { duration: 17, turn: -1, delay: -10 }, { duration: 22, turn: 1, delay: -18 }]
+    },
     {
       title: "چهل‌وهشت", total: 48, minAge: 10,
       layout: [{ innerRadius: 7, outerRadius: 19, count: 8 }, { innerRadius: 20, outerRadius: 34, count: 14 }, { innerRadius: 35, outerRadius: 48, count: 26 }],

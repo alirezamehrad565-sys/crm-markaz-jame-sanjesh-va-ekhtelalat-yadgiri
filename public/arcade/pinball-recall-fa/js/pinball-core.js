@@ -218,6 +218,45 @@
     };
   }
 
+  /* موج ۱.۲۸.۱۶ — پلهٔ نرم شکست کودک (نردبان تخصصی): برای سن ≤۷ باخت فقط یک آینه پس
+     می‌دهد نه سه — شکست باید اطلاع بدهد نه غرق کند؛ نقد پله کودک §۶-۷ «باخت اول −۳
+     آینه به آشفتگی می‌رسد» فقط آغاز را نرم کرده بود، خودِ گام مردود نه. مسیر پیروزی
+     و باند اندازه و کف ۲ عین resolveRound است؛ برای بالای ۷ سال همان منبع. */
+  function resolveRoundForAge(state, victory, age) {
+    if (!isChildAge(age)) {
+      return resolveRound(state, victory);
+    }
+    var size = state.size;
+    var bumperCount = state.bumperCount;
+    var score = state.score;
+    if (victory) {
+      bumperCount += 1;
+      score += size * bumperCount * 10;
+    } else {
+      bumperCount -= 1;
+    }
+    if (bumperCount < 3 * size - 10) {
+      if (size > 3) {
+        size -= 1;
+        bumperCount += 2;
+      }
+    } else if (bumperCount > 3 * size - 5) {
+      size += 1;
+      bumperCount -= 2;
+    }
+    if (bumperCount < 2) {
+      bumperCount = 2;
+    }
+    var remaining = state.remaining - 1;
+    return {
+      size: size,
+      bumperCount: bumperCount,
+      remaining: remaining,
+      score: score,
+      isGameOver: remaining <= 1
+    };
+  }
+
   function clampInt(value, min, max) {
     var n = Number(value);
     if (!Number.isFinite(n)) {
@@ -299,6 +338,7 @@
     createTrail: createTrail,
     createGame: createGame,
     resolveRound: resolveRound,
+    resolveRoundForAge: resolveRoundForAge,
     buildPayload: buildPayload,
     bumperViewTimeMs: bumperViewTimeMs,
     DEFAULT_ROUND_COUNT: DEFAULT_ROUND_COUNT,

@@ -188,6 +188,16 @@ html:root body {
   border-radius: 9px;
 }
 
+/* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: خانه‌های ۸×۸ جمع‌وجورتر ولی لمس‌پذیر */
+.st-board[data-size="8"] .st-cell {
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.st-board[data-size="8"] {
+  gap: 3px;
+}
+
 /* درست: فلاش سبزِ ~۳۰٪ (عین bg-success/30 اصل) با گذار ۱۵۰ms، سپس نشانه‌گذاری ملایم و ماندگار */
 .st-cell.hit {
   background: #22c55e4d;

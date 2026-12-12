@@ -43558,7 +43558,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.15";
+var APP_VERSION = "1.28.16";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -58054,27 +58054,27 @@ var GAME_RESULT_RULES = [
     slug: "schulte-table-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای ۳×۳ تا ۷×۷ (پیش از این همیشه ۱ بود) */
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: ۸×۸ در ۹ سالگی و سقف قهرمان ۸×۸ بی‌نشانگر (۱ تا ۸) */
+    levelMax: 8,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F8 \u0628\u0627\u0634\u062F",
     keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: "rotating-schulte-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای حلقه‌ها ۱۲ تا ۴۸ عدد */
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۶ — نردبان هفت‌مرحله‌ای: پلهٔ تندتر ۴۲ عددی در ۹ سالگی (۱ تا ۷) */
+    levelMax: 7,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F7 \u0628\u0627\u0634\u062F",
     keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: "baby-animal-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان هفت‌مرحله‌ای تا دوازده‌جفت با جانوران تازه */
-    levelMax: 7,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F7 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای تا پانزده‌جفت با چهار جانور تازه (۱ تا ۸) */
+    levelMax: 8,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F8 \u0628\u0627\u0634\u062F",
     keys: BabyAnimalCompletedMetricKeys
   },
   {
@@ -58099,9 +58099,9 @@ var GAME_RESULT_RULES = [
     slug: "challenge-10-seconds-fa",
     scoreMax: 18e4,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F8\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای هدف ۵ تا ۲۰ ثانیه (پیش از این همیشه ۱ بود) */
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: دوازده و هجده ثانیهٔ پنهان (۱ تا ۸) */
+    levelMax: 8,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F8 \u0628\u0627\u0634\u062F",
     keys: Challenge10CompletedMetricKeys
   }
 ];

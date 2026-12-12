@@ -46,11 +46,11 @@ describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) 
     expect(payload.age_years).toBeNull();
   });
 
-  test('موج ۱.۲۸.۱۳ — قاعده بازده: حرکت برابر جفت = ۱۰۰ و سقف ۱۰۰؛ نردبان ۳/۴/۵/۶/۸/۱۰/۱۲ جفت با پین ۴/۴/۵/۶/۷/۸/۱۰', () => {
+  test('موج ۱.۲۸.۱۶ — قاعده بازده: حرکت برابر جفت = ۱۰۰ و سقف ۱۰۰؛ نردبان ۳/۴/۵/۶/۸/۱۰/۱۲/۱۵ جفت با پین ۴/۴/۵/۶/۷/۸/۹/۱۰', () => {
     expect(core.efficiencyOf(3, 3)).toBe(100);
     expect(core.efficiencyOf(8, 40)).toBe(20);
-    expect(core.LEVELS.map((l) => l.pairs)).toEqual([3, 4, 5, 6, 8, 10, 12]);
-    expect(core.LEVELS.map((l) => l.minAge)).toEqual([4, 4, 5, 6, 7, 8, 10]);
+    expect(core.LEVELS.map((l) => l.pairs)).toEqual([3, 4, 5, 6, 8, 10, 12, 15]);
+    expect(core.LEVELS.map((l) => l.minAge)).toEqual([4, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   test('تشخیص‌پذیری: دو فراخوانی با ورودی یکسان خروجی عمیقاً برابر می‌دهد', () => {

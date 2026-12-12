@@ -82,17 +82,27 @@ describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) ب�
     const l1 = core.buildPayload({ resultMs: 5000, mode: 1, levelIndex: 1, ageYears: 4 });
     expect(l1.metrics.c10_error_ms).toBe(0);
     expect(l1.level_index).toBe(1);
-    /* مرحلهٔ ۶ — هدف ۲۰ ثانیهٔ پنهان؛ دیر ایستادن ۵۰۰ میلی‌ثانیه */
-    const l6 = core.buildPayload({ resultMs: 20500, mode: 2, levelIndex: 6, ageYears: null });
+    /* مرحلهٔ ۵ (موج ۱.۲۸.۱۶) — هدف ۱۲ ثانیهٔ پنهان؛ دیر ایستادن ۵۰۰ میلی‌ثانیه */
+    const l5 = core.buildPayload({ resultMs: 12500, mode: 2, levelIndex: 5, ageYears: null });
+    expect(l5.metrics.c10_error_ms).toBe(500);
+    expect(l5.metrics.c10_mode).toBe(2);
+    /* مرحلهٔ ۶ — هدف ۱۵ ثانیهٔ پنهان؛ دیر ایستادن ۵۰۰ میلی‌ثانیه */
+    const l6 = core.buildPayload({ resultMs: 15500, mode: 2, levelIndex: 6, ageYears: null });
     expect(l6.metrics.c10_error_ms).toBe(500);
     expect(l6.metrics.c10_mode).toBe(2);
+    /* مرحلهٔ ۸ — سقف قهرمان ۲۰ ثانیهٔ پنهان؛ زود ایستادن ۵۰۰ میلی‌ثانیه */
+    const l8 = core.buildPayload({ resultMs: 19500, mode: 2, levelIndex: 8, ageYears: null });
+    expect(l8.metrics.c10_error_ms).toBe(500);
+    expect(l8.metrics.c10_mode).toBe(2);
     /* بی‌مرحله‌ای — پیش‌فرض مرحلهٔ ۱ */
     expect(core.buildPayload({ resultMs: 4800, mode: 1, ageYears: null }).level_index).toBe(1);
     expect(core.buildPayload({ resultMs: 4800, mode: 1, ageYears: null }).metrics.c10_error_ms).toBe(200);
-    /* کلیدهای LEVELS و ترتیب هدف‌ها صعودی */
-    expect(core.LEVELS.map((l) => l.targetMs)).toEqual([5000, 7000, 10000, 10000, 15000, 20000]);
-    expect(core.LEVELS.map((l) => l.hidden)).toEqual([false, false, false, true, true, true]);
+    /* کلیدهای LEVELS و ترتیب هدف‌ها صعودی — موج ۱.۲۸.۱۶ نردبان هشت‌مرحله‌ای با فلات ۷ و ۹ سال */
+    expect(core.LEVELS.map((l) => l.targetMs)).toEqual([5000, 7000, 10000, 10000, 12000, 15000, 18000, 20000]);
+    expect(core.LEVELS.map((l) => l.hidden)).toEqual([false, false, false, true, true, true, true, true]);
     expect(core.targetOf(4)).toBe(10000);
+    expect(core.targetOf(5)).toBe(12000);
+    expect(core.targetOf(7)).toBe(18000);
     expect(core.targetOf(99)).toBe(20000);
     expect(core.targetOf(0)).toBe(5000);
   });

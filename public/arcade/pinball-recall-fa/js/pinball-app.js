@@ -412,7 +412,8 @@
     } else {
       state.misses += 1;
     }
-    var progress = C.resolveRound(state.progress, victory);
+    /* موج ۱.۲۸.۱۶ — گام مردود کودک ≤۷ سال نرم است (−۱ نه −۳)؛ بالای ۷ سال عین منبع */
+    var progress = C.resolveRoundForAge(state.progress, victory, CHILD_AGE);
     state.bestSize = Math.max(state.bestSize, progress.size);
     state.bestBumpers = Math.max(state.bestBumpers, progress.bumperCount);
     state.progress = progress;

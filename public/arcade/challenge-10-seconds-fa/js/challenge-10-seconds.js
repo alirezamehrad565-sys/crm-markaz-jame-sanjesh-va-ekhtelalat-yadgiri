@@ -32,14 +32,17 @@
   var MODE_STANDARD = 1;
   var MODE_HIDDEN = 2;
 
-  /* نردبان شش‌مرحله‌ای (موج ۱.۲۸.۱۳) — هدف از ۵ ثانیهٔ آسان تا ۲۰ ثانیهٔ پنهان؛
-     سه پلهٔ نخست با نمایشگر، سه پلهٔ آخر در حالت پنهان عین منبع؛ مکانیک همان یک‌دکمه‌ای است */
+  /* نردبان هشت‌مرحله‌ای (موج ۱.۲۸.۱۶) — هدف از ۵ ثانیهٔ آسان تا ۲۰ ثانیهٔ پنهان؛
+     سه پلهٔ نخست با نمایشگر، پنج پلهٔ آخر در حالت پنهان عین منبع؛ فلات‌های ۷ و ۹ سال
+     با دوازده و هجده ثانیهٔ پنهان بسته شد — نردبان زمانی نرم ۵→۷→۱۰→۱۰h→۱۲h→۱۵h→۱۸h→۲۰h */
   var LEVELS = [
     { title: "شمارش کوتاه", targetMs: 5000, hidden: false, minAge: 4 },
     { title: "شمارش بلندتر", targetMs: 7000, hidden: false, minAge: 4 },
     { title: "ده ثانیهٔ استاندارد", targetMs: 10000, hidden: false, minAge: 5 },
     { title: "ده ثانیهٔ پنهان", targetMs: 10000, hidden: true, minAge: 6 },
+    { title: "دوازده ثانیهٔ پنهان", targetMs: 12000, hidden: true, minAge: 7 },
     { title: "پانزده ثانیهٔ پنهان", targetMs: 15000, hidden: true, minAge: 8 },
+    { title: "هجده ثانیهٔ پنهان", targetMs: 18000, hidden: true, minAge: 9 },
     { title: "بیست ثانیهٔ پنهان", targetMs: 20000, hidden: true, minAge: 10 }
   ];
   var PASS_ERROR_MS = 100;

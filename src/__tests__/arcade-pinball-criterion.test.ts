@@ -44,6 +44,11 @@ type PinballCoreApi = {
     state: { size: number; bumperCount: number; remaining: number; score: number },
     victory: boolean
   ) => { size: number; bumperCount: number; remaining: number; score: number; isGameOver: boolean };
+  resolveRoundForAge: (
+    state: { size: number; bumperCount: number; remaining: number; score: number },
+    victory: boolean,
+    age: number | null | undefined
+  ) => { size: number; bumperCount: number; remaining: number; score: number; isGameOver: boolean };
   buildPayload: (input: PinballPayloadInput) => {
     schema_version: number;
     game_slug: string;
@@ -184,7 +189,7 @@ describe('پله کودک آینه‌های پنهان (CL-5) — شروع ۳ آ
     expect(core.cellsPerSecondFor(undefined)).toBe(6);
   });
 
-  test('نردبان سازگارشوی کودک با آغاز ۳ آینه: برد +۱ و باخت به تخته کوچک‌تر با کف ۲ آینه می‌رسد', () => {
+  test('نردبان سازگارشوی منبع resolveRound بر حالت کودک هم برابر رفتار منبع است (موتور دست‌نخورده — موج ۱.۲۸.۱۶ گام نرم از resolveRoundForAge می‌آید)', () => {
     const win = core.resolveRound({ size: 4, bumperCount: core.startBumperCountFor(6), remaining: core.DEFAULT_ROUND_COUNT, score: 0 }, true);
     expect(win.size).toBe(4);
     expect(win.bumperCount).toBe(4);
@@ -202,6 +207,39 @@ describe('پله کودک آینه‌های پنهان (CL-5) — شروع ۳ آ
     expect(appJs).toContain('CELLS_PER_SECOND = C.cellsPerSecondFor(CHILD_AGE);');
     expect(appJs).toContain('bumperCount: C.startBumperCountFor(CHILD_AGE)');
     expect(core.DEFAULT_ROUND_COUNT).toBe(7);
+  });
+});
+
+describe('موج ۱.۲۸.۱۶ — پلهٔ نرم شکست کودک resolveRoundForAge (نردبان تخصصی)', () => {
+  test('کودک ≤۷ سال: باخت فقط یک آینه پس می‌دهد — مردود پیاپی نرم به تخته کوچک‌تر می‌رسد نه آشفتگی', () => {
+    const lose = core.resolveRoundForAge({ size: 4, bumperCount: 3, remaining: 6, score: 0 }, false, 6);
+    expect(lose.size).toBe(4);
+    expect(lose.bumperCount).toBe(2);
+    expect(lose.isGameOver).toBe(false);
+    /* مردود پیاپی دوم: باند اندازهٔ منبع فعال می‌شود ولی از کف آینه بیشتر پس می‌دهد (۳ نه ۰) */
+    const again = core.resolveRoundForAge(lose, false, 7);
+    expect(again.size).toBe(3);
+    expect(again.bumperCount).toBe(3);
+  });
+
+  test('مسیر برد کودک و امتیازدهی عین منبع است', () => {
+    const win = core.resolveRoundForAge({ size: 4, bumperCount: 3, remaining: 6, score: 0 }, true, 5);
+    expect(win).toEqual(core.resolveRound({ size: 4, bumperCount: 3, remaining: 6, score: 0 }, true));
+    expect(win.bumperCount).toBe(4);
+    expect(win.score).toBe(160);
+  });
+
+  test('بالای ۷ سال یا بی‌سن: خروجی عمیقاً برابر resolveRound منبع است', () => {
+    const st = { size: 5, bumperCount: 12, remaining: 4, score: 100 };
+    expect(core.resolveRoundForAge(st, false, 8)).toEqual(core.resolveRound(st, false));
+    expect(core.resolveRoundForAge(st, true, 15)).toEqual(core.resolveRound(st, true));
+    expect(core.resolveRoundForAge(st, false, null)).toEqual(core.resolveRound(st, false));
+    expect(core.resolveRoundForAge(st, true, undefined)).toEqual(core.resolveRound(st, true));
+  });
+
+  test('سیم‌کشی نمایش‌لایه: app از resolveRoundForAge با CHILD_AGE می‌خواند', () => {
+    expect(appJs).toContain('C.resolveRoundForAge(state.progress, victory, CHILD_AGE)');
+    expect(coreJs).toContain('function resolveRoundForAge(state, victory, age)');
   });
 });
 

@@ -15,9 +15,11 @@
      هسته خالص (بالای این کامنت تا module.exports) قرارداد بارنامه را حفظ می‌کند:
      buildPayload / efficiencyOf / LEVELS — موج ۱.۲۸.۱۳ نردبان هفت‌مرحله‌ای شد؛ آزمون معیار همگام شده است. */
 
-  /* نردبان هفت‌مرحله‌ای (موج ۱.۲۸.۱۳) — از ۳ جفت تا ۱۲ جفت با چهار بچه‌جانور تازه؛
-     هسته خالص (بالای این کامنت تا module.exports) قرارداد بارنامه را حفظ می‌کند:
-     buildPayload / efficiencyOf / LEVELS با پین سنی ۴/۴/۵/۶/۷/۸/۱۰ — آزمون معیار همگام شده است. */
+  /* نردبان هشت‌مرحله‌ای (موج ۱.۲۸.۱۶ — نردبان تخصصی کودک) — از ۳ جفت تا ۱۵ جفت با
+     چهار بچه‌جانور تازه؛ روانشناسانه: فلات ۹ ساله با ۱۲ جفت در ۹ سالگی بسته شد و
+     سقف قهرمان ۱۵ جفت (۶×۵) برای بچه‌های قوی است — حافظهٔ کاری گام‌به‌گام
+     ۳→۴→۵→۶→۸→۱۰→۱۲→۱۵ جفت؛ هسته خالص (بالای این کامنت تا module.exports)
+     قرارداد بارنامه را حفظ می‌کند: buildPayload / efficiencyOf / LEVELS — آزمون معیار همگام شده است. */
   var LEVELS = [
     { cols: 3, rows: 2, pairs: 3, minAge: 4 },
     { cols: 4, rows: 2, pairs: 4, minAge: 4 },
@@ -25,7 +27,8 @@
     { cols: 4, rows: 3, pairs: 6, minAge: 6 },
     { cols: 4, rows: 4, pairs: 8, minAge: 7 },
     { cols: 5, rows: 4, pairs: 10, minAge: 8 },
-    { cols: 6, rows: 4, pairs: 12, minAge: 10 }
+    { cols: 6, rows: 4, pairs: 12, minAge: 9 },
+    { cols: 6, rows: 5, pairs: 15, minAge: 10 }
   ];
 
   var CHECK_DELAY_MS = 550;
@@ -154,7 +157,9 @@
 
   /* دوازده تصویرسازی بچه‌جانور — هشت نشانی عین animals در GameClient.tsx
      (توله گربه خاکستری، جوجه اردک، فیل نوزاد، میمون، بره، گربه نارنجی، شیرزاد، آهو)
-     + چهار نشانی تازهٔ موج ۱.۲۸.۱۳ برای نردبان عمیق‌تر (توله خرگوش، توله پاندا، توله روباه، توله خرس قطبی) */
+     + چهار نشانی تازهٔ موج ۱.۲۸.۱۳ برای نردبان عمیق‌تر (توله خرگوش، توله پاندا، توله روباه، توله خرس قطبی)
+     + چهار نشانی تازهٔ موج ۱.۲۸.۱۶ برای سقف قهرمان ۱۵ جفتی (توله پنگوئن، توله خوک، سنجاپ، جغد)
+     — بازتولید تمیز توله خرس قطبی هم‌موج (نسخهٔ پیشین متن مزاحم داشت) */
   var ANIMALS = [
     { id: 0, url: "img/animal-0.png" },
     { id: 1, url: "img/animal-1.png" },
@@ -167,11 +172,17 @@
     { id: 8, url: "img/animal-8.png" },
     { id: 9, url: "img/animal-9.png" },
     { id: 10, url: "img/animal-10.png" },
-    { id: 11, url: "img/animal-11.png" }
+    { id: 11, url: "img/animal-11.png" },
+    /* موج ۱.۲۸.۱۶ — چهار نشانی تازه برای سقف قهرمان ۱۵ جفتی (۶×۵=۳۰ خانه؛ ۱۵ جفت ≤ ۱۶ جانور) */
+    { id: 12, url: "img/animal-12.png" },
+    { id: 13, url: "img/animal-13.png" },
+    { id: 14, url: "img/animal-14.png" },
+    { id: 15, url: "img/animal-15.png" }
   ];
 
   /* difficultySettings + gridLayouts بر پایهٔ منبع (Easy 3×2/3، Medium 4×2/4، Hard 4×3/6،
-     Expert 4×4/8) + سه پلهٔ تازهٔ نردبان ۱.۲۸.۱۳ (۵×۲ پرمهره، ۵×۴ قهرمان، ۶×۴ اسطوره) */
+     Expert 4×4/8) + سه پلهٔ تازهٔ نردبان ۱.۲۸.۱۳ (۵×۲ پرمهره، ۵×۴ قهرمان، ۶×۴ اسطوره)
+     + پلهٔ تازهٔ موج ۱.۲۸.۱۶ (۶×۵ افسانه — سقف قهرمان با چهار جانور تازه) */
   var DIFFICULTIES = [
     { level: 0, label: "آسان", cols: 3, rows: 2, pairs: LEVELS[0].pairs, layoutClass: "ba-max-lg", cardPb: 110 },
     { level: 1, label: "متوسط", cols: 4, rows: 2, pairs: LEVELS[1].pairs, layoutClass: "ba-max-2xl", cardPb: 110 },
@@ -179,7 +190,9 @@
     { level: 3, label: "سخت", cols: 4, rows: 3, pairs: LEVELS[3].pairs, layoutClass: "ba-max-lg", cardPb: 105 },
     { level: 4, label: "حرفه‌ای", cols: 4, rows: 4, pairs: LEVELS[4].pairs, layoutClass: "ba-max-sm", cardPb: 100 },
     { level: 5, label: "قهرمان", cols: 5, rows: 4, pairs: LEVELS[5].pairs, layoutClass: "ba-max-lg", cardPb: 100 },
-    { level: 6, label: "اسطوره", cols: 6, rows: 4, pairs: LEVELS[6].pairs, layoutClass: "ba-max-2xl", cardPb: 100 }
+    { level: 6, label: "اسطوره", cols: 6, rows: 4, pairs: LEVELS[6].pairs, layoutClass: "ba-max-2xl", cardPb: 100 },
+    /* موج ۱.۲۸.۱۶ — سقف قهرمان: ۳۰ خانه/۱۵ جفت؛ همان پهنای وسیع اسطوره، کارت کمی باریک‌تر */
+    { level: 7, label: "افسانه", cols: 6, rows: 5, pairs: LEVELS[7].pairs, layoutClass: "ba-max-2xl", cardPb: 100 }
   ];
 
   var els = {

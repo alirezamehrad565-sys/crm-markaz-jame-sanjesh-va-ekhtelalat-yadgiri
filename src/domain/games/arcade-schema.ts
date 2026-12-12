@@ -274,18 +274,18 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'schulte-table-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای ۳×۳ تا ۷×۷ (پیش از این همیشه ۱ بود) */
-    levelMax: 6, levelMessage: 'شماره مرحله جدول شولته باید ۱ تا ۶ باشد', keys: SchulteTableCompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: ۸×۸ در ۹ سالگی و سقف قهرمان ۸×۸ بی‌نشانگر (۱ تا ۸) */
+    levelMax: 8, levelMessage: 'شماره مرحله جدول شولته باید ۱ تا ۸ باشد', keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولته چرخان باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای حلقه‌ها ۱۲ تا ۴۸ عدد */
-    levelMax: 6, levelMessage: 'شماره مرحله شولته چرخان باید ۱ تا ۶ باشد', keys: RotatingSchulteCompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — نردبان هفت‌مرحله‌ای: پلهٔ تندتر ۴۲ عددی در ۹ سالگی (۱ تا ۷) */
+    levelMax: 7, levelMessage: 'شماره مرحله شولته چرخان باید ۱ تا ۷ باشد', keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: 'baby-animal-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان هفت‌مرحله‌ای تا دوازده‌جفت با جانوران تازه */
-    levelMax: 7, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۷ باشد', keys: BabyAnimalCompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای تا پانزده‌جفت با چهار جانور تازه (۱ تا ۸) */
+    levelMax: 8, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۸ باشد', keys: BabyAnimalCompletedMetricKeys
   },
   {
     slug: 'frog-memory-fa', scoreMax: 12, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۱۲ باشد',
@@ -299,8 +299,8 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'challenge-10-seconds-fa', scoreMax: 180000, scoreMessage: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد',
-    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای هدف ۵ تا ۲۰ ثانیه (پیش از این همیشه ۱ بود) */
-    levelMax: 6, levelMessage: 'شماره مرحله توقف در ده ثانیه باید ۱ تا ۶ باشد', keys: Challenge10CompletedMetricKeys
+    /* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: دوازده و هجده ثانیهٔ پنهان (۱ تا ۸) */
+    levelMax: 8, levelMessage: 'شماره مرحله توقف در ده ثانیه باید ۱ تا ۸ باشد', keys: Challenge10CompletedMetricKeys
   }
 ];
 
