@@ -37,7 +37,8 @@ jobs:
     name: backup → migrate → deploy → health ×3
     needs: ci-gates
     environment: production
-    runs-on: ubuntu-latest
+    # موج ۱.۲۸.۱۵: کلید رانر هم‌سان با ci.yml — متغیر مخزن CI_RUNNER_LABEL، فال‌بک ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
 
     env:
       WRANGLER_VERSION: 3.114.17

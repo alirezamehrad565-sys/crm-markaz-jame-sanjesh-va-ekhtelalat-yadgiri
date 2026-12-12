@@ -3,19 +3,9 @@
 name: Docker (GHCR)
 
 on:
+  # موج ۱.۲۸.۱۵ — بسته‌به‌همان حکم کالبدشکافی CI: بیلد ایمیج GHCR روی هر پوش (~۳۵ مینوت در روز)
+  # در خط انتشار تولید نبوده و با راز/محیط سرور هم‌مهر نیست؛ فقط دستی یا روی تگ v*.
   push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'server/**'
-      - 'public/**'
-      - 'migrations/**'
-      - 'scripts/build-selfhost.mjs'
-      - 'scripts/bootstrap.sql'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'Dockerfile'
-      - '.dockerignore'
     tags:
       - 'v*'
   workflow_dispatch:

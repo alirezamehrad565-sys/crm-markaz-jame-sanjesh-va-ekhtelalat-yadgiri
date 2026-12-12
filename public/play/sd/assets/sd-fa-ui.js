@@ -614,7 +614,7 @@
     } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
   }
 
-  /* ---------- ۵) پین سطح شروع کودک — CL-1 سند نقد پله کودک (موج ۱.۲۷.۱۵۸؛ تکمیل موج ۱.۲۸.۱۴) ----------
+  /* ---------- ۵) پین سطح شروع کودک — CL-1 سند نقد پله کودک (موج ۱.۲۷.۱۵۸؛ تکمیل موج ۱.۲۸.۱۴؛ باند میانه موج ۱.۲۸.۱۵) ----------
      برای کودکِ نشست‌دارِ ≤۷ سال («باند ≤۷» سند)، هنگام باز شدن صفحه تمرینِ دیپ‌لینک‌شده،
      سطح شروع همان تمرین در «وضعیت سطح خودش» وندور (levels در پروفایل synapse-dojo/v1)
      به min(مقدار فعلی، پین) کشیده می‌شود — فقط پایین‌کشیدن، هرگز بالا؛ پیشرفتِ درون‌بازیِ
@@ -628,27 +628,46 @@
      (pairs/stories/vault/sorting/matrix/dots با شروع ۲) یا اصلاً ردیف سند نداشتند
      (path با شروع ۲) — بدون پین، کودکِ تازه‌کارِ ≤۷ سال نیمی از پله‌های آسانِ نردبان
      را از دست می‌داد؛ پین سطح ۱ همان «افزودن مراحل آسان‌تر» است، با اهرم خودِ وندور.
-     نقشه کامل (۲۱ تمرین):
+     + موج ۱.۲۸.۱۵ به دستور کارفرما («برو سراغ دیگر بازی ها و نردبان اون ها رو درست کن»):
+     دو گشایش تازه — ① «تداخل رنگ‌ها» به نقشهٔ ≤۷ می‌آید (clash→۱): ردیف سند §۲-۶
+     «پینِ ماندن روی ۱-۲ تا دقت ≥۸۰٪ دو جلسه» بود و هرگز اجرا نشده بود؛ پین ۱ یعنی هر
+     نشست کودکِ کوچک از کفِ نردبان می‌آغازد و درونِ نشست همان‌طور که موفق می‌شود بالا
+     می‌رود — عین فلسفهٔ بیست‌ویک پینِ موجود (شروعِ پیش‌فرض وندور clash خودش ۱ است، پس
+     پین ۱ هرگز بالا نمی‌کشد؛ صرفاً پینِ ماندنِ هر نشست است). ② «باند میانهٔ ۸–۱۰ سال»:
+     تا امروز کودک ۸–۱۰ ساله عین شروعِ بزرگسالِ وندور می‌گرفت — جدول باندل
+     (استخراج موج ۱.۲۸.۱۵: span شروع ۴ / nonogram شروع ۳) بالاتر از «میانه» سند است
+     (span میانه = ۳، nonogram میانه = ۲)؛ نقشهٔ میانه MID_START_LEVELS فقط این دو را
+     پایین می‌کشد و بقیهٔ تمرین‌ها شروعِ وندورشان هم‌میانهٔ سند است و پین نمی‌گیرند.
+     صداقت span: پین ≤۷ آن «۱» است اما کف باندل span=۳ — وندور در زمان خواندن به کفش
+     کلمپ می‌کند و نتیجه «سه رقم» است؛ همان هدف سند («آغاز = سه رقم») پس پین ۱ می‌ماند
+     (اگر روزی وندور کفش را پایین آورد، پین از خودش به‌کار می‌افتد).
+     نقشه کامل ≤۷ (۲۲ تمرین):
        digits→۲ · grid→۲ · binding→۱ · span→۱ · memoria→۱ · nonogram→۱ · tangram→۱ ·
        crackTheCode→۱ · game2048→۱ · towers→۱ · anagrams→۱ · rhythm→۱ ·
        swipePattern→۱ · tapSeq→۱ · (موج ۱.۲۸.۱۴) path→۱ · sorting→۱ · vault→۱ ·
-       pairs→۱ · stories→۱ · matrix→۱ · dots→۱
+       pairs→۱ · stories→۱ · matrix→۱ · dots→۱ · (موج ۱.۲۸.۱۵) clash→۱
+     نقشه میانهٔ ۸–۱۰ (۲ تمرین): span→۳ · nonogram→۲
      «تثبیت» و «سقف مؤثر» و «پینِ ماندن» سطح نمی‌گیرند؛ reading و resources هم طبق سند
      «نامناسب ۶ تا ۷ سال» پین نمی‌گیرند (در چیدمان آن باند جایگزین می‌شوند).
-     برای تمرین‌های نقشه، شروعِ پیش‌فرض وندور در سند بالاتر یا مساوی پین است
-     (digits/grid شروع ۳، span شروع ۴، بقیه شروع ۱ یا ۲) — پس در نبودِ سطح، نشاندن پین
-     هم «پایین‌کشیدنِ» شروع است نه بالا. اعمال یک‌بار در هر بارگذاری و هم‌زمان با
-     ارزیابی همین IIFE (پیش از ارزیابی ماژول اصلی وندور) تا نخستین رندر پین‌خوان باشد. */
+     برای تمرین‌های هر دو نقشه، شروعِ پیش‌فرض وندور در سند بالاتر یا مساوی پین است
+     (digits/grid شروع ۳، span شروع ۴ با کف ۳، memoria/nonogram شروع ۳، بقیه شروع ۱ یا ۲)
+     — پس در نبودِ سطح، نشاندن پین هم «پایین‌کشیدنِ» شروع است نه بالا. اعمال یک‌بار در هر
+     بارگذاری و هم‌زمان با ارزیابی همین IIFE (پیش از ارزیابی ماژول اصلی وندور) تا نخستین
+     رندر پین‌خوان باشد. */
   var CHILD_AGE_KEY = 'sd-fa-child-age';
   var CHILD_AGE_TTL_MS = 24 * 60 * 60 * 1000;
   var CHILD_PIN_MAX_AGE = 7;
+  var CHILD_MID_MIN_AGE = 8;
+  var CHILD_MID_MAX_AGE = 10;
   var SD_PROFILE_KEY = 'synapse-dojo/v1';
   var PIN_START_LEVELS = {
     digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1,
-    path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1
+    path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1,
+    clash: 1
   };
+  var MID_START_LEVELS = { span: 3, nonogram: 2 };
   var startPinDone = false;
 
   function childAgeContextOf() {
@@ -663,11 +682,20 @@
     } catch (e) { return null; }
   }
 
-  /** خالص: سطح شروعِ پین‌شده تمرین برای سن داده‌شده؛ null یعنی «بدون پین» */
+  /** خالص: سطح شروعِ پین‌شده تمرین برای سن داده‌شده؛ null یعنی «بدون پین».
+      ≤۷ سال: نقشهٔ آغاز (۲۲ تمرین)؛ ۸–۱۰ سال: نقشهٔ میانه (موج ۱.۲۸.۱۵)؛ بالاتر: بدون پین */
   function pinStartLevelOf(exId, age) {
-    if (!Number.isInteger(age) || age < 1 || age > CHILD_PIN_MAX_AGE) return null;
-    var pin = PIN_START_LEVELS[typeof exId === 'string' ? exId : ''];
-    return Number.isInteger(pin) ? pin : null;
+    if (!Number.isInteger(age) || age < 1) return null;
+    var key = typeof exId === 'string' ? exId : '';
+    if (age <= CHILD_PIN_MAX_AGE) {
+      var pin = PIN_START_LEVELS[key];
+      return Number.isInteger(pin) ? pin : null;
+    }
+    if (age <= CHILD_MID_MAX_AGE) {
+      var mid = MID_START_LEVELS[key];
+      return Number.isInteger(mid) ? mid : null;
+    }
+    return null;
   }
 
   /** خالص: فقط پایین‌کشیدن — سطح فعلی پایین‌تر از پین دست‌نخورده می‌ماند */
@@ -925,6 +953,7 @@
       pinnedStartLevelOf: pinnedStartLevelOf,
       childAgeContextOf: childAgeContextOf,
       PIN_START_LEVELS: PIN_START_LEVELS,
+      MID_START_LEVELS: MID_START_LEVELS,
       BANK_GAMES: BANK_GAMES,
       BANK_DOMAIN_CLASS: BANK_DOMAIN_CLASS,
       MENU_DEAD_CARDS: MENU_DEAD_CARDS,

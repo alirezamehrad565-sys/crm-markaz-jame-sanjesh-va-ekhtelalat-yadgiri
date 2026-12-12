@@ -9,10 +9,12 @@ on:
 # دوبار کامل اجرا می‌شدند (یک‌بار این‌جا، یک‌بار داخل Deploy) و دیپلوی را دوبرابر طول می‌کشیدند.
 # vitest هم به دو شارد شکسته شد تا دیوار زمانی گیت ≈ نیمی از آزمون کامل باشد.
 # اکشن‌ها با SHA پین شدند — هم‌سان با cf-deploy / docker-publish / desktop-build (تگ متحرک @v4 قفل supply-chain را می‌شکند).
+# موج ۱.۲۸.۱۵: کلید رانر — با ثبت متغیر مخزن CI_RUNNER_LABEL (مثلاً self-hosted) همهٔ گیت‌ها روی رانر
+# رایگان خود مالک می‌رود و سهمیهٔ مینوت هاستد بی‌اثر می‌شود؛ بدون متغیر، رفتار قبل (ubuntu-latest).
 jobs:
   core:
     name: هسته — تایپ + آزمون کامل (شارد ۱ از ۲)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -25,7 +27,7 @@ jobs:
       - run: npx vitest run --shard=1/2 --reporter=dot
   core-shard2:
     name: آزمون کامل (شارد ۲ از ۲)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -37,7 +39,7 @@ jobs:
       - run: npx vitest run --shard=2/2 --reporter=dot
   games:
     name: بازی‌ها — خط لوله QA + دود باندل
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -50,7 +52,7 @@ jobs:
       - run: node scripts/games-bundle-smoke.mjs
   static:
     name: استاتیک — کمپلکسیتی، لحن، کنتراست، امنیت، دسکتاپ، مایگریشن، CSP
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

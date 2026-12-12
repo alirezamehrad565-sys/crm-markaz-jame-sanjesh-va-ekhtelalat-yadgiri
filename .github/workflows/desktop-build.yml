@@ -3,16 +3,11 @@
 name: desktop-build
 
 on:
+  # موج ۱.۲۸.۱۵ — حکم کالبدشکافی CI: مرگ استارتاپی همهٔ اجاب‌ها از ۲۱:۵۱ UTC روز ۱۱ دسامبر،
+  # با اتمام مینوت‌های Actions حساب (پلن free، مخزن خصوصی، ~۲٬۵۰۰ مینوت مصرف واقعی دسامبر در ۱۲ روز).
+  # ساخت نصاب دسکتاپ روی هر پوش ~۵۷ مینوت در روز می‌سوخت (ویندوز ×۲) و هیچ ربطی به انتشار تولید ندارد؛
+  # از این پس فقط دستی (workflow_dispatch) یا روی پوش تگ v* — صرفه‌جویی ≈ ۹۰٪ سهمیه در برابر موج‌های روزانه.
   push:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'scripts/desktop/**'
-      - 'scripts/engine/**'
-      - 'scripts/engine/apply-migrations.mjs'
-      - 'scripts/engine/seed-demo.mjs'
-      - 'src/core/version.ts'
-      - '.github/workflows/desktop-build.yml'
     tags: ['v*']
   workflow_dispatch:
     inputs:

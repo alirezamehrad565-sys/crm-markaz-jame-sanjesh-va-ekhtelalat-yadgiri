@@ -35,29 +35,33 @@ type PinModule = {
   pinnedStartLevelOf: (current: unknown, pin: number) => number;
   childAgeContextOf: () => number | null;
   PIN_START_LEVELS: Record<string, number>;
+  MID_START_LEVELS: Record<string, number>;
 };
 const moduleShim = { exports: {} as PinModule };
 new Function('module', 'exports', uiJs)(moduleShim, moduleShim.exports);
 const pinOf = moduleShim.exports.pinStartLevelOf;
 const pinApplyOf = moduleShim.exports.pinnedStartLevelOf;
 const PIN_MAP = moduleShim.exports.PIN_START_LEVELS;
+const MID_MAP = moduleShim.exports.MID_START_LEVELS;
 
 const FA_LEVEL = (n: number): string => (n === 1 ? '۱' : '۲');
 
 describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم‌بیت با سند نقد', () => {
   /* موج ۱.۲۷.۱۶۷ — ردیف تازه binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پله مخصوص بچه ۴-۵ ساله»)
      موج ۱.۲۸.۱۴ — تکمیل نردبان آسان وندور به دستور کارفرما «رو نردبان بقیه بازی ها هم کار کن»:
-     هفت تمرین با ردیف سند «آغاز = سطح ۱» و شروع پیش‌فرض وندور ۲ (path بدون ردیف سند) */
+     هفت تمرین با ردیف سند «آغاز = سطح ۱» و شروع پیش‌فرض وندور ۲ (path بدون ردیف سند)
+     موج ۱.۲۸.۱۵ — پین ماندن clash→۱ (§۲-۶ سند؛ «برو سراغ دیگر بازی ها و نردبان اون ها رو درست کن») */
   const EXPECTED_MAP: Record<string, number> = {
     digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1,
-    path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1
+    path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1,
+    clash: 1
   };
 
-  it('نقشه صادرشده عین ۲۱ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
+  it('نقشه صادرشده عین ۲۲ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
     expect(PIN_MAP).toEqual(EXPECTED_MAP);
-    expect(Object.keys(PIN_MAP).length).toBe(21);
+    expect(Object.keys(PIN_MAP).length).toBe(22);
   });
 
   it('هر ردیف نقشه در بخش همان تمرین از سند «پین سطح ۱ یا ۲» دارد — هم‌بیت با متن سند', () => {
@@ -70,24 +74,24 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     }
   });
 
-  it('سند دقیقاً ۳۹ بخش تمرین وندور دارد و ۲۱ بخش «پین سطح» — ردیف‌های تثبیت بدون پینِ آغاز سطح نمی‌گیرند', () => {
+  it('سند دقیقاً ۳۹ بخش تمرین وندور دارد و ۲۲ بخش «پین سطح» — ردیف‌های تثبیت بدون پینِ آغاز سطح نمی‌گیرند', () => {
     const vendorSections = DOC.split(/\n(?=### )/).filter((s) => /^### [۲۳۴۵]-/.test(s));
     const pinned = vendorSections.filter((s) => s.includes('پین سطح'));
     expect(vendorSections.length).toBe(39);
-    expect(pinned.length).toBe(21);
-    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'clash', 'switch', 'echo', 'odd', 'rotate', 'crossMove', 'dualTask', 'reading']) {
+    expect(pinned.length).toBe(22);
+    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'switch', 'echo', 'odd', 'rotate', 'crossMove', 'dualTask', 'reading']) {
       const sec = vendorSections.find((s) => s.includes(`(${exId})`));
       expect(sec, `بخش ${exId}`).toBeTruthy();
       expect(sec!, `ردیف ${exId} پین سطح ندارد`).not.toContain('پین سطح');
     }
   });
 
-  it('شرط سن: پین فقط برای کودک ≤۷ سال — مرز ۷/۸ صادق است', () => {
+  it('شرط سن: پین آغاز فقط برای کودک ≤۷ سال — مرز ۷/۸ صادق است (۸ به باند میانه می‌رود)', () => {
     expect(pinOf('digits', 7)).toBe(2);
     expect(pinOf('digits', 8)).toBeNull();
     expect(pinOf('span', 6)).toBe(1);
     expect(pinOf('span', 7)).toBe(1);
-    expect(pinOf('span', 8)).toBeNull();
+    expect(pinOf('span', 8)).toBe(3);
     expect(pinOf('tangram', 7)).toBe(1);
     expect(pinOf('tangram', 8)).toBeNull();
   });
@@ -110,10 +114,11 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     expect(pinOf('digits', '6')).toBeNull();
   });
 
-  it('تمرین‌های بیرون نقشه حتی برای ۶ سال پین نمی‌گیرند (فلنکر/برو-نرو/کلش/پژواک/تندخوانی)', () => {
-    for (const exId of ['flanker', 'gonogo', 'clash', 'echo', 'reaction', 'reading', 'resources']) {
+  it('تمرین‌های بیرون نقشه حتی برای ۶ سال پین نمی‌گیرند (فلنکر/برو-نرو/پژواک/تندخوانی) — clash از ۱.۲۸.۱۵ در نقشه است', () => {
+    for (const exId of ['flanker', 'gonogo', 'echo', 'reaction', 'reading', 'resources']) {
       expect(pinOf(exId, 6)).toBeNull();
     }
+    expect(pinOf('clash', 6)).toBe(1);
     expect(pinOf('', 6)).toBeNull();
     expect(pinOf(null, 6)).toBeNull();
   });
@@ -126,6 +131,49 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     expect(pinApplyOf(undefined, 2)).toBe(2);
     expect(pinApplyOf(null, 2)).toBe(2);
     expect(pinApplyOf('4', 2)).toBe(2);
+  });
+});
+
+describe('CL-10 — باند میانهٔ ۸–۱۰ سال (موج ۱.۲۸.۱۵): کودک ۸–۱۰ ساله عین شروع بزرگسال وندور نمی‌گیرد', () => {
+  /* دستور کارفرما: «برو سراغ دیگر بازی ها و نردبان اون ها رو درست کن» — جدول باندل
+     (استخراج موج ۱.۲۸.۱۵): span min=3/max=9/start=4 · nonogram min=1/max=8/start=3؛
+     میانهٔ سند: span = ۳ (§۳-۴)، nonogram = ۲ (§۴-۳) — فقط پایین‌کشیدن، هرگز بالا. */
+  it('نقشه میانه صادرشده عین دو ردیف سند است — نه کمتر نه بیشتر', () => {
+    expect(MID_MAP).toEqual({ span: 3, nonogram: 2 });
+    expect(Object.keys(MID_MAP).length).toBe(2);
+  });
+
+  it('مرز باند: ۸/۹/۱۰ میانه؛ ۷ آغاز؛ ۱۱ و بی‌سن بدون پین', () => {
+    expect(pinOf('span', 8)).toBe(3);
+    expect(pinOf('span', 9)).toBe(3);
+    expect(pinOf('span', 10)).toBe(3);
+    expect(pinOf('span', 11)).toBeNull();
+    expect(pinOf('span', null)).toBeNull();
+    expect(pinOf('nonogram', 8)).toBe(2);
+    expect(pinOf('nonogram', 10)).toBe(2);
+    expect(pinOf('nonogram', 11)).toBeNull();
+  });
+
+  it('تمرین‌هایی که شروع وندورشان هم‌میانهٔ سند است پین نمی‌گیرند (digits/grid شروع ۳، memoria شروع ۳، جفت‌ها شروع ۲)؛ clash هم در میانه پین نمی‌گیرد (شروع وندور خودش ۱ است و پین بالاتر از کف بالا-می‌کشید)', () => {
+    for (const exId of ['digits', 'grid', 'memoria', 'pairs', 'tangram', 'towers', 'clash', 'switch', 'reaction']) {
+      expect(pinOf(exId, 9)).toBeNull();
+    }
+  });
+
+  it('هم‌بیت با متن سند: بخش span «پین میانه سطح ۳» و بخش nonogram «پین میانه سطح ۲» دارد و سند دقیقاً دو «پین میانه سطح» دارد', () => {
+    const sections = DOC.split(/\n(?=### )/);
+    const secOf = (exId: string) => sections.find((s) => s.startsWith('### ') && s.includes(`(${exId})`));
+    expect(secOf('span')).toContain('پین میانه سطح ۳');
+    expect(secOf('span')).not.toContain('پین میانه سطح ۲');
+    expect(secOf('nonogram')).toContain('پین میانه سطح ۲');
+    expect(secOf('nonogram')).not.toContain('پین میانه سطح ۳');
+    expect(DOC.split('پین میانه سطح').length - 1).toBe(2);
+  });
+
+  it('اعمال پین میانه فقط پایین‌کشیدن است: سطح ۵ کودک ۹ساله → ۳؛ سطح ۲ دست‌نخورده؛ نبود → ۳', () => {
+    expect(pinApplyOf(5, 3)).toBe(3);
+    expect(pinApplyOf(2, 3)).toBe(2);
+    expect(pinApplyOf(undefined, 3)).toBe(3);
   });
 });
 
