@@ -25,7 +25,8 @@ const GATES = [
   { name: 'complexity', cmd: 'node', args: ['scripts/complexity-bench.mjs', '--gate'] },
   { name: 'csp-hash', cmd: 'npm', args: ['run', 'check:csp-hash'] },
   { name: 'migrations-doc', cmd: 'npm', args: ['run', 'check:migrations-doc'] },
-  { name: 'check-versions', cmd: 'node', args: ['scripts/check-versions.mjs'] }
+  { name: 'check-versions', cmd: 'node', args: ['scripts/check-versions.mjs'] },
+  { name: 'presentation-ux', cmd: 'node', args: ['scripts/check-presentation-ux.mjs'] }
 ];
 
 function parseArgs(argv) {

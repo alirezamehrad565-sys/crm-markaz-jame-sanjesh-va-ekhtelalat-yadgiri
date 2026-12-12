@@ -131,10 +131,21 @@ describe('/ — auth & session (API واقعی)', () => {
   it('توکن دستکاری‌شده — 401', async () => {
     const token = await loginToken(A, 'manager');
     const parts = token.split('.');
-    const tampered = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -2)}aa`;
-    const api = new Api(A).withToken(tampered);
-    const res = await api.get('/api/me');
-    expect(res.status).toBe(401);
+    // دو دستکاری تضمینی-متفاوت: امضای جایگزین کوتاه (هرگز با HMAC اصلی برابر نمی‌شود)
+    // و برش دو نویسهٔ پایانی — هر دو باید رد شوند؛ شکست با شواهد زنده گزارش می‌شود.
+    const tamperedFull = `${parts[0]}.${parts[1]}.AAAA`;
+    const tamperedTrim = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -2)}aa`;
+    expect(tamperedFull).not.toBe(token);
+    expect(tamperedTrim).not.toBe(token);
+    for (const tampered of [tamperedFull, tamperedTrim]) {
+      const api = new Api(A).withToken(tampered);
+      const res = await api.get('/api/me');
+      if (res.status !== 401) {
+        // شواهد زنده برای تشخیص ۲۰۰ ناممکن — کدام مسیر احراز شده؟ (کلید API ایمیل api-key+ دارد)
+        console.error('دستکاری-تشخیص:', JSON.stringify({ tampered, body: res.body }));
+      }
+      expect(res.status, `پاسخ /api/me با توکن دستکاری‌شده: ${JSON.stringify(res.body)}`).toBe(401);
+    }
   });
 
   it('/api/me با توکن معتبر — authContext درست', async () => {
