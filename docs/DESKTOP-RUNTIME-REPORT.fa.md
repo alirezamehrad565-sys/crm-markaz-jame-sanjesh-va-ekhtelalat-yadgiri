@@ -50,6 +50,16 @@ cargo tauri build                                          # NSIS .exe روی و
 - در `public/assets/dist` سه فایل boot وجود دارد (باقی‌ماندهٔ بیلدهای قبلی esbuild بدون پاک‌سازی)؛ `index.html` فقط boot آخرین بازسازی را اشاره می‌کند و مجموعهٔ ارجاع‌شده کامل و منسجم است — فقط وزن مردهٔ چند ده کیلوبایتی؛ پاک‌سازی dist در build-client به بعد ارائه موکول شد تا پیش از ارائه هیچ دست‌خوردی زنجیرهٔ بیلد ریسک نپذیرد.
 - کامپایل Rust و امضای NSIS در این سندباکس ممکن نیست (cargo نصب نیست) — بستهٔ نهایی `.exe` با گام‌های §۴ روی دستگاه مالک ساخته می‌شود؛ رانتایم و پیکربندی تا آخرین بایت آماده و هش‌ثبت است.
 
+## ۷. کراس‌کامپایل ویندوز در سندباکس — انجام شد (@1.30.0، 2026-12-12)
+
+بند پیشین (Cargo نصب نیست) با زنجیرهٔ بدون-sudo به‌روز شد:
+
+- **زنجیره:** Rust stable 1.100.1 (rustup در toolchain محلی) + تارگت `x86_64-pc-windows-gnu` + mingw-w64 استخراج‌شده از `.deb` دبیان بدون نصب (binutils + gcc-posix 14 + dev + common) — لینکر در `cargo/config.toml` سمت toolchain ثبت شد.
+- **سه گلوهٔ ترمیم‌شده:** (۱) symlinkهای هدر dev به `share/mingw-w64/include` که بستهٔ `mingw-w64-common` را می‌خواستند؛ (۲) wrapperهای `stddef/stdint` GCC کراس؛ (۳) OOM لینک نهایی با `--no-keep-memory` و `--reduce-memory-overheads` (۴GB رم سندباکس).
+- **نتیجه:** `cargo build --release --target x86_64-pc-windows-gnu` سبز در ~۳ دقیقه — `center-desktop.exe` (5,198,336B) با PE32+ GUI x86-64 معتبر؛ WebView2Loader.dll در زمان اجرا کنار exe بارگذاری می‌شود (در imports ثابت نیست — پویا).
+- **بستهٔ قابل‌حمل تحویل‌شده:** `Markaz-Jame-Desktop-1.30.0-win64-portable.zip` (42,262,084B · sha256 2caf912f…5f44d74 · ۴۳۲ فایل): exe + `node.exe` (سایدکار v22.23.5) + WebView2Loader.dll + `resources/engine/` کامل @1.30.0 (۴۲۱ فایل public، باندل worker/games، سید mark‌دار 896d59ca) + README فارسی.
+- **نصاب NSIS:** همچنان روی دستگاه مالک (§۴) — makensis/tauri-cli در سندباکس نیست؛ بستهٔ قابل‌حمل برای ارائه کافی است.
+
 ## ۶. پروب تک‌تک بازی‌ها در رانتایم نصاب — ۵۳/۵۳ سبز (@1.29.2)
 
 اسکریپت دائمی `scripts/desktop/probe-installer-games.mjs` (موج ۱.۲۹.۲ — قبولی مرحلهٔ ۳ رودمپ). برای هر بازی سه ادعا:
