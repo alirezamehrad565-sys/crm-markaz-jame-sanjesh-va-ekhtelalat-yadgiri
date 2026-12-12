@@ -56,12 +56,12 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1,
     path: 1, sorting: 1, vault: 1, pairs: 1, stories: 1, matrix: 1, dots: 1,
-    clash: 1
+    clash: 1, math: 1
   };
 
-  it('نقشه صادرشده عین ۲۲ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
+  it('نقشه صادرشده عین ۲۳ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
     expect(PIN_MAP).toEqual(EXPECTED_MAP);
-    expect(Object.keys(PIN_MAP).length).toBe(22);
+    expect(Object.keys(PIN_MAP).length).toBe(23);
   });
 
   it('هر ردیف نقشه در بخش همان تمرین از سند «پین سطح ۱ یا ۲» دارد — هم‌بیت با متن سند', () => {
@@ -74,16 +74,24 @@ describe('CL-1 — نقشه پین سطح شروع (sd-fa-ui.js بخش ۵) هم�
     }
   });
 
-  it('سند دقیقاً ۳۹ بخش تمرین وندور دارد و ۲۲ بخش «پین سطح» — ردیف‌های تثبیت بدون پینِ آغاز سطح نمی‌گیرند', () => {
+  it('سند دقیقاً ۴۰ بخش تمرین وندور دارد و ۲۳ بخش «پین سطح» — ردیف‌های تثبیت بدون پینِ آغاز سطح نمی‌گیرند', () => {
     const vendorSections = DOC.split(/\n(?=### )/).filter((s) => /^### [۲۳۴۵]-/.test(s));
     const pinned = vendorSections.filter((s) => s.includes('پین سطح'));
-    expect(vendorSections.length).toBe(39);
-    expect(pinned.length).toBe(22);
-    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'switch', 'echo', 'odd', 'rotate', 'crossMove', 'dualTask', 'reading']) {
+    expect(vendorSections.length).toBe(40);
+    expect(pinned.length).toBe(23);
+    for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'switch', 'echo', 'odd', 'rotate', 'crossMove', 'dualTask', 'reading', 'resources']) {
       const sec = vendorSections.find((s) => s.includes(`(${exId})`));
       expect(sec, `بخش ${exId}`).toBeTruthy();
       expect(sec!, `ردیف ${exId} پین سطح ندارد`).not.toContain('پین سطح');
     }
+  });
+
+  it('موج ۱.۲۹.۰ — ردیف math→۱: فقط ≤۷ سال و مرز پنجرهٔ ۷+ صادق است', () => {
+    expect(pinOf('math', 7)).toBe(1);
+    expect(pinOf('math', 6)).toBe(1);
+    expect(pinOf('math', 8)).toBeNull();
+    expect(pinOf('math', 10)).toBeNull();
+    expect(pinApplyOf(4, 1)).toBe(1);
   });
 
   it('شرط سن: پین آغاز فقط برای کودک ≤۷ سال — مرز ۷/۸ صادق است (۸ به باند میانه می‌رود)', () => {
