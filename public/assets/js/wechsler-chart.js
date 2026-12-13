@@ -235,7 +235,7 @@ export function wechslerProfileChart(view) {
       panelTitle('activity', 'شاخص‌های شناختی — نمره استاندارد ۴۰ تا ۱۶۰'),
       idxSvg,
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
-        'باند روشن: باند میانگین ۸۵–۱۱۵ · خط عمودی خاکستری: میانگین ۱۰۰ · خط قرمز: مرز ۸۵')));
+        'باند روشن: باند میانگین ۸۵–۱۱۵؛ خط عمودی خاکستری: میانگین ۱۰۰؛ خط قرمز: مرز ۸۵'))); /* گیت ۶۳ */
   }
 
   const subSvg = panelSubtestsSVG(data);
@@ -247,8 +247,8 @@ export function wechslerProfileChart(view) {
       subSvg,
       legend,
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
-        'باند روشن: باند میانگین ۷–۱۳ · نقطه توخالی: خرده‌آزمون جانشین',
-        data.personalSubMean !== null ? ' · خط‌چین قرمز: میانگین فرد خرده‌آزمون‌های همین دانش‌آموز' : '')));
+        'باند روشن: باند میانگین ۷–۱۳؛ نقطه توخالی: خرده‌آزمون جانشین',
+        data.personalSubMean !== null ? '؛ خط‌چین قرمز: میانگین فرد خرده‌آزمون‌های همین دانش‌آموز' : ''))); /* گیت ۶۳ */
   }
 
   if (!panels.length) return null;

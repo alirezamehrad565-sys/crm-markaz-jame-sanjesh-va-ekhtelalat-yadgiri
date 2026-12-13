@@ -39,8 +39,8 @@ function hypothesisBody(h) {
     el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'center' } },
       h.confidence ? el('span', { class: `badge ${CONFIDENCE_BADGE[h.confidence] ?? 'badge--neutral'}` }, `اعتماد: ${h.confidence}`) : null,
       el('span', { class: 'badge badge--neutral' }, `امتیاز: ${fa(h.score ?? 0)}`),
-      el('span', { class: 'badge badge--neutral' }, `معیارها: ${fa(crit.met ?? 0)} کامل · ${fa(crit.partial ?? 0)} نیمه · ${fa(crit.unknown ?? 0)} نامعلوم · ${fa(crit.notMet ?? 0)} نارده`)),
-    ev.length ? el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, `شواهد: ${ev.join(' · ')}`) : null);
+      el('span', { class: 'badge badge--neutral' }, `معیارها: ${fa(crit.met ?? 0)} کامل، ${fa(crit.partial ?? 0)} نیمه، ${fa(crit.unknown ?? 0)} نامعلوم، ${fa(crit.notMet ?? 0)} نارده`)), /* گیت ۶۳ */
+    ev.length ? el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, `شواهد: ${ev.join('، ')}`) : null);
 }
 
 function pathEvents(p) {
@@ -86,7 +86,7 @@ function pathEvents(p) {
       badgeText: mastered ? 'ملاک تسلط' : null,
       badgeClass: 'badge--success',
       body: el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } },
-        `${fa(t.count)} سنجش از ${dayStamp(t.firstAt)} — ${dir}${t.first != null ? ` (اولین سنجش: ${fa(round1(t.first))})` : ''}${mastered ? ` · ملاک تسلط روی «${mastered}» گذرانده شد` : ''}`)
+        `${fa(t.count)} سنجش از ${dayStamp(t.firstAt)} — ${dir}${t.first != null ? ` (اولین سنجش: ${fa(round1(t.first))})` : ''}${mastered ? `؛ ملاک تسلط روی «${mastered}» گذرانده شد` : ''}`)
     });
   }
   return events;
@@ -100,7 +100,7 @@ function committeeEvent(c) {
     title: `مصوبه کمیته: ${c.topic}`,
     badgeText: DECISION_STATUS_LABEL[c.decisionStatus] ?? c.decisionStatus,
     badgeClass: DECISION_STATUS_BADGE[c.decisionStatus] ?? 'badge--neutral',
-    sub: `${c.meetingTitle} · ${MEETING_STATUS_LABEL[c.meetingStatus] ?? c.meetingStatus}`,
+    sub: `${c.meetingTitle}؛ ${MEETING_STATUS_LABEL[c.meetingStatus] ?? c.meetingStatus}`,
     body: c.decision ?? null
   };
 }
@@ -134,7 +134,7 @@ export async function renderNarrativeTab(box, { student }) {
   const header = el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('book', 16), 'روایت بالینی — از فرضیه تا نتیجه')),
     el('div', { class: 'card__body' },
-      el('div', { class: 'cell-sub' }, `خط زمان فقط‌خواندنی پرونده — ${data.storyFrom ? `از ${formatJalaliNumeric(data.storyFrom)}` : ''}${data.storyTo ? ` تا ${formatJalaliNumeric(data.storyTo)}` : ''} · ${fa(paths.length)} مسیر مداخله · ${fa(committee.length)} مصوبه کمیته`),
+      el('div', { class: 'cell-sub' }, `خط زمان فقط‌خواندنی پرونده — ${data.storyFrom ? `از ${formatJalaliNumeric(data.storyFrom)}` : ''}${data.storyTo ? ` تا ${formatJalaliNumeric(data.storyTo)}` : ''}؛ ${fa(paths.length)} مسیر مداخله؛ ${fa(committee.length)} مصوبه کمیته`),
       el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'این روایت همان چیزی است که در گزارش اداره و گفت‌وگو با خانواده روایت می‌شود: تشخیص چگونه ساخته شد، چه تصمیمی گرفته شد، و چه نتیجه‌ای داده است.')));
 
   const list = el('div', { class: 'tl-list' }, ...events.map(narEvent));

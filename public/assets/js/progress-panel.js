@@ -280,7 +280,7 @@ export async function renderProgressPanel(box, childId, opts = {}) {
   const metaText = [
     meta.generatedAt ? `تا ${formatJalaliNumeric(tehranYmdOfIso(meta.generatedAt))}` : null,
     `${fa(runs)} اجرا در ${fa(gameCount)} تمرین`
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join('؛ '); /* گیت ۶۳ */
 
   const flags = Array.isArray(report?.flags) ? report.flags : [];
 
@@ -370,7 +370,7 @@ function gameCardFa(game, titleOf, analysisOf) {
 
   const head = el('header', { class: 'gmk-pr-game__head' },
     el('h3', { class: 'gmk-pr-game__title' }, title),
-    el('span', { class: 'gmk-pr-game__count' }, `${fa(game?.runs ?? 0)} اجرا · ${fa(game?.completed ?? 0)} کامل`),
+    el('span', { class: 'gmk-pr-game__count' }, `${fa(game?.runs ?? 0)} اجرا؛ ${fa(game?.completed ?? 0)} کامل`),
     key ? el('span', { class: 'gmk-pr-game__dir' }, primary.direction === 'lower' ? 'کمتر بهتر' : 'بیشتر بهتر') : null,
     (key && validRuns.length > 2 && verdict.kind) ? deltaChipEl(verdict) : null);
 

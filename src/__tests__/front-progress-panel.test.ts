@@ -489,7 +489,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     const titles = games.map((g) => textOf(one(g, 'gmk-pr-game__title')));
     expect(titles).toEqual(['چراغ واکنش', 'حافظه مکان', 'عددخانه (بازنشسته)']);
     const counts = games.map((g) => textOf(one(g, 'gmk-pr-game__count')));
-    expect(counts[0]).toBe('۵ اجرا · ۴ کامل');
+    expect(counts[0]).toBe('۵ اجرا؛ ۴ کامل'); /* گیت ۶۳ hallmark: جداکنندهٔ متادیتا «؛» شد */
     const dirs = games.map((g) => (one(g, 'gmk-pr-game__dir') ? textOf(one(g, 'gmk-pr-game__dir')) : null));
     expect(dirs).toEqual(['کمتر بهتر', 'بیشتر بهتر', null]);
     const deltas = games.map((g) => (one(g, 'gmk-pr-delta') ? textOf(one(g, 'gmk-pr-delta')) : null));

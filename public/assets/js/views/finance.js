@@ -151,7 +151,7 @@ function drawBar() {
   _barBlock.replaceChildren(
     el('div', { class: 'fin-bar__meta' },
       el('div', { class: 'fin-bar', role: 'img', 'aria-label': `مصرف ${fa(realPct)}٪ از بودجه مصوب` },
-        el('div', { class: 'fin-bar__fill', style: { width: `${width}%` } })),
+        el('div', { class: 'fin-bar__fill', style: { transform: `scaleX(${Math.min(100, Math.max(0, width)) / 100})` } })), /* گیت ۱۰a: scaleX به‌جای width */
       el('span', { class: 'fin-bar__text' }, text)
     )
   );

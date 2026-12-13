@@ -297,7 +297,7 @@
   overflow: hidden;
   cursor: grab;
   text-align: start;
-  transition: box-shadow var(--fast), transform var(--fast);
+  transition: transform var(--fast); /* گیت ۱۵ hallmark: حلقهٔ فوکوس آنی */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -354,7 +354,7 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: background var(--fast), border-color var(--fast), color var(--fast); /* گیت ۱۵ */
   font-variant-numeric: tabular-nums;
 }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
@@ -428,7 +428,7 @@
   color: var(--text);
   cursor: pointer;
   border-radius: var(--radius-full);
-  transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
+  transition: background var(--fast), color var(--fast), transform var(--fast); /* گیت ۱۵ */
   white-space: nowrap;
 }
 .tab:not(.is-active):hover { background: var(--surface-3); }
@@ -634,7 +634,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  transition: border-color var(--fast), box-shadow var(--fast);
+  transition: border-color var(--fast); /* گیت ۱۵ */
 }
 .ann-item:hover { border-color: var(--accent); box-shadow: var(--shadow-1); }
 .ann-item__head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
@@ -676,7 +676,7 @@
 
 .chart__bar {
   fill: var(--primary);
-  transition: y var(--slow), height var(--slow);
+  /* گیت ۱۰a hallmark: ترنزیشن y/height صفحات SVG = انیمیشن layout — حذف شد؛ ستون بی‌درنگ می‌نشیند */
 }
 .chart__bar-cancel { fill: color-mix(in srgb, var(--warning) 48%, transparent); }
 .chart__caption { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--text-3); }
@@ -1198,7 +1198,7 @@ body.is-login { background: var(--bg); }
   border-inline-start: 4px solid var(--appt-strong);
   border-radius: var(--radius); padding: var(--sp-2) var(--sp-3);
   display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--fast), border-color var(--fast), box-shadow var(--fast);
+  transition: transform var(--fast), border-color var(--fast); /* گیت ۱۵ */
 }
 @media (hover: hover) {
   .wd-appt:hover {
@@ -1324,7 +1324,7 @@ body.is-login { background: var(--bg); }
 .is-resolving {
   opacity: 0; height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important;
   padding-top: 0 !important; padding-bottom: 0 !important; overflow: hidden;
-  transition: opacity .18s ease, height .22s ease, margin .22s ease, padding .22s ease;
+  transition: opacity .18s ease; /* گیت ۱۰a: فقط opacity — height/margin/padding ترنزیشنِ layout است */
 }
 .is-flashed { animation: nodeFlash 1.1s ease; }
 @keyframes nodeFlash {
@@ -2334,7 +2334,7 @@ tr.wl-row--urgent > td:first-child {
   padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-full);
   border: 1px solid var(--border); background: var(--surface);
   font-size: var(--fs-sm); font-weight: 500; cursor: pointer;
-  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: background var(--fast), border-color var(--fast), color var(--fast); /* گیت ۱۵ */
 }
 .staff-chip:hover { border-color: var(--primary); color: var(--primary); }
 .staff-chip__dot {
@@ -3146,7 +3146,7 @@ tr.wl-row--urgent > td:first-child {
   padding: 14px 10px; border: 1px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); box-shadow: var(--shadow-1);
 }
-.pb-podium__card--1 { border-color: var(--warn); background: linear-gradient(180deg, rgba(201,162,39,.10), transparent); }
+.pb-podium__card--1 { border-color: var(--warn); background: linear-gradient(180deg, color-mix(in srgb, var(--warn) 12%, transparent), transparent); } /* گیت ۴۸: توکنی */
 .pb-podium__card.is-me { outline: 2px solid var(--primary); outline-offset: -2px; }
 .pb-podium__rank { color: var(--warn); }
 .pb-podium__name { font-weight: 700; }
@@ -3458,7 +3458,7 @@ tr.wl-row--urgent > td:first-child {
   background: var(--surface-2);
 }
 .exb-preview__img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; }
-.exb-preview__frame { display: block; width: 100%; height: 70vh; border: 0; background: #fff; }
+.exb-preview__frame { display: block; width: 100%; height: 70vh; border: 0; background: var(--surface); } /* گیت ۷a: سفید مطلق نه */
 .exb-preview__nav { display: flex; gap: var(--sp-2); justify-content: center; }
 @media (max-width: 480px) {
   .exb-preview__img { max-height: 55vh; }
@@ -3883,7 +3883,7 @@ tr.wl-row--urgent > td:first-child {
   margin: 0; font-size: var(--fs-sm); font-weight: 800; color: var(--text-1);
   background: var(--surface); border: 1px solid var(--border);
   padding: var(--sp-1) 14px; border-radius: var(--radius-full);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-1); /* گیت ۴۸: توکن ارتقا */
 }
 .cb-month.is-now .cb-month__dot { border-color: var(--accent); }
 .cb-month.is-now .cb-month__label { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); }
@@ -3978,7 +3978,7 @@ tr.wl-row--urgent > td:first-child {
 .cb-thumb.is-loaded { background-image: var(--img); }
 .cb-thumb__cap {
   position: absolute; inset-inline: 0; bottom: 0; padding: 2px 6px;
-  background: linear-gradient(transparent, rgba(0,0,0,0.65)); color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65)); /* گیت ۴۸ واوِ ثبت‌شده: اسکریم روی تصویر — عمداً خام */ color: var(--on-primary); /* گیت ۷a */
   font-size: var(--fs-2xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start;
 }
 .cb-doc {
@@ -4125,10 +4125,10 @@ body.cb-printing #cb-print-root { display: block; }
   display: flex; align-items: center; gap: var(--sp-3); text-align: start;
   padding: var(--sp-4); border: 1.5px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); cursor: pointer; font: inherit; color: inherit;
-  transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast);
+  transition: border-color var(--fast), transform var(--fast); /* گیت ۱۵ */
 }
 .imp-card:hover { border-color: var(--primary); box-shadow: var(--shadow-1); transform: translateY(-1px); }
-.imp-card:disabled { opacity: .55; cursor: wait; transform: none; }
+.imp-card:disabled { opacity: .55; cursor: not-allowed; transform: none; } /* گیت ۳۹a: معلولی سه‌کاناله — opacity + cursor + مؤلفهٔ native */
 .imp-card__icon {
   width: 44px; height: 44px; border-radius: var(--radius-md); flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -4398,7 +4398,7 @@ body.cb-printing #cb-print-root { display: block; }
 
 
 .fin-bar { width: 100%; max-width: 420px; height: 10px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
-.fin-bar__fill { height: 100%; border-radius: var(--radius-full); background: var(--primary); transition: width .25s ease; }
+.fin-bar__fill { width: 100%; height: 100%; border-radius: var(--radius-full); background: var(--primary); transform-origin: 100% 50%; transition: transform .25s var(--ease); } /* گیت ۱۰a: scaleX به‌جای width — JS در finance.js همگام شد */
 .fin-bar__meta { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: var(--sp-2) 0 var(--sp-4); }
 .fin-bar__text { font-size: var(--fs-xs); color: var(--text-2); }
 
@@ -4693,7 +4693,7 @@ body.cb-printing #cb-print-root { display: block; }
 /* منوی «مدیریت بازی» در نوار کنش کارت — دایره ۴۴px هم‌قد دکمه‌های لمسی همان ردیف؛ نسخه جدولی ۲۶px دست‌نخورده */
 .gmk-card__actions .row-menu__btn { width: 44px; height: 44px; border-radius: var(--radius-full); }
 /* هاور یکدست کارت — توکن سایه بالابری اپ (--shadow-2) به‌جای هگز خام؛ فقط روی نشانگر واقعی */
-.gmk-card { transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--normal), border-color var(--normal); }
+.gmk-card { transition: transform var(--dur-1) var(--ease-out), background var(--normal), border-color var(--normal); } /* گیت ۱۵: سایهٔ هاور آنی */
 @media (hover: hover) {
   .gmk-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 }
@@ -4728,9 +4728,9 @@ body.cb-printing #cb-print-root { display: block; }
   from { opacity: 0; transform: scale(0.985); }
 }
 
-/* قفل اسکرول صفحه میزبان تا وقتی پخش‌کننده باز است (قلاب از game-player.js) */
+/* قفل اسکرول صفحه میزبان تا وقتی پخش‌کننده باز است (قلاب از game-player.js) — گیت ۳۴: clip به‌جای hidden تا sticky شکسته نشود */
 html.gplayer-host,
-html.gplayer-host body { overflow: hidden; }
+html.gplayer-host body { overflow: clip; }
 
 /* ---- کروم آرام: فقط دکمه شناور بازگشت + راهنمای خروج دومرتازه (نوار opaque حذف شد — صحنه بازی لبه‌به‌لبه است) ---- */
 /* لنگر در گوشه بالایی inline-start (در RTL: راست)؛ ظرف کلیک‌ناپذیر است تا بقیه سطح برای بازی آزاد بماند */

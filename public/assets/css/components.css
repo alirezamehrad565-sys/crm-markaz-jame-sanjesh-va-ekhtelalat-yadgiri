@@ -21,7 +21,7 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   font-size: var(--fs-md);
   font-weight: 500;
   line-height: var(--lh-ui, 1.5);
-  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
+  transition: background var(--fast), border-color var(--fast), color var(--fast), transform var(--fast); /* گیت ۱۵: حلقهٔ فوکوس آنی */
   user-select: none;
   white-space: nowrap;
 }
@@ -54,14 +54,14 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   box-shadow:
     0 1px 4px color-mix(in srgb, var(--primary) 22%, transparent),
     0 8px 20px -8px color-mix(in srgb, var(--primary) 32%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 0 color-mix(in srgb, var(--on-primary) 18%, transparent); /* گیت ۴۸: توکنی */
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--grad-primary-hover, var(--primary-hover));
   box-shadow:
     0 2px 6px color-mix(in srgb, var(--primary) 26%, transparent),
     0 12px 26px -8px color-mix(in srgb, var(--primary) 40%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 0 color-mix(in srgb, var(--on-primary) 18%, transparent); /* گیت ۴۸: توکنی */
 }
 .btn--primary:active:not(:disabled) { box-shadow: none; }
 
@@ -148,7 +148,7 @@ button.search-row:active { background: color-mix(in srgb, var(--primary-soft) 70
   color: var(--text);
   font-size: var(--fs-md);
   line-height: var(--lh-snug, 1.6);
-  transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
+  transition: border-color var(--fast), background var(--fast); /* گیت ۱۵ */
 }
 .input:hover, .select:hover, .textarea:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
 .input:focus, .select:focus, .textarea:focus {
@@ -446,7 +446,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-3);
-  animation: pop-in var(--dur-4, 380ms) var(--ease-spring) both;
+  animation: pop-in var(--dur-4, 380ms) var(--ease) both; /* گیت ۱۲ hallmark: بدون overshoot روی وضعیت UI */
 }
 
 @keyframes modal-out {
@@ -516,7 +516,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   box-shadow: var(--shadow-3);
   font-size: var(--fs-sm);
   font-weight: 500;
-  animation: toast-in var(--dur-4, 380ms) var(--ease-spring) both;
+  animation: toast-in var(--dur-4, 380ms) var(--ease) both; /* گیت ۱۲ */
 }
 .toast.is-leaving { animation: toast-out var(--fast) both; }
 .toast__close {
@@ -586,7 +586,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-2);
-  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: background var(--fast), color var(--fast); /* گیت ۱۵ */
 }
 .seg__btn:hover { color: var(--text); }
 .seg__btn:active:not(:disabled) { transform: var(--press); }
@@ -797,7 +797,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border: 1px solid var(--border);
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: background var(--fast), border-color var(--fast), color var(--fast); /* گیت ۱۵ */
 }
 .tag-toggle:hover { border-color: color-mix(in srgb, var(--tag-color) 45%, transparent); color: var(--text); }
 .tag-toggle.is-on {

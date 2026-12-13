@@ -19,6 +19,8 @@
 
 html {
   /* قاعده یکتای html — دو بلوک تکراری (اینجا و کنار body) در یک ادغام شد؛ رفتار عیناً همان است */
+  /* گیت ۳۴ hallmark: clip روی html هم‌تای body — بدون ساخت scroll-container، sticky سالم می‌ماند */
+  overflow-x: clip;
   scroll-padding-top: calc(var(--topbar-h, 60px) + 12px);
   scroll-padding-bottom: 12px;
   -webkit-tap-highlight-color: transparent;
@@ -331,6 +333,8 @@ h1, h2, h3, h4 {
   margin: 0;
   font-weight: 700;
   line-height: var(--lh-heading, 1.5);
+  /* F3 hallmark: تعادل خطوط تیتر — آخرین خط تک‌واژه نمی‌ماند */
+  text-wrap: balance;
 }
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
@@ -472,7 +476,8 @@ label,
   font-family: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
-  transition: border-color var(--fast), color var(--fast), background var(--fast), box-shadow var(--fast);
+  /* گیت ۱۵ hallmark: حلقهٔ فوکوس آنی — box-shadow (حلقهٔ :focus-visible) ترنزیشن نمی‌گیرد */
+  transition: border-color var(--fast), color var(--fast), background var(--fast);
 }
 .side-search:hover {
   border-color: var(--primary);
@@ -518,7 +523,7 @@ label,
   background: transparent;
   width: 100%;
   text-align: start;
-  transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
+  transition: background var(--fast), color var(--fast), transform var(--fast); /* گیت ۱۵ */
 }
 .nav__item:hover {
   background: var(--surface-2);
@@ -610,7 +615,7 @@ label,
   border: 1px solid var(--border);
   font-size: var(--fs-sm);
   color: var(--text-2);
-  transition: border-color var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: border-color var(--fast), color var(--fast); /* گیت ۱۵ */
 }
 .topbar__user:hover {
   border-color: var(--primary);
@@ -634,7 +639,7 @@ label,
 .view-enter { animation: view-in var(--normal) both; }
 
 @media (hover: hover) {
-  .card--lift { transition: transform var(--fast), box-shadow var(--fast); }
+  .card--lift { transition: transform var(--fast); } /* گیت ۱۵: box-shadow از ترنزیشن حذف شد — حلقهٔ فوکوس آنی؛ سایهٔ هاور بی‌درنگ می‌نشیند */
   .card--lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
 }
 
@@ -688,7 +693,8 @@ label,
 
 @media (max-width: 920px) {
   .shell { display: block; padding: 0; }
-  .sidebar {
+  /* گیت ۶۲ hallmark: پنهانیِ اولیه فقط با JS موجود (html.js از theme-boot) — بدون اسکریپت کشو در جریان می‌ماند */
+  html.js .sidebar {
     position: fixed;
     inset-inline-start: 0;
     top: 0;
@@ -707,7 +713,7 @@ label,
   html[dir='rtl'] .sidebar { transform: translateX(100%); }
   html[dir='rtl'] .sidebar.is-open { transform: translateX(0); }
   html[dir='ltr'] .sidebar.is-open { transform: translateX(0); }
-  .sidebar.is-open { opacity: 1; }
+  html.js .sidebar.is-open { opacity: 1; }
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
@@ -891,7 +897,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 @media (min-width: 900px) {
   body.dock-mode .dock {
     inset-inline: auto; left: 50%; transform: translateX(-50%);
-    bottom: 14px; width: min(520px, calc(100vw - 32px));
+    bottom: 14px; width: min(520px, calc(100% - 32px)); /* گیت ۳۴: 100% به‌جای 100vw — عرض نوار اسکرول را نمی‌گیرد */
     border: 1px solid var(--border); border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg); padding-bottom: 0; overflow: hidden;
   }

@@ -647,7 +647,7 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
     el('strong', {}, 'در انتظار'), ' ← ',
     el('strong', {}, 'تماس شد'), ' ← ',
     el('strong', {}, 'نوبت داده شد'),
-    ' · پذیرش = خروج خودکار از لیست'
+    '؛ پذیرش = خروج خودکار از لیست' /* گیت ۶۳ hallmark: نقطهٔ وسط جداکنندهٔ قالبی نیست */
   );
 
   const toolbar = el('div', { class: 'week-bar' },
