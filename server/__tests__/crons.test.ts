@@ -25,7 +25,8 @@ describe('cronMatches', () => {
     expect(cronMatches('0 17 * * 1', new Date('2026-01-18T17:00:00Z'))).toBe(false);
   });
 
-  it('۳ — فهرست کرون‌ها همان ۵ عبارت wrangler.prod.toml است (چهار عبارت اصلی + سینک CP هر ۱۵ دقیقه)', () => {
-    expect([...ALL_CRONS].sort()).toEqual(['*/15 * * * *', '0 17 * * *', '0 4 * * *', '30 14 * * *', '30 6 * * *']);
+  it('۳ — فهرست کرون‌ها همان ۴ عبارت wrangler.toml است (سقف رایگان ۵ trigger حساب: یادآوری عصر در اسلات BATCH ادغام شد)', () => {
+    expect([...ALL_CRONS].sort()).toEqual(['*/15 * * * *', '0 4 * * *', '30 14 * * *', '30 6 * * *']);
+    expect(ALL_CRONS).not.toContain('0 17 * * *');
   });
 });

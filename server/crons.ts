@@ -2,7 +2,9 @@ import { BATCH_CRON, DIGEST_CRON, REMINDER_CRONS, CP_SYNC_CRON } from '@core/sha
 
 export type ScheduledHandler = (event: { cron: string; scheduledTime: number }) => Promise<void>;
 
-export const ALL_CRONS: readonly string[] = [...REMINDER_CRONS, BATCH_CRON, DIGEST_CRON, CP_SYNC_CRON];
+// سقف رایگان Cloudflare (۵ cron trigger در حساب): اسلات یادآوری عصر «30 14» با اسلات BATCH هم‌ارز شد —
+// Set جلوی تکرار الگو را می‌گیرد تا فهرست با wrangler.toml (۴ الگو) یکسان بماند.
+export const ALL_CRONS: readonly string[] = [...new Set([...REMINDER_CRONS, BATCH_CRON, DIGEST_CRON, CP_SYNC_CRON])];
 
 export function parseCronField(spec: string, min: number, max: number): Set<number> {
   const out = new Set<number>();
