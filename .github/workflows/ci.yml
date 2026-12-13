@@ -26,6 +26,9 @@ jobs:
           # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
           npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm run typecheck
       - run: npx vitest run --shard=1/2 --reporter=dot
   core-shard2:
@@ -42,6 +45,9 @@ jobs:
           # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
           npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npx vitest run --shard=2/2 --reporter=dot
   games:
     name: بازی‌ها — خط لوله QA + دود باندل
@@ -57,6 +63,9 @@ jobs:
           # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
           npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm run qa:games -- --skip-vitest
       - run: node scripts/games-bundle-smoke.mjs
   static:
@@ -73,6 +82,9 @@ jobs:
           # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
           npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: node scripts/complexity-bench.mjs --gate
       - run: node scripts/ui-voice-check.mjs
       - run: node scripts/contrast-check.mjs
