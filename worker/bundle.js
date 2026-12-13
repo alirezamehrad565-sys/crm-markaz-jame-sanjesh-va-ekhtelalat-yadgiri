@@ -43608,7 +43608,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.30.2";
+var APP_VERSION = "1.30.3";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -88214,6 +88214,7 @@ var src_default = {
     }
     if (event.cron === BATCH_CRON) {
       ctx.waitUntil(runBatchDispatchCycle(env));
+      ctx.waitUntil(runNotificationCycle(env));
       return;
     }
     ctx.waitUntil(runNotificationCycle(env));
