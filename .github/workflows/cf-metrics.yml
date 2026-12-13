@@ -1,0 +1,163 @@
+name: CF metrics (read-only usage report)
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "پنجرهٔ گزارش (روز) — پیش‌فرض ۷"
+        required: false
+        default: "7"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: اسکریپت‌ها + D1 + درخواست/CPU هفت‌روزه
+    # هم‌سان با cf-deploy: رانر هم‌سان با ران‌های دیپلوی موفق (واقعهٔ رانر hosted در این مخزن مستند است)
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: فهرست ورکرها و پلن حساب
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          echo "── Workers Scripts ──"
+          curl -sS -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/workers/scripts" \
+            | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          if not d.get("success"): print("API error:", json.dumps(d.get("errors",d),ensure_ascii=False)[:400]); sys.exit(0)
+          r=d.get("result") or []
+          print("تعداد اسکریپت ورکر:", len(r), "(سقف Free: ۱۰۰)")
+          for s in r:
+              if isinstance(s,dict): print(" •", s.get("id"), "modified:", s.get("modified_on"))
+              else: print(" •", s)
+          '
+          echo "── Account / Plan ──"
+          curl -sS -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}" \
+            | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          if not d.get("success"): print("API error:", json.dumps(d.get("errors",d),ensure_ascii=False)[:400]); sys.exit(0)
+          a=d.get("result") or {}
+          print("name:", a.get("name"), "| plan:", json.dumps(a.get("plan"),ensure_ascii=False))
+          '
+          echo "── Subscription ──"
+          curl -sS -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/subscriptions" \
+            | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          if not d.get("success"): print("دسترسی ندارد (طبیعی برای توکن دیپلوی):", json.dumps(d.get("errors",d),ensure_ascii=False)[:200]); sys.exit(0)
+          for s in (d.get("result") or []): print(" •", s.get("product",{}).get("name"), "|", s.get("rate_plan",{}).get("id"))
+          '
+
+      - name: D1 — فهرست دیتابیس‌ها و حجم واقعی
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          curl -sS -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database?per_page=50" \
+            > /tmp/d1.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/d1.json"))
+          if not d.get("success"): print("API error:", json.dumps(d.get("errors",d),ensure_ascii=False)[:400]); raise SystemExit
+          r=d.get("result") or []
+          tot=sum((x.get("file_size") or 0) for x in r)
+          print(f"تعداد دیتابیس D1: {len(r)} (سقف Free: ۱۰) — حجم کل: {tot/1e6:.1f} MB (سقف حساب Free: ۵۰۰۰ MB)")
+          for x in r:
+              nm=x.get("name"); fs=(x.get("file_size") or 0)/1e6
+              print(f" • {nm} — {fs:.1f} MB — جداول: {x.get('num_tables')} — نسخه: {x.get('version')}")
+          PY
+
+      - name: GraphQL — درخواست/خطا/CPU هفت‌روزه هر ورکر
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/gql1.json
+          import json, os, urllib.request, datetime
+          days=int(os.environ.get("GQL_DAYS","7") or 7)
+          start=(datetime.datetime.utcnow()-datetime.timedelta(days=days)).strftime("%Y-%m-%dT00:00:00Z")
+          end=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:00:00Z")
+          q="""query($acct:String!,$s:String!,$e:String!){ viewer { accounts(filter:{accountTag:$acct}) {
+            workersInvocationsAdaptiveGroups(limit:10000, filter:{datetime_geq:$s, datetime_leq:$e}, orderBy:[datetimeHour_ASC]) {
+              dimensions { scriptName datetimeHour }
+              sum { requests errors subrequests }
+              quantiles { cpuTimeP50 cpuTimeP99 durationP50 durationP99 }
+            } } } }"""
+          body={"query":q,"variables":{"acct":os.environ["CF_ACCOUNT_ID"],"s":start,"e":end}}
+          req=urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",
+              data=json.dumps(body).encode(),
+              headers={"Authorization":"Bearer "+os.environ["CF_API_TOKEN"],"Content-Type":"application/json"})
+          print(urllib.request.urlopen(req).read().decode())
+          PY
+          GQL_DAYS="${{ inputs.days }}" python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/gql1.json"))
+          if d.get("errors"): print("GraphQL errors:", json.dumps(d["errors"],ensure_ascii=False)[:500])
+          g=(((d.get("data") or {}).get("viewer") or {}).get("accounts") or [{}])[0].get("workersInvocationsAdaptiveGroups") or []
+          if not g:
+              print("داده‌ای برای پنجرهٔ انتخابی نیست (ورکر بی‌ترافیک؟)"); raise SystemExit
+          agg={}
+          for r in g:
+              k=r["dimensions"]["scriptName"]; s=r["sum"]
+              a=agg.setdefault(k,{"req":0,"err":0,"sub":0,"cpu99":0.0,"dur99":0.0,"hrs":0})
+              a["req"]+=s.get("requests") or 0; a["err"]+=s.get("errors") or 0; a["sub"]+=s.get("subrequests") or 0
+              a["cpu99"]=max(a["cpu99"], r["quantiles"].get("cpuTimeP99") or 0); a["dur99"]=max(a["dur99"], r["quantiles"].get("durationP99") or 0); a["hrs"]+=1
+          print(f"پنجره: {len(g)} رکورد ساعتی")
+          print(f"{'ورکر':34} {'req':>10} {'err':>7} {'subreq':>10} {'cpuP99(ms)':>10} {'durP99(ms)':>10}")
+          for k,a in sorted(agg.items(), key=lambda x:-x[1]["req"]):
+              print(f"{k:34} {a['req']:>10,} {a['err']:>7,} {a['sub']:>10,} {a['cpu99']:>10.2f} {a['dur99']:>10.1f}")
+          t=sum(a["req"] for a in agg.values()); print(f"جمع کل {t:,} درخواست — میانگین روزانه {t/7:,.0f}")
+          PY
+
+      - name: GraphQL — سطرهای خوانده/نوشتهٔ D1 هفت‌روزه
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/gql2.json
+          import json, os, urllib.request, datetime
+          start=(datetime.datetime.utcnow()-datetime.timedelta(days=7)).strftime("%Y-%m-%dT00:00:00Z")
+          end=datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:00:00Z")
+          q="""query($acct:String!,$s:String!,$e:String!){ viewer { accounts(filter:{accountTag:$acct}) {
+            d1AnalyticsAdaptiveGroups(limit:10000, filter:{datetimeHour_geq:$s, datetimeHour_lt:$e}, orderBy:[datetimeHour_ASC]) {
+              dimensions { databaseId datetimeHour }
+              sum { rowsRead rowsWritten }
+            } } } }"""
+          body={"query":q,"variables":{"acct":os.environ["CF_ACCOUNT_ID"],"s":start,"e":end}}
+          req=urllib.request.Request("https://api.cloudflare.com/client/v4/graphql",
+              data=json.dumps(body).encode(),
+              headers={"Authorization":"Bearer "+os.environ["CF_API_TOKEN"],"Content-Type":"application/json"})
+          print(urllib.request.urlopen(req).read().decode())
+          PY
+          python3 - <<'PY'
+          import json
+          d=json.load(open("/tmp/gql2.json"))
+          if d.get("errors"): print("GraphQL errors:", json.dumps(d["errors"],ensure_ascii=False)[:500])
+          g=(((d.get("data") or {}).get("viewer") or {}).get("accounts") or [{}])[0].get("d1AnalyticsAdaptiveGroups") or []
+          if not g:
+              print("داده‌ای نیست"); raise SystemExit
+          agg={}
+          for r in g:
+              k=r["dimensions"]["databaseId"]; s=r["sum"]
+              a=agg.setdefault(k,[0,0])
+              a[0]+=s.get("rowsRead") or 0; a[1]+=s.get("rowsWritten") or 0
+          hdr_db="databaseId"; hdr_rd="rowsRead(7d)"; hdr_wr="rowsWritten(7d)"
+          print(f"{hdr_db:40} {hdr_rd:>14} {hdr_wr:>16}")
+          for k,(rd,wr) in sorted(agg.items(), key=lambda x:-x[1][0]):
+              print(f"{k:40} {rd:>14,} {wr:>16,}")
+          rd=sum(v[0] for v in agg.values()); wr=sum(v[1] for v in agg.values())
+          print(f"جمع هفت‌روزه: read {rd:,} (میانگین روزانه {rd/7:,.0f} — سقف Free ۵,۰۰۰,۰۰۰/روز) · write {wr:,} ({wr/7:,.0f}/روز — سقف Free ۱۰۰,۰۰۰/روز)")
+          PY
