@@ -14,8 +14,8 @@ permissions:
 jobs:
   report:
     name: اسکریپت‌ها + D1 + درخواست/CPU هفت‌روزه
-    # هم‌سان با cf-deploy: رانر هم‌سان با ران‌های دیپلوی موفق (واقعهٔ رانر hosted در این مخزن مستند است)
-    runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
+    # رانر hosted — self-hosted این مخزن اکنون offline است (runner-probe)
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: فهرست ورکرها و پلن حساب
