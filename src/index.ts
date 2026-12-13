@@ -372,6 +372,9 @@ export default {
     }
     if (event.cron === BATCH_CRON) {
       ctx.waitUntil(runBatchDispatchCycle(env));
+      // سقف رایگان Cloudflare (۵ cron trigger در حساب — کد 10072): اسلات یادآوری عصر «0 17» حذف شد
+      // و چرخهٔ اعلان به اسلات BATCH (30 14 = ۱۸:۰۰ تهران) منتقل شد — پوشش عصر حفظ می‌شود.
+      ctx.waitUntil(runNotificationCycle(env));
       return;
     }
     ctx.waitUntil(runNotificationCycle(env));

@@ -771,7 +771,7 @@ export interface DashboardService {
 | POST | /api/notifications/test | { channel, recipient, text? } | 200/502: { ok, externalId?, error? } | 400, 403 | manager |
 | POST | /webhook/bale/:secret | آپدیت خام بله | 200: { ok, handled, sent } | 403 secret غلط، 404 غیرفعال | بدون auth |
 
-**قرارداد یادآوری cron:** بازه [الان، +۲۴h)؛ برای هر نوبت scheduled × دانش‌آموز غیر cancelled: بدون prefs فعال یا بدون chat_id → رد؛ فاصله تا شروع < reminder_hours_before ساعت → رد؛ dedup_key = `reminder:{appointmentId}:{studentId}` (اجرای مکرر پیام تکراری نمی‌سازد). crons: `0 17 * * *` (20:30 تهران) و `30 6 * * *` (10:00 تهران).
+**قرارداد یادآوری cron:** بازه [الان، +۲۴h)؛ برای هر نوبت scheduled × دانش‌آموز غیر cancelled: بدون prefs فعال یا بدون chat_id → رد؛ فاصله تا شروع < reminder_hours_before ساعت → رد؛ dedup_key = `reminder:{appointmentId}:{studentId}` (اجرای مکرر پیام تکراری نمی‌سازد). crons: `30 6 * * *` (10:00 تهران) و عصر در اسلات `30 14 * * *` (18:00 تهران — ادغام‌شده در اسلات BATCH به‌سبب سقف رایگان ۵ cron trigger در حساب، کد 10072).
 
 **جریان اتصال بات:** منشی کد می‌سازد → ولیّ `/link CODE` به بات می‌فرستد → webhook کد را به chat_id پیوند می‌زند + prefs می‌سازد → از این پس یادآوری‌ها به همان chat.
 
@@ -1133,7 +1133,7 @@ migrations_dir = "migrations"
 
 # cron یادآوری‌ها — 20:30 و 10:00 تهران
 [triggers]
-crons = ["0 17 * * *", "30 6 * * *"]
+crons = ["30 6 * * *", "0 4 * * *", "30 14 * * *", "*/15 * * * *"]  // مجموع حساب با کارگر CP = ۵ (سقف رایگان)
 
 [vars]
 ENV = "development"

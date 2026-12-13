@@ -184,7 +184,9 @@ export const REMINDER_HORIZON_HOURS = 24;
 
 export const DEFAULT_REMINDER_HOURS_BEFORE = 2;
 
-export const REMINDER_CRONS = ['0 17 * * *', '30 6 * * *'] as const;
+// سقف رایگان Cloudflare (۵ cron trigger در حساب — کد 10072): دو اسلات اعلان روی «30 6» (صبح)
+// و «30 14» (عصر — ادغام‌شده در اسلات BATCH در handler سامانه) می‌نشیند؛ الگوی کهنهٔ «0 17» حذف شد.
+export const REMINDER_CRONS = ['30 6 * * *', '30 14 * * *'] as const;
 
 export const BATCH_CRON = '30 14 * * *' as const;
 
