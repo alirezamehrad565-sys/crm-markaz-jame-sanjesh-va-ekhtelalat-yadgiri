@@ -53,7 +53,9 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     expect(ui).toContain('مرجع ابزار (اختیاری — از کجا آمده؟)');
     expect(ui).toContain('هنجار سنی و روایی (اختیاری — برای چه سنی، چه اعتباری؟)');
     expect(ui).toContain('toolSource: v(st.toolSource) || null');
-    expect(ui).toContain("t.toolSource ? `مبدأ ابزار: ${t.toolSource}`");
+    // موج مناسب‌سازی درمانگر: نمایش فنی «مبدأ ابزار» از کارت‌ها حذف شد؛ داده در editor/API می‌ماند
+    expect(ui).not.toContain('مبدأ ابزار: ${t.toolSource}');
+    expect(ui).not.toContain("'کتابخانه باتری'");
   });
 
   test('مستندات منقطع‌ها و تصمیم‌های بیرونی ثبت شده‌اند', () => {

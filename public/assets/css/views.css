@@ -1856,10 +1856,14 @@ tr.wl-row--urgent > td:first-child {
   gap: var(--sp-2);
   flex-wrap: wrap;
   margin-top: var(--sp-2);
+  align-items: flex-start;
 }
+/* ورودی جست‌وجو در یک بسته‌کن ستونی (بستهٔ hint زیرش) است؛ flex-basis ثابت در ستون
+   به‌جای عرض، «ارتفاع» می‌شد و کادر جست‌وجو را در دسکتاپ و موبایل ~۲۲۰px می‌کشید. */
 .exb-search {
-  flex: 1 1 220px;
+  flex: 1 1 auto;
   min-width: 180px;
+  width: 100%;
 }
 .exb-filters .select {
   flex: 0 1 190px;

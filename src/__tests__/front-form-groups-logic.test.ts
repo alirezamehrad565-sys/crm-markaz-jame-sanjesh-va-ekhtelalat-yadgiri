@@ -184,8 +184,16 @@ describe('ردیف‌های شناسنامه کارت فرم — typeIdentityRow
     expect(map.get('زیرمقیاس‌ها')).toBe('۱ حیطه');
     expect(map.get('باند تفسیر')).toBe('۱ باند برای تفسیر نتیجه');
     expect(map.get('پرکردن توسط خانواده')).toBe('بله — معلم کلاس با پیام بله');
-    expect(map.get('مرجع ابزار')).toBe('ابزار درون‌مرکزی — بازآفرینی فارسی');
-    expect(map.get('هنجار و روایی')).toBe('هنجار ۶–۱۱ سال');
+  });
+
+  it('نمای درمانگر بدون توضیحات فنی است — مبدأ ابزار/هنجار و روایی/دسته باتری ردیف نمی‌سازد', () => {
+    // موج مناسب‌سازی: داده ممیزی (toolSource/toolNorm/batteryCategory) در DB و API می‌ماند
+    // ولی در شناسنامه‌ی روبروی درمانگر ردیف نمی‌شود؛ متن علمی هر ابزار از TOOL_GUIDES می‌آید.
+    const rows = V2.typeIdentityRows({ ...checklistType, batteryCategory: 'توجه/اجرایی' }) as Array<{ label: string }>;
+    const labels = rows.map((r) => r.label);
+    expect(labels).not.toContain('مرجع ابزار');
+    expect(labels).not.toContain('هنجار و روایی');
+    expect(labels).not.toContain('دسته باتری');
   });
 
   it('مقدار خالی ردیف نمی‌سازد؛ فرم درمانگر و مخاطب خانواده درست نگاشت می‌شود', () => {
@@ -204,10 +212,10 @@ describe('ردیف‌های شناسنامه کارت فرم — typeIdentityRow
     expect(new Map(familyFillable.map((r) => [r.label, r.value])).get('پرکردن توسط خانواده')).toBe('بله — خانواده با پیام بله');
   });
 
-  it('دسته باتری فقط وقتی ثبت شده ردیف می‌سازد و عین مقدار فارسی رجیستری می‌آید', () => {
-    const withBattery = V2.typeIdentityRows({ ...checklistType, batteryCategory: 'توجه/اجرایی' }) as Array<{ label: string; value: string }>;
-    expect(new Map(withBattery.map((r) => [r.label, r.value])).get('دسته باتری')).toBe('توجه/اجرایی');
-    const withoutBattery = V2.typeIdentityRows(checklistType) as Array<{ label: string; value: string }>;
+  it('دسته باتری حتی وقتی ثبت شده هم در نمای درمانگر ردیف نمی‌سازد (حذف کتابخانه باتری از فرم‌ها و پرسش‌نامه‌ها)', () => {
+    const withBattery = V2.typeIdentityRows({ ...checklistType, batteryCategory: 'توجه/اجرایی' }) as Array<{ label: string }>;
+    expect(withBattery.some((r) => r.label === 'دسته باتری')).toBe(false);
+    const withoutBattery = V2.typeIdentityRows(checklistType) as Array<{ label: string }>;
     expect(withoutBattery.some((r) => r.label === 'دسته باتری')).toBe(false);
   });
 });

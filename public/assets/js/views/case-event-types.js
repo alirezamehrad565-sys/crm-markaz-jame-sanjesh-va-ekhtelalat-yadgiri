@@ -112,44 +112,9 @@ const FIELD_OPTIONS_MAX = 12;
 const SUBSCALES_MAX = 8;
 const TYPE_DESCRIPTION_MAX = 1200;
 
-const BATTERY_CATEGORY_ORDER = ['شناختی/هوش', 'توجه/اجرایی', 'حرکتی', 'زبان-گفتار', 'اجتماعی-هیجانی', 'رفتار/تنظیم', 'خودیاری والدین', 'غربگری', 'پروتکل درمانی'];
-const BATTERY_NO_SOURCE = 'مبدأ ثبت‌نشده';
-
-function batteryRow(t) {
-  return el('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--border)' } },
-    el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-      el('b', { style: { fontSize: 'var(--fs-sm)' } }, t.title),
-      el('span', { class: 'badge badge--neutral' }, AUDIENCE_LABELS[t.audience] ?? 'خانواده'),
-      t.active ? null : el('span', { class: 'badge badge--neutral' }, 'خارج از گردش')),
-    el('span', { class: 'cell-sub' },
-      t.toolSource ? `مبدأ ابزار: ${t.toolSource}` : BATTERY_NO_SOURCE),
-    t.toolNorm ? el('span', { class: 'cell-sub' }, `هنجار و روایی: ${t.toolNorm}`) : null
-  );
-}
-
-function batteryLibrarySection(types) {
-  const items = types.filter((t) => t.batteryCategory);
-  const groups = BATTERY_CATEGORY_ORDER
-    .map((cat) => ({ cat, rows: items.filter((t) => t.batteryCategory === cat) }))
-    .filter((g) => g.rows.length > 0);
-  return el('section', { class: 'card', dataset: { zone: 'battery-library' }, style: { margin: '0 0 var(--sp-4)' } },
-    el('div', { class: 'card__body' },
-      el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-        el('b', { style: { fontSize: 'var(--fs-md)' } }, 'کتابخانه باتری'),
-        el('span', { class: 'badge badge--accent' }, `${fa(items.length)} ابزار سیستمی`),
-        el('span', { class: 'cell-sub' }, 'فقط-خواندنی — شناسنامه ابزارهای سیستمی در ۹ دسته ممیزی روان‌سنجی؛ «مبدأ» و «هنجار» هر ابزار از خودِ همان قالب می‌آید.')),
-      groups.length === 0
-        ? emptyState({ iconName: 'book', title: 'باتری در دسترس نیست', hint: 'هنوز ابزار سیستمیِ باتری ثبت نشده است.' })
-        : el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--sp-4)', marginTop: 'var(--sp-3)' } },
-            ...groups.map((g) => el('div', {},
-              el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', margin: '0 0 var(--sp-1)' } },
-                el('b', { style: { fontSize: 'var(--fs-sm)', color: 'var(--primary)' } }, g.cat),
-                el('span', { class: 'chip', style: { fontSize: 'var(--fs-2xs)' } }, fa(g.rows.length))),
-              el('div', { style: { display: 'flex', flexDirection: 'column' } },
-                ...g.rows.map((t) => batteryRow(t))))))
-    )
-  );
-}
+// موج درمانگر-محور: بخش «کتابخانه باتری» و ردیف‌های فنی شناسنامه (مبدأ ابزار/هنجار و روایی/دسته باتری)
+// از نمای «فرم‌ها و پرسش‌نامه‌ها» حذف شد — توضیحات هر پرسش‌نامه برای درمانگر فقط علمی است
+// (scienceNote از TOOL_GUIDES) و داده‌های ممیزی در DB و API دست‌نخورده می‌مانند.
 
 function canUse() {
   return Boolean(session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role));
@@ -193,9 +158,8 @@ export function typeIdentityRows(t) {
       ? `بله — ${AUDIENCE_LABELS[t?.audience] ?? 'خانواده'} با پیام بله`
       : 'خیر — درمانگر در پرونده پر می‌کند'
   });
-  if (t?.toolSource) rows.push({ label: 'مرجع ابزار', value: String(t.toolSource) });
-  if (t?.toolNorm) rows.push({ label: 'هنجار و روایی', value: String(t.toolNorm) });
-  if (t?.batteryCategory) rows.push({ label: 'دسته باتری', value: String(t.batteryCategory) });
+  // توضیحات فنی (مبدأ ابزار/هنجار و روایی/دسته باتری) از نمای درمانگر حذف شد — متن علمی هر ابزار
+  // از TOOL_GUIDES (scienceNote) زیر کارت می‌آید؛ داده toolSource/toolNorm در DB و API می‌ماند.
   return rows;
 }
 
@@ -279,18 +243,12 @@ export async function renderCaseEventTypes(container) {
     }, 250);
   });
   const libraryFilters = buildLibraryFilters();
-  const batteryZone = el('div', {});
-  paintBatteryZone();
   const listZone = el('div', {});
   const pendingZone = el('div', {});
   const builderZone = el('div', {});
   const body = el('div', {});
-  container.replaceChildren(head, batteryZone, tabs, body);
+  container.replaceChildren(head, tabs, body);
   renderBodyZone();
-
-  function paintBatteryZone() {
-    batteryZone.replaceChildren(batteryLibrarySection(state.types));
-  }
 
   function renderBodyZone() {
     if (state.tab === 'library') {
@@ -463,7 +421,6 @@ export async function renderCaseEventTypes(container) {
     patch(t) {
       updateCounts();
       const prev = state.types.find((x) => x.id === t?.id);
-      if (prev?.batteryCategory) paintBatteryZone();
       if (!t?.id || !listZone.isConnected) { ctl.quietSync(); return; }
       state.types = state.types.map((x) => (x.id === t.id ? t : x));
       const old = listZone.querySelector(`[data-id="${CSS.escape(String(t.id))}"]`);
@@ -487,7 +444,6 @@ export async function renderCaseEventTypes(container) {
         if (myGen !== gen) return;
         state.types = res.data ?? [];
         updateCounts();
-        paintBatteryZone();
         if (listZone.isConnected) paintTypeZone();
       } catch (err) {
         if (myGen === gen) toastError(err);
@@ -654,7 +610,7 @@ export async function renderCaseEventTypes(container) {
             ].filter(Boolean)
           })
         ),
-        scienceNote(TOOL_GUIDES[t.key])
+        scienceNote(TOOL_GUIDES[t.key], { open: true })
       )
     );
   }
@@ -847,15 +803,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
             }
           }, `#${t.name}`)));
 
-    const batteryRow = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', fontSize: 'var(--fs-2xs)', color: 'var(--muted)', gridColumn: '1 / -1' } },
-      'دسته باتری (ممیزی روان‌سنجی)',
-      el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-xs)', fontWeight: '600', color: 'var(--ink)' } },
-        st.batteryCategory ? st.batteryCategory : 'خارج از کتابخانه باتری'),
-      el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } },
-        st.batteryCategory
-          ? 'این قالب جزو ابزارهای سیستمی باتری است؛ دسته‌اش با کلید قالب در رجیستری ممیزی روان‌سنجی سامانه تعیین می‌شود.'
-          : 'این قالب جزو ابزارهای باتری نیست — دسته‌بندی باتری فقط برای ابزارهای سیستمی سامانه تعریف می‌شود.'));
-
     return el('div', {},
       sectionTitle('۱) شناسنامه پرسشنامه', readOnly ? 'مرور فقط‌خواندنی' : null),
       rows,
@@ -866,7 +813,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
           el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً اداپته رسمی فارسی SDQ — یا «ساخت درون‌مرکزی»', oninput: (e) => { st.toolSource = e.target.value; } }, st.toolSource ?? '')),
         fieldWrap('هنجار سنی و روایی (اختیاری — برای چه سنی، چه اعتباری؟)',
           el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً هنجار ۶–۱۱ سال؛ روایی سازه در مطالعه داخلی ۱۴۰۲', oninput: (e) => { st.toolNorm = e.target.value; } }, st.toolNorm ?? ''))),
-      batteryRow,
       fieldWrap('آیکون قالب (وکتوری — در کتابخانه و بات نمایش داده می‌شود)', iconPicker)
     );
   }

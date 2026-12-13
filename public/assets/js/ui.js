@@ -1262,9 +1262,9 @@ export function bindThemeBtn(btn) {
   paintThemeBtn(btn);
 }
 
-export function scienceNote(guide) {
+export function scienceNote(guide, opts = {}) {
   if (!guide || !Array.isArray(guide.items) || guide.items.length === 0) return null;
-  return el('details', { class: 'science-guide' },
+  return el('details', { class: 'science-guide', open: Boolean(opts.open) },
     el('summary', {}, icon('compass', 13), guide.title ?? 'پشتوانه علمی و نحوه استفاده'),
     el('div', { class: 'rehab-fx-guide__body' },
       ...guide.items.map((t) => el('div', { class: 'cell-sub' }, t))));
