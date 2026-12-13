@@ -113,6 +113,27 @@ html {
 
   --scrollbar-thumb: #CFC8B9;
   --scrollbar-thumb-hover: #B9B1A0;
+
+  /* گیت ۴۸ hallmark — شناسنامهٔ جوهر چاپ (مستقل از تم؛ کاغذ همیشه روشن می‌ماند):
+     بلوک‌های @media print و گزارش‌های چاپی فقط از این توکن‌ها می‌خوانند — لفظ خام ممنوع */
+  --print-paper: #FFFFFF;        /* کاغذ */
+  --print-ink: #1A1A1A;          /* متن اصلی/خط ضخیم جلد */
+  --print-ink-strong: #333;      /* تیتر بخش */
+  --print-ink-2: #444;           /* زیرنویس جلد/متادیتا */
+  --print-ink-3: #555;           /* پانوشت گزارش */
+  --print-ink-4: #666;           /* برچسب جدول */
+  --print-ink-5: #777;           /* متن ثانویه */
+  --print-ink-muted: #888;       /* خط میانی */
+  --print-ink-faint: #999;       /* خط ظریف */
+  --print-ink-softer: #AAA;      /* خط سرصفحهٔ پایانی */
+  --print-line: #DDD;            /* قاب عمومی چاپ */
+  --print-line-soft: #CCC;       /* خط جدول/پانوشت */
+  --print-line-faint: #EEE;      /* زمینهٔ سرستون جدول */
+  --print-fill: #F6F6F6;         /* زمینهٔ ملایم ردیف */
+  --print-warm-ink: #171B20;     /* سند خوانش گرم (print-doc) */
+  --print-warm-line: #968B76;    /* خط گرم سرصفحه */
+  --print-warm-line-soft: #D0CABB; /* قاب گرم جدول */
+  --print-font: 'Vazirmatn', Tahoma, sans-serif; /* فونت گزارش چاپی */
 }
 
 :root[data-theme='dark'] {
@@ -891,7 +912,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 .dock__badge {
   position: absolute; top: 3px; inset-inline-end: calc(50% - 20px);
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full);
-  background: var(--danger); color: var(--on-danger); font-size: var(--fs-2xs); font-weight: 700;
+  background: var(--error); color: var(--on-error); font-size: var(--fs-2xs); font-weight: 700; /* گیت ۴۰: جفت متن-روی-پرکنندهٔ معتبر ۶٫۴۹ (به‌جای danger/on-danger ۴٫۰۵) */
   display: grid; place-items: center; line-height: 1;
 }
 @media (min-width: 900px) {
@@ -913,7 +934,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 }
 .tdash__cell { min-width: 0; display: flex; flex-direction: column; }
 .tdash__cell > .card { flex: 1; margin-bottom: 0; }
-.tdash-card--warning { border-inline-start: 3px solid var(--warning); }
+.tdash-card--warning { background: color-mix(in srgb, var(--warning) 7%, var(--surface)); } /* گیت ۳ hallmark: شست وضعیت به‌جای نوار کناری */
 @media (min-width: 720px) {
   .tdash { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .tdash__cell--hero, .tdash__cell--w6 { grid-column: span 6; }

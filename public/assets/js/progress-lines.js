@@ -135,7 +135,7 @@ export function doseLineFa(report) {
     ? `دوز: ${fa(t.minutes_total)} دقیقه تمرین در ${fa(weeks)} هفته اخیر`
     : `دوز: ${fa(t.runs)} اجرا در ${fa(weeks)} هفته اخیر`;
   const last = t.last_run_at ? formatJalaliNumeric(tehranYmdOfIso(t.last_run_at)) : '—';
-  return `${head} · میانگین ${avgText} اجرا در هفته · آخرین اجرا ${last}`;
+  return `${head}؛ میانگین ${avgText} اجرا در هفته؛ آخرین اجرا ${last}`; /* گیت ۶۳ hallmark */
 }
 
 /* اندازه نسبی دلتا برای مرتب‌سازی جمله‌ها (فقط ترتیب؛ نمایش داده نمی‌شود) */

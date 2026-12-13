@@ -463,7 +463,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
   it('بلوک ۲ — خط دوز با رشته دقیق', async () => {
     const box = boxOf();
     await renderProgressPanel(box, 'pp3');
-    expect(textOf(one(box, 'gmk-pr__dose'))).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+    expect(textOf(one(box, 'gmk-pr__dose'))).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر؛ میانگین ۱٫۵ اجرا در هفته؛ آخرین اجرا ۱۴۰۴/۰۶/۲۱'); /* گیت ۶۳ */
   });
 
   it('بلوک ۳ — پرچم‌ها: متن عین message_fa، آیکن‌ها، کلاس‌ها و نقش‌ها', async () => {

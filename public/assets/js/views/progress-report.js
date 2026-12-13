@@ -700,7 +700,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
         m.decisionLabel ? (DEC_FA[m.decision] ?? m.decisionLabel) : '—',
         m.decision === 'dose' ? 'پیش از تغییر روش، تعداد/تناوب جلسه و تمرین خانگی بیشتر شود' : null),
       answer('دوز و وفاداری؟',
-        `دوز: ${fa(m.doseDone ?? 0)}/${fa(m.dosePlanned ?? 0)} جلسه${m.doseAdherencePct != null ? ` (${fa(m.doseAdherencePct)}٪)` : ''} · وفاداری: ${m.fidelityPct != null ? `${fa(m.fidelityPct)}٪` : 'ثبت نشده'}`,
+        `دوز: ${fa(m.doseDone ?? 0)}/${fa(m.dosePlanned ?? 0)} جلسه${m.doseAdherencePct != null ? ` (${fa(m.doseAdherencePct)}٪)` : ''}؛ وفاداری: ${m.fidelityPct != null ? `${fa(m.fidelityPct)}٪` : 'ثبت نشده'}`, /* گیت ۶۳ */
         'دوز بر مبنای جلسات برنامه‌ریزی‌شده — وفاداری از چک‌لیست سه‌گانه جلسات انجام‌شده')
     ));
   }

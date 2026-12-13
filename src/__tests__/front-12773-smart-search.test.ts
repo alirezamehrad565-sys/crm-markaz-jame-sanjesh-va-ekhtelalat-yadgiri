@@ -39,6 +39,6 @@ describe('سرچ هوشمند — ۱.۲۷.۷۳', () => {
 
   it('④ CSS: چیپ اکشن پالت', () => {
     expect(css).toMatch(/\.gsearch__act \{[\s\S]*?width: 26px;[\s\S]*?cursor: pointer;/);
-    expect(css).toContain('.gsearch__act:hover { background: var(--surface-3); color: var(--primary); }');
+    expect(css).toContain('.gsearch__act:hover { background: var(--primary-soft); color: var(--on-primary-soft); }'); /* گیت ۴۰ hallmark */
   });
 });

@@ -194,12 +194,12 @@ describe('progress-lines.js — خط دوز', () => {
       weeks: 12,
       totals: { runs: 18, minutes_total: 42, runs_per_week_avg: 1.5, last_run_at: '2025-09-12T10:30:00.000Z' }
     };
-    expect(doseOf(report)).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۱٫۵ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+    expect(doseOf(report)).toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر؛ میانگین ۱٫۵ اجرا در هفته؛ آخرین اجرا ۱۴۰۴/۰۶/۲۱'); /* گیت ۶۳ */
   });
 
   it('میانگین صحیح، دوز صفر با شمار اجرا، و بی‌سابقه → null', () => {
     expect(doseOf({ weeks: 12, totals: { runs: 4, minutes_total: 42, runs_per_week_avg: 2, last_run_at: '2025-09-12T10:30:00.000Z' } }))
-      .toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر · میانگین ۲ اجرا در هفته · آخرین اجرا ۱۴۰۴/۰۶/۲۱');
+      .toBe('دوز: ۴۲ دقیقه تمرین در ۱۲ هفته اخیر؛ میانگین ۲ اجرا در هفته؛ آخرین اجرا ۱۴۰۴/۰۶/۲۱');
     expect(doseOf({ weeks: 12, totals: { runs: 9, minutes_total: 0, runs_per_week_avg: 1, last_run_at: '2025-09-12T10:30:00.000Z' } }))
       .toContain('دوز: ۹ اجرا در ۱۲ هفته اخیر');
     expect(doseOf({ totals: { runs: 0 } })).toBeNull();
