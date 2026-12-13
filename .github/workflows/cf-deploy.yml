@@ -60,6 +60,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
 
       - name: Install dependencies
         run: npm ci

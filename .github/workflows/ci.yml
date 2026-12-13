@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
       - run: npm run typecheck
       - run: npx vitest run --shard=1/2 --reporter=dot
@@ -35,6 +38,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
       - run: npx vitest run --shard=2/2 --reporter=dot
   games:
@@ -47,6 +53,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
       - run: npm run qa:games -- --skip-vitest
       - run: node scripts/games-bundle-smoke.mjs
@@ -60,6 +69,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+        env:
+          # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین شغل‌های هم‌زمان رقابت EEXIST می‌سازد — کش هر شغل جدا در runner.temp
+          npm_config_cache: ${{ runner.temp }}/npm-cache
       - run: npm ci
       - run: node scripts/complexity-bench.mjs --gate
       - run: node scripts/ui-voice-check.mjs
