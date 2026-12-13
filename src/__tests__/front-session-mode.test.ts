@@ -117,7 +117,7 @@ describe('حالت جلسه درمانگر — S۰ انتخاب دانش‌آم�
 
   test('بدون نتیجه: همان emptyState مخزن با متن دقیق', () => {
     expect(src).toContain('دانش‌آموزی با این نام پیدا نشد');
-    expect(src).toMatch(/emptyState\(\{ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد' \}\)/);
+    expect(src).toMatch(/emptyState\(\{ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد', hint: 'نام را کوتاه‌تر بنویسید یا از فهرست پیشنهادها برگزینید' \}\)/);
   });
 });
 

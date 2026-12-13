@@ -616,7 +616,7 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
       'div',
       { class: 'tdash-stack' },
       el('div', { class: 'cell-sub', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' } }, `${fa(tehranTimeOfIso(appt.startAt))} تا ${fa(tehranTimeOfIso(appt.endAt))}`, sessionTypeChip(appt.sessionType)),
-      studs.length ? rows : emptyState({ iconName: 'student', title: 'دانش‌آموزی برای این جلسه ثبت نشده' })
+      studs.length ? rows : emptyState({ iconName: 'student', title: 'دانش‌آموزی برای این جلسه ثبت نشده', hint: 'از دکمهٔ «نوبت جدید» دانش‌آموزان این جلسه را ثبت کنید' })
     )
   });
   closeSheet = sheet.close;
@@ -720,7 +720,7 @@ function pendingSurveysCard(stats) {
     icon: 'checklist',
     badge: count > 0 ? el('span', { class: 'badge badge--warning' }, fa(count)) : null,
     body: items.length === 0
-      ? emptyState({ iconName: 'checklist', title: 'پرسشنامه در انتظاری ندارید' })
+      ? emptyState({ iconName: 'checklist', title: 'پرسشنامه در انتظاری ندارید', hint: 'همهٔ پرسشنامه‌های خانواده تکمیل شده است؛ موارد تازه پس از ارسال از سمت خانواده این‌جا می‌آید' })
       : [...sorted.map(surveyRow), rest > 0 ? el('div', { class: 'cell-sub', style: { textAlign: 'center' } }, `و ${fa(rest)} مورد دیگر`) : null],
     bodyStyle: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' },
     style: { marginBottom: 'var(--sp-4)' },

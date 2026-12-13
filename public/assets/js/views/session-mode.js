@@ -795,7 +795,7 @@ function renderStudents(container) {
       return;
     }
     if (!items.length) {
-      list.replaceChildren(emptyState({ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد' }));
+      list.replaceChildren(emptyState({ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد', hint: 'نام را کوتاه‌تر بنویسید یا از فهرست پیشنهادها برگزینید' }));
       return;
     }
     list.replaceChildren(...items.map((s) => {

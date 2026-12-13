@@ -534,7 +534,7 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     return;
   }
   if (!doc) {
-    container.replaceChildren(crumb, emptyState({ iconName: 'file', title: 'سند پیدا نشد' }));
+    container.replaceChildren(crumb, emptyState({ iconName: 'file', title: 'سند پیدا نشد', hint: 'سند حذف شده یا نشانی اشتباه است؛ از فهرست اسناد یک سند برگزینید' }));
     return;
   }
 
