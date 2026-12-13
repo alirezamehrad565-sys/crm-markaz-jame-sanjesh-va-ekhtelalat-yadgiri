@@ -31,7 +31,7 @@ describe('تابع خالص مشترک خط نتیجه فعالیت مستقل (
 
   it('قطعه ستاره در خروجی مشترک نیست — نمایش ستاره تنها در خلاصه جلسه افزوده می‌شود', () => {
     const done = lineOf('completed', JSON.stringify({ moves_total: 14, levels_done: 3, stars: 2, passed: 1 }));
-    expect(done.parts.join(' · ')).toBe('۳ سطح · ۱۴ حرکت');
+    expect(done.parts.join('؛ ')).toBe('۳ سطح؛ ۱۴ حرکت');
     expect(done.parts.join(' ')).not.toContain('ستاره');
   });
 
@@ -39,11 +39,11 @@ describe('تابع خالص مشترک خط نتیجه فعالیت مستقل (
     const metrics = JSON.stringify(STOP_METRICS);
     const parts = lineOf('completed', metrics).parts;
     const sess = sessLineOf('ترمز', { result: { end_state: 'completed', metrics_json: metrics } });
-    expect(sess).toBe(`ترمز — ${parts.join(' · ')} · ستاره‌ها ۲ از ۳`);
+    expect(sess).toBe(`ترمز — ${parts.join('؛ ')}؛ ستاره‌ها ۲ از ۳`);
     const row = { created_at: '2026-12-05T08:30:00Z', end_state: 'completed', metrics_json: metrics };
     const prof = profileLineOf(row, 'ترمز');
-    expect(prof.endsWith(parts.join(' · '))).toBe(true);
-    expect(prof.startsWith('۱۴۰۵/۰۹/۱۴ · ترمز · ')).toBe(true);
+    expect(prof.endsWith(parts.join('؛ '))).toBe(true);
+    expect(prof.startsWith('۱۴۰۵/۰۹/۱۴؛ ترمز؛ ')).toBe(true);
     expect(prof).not.toContain('ستاره');
   });
 

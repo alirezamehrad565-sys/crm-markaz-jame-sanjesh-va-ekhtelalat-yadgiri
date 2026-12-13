@@ -218,7 +218,7 @@ export async function renderReferralInbox(container, opts = {}) {
           [r.schoolText, r.gradeText, r.classText].filter(Boolean).join(' — ') || 'بدون مشخصات مدرسه'),
         el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'center', marginTop: 'var(--sp-2)' } },
           phone ? el('a', { class: 'muted', href: `tel:${phone}`, dir: 'ltr', style: { fontSize: '13px' } }, fa(phone)) : null,
-          el('span', { class: 'muted', style: { fontSize: '12px' } }, `ثبت: ${r.createdAt?.slice(0, 10) ?? '—'} · سال ${r.academicYear ?? '—'}`),
+          el('span', { class: 'muted', style: { fontSize: '12px' } }, `ثبت: ${r.createdAt?.slice(0, 10) ?? '—'}؛ سال ${r.academicYear ?? '—'}`),
           el('span', { class: 'spacer' }),
           el('button', { class: 'btn btn--ghost btn--sm', onclick: () => detailModal(r) }, 'مشاهده کامل'),
           isNew ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => acceptOne(r) }, icon('plus', 13), 'پذیرش در لیست انتظار') : null,

@@ -44,7 +44,7 @@ describe('گیت B2 — قرارداد مودال و مقیاس لایه‌ها 
 
   it('⑤ RTL: views.css صفر text-align فیزیکی + ریشه سند rtl', () => {
     expect(views).not.toContain('text-align: right');
-    expect(views).toContain('.fin-report th, .fin-report td { border: 1px solid var(--border-strong); padding: var(--sp-1) 7px; text-align: start; }');
+    expect(views).toContain('.fin-report th, .fin-report td { border: 1px solid var(--border-strong); padding: var(--sp-1) var(--sp-2); text-align: start; }'); /* گیت ۲۴b */
     expect(index).toContain('dir="rtl"');
   });
 });

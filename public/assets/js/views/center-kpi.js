@@ -33,7 +33,7 @@ function kindBadge(label, agg) {
   const sent = Number(agg?.sent ?? 0);
   const filled = Number(agg?.filled ?? 0);
   return el('span', { class: 'badge badge--neutral' },
-    `${label}: ارسالی ${fa(sent)} · پاسخ ${fa(filled)}`);
+    `${label}: ارسالی ${fa(sent)}؛ پاسخ ${fa(filled)}`);
 }
 
 export async function renderCenterKpi(container, opts = {}) {
@@ -90,7 +90,7 @@ export async function renderCenterKpi(container, opts = {}) {
 
       sectionTitle('calendar', 'نوبت‌ها و حضور', '#/working-day'),
       el('div', { class: 'kpi-grid' },
-        kpi('نوبت‌های پنجره', num(a.total), `برنامه‌ریزی‌شده ${num(a.scheduled)} · لغوشده ${num(a.cancelled)}`, 'primary'),
+        kpi('نوبت‌های پنجره', num(a.total), `برنامه‌ریزی‌شده ${num(a.scheduled)}؛ لغوشده ${num(a.cancelled)}`, 'primary'),
         rateKpi('نرخ لغو', a.cancel_rate, 'لغوشده از کل نوبت‌های پنجره'),
         rateKpi('نرخ جا نیفتادن', a.absent_rate, 'غیبت از حاضری قطعی‌شده'),
         kpi('تأخیر ثبت حضور', num(a.pending_overdue), 'نوبت‌های گذشته بدون وضعیت', (a.pending_overdue ?? 0) > 0 ? 'accent' : 'neutral'),
@@ -103,9 +103,9 @@ export async function renderCenterKpi(container, opts = {}) {
         kpi('جلسات انجام‌شده طرح درمان', num(iv.pathway_sessions_done), `رهاشده ${num(iv.pathway_sessions_skipped)}`, 'primary'),
         rateKpi('نرخ تکمیل جلسات', iv.session_completion_rate, 'انجام‌شده از انجام‌شده + رهاشده'),
         kpi('وفاداری اجرا', num(iv.fidelity_full) + '/' + num(iv.fidelity_checked), 'چک‌لیست سه‌گانه کامل از پرشده‌ها', (iv.fidelity_checked ?? 0) > 0 && (iv.fidelity_full ?? 0) / (iv.fidelity_checked ?? 1) >= 0.5 ? 'success' : 'accent'),
-        rateKpi('اعتبار جلسات تمرین', iv.game_valid_rate, `معتبر ${num(iv.game_valid)} · نیمه‌معتبر ${num(iv.game_partial)} · نامعتبر ${num(iv.game_invalid)}`),
+        rateKpi('اعتبار جلسات تمرین', iv.game_valid_rate, `معتبر ${num(iv.game_valid)}؛ نیمه‌معتبر ${num(iv.game_partial)}؛ نامعتبر ${num(iv.game_invalid)}`),
         rateKpi('پاسخ درست تمرین', iv.game_correct_rate, `${num(iv.game_correct)} پاسخ درست از ${num(iv.game_attempts_scored)} نمره‌دار`),
-        rateKpi('انجام تکالیف ارجاعی', iv.assignment_done_rate, `انجام‌شده ${num(iv.assignments_done)} · رهاشده ${num(iv.assignments_cancelled)}`)
+        rateKpi('انجام تکالیف ارجاعی', iv.assignment_done_rate, `انجام‌شده ${num(iv.assignments_done)}؛ رهاشده ${num(iv.assignments_cancelled)}`)
       ),
 
       sectionTitle('file', 'ثبت پرونده و بازخورد خانواده', '#/case-event-types'),

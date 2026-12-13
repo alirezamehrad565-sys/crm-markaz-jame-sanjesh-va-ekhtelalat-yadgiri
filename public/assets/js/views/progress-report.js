@@ -221,7 +221,7 @@ export async function renderProgressReport(container, ctx) {
   const scorePoints = sessions.map((s) => ({
     x: `ج${fa(s.ord)}`,
     y: Math.round(sessionScore(s) * 10) / 10,
-    note: `${fa(s.mastered)} بلد · ${fa(s.withHelp)} با کمک · ${fa(s.notYet)} هنوز نه`
+    note: `${fa(s.mastered)} بلد؛ ${fa(s.withHelp)} با کمک؛ ${fa(s.notYet)} هنوز نه`
   }));
   const slope = olsSlope(sessions.map(sessionScore));
   const tv = trendVerdict(slope);
@@ -270,7 +270,7 @@ export async function renderProgressReport(container, ctx) {
           deferredChart(() => lineChart({ points: promptPoints, yMin: 0, yMax: 4, valueFormatter: (v) => fa(Math.round(v * 100) / 100) }), { reserveH: 190 }),
           el('div', { class: 'cell-sub' }, pv.text),
           el('div', { class: 'pr-note' },
-            `میانگین سطح راهنمای مهارت‌های «با کمک» در هر جلسه — ۱: راهنمای کلامی · ۲: ژستی/الگودهی · ۳: لمسی جزئی · ۴: راهنمای فیزیکی کامل (سلسله‌مراتب least-to-most prompting). شیب: ${pSlope >= 0 ? '+' : '−'}${fa(Math.abs(Math.round(pSlope * 100) / 100))} سطح در هر جلسه.${noHelpSessions ? ` در ${fa(noHelpSessions)} جلسه هیچ مهارتی «با کمک» انجام نشده و نقطه‌ای ندارد.` : ''}`)
+            `میانگین سطح راهنمای مهارت‌های «با کمک» در هر جلسه — ۱: راهنمای کلامی؛ ۲: ژستی/الگودهی؛ ۳: لمسی جزئی؛ ۴: راهنمای فیزیکی کامل (سلسله‌مراتب least-to-most prompting). شیب: ${pSlope >= 0 ? '+' : '−'}${fa(Math.abs(Math.round(pSlope * 100) / 100))} سطح در هر جلسه.${noHelpSessions ? ` در ${fa(noHelpSessions)} جلسه هیچ مهارتی «با کمک» انجام نشده و نقطه‌ای ندارد.` : ''}`)
         ]
       : emptyState({
           iconName: 'compass',
@@ -330,7 +330,7 @@ function buildChecklistCard(profile) {
     el('details', { class: 'pr-domain', open: true },
       el('summary', {},
         el('b', {}, d.title),
-        el('span', { class: 'cell-sub' }, `${fa(d.mastered)} بلدِ تأییدشده · ${fa(d.masteredPending)} در انتظار تأیید · ${fa(d.withHelp)} با کمک · ${fa(d.notYet)} هنوز نه`),
+        el('span', { class: 'cell-sub' }, `${fa(d.mastered)} بلدِ تأییدشده؛ ${fa(d.masteredPending)} در انتظار تأیید؛ ${fa(d.withHelp)} با کمک؛ ${fa(d.notYet)} هنوز نه`),
         el('span', { class: 'pr-domain__chev', 'aria-hidden': 'true' }, icon('chevD', 14))),
       markScrollable(el('div', { class: 'pr-scroll' },
         el('table', { class: 'pr-table', 'aria-label': `مهارت‌های حیطه ${d.title}` },
@@ -486,7 +486,7 @@ function buildGoalsCard({ profile, needsEvent, fxLast }) {
         : el('div', { class: 'cell-sub' }, 'مهارتی در وضعیت «با کمک» نیست — اهداف بعدی از مهارت‌های «هنوز نه» یا بازسنجی خط پایه انتخاب شود.'),
       priorityDomains.length
         ? el('div', { class: 'cell-sub' },
-            icon('brain', 12), el('strong', null, ' اولویت‌های خط پایه عملکردی: '), priorityDomains.join(' · '))
+            icon('brain', 12), el('strong', null, ' اولویت‌های خط پایه عملکردی: '), priorityDomains.join('؛ '))
         : null,
       el('div', { class: 'pr-note' },
         'پیشنهاد خودکار سامانه صرفاً از داده ثبت‌شده ساخته می‌شود و جای تصمیم بالینی درمانگر را نمی‌گیرد؛ برای دوره بعد، بازسنجی شش حیطه و تازه‌سازی اهداف SMART توصیه می‌شود.')
@@ -614,8 +614,8 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     if (!w) { toast('پنجره چاپ باز نشد — مسدودکننده پاپ‌آپ را خاموش کنید', 'warning'); return; }
     const esc = escapeHtml;
     const body = audience === 'family'
-      ? `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)} · هدف: ${esc(pathway.targetTitle)} · بازه: ${esc(periodLabel)}</p>${v.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<h2>پیشنهادهای خانه</h2><ul>${v.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
-      : `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)} · برنامه: ${esc(pathway.targetTitle)} · بازه: ${esc(periodLabel)}</p><h2>عملکرد کلاس</h2><ul>${v.performance.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><h2>توصیه‌های اجرایی</h2><ul>${v.actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`;
+      ? `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)}؛ هدف: ${esc(pathway.targetTitle)}؛ بازه: ${esc(periodLabel)}</p>${v.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<h2>پیشنهادهای خانه</h2><ul>${v.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
+      : `<h1>${esc(v.headline)}</h1><p class="meta">دانش‌آموز: ${esc(pathway.studentName)}؛ برنامه: ${esc(pathway.targetTitle)}؛ بازه: ${esc(periodLabel)}</p><h2>عملکرد کلاس</h2><ul>${v.performance.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><h2>توصیه‌های اجرایی</h2><ul>${v.actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`;
     w.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${esc(v.headline)}</title><style>@page{size:A4;margin:18mm}body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;color:#1c1c1c;max-width:174mm;margin:0 auto}h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px}p{margin:8px 0;text-align:justify}ul{padding-inline-start:22px}li{margin:6px 0;text-align:justify}.meta{color:#555;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:10px}.brand{font-size:11px;color:#777;margin-top:26px;border-top:1px solid #ddd;padding-top:8px}</style></head><body>${body}<div class="brand">سامانه مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام — ${esc(formatJalaliNumeric(today))}</div></body></html>`);
     w.document.close();
     w.focus();
@@ -825,7 +825,7 @@ function buildStandaloneArcadeCard(rows) {
       el('td', {}, arcadeSlugNameFa(r.game_slug)),
       el('td', { class: 'cell-sub' },
         summaryBits.length
-          ? summaryBits.join(' · ')
+          ? summaryBits.join('؛ ')
           : (line.kind === 'abandoned' ? 'اجرای ناتمام — بدون معیار' : '—')),
       el('td', { class: 'is-num' }, el('span', { class: `badge ${st.cls}` }, st.label))
     );

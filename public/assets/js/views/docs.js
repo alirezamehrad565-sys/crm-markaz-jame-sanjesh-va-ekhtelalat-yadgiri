@@ -589,7 +589,7 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     return el('div', { class: 'docs-file' },
       fmtBadge(file),
       el('span', { class: 'docs-file__name' }, file.filename),
-      el('span', { class: 'docs-meta' }, sizeLabel(file.size), file.uploadedAt ? ` · ${formatJalaliDateTime(file.uploadedAt)}` : ''),
+      el('span', { class: 'docs-meta' }, sizeLabel(file.size), file.uploadedAt ? `؛ ${formatJalaliDateTime(file.uploadedAt)}` : ''),
       actions
     );
   }

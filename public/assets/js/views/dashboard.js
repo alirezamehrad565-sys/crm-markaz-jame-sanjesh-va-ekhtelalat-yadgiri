@@ -960,7 +960,7 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
     el(
       'div',
       { class: `kpi-grid${document.body.dataset.kpiStaggered ? '' : ' stagger'}`, style: { marginBottom: 'var(--sp-5)' }, ...(document.body.dataset.kpiStaggered ? {} : { dataset: { staggerOnce: '1' } }) },
-      kpi('نوبت‌های امروز', fa(todayData.appointments.total), `برنامه‌ریزی‌شده ${fa(todayData.appointments.scheduled)} · لغوشده ${fa(todayData.appointments.cancelled)}`, 'primary', null, '#/appointments'),
+      kpi('نوبت‌های امروز', fa(todayData.appointments.total), `برنامه‌ریزی‌شده ${fa(todayData.appointments.scheduled)}؛ لغوشده ${fa(todayData.appointments.cancelled)}`, 'primary', null, '#/appointments'),
       kpi('در انتظار حضور و غیاب', fa(todayData.pendingAttendance), 'نوبت‌های امروز بدون وضعیت', 'accent', null, '#/working-day'),
       kpi('نرخ غیبت', hasAttendanceData ? `${fa(absencePct)}٪` : '—', hasAttendanceData ? 'آمار حضور امروز' : 'هنوز حاضری امروز ثبت نشده', hasAttendanceData ? ((todayData.absenceRate ?? 0) >= KPI_ALERT_RATE ? 'error' : 'success') : 'neutral', null, '#/working-day'),
       waitingCount !== null
@@ -1354,7 +1354,7 @@ function drawScreeningGoalCard(goal) {
       el(
         'div',
         { class: 'goal-foot' },
-        el('span', { class: 'cell-sub' }, `${fa(goal.yearNormal)} عادی • ${fa(goal.yearReferrals)} ارجاع/خاص — جمع سال ${fa(goal.yearDone)}`),
+        el('span', { class: 'cell-sub' }, `${fa(goal.yearNormal)} عادی؛ ${fa(goal.yearReferrals)} ارجاع/خاص — جمع سال ${fa(goal.yearDone)}`),
         canOpenScreening
           ? el(
               'button',
@@ -1419,7 +1419,7 @@ function validationCard(kpis, audits) {
             el('div', { class: 'ob-row__main' },
               el('div', { class: 'cell-main' }, 'شاهد پیامد واقعی — فرم پیگیری ۳–۶ماهه (خانواده)'),
               el('div', { class: 'cell-sub' },
-                `${fa(kpis.followups.sent)} فرم ارسال‌شده · ${fa(kpis.followups.filled)} پرشده خانواده — وعده مایگریشن ${fa('0082')}: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
+                `${fa(kpis.followups.sent)} فرم ارسال‌شده؛ ${fa(kpis.followups.filled)} پرشده خانواده — وعده مایگریشن ${fa('0082')}: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
             el('div', { class: 'ob-row__side' },
               el('button', { class: 'btn btn--ghost btn--sm', onclick: () => openFollowupSendModal() },
                 icon('send', 14), 'ارسال به خانواده')))
@@ -1427,7 +1427,7 @@ function validationCard(kpis, audits) {
       audits.length
         ? el('div', { class: 'clx-chips', style: { marginTop: 'var(--sp-3)' } },
             ...audits.slice(0, 5).map((a) => el('span', { class: `badge ${a.agreed ? 'badge--success' : 'badge--warning'}`, title: a.note ? `${a.note} — مشاهده روایت بالینی پرونده` : 'مشاهده روایت بالینی پرونده', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, onclick: () => { location.hash = `#/students/${a.studentId}?tab=narrative`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students/${a.studentId}?tab=narrative`; } } },
-              `${a.studentName} — ${a.reviewerA} / ${a.reviewerB} ${a.agreed ? '· توافق' : '· اختلاف'}`)))
+              `${a.studentName} — ${a.reviewerA} / ${a.reviewerB} ${a.agreed ? '؛ توافق' : '؛ اختلاف'}`)))
         : el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)' } },
             isTherapistView
               ? 'برای پرونده‌های شما هنوز حسابرسی موردی ثبت نشده است.'

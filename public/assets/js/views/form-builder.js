@@ -354,7 +354,7 @@ function openEditor(container, existing, backToList) {
     const rows = blocks.map((b, i) => {
       const meta = b.kind === 'note' && b.note
         ? b.note.slice(0, 140)
-        : (b.options?.length ? `گزینه‌ها: ${b.options.map((o) => o.label).join(' · ')}` : null);
+        : (b.options?.length ? `گزینه‌ها: ${b.options.map((o) => o.label).join('؛ ')}` : null);
       return el('div', {
         class: 'fb-blk', draggable: 'true', dataset: { i: String(i) },
         onclick: () => openBlockEditor(b, (next) => { blocks[i] = next; paintBlocks(); }),

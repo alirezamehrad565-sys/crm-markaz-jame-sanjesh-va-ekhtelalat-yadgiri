@@ -330,7 +330,7 @@ function stageChipsOf(act, onChange) {
         act.stage_id = st.id;
         onChange();
       }
-    }, `پله ${fa(st.index)} · ${st.title_fa}`));
+    }, `پله ${fa(st.index)}؛ ${st.title_fa}`));
   }
   return row;
 }
@@ -751,7 +751,7 @@ function arcadeResultLineOf(title, r) {
   const parts = [...line.parts];
   if (m && Number.isInteger(m.stars)) parts.push(`ستاره‌ها ${fa(m.stars)} از ۳`);
   if (!parts.length) return null;
-  return `${title} — ${parts.join(' · ')}`;
+  return `${title} — ${parts.join('؛ ')}`;
 }
 
 function starsRow(stars) {
@@ -936,7 +936,7 @@ function renderSlots(container) {
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__head' },
       el('span', { class: 'gmk-sess__crumb' }, icon('user', 15),
-        `جلسه درمانی — گام ۲ از ۲ · دانش‌آموز: ${state.childName || '—'}`),
+        `جلسه درمانی — گام ۲ از ۲؛ دانش‌آموز: ${state.childName || '—'}`),
       el('button', {
         class: 'btn btn--ghost btn--sm',
         type: 'button',

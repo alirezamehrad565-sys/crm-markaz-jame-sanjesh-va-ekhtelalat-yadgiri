@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.30.4";
+var APP_VERSION = "1.30.5";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};

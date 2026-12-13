@@ -245,7 +245,7 @@ function doseText(dose) {
   const parts = [`${fa(dose.days_per_week)} روز/هفته`];
   if (dose.minutes != null) parts.push(`${fa(dose.minutes)} دقیقه`);
   if (dose.max_missions_per_day != null) parts.push(`سقف ${fa(dose.max_missions_per_day)}/روز`);
-  return parts.join(' · ');
+  return parts.join('؛ ');
 }
 
 function addToSession(items, goSession) {

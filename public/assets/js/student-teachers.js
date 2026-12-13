@@ -47,7 +47,7 @@ export function openTeacherManager(student, { onChanged } = {}) {
 
     const nameIn = el('input', { class: 'input', type: 'text', placeholder: 'مثلاً: خانم رضایی', 'aria-label': 'نام معلم' });
     const classIn = el('input', { class: 'input', type: 'text', placeholder: 'مثلاً: سوم ابتدایی — کلاس ۲', 'aria-label': 'کلاس / پایه', style: { marginTop: 'var(--sp-2)' } });
-    const contactIn = el('input', { class: 'input', type: 'tel', dir: 'ltr', placeholder: '۰۹۱۲· · · · · · ·', 'aria-label': 'شماره تماس معلم', style: { marginTop: 'var(--sp-2)' } });
+    const contactIn = el('input', { class: 'input', type: 'tel', dir: 'ltr', placeholder: '۰۹۱۲ ۱۲۳ ۴۵۶۷', 'aria-label': 'شماره تماس معلم', style: { marginTop: 'var(--sp-2)' } });
     const addBtn = el('button', { class: 'btn btn--primary btn--sm', type: 'button', style: { marginTop: 'var(--sp-3)' } },
       icon('plus', 15), 'افزودن معلم');
     addBtn.addEventListener('click', () => lockBtn(addBtn, async () => {

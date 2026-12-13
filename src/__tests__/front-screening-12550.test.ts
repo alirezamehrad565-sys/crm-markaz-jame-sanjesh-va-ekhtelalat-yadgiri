@@ -46,8 +46,8 @@ describe('گیت ۱.۲۵.۵۰ — دو فیلد اختیاری زیر ثبت س�
   });
 
   it('فیلدها در ردیف لیست فقط وقتی ثبت‌شده‌اند نمایش داده می‌شوند', () => {
-    expect(screening).toMatch(/e\.birthDate \? ` • تولد \$\{formatJalaliNumeric\(e\.birthDate\)\}` : ''/);
-    expect(screening).toMatch(/` • آمادگی \$\{fa\(e\.readinessScore\)\}/);
+    expect(screening).toMatch(/e\.birthDate \? `؛ تولد \$\{formatJalaliNumeric\(e\.birthDate\)\}` : ''/); /* گیت ۶۳ */
+    expect(screening).toMatch(/`؛ آمادگی \$\{fa\(e\.readinessScore\)\}/);
   });
 
   it('۱.۲۵.۵۷ — فیلد اختیاری «توضیحات»: textarea در فرم، بدنه API و ردیف', () => {

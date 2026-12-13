@@ -1004,7 +1004,7 @@ function buildNoteEl(n) {
     el('div', { class: 'wd-note__body' }, n.body),
     el('div', { class: 'wd-note__meta' },
       el('span', {}, n.creatorName),
-      el('span', { class: 'wd-note__time' }, formatJalaliNumeric(tehranYmdOfIso(n.createdAt)) + ' · ساعت ' + fa(tehranTimeOfIso(n.createdAt))),
+      el('span', { class: 'wd-note__time' }, formatJalaliNumeric(tehranYmdOfIso(n.createdAt)) + '؛ ساعت ' + fa(tehranTimeOfIso(n.createdAt))),
       !isSystem && canDeleteNotes()
         ? el('button', {
             class: 'btn btn--ghost btn--icon btn--sm',
@@ -1142,7 +1142,7 @@ async function drawOverdue(slot, board) {
             el('div', { class: 'staff-mini__avatar staff-mini__avatar--alt' }, p.studentName.trim().charAt(0)),
             el('div', {},
               el('div', { class: 'att-row__name' }, p.studentName),
-              el('div', { class: 'att-row__meta' }, `${formatJalaliNumeric(p.startAt.slice(0, 10))} · ساعت ${fa(tehranTimeOfIso(p.startAt))}`)
+              el('div', { class: 'att-row__meta' }, `${formatJalaliNumeric(p.startAt.slice(0, 10))}؛ ساعت ${fa(tehranTimeOfIso(p.startAt))}`)
             )
           ),
           el('div', { class: 'att-row__seg att-row__seg--actions' },

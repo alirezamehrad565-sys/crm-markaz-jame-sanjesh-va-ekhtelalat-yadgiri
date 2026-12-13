@@ -212,11 +212,11 @@ function syncNav(path, notFound = false) {
       crumbEl.replaceChildren(...parts);
     }
     titleEl.textContent = active.label;
-    document.title = `${active.label} · ${document.title.split('·').pop()?.trim() || 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'}`;
+    document.title = `${active.label} — ${document.title.split(' — ').pop()?.trim() || 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'}`;
   } else if (notFound) {
     if (crumbEl) crumbEl.textContent = 'صفحه پیدا نشد';
     titleEl.textContent = 'صفحه پیدا نشد';
-    document.title = `صفحه پیدا نشد · ${document.title.split('·').pop()?.trim() || 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'}`;
+    document.title = `صفحه پیدا نشد — ${document.title.split(' — ').pop()?.trim() || 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'}`;
   } else {
     if (crumbEl) crumbEl.textContent = 'پنل مدیریت';
     titleEl.textContent = 'پنل مدیریت';

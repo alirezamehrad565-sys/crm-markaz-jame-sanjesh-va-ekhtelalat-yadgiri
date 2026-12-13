@@ -46,45 +46,45 @@ describe('خط نتیجه arcade در پروفایل دانش‌آموز (arcade
     metrics_json: metricsJson
   });
 
-  it('پایان موفق عددخانه: تاریخ · عنوان · کاشی · حرکت — بدون ستاره و بدون رقم لاتین', () => {
+  it('پایان موفق عددخانه: تاریخ؛ عنوان؛ کاشی؛ حرکت — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ best_tile: 64, moves_count: 312, stars: 2, passed: 1 })), 'عددخانه');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · عددخانه · کاشی ۶۴ · ۳۱۲ حرکت');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ عددخانه؛ کاشی ۶۴؛ ۳۱۲ حرکت');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
   });
 
   it('ناتمام عددخانه: همان خط بازی‌ناخنژاد «عنوان — ناتمام»', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ best_tile: 8, moves_count: 3 }), 'abandoned'), 'عددخانه');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · عددخانه — ناتمام');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ عددخانه — ناتمام');
     expect(line).not.toMatch(/[0-9]/);
   });
 
-  it('ترمز دست‌نخورده: تاریخ · عنوان · زمان ایست · نرخ ایست — ستاره همچنان نمی‌آید', () => {
+  it('ترمز دست‌نخورده: تاریخ؛ عنوان؛ زمان ایست؛ نرخ ایست — ستاره همچنان نمی‌آید', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({
       ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
       final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
     })), 'ترمز');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · ترمز · زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ ترمز؛ زمان ایست ۱۸۷ میلی‌ثانیه؛ نرخ ایست ۷۳ درصد');
     expect(line).not.toContain('ستاره');
   });
 
-  it('پایان موفق برج: تاریخ · عنوان · سطح · حرکت — بدون ستاره و بدون رقم لاتین (TOWER-SERVER-CONTRACT مورد ۱۰)', () => {
+  it('پایان موفق برج: تاریخ؛ عنوان؛ سطح؛ حرکت — بدون ستاره و بدون رقم لاتین (TOWER-SERVER-CONTRACT مورد ۱۰)', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ moves_total: 14, perfect_problems: 2, levels_done: 3, stars: 2, passed: 1 })), 'برج برنامه‌ریزی');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی · ۳ سطح · ۱۴ حرکت');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ برج برنامه‌ریزی؛ ۳ سطح؛ ۱۴ حرکت');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  it('ناتمام برج: همان خط بازی‌ناخنژاد «تاریخ · عنوان — ناتمام»', () => {
+  it('ناتمام برج: همان خط بازی‌ناخنژاد «تاریخ؛ عنوان — ناتمام»', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ moves_total: 9, levels_done: 2, stars: 2 }), 'abandoned'), 'برج برنامه‌ریزی');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی — ناتمام');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ برج برنامه‌ریزی — ناتمام');
     expect(line).not.toMatch(/[0-9]/);
   });
 
-  it('برج تخریب‌شده پروفایل: بدون levels_done و moves_total خط کوتاه تاریخ · عنوان می‌ماند', () => {
+  it('برج تخریب‌شده پروفایل: بدون levels_done و moves_total خط کوتاه تاریخ؛ عنوان می‌ماند', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ stars: 2, passed: 1 })), 'برج برنامه‌ریزی');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ برج برنامه‌ریزی');
     expect(line).not.toContain('ستاره');
   });
 });
@@ -96,17 +96,17 @@ describe('خط نتیجه arcade در پروفایل (هفت بازی بازپی
     metrics_json: metricsJson
   });
 
-  it('چراغ واکنش: میانه زمان واکنش (RT) · خطای حذف (اومیشن) — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
+  it('چراغ واکنش: میانه زمان واکنش (RT)؛ خطای حذف (اومیشن) — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1 })), 'چراغ واکنش');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانه زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ چراغ واکنش؛ میانه زمان واکنش (RT) ۸۷۶ میلی‌ثانیه؛ خطای حذف (اومیشن) ۴ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
-    expect(arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }), 'abandoned'), 'چراغ واکنش')).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش — ناتمام');
+    expect(arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }), 'abandoned'), 'چراغ واکنش')).toBe('۱۴۰۵/۰۹/۱۴؛ چراغ واکنش — ناتمام');
   });
 
-  it('جفت‌یاب چهره‌ها: جفت · برگشت کارت — بدون ستاره و بدون رقم لاتین', () => {
+  it('جفت‌یاب چهره‌ها: جفت؛ برگشت کارت — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ mm_flips: 23, mm_pairs: 8, mm_phase: 3, passed: 1 })), 'جفت‌یاب چهره‌ها');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · جفت‌یاب چهره‌ها · ۸ جفت · ۲۳ برگشت کارت');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ جفت‌یاب چهره‌ها؛ ۸ جفت؛ ۲۳ برگشت کارت');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
@@ -114,41 +114,41 @@ describe('خط نتیجه arcade در پروفایل (هفت بازی بازپی
 
   it('دنبال‌رو: همراهی هدف — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ pr_on_target_mean: 63, pr_on_target_round1: 58, pr_on_target_round2: 68, stars: 3, passed: 1 })), 'دنبال‌رو');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · دنبال‌رو · همراهی هدف ۶۳ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ دنبال‌رو؛ همراهی هدف ۶۳ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  it('ن‌پشت فضایی: دوپشتی و یک‌پشتی · دقت — بدون ستاره و بدون رقم لاتین', () => {
+  it('ن‌پشت فضایی: دوپشتی و یک‌پشتی؛ دقت — بدون ستاره و بدون رقم لاتین', () => {
     const two = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
-    expect(two).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · دوپشتی (ان‌بک) · دقت ۸۵ درصد');
+    expect(two).toBe('۱۴۰۵/۰۹/۱۴؛ ن‌پشت فضایی؛ دوپشتی (ان‌بک)؛ دقت ۸۵ درصد');
     const one = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
-    expect(one).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · یک‌پشتی (ان‌بک) · دقت ۸۵ درصد');
+    expect(one).toBe('۱۴۰۵/۰۹/۱۴؛ ن‌پشت فضایی؛ یک‌پشتی (ان‌بک)؛ دقت ۸۵ درصد');
     expect(two).not.toContain('ستاره');
     expect(two).not.toMatch(/[0-9]/);
     expect(two).toMatch(/[۰-۹]/);
   });
 
-  it('تنگرام: سطح · قطعه جاافتاده — بدون ستاره و بدون رقم لاتین', () => {
+  it('تنگرام: سطح؛ قطعه جاافتاده — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12, passed: 1 })), 'تنگرام');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · تنگرام · ۴ سطح · ۱۲ قطعه جاافتاده');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ تنگرام؛ ۴ سطح؛ ۱۲ قطعه جاافتاده');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  it('مسیر پیوند: گام · لمس نادرست — بدون ستاره و بدون رقم لاتین', () => {
+  it('مسیر پیوند: گام؛ لمس نادرست — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ tr_wrong_taps: 2, tr_long_pauses: 0, tr_steps_total: 20, stars: 2, passed: 1 })), 'مسیر پیوند');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · مسیر پیوند · ۲۰ گام · ۲ لمس نادرست');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ مسیر پیوند؛ ۲۰ گام؛ ۲ لمس نادرست');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  it('نگهبان توجه: نرخ مهار پاسخ نادرست · خطای حذف (اومیشن) — بدون ستاره و بدون رقم لاتین', () => {
+  it('نگهبان توجه: نرخ مهار پاسخ نادرست؛ خطای حذف (اومیشن) — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 })), 'نگهبان توجه');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · نگهبان توجه · نرخ مهار پاسخ نادرست ۷۸ درصد · خطای حذف (اومیشن) ۶ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴؛ نگهبان توجه؛ نرخ مهار پاسخ نادرست ۷۸ درصد؛ خطای حذف (اومیشن) ۶ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);

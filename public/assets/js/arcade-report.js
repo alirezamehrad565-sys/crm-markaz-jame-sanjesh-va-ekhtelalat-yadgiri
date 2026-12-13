@@ -140,7 +140,7 @@ function ascByCreatedAt(rows) {
  * خلاصه هر تمرین: شمارش جلسات، کامل/ناتمام/بی‌نتیجه، آخرین اجرا و خط توصیفی آخرین سنجه.
  * «کامل» = پایان موفق با معیار؛ «ناتمام» = رهاشده؛ «بی‌نتیجه» = پایان بدون معیار ثبت‌شده.
  * ترتیب خروجی: تازه‌ترین فعالیت اول (هم‌راستا با جدول پنل).
- * lastMetricFa خطِ «آخرین سنجه» از تازه‌ترین اجرای کامل است (قطعه‌های arcadeLineOf با « · »).
+ * lastMetricFa خطِ «آخرین سنجه» از تازه‌ترین اجرای کامل است (قطعه‌های arcadeLineOf با «؛ »).
  */
 export function arcadePerSlugSummary(rows) {
   const groups = new Map();
@@ -163,7 +163,7 @@ export function arcadePerSlugSummary(rows) {
     else if (kind === 'done') {
       g.done += 1;
       const parts = arcadeLineOf(row.end_state, row.metrics_json).parts;
-      if (parts.length > 0) g.lastMetricFa = parts.join(' · ');
+      if (parts.length > 0) g.lastMetricFa = parts.join('؛ ');
     } else {
       g.idle += 1;
     }
@@ -279,7 +279,7 @@ export function arcadeBaselineFa(trend) {
   if (change !== 0) parts.push(`تغییر ${change > 0 ? '+' : '−'}${fa(String(Math.abs(change)).replace('.', '٫'))}`);
   if (trend.sd != null) parts.push(`SD ${fa(String(trend.sd).replace('.', '٫'))}`);
   if (trend.stableLevel != null) parts.push(`پله پایدار ${fa(trend.stableLevel)}`);
-  return parts.join(' · ');
+  return parts.join('؛ ');
 }
 
 /** مُهر گیت زمان سرور (موج ۱.۲۷.۱۷۹) روی تازه‌ترین ردیف تمرین — «—» یعنی ردیف پیش از موج، مُهر ندارد. */
@@ -303,7 +303,7 @@ export function arcadeRowContextFa(row) {
   if (typeof row?.age_years === 'number' && Number.isFinite(row.age_years)) parts.push(`${fa(row.age_years)} ساله`);
   else parts.push('سن ثبت‌نشده');
   if (m && m.sd_relaxed === true) parts.push('آرام ×۱٫۴');
-  return parts.join(' · ');
+  return parts.join('؛ ');
 }
 
 /** عنوان فارسی دامنه‌ها — میر GROUP_TITLES_FA توصیعگر سرور؛ آزمون پاریتی می‌بندد. */

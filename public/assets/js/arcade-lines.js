@@ -98,7 +98,7 @@ function metricPartsFa(m) {
 }
 
 /* رده خط نتیجه از وضعیت پایان و معیارها — metricsRaw رشته JSON یا شیء آماده می‌پذیرد.
-   kind: 'abandoned' ناتمام · 'idle' بی‌نتیجه (completed بی‌معیار یا وضعیت دیگر) · 'done' پایان موفق */
+   kind: 'abandoned' ناتمام؛ 'idle' بی‌نتیجه (completed بی‌معیار یا وضعیت دیگر)؛ 'done' پایان موفق */
 export function arcadeLineOf(endState, metricsRaw) {
   if (endState === 'abandoned') return { kind: 'abandoned', parts: [] };
   if (endState !== 'completed') return { kind: 'idle', parts: [] };

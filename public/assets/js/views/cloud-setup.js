@@ -77,7 +77,7 @@ export function cloudSetupStatusView(status) {
     const at = cloudSetupAtView(ls.at);
     const counts = cloudSetupCountsDetail(ls);
     const parts = [at ? `آخرین هم‌گامی: ${at}` : null, counts].filter(Boolean);
-    return { badge: 'badge--success', dot: 'dot--success', label: 'هم‌گام شد', detail: parts.length > 0 ? parts.join(' · ') : null };
+    return { badge: 'badge--success', dot: 'dot--success', label: 'هم‌گام شد', detail: parts.length > 0 ? parts.join('؛ ') : null };
   }
   if (ls.result === 'error') {
     const err = typeof ls.error === 'string' && ls.error.trim() ? ls.error.trim() : null;
@@ -327,7 +327,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         el('div', { class: 'cell-main' },
           el('span', { class: `dot ${view.dot}`, style: { marginInlineEnd: 'var(--sp-2)' } }),
           view.label),
-        el('div', { class: 'cell-sub' }, sub.length > 0 ? sub.join(' · ') : '—')
+        el('div', { class: 'cell-sub' }, sub.length > 0 ? sub.join('؛ ') : '—')
       )
     );
   }
@@ -390,7 +390,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       const data = unwrapPacket(res);
       const backup = typeof data?.backup_path === 'string' && data.backup_path ? data.backup_path : null;
       const tables = Array.isArray(data?.tables) ? data.tables.length : null;
-      const text = `کلون از ابر کامل شد — ${tables != null ? `${fa(tables)} جدول · ` : ''}پشتیبان: ${backup ?? '—'}`;
+      const text = `کلون از ابر کامل شد — ${tables != null ? `${fa(tables)} جدول؛ ` : ''}پشتیبان: ${backup ?? '—'}`;
       d.toast(text, 'success');
       setResult('ok', text);
       state.step = 'done';
@@ -577,7 +577,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
             icon('alert', 18),
             el('span', {}, v.create.secretWarning)),
           el('p', { class: 'hint-text', style: { marginTop: '0' } },
-            `مرکز ابری «${p.workerName ?? '—'}» روی حساب شما ساخته شد — ${p.workerUrl ? `آدرس: ${p.workerUrl}` : 'آدرس غایب است'} · پایگاه‌داده ابری: ${p.d1Name ?? '—'}`),
+            `مرکز ابری «${p.workerName ?? '—'}» روی حساب شما ساخته شد — ${p.workerUrl ? `آدرس: ${p.workerUrl}` : 'آدرس غایب است'}؛ پایگاه‌داده ابری: ${p.d1Name ?? '—'}`),
           Array.isArray(p.steps) && p.steps.length > 0
             ? el('div', { class: 'hint-text' }, ...p.steps.map((sLine) => el('div', {}, `✓ ${sLine}`)))
             : null,

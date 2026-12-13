@@ -489,9 +489,9 @@ export function openExcelImport({ entity: entityKey, onDone }) {
       el('h3', {}, 'درون‌ریزی انجام شد'),
       el('p', {},
         el('b', {}, `${fa(r.added)} ردیف اضافه شد`),
-        ' · ',
+        '؛ ',
         el('b', {}, `${fa(r.updated)} ردیف ویرایش شد`),
-        r.skipped > 0 ? ` · ${fa(r.skipped)} ردیف خطادار ثبت نشد` : ''
+        r.skipped > 0 ? `؛ ${fa(r.skipped)} ردیف خطادار ثبت نشد` : ''
       ),
       el('p', { class: 'imp-muted' }, 'تغییرات با یک رکورد ثبت رخداد در تاریخچه سامانه ثبت شد.')
     );

@@ -422,7 +422,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
       .filter(([k]) => (s.prompts?.[k] ?? 0) > 0)
       .map(([k, lbl]) => `${lbl} ${fa(s.prompts[k])}`);
     if (!parts.length) return null;
-    return el('div', { class: 'ot-trend__prompts' }, icon('compass', 12), `راهنمای این جلسه: ${parts.join(' · ')}`);
+    return el('div', { class: 'ot-trend__prompts' }, icon('compass', 12), `راهنمای این جلسه: ${parts.join('؛ ')}`);
   };
 
   const sessionRows = sessions.map((s) => el('div', { class: 'ot-trend__row' },
@@ -431,7 +431,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
       el('span', {}, formatJalaliDateTime(s.occurredAt))),
     trendBar(s),
     el('div', { class: 'ot-trend__nums' },
-      `${fa(s.mastered)} بلد · ${fa(s.withHelp)} با کمک · ${fa(s.notYet)} هنوز نه`,
+      `${fa(s.mastered)} بلد؛ ${fa(s.withHelp)} با کمک؛ ${fa(s.notYet)} هنوز نه`,
       s.confirmedNew > 0 ? el('span', { class: 'badge badge--success ot-trend__confirm' }, `تسلط جدید: ${fa(s.confirmedNew)}`) : null),
     promptLine(s)
   ));
@@ -451,7 +451,7 @@ export function otProgressPanel({ progress, protocolLabel = 'کاردرمانی 
             : null),
         baselineSummary ? el('div', { class: 'cell-sub' }, baselineSummary) : null,
         el('div', { class: 'ot-baseline__strip' },
-          ...baseline.map((b) => el('span', { class: `ot-baseline__chip` , title: `${b.valueFa} — ${b.band} · سطح راهنما: ${b.prompt}` },
+          ...baseline.map((b) => el('span', { class: `ot-baseline__chip` , title: `${b.valueFa} — ${b.band}؛ سطح راهنما: ${b.prompt}` },
             el('span', { class: 'ot-baseline__label' }, b.label),
             el('span', { class: 'ot-baseline__value' }, b.valueFa),
             el('span', { class: `badge ${BAND_CLS[b.color] ?? 'badge--neutral'} ot-baseline__band` }, b.band))))

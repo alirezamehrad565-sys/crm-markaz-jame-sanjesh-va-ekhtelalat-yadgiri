@@ -156,7 +156,7 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
     const label = `${p.date}: ${valueFormatter(p.total)}${p.cancelled ? ` (${fa(p.cancelled)} لغوشده)` : ''}`;
     g.appendChild(hitTarget({
       wrap, tip, x: slot * i, y: pad.top, w: slot, h: height - pad.top - pad.bottom, label,
-      html: `<b>${escapeHtml(p.date)}</b><span>${valueFormatter(p.total)} نوبت${p.cancelled ? ` · ${fa(p.cancelled)} لغوشده` : ''}</span>`
+      html: `<b>${escapeHtml(p.date)}</b><span>${valueFormatter(p.total)} نوبت${p.cancelled ? `؛ ${fa(p.cancelled)} لغوشده` : ''}</span>`
     }));
     node.appendChild(g);
 
@@ -217,7 +217,7 @@ export function donut({ segments, centerLabel = '', size = 190, stroke = 26 }) {
       transform: `rotate(90 ${size / 2} ${size / 2})`,
       tabindex: '0', role: 'img', 'aria-label': `${seg.label}: ${fa(seg.value)} (${fa(Math.round(frac * 100))}٪)`
     });
-    const on = () => tip.show(`<b>${escapeHtml(seg.label)}</b><span>${fa(seg.value)} · ${fa(Math.round(frac * 1000) / 10)}٪</span>`, circle);
+    const on = () => tip.show(`<b>${escapeHtml(seg.label)}</b><span>${fa(seg.value)}؛ ${fa(Math.round(frac * 1000) / 10)}٪</span>`, circle);
     circle.addEventListener('pointerenter', on);
     circle.addEventListener('pointermove', on);
     circle.addEventListener('pointerleave', tip.hide);

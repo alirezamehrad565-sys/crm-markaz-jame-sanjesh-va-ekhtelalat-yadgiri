@@ -321,7 +321,7 @@ async function renderDailyTab(box, container, myGen) {
 
   const paintCounts = () => {
     const normalCount = entries.filter((e) => !hasPreTag(e.tags)).length;
-    listCount.textContent = `${fa(normalCount)} عادی • ${fa(entries.length - normalCount)} ارجاع/خاص — جمع ${fa(entries.length)}`;
+    listCount.textContent = `${fa(normalCount)} عادی؛ ${fa(entries.length - normalCount)} ارجاع/خاص — جمع ${fa(entries.length)}`;
   };
 
   function rowEl(e) {
@@ -329,9 +329,9 @@ async function renderDailyTab(box, container, myGen) {
       el('div', { class: 'sanj-row__main' },
         el('span', { class: 'cell-main' }, e.name),
         el('span', { class: 'cell-sub' },
-          `${e.creatorName ?? '—'} • ${e.createdAt ? fa(tehranTimeOfIso(e.createdAt)) : ''}`,
-          e.birthDate ? ` • تولد ${formatJalaliNumeric(e.birthDate)}` : '',
-          e.readinessScore !== null && e.readinessScore !== undefined ? ` • آمادگی ${fa(e.readinessScore)}/۳۴` : '')
+          `${e.creatorName ?? '—'}؛ ${e.createdAt ? fa(tehranTimeOfIso(e.createdAt)) : ''}`,
+          e.birthDate ? `؛ تولد ${formatJalaliNumeric(e.birthDate)}` : '',
+          e.readinessScore !== null && e.readinessScore !== undefined ? `؛ آمادگی ${fa(e.readinessScore)}/۳۴` : '')
       ),
       e.note ? el('div', { class: 'cell-sub', style: { whiteSpace: 'pre-wrap' } }, e.note) : null,
       el('div', { class: 'sanj-row__tags' },
@@ -721,7 +721,7 @@ async function renderManagerTab(box, container, myGen) {
       sanjKpi('کل سنجش‌های بازه', fa(stats.total), stats.total ? `عادی ${fa(stats.normal)} از کل` : 'بدون داده', 'primary'),
       sanjKpi('عادی (بدون ارجاع و خاص)', fa(stats.normal), stats.total ? `٪${fa(Math.round((stats.normal / stats.total) * 100))} از کل` : '—', 'success'),
       sanjKpi('ارجاع تخصصی', fa(stats.referrals), stats.total ? `نرخ ارجاع ٪${fa(stats.referralRate)}` : '—', stats.referrals > 0 ? 'error' : 'neutral'),
-      sanjKpi('موارد خاص', fa(stats.noCoop + stats.noReg), `عدم همکاری ${fa(stats.noCoop)} • بی‌ثبت‌نام ${fa(stats.noReg)}`, 'accent')
+      sanjKpi('موارد خاص', fa(stats.noCoop + stats.noReg), `عدم همکاری ${fa(stats.noCoop)}؛ بی‌ثبت‌نام ${fa(stats.noReg)}`, 'accent')
       ),
       el('p', { class: 'sanj-hint', style: { margin: 'var(--sp-2) var(--sp-1) 0', lineHeight: 'var(--lh-relaxed)' } },
         'تعریف «عادی»: بدون برچسب ارجاع تخصصی (بینایی، شنوایی، هوش، جسمی‌حرکتی) و بدون موارد خاص (عدم همکاری، نداشتن ثبت‌نام) — برچسب کارمند سنجش‌گر و مهدکودک مبدأ «عادی» را تغییر نمی‌دهد.'
@@ -1132,7 +1132,7 @@ export async function renderScreening(container, ctx = {}) {
     el('div', {},
       el('div', { class: 'page-head__title' }, 'سنجش روزانه'),
       el('div', { class: 'page-head__desc' },
-        'غربال نوآموزان بدو ورود به دبستان — بینایی • شنوایی • هوش • جسمی‌حرکتی. امروز: ',
+        'غربال نوآموزان بدو ورود به دبستان — بینایی؛ شنوایی؛ هوش؛ جسمی‌حرکتی. امروز: ',
         WEEKDAY_NAMES[iranianWeekdayOfYmd(tehranTodayYmd())]
       )
     )
@@ -1200,7 +1200,7 @@ export async function renderScreeningDayWidget(box, ymd) {
         el('div', { class: 'sanj-widget__row' },
           el('div', { class: 'sanj-widget__name' },
             el('b', {}, e.name),
-            el('span', { class: 'cell-sub' }, `${e.creatorName ?? '—'} • ${e.createdAt ? fa(tehranTimeOfIso(e.createdAt)) : ''}`)
+            el('span', { class: 'cell-sub' }, `${e.creatorName ?? '—'}؛ ${e.createdAt ? fa(tehranTimeOfIso(e.createdAt)) : ''}`)
           ),
           el('div', { class: 'sanj-widget__tags' },
             hasPreTag(e.tags)
@@ -1214,7 +1214,7 @@ export async function renderScreeningDayWidget(box, ymd) {
         : null
     ),
     el('div', { class: 'sanj-widget__foot' },
-      el('span', { class: 'cell-sub' }, `${fa(normal)} عادی • ${fa(entries.length - normal)} ارجاع/خاص`),
+      el('span', { class: 'cell-sub' }, `${fa(normal)} عادی؛ ${fa(entries.length - normal)} ارجاع/خاص`),
       canWrite
         ? el('button', {
             class: 'btn btn--soft btn--sm',

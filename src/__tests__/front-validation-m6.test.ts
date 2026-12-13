@@ -32,7 +32,7 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
     expect(dash).toContain('function openFollowupSendModal');
     expect(dash).toContain("/api/students/${studentId}/case-events`, { eventTypeId: FOLLOWUP_TYPE_ID, values: {} }");
     expect(dash).toContain("/api/case-events/${created?.data?.id}/send`, { audience: 'family' }");
-    expect(dash).toContain('فرم ارسال‌شده ·');
+    expect(dash).toContain('فرم ارسال‌شده؛'); /* گیت ۶۳ */
     const svc = read('src/domain/clinical-engine/service.ts');
     expect(svc).toContain("t.key = 'ce-followup-3m-v1' AND e.deleted_at IS NULL");
     expect(svc).toContain("followups: { sent: fuRow?.sent ?? 0, filled: fuRow?.filled ?? 0 }");

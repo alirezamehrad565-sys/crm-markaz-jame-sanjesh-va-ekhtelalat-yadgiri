@@ -89,7 +89,7 @@ function chapterHeader(ch) {
       (ap !== null && ap !== undefined) ? el('span', { class: 'badge badge--neutral' }, `حضور ${fa(ap)}٪`) : null,
       bars
     ),
-    bits.length > 0 ? el('div', { class: 'cell-sub' }, bits.join(' · ')) : null
+    bits.length > 0 ? el('div', { class: 'cell-sub' }, bits.join('؛ ')) : null
   );
 }
 
@@ -117,8 +117,8 @@ function arcadeDateFa(row) {
 export function arcadeRowLineFa(row, gameTitle) {
   const date = arcadeDateFa(row);
   const line = arcadeLineOf(row?.end_state, row?.metrics_json);
-  if (line.kind === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
-  return [date, gameTitle, ...line.parts].join(' · ');
+  if (line.kind === 'abandoned') return `${date}؛ ${gameTitle} — ناتمام`;
+  return [date, gameTitle, ...line.parts].join('؛ ');
 }
 
 async function arcadeSectionOf(res) {

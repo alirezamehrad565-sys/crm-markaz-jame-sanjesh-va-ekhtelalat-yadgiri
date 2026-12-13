@@ -84,7 +84,7 @@ describe('cloudCountsView — جمع دو جهت + جزئیات مرتب per-tab
   it('جمع صحیح در هر دو جهت و جزئیات مرتب بر الفبای جدول (فقط غیرصفرها)', () => {
     const out = cloudCountsView({ games: 4, clients: 1 }, { games: 2, sessions: 20 });
     expect(out.head).toBe('↑۲۲ ↓۵');
-    expect(out.detail).toBe('clients ↓۱ · games ↑۲ ↓۴ · sessions ↑۲۰');
+    expect(out.detail).toBe('clients ↓۱؛ games ↑۲ ↓۴؛ sessions ↑۲۰');
   });
 
   it('صفرها از جزئیات حذف می‌شوند؛ همه صفر → detail null', () => {

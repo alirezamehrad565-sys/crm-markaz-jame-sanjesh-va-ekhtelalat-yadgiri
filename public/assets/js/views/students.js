@@ -315,7 +315,7 @@ export async function renderStudents(container, ctx) {
     pagerZone.replaceChildren(
       ...(meta.totalPages > 1
         ? [el('div', { class: 'pager' },
-            el('span', {}, `صفحه ${fa(meta.page)} از ${fa(meta.totalPages)} · ${fa(meta.total)} نفر`),
+            el('span', {}, `صفحه ${fa(meta.page)} از ${fa(meta.totalPages)}؛ ${fa(meta.total)} نفر`),
             el('button', { class: 'btn btn--ghost btn--sm', disabled: meta.page <= 1, onclick: () => { local.page -= 1; refreshRows(); } }, 'قبلی'),
             el('button', { class: 'btn btn--ghost btn--sm', disabled: meta.page >= meta.totalPages, onclick: () => { local.page += 1; refreshRows(); } }, 'بعدی'))]
         : [])

@@ -121,7 +121,7 @@ export function versionNumbersView(version) {
   const client = typeof version.client === 'string' && version.client ? version.client : null;
   const center = typeof version.center === 'string' && version.center ? version.center : null;
   if (client === null && center === null) return null;
-  return `نسخه نود ${client ?? '—'} · حداقل نسخه مرکز ${center ?? '—'}`;
+  return `نسخه نود ${client ?? '—'}؛ حداقل نسخه مرکز ${center ?? '—'}`;
 }
 
 export function versionIncompatView(version) {
@@ -157,9 +157,9 @@ export function reconciliationDetailView(detail) {
     const l = Number(d.local);
     const centerTxt = Number.isFinite(c) ? fa(c) : '—';
     const localTxt = Number.isFinite(l) ? fa(l) : '—';
-    return `${d.domain} — مرکز ${centerTxt} · این دستگاه ${localTxt}`;
+    return `${d.domain} — مرکز ${centerTxt}؛ این دستگاه ${localTxt}`;
   }).filter(Boolean);
-  return parts.length > 0 ? parts.join(' · ') : null;
+  return parts.length > 0 ? parts.join('؛ ') : null;
 }
 
 function unwrapNodeSyncStatus(payload) {
@@ -245,7 +245,7 @@ function syncSection(sync, syncError) {
                   el('div', { class: 'cell-main' },
                     el('span', { class: `dot ${view.dot}`, style: { marginInlineEnd: 'var(--sp-2)' } }),
                     summaryLine ?? view.label),
-                  el('div', { class: 'cell-sub' }, sub.join(' · '))
+                  el('div', { class: 'cell-sub' }, sub.join('؛ '))
                 )
               ),
               clockMessage
@@ -416,7 +416,7 @@ export function engineSignalView(data) {
   let tone = dbOk ? 'ok' : 'error';
   let label = dbOk ? 'سالم' : 'پاسخ نمی‌دهد';
   if (dbOk && games && games.ok === false) { tone = 'warn'; label = 'ناتمام — بازی‌ها'; }
-  return { tone, label, detail: parts.length > 0 ? parts.join(' · ') : '—' };
+  return { tone, label, detail: parts.length > 0 ? parts.join('؛ ') : '—' };
 }
 
 export function centerSignalView(sync, nowMs = Date.now()) {
@@ -431,7 +431,7 @@ export function centerSignalView(sync, nowMs = Date.now()) {
   if (sync.state === 'synced') {
     const lastOk = newestIso(sync.last_push_ok_at, sync.last_pull_ok_at);
     const ms = isoMsOf(lastOk);
-    const age = ms !== null ? ` · آخرین هم‌گامی ${ageHuman(Math.max(0, Math.round((nowMs - ms) / 1000)))}` : '';
+    const age = ms !== null ? `؛ آخرین هم‌گامی ${ageHuman(Math.max(0, Math.round((nowMs - ms) / 1000)))}` : '';
     return { tone: 'ok', label: 'در دسترس', detail: `${centerV ? `نسخه مرکز ${centerV}` : 'نسخه مرکز هنوز دیده نشده'}${age}` };
   }
   if (sync.state === 'error') {
@@ -469,7 +469,7 @@ export function quotaSignalView(quota) {
   }
   const level = typeof quota.level === 'string' ? quota.level : '';
   const pct = quota.percent && typeof quota.percent === 'object' ? quota.percent.requests : null;
-  const pctText = pct != null ? ` · درخواست‌ها ${pctNum(pct)}٪` : '';
+  const pctText = pct != null ? `؛ درخواست‌ها ${pctNum(pct)}٪` : '';
   if (level === 'danger') return { tone: 'error', label: 'سقف رد شده', detail: 'پلن Workers Paid سقف روزانه را عملاً برمی‌دارد' + pctText };
   if (level === 'warn') return { tone: 'warn', label: 'نزدیک سقف', detail: 'مصرف روزانه رایگان کلادفلر نزدیک اتمام است' + pctText };
   return { tone: 'ok', label: 'زیر سقف', detail: 'مصرف روزانه در محدوده امن است' + pctText };
@@ -509,7 +509,7 @@ export function serverPortsView(status) {
   const games = Number(status?.gamesPort);
   const p = Number.isFinite(port) && port > 0 ? fa(port) : '—';
   const g = Number.isFinite(games) && games > 0 ? fa(games) : '—';
-  return `پورت اصلی ${p} · بازی‌ها ${g}`;
+  return `پورت اصلی ${p}؛ بازی‌ها ${g}`;
 }
 
 export function unixJalaliView(sec) {
@@ -536,7 +536,7 @@ export function serverDiagnosticsText(status) {
     `نسخه اپ: ${typeof s?.appVersion === 'string' && s.appVersion ? s.appVersion : '—'}`,
     `وضعیت FSM: ${typeof s?.state === 'string' && s.state ? s.state : 'نامشخص'} — ${view.label}`,
     `دلیل ناتمامی: ${s?.state === 'Degraded' ? degradedReasonView(s?.degradedReason) : '—'}`,
-    `پورت‌ها: اصلی ${Number.isFinite(port) && port > 0 ? port : '—'} · بازی‌ها ${Number.isFinite(games) && games > 0 ? games : '—'}`,
+    `پورت‌ها: اصلی ${Number.isFinite(port) && port > 0 ? port : '—'}؛ بازی‌ها ${Number.isFinite(games) && games > 0 ? games : '—'}`,
     `زمان آخرین بوت: ${unixJalaliView(s?.startedAtUnix)}`,
     `آخرین رویداد: unix ${s?.lastEventAtUnix ?? '—'} (${unixJalaliView(s?.lastEventAtUnix)})`
   ].join('\n');
@@ -654,7 +654,7 @@ export function makeServerCardPaint(body, ctx = {}) {
             view.label),
           el('div', { class: 'cell-sub' },
             status
-              ? `${portLine} · آخرین رویداد: ${unixAgeView(status?.lastEventAtUnix)}`
+              ? `${portLine}؛ آخرین رویداد: ${unixAgeView(status?.lastEventAtUnix)}`
               : 'وضعیت هنوز از پوسته برنامه نرسیده — با بازخوانی ۳۰ثانیه‌ای خودکار پُر می‌شود')
         ),
         el('div', { class: 'ob-row__side' },
@@ -667,9 +667,9 @@ export function makeServerCardPaint(body, ctx = {}) {
       ...(ctx.stepsRow ? [ctx.stepsRow] : []),
       el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
-          el('div', { class: 'cell-main' }, 'نسخه اپ · آخرین بوت'),
+          el('div', { class: 'cell-main' }, 'نسخه اپ؛ آخرین بوت'),
           el('div', { class: 'cell-sub' },
-            `${typeof status?.appVersion === 'string' && status.appVersion ? status.appVersion : '—'} · ${unixJalaliView(status?.startedAtUnix)}`)
+            `${typeof status?.appVersion === 'string' && status.appVersion ? status.appVersion : '—'}؛ ${unixJalaliView(status?.startedAtUnix)}`)
         )
       ),
       el('div', { class: 'ob-row' },
@@ -745,7 +745,7 @@ export function makeCloudCardPaint(body, ctx = {}) {
     if (counts.detail) subParts.push(counts.detail);
     const statusSub = status == null
       ? CLOUD_STATUS_PENDING_TEXT
-      : (subParts.length > 0 ? subParts.join(' · ') : '—');
+      : (subParts.length > 0 ? subParts.join('؛ ') : '—');
     const rows = [
       el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
@@ -780,7 +780,7 @@ export function makeCloudCardPaint(body, ctx = {}) {
       const ctaText = 'با «پیکربندی اولیه» این دستگاه به مرکز ابری وصل می‌شود — چند دقیقه بیشتر طول نمی‌کشد.';
       rows.push(el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
-          el('div', { class: 'cell-sub' }, status == null && ctx.gapShort ? `${ctx.gapShort} · ${ctaText}` : ctaText)),
+          el('div', { class: 'cell-sub' }, status == null && ctx.gapShort ? `${ctx.gapShort}؛ ${ctaText}` : ctaText)),
         el('div', { class: 'ob-row__side' },
           setupToggleBtn)
       ));
@@ -791,7 +791,7 @@ export function makeCloudCardPaint(body, ctx = {}) {
         infoRow('نسخه ساختار اطلاعات', adv.schemaText ?? '—'),
         infoRow('تعارض اطلاعات', adv.conflictsText ?? '—'),
         infoRow('تاریخچه خطاها', adv.errorText ?? 'خطایی ثبت نشده است'),
-        infoRow('آدرس مرکز ابری · دستگاه', el('span', { style: { direction: 'ltr', unicodeBidi: 'plaintext' } }, `${vm.urlText ?? '—'} · ${vm.deviceIdText ?? '—'}`)),
+        infoRow('آدرس مرکز ابری؛ دستگاه', el('span', { style: { direction: 'ltr', unicodeBidi: 'plaintext' } }, `${vm.urlText ?? '—'}؛ ${vm.deviceIdText ?? '—'}`)),
         infoRow('کلید اتصال', vm.secretPresent ? 'تنظیم شده' : '—')
       ] : []),
       el('div', { class: 'ob-row' },
@@ -896,7 +896,7 @@ export function cloudCountsView(pulled, pushed) {
     const arrows = s > 0 && p > 0 ? `↑${fa(s)} ↓${fa(p)}` : s > 0 ? `↑${fa(s)}` : `↓${fa(p)}`;
     parts.push(`${t} ${arrows}`);
   }
-  return { head: `↑${fa(pushTotal)} ↓${fa(pullTotal)}`, detail: parts.length > 0 ? parts.join(' · ') : null };
+  return { head: `↑${fa(pushTotal)} ↓${fa(pullTotal)}`, detail: parts.length > 0 ? parts.join('؛ ') : null };
 }
 
 export function cloudSecretMaskView(masked) {
@@ -1145,8 +1145,8 @@ const GUIDE_SECTIONS = [
   {
     title: 'کی زنگ بزنید و چه بگویید',
     lines: [
-      'زنگ بزنید اگر: چراغی بیش از یک ساعت قرمز ماند · بازیابی سرخ شد · چیزی از دست رفت · پیامی دیدید که در جدول یاری نیست.',
-      'چهار چیز را آماده کنید: نسخه برنامه (پایین همین پنل) · عکس از پنل سلامت · فایل گزارش خطا · یک جمله از «چه کاری می‌کردید و چه دیدید».'
+      'زنگ بزنید اگر: چراغی بیش از یک ساعت قرمز ماند؛ بازیابی سرخ شد؛ چیزی از دست رفت؛ پیامی دیدید که در جدول یاری نیست.',
+      'چهار چیز را آماده کنید: نسخه برنامه (پایین همین پنل)؛ عکس از پنل سلامت؛ فایل گزارش خطا؛ یک جمله از «چه کاری می‌کردید و چه دیدید».'
     ]
   },
   {
@@ -1169,9 +1169,9 @@ const GUIDE_SECTIONS = [
   {
     title: 'واژه‌نامه کوتاه',
     lines: [
-      'موتور محلی: سرویس پشت‌صحنه همین رایانه · مرکز: دستگاه اشتراک داده بین شعبه‌ها روی کلادفلر.',
-      'سینک: رفت‌وآمد خودکار داده بین شعبه‌ها و مرکز · پشتیبان: عکس لحظه‌ای از همه داده‌ها برای روز نیاز.',
-      'سهمیه: سقف رایگان کلادفلر برای مصرف روزانه · کلید کلادفلر: کلید مجوزی که کلادفلر برای نصب مرکز می‌خواهد.',
+      'موتور محلی: سرویس پشت‌صحنه همین رایانه؛ مرکز: دستگاه اشتراک داده بین شعبه‌ها روی کلادفلر.',
+      'سینک: رفت‌وآمد خودکار داده بین شعبه‌ها و مرکز؛ پشتیبان: عکس لحظه‌ای از همه داده‌ها برای روز نیاز.',
+      'سهمیه: سقف رایگان کلادفلر برای مصرف روزانه؛ کلید کلادفلر: کلید مجوزی که کلادفلر برای نصب مرکز می‌خواهد.',
       'واچ‌داگ: نگهبان خودکار؛ اگر سرویس داخلی بمیرد، دوباره راهش می‌اندازد.'
     ]
   }
@@ -1386,8 +1386,8 @@ export async function renderHealthPanel(outlet) {
         if (catchup?.status === 'ok') {
           const done = catchup.pull_done && catchup.push_done;
           const text = done
-            ? `جبران کامل شد — ${fa(Number(catchup.items_pulled) || 0)} دریافت · ${fa(Number(catchup.items_pushed) || 0)} ارسال`
-            : `جبران بخشی رفت — ${fa(Number(catchup.items_pulled) || 0)} دریافت · ${fa(Number(catchup.items_pushed) || 0)} ارسال؛ ادامه خودکار از همان نقطه`;
+            ? `جبران کامل شد — ${fa(Number(catchup.items_pulled) || 0)} دریافت؛ ${fa(Number(catchup.items_pushed) || 0)} ارسال`
+            : `جبران بخشی رفت — ${fa(Number(catchup.items_pulled) || 0)} دریافت؛ ${fa(Number(catchup.items_pushed) || 0)} ارسال؛ ادامه خودکار از همان نقطه`;
           setResult(resultLine, text, done ? 'ok' : 'warn');
         } else {
           setResult(resultLine, `جبران ناتمام: ${head} — رکوردها محفوظ‌اند و دوره بعد ادامه می‌دهد`, 'warn');
@@ -1661,7 +1661,7 @@ export async function renderHealthPanel(outlet) {
         const data = res?.data && typeof res.data === 'object' ? res.data : res;
         const backup = typeof data?.backup_path === 'string' && data.backup_path ? data.backup_path : null;
         const tables = Array.isArray(data?.tables) ? data.tables.length : null;
-        const text = `کلون از ابر کامل شد — ${tables != null ? `${fa(tables)} جدول · ` : ''}پشتیبان: ${backup ?? '—'}`;
+        const text = `کلون از ابر کامل شد — ${tables != null ? `${fa(tables)} جدول؛ ` : ''}پشتیبان: ${backup ?? '—'}`;
         toast(text, 'success');
         setResult(resultLine, text, 'ok');
         await pollCloudSyncNow();
@@ -1947,7 +1947,7 @@ export async function renderHealthPanel(outlet) {
       el('div', { class: 'page-head' },
         el('h2', { class: 'page-head__title' }, 'پنل نجات و سلامت'),
         el('p', { class: 'page-head__desc' },
-          `هفت بخش مرتب: چراغ‌ها · سرور محلی · سایت ابری · هم‌گامی · پیوندهای بیرون · کارهای اضطراری · هشدارها — بازخوانی خودکار هر ۶۰ ثانیه · نسخه ${data?.version ?? '—'}${data?.env ? ` (${data.env})` : ''}`)
+          `هفت بخش مرتب: چراغ‌ها؛ سرور محلی؛ سایت ابری؛ هم‌گامی؛ پیوندهای بیرون؛ کارهای اضطراری؛ هشدارها — بازخوانی خودکار هر ۶۰ ثانیه؛ نسخه ${data?.version ?? '—'}${data?.env ? ` (${data.env})` : ''}`)
       ),
 
       oneGlanceSection(data, sync, quota, lastBackupAt),

@@ -1,6 +1,6 @@
 {
   "name": "center-system",
-  "version": "1.30.4",
+  "version": "1.30.5",
   "private": true,
   "type": "module",
   "author": {
@@ -34,6 +34,7 @@
     "desktop:check": "node scripts/desktop-check.mjs",
     "ui-voice-check": "node scripts/ui-voice-check.mjs",
     "contrast-check": "node scripts/contrast-check.mjs",
+    "check:slop": "node scripts/check-slop.mjs",
     "desktop:icons": "python3 scripts/make-desktop-icons.py",
     "engine:start": "node scripts/engine/engine.mjs",
     "engine:smoke": "node scripts/engine/engine-smoke.mjs",

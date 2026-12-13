@@ -1,0 +1,39 @@
+{
+  "generated": "2026-12-13",
+  "sloplint": {
+    "fails": 16,
+    "reflex": 37,
+    "warns": 25,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 4,
+    "render": "off"
+  },
+  "gates": {
+    "FAIL:19": 1,
+    "FAIL:20": 1,
+    "FAIL:26a": 1,
+    "FAIL:34": 1,
+    "FAIL:48": 10,
+    "FAIL:56": 1,
+    "FAIL:62": 1,
+    "REFLEX:7b": 34,
+    "REFLEX:24b": 1,
+    "REFLEX:26b": 2,
+    "WARN:3": 3,
+    "WARN:11": 1,
+    "WARN:29": 2,
+    "WARN:40": 1,
+    "WARN:49": 1,
+    "WARN:F5": 3,
+    "WARN:F7": 14
+  },
+  "js": {
+    "19/46 placeholder": 193,
+    "30a emoji-in-icon/copy": 10,
+    "63 middot-sep": 4
+  }
+}

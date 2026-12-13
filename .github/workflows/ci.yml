@@ -88,6 +88,7 @@ jobs:
       - run: node scripts/complexity-bench.mjs --gate
       - run: node scripts/ui-voice-check.mjs
       - run: node scripts/contrast-check.mjs
+      - run: npm run check:slop
       - run: node scripts/sec-audit.mjs
       - run: npm run desktop:check
       - run: npm run check:migrations-doc

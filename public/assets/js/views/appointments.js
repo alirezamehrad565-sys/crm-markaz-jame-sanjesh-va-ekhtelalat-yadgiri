@@ -517,8 +517,8 @@ export async function renderAppointments(container, ctx = {}) {
         el('div', { class: `grid-head${isToday ? ' is-today' : ''}` },
           WEEKDAY_NAMES[iranianWeekdayOfYmd(ymd)],
           el('span', { class: 'grid-head__date' },
-            `${relativeDayLabel(ymd) ? relativeDayLabel(ymd) + ' · ' : ''}${formatJalaliShort(ymd)}`,
-            countEl(ymd, ` · ${fa(items.length)} نوبت`))
+            `${relativeDayLabel(ymd) ? relativeDayLabel(ymd) + '؛ ' : ''}${formatJalaliShort(ymd)}`,
+            countEl(ymd, `؛ ${fa(items.length)} نوبت`))
         )
       );
     }
@@ -607,7 +607,7 @@ function commCard(weekAppts) {
             'div',
             { class: 'fu-row__main' },
             el('div', { class: 'fu-row__title' }, el('a', { class: 'comm-link', href: `#/students/${info.id}?tab=sessions` }, name)),
-            el('div', { class: 'cell-sub' }, [info.grade && gradeLabel(info.grade), info.schoolName, info.className].filter(Boolean).join(' · ') || '—')
+            el('div', { class: 'cell-sub' }, [info.grade && gradeLabel(info.grade), info.schoolName, info.className].filter(Boolean).join('؛ ') || '—')
           ),
           el(
             'div',
@@ -968,7 +968,7 @@ function updateColCount(col) {
   const elc = VIEW.countEls.get(key);
   if (!elc) return;
   const n = col.querySelectorAll(':scope > .grid-appt:not(.grid-appt--assess)').length;
-  elc.textContent = VIEW.isDay ? `${fa(n)} نوبت` : ` · ${fa(n)} نوبت`;
+  elc.textContent = VIEW.isDay ? `${fa(n)} نوبت` : `؛ ${fa(n)} نوبت`;
 }
 
 function insertApptSorted(col, card, a) {

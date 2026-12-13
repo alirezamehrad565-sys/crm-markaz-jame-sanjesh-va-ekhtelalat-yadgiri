@@ -4,7 +4,7 @@ export const REHACOM_GROUPS = [
     title: 'توجه',
     icon: 'target',
     cls: 'gmk-chip--d2',
-    codes: 'ALTA · VIG2 · AUFM · GEA2 · SUSA · REVE',
+    codes: 'ALTA؛ VIG2؛ AUFM؛ GEA2؛ SUSA؛ REVE',
     desc: 'هوشیاری، توجه پایدار و انتخابی، بازداری پاسخ، تعقیب چندشیء'
   },
   {
@@ -12,7 +12,7 @@ export const REHACOM_GROUPS = [
     title: 'سرعت پردازش',
     icon: 'zap',
     cls: 'gmk-chip--d1',
-    codes: 'Reaction Time · UFOV (موج ۱.۲۷.۱۳۷ — سیناپس‌دوجو)',
+    codes: 'Reaction Time؛ UFOV (موج ۱.۲۷.۱۳۷ — سیناپس‌دوجو)',
     desc: 'سرعت پردازش پایه و زمان واکنش ساده و انتخابی'
   },
   {
@@ -21,7 +21,7 @@ export const REHACOM_GROUPS = [
     icon: 'brain',
     // رنگ یکتا — d1 پیش‌تر با «سرعت پردازش» تصادم داشت؛ در این نقشه d1 تا d8 همه گرفته شده‌اند، پس hue تازه d9
     cls: 'gmk-chip--d9',
-    codes: 'WOME · VERB · WORT · GESI · BILD · MEMO',
+    codes: 'WOME؛ VERB؛ WORT؛ GESI؛ BILD؛ MEMO',
     desc: 'حافظه فعال، کلامی، تجسمی، توپولوژیک و چهره'
   },
   {
@@ -29,7 +29,7 @@ export const REHACOM_GROUPS = [
     title: 'کارکردهای اجرایی',
     icon: 'puzzle',
     cls: 'gmk-chip--d8',
-    codes: 'Planning · Trail Making · Logical Reasoning · Inhibition',
+    codes: 'Planning؛ Trail Making؛ Logical Reasoning؛ Inhibition',
     desc: 'برنامه‌ریزی، حل مسئله، تفکر منطقی و جست‌وجوی دیداری دنباله‌دار'
   },
   {
@@ -37,7 +37,7 @@ export const REHACOM_GROUPS = [
     title: 'دیداری‌ساختنی و فضایی',
     icon: 'layers',
     cls: 'gmk-chip--d5',
-    codes: 'KONS · RO3D · SPOT · VRO1',
+    codes: 'KONS؛ RO3D؛ SPOT؛ VRO1',
     desc: 'ساخت دیداری، عملیات فضایی و چرخش ذهنی'
   },
   {
@@ -53,7 +53,7 @@ export const REHACOM_GROUPS = [
     title: 'عدد و استدلال',
     icon: 'grid',
     cls: 'gmk-chip--d3',
-    codes: 'Numbers · Logic Skills',
+    codes: 'Numbers؛ Logic Skills',
     desc: 'حس عددی، خط اعداد و استدلال منطقی'
   },
   {

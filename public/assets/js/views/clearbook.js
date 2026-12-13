@@ -1070,7 +1070,7 @@ function openPlansManager() {
       return el('div', { class: 'cb-plansmgr__row' },
         el('div', { class: 'cb-plansmgr__main' },
           el('b', {}, p.title),
-          el('span', { class: 'cb-doc__size' }, `${rangeLabel(p.fromDate, p.toDate)} · ${fa(p.evidence?.count ?? 0)} فعالیت${p.tag ? ` · ${p.tag}` : ''}`)
+          el('span', { class: 'cb-doc__size' }, `${rangeLabel(p.fromDate, p.toDate)}؛ ${fa(p.evidence?.count ?? 0)} فعالیت${p.tag ? `؛ ${p.tag}` : ''}`)
         ),
         statusSel,
         el('div', { class: 'cb-plansmgr__ops' },
@@ -1254,7 +1254,7 @@ async function printAlbum(perPage = 2) {
       el('h1', { class: 'cbp-cover__title' }, 'آلبوم فعالیت‌های مرکز'),
       el('p', { class: 'cbp-cover__sub' }, rangeText),
       el('p', { class: 'cbp-cover__stats' },
-        `فازهای برنامه: ${fa(stats.plans)} · رویدادهای ثبت‌شده: ${fa(stats.entries)} · عکس: ${fa(stats.images)} · مستند: ${fa(stats.docs)}`)
+        `فازهای برنامه: ${fa(stats.plans)}؛ رویدادهای ثبت‌شده: ${fa(stats.entries)}؛ عکس: ${fa(stats.images)}؛ مستند: ${fa(stats.docs)}`)
     );
 
     const content = el('div', { class: 'cbp' });
@@ -1288,7 +1288,7 @@ async function printAlbum(perPage = 2) {
         el('div', { class: 'cbp-entry__head' },
           el('b', {}, e.title),
           el('span', { class: 'cbp-entry__date' }, dateLabelOf(e.eventDate)),
-          e.tags.length ? el('span', { class: 'cbp-entry__tags' }, e.tags.join(' · ')) : null
+          e.tags.length ? el('span', { class: 'cbp-entry__tags' }, e.tags.join('؛ ')) : null
         ),
         e.body ? el('p', { class: 'cbp-entry__body' }, e.body) : null
       );

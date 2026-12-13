@@ -77,10 +77,10 @@ describe('موج ۱ (بقیه ۱-۱) — خط سبز پس از جبران کام
 });
 
 describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (یکپارچه با paused_version)', () => {
-  it('compatible=false → پیام قرمز + شماره‌های هندشیک «نسخه نود X · حداقل نسخه مرکز Y»', () => {
+  it('compatible=false → پیام قرمز + شماره‌های هندشیک «نسخه نود X؛ حداقل نسخه مرکز Y»', () => {
     expect(versionIncompatView({ client: '1.25.0', center: '1.26.2', compatible: false })).toEqual({
       message: 'نسخه ناسازگار — اول مرکز را ارتقا دهید',
-      detail: 'نسخه نود 1.25.0 · حداقل نسخه مرکز 1.26.2'
+      detail: 'نسخه نود 1.25.0؛ حداقل نسخه مرکز 1.26.2'
     });
     expect(versionIncompatView({ compatible: false })).toEqual({
       message: 'نسخه ناسازگار — اول مرکز را ارتقا دهید',
@@ -98,10 +98,10 @@ describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (�
 
   it('خط شماره‌های نسخه برای ردیف paused_version هم «حداقل نسخه مرکز» را می‌دهد؛ بی‌عدد = null', () => {
     expect(versionNumbersView({ client: '1.26.0', center: '1.26.2', compatible: true })).toBe(
-      'نسخه نود 1.26.0 · حداقل نسخه مرکز 1.26.2'
+      'نسخه نود 1.26.0؛ حداقل نسخه مرکز 1.26.2'
     );
-    expect(versionNumbersView({ client: '1.26.0' })).toBe('نسخه نود 1.26.0 · حداقل نسخه مرکز —');
-    expect(versionNumbersView({ center: '1.26.2' })).toBe('نسخه نود — · حداقل نسخه مرکز 1.26.2');
+    expect(versionNumbersView({ client: '1.26.0' })).toBe('نسخه نود 1.26.0؛ حداقل نسخه مرکز —');
+    expect(versionNumbersView({ center: '1.26.2' })).toBe('نسخه نود —؛ حداقل نسخه مرکز 1.26.2');
     expect(versionNumbersView({})).toBeNull();
     expect(versionNumbersView({ compatible: false })).toBeNull();
     expect(versionNumbersView(null)).toBeNull();
@@ -122,7 +122,7 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
   it('ok=false → زرد «ناهم‌خوانی در K دامنه — بررسی لازم» با رقم فارسی', () => {
     const fresh = { at: '2026-11-13T09:59:00Z', ok: false, differences: 2, detail: [{ domain: 'library', center: 40, local: 39 }] };
     expect(reconciliationView(fresh, NOW)).toEqual({ tone: 'warn', message: 'آشتی‌ساز: ناهم‌خوانی در ۲ دامنه — بررسی لازم' });
-    expect(reconciliationDetailView(fresh.detail)).toBe('library — مرکز ۴۰ · این دستگاه ۳۹');
+    expect(reconciliationDetailView(fresh.detail)).toBe('library — مرکز ۴۰؛ این دستگاه ۳۹');
     const five = { at: '2026-11-13T09:59:00Z', ok: false, differences: 5, detail: [] };
     expect(reconciliationView(five, NOW)?.message).toBe('آشتی‌ساز: ناهم‌خوانی در ۵ دامنه — بررسی لازم');
   });
@@ -143,7 +143,7 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
     expect(reconciliationView({ at: '2026-11-13T09:59:00Z', ok: true, differences: 3 }, NOW)).toBeNull();
     expect(reconciliationView({ at: '2026-11-13T09:59:00Z', ok: false }, NOW)).toMatchObject({ tone: 'warn', message: 'آشتی‌ساز: ناهم‌خوانی در دامنه‌ها — بررسی لازم' });
     expect(reconciliationDetailView(undefined)).toBeNull();
-    expect(reconciliationDetailView([{ domain: 'packages' }])).toBe('packages — مرکز — · این دستگاه —');
+    expect(reconciliationDetailView([{ domain: 'packages' }])).toBe('packages — مرکز —؛ این دستگاه —');
   });
 });
 

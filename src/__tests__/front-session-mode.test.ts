@@ -84,7 +84,7 @@ describe('حالت جلسه درمانگر — ماشین حالت چهاروض�
 
   test('سرنواختار دو گام با ارقام فارسی', () => {
     expect(src).toContain('جلسه درمانی — گام ۱ از ۲');
-    expect(src).toContain('جلسه درمانی — گام ۲ از ۲ · دانش‌آموز: ');
+    expect(src).toContain('جلسه درمانی — گام ۲ از ۲؛ دانش‌آموز: ');
     expect(src).toContain('تغییر دانش‌آموز');
   });
 
@@ -320,7 +320,7 @@ describe('حالت جلسه درمانگر — خط نتیجه arcade در خل�
   test('پایان موفق با ssrt معتبر: عنوان کارت + زمان ایست + نرخ ایست + ستاره‌ها، همگی با ارقام فارسی', () => {
     expect(typeof arcadeResultLineOf).toBe('function');
     const line = lineOf('ترمز', completedRow());
-    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه؛ نرخ ایست ۷۳ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
     expect(src).toContain('function arcadeResultLineOf(title, r)');
@@ -331,7 +331,7 @@ describe('حالت جلسه درمانگر — خط نتیجه arcade در خل�
 
   test('پایان موفق با ssrt نامعتبر (ssrt_valid=۰): قطعه زمان ایست حذف می‌شود', () => {
     const line = lineOf('ترمز', completedRow({ ssrt_valid: 0, ssrt_ms: null }));
-    expect(line).toBe('ترمز — نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('ترمز — نرخ ایست ۷۳ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toContain('زمان ایست');
     expect(arcadeLinesSrc).toContain('m.ssrt_valid === 1');
   });
@@ -361,14 +361,14 @@ describe('حالت جلسه درمانگر — خط نتیجه عددخانه د
 
   test('پایان موفق عددخانه: کاشی + حرکت + ستاره‌ها با ارقام فارسی و بدون رقم لاتین', () => {
     const line = lineOf('عددخانه', adadRow({ best_tile: 64, moves_count: 312, stars: 2, passed: 1 }));
-    expect(line).toBe('عددخانه — کاشی ۶۴ · ۳۱۲ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('عددخانه — کاشی ۶۴؛ ۳۱۲ حرکت؛ ستاره‌ها ۲ از ۳');
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
   });
 
   test('عددخانه بدون moves_count: قطعه حرکت حذف می‌شود و ستاره‌ها حتی صفر نشان داده می‌شود', () => {
     const line = lineOf('عددخانه', adadRow({ best_tile: 64, stars: 0, passed: 1 }));
-    expect(line).toBe('عددخانه — کاشی ۶۴ · ستاره‌ها ۰ از ۳');
+    expect(line).toBe('عددخانه — کاشی ۶۴؛ ستاره‌ها ۰ از ۳');
     expect(line).not.toContain('حرکت');
   });
 
@@ -390,7 +390,7 @@ describe('حالت جلسه درمانگر — خط نتیجه عددخانه د
       ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
       final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
     }));
-    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه؛ نرخ ایست ۷۳ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toContain('کاشی');
   });
 });
@@ -402,20 +402,20 @@ describe('حالت جلسه درمانگر — خط نتیجه برج در خل�
 
   test('پایان موفق برج: سطح + حرکت + ستاره‌ها با ارقام فارسی و بدون رقم لاتین', () => {
     const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 14, perfect_problems: 2, levels_done: 3, stars: 2, passed: 1 }));
-    expect(line).toBe('برج برنامه‌ریزی — ۳ سطح · ۱۴ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('برج برنامه‌ریزی — ۳ سطح؛ ۱۴ حرکت؛ ستاره‌ها ۲ از ۳');
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
   });
 
   test('برج با ستاره صفر: قطعه «ستاره‌ها ۰ از ۳» همیشه برای completed نشان داده می‌شود', () => {
     const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 0, passed: 1 }));
-    expect(line).toBe('برج برنامه‌ریزی — ۶ سطح · ۵۴ حرکت · ستاره‌ها ۰ از ۳');
+    expect(line).toBe('برج برنامه‌ریزی — ۶ سطح؛ ۵۴ حرکت؛ ستاره‌ها ۰ از ۳');
     expect(line).toContain('ستاره‌ها ۰ از ۳');
   });
 
   test('برج بدون levels_done: تخریب نرم — فقط قطعه حرکت و ستاره‌ها', () => {
     const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 14, stars: 2, passed: 1 }));
-    expect(line).toBe('برج برنامه‌ریزی — ۱۴ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('برج برنامه‌ریزی — ۱۴ حرکت؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toContain(' سطح');
   });
 
@@ -445,7 +445,7 @@ describe('حالت جلسه درمانگر — خط نتیجه برج در خل�
       ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
       final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
     }));
-    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه؛ نرخ ایست ۷۳ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toContain('سطح');
     expect(line).not.toContain('کاشی');
   });
@@ -463,7 +463,7 @@ describe('حالت جلسه درمانگر — خط نتیجه هفت بازی �
     const line = lineOf('چراغ واکنش', gameRow({
       srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1
     }));
-    expect(line).toBe('چراغ واکنش — میانه زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('چراغ واکنش — میانه زمان واکنش (RT) ۸۷۶ میلی‌ثانیه؛ خطای حذف (اومیشن) ۴ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
     expect(lineOf('چراغ واکنش', abandonedGameRow({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }))).toBe('چراغ واکنش — ناتمام؛ در این جلسه فقط اجرا شد');
@@ -471,7 +471,7 @@ describe('حالت جلسه درمانگر — خط نتیجه هفت بازی �
 
   test('جفت‌یاب چهره‌ها: جفت + برگشت کارت با ارقام فارسی و بدون قطعه ستاره', () => {
     const line = lineOf('جفت‌یاب چهره‌ها', gameRow({ mm_flips: 23, mm_pairs: 8, mm_phase: 3, passed: 1 }));
-    expect(line).toBe('جفت‌یاب چهره‌ها — ۸ جفت · ۲۳ برگشت کارت');
+    expect(line).toBe('جفت‌یاب چهره‌ها — ۸ جفت؛ ۲۳ برگشت کارت');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
@@ -479,16 +479,16 @@ describe('حالت جلسه درمانگر — خط نتیجه هفت بازی �
 
   test('دنبال‌رو: همراهی هدف + ستاره‌ها با ارقام فارسی', () => {
     const line = lineOf('دنبال‌رو', gameRow({ pr_on_target_mean: 63, pr_on_target_round1: 58, pr_on_target_round2: 68, stars: 3, passed: 1 }));
-    expect(line).toBe('دنبال‌رو — همراهی هدف ۶۳ درصد · ستاره‌ها ۳ از ۳');
+    expect(line).toBe('دنبال‌رو — همراهی هدف ۶۳ درصد؛ ستاره‌ها ۳ از ۳');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
   test('حافظه مکان (ن‌پشت فضایی سابق): دوپشتی و یک‌پشتی + دقت با ارقام فارسی و بدون قطعه ستاره', () => {
     const two = lineOf('حافظه مکان', gameRow({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(two).toBe('حافظه مکان — دوپشتی (ان‌بک) · دقت ۸۵ درصد');
+    expect(two).toBe('حافظه مکان — دوپشتی (ان‌بک)؛ دقت ۸۵ درصد');
     const one = lineOf('حافظه مکان', gameRow({ nb_n_level: 1, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(one).toBe('حافظه مکان — یک‌پشتی (ان‌بک) · دقت ۸۵ درصد');
+    expect(one).toBe('حافظه مکان — یک‌پشتی (ان‌بک)؛ دقت ۸۵ درصد');
     expect(two).not.toContain('ستاره');
     expect(two).not.toMatch(/[0-9]/);
     expect(two).toMatch(/[۰-۹]/);
@@ -496,7 +496,7 @@ describe('حالت جلسه درمانگر — خط نتیجه هفت بازی �
 
   test('تنگرام: سطح + قطعه جاافتاده با ارقام فارسی و بدون قطعه ستاره', () => {
     const line = lineOf('تنگرام', gameRow({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12, passed: 1 }));
-    expect(line).toBe('تنگرام — ۴ سطح · ۱۲ قطعه جاافتاده');
+    expect(line).toBe('تنگرام — ۴ سطح؛ ۱۲ قطعه جاافتاده');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
@@ -504,14 +504,14 @@ describe('حالت جلسه درمانگر — خط نتیجه هفت بازی �
 
   test('مسیر پیوند: گام + لمس نادرست + ستاره‌ها با ارقام فارسی', () => {
     const line = lineOf('مسیر پیوند', gameRow({ tr_wrong_taps: 2, tr_long_pauses: 0, tr_steps_total: 20, stars: 2, passed: 1 }));
-    expect(line).toBe('مسیر پیوند — ۲۰ گام · ۲ لمس نادرست · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('مسیر پیوند — ۲۰ گام؛ ۲ لمس نادرست؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
 
   test('نگهبان توجه: مهار + حذف + ستاره‌ها با ارقام فارسی', () => {
     const line = lineOf('نگهبان توجه', gameRow({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 }));
-    expect(line).toBe('نگهبان توجه — نرخ مهار پاسخ نادرست ۷۸ درصد · خطای حذف (اومیشن) ۶ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('نگهبان توجه — نرخ مهار پاسخ نادرست ۷۸ درصد؛ خطای حذف (اومیشن) ۶ درصد؛ ستاره‌ها ۲ از ۳');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
@@ -560,7 +560,7 @@ describe('حالت جلسه درمانگر — موج بسته کوتاه مرح
     expect(src).toContain("act.type !== 'pkg'");
     expect(src).toContain("age <= 6 ? '4-6' : '7-12'");
     expect(src).toContain("'خودکار'");
-    expect(src).toContain('`پله ${fa(st.index)} · ${st.title_fa}`');
+    expect(src).toContain('`پله ${fa(st.index)}؛ ${st.title_fa}`');
     expect(src).toContain('gmk-sess__stage--on');
     expect(src).toContain("'aria-pressed'");
     expect(src).toContain('gmk-sess__pickedwrap');

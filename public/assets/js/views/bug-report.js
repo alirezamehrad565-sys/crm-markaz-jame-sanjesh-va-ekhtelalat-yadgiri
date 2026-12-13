@@ -121,7 +121,7 @@ function reportRow(rec) {
     el(
       'p',
       { class: 'field__hint', style: { margin: 0 } },
-      [rec.staff_name, formatJalaliNumeric((rec.created_at ?? '').slice(0, 10))].filter(Boolean).map((t, i) => (i ? ` · ${t}` : t))
+      [rec.staff_name, formatJalaliNumeric((rec.created_at ?? '').slice(0, 10))].filter(Boolean).map((t, i) => (i ? `؛ ${t}` : t))
     ),
     rec.status === 'open' && rec.forward_error && !replied
       ? el('p', { class: 'field__hint', style: { margin: 0, color: 'var(--error)' } }, `خطای ارسال — تلاش دوره بعد: ${rec.forward_error}`)

@@ -122,7 +122,7 @@ function doseSummary(dose) {
   if (dose.days_per_week) parts.push(`${fa(dose.days_per_week)} روز/هفته`);
   if (dose.minutes) parts.push(`${fa(dose.minutes)} دقیقه`);
   if (dose.max_missions_per_day) parts.push(`سقف ${fa(dose.max_missions_per_day)}/روز`);
-  return parts.join(' · ');
+  return parts.join('؛ ');
 }
 
 export async function missionsModal(rx, { childName = '', onChanged } = {}) {
@@ -154,7 +154,7 @@ export async function missionsModal(rx, { childName = '', onChanged } = {}) {
 function renderMissionsBody(rx, missions, { childName, onChanged }) {
   const head = el('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' } },
     childName ? el('b', {}, childName) : null,
-    el('span', { class: 'badge badge--neutral' }, `${rx.packageId} · نسخه ${fa(rx.packageVersion)}`),
+    el('span', { class: 'badge badge--neutral' }, `${rx.packageId}؛ نسخه ${fa(rx.packageVersion)}`),
     rx.goalId ? el('span', { class: 'cell-sub' }, `هدف: ${rx.goalTitleFa ?? rx.goalId}`) : null,
     el('span', { class: 'cell-sub' }, doseSummary(rx.doseOverride)),
     el('span', { style: { flex: '1' } }),
@@ -711,7 +711,7 @@ function rawAppendixOf(arcadeRows) {
         const cells = Object.entries(metrics).map(([k, v]) =>
           el('span', { dir: 'ltr', style: { display: 'inline-block', fontFamily: 'monospace', fontSize: '12px', background: 'var(--surface-2)', borderRadius: '6px', padding: '1px 6px', margin: '2px' } }, `${k}: ${String(v)}`));
         return el('div', {},
-          el('span', { class: 'cell-sub' }, `${formatJalaliDateTime(r.created_at)} · ${r.end_state === 'completed' ? 'کامل' : 'ناتمام'}`),
+          el('span', { class: 'cell-sub' }, `${formatJalaliDateTime(r.created_at)}؛ ${r.end_state === 'completed' ? 'کامل' : 'ناتمام'}`),
           el('div', {}, ...(cells.length ? cells : [el('span', { class: 'cell-sub' }, 'بی‌سنجه')])));
       }));
     items.push(el('details', { style: { margin: '6px 0' } },
@@ -883,7 +883,7 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
       { label: 'پله کالیبراسیون', render: (s) => {
           const cal = s.computed?.summary?.calibration;
           if (!cal || typeof cal.title_fa !== 'string' || cal.title_fa === '') return '—';
-          const idx = typeof cal.stage_index === 'number' ? ` · پله ${fa(cal.stage_index)}` : '';
+          const idx = typeof cal.stage_index === 'number' ? `؛ پله ${fa(cal.stage_index)}` : '';
           return el('span', { title: 'پله ثابتِ سنجش زنجیره سه‌نشستی — نشست سوم ارزیابی روی همین پله هم‌تراز می‌شود' }, `${cal.title_fa}${idx}`);
         } }
     ],
@@ -927,6 +927,6 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
     renderArcadeSection(arcadeRows),
     reviewSectionOf(report),
     rawAppendixOf(arcadeRows),
-    el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسه کودک ${fa(childId.slice(0, 8))}`)
+    el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)}؛ شناسه کودک ${fa(childId.slice(0, 8))}`)
   );
 }

@@ -825,7 +825,7 @@ function wechslerConnections({ formulation, gates }) {
     const bits = [];
     if (link.iqValue != null) bits.push(`${link.iqBasis === 'GAI' ? 'GAI' : 'FSIQ'} = ${fa(link.iqValue)}`);
     if ((link.indicesFa ?? []).length) bits.push(link.indicesFa.join(' — '));
-    if (bits.length) lines.push(`صورت‌بندی پرونده روی نیم‌رخ وکسلر سوار است: ${bits.join(' · ')}`);
+    if (bits.length) lines.push(`صورت‌بندی پرونده روی نیم‌رخ وکسلر سوار است: ${bits.join('؛ ')}`);
   }
 
   const WEAK_KEYWORDS = {
@@ -985,7 +985,7 @@ function hypothesisLogSection(events) {
         ...cur.map((h, i) => {
           const m = mv[h.targetKey] ?? 'same';
           const marker = m === 'same' ? '' : ` ${HYP_LOG_META.movement[m] ?? ''}`;
-          const ruling = h.needsExclusionRuling ? ` · ${HYP_LOG_META.rulingTag}` : '';
+          const ruling = h.needsExclusionRuling ? `؛ ${HYP_LOG_META.rulingTag}` : '';
           return el('span', { class: `badge ${HYP_LOG_META.movementCls[m] ?? 'badge--neutral'}`, title: h.targetTitle },
             `${fa(i + 1)}. ${h.targetTitle} — امتیاز ${fa(h.score)}${marker}${ruling}`);
         })));
@@ -1449,7 +1449,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
         el('b', {}, s.metric),
         s.unit ? el('span', { class: 'badge badge--neutral' }, `واحد: ${s.unit}`) : null,
         el('span', { class: 'cell-sub' },
-          `آخرین: ${s.latestValue != null ? fa(Math.round(s.latestValue * 100) / 100) : '—'} · ${fa(s.count)} پراپ`)),
+          `آخرین: ${s.latestValue != null ? fa(Math.round(s.latestValue * 100) / 100) : '—'}؛ ${fa(s.count)} پراپ`)),
       lineChart({ points: pts, yMin: 0, yMax: yHi, threshold: { value: th, label: `خط ملاک ${fa(th)}٪` }, goalLine }),
       monitorRow,
       el('p', { class: 'cell-sub path-probes__verdicttext' }, s.verdict.text));
@@ -1831,7 +1831,7 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
   const decisionLine = p.decision
     ? el('div', { class: 'clx-decision' },
         el('span', { class: 'badge badge--accent' }, `تصمیم: ${DECISION_LABEL[p.decision.action] ?? p.decision.action}`),
-        el('span', { class: 'cell-sub' }, `${p.decision.byName} · ${formatJalaliDateTime(p.decision.at)}`),
+        el('span', { class: 'cell-sub' }, `${p.decision.byName}؛ ${formatJalaliDateTime(p.decision.at)}`),
         p.decision.note ? el('div', { class: 'clx-decision__note' }, `«${p.decision.note}»`) : null
       )
     : null;
@@ -1861,8 +1861,8 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
 
   const liveBasis = (insights?.basis ?? []).find((b) => b.targetKey === p.targetKey) ?? null;
   const chainBasis = p.goalBasis?.rules?.length
-    ? p.goalBasis.rules.map((r) => r.ifFa).join(' · ')
-    : (liveBasis?.rules?.length ? liveBasis.rules.map((r) => r.ifFa).join(' · ') : null);
+    ? p.goalBasis.rules.map((r) => r.ifFa).join('؛ ')
+    : (liveBasis?.rules?.length ? liveBasis.rules.map((r) => r.ifFa).join('؛ ') : null);
   const chainCriterion = (p.sessions ?? []).find((s) => s.criterion)?.criterion ?? null;
   const chainBlock = (chainBasis || p.goal || chainCriterion)
     ? el('div', { class: 'clx-chain' },
@@ -2084,7 +2084,7 @@ function clxGlanceOf(c) {
     behavioral: () => {
       const n = clxCountCompleted(c, checklistAllKeys);
       const countLine = n === 0 ? SM.behavioral.glanceZero : SM.behavioral.glanceSome.replace('{n}', fa(n));
-      const susLine = gates?.suspicion?.decided ? ` · ${SM.behavioral.glanceSuspicion.decided}` : '';
+      const susLine = gates?.suspicion?.decided ? `؛ ${SM.behavioral.glanceSuspicion.decided}` : '';
       return `${countLine}${susLine}`;
     },
     wechsler: () => {
@@ -2097,7 +2097,7 @@ function clxGlanceOf(c) {
       else if (!wSummary.engine) line = W.glanceManual;
       else line = W.glanceEmpty;
       const date = wSummary.event?.date ? formatJalaliDateTime(wSummary.event.date) : null;
-      if (date && line !== W.glanceEmpty) line = `${line} · ${W.glanceDate.replace('{date}', date)}`;
+      if (date && line !== W.glanceEmpty) line = `${line}؛ ${W.glanceDate.replace('{date}', date)}`;
       return line;
     },
     skills: () => {

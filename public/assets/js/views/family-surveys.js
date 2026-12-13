@@ -98,7 +98,7 @@ async function renderBoard(zone) {
 
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-4)' } },
     kpi('رضایت از مرکز', cur.center_avg,
-      `${fa(cur.filled)} پاسخ · ${deltaLine(cur, ins.previous, 'center_avg', { suffix: ' واحد' })}`,
+      `${fa(cur.filled)} پاسخ؛ ${deltaLine(cur, ins.previous, 'center_avg', { suffix: ' واحد' })}`,
       satTone(cur.center_avg), (x) => `${fa(Math.round(x))}٪`),
     kpi('رضایت از درمانگر', cur.therapist_avg,
       `${deltaLine(cur, ins.previous, 'therapist_avg', { suffix: ' واحد' })}`,
@@ -108,14 +108,14 @@ async function renderBoard(zone) {
       satTone(cur.progress_avg), (x) => `${fa(Math.round(x))}٪`),
     kpi('شاخص توصیه (NPS)', cur.nps_index,
       cur.nps_avg !== null
-        ? `میانگین توصیه ${fa(cur.nps_avg)} از ۱۰ · ${deltaLine(cur, ins.previous, 'nps_index')}`
+        ? `میانگین توصیه ${fa(cur.nps_avg)} از ۱۰؛ ${deltaLine(cur, ins.previous, 'nps_index')}`
         : 'پاسخی برای توصیه ثبت نشده',
       npsTone(cur.nps_index), (x) => fa(Math.round(x))),
     kpi('نرخ پاسخ خانواده‌ها', cur.response_rate === null ? null : Math.round(cur.response_rate * 100),
-      `${fa(cur.filled)} پاسخ از ${fa(cur.sent)} ارسالی · هدف ≥ ${pct(40)}`,
+      `${fa(cur.filled)} پاسخ از ${fa(cur.sent)} ارسالی؛ هدف ≥ ${pct(40)}`,
       respTone(cur.response_rate, cur.sent), (x) => `${fa(x)}٪`),
     kpi('نظرسنجی‌های در جریان', ins.pending_open + ins.pending_expired,
-      `${fa(ins.pending_open)} در انتظار · ${fa(ins.pending_expired)} مهلت‌گذشته`,
+      `${fa(ins.pending_open)} در انتظار؛ ${fa(ins.pending_expired)} مهلت‌گذشته`,
       ins.pending_expired > 0 ? 'warning' : 'neutral', (x) => fa(x))
   );
 
@@ -143,7 +143,7 @@ async function renderBoard(zone) {
       label,
       value: Math.round(v),
       tone: satTone(v) === 'success' ? 'success' : satTone(v) === 'error' ? 'error' : 'warning',
-      hint: `${fa(stat.sent)} ارسالی · ${fa(stat.filled)} پاسخ`
+      hint: `${fa(stat.sent)} ارسالی؛ ${fa(stat.filled)} پاسخ`
     };
   };
   const kindItems = [
@@ -196,7 +196,7 @@ async function renderBoard(zone) {
     dayChip(30, '۳۰ روز'),
     dayChip(90, '۹۰ روز'),
     el('span', { class: 'cell-sub', style: { marginInlineStart: 'auto' } },
-      `${formatJalaliShort(ins.window.from_ymd)} تا ${formatJalaliShort(ins.window.to_ymd)} · مقایسه با دوره قبلی`)
+      `${formatJalaliShort(ins.window.from_ymd)} تا ${formatJalaliShort(ins.window.to_ymd)}؛ مقایسه با دوره قبلی`)
   );
 
   const alertBand = alerts.length
@@ -284,7 +284,7 @@ async function renderVoice(zone) {
         el('span', { class: `badge ${kind.badge}` }, kind.label),
         el('span', { class: 'cell-sub', style: { marginInlineStart: 'auto' } },
           [n.student_name, n.staff_name ? `درمانگر: ${n.staff_name}` : '', formatJalaliDateTime(n.created_at)]
-            .filter(Boolean).join(' · '))
+            .filter(Boolean).join('؛ '))
       ),
       el('div', { style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-3)', whiteSpace: 'pre-wrap' } }, `«${n.note}»`)
     );
@@ -367,7 +367,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
         el('span', { class: 'badge badge--accent' }, `ارسال‌شده: ${fa(all.length)}`),
         el('span', { class: 'badge badge--warning' }, `در انتظار: ${fa(pendingN)}`),
         el('span', { class: 'badge badge--success' }, `پاسخ‌گرفته: ${fa(filled.length)}`),
-        el('span', { class: 'badge badge--neutral' }, `پایان دوره: ${fa(dischargeN)} · حین درمان: ${fa(progressN)}`),
+        el('span', { class: 'badge badge--neutral' }, `پایان دوره: ${fa(dischargeN)}؛ حین درمان: ${fa(progressN)}`),
         centerAvg !== null ? el('span', { class: 'badge badge--info' }, `میانگین مرکز: ${fa(centerAvg)}٪`) : null,
         therapistAvg !== null ? el('span', { class: 'badge badge--info' }, `میانگین درمانگر: ${fa(therapistAvg)}٪`) : null,
         progressAvg !== null ? el('span', { class: 'badge badge--info' }, `پیشرفت از نگاه خانواده: ${fa(progressAvg)}٪`) : null,
@@ -418,7 +418,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
       ),
       el('div', { class: 'cell-sub' },
         [s.typeTitle, s.therapistName ? `درمانگر مورد ارزیابی: ${s.therapistName}` : '', `ساخت: ${formatJalaliDateTime(s.createdAt)}`]
-          .filter(Boolean).join(' · ')
+          .filter(Boolean).join('؛ ')
       ),
       scoreBadges,
       note,
@@ -477,7 +477,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
               ...rows.map(([k, v]) => el('span', { class: 'badge badge--neutral' }, `${k}: ${v}`)))
           : el('div', { class: 'cell-sub' }, 'امتیاز زیرمقیاسی ثبت نشده است.'),
         el('div', { class: 'cell-sub' },
-          [`فرم: ${s.typeTitle || KIND_META[s.kind]?.label || 'نامشخص'}`, `پاسخ: ${formatJalaliDateTime(s.sentAt ?? s.createdAt)}`].join(' · ')),
+          [`فرم: ${s.typeTitle || KIND_META[s.kind]?.label || 'نامشخص'}`, `پاسخ: ${formatJalaliDateTime(s.sentAt ?? s.createdAt)}`].join('؛ ')),
         s.note
           ? el('div', { style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-3)', whiteSpace: 'pre-wrap' } }, `«${s.note}»`)
           : el('div', { class: 'cell-sub' }, 'متن پیشنهادی ثبت نشده — پاسخ بی‌نام در شاخص‌های مرکز تجمیع شده است.')

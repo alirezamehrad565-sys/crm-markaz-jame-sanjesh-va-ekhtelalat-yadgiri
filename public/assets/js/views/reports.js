@@ -162,8 +162,8 @@ function buildPeriodicBody(r) {
     kpi('نرخ لغو', r.appointments.total > 0 ? pct(r.appointments.cancellationRate) : '—', `${fa(r.appointments.cancelled)} نوبت لغوشده`, r.appointments.cancellationRate >= KPI_ALERT_RATE ? 'error' : 'neutral'),
     kpi('نرخ غیبت دانش‌آموز', ratePct(r.attendance.absenceRate, r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent), `${fa(r.attendance.absent)} غیبت از ${fa(r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent)} جلسه`, (r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent) === 0 ? 'neutral' : r.attendance.absenceRate >= KPI_ALERT_RATE ? 'error' : 'success', null, '#/working-day'),
     kpi('میانگین انتظار تا نوبت', r.waitSchedule.avgDays, r.waitSchedule.scheduled > 0 ? `${fa(r.waitSchedule.scheduled)} نوبت‌دهی از لیست انتظار` : 'نوبت‌دهی از لیست انتظار در این بازه ثبت نشده', 'primary', (v) => `${fa1(v)} روز`, '#/waitlist'),
-    kpi('میانگین جلسات هر دانش‌آموز', r.perStudent.avgSessions, r.perStudent.students > 0 ? `${fa(r.perStudent.sessions)} جلسه · ${fa(r.perStudent.students)} دانش‌آموز` : 'جلسه‌ای در این بازه ثبت نشده', 'accent', (v) => fa1(v)),
-    kpi('نمره تولید محتوای تیم', r.practical.score, `تولید ${fa(r.practical.exercises)} کارت · ${fa(r.practical.templates)} قالب · ${fa(r.practical.forms)} فرم`, 'success', null, '#/exercises'),
+    kpi('میانگین جلسات هر دانش‌آموز', r.perStudent.avgSessions, r.perStudent.students > 0 ? `${fa(r.perStudent.sessions)} جلسه؛ ${fa(r.perStudent.students)} دانش‌آموز` : 'جلسه‌ای در این بازه ثبت نشده', 'accent', (v) => fa1(v)),
+    kpi('نمره تولید محتوای تیم', r.practical.score, `تولید ${fa(r.practical.exercises)} کارت؛ ${fa(r.practical.templates)} قالب؛ ${fa(r.practical.forms)} فرم`, 'success', null, '#/exercises'),
     kpi('دانش‌آموزان جدید', r.newStudents, 'ثبت‌نام در این بازه', 'primary', null, '#/students'),
     kpi('حضور همکاران', ratePct(r.staffAttendance.attendanceRate, r.staffAttendance.present ?? 0), `${fa(r.staffAttendance.absent + r.staffAttendance.leave + r.staffAttendance.sick)} روز عدم حضور`, 'neutral', null, '#/staff')
   );
@@ -224,7 +224,7 @@ function buildPeriodicBody(r) {
           items: r.perStaff.map((s) => ({
             label: s.staffName,
             value: s.sessions,
-            hint: `${fa(s.hours)} ساعت · ${fa(s.cancelled)} لغوشده`,
+            hint: `${fa(s.hours)} ساعت؛ ${fa(s.cancelled)} لغوشده`,
             tone: 'accent'
           })),
           valueFormatter: (v) => fa(v)
@@ -272,7 +272,7 @@ function buildPeriodicBody(r) {
         title: 'برچسب‌های پرتکرار',
         hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور بایگانی: کدام موضوعها تکرار می‌شوند تا تصمیم محتوای دانش‌افزایی گرفته شود.'),
         bodyStyle: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' },
-        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهده دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
+        body: r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهده دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name}؛ ${fa(t.count)}`))
       })
     : null;
 
@@ -391,9 +391,9 @@ function buildAdvancedBody(adv, pct, days) {
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-5)' } },
     kpi('پوشش گزارش پرونده', pct(adv.assessments.coverageRate), `${fa(adv.assessments.withAny)} از ${fa(adv.assessments.activeStudents)} پرونده فعال`, 'primary'),
     kpi('پوشش گزارش جلسه', pct(adv.sessionNotes.coverageRate), `${fa(adv.sessionNotes.withNote)} از ${fa(adv.sessionNotes.sessions)} جلسه`, 'accent'),
-    kpi('نرخ تبدیل لیست انتظار', pct(adv.waitlist.conversionRate), `${fa(adv.waitlist.admitted)} پذیرش · ${fa(adv.waitlist.open)} در صف`, 'neutral'),
+    kpi('نرخ تبدیل لیست انتظار', pct(adv.waitlist.conversionRate), `${fa(adv.waitlist.admitted)} پذیرش؛ ${fa(adv.waitlist.open)} در صف`, 'neutral'),
     kpi('میانگین انتظار تا پذیرش', days(adv.waitlist.avgWaitDays), `${fa(adv.waitlist.total)} متقاضی کل`, 'primary'),
-    kpi('پیگیری‌های معوق', fa(adv.followups.overdue), `${fa(adv.followups.open)} باز · تکمیل ${pct(adv.followups.completionRate)}`, adv.followups.overdue > 0 ? 'error' : 'success'),
+    kpi('پیگیری‌های معوق', fa(adv.followups.overdue), `${fa(adv.followups.open)} باز؛ تکمیل ${pct(adv.followups.completionRate)}`, adv.followups.overdue > 0 ? 'error' : 'success'),
     kpi('مصوبات کمیسیون', pct(adv.committee.approvalRate), `${fa(adv.committee.heldMeetings)} جلسه برگزارشده`, 'accent')
   );
 
@@ -672,7 +672,7 @@ function buildAttendanceBody(model) {
     }),
     el('div', { class: 'wgrid__hint', style: { marginTop: 'var(--sp-3)' } },
       icon('info', 14),
-      'راهنما: ✓ حاضر · ت تأخیر · غ غایب · م مرخصی · ب بیماری · — ثبت‌نشده. خروجی CSV همه روزهای بازه را دارد؛ روزهای غیرِکاریِ هر همکار خالی می‌ماند.'),
+      'راهنما: ✓ حاضر؛ ت تأخیر؛ غ غایب؛ م مرخصی؛ ب بیماری؛ — ثبت‌نشده. خروجی CSV همه روزهای بازه را دارد؛ روزهای غیرِکاریِ هر همکار خالی می‌ماند.'),
     el('div', { class: 'print-footer', style: { marginTop: 'var(--sp-5)', color: 'var(--text-3)', fontSize: 'var(--fs-xs)' } },
       `تاریخ تهیه: ${formatJalaliNumeric(tehranTodayYmd())} — سامانه مرکز جامع`)
   );
@@ -699,7 +699,7 @@ function exportAttendanceCsv(model) {
     })
   ]));
   lines.push('');
-  lines.push(csvRow(['# راهنما: ✓ حاضر · ت تأخیر · غ غایب · م مرخصی · ب بیماری · — ثبت‌نشده · سلول خالی = روزِ غیرِکاریِ آن همکار']));
+  lines.push(csvRow(['# راهنما: ✓ حاضر؛ ت تأخیر؛ غ غایب؛ م مرخصی؛ ب بیماری؛ — ثبت‌نشده؛ سلول خالی = روزِ غیرِکاریِ آن همکار']));
 
   downloadCsv(`staff-attendance-${model.from}_${model.to}`, lines);
   toast('فایل CSV دانلود شد', 'success');

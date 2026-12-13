@@ -205,7 +205,7 @@ function historyCard(stats, retry) {
         hist.map((h) => String(h.label ?? '—').split(' ')[0]),
         { colAttrs: (v, i) => ({ role: 'img', 'aria-label': `${hist[i].label} — ${fa(v)} امتیاز`, title: `${hist[i].label} — ${fa(v)} امتیاز` }) }
       ),
-      el('div', { class: 'cell-sub', style: { paddingTop: 'var(--sp-2)' } }, 'وزن امتیاز: جلسه ۲ · تمرین ۳ · رویداد ۱ · پیگیری ۱ — امتیاز ماهِ جاری تا امروز است.')
+      el('div', { class: 'cell-sub', style: { paddingTop: 'var(--sp-2)' } }, 'وزن امتیاز: جلسه ۲؛ تمرین ۳؛ رویداد ۱؛ پیگیری ۱ — امتیاز ماهِ جاری تا امروز است.')
     ],
     style: { marginBottom: 'var(--sp-4)' }
   });

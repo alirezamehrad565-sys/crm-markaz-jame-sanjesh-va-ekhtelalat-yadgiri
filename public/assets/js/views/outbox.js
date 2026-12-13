@@ -38,7 +38,7 @@ function recordRow(n, actionButton) {
   return el('div', { class: 'ob-row', dataset: { notifId: String(n.id) } },
     el('div', { class: 'ob-row__main' },
       el('div', { class: 'cell-main' }, templateLabel(n.template)),
-      meta.length ? el('div', { class: 'cell-sub' }, meta.join(' · ')) : null,
+      meta.length ? el('div', { class: 'cell-sub' }, meta.join('؛ ')) : null,
       n.lastError
         ? el('div', { class: 'cell-sub', style: { color: 'var(--danger)' } }, `خطا: ${n.lastError}`)
         : null
@@ -131,7 +131,7 @@ export async function renderOutbox(outlet) {
     for (const key of ['drafts', 'ready', 'failed']) {
       sections[key].countBadge.textContent = fa((data[key] ?? []).length);
     }
-    headBadge.textContent = `پیش‌نویس ${fa((data.drafts ?? []).length)} · آماده ${fa((data.ready ?? []).length)} · ناموفق ${fa((data.failed ?? []).length)}`;
+    headBadge.textContent = `پیش‌نویس ${fa((data.drafts ?? []).length)}؛ آماده ${fa((data.ready ?? []).length)}؛ ناموفق ${fa((data.failed ?? []).length)}`;
     syncRetryBtn();
   }
 

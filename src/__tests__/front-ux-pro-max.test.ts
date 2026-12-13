@@ -52,7 +52,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخه سایدبار)', () => {
-    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.4'/);
+    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.5'/);
   });
 
   test('۱.۱۹.۰ — روز کاری: جریان پیوسته (هیچ اکشنی کل نما را re-render نمی‌کند)', () => {
@@ -312,7 +312,7 @@ describe('گیت ۱.۲۵.۱۰ — گزارش‌ها / صندوق اعلان‌ه
     expect(rp).not.toMatch(/marginInlineStart: 'var\(--sp-2\)'.*از/);
     expect(rp).not.toMatch(/fontSize: 'var\(--fs-sm\)' \} \}, 'تا'\)/);
     const css = readFileSync(join(__dirname, '../../public/assets/css/views.css'), 'utf8');
-    expect(css).toMatch(/\.rpt-field \{ display: flex; align-items: center; gap: 7px; min-width: 0; \}/);
+    expect(css).toMatch(/\.rpt-field \{ display: flex; align-items: center; gap: var\(--sp-2\); min-width: 0; \}/); /* گیت ۲۴b */
     expect(css).toMatch(/\.rpt-field \{ flex: 1 1 100%; \}/);
     expect((rp.match(/kpi-grid kpi-grid--rpt/g) ?? []).length).toBe(2);
     expect(css).toMatch(/\.kpi-grid--rpt \{ grid-template-columns: repeat\(auto-fit, minmax\(280px, 1fr\)\); \}/);

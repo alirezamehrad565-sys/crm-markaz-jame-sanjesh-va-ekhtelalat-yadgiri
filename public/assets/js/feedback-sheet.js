@@ -156,7 +156,7 @@ function printFeedbackSheet(sheet) {
 <div class="head">
   <div class="center">${esc(sheet.center)}</div>
   <div class="title">${esc(sheet.title)}</div>
-  <div class="meta">دانش‌آموز: ${esc(sheet.studentName)} · تاریخ: ${esc(sheet.dateLabel)}</div>
+  <div class="meta">دانش‌آموز: ${esc(sheet.studentName)}؛ تاریخ: ${esc(sheet.dateLabel)}</div>
 </div>
 <p class="intro">${esc(sheet.intro)}</p>
 ${sheet.sections.map((s) => `<h2>${esc(s.title)}</h2><ul>${s.items.map((it) => `<li>${esc(it.text)}</li>`).join('')}</ul>`).join('')}
@@ -200,7 +200,7 @@ export function openFeedbackSheetModal({ student, formulation, plan, todayLabel 
     el('div', { style: { textAlign: 'center', borderBottom: '2px solid var(--ink)', paddingBottom: '10px', marginBottom: '10px' } },
       el('div', { style: { fontWeight: 700, fontSize: 'var(--fs-md)' } }, sheet.center),
       el('div', { style: { fontSize: 'var(--fs-sm)', color: 'var(--ink-2)' } }, sheet.title),
-      el('div', { class: 'cell-sub', style: { marginTop: '4px' } }, `دانش‌آموز: ${sheet.studentName} · تاریخ: ${sheet.dateLabel}`)),
+      el('div', { class: 'cell-sub', style: { marginTop: '4px' } }, `دانش‌آموز: ${sheet.studentName}؛ تاریخ: ${sheet.dateLabel}`)),
     el('div', { class: 'cell-sub', style: { marginBottom: '10px' } }, sheet.intro),
     ...sheet.sections.map(section));
 

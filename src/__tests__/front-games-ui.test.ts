@@ -71,7 +71,7 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
        پایه دسکتاپ ۴۴px می‌ماند؛ در ≤۶۴۰px nowrap حذف (wrap طبیعی) و ردیف کنش هر سه کارت + معرفی باشگاه جمع‌وجور می‌شود —
        مین‌ارتفاع ۴۰px، پدینگ افقی sp-2، قلم fs-xs، گپ sp-1/6px و سه دکمه flex 1 1 auto با متن nowrap در دو ردیف مرتب؛
        استدلال عددی ۳۶۰px کنار قاعده در views.css — پین بازنویسی شد اما شمارش خالص پین تازه نساخت */
-    expect(gmkBlock).toMatch(/^(?![\s\S]*\.gmk-card__actions \{ flex-wrap: nowrap; \})[\s\S]*\.gmk-card__actions \.btn \{ min-height: 44px; \}[\s\S]*?\.gmk-card__actions \.btn \{\s*min-height: 40px;\s*padding: 6px var\(--sp-2\);\s*font-size: var\(--fs-xs\);\s*flex: 1 1 auto;\s*\}/);
+    expect(gmkBlock).toMatch(/^(?![\s\S]*\.gmk-card__actions \{ flex-wrap: nowrap; \})[\s\S]*\.gmk-card__actions \.btn \{ min-height: 44px; \}[\s\S]*?\.gmk-card__actions \.btn \{\s*min-height: 40px;\s*padding: var\(--sp-15\) var\(--sp-2\);\s*font-size: var\(--fs-xs\);\s*flex: 1 1 auto;\s*\}/); /* گیت ۲۴b */
     for (const cls of [
       '.gmk-agetab', '.gmk-agetab--on',
       '.gmk-role--warm', '.gmk-role--close',

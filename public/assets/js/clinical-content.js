@@ -213,8 +213,8 @@ export const STAGE2_META = {
     protocol: {
       num: 6,
       title: 'مداخله',
-      glanceActive: '{protocol} · مسیر: {status}',
-      glanceNoPath: '{protocol} · مسیری ثبت نشده',
+      glanceActive: '{protocol}؛ مسیر: {status}',
+      glanceNoPath: '{protocol}؛ مسیری ثبت نشده',
       glanceLocked: 'بعد از ثبت نتیجه نیاز ویژه باز می‌شه',
       glanceWorkspace: 'میزکار مداخله — چک‌لیست مهارتی و ثبت جلسه‌به‌جلسه',
       workspaceNote: 'مسیر و پروتکل بعد از جمع‌بندی تشخیصی فعال می‌شه؛ ثبت جلسه‌به‌جلسه چک‌لیست مهارتی هم از همین میزکار انجام می‌شه.',

@@ -352,8 +352,8 @@ async function openSchoolOverview(school) {
     modalBody.replaceChildren(
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
         el('div', { class: 'so-metrics' },
-          metric('دانش‌آموز فعال', m.studentsActive, `پذیرش‌شده ${fa(m.admitted)} · منتظر ${fa(m.waiting)}`),
-          metric('کلاس فعال', m.classesActive, `با معلم ${fa(m.classesWithTeacher)} · متصل به بات ${fa(m.classesBotLinked)}`),
+          metric('دانش‌آموز فعال', m.studentsActive, `پذیرش‌شده ${fa(m.admitted)}؛ منتظر ${fa(m.waiting)}`),
+          metric('کلاس فعال', m.classesActive, `با معلم ${fa(m.classesWithTeacher)}؛ متصل به بات ${fa(m.classesBotLinked)}`),
           metric('جلسات ۳۰ روز اخیر', m.sessionsLast30, `۳۰ روز قبل: ${fa(m.sessionsPrev30)} — ${trend}`),
           metric('نیازهای ویژه', m.specialNeeds, `نیازمند توجه: ${fa(m.attention)}`)
         ),

@@ -197,7 +197,7 @@ function panelSubtestsSVG(data) {
     const cx = p2X(i);
     const cy = p2Y(sub.scaled);
     const g = svg('g');
-    g.appendChild(svgTitle(`${sub.fa} (${sub.code}) — نمره مقیاس ${fa(sub.scaled)}${sub.supplemental ? ' · جانشین' : ''}`));
+    g.appendChild(svgTitle(`${sub.fa} (${sub.code}) — نمره مقیاس ${fa(sub.scaled)}${sub.supplemental ? '؛ جانشین' : ''}`));
     g.appendChild(svg('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: '13', fill: 'transparent' }));
     g.appendChild(svg('circle', {
       cx: cx.toFixed(1), cy: cy.toFixed(1), r: '5.5',

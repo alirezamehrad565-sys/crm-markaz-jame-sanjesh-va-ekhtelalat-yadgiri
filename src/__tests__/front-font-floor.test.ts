@@ -41,7 +41,7 @@ const ALLOW: Record<string, Record<string, string>> = {
   },
   'css/views.css': {
     '.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; }': 'رقم شمارنده «+N» تقویم روز کاری — کف رقم ',
-    '.ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 5px; line-height: 16px; }': 'رقم شمارنده در انتظار چیپ دامنه OT (۱.۲۵.۰۵: فال‌بک #fff پاکسازی شد)',
+    '.ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 var(--sp-15); line-height: 16px; }': 'رقم شمارنده در انتظار چیپ دامنه OT (۱.۲۵.۰۵: فال‌بک #fff پاکسازی شد؛ ۱.۳۰.۵: فاصله توکنی)',
     'position: absolute; top: 3px; inset-inline-start: 6px; font-size: 10px; line-height: 14px;': 'نماد «●» نشان درخت کارت — کف نماد ',
     ".rehab-fx-guide > summary::after, .science-guide > summary::after { content: '▾'; font-size: 10px; color: var(--text-3, var(--text-2)); }": 'نماد فلش ▾ جمع‌شونده — استثنای نماد ',
   },

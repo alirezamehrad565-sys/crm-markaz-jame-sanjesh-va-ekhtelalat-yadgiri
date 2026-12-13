@@ -43,12 +43,12 @@ describe('degradedReasonView — نگاشت دلیل ناتمامی موتور �
 
 describe('serverStateView/serverPortsView — خط پورت‌های پاکت وضعیت', () => {
   it('پاکت کامل → پورت اصلی و بازی‌ها با رقم فارسی؛ غایب/خراب → «—» بی‌کرش', () => {
-    expect(serverPortsView({ port: 8787, gamesPort: 8788 })).toBe('پورت اصلی ۸۷۸۷ · بازی‌ها ۸۷۸۸');
-    expect(serverPortsView({ port: 8787 })).toBe('پورت اصلی ۸۷۸۷ · بازی‌ها —');
-    expect(serverPortsView({})).toBe('پورت اصلی — · بازی‌ها —');
-    expect(serverPortsView({ port: 'junk', gamesPort: 0 })).toBe('پورت اصلی — · بازی‌ها —');
-    expect(serverPortsView(null)).toBe('پورت اصلی — · بازی‌ها —');
-    expect(serverPortsView(undefined)).toBe('پورت اصلی — · بازی‌ها —');
+    expect(serverPortsView({ port: 8787, gamesPort: 8788 })).toBe('پورت اصلی ۸۷۸۷؛ بازی‌ها ۸۷۸۸');
+    expect(serverPortsView({ port: 8787 })).toBe('پورت اصلی ۸۷۸۷؛ بازی‌ها —');
+    expect(serverPortsView({})).toBe('پورت اصلی —؛ بازی‌ها —');
+    expect(serverPortsView({ port: 'junk', gamesPort: 0 })).toBe('پورت اصلی —؛ بازی‌ها —');
+    expect(serverPortsView(null)).toBe('پورت اصلی —؛ بازی‌ها —');
+    expect(serverPortsView(undefined)).toBe('پورت اصلی —؛ بازی‌ها —');
   });
 });
 
@@ -93,7 +93,7 @@ describe('serverDiagnosticsText — رشته «کپی اطلاعات عیب‌ی
     expect(text).toContain('نسخه اپ: 1.27.6');
     expect(text).toContain('وضعیت FSM: Ready — سرور محلی در حال اجرا');
     expect(text).toContain('دلیل ناتمامی: —');
-    expect(text).toContain('پورت‌ها: اصلی 8787 · بازی‌ها 8788');
+    expect(text).toContain('پورت‌ها: اصلی 8787؛ بازی‌ها 8788');
     expect(text).toContain('unix 1730000123');
   });
 
@@ -104,7 +104,7 @@ describe('serverDiagnosticsText — رشته «کپی اطلاعات عیب‌ی
     const empty = serverDiagnosticsText(null);
     expect(empty).toContain('وضعیت FSM: نامشخص');
     expect(empty).toContain('نسخه اپ: —');
-    expect(empty).toContain('پورت‌ها: اصلی — · بازی‌ها —');
+    expect(empty).toContain('پورت‌ها: اصلی —؛ بازی‌ها —');
     expect(serverDiagnosticsText('junk')).toContain('وضعیت FSM: نامشخص');
     expect(serverDiagnosticsText(undefined)).toBe(serverDiagnosticsText(null));
   });
