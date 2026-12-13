@@ -16,6 +16,9 @@ jobs:
     name: هسته — تایپ + آزمون کامل (شارد ۱ از ۲)
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین چهار شغل هم‌زمان رقابت EEXIST می‌سازد — هر شغل کش جداگانه در runner.temp
+    env:
+      npm_config_cache: ${{ runner.temp }}/npm-cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -29,6 +32,9 @@ jobs:
     name: آزمون کامل (شارد ۲ از ۲)
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین چهار شغل هم‌زمان رقابت EEXIST می‌سازد — هر شغل کش جداگانه در runner.temp
+    env:
+      npm_config_cache: ${{ runner.temp }}/npm-cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -41,6 +47,9 @@ jobs:
     name: بازی‌ها — خط لوله QA + دود باندل
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین چهار شغل هم‌زمان رقابت EEXIST می‌سازد — هر شغل کش جداگانه در runner.temp
+    env:
+      npm_config_cache: ${{ runner.temp }}/npm-cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -54,6 +63,9 @@ jobs:
     name: استاتیک — کمپلکسیتی، لحن، کنتراست، امنیت، دسکتاپ، مایگریشن، CSP
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # رانر خودمیزبان: کش npm مشترک /home/z/.npm بین چهار شغل هم‌زمان رقابت EEXIST می‌سازد — هر شغل کش جداگانه در runner.temp
+    env:
+      npm_config_cache: ${{ runner.temp }}/npm-cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

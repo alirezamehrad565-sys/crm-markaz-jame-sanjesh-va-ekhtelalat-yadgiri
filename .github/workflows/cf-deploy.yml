@@ -40,8 +40,10 @@ jobs:
     # موج ۱.۲۸.۱۵: کلید رانر هم‌سان با ci.yml — متغیر مخزن CI_RUNNER_LABEL، فال‌بک ubuntu-latest
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}
 
+    # رانر خودمیزبان: کش npm جداگانه در runner.temp (جلوگیری از رقابت EEXIST با شغل‌های هم‌زمان)
     env:
       WRANGLER_VERSION: 3.114.17
+      npm_config_cache: ${{ runner.temp }}/npm-cache
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
