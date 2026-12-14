@@ -550,6 +550,7 @@ const lazySearch = () => {
   return gsPromise.then((m) => m.openPalette());
 };
 document.getElementById('global-search-btn')?.addEventListener('click', lazySearch);
+document.getElementById('topbar-search-btn')?.addEventListener('click', lazySearch);
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); lazySearch(); return; }
   if (e.key === '/') {

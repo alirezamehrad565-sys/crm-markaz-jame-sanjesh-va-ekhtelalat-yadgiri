@@ -82,6 +82,17 @@ jobs:
             echo "⚠ دیپلوی مراکز رد شد — راز CF_ISV_API_TOKEN (توکن با دسترسی حساب cog-centers = $ISV) ست نشده؛ پس از ست‌کردنش همین گردش‌کار سبز می‌شود"
           fi
 
+      # dist در مخزن کامیت نمی‌شود (gitignore) — بدون این گام، دارایی هر مرکز بی باندل بوت دیپلوی می‌شد
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - name: نصب وابستگی‌ها و ساخت باندل کلاینت (dist)
+        if: steps.probe.outputs.ok == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build-client.mjs
+
       - name: بازتولید دارایی‌های برند هر مرکز (نام/لوگو از منبع یکتا)
         if: steps.probe.outputs.ok == 'true'
         run: python scripts/make-center-assets.py
