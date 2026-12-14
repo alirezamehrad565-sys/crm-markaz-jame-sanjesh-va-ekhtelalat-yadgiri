@@ -65,6 +65,6 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
     expect(previewBoot).toContain('document.open(); document.write(html); document.close();');
     expect(previewPage).toContain('/assets/public/preview-form.js');
     expect(publicForm).toContain('export function familySectionsOf');
-    expect(version).toContain("APP_VERSION = '1.30.6'");
+    expect(version).toContain("APP_VERSION = '1.30.7'");
   });
 });
