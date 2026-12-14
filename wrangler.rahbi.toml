@@ -1,4 +1,4 @@
-name = "rahbi-cog"
+name = "rahbi"
 main = "worker/entry.js"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -23,7 +23,7 @@ ENV = "production"
 CF_ACCESS_TEAM_DOMAIN = ""
 CLINIC_NAME = "مرکز جامع سنجش و اختلالات یادگیری رهبی"
 
-PUBLIC_BASE_URL = "https://rahbi-cog.cog-centers.workers.dev"
+PUBLIC_BASE_URL = "https://rahbi.cogv.workers.dev"
 
 [observability]
 enabled = true

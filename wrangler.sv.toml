@@ -1,4 +1,4 @@
-name = "sv-cog"
+name = "sv"
 main = "worker/entry.js"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -23,7 +23,7 @@ ENV = "production"
 CF_ACCESS_TEAM_DOMAIN = ""
 CLINIC_NAME = "مرکز جامع"
 
-PUBLIC_BASE_URL = "https://sv-cog.cog-centers.workers.dev"
+PUBLIC_BASE_URL = "https://sv.cogv.workers.dev"
 
 [observability]
 enabled = true

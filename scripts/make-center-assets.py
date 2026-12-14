@@ -113,12 +113,13 @@ def sweep_brand_strings(dest: Path, name: str, short: str) -> int:
 
 
 def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
+    # لوگوی درشت‌تر: سایدبار ۶۴px، صفحهٔ ورود ۱۶۰px (منبع ۵۱۲ برای وضوح در اندازهٔ بزرگ)
     img_tag_index = (
         f'<img src="/assets/img/logo-192.png?v={version}" '
-        f'alt="نشان مرکز" width="56" height="56">'
+        f'alt="نشان مرکز" width="64" height="64">'
     )
     img_tag_login = (
-        f'<img src="/assets/img/logo-192.png?v={version}" '
+        f'<img src="/assets/img/logo-512.png?v={version}" '
         f'alt="نشان مرکز" style="width:100%;height:100%;object-fit:contain">'
     )
 
@@ -154,7 +155,21 @@ def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
     views = dest / "assets" / "css" / "views.css"
     css = views.read_text(encoding="utf-8")
     css = css.replace(".login__logo svg {", ".login__logo svg, .login__logo img {", 1)
+    css = css.replace(
+        ".login__logo {\n  width: 80px; height: 80px;",
+        ".login__logo {\n  width: 160px; height: 160px;",
+        1,
+    )
     views.write_text(css, encoding="utf-8")
+
+    base = dest / "assets" / "css" / "base.css"
+    bcss = base.read_text(encoding="utf-8")
+    bcss = bcss.replace(
+        ".brand__logo {\n  width: 46px;\n  height: 46px;",
+        ".brand__logo {\n  width: 64px;\n  height: 64px;",
+        1,
+    )
+    base.write_text(bcss, encoding="utf-8")
 
     man_path = dest / "manifest.webmanifest"
     man = json.loads(man_path.read_text(encoding="utf-8"))
