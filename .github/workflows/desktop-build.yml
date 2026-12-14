@@ -42,9 +42,9 @@ on:
         required: false
         default: ""
 
-# سیاست ۴ — اجرای درجریانِ همان شاخه لغو می‌شود؛ تگ‌ها هرگز لغو نمی‌شوند
+# سیاست ۴ — اجرای درجریانِ همان شاخه+مرکز لغو می‌شود؛ دو مرکز موازی بیلد می‌شوند؛ تگ‌ها هرگز لغو نمی‌شوند
 concurrency:
-  group: desktop-build-${{ github.ref }}
+  group: desktop-build-${{ github.ref }}-${{ inputs.sync_center || 'none' }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 permissions:
