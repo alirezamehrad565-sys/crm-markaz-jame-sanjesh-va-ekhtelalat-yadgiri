@@ -48,20 +48,41 @@ function runQuery(sql) {
 const parts = [
   `-- بانک تمرین — خروجی از ${DB} (${new Date().toISOString().slice(0, 10)})`,
   '-- درج در نمونه‌های مرکز: node scripts/import-exercise-bank.mjs /tmp/exercise-bank.sql',
-  'BEGIN;',
+  '-- بدون BEGIN/COMMIT — d1 execute ریموت تراکنش صریح نمی‌پذیرد؛ هر INSERT مستقل و OR IGNORE است.',
 ];
 const summary = [];
+let chunkBytes = 0;
 for (const [table, query] of TABLES) {
   const rows = runQuery(query);
   summary.push(`${table}: ${rows.length}`);
   for (const r of rows) {
+    // created_by به staff اکانت اصلی ارجاع دارد؛ جای‌نگهدار می‌گذاریم تا import در هر مرکز
+    // به مدیرِ همان مرکز بازنویسی کند (بدون انتقال حساب‌های staff سایت اصلی).
+    if (table === 'exercises' && r.created_by != null) r.created_by = '__CENTER_MANAGER__';
     const cols = Object.keys(r);
+    // قطعه‌های فایل بزرگ (base64) از سقف ۱۰۰KB هر دستور D1 بزرگ‌ترند:
+    // INSERT با content خالی + UPDATEهای الحاقی کوچک؛ گارد length(content) < total اجرای تکراری را idempotent نگه می‌دارد.
+    if (table === 'exercise_file_chunks' && (r.content || '').length > 60_000) {
+      const total = r.content.length;
+      chunkBytes += total;
+      const base = cols.filter((c) => c !== 'content');
+      parts.push(
+        `INSERT OR IGNORE INTO exercise_file_chunks (${base.join(', ')}, content) VALUES (${base.map((c) => sqlValue(r[c])).join(', ')}, '');`
+      );
+      for (let i = 0; i < total; i += 78_000) {
+        const piece = r.content.slice(i, i + 78_000);
+        parts.push(
+          `UPDATE exercise_file_chunks SET content = content || '${piece}' WHERE key=${sqlValue(r.key)} AND seq=${Number(r.seq)} AND length(content) < ${total};`
+        );
+      }
+      continue;
+    }
     parts.push(
       `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map((c) => sqlValue(r[c])).join(', ')});`
     );
   }
 }
-parts.push('COMMIT;');
+summary.push(`chunk-bytes: ${chunkBytes}`);
 writeFileSync(OUT, parts.join('\n') + '\n', 'utf8');
 console.log(`✓ ${OUT} — bytes: ${statSync(OUT).size}`);
 console.log('  ' + summary.join(' | '));

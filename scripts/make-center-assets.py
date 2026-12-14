@@ -113,7 +113,8 @@ def sweep_brand_strings(dest: Path, name: str, short: str) -> int:
 
 
 def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
-    # سایدبار ۶۴px؛ صفحهٔ ورود به حالت قبلی (۸۰px) برگشت — فقط با تصویر اختصاصی هر مرکز
+    # سایدبار ۶۴px؛ صفحهٔ ورود به حالت قبلی (۸۰px) — هر سه مرکز (حتی پیش‌فرض) از تصویر لوگو
+    # استفاده می‌کنند، نه SVG درون‌خطی (name=None یعنی برند پیش‌فرض: فقط تبدیل تصویر).
     img_tag_index = (
         f'<img src="/assets/img/logo-192.png?v={version}" '
         f'alt="نشان مرکز" width="64" height="64">'
@@ -125,32 +126,36 @@ def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
 
     idx = dest / "index.html"
     html = idx.read_text(encoding="utf-8")
-    html = html.replace(f"<title>{DEFAULT_BRAND}</title>", f"<title>{name}</title>")
-    html = html.replace(f'content="{DEFAULT_BRAND}"', f'content="{name}"')
+    if name:
+        html = html.replace(f"<title>{DEFAULT_BRAND}</title>", f"<title>{name}</title>")
+        html = html.replace(f'content="{DEFAULT_BRAND}"', f'content="{name}"')
     # نشان سایدبار: SVG درون‌خطی → لوگوی اختصاصی مرکز
     html = re.sub(
         r'<svg viewBox="0 0 512 512" width="56".*?</svg>', img_tag_index, html, count=1, flags=re.S
     )
-    html = html.replace(
-        '<div class="brand__name">مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام</div>',
-        f'<div class="brand__name">{name}</div>',
-    )
+    if name:
+        html = html.replace(
+            '<div class="brand__name">مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام</div>',
+            f'<div class="brand__name">{name}</div>',
+        )
     idx.write_text(html, encoding="utf-8")
 
     login = dest / "assets" / "js" / "login.js"
     js = login.read_text(encoding="utf-8")
     js = re.sub(r'<svg viewBox="0 0 512 512" width="96".*?</svg>', img_tag_login, js, count=1, flags=re.S)
-    js = js.replace("aria-label=\"نشان " + DEFAULT_BRAND, f'aria-label="نشان {name}')
-    js = js.replace("aria-label=\"نشان " + DEFAULT_BRAND.replace("نشان ", ""), f'aria-label="نشان {name}')
-    js = js.replace("'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'", f"'{name}'")
+    if name:
+        js = js.replace("aria-label=\"نشان " + DEFAULT_BRAND, f'aria-label="نشان {name}')
+        js = js.replace("aria-label=\"نشان " + DEFAULT_BRAND.replace("نشان ", ""), f'aria-label="نشان {name}')
+        js = js.replace("'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام'", f"'{name}'")
     login.write_text(js, encoding="utf-8")
 
-    for fname in ("app.js", "feedback-sheet.js"):
-        f = dest / "assets" / "js" / fname
-        txt = f.read_text(encoding="utf-8")
-        txt = txt.replace(DEFAULT_BRAND, name)
-        txt = txt.replace("مرکز جامع سنجش و آموزش", name)
-        f.write_text(txt, encoding="utf-8")
+    if name:
+        for fname in ("app.js", "feedback-sheet.js"):
+            f = dest / "assets" / "js" / fname
+            txt = f.read_text(encoding="utf-8")
+            txt = txt.replace(DEFAULT_BRAND, name)
+            txt = txt.replace("مرکز جامع سنجش و آموزش", name)
+            f.write_text(txt, encoding="utf-8")
 
     views = dest / "assets" / "css" / "views.css"
     css = views.read_text(encoding="utf-8")
@@ -172,10 +177,11 @@ def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
     base.write_text(bcss, encoding="utf-8")
 
     man_path = dest / "manifest.webmanifest"
-    man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["name"] = name
-    man["short_name"] = short
-    man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    if name:
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        man["name"] = name
+        man["short_name"] = short
+        man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def patch_icons(dest: Path, logo: Image.Image) -> None:
@@ -210,6 +216,9 @@ def main() -> None:
             patch_icons(dest, logo)
             replaced = sweep_brand_strings(dest, spec["name"], spec["short"])
             print(f"  sweep: {replaced} رشتهٔ برند جایگزین شد")
+        else:
+            # sv — برند پیش‌فرض، ولی نشان‌ها هم از تصویر لوگو می‌آیند (نه SVG درون‌خطی)
+            patch_brand(dest, None, None, version)
         # راستی‌آزمایی جایگزینی‌ها
         idx = (dest / "index.html").read_text(encoding="utf-8")
         if spec["logo"]:
