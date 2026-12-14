@@ -57,13 +57,15 @@ jobs:
       - name: Pillow برای تولید آیکون‌های برند
         run: pip install --quiet pillow
 
-      # گارد — توکن Actions باید حساب مراکز را ببیند؛ شناسه حساب راز نیست (در tomlها عمومی است)
+      # گارد — توکن باید حساب مراکز را ببیند. ترجیح با راز CF_ISV_API_TOKEN (اگر مالک ست کند)؛
+      # نبودش = واپاشی به CLOUDFLARE_API_TOKEN. شکست پروب = ردِ نرم با پیام روشن (ران قرمز نمی‌شود).
       - name: پروب دسترسی به حساب مراکز (cog-centers)
+        id: probe
         env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CF_ISV_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           export ISV="755f6d53d40f28527bafff79b322ad5d"
-          curl -s -H "Authorization: Bearer $CF_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | python3 -c "
+          if curl -s -H "Authorization: Bearer $CF_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | python3 -c "
           import json, sys, os
           d = json.load(sys.stdin)
           if not d.get('success'):
@@ -72,21 +74,30 @@ jobs:
           for a in d.get('result', []):
               print('ACCOUNT:', a['id'], '|', a['name'])
           sys.exit(0 if os.environ['ISV'] in ids else 2)
-          " || { echo "✗ توکن CLOUDFLARE_API_TOKEN حساب مراکز ($ISV) را نمی‌بیند — راز CF_ISV_API_TOKEN با دسترسی حساب cog-centers لازم است"; exit 1; }
+          "; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "✓ توکن حساب مراکز را می‌بیند — خط دیپلوی فعال است"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "⚠ دیپلوی مراکز رد شد — راز CF_ISV_API_TOKEN (توکن با دسترسی حساب cog-centers = $ISV) ست نشده؛ پس از ست‌کردنش همین گردش‌کار سبز می‌شود"
+          fi
 
       - name: بازتولید دارایی‌های برند هر مرکز (نام/لوگو از منبع یکتا)
+        if: steps.probe.outputs.ok == 'true'
         run: python scripts/make-center-assets.py
 
       - name: فهرست مراکز هدف
+        if: steps.probe.outputs.ok == 'true'
         id: centers
         run: |
           C='${{ inputs.centers || 'all' }}'
           if [ "$C" = "all" ] || [ -z "$C" ]; then echo "list=rahbi rahgosha sv" >> "$GITHUB_OUTPUT"; else echo "list=$C" >> "$GITHUB_OUTPUT"; fi
 
       - name: بکاپ D1 هر مرکز (آرتیفکت — بدون راز)
+        if: steps.probe.outputs.ok == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_ISV_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ISV_ACCOUNT_ID || env.CENTERS_ACCOUNT_ID }}
         run: |
           mkdir -p d1-backups
           for t in ${{ steps.centers.outputs.list }}; do
@@ -95,9 +106,10 @@ jobs:
           ls -la d1-backups
 
       - name: مایگریشن D1 هر مرکز
+        if: steps.probe.outputs.ok == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_ISV_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ISV_ACCOUNT_ID || env.CENTERS_ACCOUNT_ID }}
         run: |
           for t in ${{ steps.centers.outputs.list }}; do
             echo "── مایگریشن $t ──"
@@ -105,9 +117,10 @@ jobs:
           done
 
       - name: دیپلوی هر مرکز
+        if: steps.probe.outputs.ok == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_ISV_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ISV_ACCOUNT_ID || env.CENTERS_ACCOUNT_ID }}
         run: |
           for t in ${{ steps.centers.outputs.list }}; do
             echo "── دیپلوی $t ──"
@@ -115,6 +128,7 @@ jobs:
           done
 
       - name: راستی‌آزمایی سلامت + برند هر مرکز (گیت شکست‌خور)
+        if: steps.probe.outputs.ok == 'true'
         run: |
           set -u
           FAIL=0
