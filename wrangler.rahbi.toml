@@ -21,7 +21,7 @@ crons = ["30 6 * * *", "30 14 * * *"]
 [vars]
 ENV = "production"
 CF_ACCESS_TEAM_DOMAIN = ""
-CLINIC_NAME = "مرکز جامع سنجش و اختلالات یادگیری رهبی"
+CLINIC_NAME = "مرکز جامع سنجش و اختلالات یادگیری راهبی"
 
 PUBLIC_BASE_URL = "https://rahbi.cogv.workers.dev"
 

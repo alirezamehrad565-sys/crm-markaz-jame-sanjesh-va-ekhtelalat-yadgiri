@@ -24,8 +24,8 @@ DEFAULT_SHORT = "مرکز سنجش"
 CENTERS = [
     {
         "slug": "rahbi-cog",
-        "name": "مرکز جامع سنجش و اختلالات یادگیری رهبی",
-        "short": "مرکز رهبی",
+        "name": "مرکز جامع سنجش و اختلالات یادگیری راهبی",
+        "short": "مرکز راهبی",
         "logo": UPLOAD / "rahbi-cog.webp",
     },
     {
@@ -113,13 +113,13 @@ def sweep_brand_strings(dest: Path, name: str, short: str) -> int:
 
 
 def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
-    # لوگوی درشت‌تر: سایدبار ۶۴px، صفحهٔ ورود ۱۶۰px (منبع ۵۱۲ برای وضوح در اندازهٔ بزرگ)
+    # سایدبار ۶۴px؛ صفحهٔ ورود به حالت قبلی (۸۰px) برگشت — فقط با تصویر اختصاصی هر مرکز
     img_tag_index = (
         f'<img src="/assets/img/logo-192.png?v={version}" '
         f'alt="نشان مرکز" width="64" height="64">'
     )
     img_tag_login = (
-        f'<img src="/assets/img/logo-512.png?v={version}" '
+        f'<img src="/assets/img/logo-192.png?v={version}" '
         f'alt="نشان مرکز" style="width:100%;height:100%;object-fit:contain">'
     )
 
@@ -156,8 +156,8 @@ def patch_brand(dest: Path, name: str, short: str, version: str) -> None:
     css = views.read_text(encoding="utf-8")
     css = css.replace(".login__logo svg {", ".login__logo svg, .login__logo img {", 1)
     css = css.replace(
-        ".login__logo {\n  width: 80px; height: 80px;",
         ".login__logo {\n  width: 160px; height: 160px;",
+        ".login__logo {\n  width: 80px; height: 80px;",
         1,
     )
     views.write_text(css, encoding="utf-8")
