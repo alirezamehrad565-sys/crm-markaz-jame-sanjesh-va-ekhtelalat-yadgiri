@@ -3,8 +3,10 @@
 // افزایش هر (grade,gate) در sloplint یا هر نوع تازه در اسکنر JS = شکست؛ --update برای موج‌های آینده
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const REPO = '/home/z/my-project/repo';
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = `${REPO}/toolchain/hallmark/slop-baseline.json`;
 const FILES = ['public/index.html', 'public/assets/css/base.css', 'public/assets/css/components.css', 'public/assets/css/views.css'];
 
