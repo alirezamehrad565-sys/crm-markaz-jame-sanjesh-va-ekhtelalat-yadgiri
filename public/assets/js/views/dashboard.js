@@ -7,6 +7,7 @@ import {
   formatJalaliNumeric,
   formatJalaliShort,
   iranianWeekdayOfYmd,
+  gradeLabel,
   relativeDayLabel,
   tehranDayRange,
   tehranTimeOfIso,
@@ -93,6 +94,8 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     if (node) grid.appendChild(el('div', { class: `tdash__cell tdash__cell--${span}` }, node));
   };
 
+  push(studentQuickSearch(), 'w6');
+
   const templatesP = api
     .get('/api/pathway-templates')
     .then((r) => (Array.isArray(r?.data) ? r.data : []))
@@ -146,6 +149,76 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
   }
 
   return parts;
+}
+
+// جست‌وجوی سریع دانش‌آموز روی داشبورد درمانگر — همان اندپوینت scope خودم که برنامهٔ هفته می‌خواند؛
+// فیلتر کلاینت‌ساید (نام یا کد ملی) و پرش مستقیم به پرونده — بدون اندپوینت تازه.
+function studentQuickSearch() {
+  const input = el('input', {
+    class: 'input',
+    type: 'search',
+    placeholder: 'جست‌وجوی نام دانش‌آموز و پرش به پرونده…',
+    'aria-label': 'جست‌وجوی دانش‌آموزان من'
+  });
+  const listBox = el('div', { class: 'pick-list', hidden: true });
+  let rowsCache = [];
+
+  const draw = () => {
+    const q = input.value.trim();
+    if (!q) {
+      listBox.hidden = true;
+      listBox.replaceChildren();
+      return;
+    }
+    const filtered = rowsCache.filter(
+      (s) => `${s.firstName} ${s.lastName}`.includes(q) || (s.nationalId && String(s.nationalId).includes(q))
+    );
+    listBox.hidden = false;
+    listBox.replaceChildren(
+      ...(filtered.length === 0
+        ? [el('div', { style: { padding: 'var(--sp-3)', color: 'var(--text-3)', fontSize: 'var(--fs-sm)' } }, 'دانش‌آموزی با این نام در فهرست شما پیدا نشد — عبارت کوتاه‌تری امتحان کن')]
+        : filtered.slice(0, 8).map((s) =>
+            el(
+              'button',
+              {
+                class: 'pick-list__item',
+                type: 'button',
+                style: { width: '100%', textAlign: 'start', border: '0', background: 'none', cursor: 'pointer' },
+                onclick: () => { location.hash = `#/students/${s.id}`; }
+              },
+              el('span', {}, `${s.firstName} ${s.lastName}`),
+              s.waitStatus === 'waiting' ? el('span', { class: 'badge badge--warning' }, 'منتظر') : null,
+              el('span', { style: { marginInlineStart: 'auto', fontSize: 'var(--fs-xs)', color: 'var(--text-3)' } }, s.grade ? `پایه ${gradeLabel(s.grade)}` : '')
+            )
+          ))
+    );
+  };
+
+  api
+    .get('/api/appointments/my-students')
+    .then((r) => {
+      rowsCache = Array.isArray(r?.data) ? r.data : [];
+      if (input.value.trim()) draw();
+    })
+    .catch(() => { rowsCache = []; });
+
+  input.addEventListener('input', draw);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = listBox.querySelector('button.pick-list__item');
+      if (first) first.click();
+    } else if (e.key === 'Escape') {
+      input.value = '';
+      draw();
+    }
+  });
+
+  return card({
+    title: 'جست‌وجوی سریع',
+    icon: 'search',
+    hint: el('span', { class: 'cell-sub' }, 'بخشی از نام یا کد ملی دانش‌آموز را بنویس و مستقیم به پرونده‌اش برو'),
+    body: el('div', {}, input, listBox)
+  });
 }
 
 const DAY_STATE_LABELS = { now: 'در جریان', upcoming: 'بعدی', attended: 'برگزارشده', absent: 'غایب', pending: 'در انتظار حضور' };

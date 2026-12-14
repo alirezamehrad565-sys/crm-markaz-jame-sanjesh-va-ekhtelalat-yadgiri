@@ -129,4 +129,24 @@ describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گز�
     expect(audit).not.toContain('fidelity-row');
     expect(audit).not.toContain('openModal({');
   });
+
+  it('جست‌وجوی سریع دانش‌آموز روی داشبورد درمانگر — اندپوینت scope خودم، فیلتر نام/کد ملی و پرش به پرونده @۱.۳۰.۷', () => {
+    const dash = read('views/dashboard.js');
+    expect(dash).toContain("push(studentQuickSearch(), 'w6')");
+    const fn = dash.slice(dash.indexOf('function studentQuickSearch('), dash.indexOf('const DAY_STATE_LABELS'));
+    expect(fn.length).toBeGreaterThan(600);
+    expect(fn).toContain("type: 'search'");
+    expect(fn).toContain("'aria-label': 'جست‌وجوی دانش‌آموزان من'");
+    expect(fn).toContain(".get('/api/appointments/my-students')");
+    // فیلتر با نام و کد ملی — همان قرارداد الگوی pick-list
+    expect(fn).toContain('`${s.firstName} ${s.lastName}`.includes(q)');
+    expect(fn).toContain('s.nationalId && String(s.nationalId).includes(q)');
+    // پرش به پرونده + سقف نتیجه + راهنمای حالت خالی
+    expect(fn).toContain('location.hash = `#/students/${s.id}`');
+    expect(fn).toContain('filtered.slice(0, 8)');
+    expect(fn).toContain('عبارت کوتاه‌تری امتحان کن');
+    // کیبورد: Enter = اولین نتیجه، Escape = پاک‌کردن
+    expect(fn).toContain("e.key === 'Enter'");
+    expect(fn).toContain("e.key === 'Escape'");
+  });
 });
