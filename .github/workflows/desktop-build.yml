@@ -37,6 +37,10 @@ on:
         description: "ساخت ریلیز draft + latest.json + امضای updater (آرتیفکت به‌هرحال منتشر می‌شود)"
         required: false
         default: "false"
+      sync_center:
+        description: "پیش‌تنظیم اتصال ابر برای باندل مرکز (rahbi | rahgosha) — خالی = بدون پیش‌تنظیم"
+        required: false
+        default: ""
 
 # سیاست ۴ — اجرای درجریانِ همان شاخه لغو می‌شود؛ تگ‌ها هرگز لغو نمی‌شوند
 concurrency:
@@ -120,6 +124,16 @@ jobs:
           npm run build:client
       - name: مونتاژ رانتایم نصاب — سایدکار node پین‌شده + قالب capnp + d1-seed + ثبت هش (rust-f13)
         run: node scripts/desktop/build-installer-runtime.mjs --target x86_64-pc-windows-msvc
+      # پیش‌تنظیم سینک مرکز — bake-sync-default: sync-default.json + ماژول پیش‌تنظیم login.js
+      # فقط وقتی sync_center داده شده؛ کلید نود از راز SYNC_KEY_<مرکز> می‌آید و هرگز در لاگ نمی‌افتد.
+      - name: پیش‌تنظیم اتصال ابر در باندل (بخش sync-default)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sync_center != '' }}
+        shell: bash
+        env:
+          SYNC_URL: https://${{ inputs.sync_center }}.cogv.workers.dev
+          SYNC_CODE: DESKTOP:${{ inputs.sync_center }}-01
+          SYNC_KEY: ${{ secrets[format('SYNC_KEY_{0}', inputs.sync_center)] }}
+        run: node scripts/desktop/bake-sync-default.mjs
       # سیاست ۶ — تلاش نخست برای کش‌شدن NSIS تائوری می‌شکند (زبان فارسی در توزیع نیست)
       - name: بیلد Tauri — تلاش نخست (کش‌شدن NSIS؛ شکست انتظارشده)
         id: build1
