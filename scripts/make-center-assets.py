@@ -16,7 +16,14 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
+# منبع لوگوها: اول brand/ داخل مخزن (مسیر CI و بازتولیدپذیر)، نبود → پوشهٔ upload محلی
 UPLOAD = Path("/home/z/my-project/upload")
+BRAND = ROOT / "brand"
+
+
+def logo_source(file_name: str) -> Path:
+    p = BRAND / file_name
+    return p if p.exists() else UPLOAD / file_name
 
 DEFAULT_BRAND = "مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام"
 DEFAULT_SHORT = "مرکز سنجش"
@@ -26,13 +33,13 @@ CENTERS = [
         "slug": "rahbi-cog",
         "name": "مرکز جامع سنجش و اختلالات یادگیری راهبی",
         "short": "مرکز راهبی",
-        "logo": UPLOAD / "rahbi-cog.webp",
+        "logo": logo_source("rahbi-cog.webp"),
     },
     {
         "slug": "rahgosha-cog",
         "name": "مرکز جامع سنجش و اختلالات یادگیری رهگشا",
         "short": "مرکز رهگشا",
-        "logo": UPLOAD / "rahgosha-cog.webp",
+        "logo": logo_source("rahgosha-cog.webp"),
     },
     {
         "slug": "sv-cog",

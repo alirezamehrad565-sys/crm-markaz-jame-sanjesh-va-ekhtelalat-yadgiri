@@ -1,0 +1,147 @@
+# دیپلوی سه مرکز (rahbi / rahgosha / sv) — خواست کارفرما ۱۴۰۴/۹/۲۳:
+# «تغییرات سایت برای همه ورکرها اعمال شود، بدون دست زدن به اسم و لوگوی هر مرکز.»
+#
+# قرارداد جدایی برند از کد:
+#   • برند هر مرکز فقط در scripts/make-center-assets.py (CENTERS) + brand/*.webp زندگی می‌کند —
+#     تغییر کد سایت (src/public/worker) هرگز برند را دست نمی‌زند؛ این گردش‌کار دارایی هر مرکز را
+#     از همان منبع بازتولید می‌کند، پس برند پس از هر دیپلوی دقیقاً همان می‌ماند.
+#   • راستی‌آزمایی پس از دیپلوی: عنوان صفحه + هش لوگوی سرو‌شده با فایل تولیدشده مقایسه می‌شود —
+#     هر ناهماهنگی = شکست گیت (بیلد قرمز می‌شود، دیپلوی بی‌سکوت خراب نمی‌ماند).
+#
+# ترتیب هر مرکز: بکاپ D1 (آرتیفکت) → مایگریشن → دیپلوی → سلامت/برند.
+name: center-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'wrangler.rahbi.toml'
+      - 'wrangler.rahgosha.toml'
+      - 'wrangler.sv.toml'
+      - 'scripts/make-center-assets.py'
+      - 'brand/**'
+      - '.github/workflows/center-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      centers:
+        description: "کدام مراکز (all | rahbi | rahgosha | sv)"
+        required: false
+        default: "all"
+
+concurrency:
+  group: center-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_VERSION: 3.114.17
+  # حساب مراکز (cog-centers) — شناسه راز نیست (نام در tomlها عمومی است)؛ توکن باید به آن دسترسی داشته باشد
+  CENTERS_ACCOUNT_ID: 755f6d53d40f28527bafff79b322ad5d
+
+jobs:
+  deploy:
+    name: بکاپ → مایگریت → دیپلوی → سلامت/برند ×۳
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pillow برای تولید آیکون‌های برند
+        run: pip install --quiet pillow
+
+      # گارد — توکن Actions باید حساب مراکز را ببیند؛ شناسه حساب راز نیست (در tomlها عمومی است)
+      - name: پروب دسترسی به حساب مراکز (cog-centers)
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          export ISV="755f6d53d40f28527bafff79b322ad5d"
+          curl -s -H "Authorization: Bearer $CF_API_TOKEN" https://api.cloudflare.com/client/v4/accounts | python3 -c "
+          import json, sys, os
+          d = json.load(sys.stdin)
+          if not d.get('success'):
+              print('FAIL:', d.get('errors')); sys.exit(1)
+          ids = [a['id'] for a in d.get('result', [])]
+          for a in d.get('result', []):
+              print('ACCOUNT:', a['id'], '|', a['name'])
+          sys.exit(0 if os.environ['ISV'] in ids else 2)
+          " || { echo "✗ توکن CLOUDFLARE_API_TOKEN حساب مراکز ($ISV) را نمی‌بیند — راز CF_ISV_API_TOKEN با دسترسی حساب cog-centers لازم است"; exit 1; }
+
+      - name: بازتولید دارایی‌های برند هر مرکز (نام/لوگو از منبع یکتا)
+        run: python scripts/make-center-assets.py
+
+      - name: فهرست مراکز هدف
+        id: centers
+        run: |
+          C='${{ inputs.centers || 'all' }}'
+          if [ "$C" = "all" ] || [ -z "$C" ]; then echo "list=rahbi rahgosha sv" >> "$GITHUB_OUTPUT"; else echo "list=$C" >> "$GITHUB_OUTPUT"; fi
+
+      - name: بکاپ D1 هر مرکز (آرتیفکت — بدون راز)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+        run: |
+          mkdir -p d1-backups
+          for t in ${{ steps.centers.outputs.list }}; do
+            npx wrangler@$WRANGLER_VERSION d1 export DB --remote -c wrangler.$t.toml --output "d1-backups/$t-$(date +%Y%m%d-%H%M).sql"
+          done
+          ls -la d1-backups
+
+      - name: مایگریشن D1 هر مرکز
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+        run: |
+          for t in ${{ steps.centers.outputs.list }}; do
+            echo "── مایگریشن $t ──"
+            npx wrangler@$WRANGLER_VERSION d1 migrations apply DB --remote -c wrangler.$t.toml
+          done
+
+      - name: دیپلوی هر مرکز
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CENTERS_ACCOUNT_ID }}
+        run: |
+          for t in ${{ steps.centers.outputs.list }}; do
+            echo "── دیپلوی $t ──"
+            npx wrangler@$WRANGLER_VERSION deploy -c wrangler.$t.toml
+          done
+
+      - name: راستی‌آزمایی سلامت + برند هر مرکز (گیت شکست‌خور)
+        run: |
+          set -u
+          FAIL=0
+          for t in ${{ steps.centers.outputs.list }}; do
+            B="https://$t.cogv.workers.dev"
+            V=$(curl -s "$B/health" | head -c 200 || true)
+            case "$t" in
+              rahbi)    EXPECT='مرکز جامع سنجش و اختلالات یادگیری راهبی' ;;
+              rahgosha) EXPECT='مرکز جامع سنجش و اختلالات یادگیری رهگشا' ;;
+              sv)       EXPECT='مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام' ;;
+            esac
+            TITLE=$(curl -s "$B/" | grep -o '<title>[^<]*</title>' | head -1 | sed 's/<[^>]*>//g')
+            VER=$(echo "$V" | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)
+            LIVE=$(curl -s "$B/assets/img/logo-192.png?v=$VER" | sha256sum | cut -d' ' -f1)
+            GEN=$(sha256sum "public-$t-cog/assets/img/logo-192.png" | cut -d' ' -f1)
+            ST="✓"
+            echo "$TITLE" | grep -q "$EXPECT" || { ST="✗ عنوان"; FAIL=1; }
+            [ -n "$VER" ] || { ST="$ST ✗ سلامت"; FAIL=1; }
+            [ "$LIVE" = "$GEN" ] || { ST="$ST ✗ لوگو"; FAIL=1; }
+            echo "$t: $ST | سلامت=$VER | عنوان=$TITLE"
+          done
+          [ "$FAIL" = "0" ] || { echo "گیت برند/سلامت شکست خورد"; exit 1; }
+          echo "هر سه مرکز سبز — برند دست‌نخورده ✓"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d1-backups-${{ github.run_number }}
+          path: d1-backups/
+          retention-days: 30
+          if-no-files-found: ignore
