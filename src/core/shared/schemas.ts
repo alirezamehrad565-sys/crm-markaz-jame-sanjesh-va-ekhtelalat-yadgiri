@@ -330,8 +330,7 @@ const StaffPhoneSchema = z
 export const StaffPasswordSchema = z
   .string()
   .min(STAFF_PASSWORD_MIN, `رمز باید حداقل ${STAFF_PASSWORD_MIN} نویسه باشد`)
-  .max(STAFF_PASSWORD_MAX, 'رمز بیش از حد طولانی است')
-  .regex(/\D/, 'رمز نمی‌تواند فقط رقم باشد');
+  .max(STAFF_PASSWORD_MAX, 'رمز بیش از حد طولانی است');
 
 export const NewStaffSchema = z
   .object({

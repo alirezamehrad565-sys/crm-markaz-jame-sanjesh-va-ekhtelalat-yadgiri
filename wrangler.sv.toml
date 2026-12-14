@@ -1,0 +1,29 @@
+name = "sv-cog"
+main = "worker/entry.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public-sv-cog"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sv-cog-db"
+database_id = "87b4929f-fb6a-40d9-954a-acf86d320fda"
+migrations_dir = "migrations"
+
+# حساب Free: ۵ cron به‌ازای کل حساب — این ورکر ۱ اسلات (یادآوری عصر)؛
+# اسلات دوم بعداً برای DIGEST/اعلان‌ها آزاد می‌شود اگر لازم شد
+[triggers]
+crons = ["30 14 * * *"]
+
+[vars]
+ENV = "production"
+CF_ACCESS_TEAM_DOMAIN = ""
+CLINIC_NAME = "مرکز جامع"
+
+PUBLIC_BASE_URL = "https://sv-cog.cog-centers.workers.dev"
+
+[observability]
+enabled = true

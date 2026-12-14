@@ -1,0 +1,29 @@
+name = "rahbi-cog"
+main = "worker/entry.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public-rahbi-cog"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rahbi-cog-db"
+database_id = "96b03e1c-8311-4a25-847a-ec2503dc79e4"
+migrations_dir = "migrations"
+
+# حساب Free: ۵ cron به‌ازای کل حساب — این ورکر ۲ اسلات (اعلان‌ها + یادآوری عصر)؛
+# شبکهٔ CP روی این حساب نیست (*/15 و DIGEST صرفاً CP/خلاصهٔ شبکه است).
+[triggers]
+crons = ["30 6 * * *", "30 14 * * *"]
+
+[vars]
+ENV = "production"
+CF_ACCESS_TEAM_DOMAIN = ""
+CLINIC_NAME = "مرکز جامع سنجش و اختلالات یادگیری رهبی"
+
+PUBLIC_BASE_URL = "https://rahbi-cog.cog-centers.workers.dev"
+
+[observability]
+enabled = true

@@ -46,10 +46,10 @@ describe('NewStaffSchema', () => {
     expect(NewStaffSchema.safeParse({ ...VALID_BASE, username: 'ab' }).success).toBe(false);
   });
 
-  it('رمز اختیاری است ولی حداقل ۸ نویسه و غیرِفقط-رقمی (۱.۲۷.۸۶)', () => {
+  it('رمز اختیاری است ولی حداقل ۴ نویسه؛ رقمِ خالص هم مجاز است (شل‌سازی ۱.۳۰.۷)', () => {
     expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12' }).success).toBe(false);
-    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12345678' }).success).toBe(false);
-    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '1234' }).success).toBe(false);
+    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12345678' }).success).toBe(true);
+    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '1234' }).success).toBe(true);
     expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: 's3cure-pass' }).success).toBe(true);
   });
 });

@@ -1,0 +1,28 @@
+name = "rahgosha-cog"
+main = "worker/entry.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public-rahgosha-cog"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rahgosha-cog-db"
+database_id = "1701cd18-66f1-4e07-a111-9035eab1f7f1"
+migrations_dir = "migrations"
+
+# حساب Free: ۵ cron به‌ازای کل حساب — این ورکر ۲ اسلات (اعلان‌ها + یادآوری عصر)
+[triggers]
+crons = ["30 6 * * *", "30 14 * * *"]
+
+[vars]
+ENV = "production"
+CF_ACCESS_TEAM_DOMAIN = ""
+CLINIC_NAME = "مرکز جامع سنجش و اختلالات یادگیری رهگشا"
+
+PUBLIC_BASE_URL = "https://rahgosha-cog.cog-centers.workers.dev"
+
+[observability]
+enabled = true

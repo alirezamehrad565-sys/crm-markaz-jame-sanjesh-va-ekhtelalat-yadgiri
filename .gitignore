@@ -102,3 +102,8 @@ scripts/.deps/
 # Playwright artifacts
 test-results/
 playwright-report/
+
+# پوشه‌های public تولیدی هر مرکز (خروجی make-center-assets.py — نه سورس)
+public-rahbi-cog/
+public-rahgosha-cog/
+public-sv-cog/
