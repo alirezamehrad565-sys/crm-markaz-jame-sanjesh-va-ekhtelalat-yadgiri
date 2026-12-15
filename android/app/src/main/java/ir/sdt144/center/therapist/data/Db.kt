@@ -13,9 +13,12 @@ import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
- * دادهٔ محلی اپ مستقل شخصی — Room نسخهٔ ۲ (حکم کارفرما ۱۴۰۵/۹/۲۴):
- * فقط یک فرم ثبت‌نام از صاحب اپ (owner_profile)؛ بعد از آن تقویم و مدیریت مراجع کاملاً محلی.
- * دادهٔ کودک/بالینی هرگز از دستگاه خارج نمی‌شود؛ همگام‌سازی مرکز فقط به‌عنوان پل اختیاری فاز ۵.
+ * دادهٔ محلی اپ مستقل شخصی — Room نسخهٔ ۳ (حکم کارفرما ۱۴۰۵/۹/۲۴، رودمپ از نگاه درمانگر):
+ * - اجرا ۱۰۰٪ آفلاین: همهٔ موتورها روی دستگاه؛ هیچ tabی به شبکه گره نخورده (قانون هواپیما-مود).
+ * - ثبت‌نام یک‌بارهٔ صاحب اپ (owner_profile)؛ بعد از آن تقویم، روز کاری، گردش پرونده، بازی و تمرین محلی‌اند.
+ * - گردش پرونده: مرحلهٔ پرونده روی مراجع + case_events (تاریخچهٔ محلی).
+ * - ماژول بازی: جلسات شولته در game_sessions (منطق در core/Schulte.kt).
+ * - دادهٔ کودک/بالینی هرگز از دستگاه خارج نمی‌شود؛ صفحهٔ انتشار (نسخه/دانلود/کمپین/لینک ارجاع) فاز جداگانه است.
  */
 
 /** ثبت‌نام یک‌بارهٔ صاحب اپ — رکورد تک‌تکراری با id ثابت «owner» */
@@ -41,6 +44,7 @@ data class StudentEntity(
     val guardianPhone: String,
     val specialNeed: String,      // کلید NEED_PROTOCOL_SUGGESTIONS
     val protocol: String,         // کلید STUDENT_PROTOCOLS
+    val caseStage: String,        // گردش پرونده — کلید CaseFlow.STAGES (intake | screening | ... )
     val notes: String,
     val createdAt: String,
     val updatedAt: String
@@ -88,6 +92,32 @@ data class ExerciseEntity(
     fun tagList(): List<String> = tags.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 }
 
+/** رویداد گردش پرونده — تاریخچهٔ محلیِ تغییر مرحله */
+@Entity(tableName = "case_events")
+data class CaseEventEntity(
+    @PrimaryKey val id: String,
+    val studentId: String,
+    val fromStage: String,        // خالی برای مرحلهٔ اول (پذیرش)
+    val toStage: String,
+    val note: String,
+    val createdAt: String         // ISO UTC — نمایش با تبدیل تهران
+)
+
+/** جلسهٔ بازی آفلاین — فعلاً شولته؛ کلید بازی‌های بعدی همان قرارداد GAME_KEY */
+@Entity(tableName = "game_sessions")
+data class GameSessionEntity(
+    @PrimaryKey val id: String,
+    val studentId: String,        // خالی = تمرین آزاد بدون پرونده
+    val gameKey: String,          // schulte_5x5
+    val durationMs: Long,
+    val errorCount: Int,
+    val score: Int,
+    val statusKind: String,       // good | normal | watch — هم‌قرانداد موتور تحلیل مرکز
+    val headlineFa: String,
+    val startedAt: String,
+    val endedAt: String
+)
+
 @Dao
 interface OwnerDao {
     @Query("SELECT * FROM owner_profile LIMIT 1")
@@ -119,6 +149,18 @@ interface StudentDao {
 }
 
 @Dao
+interface CaseEventDao {
+    @Query("SELECT * FROM case_events ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<CaseEventEntity>>
+
+    @Query("SELECT * FROM case_events WHERE studentId = :studentId ORDER BY createdAt DESC")
+    suspend fun byStudent(studentId: String): List<CaseEventEntity>
+
+    @Insert
+    suspend fun insert(event: CaseEventEntity)
+}
+
+@Dao
 interface AppointmentDao {
     @Query("SELECT * FROM appointments ORDER BY startAt")
     fun observeAll(): Flow<List<AppointmentEntity>>
@@ -137,6 +179,15 @@ interface AppointmentDao {
 }
 
 @Dao
+interface GameSessionDao {
+    @Query("SELECT * FROM game_sessions ORDER BY endedAt DESC LIMIT 20")
+    fun observeRecent(): Flow<List<GameSessionEntity>>
+
+    @Insert
+    suspend fun insert(session: GameSessionEntity)
+}
+
+@Dao
 interface ExerciseDao {
     @Query("SELECT * FROM exercises ORDER BY updatedAt DESC")
     fun observeAll(): Flow<List<ExerciseEntity>>
@@ -152,20 +203,25 @@ interface ExerciseDao {
 }
 
 @Database(
-    entities = [OwnerEntity::class, StudentEntity::class, AppointmentEntity::class, ExerciseEntity::class],
-    version = 2,
+    entities = [
+        OwnerEntity::class, StudentEntity::class, CaseEventEntity::class,
+        AppointmentEntity::class, GameSessionEntity::class, ExerciseEntity::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun ownerDao(): OwnerDao
     abstract fun studentDao(): StudentDao
+    abstract fun caseEventDao(): CaseEventDao
     abstract fun appointmentDao(): AppointmentDao
+    abstract fun gameSessionDao(): GameSessionDao
     abstract fun exerciseDao(): ExerciseDao
 
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "therapist-app.db")
-                // نسخهٔ ۱→۲ فقط افزودن جدول ثبت‌نام است؛ پیش از انتشار عمومی، Migration واقعی جایگزین می‌شود
+                // نسخه‌های ۱→۲→۳ افزودنی‌اند؛ پیش از انتشار عمومی Migration واقعی جایگزین destructive می‌شود
                 .fallbackToDestructiveMigration()
                 .build()
     }
