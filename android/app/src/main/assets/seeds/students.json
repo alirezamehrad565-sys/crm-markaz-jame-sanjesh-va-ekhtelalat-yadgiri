@@ -1,0 +1,24 @@
+[
+  {
+    "id": "st-seed-01",
+    "fullName": "آرش نمونه‌ای",
+    "birthJy": 1398,
+    "birthJm": 3,
+    "birthJd": 10,
+    "guardianName": "مادر (نمونه)",
+    "guardianPhone": "09120000001",
+    "specialNeed": "dyslexia",
+    "notes": "دانش‌آموز فیک برای سید اولیه — هیچ دادهٔ واقعی نیست."
+  },
+  {
+    "id": "st-seed-02",
+    "fullName": "نیلا آزمونی",
+    "birthJy": 1397,
+    "birthJm": 9,
+    "birthJd": 24,
+    "guardianName": "پدر (نمونه)",
+    "guardianPhone": "09120000002",
+    "specialNeed": "adhd",
+    "notes": "دانش‌آموز فیک برای سید اولیه — هیچ دادهٔ واقعی نیست."
+  }
+]

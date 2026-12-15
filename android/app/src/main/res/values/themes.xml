@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.TherapistApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#1A5276</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

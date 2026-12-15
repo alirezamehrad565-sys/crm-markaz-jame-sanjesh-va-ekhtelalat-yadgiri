@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">دفتر درمانگر</string>
+    <string name="tab_today">امروز</string>
+    <string name="tab_calendar">تقویم</string>
+    <string name="tab_students">پرونده‌ها</string>
+    <string name="tab_exercises">تمرین‌ها</string>
+    <string name="tab_assessment">ارزیابی</string>
+</resources>
