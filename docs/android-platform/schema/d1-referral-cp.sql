@@ -80,3 +80,23 @@ CREATE INDEX IF NOT EXISTS idx_cp_checkins_device ON cp_checkins(device_id, seen
 -- DELETE FROM fam_submissions WHERE exported_at IS NOT NULL
 --   AND julianday('now') - julianday(exported_at) > 90;
 -- لینک‌های منقضی: status → 'expired' و payload_json نال می‌شود (محتوا نه، فقط ردیف شمارشی می‌ماند)
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- الحاقیهٔ ۰۱۷۲ — صفحهٔ انتشار (OFFLINE-FIRST-ARCHITECTURE.fa.md): کمپین تبلیغ اپ درمانگر
+-- ─────────────────────────────────────────────────────────────────────────────
+
+-- 0172_cp_campaigns.sql — کمپین/تبلیغ داخل اپ (تنها کانال پیام بیرونی، با کلید خاموش‌کردن)
+CREATE TABLE IF NOT EXISTS cp_campaigns (
+  id           TEXT PRIMARY KEY,
+  title_fa     TEXT NOT NULL,
+  body_fa      TEXT NOT NULL,
+  audience     TEXT NOT NULL DEFAULT 'all',   -- all | below_version:<code>
+  active_from  TEXT NOT NULL,
+  active_until TEXT NOT NULL,
+  enabled      INTEGER NOT NULL DEFAULT 1,
+  created_at   TEXT NOT NULL
+);
+
+-- شمارش نسخه‌های دانلودی/نصب‌شده:
+-- adoption هر نسخه = COUNT(cp_devices) با last_version_code مشخص (از چک‌این‌های cp_checkins)؛
+-- شمارش «دانلود» خام از لاگ دسترسی R2 bucket خوانده می‌شود — جدول تازه لازم نیست.
