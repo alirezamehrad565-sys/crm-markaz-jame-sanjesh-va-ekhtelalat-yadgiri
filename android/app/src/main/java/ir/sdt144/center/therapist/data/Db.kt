@@ -13,9 +13,22 @@ import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
- * دادهٔ محلی اپ انفرادی — Room نسخهٔ ۱ (فاز ۱ برنامهٔ PLAN.fa.md)
- * هر درمانگر دادهٔ خودش روی دستگاه؛ همگام‌سازی مرکز فقط در فاز ۵ به‌عنوان پل اختیاری.
+ * دادهٔ محلی اپ مستقل شخصی — Room نسخهٔ ۲ (حکم کارفرما ۱۴۰۵/۹/۲۴):
+ * فقط یک فرم ثبت‌نام از صاحب اپ (owner_profile)؛ بعد از آن تقویم و مدیریت مراجع کاملاً محلی.
+ * دادهٔ کودک/بالینی هرگز از دستگاه خارج نمی‌شود؛ همگام‌سازی مرکز فقط به‌عنوان پل اختیاری فاز ۵.
  */
+
+/** ثبت‌نام یک‌بارهٔ صاحب اپ — رکورد تک‌تکراری با id ثابت «owner» */
+@Entity(tableName = "owner_profile")
+data class OwnerEntity(
+    @PrimaryKey val id: String,          // ثابت «owner»
+    val fullName: String,
+    val specialty: String,
+    val phone: String,                   // نرمال‌شدهٔ 09xxxxxxxxx یا خالی
+    val clinicName: String,
+    val defaultSessionMin: Int,          // از OwnerForm.SESSION_MIN_OPTIONS
+    val createdAt: String
+)
 
 @Entity(tableName = "students")
 data class StudentEntity(
@@ -76,6 +89,18 @@ data class ExerciseEntity(
 }
 
 @Dao
+interface OwnerDao {
+    @Query("SELECT * FROM owner_profile LIMIT 1")
+    fun observe(): Flow<OwnerEntity?>
+
+    @Query("SELECT * FROM owner_profile LIMIT 1")
+    suspend fun get(): OwnerEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(owner: OwnerEntity)
+}
+
+@Dao
 interface StudentDao {
     @Query("SELECT * FROM students ORDER BY fullName")
     fun observeAll(): Flow<List<StudentEntity>>
@@ -127,11 +152,12 @@ interface ExerciseDao {
 }
 
 @Database(
-    entities = [StudentEntity::class, AppointmentEntity::class, ExerciseEntity::class],
-    version = 1,
+    entities = [OwnerEntity::class, StudentEntity::class, AppointmentEntity::class, ExerciseEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun ownerDao(): OwnerDao
     abstract fun studentDao(): StudentDao
     abstract fun appointmentDao(): AppointmentDao
     abstract fun exerciseDao(): ExerciseDao
@@ -139,6 +165,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "therapist-app.db")
+                // نسخهٔ ۱→۲ فقط افزودن جدول ثبت‌نام است؛ پیش از انتشار عمومی، Migration واقعی جایگزین می‌شود
                 .fallbackToDestructiveMigration()
                 .build()
     }

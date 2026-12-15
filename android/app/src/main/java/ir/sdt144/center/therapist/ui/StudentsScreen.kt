@@ -35,7 +35,8 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * پروندهٔ دانش‌آموز — ویزارد سادهٔ تعریف با پیشنهاد پروتکل از NEED_PROTOCOL_SUGGESTIONS (پورت مرکز).
+ * مدیریت مراجعین — ویزارد سادهٔ تعریف با پیشنهاد پروتکل از NEED_PROTOCOL_SUGGESTIONS (پورت مرکز).
+ * حکم کارفرما ۱۴۰۵/۹/۲۴: در اپ مستقل شخصی، مراجع را خود درمانگر بعد از ثبت‌نام تعریف می‌کند (بدون سید فیک).
  */
 @Composable
 fun StudentsScreen(container: AppContainer) {
@@ -45,7 +46,7 @@ fun StudentsScreen(container: AppContainer) {
 
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("پروندهٔ دانش‌آموزها (${Jalali.faDigits(students.size)})", style = MaterialTheme.typography.titleLarge)
+            Text("مدیریت مراجعین (${Jalali.faDigits(students.size)})", style = MaterialTheme.typography.titleLarge)
             Button(onClick = { showAdd = true }) { Text("تعریف") }
         }
         Spacer(Modifier.height(8.dp))
@@ -101,7 +102,7 @@ private fun AddStudentDialog(onDismiss: () -> Unit, onSave: (StudentEntity) -> U
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تعریف دانش‌آموز") },
+        title = { Text("تعریف مراجع") },
         text = {
             Column {
                 OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("نام و نام خانوادگی") })

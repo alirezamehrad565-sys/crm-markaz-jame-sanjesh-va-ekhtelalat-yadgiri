@@ -16,14 +16,14 @@ import androidx.navigation.compose.rememberNavController
 import ir.sdt144.center.therapist.AppContainer
 
 /**
- * ناوبری پنج‌تبی طرح جِ (تقویم‌محور): امروز / تقویم / پرونده‌ها / تمرین‌ها / ارزیابی.
+ * ناوبری پنج‌تبی (تقویم‌محور): امروز / تقویم / مراجعین / تمرین‌ها / ارزیابی.
  */
 data class Tab(val route: String, val label: String)
 
 val TABS = listOf(
     Tab("today", "امروز"),
     Tab("calendar", "تقویم"),
-    Tab("students", "پرونده‌ها"),
+    Tab("students", "مراجعین"),
     Tab("exercises", "تمرین‌ها"),
     Tab("assessment", "ارزیابی")
 )

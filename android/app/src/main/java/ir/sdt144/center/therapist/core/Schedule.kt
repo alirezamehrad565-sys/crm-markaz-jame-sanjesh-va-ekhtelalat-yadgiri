@@ -15,8 +15,8 @@ object Schedule {
     data class SessionType(val key: String, val label: String, val durationMin: Int, val hint: String)
 
     val SESSION_TYPES = listOf(
-        SessionType("individual", "مداخلهٔ فردی", 45, "جلسهٔ یک‌به‌یک درمانگر با دانش‌آموز"),
-        SessionType("group", "مداخلهٔ گروهی", 60, "جلسهٔ گروهی — چند دانش‌آموز با هم"),
+        SessionType("individual", "مداخلهٔ فردی", 45, "جلسهٔ یک‌به‌یک درمانگر با مراجع"),
+        SessionType("group", "مداخلهٔ گروهی", 60, "جلسهٔ گروهی — چند مراجع با هم"),
         SessionType("family_ed", "آموزش خانواده‌محور", 60, "آموزش و توانمندسازی خانواده"),
         SessionType("teacher_ed", "آموزش آموزگاران", 50, "آموزش و توانمندسازی آموزگاران و کارکنان مدارس"),
         SessionType("mental_ot", "کاردرمانی ذهنی", 45, "توان‌بخشی شناختی با پروتکل کاردرمانی ذهنی")

@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * سید اولیه از assets — بانک تمرین نمونه و دو دانش‌آموز فیک (قانون: بدون دادهٔ واقعی).
- * در اولین اجرا اگر بانک خالی بود، از assets/seeds پر می‌شود.
+ * سید اولیه از assets — فقط بانک تمرین نمونه (حکم کارفرما ۱۴۰۵/۹/۲۴: اپ مستقل شخصی؛
+ * هیچ دادهٔ فیک مراجع سید نمی‌شود — مراجع را خودِ درمانگر بعد از ثبت‌نام تعریف می‌کند).
  */
 object Seed {
 
@@ -30,24 +30,9 @@ object Seed {
         val focus: List<String> = emptyList()
     )
 
-    @Serializable
-    data class SeedStudent(
-        val id: String,
-        val fullName: String,
-        val birthJy: Int,
-        val birthJm: Int,
-        val birthJd: Int,
-        val guardianName: String,
-        val guardianPhone: String,
-        val specialNeed: String,
-        val notes: String = ""
-    )
-
     private val json = Json { ignoreUnknownKeys = true }
 
     fun parseExercises(text: String): List<SeedExercise> = json.decodeFromString(kotlinx.serialization.serializer(), text)
-
-    fun parseStudents(text: String): List<SeedStudent> = json.decodeFromString(kotlinx.serialization.serializer(), text)
 
     suspend fun seedIfEmpty(context: Context, db: AppDatabase) {
         if (db.exerciseDao().count() > 0) return
@@ -69,25 +54,6 @@ object Seed {
                     )
                 }
             )
-        }
-        if (db.studentDao().count() == 0) {
-            val students = runCatching {
-                parseStudents(context.assets.open("seeds/students.json").readBytes().decodeToString())
-            }.getOrDefault(emptyList())
-            val now = Jalali.tehranTodayYmd()
-            students.forEach { s ->
-                val suggestion = ir.sdt144.center.therapist.core.Schedule.NEED_PROTOCOL_SUGGESTIONS[s.specialNeed]
-                db.studentDao().upsert(
-                    StudentEntity(
-                        id = s.id, fullName = s.fullName,
-                        birthJy = s.birthJy, birthJm = s.birthJm, birthJd = s.birthJd,
-                        guardianName = s.guardianName, guardianPhone = s.guardianPhone,
-                        specialNeed = s.specialNeed,
-                        protocol = suggestion?.protocol ?: "learning",
-                        notes = s.notes, createdAt = now, updatedAt = now
-                    )
-                )
-            }
         }
     }
 }

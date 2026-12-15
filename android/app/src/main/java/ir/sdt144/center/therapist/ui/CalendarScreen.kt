@@ -183,10 +183,10 @@ private fun AddAppointmentDialog(
         text = {
             Column {
                 if (students.isEmpty()) {
-                    Text("اول یک دانش‌آموز در تب «پرونده‌ها» تعریف کنید.")
+                    Text("اول یک مراجع در تب «مراجعین» تعریف کنید.")
                     return@Column
                 }
-                Text("دانش‌آموز:", style = MaterialTheme.typography.labelMedium)
+                Text("مراجع:", style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     students.take(4).forEach { st ->
                         OutlinedButton(
@@ -218,7 +218,7 @@ private fun AddAppointmentDialog(
             Button(onClick = {
                 val h = hour.toIntOrNull(); val m = minute.toIntOrNull()
                 when {
-                    studentId.isEmpty() -> error = "دانش‌آموز را انتخاب کنید"
+                    studentId.isEmpty() -> error = "مراجع را انتخاب کنید"
                     h == null || h !in 0..23 -> error = "ساعت نامعتبر است"
                     m == null || m !in 0..59 || m % Schedule.SLOT_MINUTES != 0 -> error = "دقیقه باید مضرب ${Schedule.SLOT_MINUTES} باشد"
                     else -> {
