@@ -98,7 +98,7 @@ type TrainCoreApi = {
   toggleSwitch: (session: CoreSession, index: number) => boolean;
   isSessionOver: (session: CoreSession) => boolean;
   sessionTotals: (session: CoreSession) => { correct: number; wrong: number; score: number; trains: number };
-  trainPosition: (train: CoreTrain) => { x: number; y: number; dir: number };
+  trainPosition: (train: CoreTrain, frac?: number) => { x: number; y: number; dir: number };
   clampInt: (value: number, min: number, max: number) => number;
   buildPayload: (input: {
     correct?: number;
@@ -594,5 +594,33 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان قطار افکا
     expect(pickOf(9)).toBe(2);
     expect(pickOf(10)).toBe(3);
     expect(pickOf(15)).toBe(3);
+  });
+});
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — سقف نشست و حرکت روون ----------
+   حکم: «تایم کلی بازی باید کوتاه تر باشه… تایم بازی نباید بی‌نهایت نباشد» + «قطار روون حرکت نمیکند».
+   سقف پنج دقیقه در لایهٔ نمایش است (UPSTREAM_CONFIG هسته عین منبع می‌ماند)؛ رندر بین‌تیکی با rAF
+   درون‌یابی می‌شود و trainPosition با آرگومان کسری فقط در میانهٔ قطعه اثر دارد. */
+describe('موج بازخورد خانم زمان‌زاری — قطار افکار', () => {
+  test('سقف پنج‌دقیقه‌ای نشست و حلقهٔ درون‌یابی در لایه نمایش پین است', () => {
+    expect(appJs).toContain('MAX_SESSION_MS = 300000');
+    expect(appJs).toContain('session.done = true;');
+    expect(appJs).toContain('function smoothFrac(');
+    expect(appJs).toContain('requestAnimationFrame');
+  });
+  test('trainPosition با کسر ۰..۱ درون‌یابی می‌کند و در گذر قطعه بی‌اثر است', () => {
+    const s = core.createSession({ seed: 20240, difficulty: 2 });
+    for (let i = 0; i < 80; i++) { core.tick(s); }
+    const tr = s.trains.find((t: { state: string }) => t.state === 'run');
+    expect(tr).toBeTruthy();
+    if (!tr) { throw new Error('قطار روان پیدا نشد'); }
+    const a = core.trainPosition(tr);
+    const b = core.trainPosition(tr, 0.5);
+    const moved = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThanOrEqual(1.0001);
+    const a2 = core.trainPosition(tr);
+    expect(a2.x).toBe(a.x);
+    expect(a2.y).toBe(a.y);
   });
 });

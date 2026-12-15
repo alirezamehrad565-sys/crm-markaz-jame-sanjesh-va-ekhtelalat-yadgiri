@@ -131,12 +131,19 @@
     phase: 'intro',
     session: null,
     tickTimer: null,
+    rafId: null,
+    lastTickAt: 0,
+    startedAtMs: 0,
     pulseTimers: [],
     trainEls: {},
     difficulty: 1,
     character: 1,
     soundOn: true
   };
+
+  /* موج بازخورد خانم زمان‌زایی — «تایم کلی بازی باید کوتاه تر باشه… تایم بازی نباید بی‌نهایت باشد»:
+     نشست حداکثر پنج دقیقه — با رسین به سقف، خلاصهٔ همان امتیاز تاکنون نشان داده می‌شود. */
+  var MAX_SESSION_MS = 300000;
 
   function clearTimers() {
     stopTick();
@@ -469,8 +476,8 @@
     });
   }
 
-  function placeTrain(train, g) {
-    var pos = C.trainPosition(train);
+  function placeTrain(train, g, frac) {
+    var pos = C.trainPosition(train, typeof frac === 'number' ? frac : 0);
     g.style.transform = 'translate(' + pos.x + 'px, ' + pos.y + 'px)';
     var rot = pos.dir === 1 ? 90 : (pos.dir === 2 ? -90 : 0);
     var inner = g.firstChild;
@@ -521,6 +528,11 @@
     if (!session) {
       return;
     }
+    if (state.startedAtMs > 0 && performance.now() - state.startedAtMs >= MAX_SESSION_MS) {
+      session.done = true;
+      finishGame();
+      return;
+    }
     var i;
     var train;
     /* قطارهای تازه‌زاده جریان — نشانگرشان همین‌جا ساخته می‌شود */
@@ -553,7 +565,7 @@
         }
         continue;
       }
-      placeTrain(train, el);
+      placeTrain(train, el, smoothFrac(session));
     }
     syncSwitches();
     byId('status-score').textContent = 'امتیاز ' + faNum(C.sessionTotals(session).score);
@@ -636,20 +648,51 @@
 
   /* ---------- تیک بازی — جریان پیوسته عین منبع ---------- */
 
+  /* موج بازخورد خانم زمان‌زایی — «قطار روون حرکت نمیکند»: رندر بین‌تیکی با rAF؛
+     موقعیت قطار در بازهٔ دو تیک به‌طور پیوسته درون‌یابی می‌شود (هر فریم، نه هر تیک). */
+  function smoothFrac(session) {
+    if (!state.lastTickAt || !session || !session.tickMs || session.tickMs <= 0) { return 0; }
+    return Math.max(0, Math.min(1, (performance.now() - state.lastTickAt) / session.tickMs));
+  }
+
+  function scheduleSmooth() {
+    if (state.rafId !== null) { return; }
+    state.rafId = requestAnimationFrame(function () {
+      state.rafId = null;
+      var session = state.session;
+      if (!session || state.phase !== 'play') { return; }
+      var frac = smoothFrac(session);
+      for (var i = 0; i < session.trains.length; i++) {
+        var train = session.trains[i];
+        var el = state.trainEls[train.id];
+        if (el && train.state === 'run') { placeTrain(train, el, frac); }
+      }
+      scheduleSmooth();
+    });
+  }
+
   function stopTick() {
     if (state.tickTimer !== null) {
       clearInterval(state.tickTimer);
       state.tickTimer = null;
     }
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
   }
 
   function startTick() {
     stopTick();
+    state.lastTickAt = performance.now();
+    state.startedAtMs = state.startedAtMs || performance.now();
+    scheduleSmooth();
     state.tickTimer = setInterval(function () {
       if (!state.session) {
         return;
       }
       C.tick(state.session);
+      state.lastTickAt = performance.now();
       renderFrame();
     }, state.session.tickMs);
   }
@@ -677,6 +720,7 @@
       seed: C.newSeed(),
       difficulty: state.difficulty
     });
+    state.startedAtMs = 0; /* در startTick مهر می‌خورد */
     setPhase('play');
     buildScene();
     showPanel('game');

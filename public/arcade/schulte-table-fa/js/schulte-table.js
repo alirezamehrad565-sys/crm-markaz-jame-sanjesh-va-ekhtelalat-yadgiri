@@ -245,6 +245,7 @@
     finishScreen: document.getElementById("st-finish"),
     finishErrors: document.getElementById("st-finish-errors"),
     finishLine: document.getElementById("st-finish-line"),
+    nextBtn: document.getElementById("st-next"),
     againBtn: document.getElementById("st-again")
   };
 
@@ -404,11 +405,22 @@
     } else {
       els.finishLine.hidden = true;
     }
+    /* موج بازخورد خانم زمان‌زایی — «باید گزینه مرحله بعد هم بیاد نه فقط گزینه دوباره» */
+    if (els.nextBtn) {
+      els.nextBtn.hidden = !(unlockedNow > unlockedBefore && unlockedNow <= ageCap());
+    }
     els.finishScreen.hidden = false;
   }
 
   els.startBtn.addEventListener("click", startRound);
   els.againBtn.addEventListener("click", startRound);
+  if (els.nextBtn) {
+    /* مرحلهٔ بعد — نردبان به پیشانی تازه رسیده و همان‌جا آغاز می‌شود */
+    els.nextBtn.addEventListener("click", function () {
+      refreshOpen();
+      startRound();
+    });
+  }
   els.stopBtn.addEventListener("click", stopRound);
   els.restartBtn.addEventListener("click", resetRound);
 

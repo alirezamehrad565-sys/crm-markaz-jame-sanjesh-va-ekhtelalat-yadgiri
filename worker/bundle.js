@@ -43608,7 +43608,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.30.8";
+var APP_VERSION = "1.30.9";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -55901,7 +55901,7 @@ function createGamesService(deps) {
     const previewStageId = mode === "training" && pkg.body.stages_enabled !== false ? "s1" : null;
     const snap = protocolSnapshotOf(protocolForAge(mode, null));
     if (mission.game === "scan") {
-      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: false };
+      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: true };
     }
     return {
       packageTitle: pkg.titleFa,

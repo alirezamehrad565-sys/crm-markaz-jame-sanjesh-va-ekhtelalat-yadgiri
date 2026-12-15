@@ -848,10 +848,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const mode: ProtocolMode = pkg.body.mode ?? 'training';
     const previewStageId = mode === 'training' && pkg.body.stages_enabled !== false ? 's1' : null;
     const snap = protocolSnapshotOf(protocolForAge(mode, null));
-    // موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها محصول نهایی شد (دستور کارفرما: «مکانیک‌های ستاره/بازخورد حذف بشه») — پیش‌نمایش درمانگر هم
-    // برای kind=scan بی‌سبد ستاره و بی‌حباب بازخورد اجرا می‌شود تا عین تجربه کودک باشد؛ payload و دیگر بانک‌ها دست‌نخورده.
+    // موج ۱.۲۷.۱۶۷ — حمله جاسوس‌ها محصول نهایی شد (دستور کارفرما: «مکانیک‌های ستاره/بازخورد حذف بشه») — سبد ستاره برای kind=scan
+    // همچنان خاموش است. موج بازخورد خانم زمان‌زارعی («فیدبک نیمده») — نیمهٔ سبز/قرمزِ هر دست بازگشت:
+    // پیش‌نمایش درمانگر هم عین تجربه کودک با بازخورد پایانی هر دست اجرا می‌شود؛ payload و دیگر بانک‌ها دست‌نخورده.
     if (mission.game === 'scan') {
-      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: false };
+      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: true };
     }
     return {
       packageTitle: pkg.titleFa,

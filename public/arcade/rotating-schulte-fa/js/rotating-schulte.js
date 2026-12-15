@@ -378,6 +378,7 @@
     finishMsg: document.getElementById("rs-finish-msg"),
     finishLine: document.getElementById("rs-finish-line"),
     finishUnlock: document.getElementById("rs-finish-unlock"),
+    nextBtn: document.getElementById("rs-next"),
     againBtn: document.getElementById("rs-again")
   };
 
@@ -621,6 +622,10 @@
     } else {
       els.finishUnlock.hidden = true;
     }
+    /* موج بازخورد خانم زمان‌زایی — «باید گزینه مرحله بعد هم بیاد نه فقط گزینه دوباره» */
+    if (els.nextBtn) {
+      els.nextBtn.hidden = !(unlockedNow > unlockedBefore && unlockedNow <= ageCap());
+    }
     els.finishScreen.hidden = false;
     window.ArcadeBridge && window.ArcadeBridge.report(RotatingSchulteCore.buildPayload({
       wrongTaps: session.mistakes,
@@ -695,6 +700,13 @@
 
   els.startBtn.addEventListener("click", startRound);
   els.againBtn.addEventListener("click", startRound);
+  if (els.nextBtn) {
+    /* موج بازخورد خانم زمان‌زایی — مرحلهٔ بعد از پیشانی تازهٔ نردبان آغاز می‌شود */
+    els.nextBtn.addEventListener("click", function () {
+      refreshOpen();
+      startRound();
+    });
+  }
   els.restartBtn.addEventListener("click", startRound);
   els.endBtn.addEventListener("click", endRound);
 

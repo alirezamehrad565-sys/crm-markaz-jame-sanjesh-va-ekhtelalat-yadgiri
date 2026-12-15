@@ -408,9 +408,15 @@
     };
   }
 
-  /* جای فعلی قطار روی صحنه — پیمایش پاره‌ها با شمار تیک؛ برای لایه نمایش */
-  function trainPosition(train) {
-    var t = train.ticks;
+  /* جای فعلی قطار روی صحنه — پیمایش پاره‌ها با شمار تیک؛ برای لایه نمایش.
+     موج بازخورد خانم زمان‌زاری — آرگومان دوم اختیاری frac (۰..۱) درون‌یابی پیوسته میان دو تیک
+     است؛ فقط وقتی قطار در میانه قطعه است (remaining > 0) اعمال می‌شود، تا گذرِ پیچ/کلید بدون
+     پرش بماند. با یک آرگومان، رفتار کهن بایت‌به‌بایت حفظ می‌شود. */
+  function trainPosition(train, frac) {
+    var fExtra = (train.remaining > 0 && typeof frac === "number" && isFinite(frac))
+      ? Math.max(0, Math.min(1, frac))
+      : 0;
+    var t = train.ticks + fExtra;
     var i;
     var leg;
     var f;

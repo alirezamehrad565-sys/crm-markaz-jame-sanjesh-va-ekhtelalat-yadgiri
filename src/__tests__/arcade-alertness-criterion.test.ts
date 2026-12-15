@@ -57,7 +57,7 @@ const medianOf = (values: number[]): number | null => {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
-const LEVEL_ONE_WINDOW_MS = 2400;
+const LEVEL_ONE_WINDOW_MS = 1800; // موج بازخورد خانم زمان‌زاری — پنجرهٔ تازهٔ پلهٔ ۱
 
 type AlertnessRule = {
   medianMs: number | null;
@@ -149,8 +149,8 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arc
 
   test('قاعده پنجره/۳: دور دوم کند ولی میانه کل روی مرز یک‌سوم — دو ستاره و score_raw ۲', () => {
     const rule = alertnessRuleOf([
-      [600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600],
-      [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+      [450, 450, 450, 450, 450, 450, 450, 450, 450, 450, 450, 450],
+      [750, 750, 750, 750, 750, 750, 750, 750, 750, 750, 750, 750]
     ], 0, 24, LEVEL_ONE_WINDOW_MS);
     expect(rule.stars).toBe(2);
     expect(rule.passed).toBe(1);
@@ -168,8 +168,8 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arc
     expect(payload.score_raw).toBe(2);
     expect(payload.age_years).toBeNull();
     expect(payload.metrics).toEqual({
-      srt_median_ms: 800,
-      srt_fastest_ms: 600,
+      srt_median_ms: 600,
+      srt_fastest_ms: 450,
       srt_omissions: 0,
       srt_trials: 24,
       srt_omission_rate: 0,
@@ -334,5 +334,24 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان چراغ واکن
     expect(entryOf(11)).toBe(8);
     expect(entryOf(12)).toBe(9);
     expect(entryOf(15)).toBe(11);
+  });
+});
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — فشردگی پله‌های نخست و چراغ متحرک ----------
+   حکم: «تایم، روشن شدن چراغ ها کوتاه تر باشه و در صفحه جابجا بشه چراغ». پله‌های ۱..۳ فشرده شدند؛
+   نردبان minAge و ترتیب پله‌ها دست‌نخورده است (کف سنی ۴ پابرجا؛ front-child-age-window بی‌تغییر). */
+describe('موج بازخورد خانم زمان‌زاری — چراغ واکنش', () => {
+  test('پلهٔ ۱ فشرده شد: پنجرهٔ ۱۸۰۰ و بازهٔ ISI ۱۲۰۰..۳۰۰۰', () => {
+    expect(alertnessJs).toContain('{ title: "چراغ اول", window: 1800, isiMin: 1200, isiMax: 3000, trials: 12, rounds: 2, warn: false, minAge: 4 }');
+  });
+  test('نردبان پنجره‌ها عین موج بازخورد', () => {
+    const windows = (alertnessJs.match(/window: (\d+)/g) ?? []).map((m) => Number(m.match(/window: (\d+)/)![1]));
+    expect(windows).toEqual([1800, 1800, 1800, 1500, 1350, 1200, 1100, 1000, 900, 850, 800]);
+  });
+  test('چراغ هر گذر جای تازه می‌گیرد؛ بی‌صحنه بی‌اثر می‌ماند', () => {
+    expect(alertnessJs).toContain('function randomizeLamp()');
+    expect(alertnessJs).toContain('randomizeLamp();');
+    expect(alertnessJs).toContain('lamp.style.left');
+    expect(alertnessJs).toContain('stage.offsetWidth');
   });
 });

@@ -21,6 +21,9 @@
     NO_GO: 3,
     READY_MS: 700,
     PULSE_MS: 240,
+    
+    HIT_FLASH_MS: 150,
+    ERR_FLASH_MS: 300,
     LEVEL_KEY: 'vigilance-fa-level',
     SESSION_KEY: 'vigilance-fa-last-session',
     AGE_KEY: 'vigilance-fa-age'
@@ -160,6 +163,7 @@
     end: $('vg-end'),
     endStars: $('vg-end-stars'),
     endMsg: $('vg-end-msg'),
+    endErrors: $('vg-end-errors'),
     endUnlock: $('vg-end-unlock'),
     again: $('vg-again')
   };
@@ -403,7 +407,11 @@
 
   function finishTrial() {
     if (!trial) return;
-    if (trial.digit !== CFG.NO_GO && !trial.responded) bucketFor(blockIdx).omission += 1;
+    if (trial.digit === CFG.NO_GO) {
+      if (!trial.responded) { flashStage('good'); }
+    } else if (!trial.responded) {
+      bucketFor(blockIdx).omission += 1;
+    }
     trial = null;
     idx += 1;
     if (idx >= blocks[blockIdx].length) finishBlock();
@@ -444,6 +452,16 @@
     setTimeout(function () { el.card.classList.remove('is-pulse'); }, CFG.PULSE_MS);
   }
 
+  
+  function flashStage(kind) {
+    var cls = kind === 'good' ? 'vg-stage--good' : 'vg-stage--bad';
+    var ms = kind === 'good' ? CFG.HIT_FLASH_MS : CFG.ERR_FLASH_MS;
+    el.stage.classList.remove('vg-stage--good', 'vg-stage--bad');
+    void el.stage.offsetWidth;
+    el.stage.classList.add(cls);
+    setTimeout(function () { el.stage.classList.remove(cls); }, ms);
+  }
+
   function onTap(ev) {
     ev.preventDefault();
     if (phase !== 'play' || !trial || trial.responded) return;
@@ -451,9 +469,11 @@
     var bucket = bucketFor(blockIdx);
     if (trial.digit === CFG.NO_GO) {
       bucket.commission += 1;
+      flashStage('bad');
       return;
     }
     bucket.hit += 1;
+    flashStage('good');
     pulse();
   }
 
@@ -541,6 +561,14 @@
       writeProgress(progress);
     }
     saveSessionRecord(level, stats.mains, pass);
+
+    
+    var commissionAll = 0;
+    for (var c = 0; c < stats.mains.length; c++) { commissionAll += stats.mains[c].commission; }
+    if (el.endErrors) {
+      el.endErrors.textContent = 'ضربه روی سه: ' + faNum(commissionAll) + ' بار';
+      el.endErrors.hidden = false;
+    }
 
     if (stars === 3) {
       el.endMsg.textContent = 'تمام شد؛ نگهبانی امروز در بهترین حالت بود.';

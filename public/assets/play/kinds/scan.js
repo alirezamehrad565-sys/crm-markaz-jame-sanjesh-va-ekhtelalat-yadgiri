@@ -92,9 +92,24 @@ export function scanRevealTruth(item, stage, missedCsv) {
   const tiles = stage ? stage.querySelectorAll('.play-scan__tile') : null;
   if (!tiles || tiles.length === 0) return null;
   const marked = [];
+  /* موج بازخورد خانم زمان‌زارعی — فیدبک نیمهٔ دوم: جاسوس‌های جاافتاده سبز، خانه‌های بی‌گناهِ
+     اشتباه انتخاب‌شده قرمز؛ کودک همان لحظه پایان هر دست سبز/قرمز را می‌بیند. */
+  const targets = item && Array.isArray(item.correct) ? new Set(item.correct) : null;
   for (const i of idxs) {
     const t = tiles[i];
-    if (t && t.classList) { t.classList.add('play-scan__tile--miss'); marked.push(t); }
+    if (t && t.classList) { t.classList.remove('play-scan__tile--catch'); t.classList.add('play-scan__tile--miss'); marked.push(t); }
+  }
+  if (targets) {
+    tiles.forEach((t) => {
+      if (t.classList && t.classList.contains('play-scan__tile--catch')) {
+        const idx = Number(t.dataset && t.dataset.idx);
+        if (!targets.has(idx)) {
+          t.classList.remove('play-scan__tile--catch');
+          t.classList.add('play-scan__tile--wrong');
+          marked.push(t);
+        }
+      }
+    });
   }
   return marked.length > 0 ? marked : null;
 }

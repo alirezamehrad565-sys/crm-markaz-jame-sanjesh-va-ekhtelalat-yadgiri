@@ -379,3 +379,27 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان نگهبان تو
     expect(entryOf(15)).toBe(11);
   });
 });
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — فلاش سبز/قرمز و شمار خطای پایانی ----------
+   حکم: «باید همون لحظه صفحه با سبز و قرمز بشه… اینکه چند بار اشتباه بزنی… آدم متوجه اشتباهش نمی‌شه».
+   فلاش کل صحنه با همان عرف شولته‌ها (سبز ۱۵۰ / قرمز ۳۰۰)؛ مهار درست روی «۳» هم سبز؛
+   کلیدهای پیلود vg_* و نردبان‌های soa/stim بایت‌به‌بیت دست‌نخورده. */
+describe('موج بازخورد خانم زمان‌زاری — نگهبان توجه', () => {
+  test('فلاش کل صحنه هم‌عرف شولته‌ها', () => {
+    expect(vigilanceJs).toContain('HIT_FLASH_MS: 150');
+    expect(vigilanceJs).toContain('ERR_FLASH_MS: 300');
+    expect(vigilanceJs).toContain("flashStage('bad')");
+    expect(vigilanceJs).toContain("flashStage('good')");
+  });
+  test('مهار درست روی سه هم همان لحظه سبز است', () => {
+    expect(vigilanceJs).toContain("if (!trial.responded) { flashStage('good'); }");
+  });
+  test('پایان دور: شمار ضربه روی سه نمایش می‌یابد', () => {
+    expect(vigilanceJs).toContain("endErrors: $('vg-end-errors')");
+    expect(vigilanceJs).toContain('ضربه روی سه: ');
+  });
+  test('کلیدهای پیلود و نردبان‌ها دست‌نخورده', () => {
+    expect(vigilanceJs).toContain('vg_commissions');
+    expect(vigilanceJs).toContain('NO_GO: 3');
+  });
+});

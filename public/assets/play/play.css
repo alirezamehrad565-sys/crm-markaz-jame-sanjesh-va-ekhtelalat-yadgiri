@@ -1026,9 +1026,16 @@
   box-shadow: 0 0 0 3px rgba(228, 170, 70, 0.35), 0 4px 10px rgba(21, 62, 80, 0.25);
 }
 
+/* جاسوس‌های جاافتاده سبز روشن می‌شوند (حقیقت صحنه) — موج بازخورد خانم زمان‌زارعی */
 .play-scan__tile--miss {
-  border-color: #D96C6C;
+  border-color: #4E9B63;
   border-style: dashed;
+  background: #E9F6EC;
+}
+
+/* خانه‌های بی‌گناهی که کودک اشتباه انتخاب کرده بود قرمز — نیمهٔ قرمز فیدبک */
+.play-scan__tile--wrong {
+  border-color: #D96C6C;
   background: #FBEAEA;
 }
 

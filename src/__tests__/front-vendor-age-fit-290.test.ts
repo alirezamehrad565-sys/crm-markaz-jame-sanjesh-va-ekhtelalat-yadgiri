@@ -72,10 +72,10 @@ describe('موج ۱.۲۹.۰ — ممیزی تناسب سنی وندور (پای�
     }
   });
 
-  it('مأخذ سوراخ موج ۱.۲۹.۰ ثبت است: math شروع ۲ · radar شروع ۱ · reading شروع ۳ · span شروع ۴', () => {
+  it('مأخذ سوراخ ثبت است: math شروع ۲ · radar شروع ۱ · reading شروع ۱ (موج ۱.۳۰.۹ بازخورد خانم زمان‌زاری — متن‌ها برای خوانندهٔ ضعیف، آغاز از ۹۰wpm) · span شروع ۴', () => {
     expect(VENDOR_STARTS['math']).toBe(2);
     expect(VENDOR_STARTS['radar']).toBe(1);
-    expect(VENDOR_STARTS['reading']).toBe(3);
+    expect(VENDOR_STARTS['reading']).toBe(1);
     expect(VENDOR_STARTS['span']).toBe(4);
   });
 

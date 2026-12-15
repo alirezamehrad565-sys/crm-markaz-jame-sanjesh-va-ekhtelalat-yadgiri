@@ -223,3 +223,14 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان جدول شولت
     expect(entryOf(15)).toBe(10);
   });
 });
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — گزینهٔ مرحلهٔ بعد ----------
+   حکم: «وقتی بازی تموم میشه و مرحله بعد باز میشه باید گزینه مرحله بعد هم بیاد نه فقط گزینه دوباره».
+   دکمهٔ «مرحلهٔ بعد» فقط هنگام گشایشِ تازه و درون سقف سنی دیده می‌شود؛ قرارداد بی‌تایمر و بی‌بهترین‌زمان پابرجاست. */
+describe('موج بازخورد خانم زمان‌زاری — جدول شولته', () => {
+  test('دکمهٔ مرحلهٔ بعد در پایان دور، هم‌مقیاس با گشایش سنی', () => {
+    expect(schulteJs).toContain('nextBtn: document.getElementById("st-next")');
+    expect(schulteJs).toContain('els.nextBtn.hidden = !(unlockedNow > unlockedBefore && unlockedNow <= ageCap());');
+    expect(schulteJs).toContain('refreshOpen();');
+  });
+});

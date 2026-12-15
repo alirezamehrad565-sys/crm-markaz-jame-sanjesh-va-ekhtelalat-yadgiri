@@ -2,9 +2,9 @@
 
 (function () {
   var LEVELS = [
-    { title: "چراغ اول", window: 2400, isiMin: 1800, isiMax: 4500, trials: 12, rounds: 2, warn: false, minAge: 4 },
-    { title: "چراغ‌های شب", window: 2100, isiMin: 1500, isiMax: 4000, trials: 12, rounds: 2, warn: true, minAge: 4 },
-    { title: "روشنای پارک", window: 1800, isiMin: 1500, isiMax: 4000, trials: 12, rounds: 2, warn: false, minAge: 4 },
+    { title: "چراغ اول", window: 1800, isiMin: 1200, isiMax: 3000, trials: 12, rounds: 2, warn: false, minAge: 4 },
+    { title: "چراغ‌های شب", window: 1800, isiMin: 1500, isiMax: 3200, trials: 12, rounds: 2, warn: true, minAge: 4 },
+    { title: "روشنای پارک", window: 1800, isiMin: 1200, isiMax: 3200, trials: 12, rounds: 2, warn: false, minAge: 4 },
     { title: "شهاب‌ها", window: 1500, isiMin: 1200, isiMax: 3200, trials: 12, rounds: 2, warn: true, minAge: 7 },
     { title: "ستاره‌باران", window: 1350, isiMin: 1200, isiMax: 3000, trials: 14, rounds: 2, warn: false, minAge: 7 },
     { title: "قهرمان چراغ‌ها", window: 1200, isiMin: 1000, isiMax: 2600, trials: 14, rounds: 2, warn: true, minAge: 7 },
@@ -320,6 +320,16 @@
     lamp.classList.toggle("is-warn", on);
   }
 
+  function randomizeLamp() {
+    try {
+      if (!stage || !stage.offsetWidth || !stage.offsetHeight) { return; }
+      var left = 18 + Math.random() * 62;
+      var top = 16 + Math.random() * 62;
+      lamp.style.left = left.toFixed(1) + "%";
+      lamp.style.top = top.toFixed(1) + "%";
+    } catch (e) {}
+  }
+
   function startSession() {
     clearTimers();
     state.levelIndex = playLevelNum() - 1;
@@ -349,6 +359,7 @@
     lamp.classList.remove("is-on");
     lampWarn(false);
     clearTimers();
+    randomizeLamp();
     var isi = state.plan[state.planIndex];
     if (level().warn && isi > WARN_AHEAD_MS + 200) {
       state.warnTimer = window.setTimeout(function () {

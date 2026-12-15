@@ -279,3 +279,14 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان شولته چرخ
     expect(entryOf(15)).toBe(9);
   });
 });
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — گزینهٔ مرحلهٔ بعد ----------
+   همان حکم جدول شولته؛ شولته چرخان نیز پس از پایان دور «مرحلهٔ بعد» را کنار «دوباره» می‌گذارد. */
+describe('موج بازخورد خانم زمان‌زاری — شولته چرخان', () => {
+  test('دکمهٔ مرحلهٔ بعد در صفحهٔ پایان دور', () => {
+    expect(rsHtml).toContain('id="rs-next"');
+    expect(rsJs).toContain('nextBtn: document.getElementById("rs-next")');
+    expect(rsJs).toContain('els.nextBtn.hidden = !(unlockedNow > unlockedBefore && unlockedNow <= ageCap());');
+    expect(rsJs).toContain('refreshOpen();');
+  });
+});

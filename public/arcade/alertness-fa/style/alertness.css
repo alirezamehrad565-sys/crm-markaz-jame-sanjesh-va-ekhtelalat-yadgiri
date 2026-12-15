@@ -161,6 +161,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative; /* موج بازخورد — چراغ متحرک درون صحنه */
   cursor: pointer;
   touch-action: manipulation;
   border-radius: 24px;
@@ -212,6 +213,10 @@ body {
 }
 
 .lamp {
+  position: absolute; /* موج بازخورد — موقعیت هر گذر را JS تعیین می‌کند؛ پیش‌فرض وسط */
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: var(--lamp-size);
   height: var(--lamp-size);
   border-radius: 50%;

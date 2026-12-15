@@ -21,6 +21,7 @@ type Challenge10CoreApi = {
   MODE_HIDDEN: number;
   LEVELS: Challenge10Level[];
   PASS_ERROR_MS: number;
+  passMsFor: (levelIndex: number) => number;
   targetOf: (levelIndex: number) => number;
   normalizeAge: (v: unknown) => number | null;
   rankOf: (errorMs: number) => Rank;
@@ -162,5 +163,26 @@ describe('موج ۱.۲۸.۱۸ — آغاز سنی نردبان توقف در د�
     expect(entryOf(11)).toBe(7);
     expect(entryOf(12)).toBe(8);
     expect(entryOf(15)).toBe(10);
+  });
+});
+
+/* ---------- موج بازخورد خانم زمان‌زاری (۱.۳۰.۹) — آستانهٔ گشایش پله‌به‌پله ----------
+   حکم: «هر چقدر هم نزدیک می‌زنی باز هم مرحله بعد باز نمیشه و خیلی سخته». آستانهٔ ±۱۰۰ms کهن
+   فقط پله‌های پایانی است؛ پله‌های نخست ±۴۰۰ تا ±۲۵۰ بخشنده‌اند و در انتها به ±۱۵۰ تنگ می‌شوند.
+   رتبه‌ها (rankOf) و نردبان LEVELS عین منبع می‌مانند. */
+describe('موج بازخورد خانم زمان‌زاری — توقف در ده ثانیه', () => {
+  test('نردبان آستانهٔ گشایش: ۴۰۰..۱۵۰؛ بیرون نردبان = قرارداد کهن ۱۰۰', () => {
+    expect(core.passMsFor(1)).toBe(400);
+    expect(core.passMsFor(2)).toBe(350);
+    expect(core.passMsFor(3)).toBe(300);
+    expect(core.passMsFor(6)).toBe(250);
+    expect(core.passMsFor(8)).toBe(200);
+    expect(core.passMsFor(10)).toBe(150);
+    expect(core.passMsFor(11)).toBe(150); /* بیرون نردبان کلامپ به آخرین پله */
+    expect(core.passMsFor(0)).toBe(400);
+    expect(js).toContain('PASS_ERROR_MS_BY_LEVEL = [400, 350, 300, 300, 250, 250, 200, 200, 150, 150]');
+  });
+  test('ثابت کهن PASS_ERROR_MS برای سازگاری صادر می‌ماند', () => {
+    expect(core.PASS_ERROR_MS).toBe(100);
   });
 });

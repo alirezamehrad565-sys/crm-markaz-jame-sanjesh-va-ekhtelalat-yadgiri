@@ -48,6 +48,10 @@
     { title: "بیست‌وپنج ثانیهٔ پنهان", targetMs: 25000, hidden: true, minAge: 12 }
   ];
   var PASS_ERROR_MS = 100;
+  /* موج بازخورد خانم زمان‌زایی — «هر چقدر هم نزدیک می‌زنی باز هم مرحله بعد باز نمیشه و خیلی سخته»:
+     آستانهٔ گشایش حالا پله‌به‌پله سخت‌تر می‌شود — پله‌های اول ±۴۰۰ms برای کودک، پله‌های آخر ±۱۵۰ms
+     برای چالش کهن؛ بازهٔ رتبه‌ها (rankOf) دست‌نخورده می‌ماند. */
+  var PASS_ERROR_MS_BY_LEVEL = [400, 350, 300, 300, 250, 250, 200, 200, 150, 150];
   var LEVEL_KEY = "challenge-10-seconds-fa-level";
 
   function targetOf(levelIndex) {
@@ -71,6 +75,13 @@
     if (diff < 0.05) { return "great"; }
     if (diff < 0.1) { return "good"; }
     return "normal";
+  }
+
+  /* آستانهٔ گشایش هر پله — هرچه بالاتر می‌رویم تنگ‌تر؛ بیرون از نردبان = قرارداد کهن ±۱۰۰ */
+  function passMsFor(levelIndex) {
+    var idx = Math.min(LEVELS.length, Math.max(1, Math.round(levelIndex))) - 1;
+    var v = PASS_ERROR_MS_BY_LEVEL[idx];
+    return typeof v === "number" ? v : PASS_ERROR_MS;
   }
 
   function buildPayload(input) {
@@ -108,6 +119,7 @@
     MODE_HIDDEN: MODE_HIDDEN,
     LEVELS: LEVELS,
     PASS_ERROR_MS: PASS_ERROR_MS,
+    passMsFor: passMsFor,
     targetOf: targetOf,
     normalizeAge: normalizeAge,
     entryLevelNum: entryLevelNum,
@@ -365,15 +377,15 @@
     syncModeLabel();
     els.rank.textContent = deltaLineOf(resultMs);
     var feedbackText = RANK_TEXTS[rank];
-    /* گشایش پلهٔ بعد — خطای ≤ ۱۰۰ میلی‌ثانیه (رتبه «خوب» به بالا) */
+    /* گشایش پلهٔ بعد — آستانهٔ پله‌به‌پله (پله‌های اول بخشنده‌تر) */
     var unlockedBefore = readProgress();
-    if (errorMs <= Challenge10Core.PASS_ERROR_MS && levelIndex + 1 === unlockedBefore && unlockedBefore < LEVELS.length) {
+    if (errorMs <= Challenge10Core.passMsFor(levelIndex + 1) && levelIndex + 1 === unlockedBefore && unlockedBefore < LEVELS.length) {
       saveProgress(unlockedBefore + 1);
     }
     var unlockedNow = readProgress();
     if (unlockedNow > unlockedBefore && unlockedNow <= ageCap()) {
       feedbackText += " مرحلهٔ بعد باز شد: " + LEVELS[unlockedNow - 1].title + ".";
-    } else if (errorMs > Challenge10Core.PASS_ERROR_MS && levelIndex + 1 < LEVELS.length) {
+    } else if (errorMs > Challenge10Core.passMsFor(levelIndex + 1) && levelIndex + 1 < LEVELS.length) {
       feedbackText += " برای باز شدن مرحلهٔ بعد، به هدف نزدیک‌تر شو.";
     }
     els.feedback.textContent = feedbackText;
