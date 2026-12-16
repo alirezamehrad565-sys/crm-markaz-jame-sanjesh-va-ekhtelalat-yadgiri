@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
  * - گردش پرونده: مرحلهٔ پرونده روی مراجع + case_events (تاریخچهٔ محلی).
  * - ماژول بازی: جلسات شولته در game_sessions (منطق در core/Schulte.kt).
  * - قفل اپ: pinHash/pinSalt روی owner_profile (منطق در core/PinLock.kt — مرحلهٔ ۳ رودمپ).
+ * - سنجش روزانه: daily_checks — هر حوزه یک ردیف (منطق در core/DailyCheck.kt — تب ارزیابی).
  * - دادهٔ کودک/بالینی هرگز از دستگاه خارج نمی‌شود؛ صفحهٔ انتشار (نسخه/دانلود/کمپین/لینک ارجاع) فاز جداگانه است.
  */
 
@@ -211,12 +212,38 @@ interface ExerciseDao {
     suspend fun count(): Int
 }
 
+/** ثبت سنجش روزانه (درخواست ۱۴۰۵/۹/۲۴) — هر حوزه یک ردیف؛ تحلیل کل ثبت همان روز روی همهٔ ردیف‌ها */
+@Entity(tableName = "daily_checks")
+data class DailyCheckEntity(
+    @PrimaryKey val id: String,
+    val studentId: String,
+    val dayYmd: String,           // تاریخ جلالی تهران yyyy-mm-dd
+    val domain: String,           // کلید حوزهٔ core/DailyCheck
+    val score: Int,               // ۰ تا ۴ — برچسب‌ها در DailyCheck.SCALE_LABELS
+    val statusKind: String,       // good | normal | watch — هم‌قرانداد موتور تحلیل مرکز
+    val epochMs: Long,            // زمان ثبت — پنجرهٔ ۷روزهٔ آمار
+    val createdAt: String         // ISO UTC
+)
+
+@Dao
+interface DailyCheckDao {
+    @Query("SELECT * FROM daily_checks ORDER BY epochMs DESC LIMIT 60")
+    fun observeRecent(): Flow<List<DailyCheckEntity>>
+
+    @Query("SELECT * FROM daily_checks WHERE studentId = :studentId ORDER BY epochMs DESC LIMIT 60")
+    fun byStudent(studentId: String): Flow<List<DailyCheckEntity>>
+
+    @Insert
+    suspend fun insertAll(checks: List<DailyCheckEntity>)
+}
+
 @Database(
     entities = [
         OwnerEntity::class, StudentEntity::class, CaseEventEntity::class,
-        AppointmentEntity::class, GameSessionEntity::class, ExerciseEntity::class
+        AppointmentEntity::class, GameSessionEntity::class, ExerciseEntity::class,
+        DailyCheckEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -226,11 +253,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun appointmentDao(): AppointmentDao
     abstract fun gameSessionDao(): GameSessionDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun dailyCheckDao(): DailyCheckDao
 
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "therapist-app.db")
-                // نسخه‌های ۱→۲→۴ افزودنی‌اند؛ پیش از انتشار عمومی Migration واقعی جایگزین destructive می‌شود
+                // نسخه‌های ۱→۲→۵ افزودنی‌اند؛ پیش از انتشار عمومی Migration واقعی جایگزین destructive می‌شود
                 .fallbackToDestructiveMigration()
                 .build()
     }
