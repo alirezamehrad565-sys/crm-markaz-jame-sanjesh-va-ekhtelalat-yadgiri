@@ -53,24 +53,41 @@ fun StudentsScreen(container: AppContainer) {
     var showAdd by remember { mutableStateOf(false) }
     var flowTarget by remember { mutableStateOf<StudentEntity?>(null) }
     var historyTarget by remember { mutableStateOf<StudentEntity?>(null) }
+    var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<StudentEntity?>(null) }
+    var confirmDelete by remember { mutableStateOf<StudentEntity?>(null) }
 
     val lastEventOf = { id: String -> caseEvents.firstOrNull { it.studentId == id } }
 
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Text("مدیریت مراجعین (${Jalali.faDigits(students.size)})", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text("تعریف مراجع") }
+        Button(onClick = { editing = null; showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text("تعریف مراجع") }
         Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text("جستجوی نام مراجع…") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        val shown = if (query.isBlank()) students else students.filter { it.fullName.contains(query.trim(), ignoreCase = true) }
         if (students.isEmpty()) {
             Text("هنوز مراجعی ثبت نشده است — با دکمهٔ «تعریف مراجع» اولین پرونده را بسازید. همه‌چیز آفلاین روی همین دستگاه ذخیره می‌شود.", style = MaterialTheme.typography.bodyMedium)
         }
+        if (students.isNotEmpty() && shown.isEmpty()) {
+            Text("نتیجه‌ای برای «" + query.trim() + "» یافت نشد.", style = MaterialTheme.typography.bodyMedium)
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(students, key = { it.id }) { st ->
+            items(shown, key = { it.id }) { st ->
                 StudentCard(
                     st = st,
                     lastEvent = lastEventOf(st.id),
                     onFlow = { flowTarget = st },
-                    onHistory = { historyTarget = st }
+                    onHistory = { historyTarget = st },
+                    onEdit = { editing = st; showAdd = true },
+                    onDelete = { confirmDelete = st }
                 )
             }
         }
@@ -78,20 +95,23 @@ fun StudentsScreen(container: AppContainer) {
 
     if (showAdd) {
         AddStudentDialog(
+            initial = editing,
             onDismiss = { showAdd = false },
             onSave = { st ->
                 scope.launch {
                     container.db.studentDao().upsert(st)
-                    container.db.caseEventDao().insert(
-                        CaseEventEntity(
-                            id = UUID.randomUUID().toString().take(12),
-                            studentId = st.id,
-                            fromStage = "",
-                            toStage = "intake",
-                            note = "تعریف مراجع",
-                            createdAt = java.time.Instant.now().toString()
+                    if (editing == null) {
+                        container.db.caseEventDao().insert(
+                            CaseEventEntity(
+                                id = UUID.randomUUID().toString().take(12),
+                                studentId = st.id,
+                                fromStage = "",
+                                toStage = "intake",
+                                note = "تعریف مراجع",
+                                createdAt = java.time.Instant.now().toString()
+                            )
                         )
-                    )
+                    }
                 }
                 showAdd = false
             }
@@ -128,10 +148,39 @@ fun StudentsScreen(container: AppContainer) {
             onDismiss = { historyTarget = null }
         )
     }
+
+    confirmDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("حذف نهایی؟") },
+            text = {
+                Text(
+                    "پروندهٔ " + target.fullName + " و رویدادهای گردش آن حذف می‌شود؛ جلسات بازی و نوبت‌های ثبت‌شده با برچسب «بدون پرونده» می‌مانند. این کار برگشت ندارد."
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    scope.launch {
+                        container.db.caseEventDao().deleteByStudent(target.id)
+                        container.db.studentDao().delete(target.id)
+                    }
+                    confirmDelete = null
+                }) { Text("حذف نهایی") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("انصراف") } }
+        )
+    }
 }
 
 @Composable
-private fun StudentCard(st: StudentEntity, lastEvent: CaseEventEntity?, onFlow: () -> Unit, onHistory: () -> Unit) {
+private fun StudentCard(
+    st: StudentEntity,
+    lastEvent: CaseEventEntity?,
+    onFlow: () -> Unit,
+    onHistory: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -160,6 +209,8 @@ private fun StudentCard(st: StudentEntity, lastEvent: CaseEventEntity?, onFlow: 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onFlow) { Text("گردش پرونده") }
                 TextButton(onClick = onHistory) { Text("تاریخچه") }
+                TextButton(onClick = onEdit) { Text("ویرایش") }
+                TextButton(onClick = onDelete) { Text("حذف") }
             }
         }
     }
@@ -238,14 +289,14 @@ private fun CaseHistoryDialog(student: StudentEntity, events: List<CaseEventEnti
 }
 
 @Composable
-private fun AddStudentDialog(onDismiss: () -> Unit, onSave: (StudentEntity) -> Unit) {
-    var fullName by remember { mutableStateOf("") }
-    var jy by remember { mutableStateOf("1398") }
-    var jm by remember { mutableStateOf("1") }
-    var jd by remember { mutableStateOf("1") }
-    var guardianName by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var specialNeed by remember { mutableStateOf("") }
+private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Unit, onSave: (StudentEntity) -> Unit) {
+    var fullName by remember { mutableStateOf(initial?.fullName ?: "") }
+    var jy by remember { mutableStateOf(initial?.birthJy?.toString() ?: "1398") }
+    var jm by remember { mutableStateOf(initial?.birthJm?.toString() ?: "1") }
+    var jd by remember { mutableStateOf(initial?.birthJd?.toString() ?: "1") }
+    var guardianName by remember { mutableStateOf(initial?.guardianName ?: "") }
+    var phone by remember { mutableStateOf(initial?.guardianPhone ?: "") }
+    var specialNeed by remember { mutableStateOf(initial?.specialNeed ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
     val needKeys = Schedule.NEED_PROTOCOL_SUGGESTIONS.keys.toList()
@@ -254,7 +305,7 @@ private fun AddStudentDialog(onDismiss: () -> Unit, onSave: (StudentEntity) -> U
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تعریف مراجع") },
+        title = { Text(if (initial == null) "تعریف مراجع" else "ویرایش مراجع") },
         text = {
             Column {
                 OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("نام و نام خانوادگی") })
@@ -300,15 +351,17 @@ private fun AddStudentDialog(onDismiss: () -> Unit, onSave: (StudentEntity) -> U
                         val now = Jalali.tehranTodayYmd()
                         onSave(
                             StudentEntity(
-                                id = UUID.randomUUID().toString().take(12),
+                                id = initial?.id ?: UUID.randomUUID().toString().take(12),
                                 fullName = fullName.trim(),
                                 birthJy = y, birthJm = m, birthJd = d,
                                 guardianName = guardianName.trim(),
                                 guardianPhone = phone,
                                 specialNeed = specialNeed,
-                                protocol = suggestion?.protocol ?: "learning",
-                                caseStage = "intake",
-                                notes = "", createdAt = now, updatedAt = now
+                                protocol = suggestion?.protocol ?: initial?.protocol ?: "learning",
+                                caseStage = initial?.caseStage ?: "intake",
+                                notes = initial?.notes ?: "",
+                                createdAt = initial?.createdAt ?: now,
+                                updatedAt = now
                             )
                         )
                     }

@@ -1,6 +1,8 @@
 package ir.sdt144.center.therapist.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +54,13 @@ import java.util.UUID
 fun GamesScreen(container: AppContainer) {
     val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
     val sessions by container.db.gameSessionDao().observeRecent().collectAsState(initial = emptyList())
+    var mySessions by remember(pickedStudent?.id) { mutableStateOf<List<GameSessionEntity>>(emptyList()) }
+    LaunchedEffect(pickedStudent?.id) {
+        val sid = pickedStudent?.id
+        if (sid != null) {
+            container.db.gameSessionDao().byStudent(sid).collect { mySessions = it }
+        }
+    }
     val scope = rememberCoroutineScope()
 
     var playing by remember { mutableStateOf(false) }
@@ -72,15 +82,33 @@ fun GamesScreen(container: AppContainer) {
 
         if (!playing && done == null) {
             Text("پروندهٔ مراجع (اختیاری):", style = MaterialTheme.typography.labelMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 OutlinedButton(onClick = { pickedStudent = null }) {
                     Text(if (pickedStudent == null) "✓ بدون پرونده" else "بدون پرونده")
                 }
-                students.take(3).forEach { st ->
+                students.forEach { st ->
                     OutlinedButton(onClick = { pickedStudent = st }) {
                         Text((if (pickedStudent?.id == st.id) "✓ " else "") + Exercises.truncateLabel(st.fullName, 10))
                     }
                 }
+            }
+            pickedStudent?.let { st ->
+                val scores = mySessions.map { it.score }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text("رکورد «" + st.fullName + "»", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "بهترین امتیاز: " + (Schulte.bestOf(scores)?.let { Jalali.faDigits(it) } ?: "—") +
+                                " · جلسات: " + Jalali.faDigits(scores.size) +
+                                " · روند: " + Schulte.trendLabel(scores),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(8.dp))
             Button(
@@ -107,6 +135,8 @@ fun GamesScreen(container: AppContainer) {
                 "هدف: ${Jalali.faDigits(nextExpected)} · خطا: ${Jalali.faDigits(errorCount)} · زمان: ${Jalali.faDigits(ticker / 1000)} ثانیه",
                 style = MaterialTheme.typography.titleMedium
             )
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(onClick = { playing = false; done = null }, modifier = Modifier.fillMaxWidth()) { Text("لغو بازی") }
             Spacer(Modifier.height(8.dp))
             LazyVerticalGrid(
                 columns = GridCells.Fixed(5),

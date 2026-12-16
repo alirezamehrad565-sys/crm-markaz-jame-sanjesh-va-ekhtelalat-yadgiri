@@ -161,6 +161,9 @@ interface CaseEventDao {
 
     @Insert
     suspend fun insert(event: CaseEventEntity)
+
+    @Query("DELETE FROM case_events WHERE studentId = :studentId")
+    suspend fun deleteByStudent(studentId: String)
 }
 
 @Dao
@@ -185,6 +188,9 @@ interface AppointmentDao {
 interface GameSessionDao {
     @Query("SELECT * FROM game_sessions ORDER BY endedAt DESC LIMIT 20")
     fun observeRecent(): Flow<List<GameSessionEntity>>
+
+    @Query("SELECT * FROM game_sessions WHERE studentId = :studentId ORDER BY endedAt DESC LIMIT 20")
+    fun byStudent(studentId: String): Flow<List<GameSessionEntity>>
 
     @Insert
     suspend fun insert(session: GameSessionEntity)

@@ -46,4 +46,22 @@ object Schulte {
         }
         return Headline(kind, fa)
     }
+
+    /** بهترین رکورد از میان امتیازها (مبنای مسابقهٔ شخصی) — خالی = null */
+    fun bestOf(scores: List<Int>): Int? = scores.maxOrNull()
+
+    /**
+     * برچسب روند مسابقه — امتیازها از جدید به قدیم (ترتیب کوئری‌های DAO).
+     * مقایسهٔ میانگین ۳ جلسهٔ اخیر با جلسه‌های قبل؛ زیر ۴ جلسه معنا ندارد.
+     */
+    fun trendLabel(scores: List<Int>): String {
+        if (scores.size < 4) return "کم‌نمونه"
+        val recent = scores.take(3).average()
+        val older = scores.drop(3).average()
+        return when {
+            recent >= older * 1.1 -> "رو به بهبود"
+            recent <= older * 0.9 -> "رو به افت"
+            else -> "ثابت"
+        }
+    }
 }
