@@ -13,11 +13,12 @@ import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
- * دادهٔ محلی اپ مستقل شخصی — Room نسخهٔ ۳ (حکم کارفرما ۱۴۰۵/۹/۲۴، رودمپ از نگاه درمانگر):
+ * دادهٔ محلی اپ مستقل شخصی — Room نسخهٔ ۴ (حکم کارفرما ۱۴۰۵/۹/۲۴، رودمپ از نگاه درمانگر):
  * - اجرا ۱۰۰٪ آفلاین: همهٔ موتورها روی دستگاه؛ هیچ tabی به شبکه گره نخورده (قانون هواپیما-مود).
  * - ثبت‌نام یک‌بارهٔ صاحب اپ (owner_profile)؛ بعد از آن تقویم، روز کاری، گردش پرونده، بازی و تمرین محلی‌اند.
  * - گردش پرونده: مرحلهٔ پرونده روی مراجع + case_events (تاریخچهٔ محلی).
  * - ماژول بازی: جلسات شولته در game_sessions (منطق در core/Schulte.kt).
+ * - قفل اپ: pinHash/pinSalt روی owner_profile (منطق در core/PinLock.kt — مرحلهٔ ۳ رودمپ).
  * - دادهٔ کودک/بالینی هرگز از دستگاه خارج نمی‌شود؛ صفحهٔ انتشار (نسخه/دانلود/کمپین/لینک ارجاع) فاز جداگانه است.
  */
 
@@ -30,6 +31,8 @@ data class OwnerEntity(
     val phone: String,                   // نرمال‌شدهٔ 09xxxxxxxxx یا خالی
     val clinicName: String,
     val defaultSessionMin: Int,          // از OwnerForm.SESSION_MIN_OPTIONS
+    val pinHash: String,                 // خالی = قفل غیرفعال — منطق core/PinLock.kt
+    val pinSalt: String,
     val createdAt: String
 )
 
@@ -207,7 +210,7 @@ interface ExerciseDao {
         OwnerEntity::class, StudentEntity::class, CaseEventEntity::class,
         AppointmentEntity::class, GameSessionEntity::class, ExerciseEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -221,7 +224,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "therapist-app.db")
-                // نسخه‌های ۱→۲→۳ افزودنی‌اند؛ پیش از انتشار عمومی Migration واقعی جایگزین destructive می‌شود
+                // نسخه‌های ۱→۲→۴ افزودنی‌اند؛ پیش از انتشار عمومی Migration واقعی جایگزین destructive می‌شود
                 .fallbackToDestructiveMigration()
                 .build()
     }
