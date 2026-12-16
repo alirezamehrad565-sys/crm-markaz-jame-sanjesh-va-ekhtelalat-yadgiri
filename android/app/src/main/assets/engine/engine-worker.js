@@ -33,7 +33,6 @@ function isGames(path) {
 self.onmessage = async (ev) => {
   const msg = ev.data;
   try {
-    if (msg.type !== 'REQ') self.postMessage({ type: 'LOG', msg: 'got ' + msg.type + ' dbB64=' + (msg.dbB64 ? msg.dbB64.length : 0) + ' token=' + (msg.token ? 'yes' : 'no') });
     if (msg.type === 'INIT') {
       const SQL = await initSqlJs({
         locateFile: () => '/engine/sql-wasm.wasm',
@@ -45,12 +44,9 @@ self.onmessage = async (ev) => {
           if (timer) clearTimeout(timer);
           // ذخیرهٔ نزدیک‌فوری — نشست‌ها و تغییرات کوچک نباید در reload از دست بروند
           timer = setTimeout(() => {
-            try {
-              const b = bytesToB64(db.export());
-              self.postMessage({ type: 'LOG', msg: 'DBSAVE dispatch ' + b.length });
-              self.postMessage({ type: 'DBSAVE', b64: b });
-            } catch (e) { self.postMessage({ type: 'LOG', msg: 'DBSAVE fail ' + String(e) }); }
-          }, 80);
+            try { self.postMessage({ type: 'DBSAVE', b64: bytesToB64(db.export()) }); }
+            catch (e) { self.postMessage({ type: 'LOG', msg: 'DBSAVE fail ' + String(e) }); }
+          }, 30); // نزدیک‌فوری: نشست/تغییرات نباید در reload یا بسته‌شدن اپ از دست بروند
         };
       })();
       await applyMigrations(db, async () => {
@@ -78,11 +74,6 @@ self.onmessage = async (ev) => {
         },
         ASSETS: { fetch: (req) => fetch(req) },
       };
-      try {
-        const nStaff = db.exec("SELECT COUNT(*) FROM staff");
-        const nSess = db.exec("SELECT COUNT(*) FROM auth_sessions");
-        self.postMessage({ type: 'LOG', msg: 'INIT dbB64=' + (msg.dbB64 ? msg.dbB64.length : 0) + ' staff=' + (nStaff[0] ? nStaff[0].values[0][0] : '?') + ' sessions=' + (nSess[0] ? nSess[0].values[0][0] : '?') + ' token=' + (msg.token ? 'yes' : 'no') });
-      } catch (e) { self.postMessage({ type: 'LOG', msg: 'INIT probe fail ' + String(e) }); }
       if (msg.token) sessionToken = msg.token; // بازیابی سشن پس از reload صفحه
       mainMod = await import('/engine/worker-bundle.js');
       try { gamesMod = await import('/engine/games-bundle.js'); } catch (e) { gamesMod = null; }
@@ -106,10 +97,6 @@ self.onmessage = async (ev) => {
         headers,
         body: msg.bodyB64 ? b64ToBytes(msg.bodyB64) : undefined,
       });
-      try {
-        const nS = db.exec('SELECT COUNT(*) FROM auth_sessions');
-        self.postMessage({ type: 'LOG', msg: 'REQ ' + msg.method + ' ' + msg.path.slice(0, 40) + ' sessions=' + (nS[0] ? nS[0].values[0][0] : '?') });
-      } catch (e) {}
       const mod = isGames(msg.path) ? gamesMod : mainMod;
       const env = isGames(msg.path) ? gamesEnv : mainEnv;
       const resp = await mod.default.fetch(req, env, ctx);
