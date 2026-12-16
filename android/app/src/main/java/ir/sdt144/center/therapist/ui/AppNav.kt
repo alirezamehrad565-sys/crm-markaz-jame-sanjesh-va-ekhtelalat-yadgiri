@@ -16,17 +16,18 @@ import androidx.navigation.compose.rememberNavController
 import ir.sdt144.center.therapist.AppContainer
 
 /**
- * ناوبری شش‌تبی (تقویم‌محور): امروز / تقویم / مراجعین / بازی / تمرین‌ها / ارزیابی.
+ * ناوبری هفت‌تبی (تقویم‌محور): امروز / تقویم / مراجع / بازی / تمرین / ارزیابی / آمار.
  */
 data class Tab(val route: String, val label: String)
 
 val TABS = listOf(
     Tab("today", "امروز"),
     Tab("calendar", "تقویم"),
-    Tab("students", "مراجعین"),
+    Tab("students", "مراجع"),
     Tab("games", "بازی"),
-    Tab("exercises", "تمرین‌ها"),
-    Tab("assessment", "ارزیابی")
+    Tab("exercises", "تمرین"),
+    Tab("assessment", "ارزیابی"),
+    Tab("stats", "آمار")
 )
 
 @Composable
@@ -66,6 +67,7 @@ fun AppNav(container: AppContainer) {
             composable("games") { GamesScreen(container) }
             composable("exercises") { ExercisesScreen(container) }
             composable("assessment") { AssessmentScreen(container) }
+            composable("stats") { StatsScreen(container) }
         }
     }
 }

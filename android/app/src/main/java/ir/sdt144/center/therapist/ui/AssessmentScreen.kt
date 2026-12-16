@@ -27,21 +27,39 @@ import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.Clinical
 import ir.sdt144.center.therapist.core.ClinicalRules
 import ir.sdt144.center.therapist.core.Jalali
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import ir.sdt144.center.therapist.core.DailyCheck
 import ir.sdt144.center.therapist.core.Wechsler
+import ir.sdt144.center.therapist.data.DailyCheckEntity
+import ir.sdt144.center.therapist.data.StudentEntity
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.util.UUID
 
 /**
- * ارزیابی: دو بخش — «مسیر تشخیص» (پورت موتور شواهد/هم‌رأیی مرکز) و «وکسلر» (پورت هستهٔ نرم‌ها).
+ * ارزیابی: سه بخش — «مسیر تشخیص» (پورت موتور شواهد/هم‌رأیی مرکز)، «وکسلر» (پورت هستهٔ نرم‌ها)
+ * و «سنجش روزانه» (درخواست ۱۴۰۵/۹/۲۴ — ثبت روزانهٔ پنج حوزهٔ پایه با منطق core/DailyCheck.kt).
  */
 @Composable
 fun AssessmentScreen(container: AppContainer) {
     var segment by remember { mutableStateOf(0) }
     Column(Modifier.fillMaxSize().padding(12.dp).verticalScroll(rememberScrollState())) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             FilterChip(selected = segment == 0, onClick = { segment = 0 }, label = { Text("مسیر تشخیص") })
             FilterChip(selected = segment == 1, onClick = { segment = 1 }, label = { Text("وکسلر") })
+            FilterChip(selected = segment == 2, onClick = { segment = 2 }, label = { Text("سنجش روزانه") })
         }
         Spacer(Modifier.height(8.dp))
-        if (segment == 0) ClinicalSection() else WechslerSection(container)
+        when (segment) {
+            0 -> ClinicalSection()
+            1 -> WechslerSection(container)
+            else -> DailyCheckSection(container)
+        }
     }
 }
 
@@ -223,4 +241,130 @@ private fun WechslerSection(container: AppContainer) {
             }
         }
     }
+}
+
+/** بخش سنجش روزانه (درخواست ۱۴۰۵/۹/۲۴) — پنج حوزه با مقیاس ۰–۴؛ ذخیره در daily_checks */
+@Composable
+private fun DailyCheckSection(container: AppContainer) {
+    val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
+    val recent by container.db.dailyCheckDao().observeRecent().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var picked by remember { mutableStateOf<StudentEntity?>(null) }
+    var scores by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var done by remember { mutableStateOf<Pair<DailyCheck.Headline, List<DailyCheck.Entry>>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    if (students.isEmpty()) {
+        Text("برای سنجش روزانه، اول یک مراجع در تب «مراجع» تعریف کنید.", style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+
+    Text("مراجع امروز:", style = MaterialTheme.typography.labelMedium)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        students.forEach { st ->
+            FilterChip(
+                selected = picked?.id == st.id,
+                onClick = { picked = st; done = null },
+                label = { Text(Exercises.truncateLabel(st.fullName, 12)) }
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+
+    if (picked != null) {
+        Text("برای هر حوزه امتیاز ۰ تا ۴ بدهید (۰ خیلی ضعیف تا ۴ عالی):", style = MaterialTheme.typography.labelMedium)
+        Spacer(Modifier.height(4.dp))
+        DailyCheck.DOMAINS.forEach { d ->
+            Text(d.labelFa, style = MaterialTheme.typography.labelSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                DailyCheck.SCALE_LABELS.forEachIndexed { idx, _ ->
+                    FilterChip(
+                        selected = scores[d.key] == idx,
+                        onClick = { scores = scores + (d.key to idx) },
+                        label = { Text(Jalali.faDigits(idx)) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+        error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        Button(
+            onClick = {
+                val entries = scores.map { DailyCheck.Entry(it.key, it.value) }
+                if (!DailyCheck.validate(entries)) {
+                    error = "حداقل یک حوزه را امتیاز دهید"
+                } else {
+                    error = null
+                    val target = picked!!
+                    val nowMs = System.currentTimeMillis()
+                    val day = Jalali.tehranTodayYmd(nowMs)
+                    val h = DailyCheck.headline(entries)
+                    scope.launch {
+                        container.db.dailyCheckDao().insertAll(
+                            entries.map { e ->
+                                DailyCheckEntity(
+                                    id = UUID.randomUUID().toString().take(12),
+                                    studentId = target.id,
+                                    dayYmd = day,
+                                    domain = e.domain,
+                                    score = e.score,
+                                    statusKind = h.statusKind,
+                                    epochMs = nowMs,
+                                    createdAt = Instant.ofEpochMilli(nowMs).toString()
+                                )
+                            }
+                        )
+                    }
+                    done = h to entries
+                    scores = emptyMap()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("ثبت سنجش امروز") }
+
+        done?.let { (h, es) ->
+            Spacer(Modifier.height(8.dp))
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("ثبت شد — تحلیل امروز", style = MaterialTheme.typography.labelMedium)
+                    Text(h.headlineFa, style = MaterialTheme.typography.titleSmall)
+                    DailyCheck.weakest(es)?.let { w ->
+                        Text("ضعیف‌ترین حوزه: " + w.labelFa, style = MaterialTheme.typography.bodySmall)
+                    }
+                    DailyCheck.strongest(es)?.let { s ->
+                        Text("قوی‌ترین حوزه: " + s.labelFa, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    } else {
+        Text("اول مراجع را انتخاب کنید.", style = MaterialTheme.typography.bodySmall)
+    }
+
+    Spacer(Modifier.height(12.dp))
+    Text("ثبت‌های اخیر (${Jalali.faDigits(recent.size)})", style = MaterialTheme.typography.titleSmall)
+    if (recent.isEmpty()) {
+        Text("هنوز سنجشی ثبت نشده است.", style = MaterialTheme.typography.bodySmall)
+    }
+    recent.take(12)
+        .groupBy { it.studentId to it.dayYmd }
+        .entries.take(6)
+        .forEach { (_, rows) ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(8.dp)) {
+                    val name = students.firstOrNull { it.id == rows.first().studentId }?.fullName ?: "بدون پرونده"
+                    Text(name + " · " + rows.first().dayYmd, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        rows.joinToString(" · ") { DailyCheck.labelOf(it.domain) + " " + Jalali.faDigits(it.score) },
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
 }
