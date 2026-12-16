@@ -1,0 +1,485 @@
+
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* موج ۱.۲۷.۱۷۶ — حکم کارفرما «وسط رندر نمیشه»: محور اصلی هم وسط‌چین می‌شود تا
+     پرده‌ها و صفحه بازی در قاب بلند گوشی در میانه صفحه بنشینند، نه چسبیده به بالا؛
+     در قاب‌های کوتاه wrap از min-height بزرگ‌تر می‌شود و رفتار اسکرول عین قبلاست. */
+  justify-content: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+/*
+  پورت وفادار از components/GameClient.tsx و components/FlipCard.tsx
+  (baby-animal-matching @4b413da — AGPL-3.0). کلاس‌های ba-* ترجمه یک‌به‌یک
+  utilities تايلویند v4 منبع‌اند؛ مقادیر عیناً منتقل شده‌اند:
+  perspective-[1000px] / transform-3d / rotate-y-180 / backface-hidden /
+  transition-transform duration-500 / hover:scale-105 / rounded-xl / shadow-md /
+  ring-2 ring-offset-2 ring-blue-500 / from-green-300 to-blue-300 / black-30+blur /
+  max-w-lg, max-w-2xl, max-w-sm / grid-cols-3, grid-cols-4 / gap-2 sm:gap-4.
+*/
+
+/* ===== صفحه بازی (GameClient container) ===== */
+.ba-panel {
+  position: relative;
+  width: 100%;
+  max-width: 768px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px; /* موج ۱۷۰: ۳۲→۱۸ — اسکرول ۸۵px در ۳۷۵×۶۶۷ حذف */
+  border-radius: 12px; /* rounded-xl */
+  background-image: linear-gradient(to bottom right, #86efac, #93c5fd); /* from-green-300 to-blue-300 */
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ba-title {
+  margin: 0 0 12px;
+  font-size: 30px; /* text-3xl */
+  line-height: 1.2;
+  font-weight: 700;
+  /* موج ۱.۲۷.۱۷۰ — حکم بحرانی کنتراست تیم ممیزی: سفید روی گرادیان ۱٫۴۰:۱ بود؛
+     سبز ۹۰۰ روی هر دو سر گرادیان ۵٫۰۵ تا ۶٫۴۹:۱ (پین آزمون) */
+  color: #14532d;
+  text-align: center;
+  z-index: 10;
+}
+
+@media (min-width: 640px) {
+  .ba-title { font-size: 36px; } /* sm:text-4xl */
+}
+
+.ba-subtitle {
+  margin: -6px 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(20, 83, 45, .85);
+  text-align: center;
+  z-index: 10;
+}
+
+/* ===== نوار حرکت/زمان (HUD) ===== */
+.ba-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 768px; /* max-w-3xl */
+  margin-bottom: 10px; /* موج ۱۷۰: ۲۴→۱۰ */
+  padding: 0 8px; /* px-2 */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.ba-hud__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ba-moves {
+  margin: 0;
+  font-size: 20px; /* text-xl */
+  font-weight: 600;
+  color: #14532d;
+  font-variant-numeric: tabular-nums;
+}
+
+.ba-chip {
+  color: #14532d;
+  background: rgba(255, 255, 255, .5);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== دکمه‌ها (معادل variants شادکن منبع) ===== */
+.ba-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px; /* rounded-md */
+  padding: 10px 16px;
+  min-height: 44px; /* قاعده لمس مرکز — کمی بزرگ‌تر از مبدأ */
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.ba-btn--primary {
+  background: #18181b;
+  color: #fff;
+}
+
+.ba-btn--primary:not(:disabled):hover { background: #27272a; }
+
+.ba-btn--secondary {
+  background: #fff;
+  color: #27272a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+.ba-btn--secondary:not(:disabled):hover { background: #f4f4f5; }
+
+.ba-btn--sm {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+.ba-btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.ba-btn:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+
+/* ===== جدول کارت‌ها ===== */
+.ba-board {
+  display: grid;
+  gap: 8px; /* gap-2 */
+  width: 100%;
+  margin-bottom: 10px; /* موج ۱۷۰: ۲۴→۱۰ */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .ba-board { gap: 16px; } /* sm:gap-4 */
+}
+
+.ba-board.cols-3 { grid-template-columns: repeat(3, 1fr); } /* grid-cols-3 */
+.ba-board.cols-4 { grid-template-columns: repeat(4, 1fr); } /* grid-cols-4 */
+/* موج ۱.۲۸.۱۳ — ستون‌های تازهٔ نردبان هفت‌مرحله‌ای */
+.ba-board.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.ba-board.cols-6 { grid-template-columns: repeat(6, 1fr); }
+.ba-board.ba-max-lg { max-width: 512px; }  /* max-w-lg */
+.ba-board.ba-max-2xl { max-width: 672px; } /* max-w-2xl */
+.ba-board.ba-max-sm { max-width: 384px; }  /* max-w-sm */
+
+/* ===== FlipCard — کارت سه‌بعدی ===== */
+.ba-card {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  perspective: 1000px; /* perspective-[1000px] */
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.ba-card:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.ba-card__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0;
+  padding-bottom: var(--ba-card-pb, 110%); /* cardHeightClass: pb-[110/105/100%] */
+  transform-style: preserve-3d; /* transform-3d */
+  transition: transform 500ms cubic-bezier(.4, 0, .2, 1); /* transition-transform duration-500 */
+  box-sizing: border-box;
+}
+
+.ba-card:not(.is-matching):hover .ba-card__inner {
+  scale: 1.05; /* hover:scale-105 — فقط وقتی انیمیشن جفت در جریان نیست */
+}
+
+.ba-card.is-flipped .ba-card__inner,
+.ba-card.is-matched .ba-card__inner {
+  transform: rotateY(180deg); /* rotate-y-180 */
+}
+
+.ba-card.is-matched .ba-card__inner {
+  border-radius: 12px;
+  /* ring-2 ring-offset-2 ring-blue-500 rounded-xl */
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
+}
+
+.ba-round-over .ba-card__inner { opacity: .7; } /* isGameOver && 'opacity-70' */
+
+.ba-card__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden; /* backface-hidden */
+  -webkit-backface-visibility: hidden;
+  border-radius: 12px; /* rounded-xl */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1); /* shadow-md */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ba-card__face--front {
+  background: #fff;
+}
+
+.ba-card__qmark {
+  color: #3b82f6; /* text-blue-500 */
+  font-size: 36px; /* text-4xl */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ba-card__face--back {
+  transform: rotateY(180deg);
+  background: #fff;
+}
+
+.ba-card__photo {
+  position: absolute;
+  inset: 0;
+  padding: 10px; /* p-[10px] */
+}
+
+.ba-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px; /* rounded-md */
+  display: block;
+}
+
+/* انیمیشن پاپ جفت — keyframes عیناً از app-globals.css منبع (خطوط ۱۴۸–۱۶۲) */
+@keyframes card-match-effect {
+  /* Shake phase (first ~400ms) - subtle H & V movement */
+  0% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  5%, 35% { transform: scale(1) translate3d(-1px, -1px, 0); }
+  10%, 30% { transform: scale(1) translate3d(1px, 1px, 0); }
+  15%, 25% { transform: scale(1) translate3d(-1px, 1px, 0); }
+  20% { transform: scale(1) translate3d(1px, -1px, 0); }
+  /* Ensure transform resets before scaling/fading */
+  40% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  /* Fade and Scale phase (last ~400ms) */
+  100% { opacity: 0; transform: scale(0.75) translate3d(0, 0, 0); }
+}
+
+/* animate-card-match-effect — روی بیرونیِ کارت، مثل منبع */
+.ba-card.is-matching {
+  animation: card-match-effect 0.8s ease-in-out both;
+  /* Disable clicks during/after animation */
+  pointer-events: none;
+}
+
+/* ===== دشواری ===== */
+.ba-difficulty-wrap {
+  width: 100%;
+  max-width: 768px; /* max-w-3xl */
+  margin-bottom: 4px; /* موج ۱۷۰: ۸→۴ */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.ba-difficulty-label {
+  margin: 0 0 8px; /* mb-2 */
+  text-align: center;
+  color: #14532d;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.ba-difficulty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px; /* gap-2 */
+}
+
+.ba-diff-btn { min-width: 80px; min-height: 44px; } /* min-w-[80px] + قاعده لمس مرکز */
+
+.ba-diff-btn.is-active {
+  background: #18181b;
+  color: #fff;
+  box-shadow: none;
+}
+
+.ba-diff-btn.is-active:not(:disabled):hover { background: #27272a; }
+
+/* ===== پوشش بارگیری تصویرها (isLoading) ===== */
+.ba-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .3); /* bg-black/30 */
+  -webkit-backdrop-filter: blur(4px); /* backdrop-blur-sm */
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  border-radius: 12px;
+}
+
+.ba-loading[hidden] { display: none; }
+
+.ba-loading p {
+  margin: 0;
+  color: #fff;
+  font-size: 24px; /* text-2xl */
+  font-weight: 600;
+}
+
+/* ===== پایان‌بندی/نتایج (showResults) — سبک مودال منبع ===== */
+#ba-finish {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5); /* bg-black/50 */
+  -webkit-backdrop-filter: blur(4px); /* backdrop-blur-sm */
+  backdrop-filter: blur(4px);
+  z-index: 30;
+  padding: 16px; /* p-4 */
+  border-radius: 12px;
+  overflow-y: auto;
+  direction: rtl;
+}
+
+#ba-finish[hidden] { display: none; }
+
+.ba-results {
+  background: #fff; /* bg-white — صفحه همیشه روشن است */
+  padding: 24px; /* p-6 */
+  border-radius: 12px; /* rounded-xl */
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1); /* shadow-lg */
+  width: 100%;
+  max-width: 384px; /* max-w-sm */
+  color: #1f2937; /* text-gray-800 */
+  box-sizing: border-box;
+}
+
+.ba-results__title {
+  margin: 0 0 16px; /* mb-4 */
+  font-size: 24px; /* text-2xl */
+  font-weight: 700;
+  text-align: center;
+}
+
+.ba-results__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-2 */
+}
+
+.ba-results__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px; /* gap-4 */
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ba-results__row b { font-weight: 700; }
+
+.ba-results__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 24px; /* mt-6 */
+}
+
+/* ===== کانفتی پایان ===== */
+.ba-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* zIndex: 100 از منبع */
+  pointer-events: none;
+}
+
+/* ===== نوار پایین جلسه (چسب مرکز) ===== */
+.source-note { margin: 6px 0 0; font-size: 11px; color: #475569; opacity: 1; }
+
+.ghost-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.ba-bottom { width: min(96vw, 560px); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ba-controls { display: flex; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ba-card__inner { transition: none; }
+  .ba-card.is-matching { animation: none; }
+  .ba-card__inner { scale: 1 !important; }
+}
+
+/* موج ۱.۲۷.۱۷۰ — قاب کوتاه/لنداسکیپ (حکم مهم تیم ممیزی): در ارتفاع ≤۴۸۰px
+   تیتر/زیرنویس/یادداشت مبدأ پنهان و بورد با عرض ۳۰۰px و کارت ۸۰٪ فشرده می‌شود
+   تا بورد + HUD + کنترل توقف داخل قاب ۳۷۵×۳۹۰ بمانند (اسکرول ۳۶۲px → هدف صفر).
+   دشواری باقی می‌ماند (در شروع لازم است) ولی فشرده‌تر. */
+@media (max-height: 480px) {
+  body { padding: 4px 8px 2px; }
+
+  .wrap { min-height: 0; padding: 4px 8px; gap: 6px; } /* min-height:100dvh + padding 24 خودش ۲۴px سرریز می‌ساخت */
+
+  .ba-panel { padding: 6px 8px; }
+
+  .ba-title, .ba-subtitle { display: none; }
+
+  .ba-hud { margin-bottom: 4px; }
+
+  .ba-hud__side { gap: 4px; }
+
+  .ba-moves { font-size: 14px; }
+
+  .ba-chip { font-size: 11px; padding: 2px 8px; }
+
+  .ba-board { margin-bottom: 4px; gap: 3px; }
+
+  .ba-panel .ba-board { max-width: 300px; } /* تخصیص بالاتر از ba-max-lg در قاب کوتاه */
+
+  .ba-panel .ba-card__inner { padding-bottom: var(--ba-card-pb-short, 74%); }
+
+  .ba-difficulty-wrap { margin-bottom: 0; }
+
+  .ba-difficulty-label { display: none; }
+
+  .ba-difficulty { gap: 4px; }
+
+  .ba-diff-btn { min-width: 0; min-height: 30px; font-size: 10.5px; padding: 3px 6px; } /* دو ردیف فشرده؛ برچسب شامل اندازه شبکه است */
+
+  .ba-btn { min-height: 34px; padding: 5px 10px; }
+
+  .ba-bottom { margin-top: 0; }
+
+  .source-note { display: none; }
+}
+
+/* صفحه همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

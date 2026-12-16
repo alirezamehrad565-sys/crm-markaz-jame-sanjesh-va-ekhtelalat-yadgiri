@@ -1,0 +1,50 @@
+
+.play-skin--corsi {
+  --corsi-water: #2F9E6E;
+  --corsi-water-deep: #20745A;
+  --corsi-foam: #EAF6EE;
+  --corsi-sand: #F2EEDD;
+  --corsi-shell: #FDFBF4;
+  --corsi-glow: #FFD98A;
+  --corsi-picked: #BFE3D2;
+  --corsi-truth: #F3CE8B;
+  background: linear-gradient(180deg, var(--corsi-foam) 0%, #D9F0E2 52%, var(--corsi-sand) 100%);
+}
+
+.play-skin--corsi .play-stage {
+  position: relative;
+  background:
+    radial-gradient(circle at 16% 16%, rgba(255, 255, 255, .6) 0 7%, transparent 26%),
+    radial-gradient(circle at 86% 10%, rgba(255, 255, 255, .42) 0 6%, transparent 24%),
+    radial-gradient(120% 90% at 50% 112%, #FFF7E0 0 30%, rgba(255, 247, 224, 0) 60%),
+    linear-gradient(180deg, #CDEBDD 0%, #9BDCC0 44%, #6FC9A4 78%, #A8E3C8 100%);
+}
+
+.play-skin--corsi .play-corsi__tile {
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .65), rgba(255, 255, 255, 0) 58%);
+  box-shadow: 0 3px 10px rgba(32, 116, 90, .22);
+}
+.play-skin--corsi .play-corsi__shell-body { fill: var(--corsi-shell); }
+.play-skin--corsi .play-corsi__tile--lit .play-corsi__shell-body {
+  fill: var(--corsi-glow);
+  filter: drop-shadow(0 0 10px rgba(255, 217, 138, .85));
+}
+.play-skin--corsi .play-corsi__tile--picked .play-corsi__shell-body { fill: var(--corsi-picked); }
+.play-skin--corsi .play-corsi__tile--truth .play-corsi__shell-body { fill: var(--corsi-truth); }
+
+.play-skin--corsi .play-debrief { color: var(--p-navy); }
+
+.play-skin--corsi .play-bubble { background: rgba(255, 251, 240, .96); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-skin--corsi .play-corsi__grid { max-width: 230px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-skin--corsi .play-corsi__tile,
+  .play-skin--corsi .play-corsi__shell-body,
+  .play-skin--corsi .play-corsi__pearl,
+  .play-skin--corsi .play-bubble,
+  .play-skin--corsi .play-progress__bar { transition: none; }
+  .play-skin--corsi .play-corsi__tile:active { transform: none; }
+}

@@ -1,0 +1,279 @@
+/*
+  schulte-table.css — جدول شولته ۵×۵ (arcade/schulte-table-fa)
+  پیاده‌سازی آزاد از پارادایم FreeFocusGames — بدون کپی کد (مکانیکِ clean-room).
+
+  فرمان کارفرما: صفحه مثل اصلش روشن می‌ماند، حتی در embed تیره (?theme=dark).
+  هیچ تم تیره‌ای برای این صفحه تعریف نمی‌شود؛ تمام رنگ‌ها روشن و پین‌شده‌اند.
+*/
+
+/* ---------- پین روشنِ همیشه‌گانه ----------
+   دو انتخابگر با خاصیت بالاتر از توکن‌های پوسته:
+   · html:root (0,1,1) از :root پوسته (0,1,0) و از بلوک تیره prefers-color-scheme بالاتر است.
+   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیره embed پوسته (0,1,1) بالاتر است؛
+     در حالت عادی صفت data-sd-theme وجود ندارد و همان پین روشنِ پایین برقرار می‌ماند.
+   توکن‌ها همان مقادیر روشن پوسته‌اند؛ فقط --bg طبق فرمان کارفرما #f8fafc است. */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f8fafc;
+  --surface: #fff;
+  --surface-2: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #5b5bf0;
+  --accent-soft: #e7e7fd;
+  --good: #16a34a;
+  --bad: #e5484d;
+  color-scheme: light;
+}
+
+html:root body {
+  margin: 0;
+  padding: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- چیدمان موج ۱.۲۷.۱۶۱ — جدول دقیقاً وسط صفحه، اطراف کمرنگ ----------
+   فرمان کارفرما: «بازی های شولته باید دقیقا وسط صفحه رندر بشن؛ نوشته های اطراف جدول شولته رو کمرنگ تر کن».
+   صفحه بازی با flex در کل ارتفاع viewport مرکز می‌شود؛ سربرگ/نوار وضعیت fixed بالا و
+   کنش‌ها/راهنما/مأخذ fixed پایین می‌نشینند تا جدول تنها عنصر جریان و دقیقاً مرکز باشد؛
+   همه نوشته‌های اطراف رنگ خاکستری کم‌رنگ و سایز کوچک‌تر می‌گیرند (بدون تغییر هیچ مکانیک و رنگ خانه‌ها). */
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px 4px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.st-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 16px 12px;
+  text-align: center;
+}
+
+.head {
+  margin: 0;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: #64748b;
+}
+
+.intro {
+  margin: 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+
+.hud .badge {
+  color: #64748b;
+  font-size: 14px;
+  opacity: .9;
+}
+
+/* نوشته‌های اطراف کمرنگ — خاصیت بالاتر از قواعد پوسته (پوسته آخر لود می‌شود) */
+.st-top .title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.st-top .intro {
+  color: #94a3b8;
+}
+
+.st-top .hud .badge {
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  opacity: .9;
+}
+
+.st-bottom .hint {
+  color: #94a3b8;
+}
+
+.st-bottom .source-note {
+  color: #64748b;
+  opacity: 1;
+}
+
+/* ---------- تخته ۵×۵ — هم‌مقیاس با اصل: پهنای بیشینه ۵۱۲px، فاصله ۴px ---------- */
+.st-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  width: min(100%, 512px);
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.st-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.st-cell:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای: خانه‌های جدول‌های بزرگ‌تر فونت/گردی جمع‌وجورتر
+   تا ۶×۶ و ۷×۷ هم در موبایل لمس‌پذیر و خوانا بمانند */
+.st-board[data-size="3"] .st-cell,
+.st-board[data-size="4"] .st-cell {
+  font-size: 26px;
+  border-radius: 14px;
+}
+
+.st-board[data-size="6"] .st-cell {
+  font-size: 19px;
+  border-radius: 10px;
+}
+
+.st-board[data-size="7"] .st-cell {
+  font-size: 17px;
+  border-radius: 9px;
+}
+
+/* موج ۱.۲۸.۱۶ — نردبان هشت‌مرحله‌ای: خانه‌های ۸×۸ جمع‌وجورتر ولی لمس‌پذیر */
+.st-board[data-size="8"] .st-cell {
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.st-board[data-size="8"] {
+  gap: 3px;
+}
+
+/* درست: فلاش سبزِ ~۳۰٪ (عین bg-success/30 اصل) با گذار ۱۵۰ms، سپس نشانه‌گذاری ملایم و ماندگار */
+.st-cell.hit {
+  background: #22c55e4d;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.st-cell.found {
+  background: #22c55e1a;
+  border-color: #d3ecd9;
+  color: #475569;
+}
+
+/* غلط: فلاش قرمز ~۳۰۰ms با شدتِ ۳۰٪ اصل و بازگشت به حالت عادی — اجرا ادامه می‌یابد */
+.st-cell.err {
+  background: #ef44444d;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.st-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 2px;
+}
+
+.hint {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12.5px;
+  margin: 2px 8px 0;
+  line-height: 1.8;
+}
+
+.source-note {
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  margin: 2px 8px 0;
+  opacity: 1;
+}
+
+.st-finish-errors {
+  color: #64748b;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+
+/* ---------- موبایل ≤۴۸۰px: فونت خانه‌ها ۲۰px ---------- */
+@media (max-width: 480px) {
+  .st-cell {
+    font-size: 20px;
+  }
+}
+
+/* صفحه‌های کوتاه/منظره: لایه‌های اطراف باز هم جمع‌وجورتر تا جدول وسط بماند */
+@media (max-height: 600px) {
+  .intro,
+  .hint {
+    display: none;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-cell {
+    transition: none;
+  }
+}
+
+/* هم‌ریتم لایه بالا در embed — پدینگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .st-top {
+  padding-top: var(--sp-4);
+}

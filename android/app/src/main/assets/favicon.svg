@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- ۱.۲۷.۴۷ — نشان مونوکروم فانوس (خواست کارفرما: مناسب تم مشکی‌وسفید) -->
+  <rect width="512" height="512" rx="116" fill="#0A0A0A"/>
+  <circle cx="256" cy="106" r="38" fill="none" stroke="#FFFFFF" stroke-width="26"/>
+  <rect x="142" y="150" width="228" height="72" rx="36" fill="#FFFFFF"/>
+  <rect x="170" y="196" width="172" height="236" rx="48" fill="#FFFFFF"/>
+  <rect x="198" y="246" width="116" height="132" rx="22" fill="#0A0A0A"/>
+  <path d="M256 258 C284 300 284 340 256 372 C228 340 228 300 256 258 Z" fill="#FFFFFF"/>
+  <rect x="158" y="446" width="196" height="30" rx="15" fill="#FFFFFF"/>
+</svg>

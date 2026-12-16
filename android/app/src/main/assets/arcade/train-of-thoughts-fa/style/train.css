@@ -1,0 +1,704 @@
+/* قطار افکار: مسیرگردان — پوسته تخت برداری خودِ مرکز
+   موج ۱.۲۷.۱۶۷ — ریمک پوسته (دستور کارفرما): پوسته عکاسی موج ۱۵۵ کامل حذف شد؛
+   زبان تازه بصری این بازی: زمین کرم گرم، جوهر سرمه‌ای، ریل و ایستگاه و کلید و
+   قطار همه خط‌وخطِ برداری با CSS. سبک هم‌خانواده بازی‌های خودِ مرکز
+   (توقف ده ثانیه، جدول شولته، نگهبان توجه): فونت وزیرمتن، توکن‌های سفارشی،
+   هنر SVG درون‌خطی، بدون تصویر بیرونی.
+   «روون‌تر شدن مکانیک‌ها» این‌جا یعنی: هدف لمس بزرگ‌تر کلیدها (نشانه‌گیری
+   نزدیک‌ترین کلید به لمس)، حرکت نرم قطار (گذار خطی هم‌مدت تیک)، بازخورد فوری
+   لمس و رسیدن، و گذارهای آرام بین پرده‌ها — هیچ قاعده بازی‌ای عوض نشده است.
+   سبک‌های پایه panel/btn/chip/open از پوسته مشترک (sd-shell.css) تأمین می‌شوند؛
+   ترتیب بارگذاری: این فایل اول، پوسته مشترک آخر. */
+
+* {
+  box-sizing: border-box;
+}
+
+/* صفت hidden همیشه برنده است — قاعده UA برای [hidden] زیر قواعد مؤلفِ display دار
+   (مثل .btn در پوسته مشترک با display:inline-flex) می‌شکند و دکمه «پایان و دیدن
+   خلاصه» در میان بازی رؤیت‌پذیر می‌ماند؛ این قاعده معنای پنهانی را روی همه لایه‌ها تضمین می‌کند. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* صفحه همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته حتی روی OS تیره
+   (الگوی counting-boxes). توکن‌ها با پوسته کرم/سرمه‌ای خودِ این بازی بازنویسی شده‌اند؛
+   --accent و --focus-ring از پوسته مشترک می‌مانند تا هویت دکمه‌ها با بقیه مرکز یکی باشد. */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f6f1e6;
+  --surface: #fffdf6;
+  --surface-2: #f2ecdc;
+  --text: #22304d;
+  --muted: #5f5a4c;
+  --border: #e3dccb;
+  --accent-soft: #e9e9fd;
+  --good: #16a34a;
+  --bad: #e5484d;
+  color-scheme: light;
+  /* رنگ‌های نقشه — پالت خودِ بازی */
+  --tr-paper: #fbf6e9;
+  --tr-ground: #f0e8d2;
+  --tr-ink: #2a3550;
+  --tr-ink-bed: rgba(42, 53, 80, 0.15);
+  --tr-ink-tie: rgba(42, 53, 80, 0.30);
+  --tr-line: #e0d8c2;
+  --tr-k1: #3e7bd6;
+  --tr-k2: #8a63d2;
+  --tr-k3: #e3a72f;
+  --tr-k4: #46a558;
+  --tr-k5: #2fa3bc;
+  --tr-k6: #d26a8c;
+  --tr-k7: #cf5340;
+}
+
+html[data-sd-theme="dark"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  min-height: 100vh;
+  padding: 16px 16px 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* پرده‌ها — گذار آرام ورود */
+.panel {
+  padding: 20px;
+  margin-top: 14px;
+  animation: tr-panel-in 0.28s var(--ease-out);
+}
+
+@keyframes tr-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel h2 {
+  font-size: 1.35rem;
+  margin: 4px 0 10px;
+}
+
+.panel p {
+  margin: 8px 0;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+#panel-game {
+  text-align: center;
+}
+
+.finish-msg {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ---------- نوار وضعیت ---------- */
+
+.tr-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tr-memo {
+  flex: 1 1 200px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.tr-finish {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 12px;
+  min-height: 48px;
+}
+
+.tr-finish:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* ---------- تخته — بستر کرم نقشه ---------- */
+
+.tr-board-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 10px auto 4px;
+}
+
+#tr-board {
+  /* پایه (حالت عمودی پس از بی‌اعتبارکردن پرده چرخش): min(94vw, 560px)؛
+     حالت افقی در قاعده رسانه orientation: landscape تا min(96vw, 136vh) باز می‌شود —
+     سقف ارتفاعی طوری بسته شده که در تلفن افقی (۳۶۰px ارتفاع) کل نقشه و نوار وضعیت
+     بدون پیمایش عمودی جا شوند. flex-shrink صفر تا عرض min() واقعی بر قرار بماند. */
+  width: min(94vw, 560px);
+  flex-shrink: 0;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+  background: var(--tr-paper);
+  border: 2px solid var(--tr-line);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(42, 53, 80, 0.12);
+}
+
+/* حالت عمودی: لبه‌های پنل برای عرض min(94vw, 560px) باز می‌شود تا تخته
+   به‌جای لهیده‌شدن در کارت، تا عرض اعلام‌شده باز شود؛ همین‌طور عرض تخته
+   هیچ‌گاه از دیدگاه صفحه بیرون نمی‌زند (بدون سرریز افقی در ۳۶۰px). */
+@media (orientation: portrait) {
+  .tr-board-wrap {
+    margin-inline: -14px;
+  }
+}
+
+@media (orientation: landscape) {
+  #tr-board {
+    width: min(96vw, 128vh);
+  }
+
+  /* در حالت افقی قاب و بدنه جمع‌وجورتر می‌شود تا کل نقشه و نوار وضعیت
+     بدون پیمایش عمودی جا شوند (سقف ۱۲۸vh در ارتفاع ۳۶۰px تلفن افقی بسته شده) */
+  body {
+    padding: 8px 14px 14px;
+  }
+
+  .container {
+    max-width: min(90vw, 760px);
+  }
+
+  .panel {
+    padding: 8px 14px;
+    margin-top: 6px;
+  }
+
+  .tr-status {
+    margin-bottom: 4px;
+  }
+
+  .tr-memo {
+    min-height: 32px;
+  }
+
+  .tr-finish {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+  }
+
+  .tr-board-wrap {
+    margin: 2px auto 0;
+  }
+}
+
+/* ---------- هنر نقشه — خط‌وخط برداری ---------- */
+
+/* زمین — نوار خاک پای نقشه و خط افق */
+.tr-ground-band {
+  fill: var(--tr-ground);
+}
+
+.tr-ground-line {
+  stroke: var(--tr-ink-bed);
+  stroke-width: 2;
+}
+
+/* ریل — بستر، خواب‌های خط‌چین و خط فولادی */
+.tr-rail-bed {
+  stroke: var(--tr-ink-bed);
+  stroke-width: 15;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.tr-rail-ties {
+  stroke: var(--tr-ink-tie);
+  stroke-width: 15;
+  fill: none;
+  stroke-dasharray: 3 10;
+}
+
+.tr-rail-line {
+  stroke: var(--tr-ink);
+  stroke-width: 4.5;
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* انبار — تپه سرمه‌ای با طاق روشن؛ پس از لایه قطار ترسیم می‌شود تا قطار از زیر طاق بیرون بیاید */
+.tr-depot-mound {
+  fill: var(--tr-ink);
+}
+
+.tr-depot-arch {
+  fill: var(--tr-paper);
+}
+
+.tr-depot-pole {
+  stroke: var(--tr-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.tr-depot-flag {
+  fill: var(--tr-k3);
+}
+
+/* ایستگاه‌ها — خانه خطی با بام هم‌رنگ kind، سکو و حلقه رنگی روی زمین */
+.tr-station .tr-platform {
+  fill: var(--surface-2);
+  stroke: var(--tr-line);
+  stroke-width: 2;
+}
+
+.tr-station .tr-ring {
+  fill: none;
+  stroke-width: 5;
+  opacity: 0.9;
+}
+
+.tr-station .tr-house {
+  fill: var(--surface);
+  stroke: var(--tr-ink);
+  stroke-width: 3;
+}
+
+.tr-station .tr-roof {
+  stroke: var(--tr-ink);
+  stroke-width: 3;
+}
+
+.tr-station .tr-door {
+  fill: var(--tr-ink);
+}
+
+.tr-station .tr-window {
+  fill: none;
+  stroke: var(--tr-ink);
+  stroke-width: 2.5;
+}
+
+.tr-station .tr-badge {
+  stroke: var(--tr-ink);
+  stroke-width: 2.5;
+}
+
+.tr-station .tr-num {
+  font-weight: 800;
+  font-size: 20px;
+  fill: #fffdf6;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--tr-ink);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.tr-st-k1 .tr-roof { fill: var(--tr-k1); }
+.tr-st-k1 .tr-ring { stroke: var(--tr-k1); }
+.tr-st-k1 .tr-badge { fill: var(--tr-k1); }
+
+.tr-st-k2 .tr-roof { fill: var(--tr-k2); }
+.tr-st-k2 .tr-ring { stroke: var(--tr-k2); }
+.tr-st-k2 .tr-badge { fill: var(--tr-k2); }
+
+.tr-st-k3 .tr-roof { fill: var(--tr-k3); }
+.tr-st-k3 .tr-ring { stroke: var(--tr-k3); }
+.tr-st-k3 .tr-badge { fill: var(--tr-k3); }
+
+.tr-st-k4 .tr-roof { fill: var(--tr-k4); }
+.tr-st-k4 .tr-ring { stroke: var(--tr-k4); }
+.tr-st-k4 .tr-badge { fill: var(--tr-k4); }
+
+.tr-st-k5 .tr-roof { fill: var(--tr-k5); }
+.tr-st-k5 .tr-ring { stroke: var(--tr-k5); }
+.tr-st-k5 .tr-badge { fill: var(--tr-k5); }
+
+.tr-st-k6 .tr-roof { fill: var(--tr-k6); }
+.tr-st-k6 .tr-ring { stroke: var(--tr-k6); }
+.tr-st-k6 .tr-badge { fill: var(--tr-k6); }
+
+.tr-st-k7 .tr-roof { fill: var(--tr-k7); }
+.tr-st-k7 .tr-ring { stroke: var(--tr-k7); }
+.tr-st-k7 .tr-badge { fill: var(--tr-k7); }
+
+/* بازخورد رسیدن درست — برافروختن بام و حلقه همان ایستگاه */
+.tr-station .tr-roof,
+.tr-station .tr-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tr-station.is-hit .tr-roof {
+  animation: tr-roof-pop 0.65s var(--ease-out);
+}
+
+.tr-station.is-hit .tr-ring {
+  animation: tr-ring-flash 0.65s ease-out;
+}
+
+@keyframes tr-roof-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tr-ring-flash {
+  0% { stroke-width: 5; }
+  45% { stroke-width: 10; opacity: 1; }
+  100% { stroke-width: 5; opacity: 0.9; }
+}
+
+/* کلیدها — گره خطی با اهرم چرخان؛ دایره لمس نامرئی بزرگ است و خودِ لمس
+   در جاوااسکریپت به نزدیک‌ترین کلید نگاشت می‌شود، پس کلیدهای مجاور هم
+   هدف لمسی درست‌وشمار دارند. */
+.tr-switch-g {
+  cursor: pointer;
+}
+
+.tr-sw-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.tr-node {
+  fill: var(--surface);
+  stroke: var(--tr-ink);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tr-node-hub {
+  fill: var(--tr-ink);
+}
+
+.tr-focus {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 6;
+  opacity: 0;
+}
+
+.tr-switch-g:focus-visible {
+  outline: none;
+}
+
+.tr-switch-g:focus-visible .tr-focus {
+  opacity: 1;
+}
+
+.tr-switch-g.is-locked {
+  cursor: default;
+}
+
+.tr-switch-g.is-locked .tr-node {
+  opacity: 0.55;
+}
+
+.tr-arrow {
+  fill: var(--tr-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-out);
+}
+
+.tr-switch-g.is-locked .tr-arrow {
+  fill: var(--muted);
+}
+
+/* وضعیت‌های چرخش اهرم: state ۰ مسیر افقی (راست) و state ۱ مسیر پایین را نشان می‌دهد؛
+   این نگاشت از داده نمودار درمی‌آید و برای هر شش کلید یکسان است. */
+.tr-switch-g[data-state="0"] .tr-arrow {
+  transform: rotate(0deg);
+}
+
+.tr-switch-g[data-state="1"] .tr-arrow {
+  transform: rotate(90deg);
+}
+
+/* بازخورد لمس موفق — پاپ ملایم گره */
+.tr-switch-g.is-tapped .tr-node {
+  animation: tr-tap-pop 0.22s var(--ease-out);
+}
+
+@keyframes tr-tap-pop {
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+/* قطارها — بدنه برداری هم‌رنگ kind (ایستگاه هم‌شماره)؛ جابه‌جایی با گذار خطی
+   هم‌مدت تیک نرم است و چرخشِ گردش در پیچ با گذار کوتاه آرام می‌شود. */
+.tr-train {
+  transition: transform var(--tr-tick, 30ms) linear;
+}
+
+.tr-train-rot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.tr-train .tr-body {
+  stroke: var(--tr-ink);
+  stroke-width: 3;
+}
+
+.tr-train.tk-1 .tr-body { fill: var(--tr-k1); }
+.tr-train.tk-2 .tr-body { fill: var(--tr-k2); }
+.tr-train.tk-3 .tr-body { fill: var(--tr-k3); }
+.tr-train.tk-4 .tr-body { fill: var(--tr-k4); }
+.tr-train.tk-5 .tr-body { fill: var(--tr-k5); }
+.tr-train.tk-6 .tr-body { fill: var(--tr-k6); }
+.tr-train.tk-7 .tr-body { fill: var(--tr-k7); }
+
+.tr-train .tr-stack {
+  fill: var(--tr-ink);
+}
+
+.tr-train .tr-cabin {
+  fill: var(--surface);
+  stroke: var(--tr-ink);
+  stroke-width: 2.5;
+}
+
+.tr-train .tr-wheel {
+  fill: var(--tr-ink);
+}
+
+.tr-train .tr-wheel-hub {
+  fill: var(--surface);
+}
+
+/* حلقه آرام نتیجه — بدون چشمک تند */
+.tr-pulse {
+  fill: none;
+  stroke-width: 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-pulse-fade 0.9s ease-out forwards;
+}
+
+.tr-pulse.is-good {
+  stroke: var(--good);
+}
+
+.tr-pulse.is-bad {
+  stroke: var(--bad);
+}
+
+@keyframes tr-pulse-fade {
+  from {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* منوی آغاز — سرعت بازی و طرح قطار */
+.tr-menu {
+  margin: 14px auto 4px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.tr-menu__label {
+  margin: 10px 0 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.tr-menu__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.tr-menu-btn {
+  font: inherit;
+  font-size: 1.125rem;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 56px;
+}
+
+.tr-menu-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+#panel-intro .open-hero svg {
+  width: 132px;
+  height: auto;
+}
+
+#summary-lines p {
+  text-align: right;
+}
+
+/* ---------- درشت‌نمایی دست کودک ----------
+   با شناسه می‌آیند تا از قواعد پوسته مشترک (که بعد از این فایل بار می‌شود) قوی‌تر بمانند. */
+#start-btn {
+  min-height: 64px;
+  padding: 14px 44px;
+  font-size: 1.5rem;
+  border-radius: 18px;
+}
+
+#status-score {
+  font-size: 1.25rem;
+  padding: 6px 16px;
+}
+
+/* ---------- پرده چرخش در حالت عمودی ----------
+   پس‌زمینه و کارت به لمس عبوری‌اند (pointer-events: none) و فقط دکمه ادامه
+   رویداد می‌گیرد؛ بازی زیر پرده هم قابل بازی است و DOM بازی هرگز پنهان نمی‌شود.
+   نمایش فقط در رسانه orientation: portrait رخ می‌دهد و صفت [hidden] (قاعده
+   برنده بالا) همیشه بر همه این قواعد غلبه دارد. */
+#tr-rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 16px;
+  background: rgba(42, 53, 80, 0.55);
+  pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  #tr-rotate-overlay {
+    display: flex;
+  }
+}
+
+.tr-rotate-card {
+  margin-top: 4vh;
+  max-width: min(88vw, 420px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(42, 53, 80, 0.28);
+  padding: 20px 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.tr-rotate-icon {
+  width: 84px;
+  height: 84px;
+  color: var(--accent);
+}
+
+.tr-rotate-text {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.tr-rotate-dismiss {
+  font: inherit;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+@media (max-width: 420px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .tr-finish {
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .tr-train,
+  .tr-train-rot,
+  .tr-arrow,
+  .tr-pulse,
+  .tr-station .tr-roof,
+  .tr-station .tr-ring,
+  .tr-switch-g .tr-node {
+    transition: none;
+    animation: none;
+  }
+
+  .tr-pulse {
+    opacity: 0;
+  }
+}

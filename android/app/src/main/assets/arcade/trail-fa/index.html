@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>مسیر پیوند — مرکز جامع سنجش</title>
+
+  <link href="style/trail.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی جست‌وجوی دیداری دنباله‌دار برای کودکان — اجرا در جلسه درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1 class="title">مسیر پیوند</h1>
+      <p class="intro">نقطه‌ها را به ترتیب لمس کن تا مسیر میانشان کشیده شود.</p>
+    </header>
+
+    <div class="hud">
+      <span class="badge" id="trail-level">مرحله ۱ از ۵</span>
+      <span class="badge" id="trail-step" aria-live="polite">گام ۱ از ۸</span>
+    </div>
+
+    <div class="trail-board" id="trail-board" dir="ltr" aria-label="صفحه مسیرکشی">
+      <svg class="trail-lines" id="trail-lines" aria-hidden="true" focusable="false"></svg>
+    </div>
+
+    <p class="hint" id="trail-hint">ارقام را به ترتیب از ۱ تا ۸ لمس کن.</p>
+
+    <section class="panel" id="trail-done" hidden>
+      <h2>مسیر کامل شد</h2>
+      <div class="star-row" id="trail-level-stars" aria-hidden="true"></div>
+      <button class="primary-btn" id="trail-next" type="button">مرحله بعد</button>
+    </section>
+  </main>
+
+  <section class="play-open" id="trail-open">
+    <div class="play-open__card">
+      <div class="play-open__hero">
+        <span class="play-hero__halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <path d="M22 92 C 40 60, 62 104, 78 58 S 96 28, 100 24" fill="none" stroke="#438C89" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"></path>
+          <circle cx="22" cy="92" r="17" fill="#fff" stroke="#438C89" stroke-width="4"></circle>
+          <circle cx="70" cy="72" r="17" fill="#fff" stroke="#438C89" stroke-width="4"></circle>
+          <circle cx="100" cy="24" r="17" fill="#E4AA46"></circle>
+          <text x="22" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1d2a">۱</text>
+          <text x="70" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1d2a">۲</text>
+          <text x="100" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1d2a">۳</text>
+        </svg>
+      </div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">مسیر پیوند</h2>
+        <p class="play-open__hint">نقطه‌ها را به ترتیب به هم برسان و مسیر را کامل کن.</p>
+        <div class="play-map" id="trail-map-open"></div>
+        <button class="play-open__btn" id="trail-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="trail-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+        <p class="play-finish__msg">تمام شد؛ همه مسیرها کامل شد و کاری که کردی خوب بود.</p>
+        <div class="play-map" id="trail-map-finish"></div>
+        <button class="play-finish__again" id="trail-finish-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/trail.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

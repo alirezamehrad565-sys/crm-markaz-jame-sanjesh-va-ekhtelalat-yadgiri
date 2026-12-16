@@ -1,22 +1,99 @@
 package ir.sdt144.center.therapist
 
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import ir.sdt144.center.therapist.ui.AppNav
-import ir.sdt144.center.therapist.ui.OwnerGateRoot
-import ir.sdt144.center.therapist.ui.TherapistTheme
+import android.util.Base64
+import android.util.Log
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+import java.io.File
 
-class MainActivity : ComponentActivity() {
+/**
+ * پوستهٔ «مرکز جامع» روی اندروید — موج ۶ (پورت شاخهٔ main)
+ * کل سایت (HTML/CSS/JS + باندل واقعی worker) داخل WebView کاملاً آفلاین اجرا می‌شود؛
+ * درخواست‌های /api/ در همان صفحه به باندل worker می‌رسند و D1 روی SQLite واقعی گوشی
+ * از طریق پل AndroidBridge پایدار می‌ماند. UI حرف‌به‌حرف همان سایت است.
+ */
+class MainActivity : Activity() {
+    private var webView: WebView? = null
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as App).container
-        setContent {
-            TherapistTheme {
-                // اپ مستقل شخصی: تا ثبت‌نام تکمیل نشود، اپ باز نمی‌شود
-                OwnerGateRoot(container) {
-                    AppNav(container)
-                }
+
+        val assetLoader = WebViewAssetLoader.Builder()
+            .setDomain("app.internal")
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        val view = WebView(this)
+        view.setBackgroundColor(Color.parseColor("#F7F3EA"))
+        setContentView(
+            view,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+
+        view.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            allowFileAccess = false
+        }
+        view.addJavascriptInterface(Bridge(this), "AndroidBridge")
+        view.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+        }
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                Log.d("CenterEngine", m.message() ?: "")
+                return true
+            }
+        }
+        webView = view
+        view.loadUrl("https://app.internal/index.html")
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val v = webView
+        if (v != null && v.canGoBack()) v.goBack() else super.onBackPressed()
+    }
+
+    /** پل پایداری D1 — دیتابیس SQLite واقعی روی حافظهٔ گوشی */
+    class Bridge(private val context: Context) {
+        private fun dbFile(): File = File(context.filesDir, "center-d1.db")
+
+        @JavascriptInterface
+        fun loadDb(): String {
+            val f = dbFile()
+            return if (f.exists() && f.length() > 0L) {
+                Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+            } else ""
+        }
+
+        @JavascriptInterface
+        fun saveDb(b64: String) {
+            try {
+                dbFile().writeBytes(Base64.decode(b64, Base64.NO_WRAP))
+            } catch (e: Exception) {
+                Log.e("CenterEngine", "saveDb", e)
             }
         }
     }

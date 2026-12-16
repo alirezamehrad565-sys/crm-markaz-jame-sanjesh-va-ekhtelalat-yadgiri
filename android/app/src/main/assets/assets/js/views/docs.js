@@ -1,0 +1,625 @@
+import { api } from '../api.js';
+import { el, icon, toast, toastError, confirmModal, openModal, emptyState, loadingState, errorState, lockBtn } from '../ui.js';
+import { fa, formatJalaliDateTime, sizeLabel } from '../format.js';
+
+
+const DOCS_LIST_LIMIT = 100;
+
+let docsListGen = 0;
+
+const DOC_CATEGORIES = [
+  { key: 'sanjesh', label: 'سنجش', tone: 'docs-cat--sanjesh' },
+  { key: 'ekhtelalat', label: 'اختلالات', tone: 'docs-cat--ekhtelalat' },
+  { key: 'hesabdari', label: 'حسابداری', tone: 'docs-cat--hesabdari' },
+  { key: 'bazdidha', label: 'بازدیدها', tone: 'docs-cat--bazdidha' },
+  { key: 'tablo_mohr_poster', label: 'تابلو/مُهر/پوستر', tone: 'docs-cat--tablo-mohr-poster' },
+  { key: 'ayinnameha', label: 'آیین‌نامه‌ها', tone: 'docs-cat--ayinnameha' },
+  { key: 'other', label: 'سایر', tone: 'docs-cat--other' }
+];
+
+const CATEGORY_LABEL = Object.fromEntries(DOC_CATEGORIES.map((c) => [c.key, c.label]));
+const CATEGORY_TONE = Object.fromEntries(DOC_CATEGORIES.map((c) => [c.key, c.tone]));
+
+
+
+
+function fmtOf(file) {
+  const m = String(file.mime ?? '').toLowerCase();
+  if (m === 'application/pdf') return { label: 'PDF', tone: 'docs-fmt--pdf' };
+  if (m.startsWith('image/')) return { label: 'IMG', tone: 'docs-fmt--img' };
+  if (m.includes('wordprocessingml') || m === 'application/msword') return { label: 'DOC', tone: 'docs-fmt--doc' };
+  if (m.includes('spreadsheetml') || m === 'application/vnd.ms-excel') return { label: 'XLS', tone: 'docs-fmt--xls' };
+  if (m === 'text/csv') return { label: 'CSV', tone: 'docs-fmt--xls' };
+  if (m === 'text/plain') return { label: 'TXT', tone: 'docs-fmt--gen' };
+  const ext = String(file.filename ?? '').split('.').pop() ?? '';
+  const label = ext && ext.length <= 4 ? ext.toUpperCase() : 'فایل';
+  return { label, lat: /^[A-Z0-9]+$/.test(label), tone: 'docs-fmt--gen' };
+}
+
+function fmtBadge(file) {
+  const f = fmtOf(file);
+  return el('span', { class: `docs-fmt ${f.tone}${f.lat ? ' docs-fmt--lat' : ''}` }, f.label);
+}
+
+function catBadge(code) {
+  return el('span', { class: `docs-cat ${CATEGORY_TONE[code] ?? 'docs-cat--other'}` }, CATEGORY_LABEL[code] ?? 'سایر');
+}
+
+function tagChips(tags) {
+  if (!Array.isArray(tags) || tags.length === 0) return null;
+  return el('div', { class: 'docs-tags' },
+    tags.map((t) => el('span', { class: 'docs-tag' }, icon('tag', 11), t)));
+}
+
+function totalSizeOf(doc) {
+  return (doc.files ?? []).reduce((n, f) => n + (Number(f.size) || 0), 0);
+}
+
+function isPreviewable(file) {
+  const m = String(file.mime ?? '').toLowerCase();
+  return m === 'application/pdf' || m.startsWith('image/');
+}
+
+async function downloadFile(docId, file, btn) {
+  await lockBtn(btn, async () => {
+    try {
+      const { blob, filename } = await api.downloadBlob(`/api/docs/${docId}/files/${file.id}`);
+      const url = URL.createObjectURL(blob);
+      const a = el('a', { href: url, download: filename || file.filename });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast(`«${filename || file.filename}» دانلود شد`, 'success');
+    } catch (err) {
+      toastError(err);
+    }
+  });
+}
+
+async function previewFile(docId, file, btn) {
+  await lockBtn(btn, async () => {
+    try {
+      const { blob } = await api.downloadBlob(`/api/docs/${docId}/files/${file.id}?inline=1`);
+      const objUrl = URL.createObjectURL(blob);
+      const w = window.open(objUrl, '_blank', 'noopener');
+      if (!w) {
+        const a = el('a', { href: objUrl, target: '_blank', rel: 'noopener' });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
+    } catch (err) {
+      toastError(err);
+    }
+  });
+}
+
+function filePicker({ accept = '', hint = '' } = {}) {
+  const picked = [];
+  const input = el('input', { type: 'file', multiple: true, accept, 'aria-label': 'انتخاب فایل‌ها', style: { display: 'none' } });
+  const pickBtn = el('button', {
+    class: 'btn btn--soft btn--sm',
+    type: 'button',
+    onclick: () => input.click()
+  }, icon('upload', 14), 'انتخاب فایل …');
+  const list = el('div', { class: 'docs-uploadlist' });
+
+  function draw() {
+    list.replaceChildren(...picked.map((f, i) => el('div', { class: 'docs-uploadlist__row' },
+      icon('file', 14),
+      el('span', { class: 'docs-uploadlist__name' }, f.name),
+      el('span', {}, sizeLabel(f.size)),
+      el('button', {
+        type: 'button',
+        class: 'btn btn--ghost btn--icon btn--sm',
+        'aria-label': `حذف ${f.name} از فهرست`,
+        onclick: () => { picked.splice(i, 1); draw(); }
+      }, icon('x', 13))
+    )));
+  }
+
+  input.addEventListener('change', () => {
+    for (const f of Array.from(input.files ?? [])) {
+      if (f.size > 50 * 1024 * 1024) {
+        toast(`حجم «${f.name}» بیش از ${sizeLabel(50 * 1024 * 1024)} است`, 'error');
+        continue;
+      }
+      picked.push(f);
+    }
+    input.value = '';
+    draw();
+  });
+
+  return {
+    root: el('div', { class: 'field' },
+      el('div', { class: 'field__labelrow' },
+        el('span', { class: 'field__label' }, 'فایل‌ها (چندتایی مجاز است)'),
+        pickBtn),
+      input,
+      hint ? el('div', { class: 'field__hint' }, hint) : null,
+      list),
+    files: () => [...picked]
+  };
+}
+
+function parseTagsInput(raw) {
+  return String(raw ?? '')
+    .split(/[،,]/)
+    .map((t) => t.replace(/\s+/g, ' ').trim())
+    .filter((t) => t.length >= 2)
+    .filter((t, i, arr) => arr.indexOf(t) === i)
+    .slice(0, 8);
+}
+
+
+function openCreateDocModal({ onDone }) {
+  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', placeholder: 'مثلاً: بخشنامه ارزشیابی بدو ورود', 'aria-label': 'عنوان سند' });
+  const catSelect = el('select', { class: 'select', 'aria-label': 'دسته سند' },
+    DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
+  catSelect.value = 'other';
+  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه سند (اختیاری)', 'aria-label': 'توضیح سند' });
+  const tagsInput = el('input', {
+    class: 'input', type: 'text', maxlength: '200',
+    placeholder: 'جدا با ویرگول، مثلاً: ارزشیابی، بدو ورود',
+    'aria-label': 'برچسب‌ها'
+  });
+  const picker = filePicker({ accept: '.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv', hint: 'سند PDF/Word/Excel/متن یا تصویر — حداکثر ۵۰ مگابایت برای هر فایل' });
+
+  const body = el('div', {},
+    el('div', { class: 'field' }, el('label', { class: 'field__label' }, el('span', {}, 'عنوان سند '), el('span', { class: 'req' }, '*')), titleInput),
+    el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دسته'), catSelect),
+    el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح'), descInput),
+    el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'برچسب‌های آزاد'), tagsInput),
+    picker.root
+  );
+
+  openModal({
+    title: 'بارگذاری سند',
+    body,
+    wide: true,
+    actions: [
+      (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
+      (close) => {
+        const submitBtn = el('button', {
+          class: 'btn btn--primary',
+          onclick: async (e) => {
+            const title = titleInput.value.trim();
+            if (title.length < 2) { toast('عنوان سند حداقل ۲ نویسه است', 'error'); return; }
+            await lockBtn(e.currentTarget, async () => {
+              try {
+                const payload = {
+                  title,
+                  category: catSelect.value,
+                  description: descInput.value.trim(),
+                  tags: parseTagsInput(tagsInput.value)
+                };
+                let docId = null;
+                try {
+                  const created = await api.post('/api/docs', payload);
+                  docId = created?.data?.id ?? null;
+                } catch (err) {
+                  toastError(err);
+                  return;
+                }
+                const files = picker.files();
+                if (files.length > 0 && docId) {
+                  try {
+                    const form = new FormData();
+                    for (const f of files) form.append('files', f, f.name);
+                    await api.postForm(`/api/docs/${docId}/files`, form);
+                  } catch (err) {
+                    toastError(err);
+                    toast('سند ثبت شد ولی بارگذاری فایل‌ها ناموفق بود — از صفحه خود سند دوباره تلاش کنید', 'warning', 6000);
+                    close();
+                    onDone?.(docId);
+                    return;
+                  }
+                }
+                toast('سند ثبت شد', 'success');
+                close();
+                onDone?.(docId);
+              } finally {
+              }
+            });
+          }
+        }, icon('upload', 15), 'ثبت سند');
+        return submitBtn;
+      }
+    ]
+  });
+}
+
+
+function openEditDocModal(doc, { onDone }) {
+  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', value: doc.title, 'aria-label': 'عنوان سند' });
+  const catSelect = el('select', { class: 'select', 'aria-label': 'دسته سند' },
+    DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
+  catSelect.value = doc.category ?? 'other';
+  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', 'aria-label': 'توضیح سند' }, doc.description ?? '');
+  const tagsInput = el('input', {
+    class: 'input', type: 'text', maxlength: '200',
+    value: (doc.tags ?? []).join('، '),
+    placeholder: 'جدا با ویرگول',
+    'aria-label': 'برچسب‌ها'
+  });
+
+  openModal({
+    title: 'ویرایش مشخصات سند',
+    body: el('div', {},
+      el('div', { class: 'field' }, el('label', { class: 'field__label' }, el('span', {}, 'عنوان سند '), el('span', { class: 'req' }, '*')), titleInput),
+      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دسته'), catSelect),
+      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح'), descInput),
+      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'برچسب‌های آزاد'), tagsInput)),
+    wide: true,
+    actions: [
+      (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
+      (close) => el('button', {
+        class: 'btn btn--primary',
+        onclick: async (e) => {
+          const title = titleInput.value.trim();
+          if (title.length < 2) { toast('عنوان سند حداقل ۲ نویسه است', 'error'); return; }
+          await lockBtn(e.currentTarget, async () => {
+            try {
+              await api.patch(`/api/docs/${doc.id}`, {
+                title,
+                category: catSelect.value,
+                description: descInput.value.trim(),
+                tags: parseTagsInput(tagsInput.value)
+              });
+              toast('مشخصات سند ذخیره شد', 'success');
+              close();
+              onDone?.();
+            } catch (err) { toastError(err); }
+          });
+        }
+      }, icon('save', 15), 'ذخیره تغییرات')
+    ]
+  });
+}
+
+
+function openAddFilesModal(doc, { onDone }) {
+  const picker = filePicker({ accept: '.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv', hint: 'PDF/Word/Excel/متن یا تصویر — چند فایل هم‌زمان' });
+  openModal({
+    title: `افزودن فایل — ${doc.title}`,
+    body: picker.root,
+    actions: [
+      (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
+      (close) => el('button', {
+        class: 'btn btn--primary',
+        onclick: async (e) => {
+          const files = picker.files();
+          if (files.length === 0) { toast('حداقل یک فایل انتخاب کنید', 'error'); return; }
+          await lockBtn(e.currentTarget, async () => {
+            const existing = new Set((doc.files ?? []).map((f) => f.filename));
+            const dup = files.filter((f) => existing.has(f.name));
+            if (dup.length > 0) {
+              const ok = await confirmModal({
+                title: 'فایل هم‌نام از قبل روی این سند هست',
+                message: `«${dup.map((f) => f.name).join('، ')}» قبلاً بارگذاری شده. اگر این نسخه تازه همان فایل است، ادامه دهید — در فهرست، جدیدترین بالا می‌نشیند و زمان بارگذاری هر ردیف نشان داده می‌شود.`,
+                confirmLabel: 'بارگذاری نسخه جدید'
+              });
+              if (!ok) return;
+            }
+            try {
+              const form = new FormData();
+              for (const f of files) form.append('files', f, f.name);
+              await api.postForm(`/api/docs/${doc.id}/files`, form);
+              toast('فایل(ها) اضافه شد', 'success');
+              close();
+              onDone?.();
+            } catch (err) { toastError(err); }
+          });
+        }
+      }, icon('upload', 15), 'بارگذاری')
+    ]
+  });
+}
+
+
+async function deleteDocWithConfirm(doc, onDone) {
+  const ok = await confirmModal({
+    title: 'حذف سند',
+    message: `سند «${doc.title ?? 'بدون عنوان'}» حذف شود؟ سند از فهرست نمون‌برگ‌ها حذف می‌شود و دیگر در فهرست دیده نمی‌شود.`,
+    confirmLabel: 'حذف',
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    await api.del(`/api/docs/${doc.id}`);
+    toast('سند حذف شد', 'success');
+    onDone?.();
+  } catch (err) { toastError(err); }
+}
+
+async function deleteFileWithConfirm(doc, file, onDone) {
+  const ok = await confirmModal({
+    title: 'حذف فایل',
+    message: `فایل «${file.filename}» از سند حذف شود؟ این عمل بازگشت‌پذیر نیست.`,
+    confirmLabel: 'حذف',
+    danger: true
+  });
+  if (!ok) return;
+  try {
+    await api.del(`/api/docs/${doc.id}/files/${file.id}`);
+    toast('فایل حذف شد', 'success');
+    onDone?.();
+  } catch (err) { toastError(err); }
+}
+
+
+export async function renderDocsList(container, ctx) {
+  const state = {
+    q: String(ctx?.query?.q ?? ''),
+    category: String(ctx?.query?.category ?? 'all')
+  };
+  if (!DOC_CATEGORIES.some((c) => c.key === state.category) && state.category !== 'all') state.category = 'all';
+  let listItems = [];
+  let docsHasMore = false;
+
+  const head = el('div', { class: 'page-head' },
+    el('div', {},
+      el('h2', { class: 'page-head__title' }, 'نمون‌برگ‌ها و اسناد خام'),
+      el('p', { class: 'page-head__desc' }, 'مخزن فایل‌های اداری مرکز — بخشنامه، فرم، آیین‌نامه و گزارش‌ها با دسته و برچسب')),
+    el('div', { class: 'spacer' }),
+    el('button', {
+      class: 'btn btn--primary btn--sm',
+      onclick: () => openCreateDocModal({ onDone: () => refreshList() })
+    }, icon('upload', 15), 'بارگذاری سند')
+  );
+
+  const search = el('input', {
+    class: 'input docs-search',
+    type: 'search',
+    placeholder: 'جستجو در عنوان، توضیح و برچسب‌ها…',
+    value: state.q,
+    'aria-label': 'جستجو در اسناد'
+  });
+  let debounce = null;
+  search.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      state.q = search.value.trim();
+      refreshList();
+    }, 250);
+  });
+
+  const chipsWrap = el('div', { class: 'docs-chips', role: 'group', 'aria-label': 'فیلتر دسته' },
+    el('span', { class: 'docs-chips__label' }, 'دسته:'));
+  const chipButtons = new Map();
+  for (const c of [{ key: 'all', label: 'همه' }, ...DOC_CATEGORIES]) {
+    const chip = el('button', {
+      class: `chip${state.category === c.key ? ' is-active' : ''}`,
+      onclick: () => {
+        state.category = c.key;
+        for (const [k, b] of chipButtons) b.classList.toggle('is-active', k === c.key);
+        refreshList();
+      }
+    }, c.label);
+    chipButtons.set(c.key, chip);
+    chipsWrap.appendChild(chip);
+  }
+
+  const toolbar = el('div', { class: 'docs-toolbar' },
+    el('div', { class: 'docs-tools-row' }, search),
+    chipsWrap
+  );
+
+  const listArea = el('div', { class: 'docs-list' }, loadingState('در حال بارگذاری اسناد…'));
+
+  const page = el('div', { class: 'docs-root' }, head, toolbar, listArea);
+  container.replaceChildren(page);
+
+  async function refreshList({ reset = true } = {}) {
+    const myGen = ++docsListGen;
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.category && state.category !== 'all') params.set('category', state.category);
+    params.set('limit', String(DOCS_LIST_LIMIT));
+    params.set('offset', String(reset ? 0 : listItems.length));
+    let items = [];
+    let hasMore = false;
+    try {
+      const res = await api.get(`/api/docs?${params.toString()}`);
+      if (myGen !== docsListGen) return;
+      items = res?.data ?? [];
+      hasMore = Boolean(res?.meta?.hasMore);
+    } catch (err) {
+      if (myGen !== docsListGen) return;
+      listArea.replaceChildren(errorState(err, () => refreshList({ reset })));
+      return;
+    }
+    listItems = reset ? items : listItems.concat(items);
+    docsHasMore = hasMore;
+    drawList();
+  }
+
+  function drawList() {
+    if (!Array.isArray(listItems) || listItems.length === 0) {
+      listArea.replaceChildren(emptyState({
+        iconName: 'file',
+        title: state.q || state.category !== 'all' ? 'سندی با این شرایط پیدا نشد' : 'هنوز سندی بارگذاری نشده است',
+        hint: 'با دکمه «بارگذاری سند»، بخشنامه‌ها و فرم‌های اداری مرکز را با دسته و برچسب همین‌جا نگه دارید.',
+        actionLabel: 'بارگذاری سند',
+        onAction: () => openCreateDocModal({ onDone: () => refreshList() })
+      }));
+      return;
+    }
+    const moreBtn = docsHasMore
+      ? el('div', { style: { display: 'flex', justifyContent: 'center', padding: 'var(--sp-3)' } },
+          el('button', { class: 'btn btn--ghost btn--sm', onclick: () => refreshList({ reset: false }) },
+            icon('chevL', 14), 'نمایش بیشتر'))
+      : null;
+    listArea.replaceChildren(...listItems.map(docCard), ...(moreBtn ? [moreBtn] : []));
+  }
+
+  function docCard(doc) {
+    const files = doc.files ?? [];
+    const metaRow = el('div', { class: 'docs-meta' },
+      files.length > 0
+        ? [
+          ...uniqFormats(files).map((b) => b),
+          el('span', {}, `${fa(files.length)} فایل — ${sizeLabel(totalSizeOf(doc))}`)
+        ]
+        : el('span', {}, 'بدون فایل'),
+      el('span', {}, formatJalaliDateTime(doc.createdAt)),
+      doc.createdByName ? el('span', {}, `ثبت: ${doc.createdByName}`) : null
+    );
+
+    const deleteBtn = el('button', {
+      class: 'btn btn--ghost btn--icon btn--sm',
+      'aria-label': `حذف سند ${doc.title}`,
+      title: 'حذف سند',
+      onclick: (e) => {
+        e.stopPropagation();
+        deleteDocWithConfirm(doc, () => refreshList());
+      }
+    }, icon('trash', 14));
+
+    const card = el('div', {
+      class: 'docs-card',
+      role: 'button',
+      tabindex: '0',
+      'aria-label': `نمایش جزئیات سند ${doc.title}`,
+      onclick: () => { location.hash = `#/docs/${doc.id}`; },
+      onkeydown: (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          location.hash = `#/docs/${doc.id}`;
+        }
+      }
+    },
+    el('div', { class: 'docs-card__head' },
+      el('h3', { class: 'docs-card__title' }, doc.title ?? 'بدون عنوان'),
+      catBadge(doc.category),
+      el('span', { class: 'docs-card__spacer' }),
+      deleteBtn
+    ),
+    tagChips(doc.tags),
+    doc.description ? el('p', { class: 'docs-desc' }, doc.description.length > 160 ? doc.description.slice(0, 160) + '…' : doc.description) : null,
+    metaRow
+    );
+    return card;
+  }
+
+  function uniqFormats(files) {
+    const seen = new Map();
+    for (const f of files) {
+      const b = fmtOf(f);
+      if (!seen.has(b.label)) seen.set(b.label, fmtBadge(f));
+    }
+    return [...seen.values()];
+  }
+
+  await refreshList();
+}
+
+
+export async function renderDocsDetail(container, ctx, opts = {}) {
+  const docId = String(ctx?.params?.id ?? '');
+
+  const crumb = el('button', { class: 'docs-crumb', type: 'button', onclick: () => { location.hash = '#/docs'; } },
+    icon('chevR', 14), 'نمون‌برگ‌ها و اسناد خام');
+
+  let doc = null;
+  try {
+    const res = await api.get(`/api/docs/${encodeURIComponent(docId)}`);
+    doc = res?.data ?? null;
+  } catch (err) {
+    container.replaceChildren(
+      el('div', { class: 'docs-root' }, crumb, errorState(err, () => renderDocsDetail(container, ctx)))
+    );
+    return;
+  }
+  if (!doc) {
+    container.replaceChildren(crumb, emptyState({ iconName: 'file', title: 'سند پیدا نشد' }));
+    return;
+  }
+
+  const actionsRow = el('div', { class: 'docs-tools-row' },
+    el('button', { class: 'btn btn--primary btn--sm', onclick: () => openAddFilesModal(doc, () => rerender()) },
+      icon('upload', 14), 'افزودن فایل'),
+    el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditDocModal(doc, () => rerender()) },
+      icon('edit', 14), 'ویرایش مشخصات'),
+    el('button', {
+      class: 'btn btn--ghost btn--sm',
+      style: { color: 'var(--danger)' },
+      onclick: () => deleteDocWithConfirm(doc, () => { location.hash = '#/docs'; })
+    }, icon('trash', 14), 'حذف سند')
+  );
+
+  const headCard = el('div', { class: 'docs-detail' },
+    el('div', { class: 'docs-detail__head' },
+      el('h2', { class: 'docs-detail__title' }, doc.title),
+      catBadge(doc.category)
+    ),
+    doc.description ? el('p', { class: 'docs-desc' }, doc.description) : null,
+    tagChips(doc.tags),
+    el('div', { class: 'docs-meta' },
+      el('span', {}, formatJalaliDateTime(doc.createdAt)),
+      doc.createdByName ? el('span', {}, `ثبت: ${doc.createdByName}`) : null
+    ),
+    actionsRow
+  );
+
+  const fileArea = el('div', { class: 'docs-list' });
+
+  function fileRow(file) {
+    const actions = el('div', { class: 'docs-file__actions' });
+    if (isPreviewable(file)) {
+      actions.appendChild(el('button', {
+        class: 'btn btn--soft btn--sm',
+        onclick: (e) => previewFile(docId, file, e.currentTarget)
+      }, icon('printer', 14), 'پیش‌نمایش / پرینت'));
+    }
+    actions.appendChild(el('button', {
+      class: 'btn btn--ghost btn--sm',
+      onclick: (e) => downloadFile(docId, file, e.currentTarget)
+    }, icon('download', 14), 'دانلود'));
+    actions.appendChild(el('button', {
+      class: 'btn btn--ghost btn--icon btn--sm',
+      style: { color: 'var(--danger)' },
+      'aria-label': `حذف فایل ${file.filename}`,
+      title: 'حذف فایل',
+      onclick: () => deleteFileWithConfirm(doc, file, () => rerender())
+    }, icon('trash', 14)));
+
+    return el('div', { class: 'docs-file' },
+      fmtBadge(file),
+      el('span', { class: 'docs-file__name' }, file.filename),
+      el('span', { class: 'docs-meta' }, sizeLabel(file.size), file.uploadedAt ? ` · ${formatJalaliDateTime(file.uploadedAt)}` : ''),
+      actions
+    );
+  }
+
+  function drawFiles() {
+    const files = doc.files ?? [];
+    if (files.length === 0) {
+      fileArea.replaceChildren(
+        el('div', { class: 'docs-filelist' },
+          el('div', { class: 'docs-empty-inline' }, 'هنوز فایلی به این سند پیوست نشده است — با «افزودن فایل» بخشنامه یا فرم را بارگذاری کنید.'))
+      );
+      return;
+    }
+    fileArea.replaceChildren(el('div', { class: 'docs-filelist' }, ...files.map(fileRow)));
+  }
+
+  const root = el('div', { class: 'docs-root' },
+    crumb,
+    headCard,
+    el('h3', { class: 'docs-section-title' }, `فایل‌های سند (${fa((doc.files ?? []).length)})`, (doc.files ?? []).length > 1 ? el('span', { class: 'docs-meta', style: { fontWeight: 'normal' } }, ' — جدیدترین بالا') : null),
+    fileArea
+  );
+  container.replaceChildren(root);
+  drawFiles();
+
+  if (typeof opts.scrollTop === 'number') {
+    requestAnimationFrame(() => window.scrollTo({ top: opts.scrollTop }));
+  }
+
+  function rerender() {
+    renderDocsDetail(container, ctx, { scrollTop: window.scrollY });
+  }
+}

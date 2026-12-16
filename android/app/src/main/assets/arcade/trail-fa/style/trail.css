@@ -1,0 +1,245 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  touch-action: manipulation;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 16px 16px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: var(--text);
+}
+
+.intro {
+  margin: 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.primary-btn {
+  border: none;
+  color: #fff;
+  border-radius: 14px;
+  padding: 13px 34px;
+  min-height: 52px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.primary-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.trail-board {
+  position: relative;
+  /* موج ۱.۲۷.۱۷۱ — قاب هم‌سنجیده (الگوی آینه‌های پنهان): کف ۴۲۰px ثابت در
+     پرتره ۳۷۵×۶۶۷ با پنلِ باز ~۲۳۱px و لنداسکیپ ~۵۰۸px اسکرول می‌ساخت؛ حالا
+     بورد زیر فضای بالای صفحه می‌نشیند و پنل اتمام شناور است (پایین‌تر). */
+  height: clamp(300px, calc(100dvh - 268px), 560px);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  direction: ltr;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.trail-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.trail-line {
+  /* موج ۱.۲۷.۱۷۱ — کنتراست غیرمتنی: #8fb2d0 روی سطح روشن ۱٫۹۵:۱ بود (<۳:۱)؛
+     #5b7fa6 = ۳٫۶۷:۱ روشن و ۳٫۴۹:۱ روی تیره (ممیزی F5). */
+  stroke: #5b7fa6;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.9;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.dot {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #5b7fa6;
+  color: #26425e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.dot:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.dot.visited {
+  background: #dbe7f3;
+  border-color: #a4bdd6;
+  /* موج ۱.۲۷.۱۷۱ — متن نقطه گذشته ۲٫۸۹:۱ بود؛ #46617a = ۵٫۱۵:۱ (ممیزی F4). */
+  color: #46617a;
+}
+
+.dot.shake {
+  animation: trail-shake 0.32s ease;
+}
+
+@keyframes trail-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  margin: 12px 8px 4px;
+}
+
+/* موج ۱.۲۷.۱۷۱ — پنل اتمام شناور: همه قاب‌ها بدون اسکرول، ستاره‌ها داخل دید.
+   position:fixed با inset-inline صفر و margin خودکار وسط‌چین؛ z بالای بورد. */
+.panel {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100% - 24px));
+  margin: 0 auto;
+  z-index: 30;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-lift);
+}
+
+.panel h2 {
+  margin: 4px 0 12px;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.panel p {
+  margin: 6px 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.panel .primary-btn {
+  margin-top: 10px;
+}
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.star-row svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* موج ۱.۲۷.۱۷۱ — ستاره خالی واقعاً خالی: قانون پوسته .star-row svg path
+   صفتِ fill="none" ستاره خالیِ makeStar را می‌بلعد و هر سه ستاره همیشه طلایی
+   رندر می‌شد — بازخورد ۱/۲/۳ ستاره هرگز دیده نمی‌شد (ممیزی F1 بحرانی).
+   اختصاصیت (0,2,2) از (0,1,2) پوسته بالاتر است؛ ستاره پر طلایی پوسته می‌ماند. */
+.star-row svg path[fill="none"] {
+  fill: none;
+  stroke: var(--muted);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 18px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-line,
+  .dot,
+  .dot.shake {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .wrap { padding-top: var(--sp-4); }
+
+/* ---------- موج ۱.۲۷.۱۴۲ — پنل «مرحله تمام شد» روی توکن سطح ----------
+   ممیزی زنده تیره embed: پس‌زمینه خام #fff این پنل، کادرِ سفیدِ درخشان روی تم
+   تیره درون‌اپ می‌ساخت («کادر اشتباه»). حالا روی توکن سطح پوسته می‌نشیند؛ نمای روشن
+   (--surface = #fff) عیناً قبلی. دایره‌های شماره‌دار (.dot) و خط راه (.trail-line)
+   محرک اصلی تمرین‌اند و دست‌نخورده می‌مانند. */
+@media (prefers-color-scheme: dark) {
+  .panel { background: var(--surface); }
+}
+html[data-sd-theme="dark"] .panel { background: var(--surface); }
+
+/* ---------- موج ۱.۲۷.۱۷۱ — قاب کوتاه (الگوی چهار‌بازی بانک موج ۱۷۰) ----------
+   لنداسکیپ ۳۷۵×۳۹۰: سربرگ فشرده، intro/hint پنهان، بورد تا لبه، پنل شناور
+   فشرده؛ پرده شروع هم بی‌هیرو. جفت‌شدن با ثابت‌های فشرده JS در trail.js. */
+@media (max-height: 480px) {
+  .wrap { padding: 6px 12px 10px; }
+  .head { margin-bottom: 2px; }
+  .title { font-size: 20px; margin: 2px 0 0; }
+  .head .intro { display: none; }
+  .hud { margin: 6px 0; }
+  .trail-board { height: calc(100dvh - 110px); }
+  .hint { display: none; }
+  .panel { inset-inline: 12px; bottom: 10px; width: auto; padding: 10px; }
+  .panel h2 { font-size: 15px; margin: 0 0 6px; }
+  .star-row { margin: 4px 0; }
+  .star-row svg { width: 22px; height: 22px; }
+  .panel .primary-btn { min-height: 44px; margin-top: 4px; }
+  .play-open .play-open__hero { display: none; }
+}

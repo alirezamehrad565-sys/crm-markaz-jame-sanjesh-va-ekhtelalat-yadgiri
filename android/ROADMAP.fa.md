@@ -105,3 +105,16 @@
 - زیرساخت **تست اسکرین‌شات‌محور:** Robolectric+Roborazzi (plugin) با locale `fa-rIR` و فیکسچر دموی فقط-تست؛ خروجی `app/build/roborazzi/w5-*.png` — شواهد بصری در `docs/android-platform/shots/`
 - تست: **۱۰۸ JVM صفر شکست**؛ APK نسخهٔ ۰٫۳٫۰ (۱۰٫۲MB)
 - **معیار:** ✅ درمانگر تعریف مراجع، نوبت و حضور/غیاب روز کاری را همه از صفحهٔ اصلی می‌چرخاند — آفلاین
+
+## ✅ موج ۶ — تغییر معماری به دستور صاحب کار: پورت سایت main به اندروید (۱۴۰۵/۹/۲۵)
+
+بازخورد: UI موج ۵ «شبیه سایت اصلی نبود» — درست؛ راه‌حل همان پیشنهاد صاحب کار بود: **پورت کدهای JS شاخهٔ main**.
+
+- اپ = **پوستهٔ WebView کاملاً آفلاین**: کل public سایت + باندل واقعی worker/games حرف‌به‌حرف داخل APK؛ هیچ UI بازنویسی‌شده‌ای وجود ندارد — UI دقیقاً خود سایت است
+- درخواست‌های /api درون‌صفحه به باندل worker می‌رسند؛ **D1 روی SQLite واقعی گوشی** (sql.js WASM + پل پایداری Kotlin به filesDir)
+- مهاجرت‌ها: همان ۱۶۳ فایل SQL مخزن با منطق selfhost-migrate؛ سید اولیه الگوی seed-demo؛ احراز با همان PBKDF2/JWT سایت (WebCrypto)
+- رفع‌های شیم: nodejs_compat (process/Buffer)، حذف اجباری هدر Cookie توسط مرورگر → مسیر Bearer میدل‌ویر، RETURNING از مسیر all/first، UMD→ESM sql.js، statement-reuse در sql.js
+- اعتبارسنجی: کرومیوم ۱۴۳ (هم‌موتور WebView) — بوت واقعی، ورود JWT، داشبورد/نوبت/حضور/مراجعین با دادهٔ زنده؛ اسکرین‌شات شواهد در download و `docs/android-platform/shots/`
+- کد Kotlin اپ فقط MainActivity (WebView + AssetLoader + Bridge)؛ APK نسخهٔ ۰٫۴٫۰ (~۳۱MB) — `center-app-v0.4.0-webview-site.apk`
+- سند کامل: `docs/android-platform/PORT-SITE-ENGINE.fa.md`
+- **معیار:** ✅ «عین سایت» — همان markup، همان CSS، همان منطق سرور؛ آفلاین کامل روی گوشی

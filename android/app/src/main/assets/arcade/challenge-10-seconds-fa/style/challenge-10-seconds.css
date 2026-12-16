@@ -1,0 +1,159 @@
+/* موج ۱.۲۷.۱۶۷ — مینیمال‌سازی توقف در ده ثانیه (دستور کارفرما): ریشه «کارت وسط تصویر رندر نمیشه»
+   هندسی بود — نبود box-sizing با width:100% + پدینگ، پنل و کارت را ۴۸px پهن‌تر از قاب می‌کرد و
+   ستون عمودی بلند (تب‌ها + بنر + راهنما + پیل + مدال) کارت را از کادر ۳۶۰px بیرون می‌برد.
+   رفع: box-sizing سراسری + ستون کوتاه‌شده + کارت نتیجه در میانه تصویر زیر پنل.
+   حذف‌های تزئینی: LED هفت‌قسمتی و درخشش و شیب، تپش دکمه، سایه درونی LCD، بنر مونواسپیس،
+   پیل اختلاف، مدال طلایی، رنگ‌های پنج‌گانه رتبه؛ کرنومتر = متن ارقام فارسی. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* موج ۱.۲۷.۱۷۴ — رندر دقیقاً وسط صفحه (الگوی موج ۱۶۱ شولته): عنوان fixed بالا،
+   کنترل‌ها fixed پایین و تخته کرنومتر تنها عنصر جریان با margin خودکار —
+   مرکز کرنومتر == مرکز viewport در حال اجرا و پایان */
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+}
+
+.head { text-align: center; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; padding: 8px 12px 4px; z-index: 30; }
+.title { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* پنل کرنومتر — عین منبع: bg قرمز ۶۰۰، گردی ۲۴px، حلقه ۸px قرمز ۷۰۰؛ ارتفاع کمتر برای قاب ۳۶۰ */
+.c10-board { width: min(94vw, 680px); display: flex; flex-direction: column; align-items: center; margin: auto; }
+
+.c10-panel {
+  --led: #dc2626;
+  width: 100%;
+  height: 240px;
+  background: #dc2626;
+  border-radius: 24px;
+  box-shadow: 0 0 0 8px #b91c1c;
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+}
+.c10-panel[data-freeze="green"] { --led: #22c55e; }
+.c10-panel[data-freeze="yellow"] { --led: #eab308; }
+.c10-panel[data-freeze="red"] { --led: #dc2626; }
+
+@media (min-width: 768px) {
+  .c10-panel { height: 300px; }
+}
+
+.c10-lcd {
+  flex: 1;
+  background: #0b0b0e;
+  border-radius: 8px;
+  border: 4px solid #1f2937;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* کرنومتر با ارقام فارسی — متن ساده، بدون درخشش و بدون شیب */
+.c10-digits {
+  direction: ltr;
+  color: var(--led);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .c10-digits { font-size: 88px; letter-spacing: 6px; }
+}
+
+.c10-trust {
+  margin: 0;
+  color: rgba(255, 255, 255, .82);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 2;
+  text-align: center;
+  max-width: 30em;
+}
+
+/* تنها خط بازخورد — در میانه تصویر، زیر پنل؛ همیشه در قاب ۳۶۰ دیده می‌شود */
+.c10-card {
+  width: 100%;
+  margin: 10px 0 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+}
+.c10-card__line { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.c10-card__text { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.c10-controls { display: flex; flex-direction: column; align-items: center; gap: 10px; position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; padding: 8px 12px 14px; z-index: 30; }
+
+/* تک‌دکمه کنش: شروع ← توقف ← دوباره؛ حالت اجرا بزرگ‌تر می‌ایستد، بدون تپش */
+.c10-main {
+  appearance: none;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 19px;
+  color: #fff;
+  background: #dc2626;
+  border: none;
+  border-radius: 999px;
+  width: 196px;
+  height: 64px;
+  cursor: pointer;
+}
+.c10-main.is-stop { width: 232px; }
+
+.c10-mode {
+  appearance: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 6px 18px;
+  cursor: pointer;
+}
+.c10-mode[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.c10-main:focus-visible,
+.c10-mode:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* صفحه همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱ — هم‌الگوی counting-boxes.css) */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

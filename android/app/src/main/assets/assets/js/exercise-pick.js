@@ -1,0 +1,202 @@
+import { api } from './api.js';
+import { el, icon, toast, toastError, openModal, skeletonState, emptyState } from './ui.js';
+import { fa } from './format.js';
+import { hueDot } from './staff-hue.js';
+import { buildTaxonomyPicker } from './taxonomy.js';
+
+const PAGE_SIZE = 50;
+const CARD_TYPE_LIST = [
+  { key: 'worksheet', label: 'تمرین' },
+  { key: 'homework', label: 'تکلیف' },
+  { key: 'game', label: 'بازی' },
+  { key: 'instruction', label: 'دستورالعمل' },
+  { key: 'family', label: 'آموزش خانواده' }
+];
+const CARD_TYPE_LABELS = Object.fromEntries(CARD_TYPE_LIST.map((t) => [t.key, t.label]));
+
+export function openExercisePicker({ onPick } = {}) {
+  const state = { q: '', format: '', focus: [], disorders: [], grades: [] };
+  const pickFocusSel = new Set();
+  const pickTagSel = new Set();
+  let taxLabels = new Map();
+  let taxKeyPillar = new Map();
+  let seq = 0;
+  let staffNames = new Map();
+  const staffReady = (async () => {
+    try {
+      const res = await api.get('/api/staff');
+      const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
+      staffNames = new Map(items.map((s) => [s.id, s.fullName]));
+    } catch {}
+  })();
+
+  const listBox = el('div', { class: 'expick-list' });
+  const foot = el('div', { class: 'cell-sub expick-foot' });
+
+  function row(ex) {
+    const fileCount = Array.isArray(ex.files) ? ex.files.length : 0;
+    const ownerName = ex.createdBy ? staffNames.get(ex.createdBy) : null;
+    const focusLabelOf = (k) => taxLabels.get(k) ?? null;
+    return el('div', { class: 'expick-row' },
+      el('div', { class: 'expick-row__main' },
+        el('b', { class: 'expick-row__title' }, ex.title),
+        el('div', { class: 'expick-row__meta' },
+          el('span', { class: 'badge badge--neutral' }, CARD_TYPE_LABELS[ex.format] ?? ex.format),
+          ownerName ? el('span', { class: 'staff-chip exb-owner expick-owner' }, hueDot(ex.createdBy, 9), ownerName) : null,
+          fileCount ? el('span', { class: 'cell-sub' }, `${fa(fileCount)} فایل`) : null,
+          ex.externalUrl ? el('span', { class: 'cell-sub' }, 'بازی آنلاین') : null,
+          (Array.isArray(ex.focus) ? ex.focus : []).slice(0, 2).map((k) => focusLabelOf(k))
+            .filter(Boolean)
+            .map((lbl) => el('span', { class: 'badge badge--neutral expick-focus' }, lbl)),
+          (ex.tags ?? []).slice(0, 3).map((t) => el('span', { class: 'badge badge--neutral' }, t.name)))),
+      el('button', {
+        class: 'btn btn--soft btn--sm', type: 'button',
+        onclick: () => { onPick?.(ex); close(); }
+      }, icon('plus', 13), 'افزودن')
+    );
+  }
+
+  async function load() {
+    const mySeq = ++seq;
+    listBox.replaceChildren(skeletonState('list', 5));
+    await staffReady;
+    if (mySeq !== seq) return;
+    try {
+      const qs = new URLSearchParams({ page: '1', page_size: String(PAGE_SIZE) });
+      if (state.format) qs.set('format', state.format);
+      if (state.focus.length) qs.set('focus', state.focus.join(','));
+      if (state.disorders.length) qs.set('disorder', state.disorders.join(','));
+      if (state.grades.length) qs.set('grade', state.grades.join(','));
+      if (state.q) qs.set('q', state.q);
+      const res = await api.get(`/api/exercises?${qs.toString()}`);
+      if (mySeq !== seq) return;
+      const items = res.data?.items ?? [];
+      const total = res.data?.total ?? 0;
+      if (!items.length) {
+        listBox.replaceChildren(emptyState({
+          iconName: 'search',
+          title: 'کارتی پیدا نشد',
+          hint: state.q || state.focus.length || state.disorders.length || state.grades.length || state.format
+            ? 'جستجو، نوع کارت یا فیلترهای درخت را تغییر دهید.'
+            : 'بانک تمرین‌ها خالی است — اول از نمای «کارت‌های آماده» کارت بسازید.'
+        }));
+      } else {
+        listBox.replaceChildren(...items.map(row));
+      }
+      foot.textContent = total > items.length
+        ? `${fa(items.length)} از ${fa(total)} کارت — بقیه را با جستجو یا فیلتر درخت پیدا کنید.`
+        : total > 0 ? `${fa(total)} کارت` : '';
+    } catch (err) {
+      if (mySeq !== seq) return;
+      listBox.replaceChildren(emptyState({
+        iconName: 'alert',
+        title: 'بارگذاری کارت‌های آماده ناموفق بود',
+        hint: err?.message ?? '',
+        actionLabel: 'تلاش مجدد',
+        onAction: load
+      }));
+    }
+  }
+
+  const search = el('input', { class: 'input', placeholder: 'جستجوی عنوان یا توضیح تمرین…' });
+  let debounce = null;
+  search.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => { state.q = search.value.trim(); load(); }, 300);
+  });
+
+  const treeSummary = el('span', {}, '');
+  const treeChev = el('span', { class: 'expick-treebtn__chev' }, icon('chevL', 13));
+  const treePanel = el('div', { class: 'expick-treepanel', id: 'expick-treepanel', hidden: true });
+  let taxPicker = null;
+
+  function treeBtnLabel() {
+    const n = state.focus.length + state.disorders.length + state.grades.length;
+    treeSummary.textContent = n === 0
+      ? 'همه کارت‌ها — فیلتر طبقه‌بندی'
+      : `فیلتر فعال — ${fa(state.focus.length)} هدف و ${fa(state.disorders.length + state.grades.length)} برچسب`;
+  }
+
+  const treeBtn = el('button', {
+    class: 'btn btn--soft btn--sm expick-treebtn',
+    type: 'button',
+    title: 'فیلتر طبقه‌بندی با درخت واحد — چهار ستون',
+    'aria-expanded': 'false',
+    'aria-controls': 'expick-treepanel',
+    onclick: () => {
+      treePanel.hidden = !treePanel.hidden;
+      treeBtn.classList.toggle('is-open', !treePanel.hidden);
+      treeBtn.setAttribute('aria-expanded', String(!treePanel.hidden));
+    }
+  }, icon('board', 14), treeSummary, treeChev);
+
+  function buildPicker(tree) {
+    taxLabels = new Map();
+    taxKeyPillar = new Map();
+    for (const px of tree) {
+      taxLabels.set(px.key, px.fa);
+      for (const d of px.domains ?? []) {
+        taxLabels.set(d.key, d.fa);
+        if (px.source === 'tag') taxKeyPillar.set(d.key, px.key);
+        for (const lf of d.leaves ?? []) {
+          taxLabels.set(lf.key, lf.fa);
+          if (px.source === 'tag') taxKeyPillar.set(lf.key, px.key);
+        }
+      }
+    }
+    taxPicker = buildTaxonomyPicker({
+      tree,
+      focusSel: pickFocusSel,
+      tagSel: pickTagSel,
+      maxFocus: Infinity,
+      summaryHint: 'فیلتر پیکر با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید؛ انتخاب خانواده یعنی همه برچسب‌های عضو',
+      onChange: () => {
+        state.focus = [...pickFocusSel];
+        state.disorders = [...pickTagSel].filter((k) => taxKeyPillar.get(k) === 'disorder');
+        state.grades = [...pickTagSel].filter((k) => taxKeyPillar.get(k) === 'grade');
+        treeBtnLabel();
+        load();
+      }
+    });
+    treePanel.replaceChildren(taxPicker.el);
+    treeBtnLabel();
+  }
+
+  const typeRow = el('div', { class: 'expick-chips' },
+    el('button', {
+      class: `chip${state.format === '' ? ' is-active' : ''}`, type: 'button',
+      onclick: (e) => { state.format = ''; toggleTypeChip(e.currentTarget); load(); }
+    }, 'همه'),
+    ...CARD_TYPE_LIST.map((t) => el('button', {
+      class: `chip${state.format === t.key ? ' is-active' : ''}`, type: 'button',
+      title: 'در جلسه به کارتِ «' + t.label + '» تبدیل می‌شود',
+      onclick: (e) => { state.format = t.key; toggleTypeChip(e.currentTarget); load(); }
+    }, t.label))
+  );
+
+  const { close } = openModal({
+    title: 'افزودن کارت آماده',
+    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+      search,
+      treeBtn,
+      treePanel,
+      typeRow,
+      listBox,
+      foot)
+  });
+
+  function toggleTypeChip(btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('is-active'));
+    btn.classList.add('is-active');
+  }
+
+  (async () => {
+    try {
+      const res = await api.get('/api/exercises/meta');
+      const tree = res.data?.taxonomyTree;
+      if (Array.isArray(tree) && tree.length) buildPicker(tree);
+    } catch {}
+  })();
+
+  load();
+}

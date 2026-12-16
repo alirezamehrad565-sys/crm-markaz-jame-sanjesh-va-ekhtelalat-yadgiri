@@ -1,0 +1,740 @@
+/*
+  sd-fa-font.css — فونت وزیرمتن برای نسخه وندورشده Synapse-Dojo
+  فونت‌ها هم‌مبدأ روی /assets/fonts/ میزبانی می‌شوند؛ فقط رندر متن عوض می‌شود.
+  ارقام: هر سه فایل واریانت «FD» (Farsi Digits) وزیرمتن v33.003 هستند — ارقام لاتین
+  (0-9) با همان کدپوینت به گلیف ارقام فارسی (۰-۹) نگاشت می‌شوند؛ استاتیک regular/bold
+  بیلدهای رسمی FD بدون تغییرند و فایل متغیر با بازنویسی جدول cmap ساخته شده است
+  (تغییر فونت مستند در NOTICE-MODIFICATIONS.md؛ لایسنس همان OFL.txt است).
+  ویژگی tnum/tabular-nums در واریانت FD نگاشت را به «ارقام فارسی هم‌عرض» می‌برد،
+  پس برچسب‌های عددی `font-variant-numeric:tabular-nums` وندور هم فارسی می‌مانند.
+*/
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-bold.woff2') format('woff2');
+}
+/* نسخه متغیر: همه وزن‌های ۱۰۰ تا ۹۰۰ واقعی (تیترهای ۸۰۰/۹۰۰ اپ بدون faux-bold).
+   مرورگرهای جدید آخرین face منطبق را برمی‌گزینند؛ مرورگرهای قدیمی که
+   «font-weight: 100 900» را نمی‌شناسند روی دو face ثابت بالا می‌مانند. */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2-variations');
+}
+/* اولویتِ انتخابگرها بالاتر از قواعد خودِ اپ است (body و button در nav-BMBFF7NN.css)
+  تا ترتیبِ بارگذاری شیوه‌نامه‌ها نتیجه را عوض نکند؛ fallbackهای اصلی اپ حفظ شده‌اند. */
+html,
+html body,
+html button,
+html input,
+html select,
+html textarea {
+  font-family: 'Vazirmatn', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- موج «فونت کمی کوچک‌تر» (دستور کارفرما) ----------
+   متن پایه اپ ~۱۰٪ کوچک می‌شود: 16px → 14.4px. همه اندازه‌های اپ rem-محورند، پس
+   یک قاعده روی ریشه کافی است. کلاس دسترسی‌پذیری big-text خود وندور (html.big-text
+   با 118%) حفظ می‌شود: 90% × 118% ≈ 106% — نسبت بزرگ‌شدن عیناً همان باقی می‌ماند.
+   [dir] در انتخابگر دوم فقط برای بردن خاصیت از قاعده وندور بدون تکیه بر ترتیب شیوه‌نامه‌هاست
+   (dir همیشه توسط اپ روی html ست می‌شود). قواعد جبرانی بعدی اندازه محرک‌های درون‌بازی را
+   برمی‌گردانند تا هیچ کارتِ محرک کوچک نشود (محرک = داده تکلیف، نه کروم). */
+html {
+  font-size: 90%;
+}
+html.big-text[dir] {
+  font-size: 106%;
+}
+
+/* محرک‌های درون‌بازی — جبران دقیق /0.9 تا اندازه فیزیکی قبلی بماند (فقط متنِ تکلیف).
+   پیشوند html برای بردن خاصیت از قاعده وندور بدون تکیه بر ترتیب شیوه‌نامه‌ها
+   (وندور با تزریق زمان‌اجرای vite ممکن است آخر بیاید). دو قاعده media پایین
+   کوچک‌شدن عرضی خودِ وندور را هم با همان نسبت بازتولید می‌کند. */
+html .countdown { font-size: 6.667rem; }
+html .math-q { font-size: 3.111rem; }
+html .math-a { font-size: 2.667rem; }
+html .key { font-size: 1.778rem; }
+html .key-fn { font-size: 1.444rem; }
+html .clash-word { font-size: 3.778rem; }
+html .glance-center { font-size: 3.111rem; }
+html .glance-slot { font-size: 1.889rem; }
+html .glance-choice { font-size: 2.444rem; }
+html .echo-cell { font-size: 2.222rem; }
+html .switch-num { font-size: 5rem; }
+/* موج ۱.۲۷.۱۷۱ — محرک «مسیر اعداد»: قاعده وندور .path-node{font-size:1.2rem}
+   زیر کاهش ۹۰٪ سراسری می‌افتاد (۱٫۲ × ۰٫۹ = ۱٫۰۸rem فیزیکی)؛ جبران /۰٫۹.
+   ارقام/حروف داخل گره داده تکلیف‌اند نه کروم. */
+html .path-node { font-size: 1.333rem; }
+html .digits-display { font-size: 5.556rem; }
+html .digits-slots { font-size: 2.222rem; }
+html .pair-sym { font-size: 2rem; }
+html .vault-timer { font-size: 2.222rem; }
+html .vault-probe { font-size: 2.667rem; }
+html .vault-probe.pair-sym { font-size: 4.444rem; }
+html .stage-pairs .pair { font-size: 1.278rem; }
+html .stage-pairs .pair-sym { font-size: 2.444rem; }
+html .flanker-display { font-size: 3.111rem; }
+html .sd-flanker__arrows { font-size: 5rem; }
+html .gonogo-target { font-size: 3.333rem; }
+html .msit-display { font-size: 3.556rem; }
+html .matrix-cell { font-size: 2.444rem; }
+html .matrix-grid.size-4 .matrix-cell { font-size: 1.778rem; }
+html .binding-tile { font-size: 2.444rem; }
+html .sorting-card.ref-card { font-size: 1.667rem; }
+html .sorting-card.test-card { font-size: 3.111rem; }
+html .sorting-ref-num { font-size: .756rem; }
+html .dots-side { font-size: 2.444rem; }
+html .dot-mask { font-size: 2.778rem; }
+html .fluency-letter { font-size: 2.444rem; }
+html .fluency-card { font-size: 2.667rem; }
+html .memoria-card-seal { font-size: 1.667rem; }
+html .memoria-grid.cols-3 .memoria-card-sym { font-size: 2.667rem; }
+html .memoria-grid.cols-4 .memoria-card-sym { font-size: 2.333rem; }
+html .memoria-grid.cols-5 .memoria-card-sym { font-size: 1.944rem; }
+html .memoria-grid.cols-6 .memoria-card-sym { font-size: 1.611rem; }
+html .memoria-grid.cols-7 .memoria-card-sym { font-size: 1.389rem; }
+html .swipe-arrow { font-size: 3.111rem; }
+html .cross-orb { font-size: 2.778rem; }
+html .rhythm-beat-indicator { font-size: 2.444rem; }
+html .dualtask-card { font-size: 3.333rem; }
+html .seq-node { font-size: 1.222rem; }
+html .reaction-text { font-size: 2.222rem; }
+html .tile.answer { font-size: 1.333rem; }
+html .nonogram-col-clue, html .nonogram-row-clue { font-size: .867rem; }
+html .ex-nono-wrap, html .ex-nono-row .clue { font-size: .722rem; }
+html .ctc-dial-val { font-size: 2.056rem; }
+html .ctc-clue-digit { font-size: 1.056rem; }
+html .ctc-clue-badge { font-size: .889rem; }
+html .game2048-tile { font-size: clamp(1.556rem, 5.2vw, 2.167rem); }
+html .game2048-tile.small-text { font-size: clamp(1.278rem, 4.2vw, 1.722rem); }
+html .game2048-tile.xsmall-text { font-size: clamp(1.022rem, 3.4vw, 1.389rem); }
+html .game2048-tile.val-obstacle { font-size: 1.556rem; }
+/* بازتولید کوچک‌سازی عرضی خودِ وندور با نسبت ثابت ۰٫۹ */
+@media (width <= 400px) {
+  html .memoria-grid.cols-6 .memoria-card-sym { font-size: 1.389rem; }
+  html .memoria-grid.cols-7 .memoria-card-sym { font-size: 1.222rem; }
+}
+@media (width <= 480px) {
+  html .ctc-dial-val { font-size: 1.778rem; }
+  html .ctc-clue-badge { font-size: .822rem; }
+}
+
+/* ---------- موج «هم‌چینش» (دستور کارفرما) — راست‌چین‌سازی زیر RTL ----------
+   قواعد وندور برای ۱۶ کلاسِ متن‌دار text-align:left ثابت دارند (LTR-first طراحی شده
+   و فقط ۴ قاعده [dir=rtl] دارد)؛ زیر dir="rtl" متن فارسی این سطوح چپ‌چین می‌ماند.
+   text-align:start منطقی است: زیر RTL راست‌چین، اگر روزی LTR شد چپ‌چین. پیشوند
+   html[dir=rtl] خاصیت (0,2,1) می‌دهد تا از قاعده وندور (0,1,0) بدون تکیه بر ترتیب ببرد.
+   شمارش یافت‌ها از گریپ nav-BMBFF7NN.css: menu-card، intro/form label، part، why،
+   next-goal، pillar-card، story-opt، resource-card، share-reminder-banner/badge،
+   progress-banner-text، near-goal-info، domain-highlight-box، ex-progress-main،
+   science-box. */
+html[dir="rtl"] .menu-card,
+html[dir="rtl"] .intro label,
+html[dir="rtl"] .form label,
+html[dir="rtl"] .part,
+html[dir="rtl"] .why,
+html[dir="rtl"] .next-goal,
+html[dir="rtl"] .pillar-card,
+html[dir="rtl"] .story-opt,
+html[dir="rtl"] .resource-card,
+html[dir="rtl"] .share-reminder-banner,
+html[dir="rtl"] .share-reminder-badge,
+html[dir="rtl"] .progress-banner-text,
+html[dir="rtl"] .near-goal-info,
+html[dir="rtl"] .domain-highlight-box,
+html[dir="rtl"] .ex-progress-main,
+html[dir="rtl"] .science-box {
+  text-align: start;
+}
+
+/* آیکون برداری جایگزین ایموجی (sd-fa-ui.js) — هم‌مقیاس با متنِ هر عنصر */
+.sd-ico {
+  display: inline-flex;
+  width: 1.12em;
+  height: 1.12em;
+  vertical-align: -0.2em;
+  pointer-events: none;
+  flex: none;
+}
+.sd-ico svg { width: 100%; height: 100%; display: block; }
+.ex-icon .sd-ico, .intro-icon .sd-ico, .menu-icon .sd-ico, .goal-icon .sd-ico,
+.badge-icon .sd-ico, .near-goal-icon .sd-ico, .share-reminder-icon .sd-ico,
+.guide-game-icon .sd-ico, .guide-sci-icon .sd-ico, .guide-tab-icon .sd-ico {
+  width: 1.5em; height: 1.5em; vertical-align: -0.34em;
+}
+
+/* ---------- تم تیره تحمیلی پخش‌کننده درون‌اپ — html[data-sd-theme="dark"] ----------
+   کشف (موج پخش‌کننده درون‌اپ): وندور هیچ settings.theme در پروفایل ندارد (تنها
+   settings.lang و settings.bigText در باندل‌ها خوانده می‌شوند)؛ تم تیره خود وندور
+   فقط با @media (prefers-color-scheme: dark) و بازتعریف توکن‌ها روی :root در
+   nav-BMBFF7NN.css اعمال می‌شود. sd-fa-boot.js با ?theme=dark یا ?embed=1 نشانه
+   data-sd-theme="dark" را پیش از رنگ‌شدن روی <html> می‌گذارد و این بلوک همان
+   مقادیر تیره خود وندور را عیناً بازنویسی می‌کند؛ انتخابگرِ html[data-sd-theme]
+   (specificity برابر نوع‌کلاس + عنصر) از :root وندور خاص‌تر است و در هر دو حالتِ
+   سیستمِ روشن یا تیره برنده می‌ماند — یعنی تم تیره بدون دست‌کاری CSS وندور تحمیل می‌شود.
+   محدودیت مستند (اطمینان بالا روی توکن‌ها، متوسط روی جزئیات): چند قاعده تیره
+   هاردکد داخل media query وندور (مثل رنگ ثابت چند چیپ/خانه 2048) وقتی سیستم
+   روشن است اعمال نمی‌شوند؛ همه سطوح اصلی (زمینه، کارت، متن، لبه، اکنت) توکن‌محورند
+   و تیره می‌شوند، پس تجربه تیره یکدست باقی می‌ماند. */
+html[data-sd-theme="dark"] {
+  --bg: #11121a;
+  --surface: #1b1d29;
+  --surface-2: #252838;
+  --text: #eceef8;
+  --muted: #9599b3;
+  --border: #2e3144;
+  --accent: #8b8bff;
+  --accent-2: #2dd4bf;
+  --accent-soft: #2a2b4d;
+  --c-yellow: #facc15;
+  --shadow: 0 6px 24px #00000059;
+  --shadow-lift: 0 12px 32px #00000073;
+  --tangram-silhouette-fill: #0a0d17;
+  color-scheme: dark;
+}
+
+/* ---------- پنهان‌سازی پوسته ناوبری وندور در حالت embed — html[data-sd-embed="1"] ----------
+   وقتی صفحه وندور داخل پخش‌کننده fullscreen اپ مرکز است، کروم خودِ وندور (نوار بالا،
+   دکمه بازگشت، لینک‌های اجتماعی، حاشیه‌ها و سقف عرض) مزاحم است و پنهان می‌شود؛
+   سطح بازی هرگز لمس نمی‌شود (.stage، .sd-bridge و هر محتوای داخل main دست‌نخورده‌اند).
+   فهرست پنهان‌شده‌ها + میزان اطمینان (کشف از سازنده صفحه در ui-DI1-f8y7.js و nav-BMBFF7NN.css):
+     · header.topbar — نوار بالای صفحه وندور با دکمه بازگشت .icon-btn (←) و h1 عنوان
+       (اطمینان بالا: در سازنده صفحه وندور تابع page/topbar همین ساختار را می‌سازد).
+     · .social-links — پاراگراف لینک‌های Instagram/TikTok/YouTube در پایین صفحه
+       (اطمینان متوسط: عنصرِ p.class است نه <footer>؛ در باندل‌ها هیچ footer ساخته نمی‌شود،
+       پس همین کلاس تنها «فوتر» صفحه است).
+     · .page — padding صفحه وندور (12px 16px 32px) صفر می‌شود تا پرده بازی لبه‌به‌لبه بنشیند
+       (اطمینان بالا).
+     · #app — قید max-width:560px و margin مرکزچین برداشته می‌شود تا در فریم fullscreen
+       کل عرض اشغال شود (اطمینان بالا: قاعده وندور #app{max-width:560px;margin:0 auto}).
+     · .lang-picker — بازبینی زنده موج ۳ خلاف فرض قبلی را نشان داد: روی خانه باشگاه
+       (داخل hero-topbar) و صفحه فرود بیرون از topbar هم رندر می‌شود؛ در embed پنهان
+       می‌شود تا قفل fa پخش‌کننده قابل دورزدن نباشد (قواعد پایین همین بلوک). */
+html[data-sd-embed="1"] header.topbar,
+html[data-sd-embed="1"] .social-links {
+  display: none;
+}
+/* کشف بازرسی زنده موج ۳ (نمای خانه باشگاه در embed): نمای خانه از header.topbar
+   استفاده نمی‌کند؛ header.hero می‌سازد که ردیف اولش div.hero-topbar است — دکمه
+   تنظیمات .settings-btn، دکمه راهنما .guide-btn و انتخابگر زبان .lang-picker
+   (کشف از DOM زنده: header.hero > div.hero-topbar > button.icon-btn.settings-btn /
+   button.icon-btn.guide-btn / label.lang-picker). این ردیف همان کروم ناوبری وندور است
+   (تنظیمات/راهنما پخش‌کننده معنا ندارند و زبان باید fa قفل بماند) و با topbar هم‌ارز
+   پنهان می‌شود؛ بقیه hero (لوگو، سلام مهمان، XP، بنر امروز) محتواست و دست‌نخورده می‌ماند. */
+html[data-sd-embed="1"] header.hero .hero-topbar {
+  display: none;
+}
+/* انتخابگر زبان جدا از hero-topbar هم دیده می‌شود: روی صفحه فرود (onboard-hero) بیرون
+   از ردیف کنترل‌ها رندر می‌شود (کشف زنده موج ۳). قفل fa پخش‌کننده نباید قابل دورزدن باشد؛
+   قاعده مستقل زیر هر رخداد .lang-picker را در embed می‌پوشاند (تنظیمات دیگر در مسیر
+   پخش‌کننده باز نمی‌شود، پس تنها کاربردش همین دورزدن بود). */
+html[data-sd-embed="1"] .lang-picker {
+  display: none;
+}
+html[data-sd-embed="1"] .page {
+  padding: 0;
+}
+html[data-sd-embed="1"] #app {
+  max-width: none;
+  margin: 0;
+}
+/* پس‌زمینه بدنه در embed همیشه تیره وندور است تا فلش سفید پیش از رنگ‌شدن توکن‌ها دیده نشود؛
+   چون embed در بوت یعنی تحمیل تیره، متغیر --bg همان #11121a خود وندور را می‌دهد. */
+html[data-sd-embed="1"] body {
+  background: var(--bg, #11121a);
+}
+
+/* ---------- موج بازرسی زنده embed (نمای خانه باشگاه) — پنهان‌سازی سطوح امتیاز/پیشرفت خود وندور ----------
+   دستور کارفرما: تمرین‌های وندور در embed باید مثل «بازی مستقیم از سایت خودمان» حس شوند؛ سطوح
+   امتیاز/زنجیره/پیشرفتِ خود وندور در حالت embed مطرودند (پیشرفت و امتیاز کاربر در اپ مرکز زندگی
+   می‌کند، نه در پروفایل وندور). همه سطوح زیر با بازرسی زنده DOM نمای خانه باشگاه در embed پیدا
+   و تأیید شدند (اطمینان بالا) و سازنده هر کدام در باندل exercises-C_E8AF3k.js نیز مشخص شد؛
+   سطح بازی، کارت‌های راه‌انداز تمرین (روزانه/چالش/باشگاه/سنجش عصبی) و کارت‌های معرفی تمرین
+   (.card.intro) و .how-box هرگز پنهان نمی‌شوند — فقط کرومِ امتیاز/اجتماع وندور می‌رود. */
+
+/* چیپ‌های زنجیره hero: «روزهای پیاپی» و «هدف هفتگی» (باندل: سازنده home، دو div.streak داخل
+   div.hero-chips) — امتیاز-محور و در embed بی‌معنا */
+html[data-sd-embed="1"] .hero-chips {
+  display: none;
+}
+/* ویجت XP انتهای hero — سازنده در ui-DI1-f8y7.js (تابع T): div.xp شامل .xp-level/.xp-bar/.xp-num
+   با شماره سطح و نوار پیشرفت XP خود وندور */
+html[data-sd-embed="1"] .hero .xp {
+  display: none;
+}
+/* تیزیر «+۱۵ XP» امروز — فقط وقتی امروز هنوز تمرین نشده رندر می‌شود (باندل: today-hook با
+   reward.welcome)؛ انگیزش XP خود وندور در embed نمایش داده نمی‌شود. همین عنصر تیزیر
+   home.keepStreak را هم در بر دارد («اگر امروز تمرین کنید، روزهای پیاپی شما به {n} روز
+   می‌رسد 🔥» — سازنده home در exercises-C_E8AF3k.js، دو span داخل div.today-hook؛
+   رندرش فقط روی خانه وندور است، نه نتیجه/بازی؛ با همین قاعده پنهان می‌ماند.) */
+html[data-sd-embed="1"] .today-hook {
+  display: none;
+}
+/* یادآور اجتماع وندور (p.community ساخته ds() با شمار «افراد در حال تمرین»؛ این تابع همان p را
+   روی صفحه فرود هم می‌سازد). دامنه به صفحه خانه باشگاه (.page.home) مقید شد تا p.community روی
+   فرود اول دست‌نخورده بماند — طبق دستور بازرسی، روی فرود فقط سطوح بازاریابی پنهان می‌شوند. */
+html[data-sd-embed="1"] .page.home .hero .community {
+  display: none;
+}
+/* بنر دعوت به «تابلؤ هفتگی» وندور (سازنده‌های ss()/ls() در باندل — هر دو section.card.board-prompt
+   می‌سازند و شرطشان متقابلاً مانعة‌الجمعل است، پس هرگز بیش از یکی در DOM نیست؛ display:none
+   عنصر را از درخت DOM حذف نمی‌کند و ترتیب فرزندان منو ثابت می‌ماند) */
+html[data-sd-embed="1"] .card.board-prompt {
+  display: none;
+}
+/* لانچر «نشان بعدی» با نوار پیشرفت دستاورد (button.next-goal انتهای منو، سازنده از home.next) */
+html[data-sd-embed="1"] .next-goal {
+  display: none;
+}
+/* کارت راه‌انداز «پیشرفت» وندور — فرزند ششمِ سازنده منو (ترتیب فرزندان در باندل: board-prompt،
+   برنامه امروز، چالش روزانه، سنجش عصبی، باشگاه، پیشرفت؛ board-prompt خودش پنهان شده اما در DOM
+   می‌ماند و شماره nth نمی‌لغزد). انتخابگر به button.menu-card مقید است تا فقط همین کارت ششم
+   پنهان شود؛ راه‌اندازهای تمرین (فرزندان ۲ تا ۵) دست‌نخورده می‌مانند. (اگر روزی board-prompt اصلاً
+   رندر نشود — مثلاً عضو تابلو باشد — فرزند ششم جابه‌جا می‌شود؛ در حالت بازرسی‌شده embed، کاربران
+   تازه‌واردند و board-prompt رندر می‌شود.)
+
+   PROBE-GUARD (موج ۲۰۲۶-۱۲-۰۶): این تنها قاعده «جایگاه‌محور» است و اگر بازسازی آینده وندور
+   ترتیب/تعداد کارت‌های منو را عوض کند، کارت اشتباهی را می‌پوشاند. به همین دلیل فعال‌شدنش به
+   نشانه data-sd-menu-probe="ok" روی <html> مقید شد — نشانه را sd-fa-ui.js (بخش ۳ب) فقط پس از
+   راستی‌آزمایی یک‌بارِ زمان‌دار ست می‌کند: فرزند پنجم کارت «باشگاه» و فرزند ششم کارت «پیشرفت»
+   باشد. ناسازگاری/نبودن منو → هشدار ساختارمند console (بدون alert) و قاعده خاموش می‌ماند:
+   رابط کامل خود وندور نمایش داده می‌شود (افت امنِ نمایش جایگزین، نه نیمه‌پنهان). */
+html[data-sd-embed="1"][data-sd-menu-probe="ok"] .content.menu > button.menu-card:nth-child(6) {
+  display: none;
+}
+
+/* ---------- فرود اول (onboard) در embed — فقط سطوح بازاریابی، جریان ورود دست‌نخورده ----------
+   کلاس‌ها با بازرسی زنده نمای فرود تأیید شدند و سازنده تک‌نمونه هر کدام در باندل پیدا شد
+   (صفحه div.page.onboard — هیچ‌کدام از این کلاس‌ها در نمای دیگری ساخته نمی‌شود). فرم نام،
+   دکمه‌ها و مسیر ورود به باشگاه کاملاً فعال می‌ماند؛ فقط بلوک‌های بازاریابی وندور پنهان می‌شوند.
+   p.community همین صفحه عمداً پنهان نمی‌شود (بند قبلی را ببینید). */
+html[data-sd-embed="1"] .trust-chips {
+  display: none;
+}
+html[data-sd-embed="1"] .pillars-grid {
+  display: none;
+}
+html[data-sd-embed="1"] .domains-grid {
+  display: none;
+}
+html[data-sd-embed="1"] .guide-cta-card {
+  display: none;
+}
+
+/* ---------- درون‌مایه کارت نتیجه وندور — موج «نتیجه آرام» (دستور ۳ و ۴ کارفرما) ----------
+   دستور: پایان بازی نباید کودک را با عدد/رکورد/سرعت/زنجیره تحت فشار بگذارد — آن
+   اعداد مال درمانگرند؛ پیام‌های سطحِ تطبیقی (result.msgUp/msgDown/msgSame) و
+   دکمه‌های ادامه/دوباره باید بمانند. کشف انتخابگرها: گریپ باندل exercises-C_E8AF3k.js
+   حول رشته‌های fa نتیجه (result.combo/nearBest/history/sinceFirst/newBadge و
+   «card result») + باندل ui-DI1-f8y7.js؛ فقط کارت‌های «section/div.card.result»
+   دست می‌خورند — سطح بازی (.stage، .sd-bridge) و کارت‌های معرفی (.card.intro)
+   هرگز. کانفتی به .card.result مقید ماند چون سازنده کانفتی (_s) آن را روی stage
+   خودِ بازی‌ها هم می‌پاشد. هر انتخابگر: کلاس + سازنده‌اش در کدام تابع باندل + اطمینان.
+
+   کارت نتیجه تمرین (سازنده promise-محور «ws»، offset ~۱۶۵٬۶۰۰ باندل؛ اطمینان بالا —
+   کل درخت فرزندان از همان تابع خوانده شد):
+     · .big-score — امتیاز شمارشی «/ ۱۰۰» (زمینه «/ 100» در همان تابع).
+     · > div.muted (فرزند مستقیم) — سه ردیف بی‌کلاسِ عددی که فقط همین div.muted
+       هستند: «/ 100 · جزئیات تمرین · ⚡ +X امتیاز زمان» (result.timeBonus)،
+       «🔥 بهترین رشته: ×{n}» (result.combo) و شاخه elseِ «بهترین: {n}»
+       (common.best) — نتیجه accuracy خودِ اپ داخل «جزئیات» هر تمرین (ex.<id>.detail)
+       در همین ردیف می‌آید (نتیجه result.accuracy در fa-D51iDAK0.js کلید مصرف‌نشده است).
+       مقیدسازی «>» ضروری است: p.muted.small پیام تطبیقی داخل .level-box نباید بخورد.
+     · .badge-speed — «جایزه سرعت (+10 XP)» (result.speedBonus).
+     · .badge-best — «🏆 رکورد تازه!» (common.newBest).
+     · .near-best — «🎯 فقط {n} امتیاز تا رکوردتان!» (result.nearBest).
+     · .level-change — عدد سطح (common.level / common.levelChange «سطح: X ← Y») داخل
+       .level-box؛ خود جعبه .level-box از این موج دیگر پنهان نمی‌شود تا پیام تطبیقی
+       p.muted.small (msgUp/msgDown/msgSame) نمایان بماند — فقط عدد و تغییرش پنهان می‌شود.
+     · .history — «سطح شما در طول زمان» (result.history) + اسپارک‌لاین سطوح (spark از
+       ui-DI1-f8y7.js) + «{pct} نسبت به بار اول» (result.sinceFirst).
+     · .surprise-card — «سیناپس طلایی! +{xp} XP» (سازنده Cs در همان باندل؛
+       reward.surprise/reward.surpriseSub) — شاخه جایزه XP که جدا از .xp-gain رندر می‌شود.
+     · .share-celebration — بلوک 🎉🥳 «به اشتراک بگذارید» + آیتم‌های واتساپ
+       (سازنده mi؛ شاخه جایگزین xs() برای نشان‌های تازه — وقتی settings.shareOffer روشن
+       است به‌جای .new-badges در همان کارت رندر می‌شود؛ اطمینان بالا).
+     · .xp-gain / .new-badges / .confetti-particle — از موج قبل (XP، نشان تازه، کانفتی).
+
+   کارت سنجش عصبی «Neuro Score» (سازنده «ks»، offset ~۱۶۸٬۹۰۰؛ اطمینان بالا):
+     · .ring — حلقه گرادیانی که فقط .big-score.neuro (آمتیاز ۰–۱۰۰۰) و
+       .ring-max «/ 1000» را در بر دارد؛ با پنهان شدن هر دو، حلقه خالی می‌ماند —
+       کل عنصر پنهان می‌شود تا کارت واقعاً آرام بماند.
+     · .rank — لقب امتیاز (rank.0 تا rank.4 از ui/nav؛ تحسین مبتنی بر عدد).
+     · .rank ~ p.muted — پیام وضعیت سنجش؛ در شاخه مقایسه‌ای «{±n} نسبت به دفعه قبل»
+       (check.delta) عدد است و عناصرش قابل تفکیک نیستند (یک p با متن انتخابی در بوت)؛
+       در embed کل خط پنهان می‌شود و خط آرام تزریقی جایش را می‌گیرد.
+     · .parts — نوارهای امتیاز هر حوزه (div.part با b عددی ۰–۱۰۰) — داده درمانگر.
+
+   کارت چالش روزانه (سازنده «Na»، offset ~۱۰۸٬۵۰۰؛ اطمینان بالا):
+     · .daily-line — «{used}/{max} · ⏱️ {mm:ss}» (تعداد تلاش/زمان).
+     · .daily-squares — الگوی 🟩/🟥/⬜ تلاش‌ها (سازنده Ta در همان باندل) — نمایش عملکرد؛
+       نمونه aria-hidden همین الگو در کارت معرفیِ چالش (card.intro.daily-intro) دست‌نخورده می‌ماند.
+     · > p بی‌کلاس — پیام «در {time} باز شد!» / «امروز قفل باز نشد. رمز …» (daily.solved/
+       daily.failed — عدد/رمز)؛ با :not() از p های کلاس‌دار هم‌کارت (پیام وضعیت مخفی و
+       hint «چالش بعدی فردا») جدا می‌شود.
+     · > .btn.primary.big — دکمه «📤 اشتراک‌گذاری» (متن اشتراک = جدول 🟩/🟥 + زمان +
+       نام وندور؛ سازنده Oa) — نه «ادامه» است نه «دوباره»؛ دکمه «منو» (button.btn) می‌ماند.
+
+   کارت «برنامه امروز تمام شد» (سازنده «Ds»، offset ~۱۶۷٬۷۰۰؛ اطمینان بالا):
+     · .tomorrow-hook — تیزیر زنجیره فردا با ایموجی 🔥 داخل رشته منجمد
+       (plan.tomorrow «اگر فردا برگردید، روزهای پیاپی شما به {n} روز می‌رسد 🔥») —
+       چون ایموجی در رشته منجمد است، پنهان‌کردن عنصر تنها راه‌حل مجاز است
+       (دستور ۴). plan.doneSub «آفرین! …» (p.muted) عدد ندارد و می‌ماند. */
+html[data-sd-embed="1"] .card.result .big-score,
+html[data-sd-embed="1"] .card.result > div.muted,
+html[data-sd-embed="1"] .card.result .badge-speed,
+html[data-sd-embed="1"] .card.result .badge-best,
+html[data-sd-embed="1"] .card.result .near-best,
+html[data-sd-embed="1"] .card.result .level-change,
+html[data-sd-embed="1"] .card.result .history,
+html[data-sd-embed="1"] .card.result .surprise-card,
+html[data-sd-embed="1"] .card.result .share-celebration,
+html[data-sd-embed="1"] .card.result .xp-gain,
+html[data-sd-embed="1"] .card.result .new-badges,
+html[data-sd-embed="1"] .card.result .confetti-particle,
+html[data-sd-embed="1"] .card.result .ring,
+html[data-sd-embed="1"] .card.result .rank,
+html[data-sd-embed="1"] .card.result .rank ~ p.muted,
+html[data-sd-embed="1"] .card.result .parts,
+html[data-sd-embed="1"] .card.result .daily-line,
+html[data-sd-embed="1"] .card.result .daily-squares,
+html[data-sd-embed="1"] .card.result.daily-result > p:not(.daily-squares):not(.daily-line):not(.muted),
+html[data-sd-embed="1"] .card.result.daily-result > .btn.primary.big,
+html[data-sd-embed="1"] .card.result .tomorrow-hook {
+  display: none;
+}
+
+/* خط آرام تزریقی sd-fa-ui.js — نخستین فرزند هر .card.result در embed؛
+   توکن muted خود وندور (معادل --text-2 درخواستی؛ توکن --text-2 در باندل‌های
+   وندور وجود ندارد، --muted همان نقش را دارد) */
+html[data-sd-embed="1"] .card.result .sd-calm-line {
+  margin: 2px 0 6px;
+  font-size: .85rem;
+  color: var(--muted, #9599b3);
+}
+
+/* ---------- استثنای خوانایی صفحه راهنمای والدین (guide.html) — always-embed ----------
+   با always-embed (sd-fa-boot.js) نشانه‌های embed/تیره روی راهنما هم ست می‌شوند و
+   دو قاعده بالا (padding صفر، #app بی‌سقف) متن بلند راهنما را لبه‌به‌لبه و تمام‌عرض
+   می‌کرد. راهنما متن پیوسته برای والدین است، نه پرده بازی؛ sd-fa-boot.js آن را با
+   data-sd-page="guide" متمایز می‌کند و این دو قاعده فقط همان‌جا خوانایی وندور را
+   برمی‌گردانند (padding 12px 16px 32px و ستون 560px — عیناً مقادیر وندور در
+   nav-BMBFF7NN.css). specificity هر قاعده (0,2,1) از قواعد embed (0,1,1) بیشتر
+   است، پس بدون تکیه بر ترتیب می‌برند. پوسته وندور (topbar/سوشال/…) و تم تیره
+   روی راهنما همچنان پنهان/فعال می‌مانند؛ سوییچر زبان راهنما (label.lang-picker
+   داخل .guide-lang — کشف guide-CBn7OXwc.js: o = سازنده h در ui-DI1-f8y7.js که
+   label.lang-picker می‌سازد) با قاعده عمومی .lang-picker پنهان می‌شود — عمداً:
+   راهنما هم فارسی می‌ماند (هم‌سو با قفل fa؛ وندور با ?lang= راهنما زبان پروفایل
+   را می‌نویسد، ولی sd-fa-boot.js هنگام هر بازکردن بازی دوباره fa را می‌نویسد). */
+html[data-sd-embed="1"][data-sd-page="guide"] .page {
+  padding: 12px 16px 32px;
+}
+html[data-sd-embed="1"][data-sd-page="guide"] #app {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ---------- نوار تایمرِ بالای بازی — دستور صریح کارفرما (موج دوم ممیزی زنده) ----------
+   ممیزی زنده موبایل ۳۹۰×۸۴۴ تیره + گریپ باندل: سازنده HUD بازی در exercises-C_E8AF3k.js
+   (تابع ys) header.play-bar را با این فرزندان می‌سازد: دکمه خروج ✕ (quit-btn)،
+   div.progress (نوار پرشونده)، span.combo و span.progress-label. برچسب در تمرین‌های
+   زمان‌دار ثانیه شمارش معکوس می‌دهد (فراخوانی progress(0, `${n}s`) در تمرین «گنجینه
+   واژه‌ها» — نمای زنده: «۱۵s» بالای صحنه) و در تمرین‌های بی‌زمان شمارنده آزمون
+   («1/24» در «یک نگاه» — کشف زنده). در embed هیچ‌کدام معنا ندارند: زمان/پیشرفت جلسه در
+   اپ مرکز ثبت می‌شود و این نوار محرکی بالای صحنه بازی است. دست‌نخورده‌ها: quit-btn
+   (تنها راه پایان زودهنگام تمرین)، practice-tag (راهنمایی با گلیف SVG اطلس)، toasts و
+   خود .stage. Specificity: قاعده .play .play-bar .progress (0,3,0) از هر قاعده وندور
+   روی این کلاس‌ها بالاتر است. */
+html[data-sd-embed="1"] .play .play-bar .progress,
+html[data-sd-embed="1"] .play .play-bar .progress-label {
+  display: none;
+}
+/* چیپ زنجیره درون‌بازی «×N» با گلیف شعله اطلس (span.combo در play-bar؛ از سه پاسخ درست
+   پیاپی روشن می‌شود) — همان سیاست پنهان‌سازی سطوح زنجیره hero، این‌بار داخل صحنه بازی؛
+   کشف زنده در نمای بازی «ریتم دوطرفه» و سازنده combo در همان تابع ys باندل. */
+html[data-sd-embed="1"] .play .play-bar .combo {
+  display: none;
+}
+
+/* ---------- بخش‌های مرده وندور — کلاس‌محور (موج ۱.۲۷.۱۴۴؛ هم‌بسته sd-fa-ui.js بخش ۴) ----------
+   این دو کلاس فقط توسط سازنده‌های خودشان ساخته می‌شوند (گریپ باندل exercises-C_E8AF3k.js):
+     · board-prompt — دو سازنده «پیوستن به جدول رده‌بندی» (ss با دکمه‌های پیوستن/بعداً/هرگز
+       و ls دعوت‌نامه میز) — در این استقرار جدول رده‌بندی آنلاین وجود ندارد و فشار رقابت
+       بر کودک با اصول آرامِ اپ ناسازگار است؛ هم‌چنین ناظر «پیشرفت» منو با گارد probe پنهان است.
+     · lang-offer — سازنده پیشنهاد زبان cs؛ زبان با sd-fa-boot.js قفل fa شده و پیشنهاد
+       زبان دوم هیچ‌گاه معنا ندارد.
+   متن‌محورها (کارت «💾 پیشرفت شما» تنظیمات) در sd-fa-ui.js پنهان می‌شوند چون کلاس
+   اختصاصی ندارند؛ اگر بازسازی وندور کلاس‌ها را عوض کند این قاعده‌ها خودبه‌خود بی‌اثر
+   می‌شوند (افت امن — رابط کامل وندور دیده می‌شود، چیزی نیمه‌پنهان نمی‌ماند). */
+html[data-sd-embed="1"] .board-prompt,
+html[data-sd-embed="1"] .lang-offer {
+  display: none;
+}
+
+/* ---------- کارت اتمام وسط صفحه — دستور کارفرما (موج ۱.۲۷.۱۴۴) ----------
+   «کارت‌های اتمام که اپ وندور میده بالای صفحه جای مرکز صفحه رندر میشه». سازوکار وندور:
+   سازنده H در ui-DI1-f8y7.js صفحه div.page را با header.topbar + main.content می‌سازد و
+   کارت اتمام (card.result — تمرین آزمایشی bs / نتیجه ws / پایان برنامه plan.done /
+   ارزیابی check) فرزند مستقیم همان main.content است؛ با #app تا 560px و .page بدون
+   min-height، کارت دردهانه بالای صفحه می‌چسبد. دو قاعده هم‌پوشان:
+     ۱) JS: sd-fa-ui.js (centerDonePages در sweep) کلاس sd-done-center را روی .page می‌گذارد؛
+     ۲) CSS :has() — همان قاعده بدون وابستگی به JS برای مرورگرهای تازه (کروم ۱۰۵+).
+   هر دو قاعده فقط وقتی فعال‌اند که card.result فرزند مستقیم main.content باشد — کارت
+   نتیجه درون‌صحنه (.stage) و کارت‌های معرفی (.card.intro) هرگز دست نمی‌خورند.
+   topbar (عنوان + دکمه بازگشت) سرجایش می‌ماند و فقط ستون محتوا وسط ارتفاع می‌نشیند. */
+html[data-sd-embed="1"] .page.sd-done-center,
+html[data-sd-embed="1"] .page:has(> main.content > div.card.result) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html[data-sd-embed="1"] .page.sd-done-center > main.content,
+html[data-sd-embed="1"] .page:has(> main.content > div.card.result) > main.content {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
+/* کارت اتمام در عرضِ کامل ستون بماند؛ فقط ارتفاع وسط می‌شود */
+html[data-sd-embed="1"] .page.sd-done-center > main.content > div.card.result {
+  width: 100%;
+}
+
+/* ---------- صحنه تمرین وسط صفحه — دستور کارفرما (موج ۱.۲۷.۱۶۸) ----------
+   «وسط صفحه رندر بشن». سازنده ys در exercises bundle صفحه اجرای هر تمرین را با
+   main.content > .stage.stage-<id> می‌سازد؛ همان الگوی اثبات‌شده کارت اتمام (موج ۱۴۴)
+   با قاعده :has() — فقط وقتی .stage فرزند مستقیم main.content باشد؛ منو/راهنما/
+   کارت معرفی هرگز دست نمی‌خورد و کارت نتیجه (card.result) قاعده خودش را دارد.
+   topbar (عنوان + بازگشت) سرجایش می‌ماند و ستون محتوا (نوار پیشرفت + صحنه) وسط
+   ارتفاع می‌نشیند؛ صحنه در عرض کامل ستون می‌ماند (بدون align-items تا بازی‌های
+   تمام‌عرض فشرده نشوند). */
+html[data-sd-embed="1"] .page:has(> main.content > .stage) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
+  flex: 1;
+  justify-content: center;
+}
+
+/* ---------- موج «جهت درون‌صحنه» — گزینه‌های انتخابی و جعبه‌های متن فارسی داخل .stage ---------- */
+/* کشف از nav-BMBFF7NN.css: وندور صحنه را زیر RTL پین می‌کند ([dir=rtl] .stage{direction:ltr})
+   و فقط برای p، h2، h3، .reading-text و .muted جهت راست‌به‌چپ برمی‌گرداند؛ بقیه عناصر صحنه —
+   از جمله دکمه‌های گزینه انتخابی و جعبه‌های وضعیت — با پایه چپ‌به‌راست رندر می‌شوند و
+   نقطه‌گذاری فارسی (؟ ،) و ترتیب واژه‌ها می‌شکند. این موج پایه جهتِ درون‌عنصر را درست می‌کند
+   بدون آنکه ترتیب فیزیکی چیدمان‌های جهت‌دار وندور (پدها، ردیف‌های دوبطرفه) عوض شود؛
+   پیشوند html[dir="rtl"] همان الگوی موج «هم‌چینش» است و هیچ قاعده‌ای به ترتیب شیوه‌نامه‌ها تکیه نمی‌کند. */
+
+/* گزینه‌ها، برچسب‌ها و جعبه‌های متن فارسی صحنه — پایه راست‌به‌چپ
+   موج ۱.۲۷.۱۶۹ — دسته «مهار پاسخ و تداخل»: سه راهنمای متنی وندور که div هستند و از
+   پین p/h2/h3 وندور نجات نمی‌یابند، به همین فهرست پیوستند — اثبات زنده مرورگر:
+   flanker-hint «جهت پیکان وسط را بزنید» · gonogo-hint «روی ● بزنید، روی ✕ نزنید»
+   (ترتیب اجراهای راست‌به‌چپ زیر پایه LTR به‌هم می‌ریزد) · msit-hint «کدام رقم متفاوت است؟»
+   (علامت سؤال مرزی به سرِ اشتباه سطر می‌پرد). .clash-rule از موج پیش در فهرست بود و درست بود.
+   .msit-display/.flanker-display عمداً در فهرست نیستند: ردیف ارقام «3 3 1» و پیکان‌ها باید
+   پایه LTR بمانند و متن تایم‌اوت «وقت تمام شد» در پایه LTR یک‌اجرایی است و سالم رندر می‌شود. */
+html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .ctc-tries-badge, .ctc-rule-banner, .ctc-scratch-hint, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .dots-hint, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal, .anagram-status, .tangram-badge, .tangram-decoy-badge, .nonogram-reveal-banner, .tangram-reveal-text) { direction: rtl; }
+
+/* متن دکمه‌های گزینه خودِ تمرین‌ها — جهت از نخستین حرف قوی متن (plaintext) */
+html[dir="rtl"] .stage .ex-answer, html[dir="rtl"] .stage .ex-chip { unicode-bidi: plaintext; }
+
+/* همه دکمه‌های درون صحنه — plaintext تا متن فارسی و لاتین هرکدام جهت خود را بگیرند */
+html[dir="rtl"] .stage button { unicode-bidi: plaintext; }
+
+/* راهنمای کلید لاتین — چپ‌به‌راست ایزوله، حتی اگر پوسته پیرش راست‌به‌چپ شده باشد */
+html[dir="rtl"] .stage .pad-key-hint, html[dir="rtl"] .stage .k-hint { direction: ltr; unicode-bidi: isolate; }
+
+/* برد کوچک هدفِ «برج‌ها» — پایه چپ‌به‌راست پین می‌شود تا با برد بازی همسان بماند.
+   حکم کارفرما: «میله‌های هدف که کودک باید اون رو بسازه با میله‌های بازی حالت اینه‌ای
+   پیدا کرده باید دوباره اینا همسان بشن». ریشه: کارت .tower-goal در گروه :is بالا
+   راست‌به‌چپ است (درست، تا برچسب فارسی «هدف» سروَ کارت بنشیند) ولی بردِ درونِ کارت
+   جهت را از کارت ارث می‌برد و ردیف میله‌ها آینه می‌شود: در هدف میلهٔ بلند (ظرفیت ۳)
+   سرِ راست، در برد بازی (پین LTR وندور روی .stage) سرِ چپ. فقط همین برد درون‌کارت
+   LTR پین می‌شود؛ برچسب فارسی و بقیهٔ کارت همان راست‌به‌چپ می‌مانند و ترتیب فیزیکی
+   میله‌ها در هر دو برد یکسان می‌شود (میلهٔ ظرفیت ۳ همیشه سمت چپ). */
+html[dir="rtl"] .stage .tower-goal .tower-board { direction: ltr; }
+
+/* ---------- موج ۱.۲۷.۱۶۷ — کاتالوگ باشگاه و پوسته معرفی (دستور کارفرما) ----------
+   (الف) خط کوتاه آموزشی معرفی خلبان (جایگزین بلوک‌های بلند معرفی وندور) — درشت و
+   دوست‌دانه‌پذیر برای کودک؛ بلوک‌های پنهان‌شده با استایلِ درون‌خطی sd-fa-ui.js اند. */
+.sd-intro-short {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.9;
+  margin: .3rem 0 .7rem;
+}
+/* (ب) رادار — میدان بازی بزرگ‌تر روی گوشی و وضعیت برجسته‌تر؛ مکانیک وندور دست‌نخورده.
+   کاشف: .radar-canvas در وندور min-height:280px دارد و در .stage خمشی جا می‌شود؛
+   سقف ۴۶۰px و کف ۵۶vh فقط در سنجش‌های محدود خواسته «میتونه بهتر باشه» است. */
+html .grid-status { font-size: 1.15rem; font-weight: 800; }
+html .radar-canvas { min-height: min(56vh, 460px); }
+
+/* ---------- موج ۱.۲۷.۱۷۲ — دسته «عدد، حساب و استدلال» (t-numeric) ----------
+   رفع‌های ممیزی سه‌تیمی: رمزگشایی (ctc-) · ۲۰۴۸ (game2048-) · حساب سریع (key/math)
+   · تخمین نقطه‌ها (dots-) — چهار کلاس تازه جهت RTL به فهرست بالا پیوستند:
+   .ctc-tries-badge/.ctc-rule-banner/.ctc-scratch-hint (F-B13 — جای دونقطه/عدد زیر
+   پایه LTR غلط می‌افتاد) و .dots-hint (F-B4.8 — هم‌خوانی سبک).
+   ارقام رمز/سرنخ/کاشی طبق حکم موج ۱۶۹/۱۷۰ عمداً LTR/لاتین می‌مانند. */
+
+/* F-B14 — جبران فونت ۹۰٪: پنج کلاس متنی رمزگشایی و سه کلاس ۲۰۴۸ که جبران نداشتند */
+html .ctc-tries-badge { font-size: .867rem; }
+html .ctc-rule-banner { font-size: .867rem; }
+html .ctc-unlock-btn { font-size: 1.111rem; }
+html .ctc-scratch-label, html .ctc-scratch-hint { font-size: .8rem; }
+html .game2048-pill .pill-label { font-size: .756rem; }
+html .game2048-pill .pill-val { font-size: 1.278rem; }
+html .game2048-undo-btn { font-size: 1.056rem; }
+
+/* F-B15 — اهداف لمسی رمزگشایی که زیر ۴۴px بودند؛ بزرگ‌تر ولی بدون شکستن هندسه
+   وندور — دکمه‌های ± قرص از فالبکِ کلیک روی ستون قرص پوشش داده می‌شوند (حکم ممیزی) */
+html .ctc-clue-digit { width: 36px; height: 36px; }
+html .ctc-scratch-chip { height: 38px; }
+
+/* F-B12 — تراکم رمزگشایی در قاب ۳۷۵×۶۶۷: نوار «یادداشت رقم‌ها» ۲۱px زیر لبه
+   stage می‌افتاد؛ وندور هیچ media ارتفاعی برای این تمرین ندارد */
+@media (height <= 700px) {
+  html .ctc-rule-banner { padding: 6px 10px; }
+  html .ctc-clues-list { gap: 5px; }
+  html .ctc-scratch-wrap { padding: 6px 8px; }
+}
+
+/* F-B25 — عرض ≤۳۸۰ (شامل کیوسک ۳۷۵): dbtn ۵۴×۴۲ و pill-val بی‌جبران */
+@media (width <= 380px) {
+  html .game2048-pill .pill-val { font-size: 1.167rem; }
+  html .game2048-undo-btn { font-size: .944rem; }
+  html .game2048-dbtn { height: 44px; }
+}
+
+/* F-B5.3 — تنها انطباق ارتفاعی وندور متعلق به game2048 است؛ کی‌پد+برد حساب سریع
+   ≈۴۵۱px در قاب ۳۷۵×۳۹۰ سرریز می‌کرد. بلوک کاهنده شش‌مؤلفه‌ای: پدینگ برد، ارتفاع
+   کلید (۴۴px کف لمس پابرجا)، گپ کی‌پد، پاسخ، پرسش و گپ stage — کلید ۴۸px در اولین
+   نسخه هنوز ۵۵px سرریز می‌داد (اندازه‌گیری QA موج ۱۷۲)؛ این نسخه اندازه‌گیری‌شده است.
+   این بلوک عمداً پس از بلوک جبران می‌آید تا در قاب کوتاه برنده شود. */
+@media (height <= 480px) {
+  html .stage { gap: 8px; }
+  html .math-board { padding: 6px 0; }
+  html .math-q { font-size: 2.1rem; }
+  html .math-a { min-height: 2rem; margin-top: 4px; font-size: 1.7rem; }
+  html .key { height: 44px; }
+  html .keypad { gap: 6px; }
+}
+
+/* ---------- موج ۱.۲۷.۱۷۳ — دسته «تجسم فضایی» (t-spatial) و «زبان و روانی کلامی» (t-reading) ----------
+   رفع‌های ممیزی دوتیمی (گزارش‌ها: docs/games/sd-map/audit/wave173-team-a-spatial-audit.fa.md و
+   wave173-team-b-reading-audit.fa.md) — پچ بایتی متن روی باندل‌ها با sd-fa-wave173-spatial-reading-patch.py
+   اعمال شد؛ این بلوک فقط رفع‌های CSS روی فایل آزاد ماست:
+   · F-B1 (مهم) — واژه مونتاژشده «حروف درهم» زیر پین LTR صحنه وندور آینه‌ای دیده می‌شد
+     (حرف نخست واژه چپ می‌افتاد و «بار» مثل «راب» خوانده می‌شد): سه ردیف فلکسِ حروف با
+     direction:rtl برمی‌گردند تا نخستین حرفِ واژه فارسی راست بیفتد؛ منطق/اندیس‌ها دست‌نخورده.
+   · F-B2/F-A17 — جبران فونت ۹۰٪ برای کلاس‌های محرک/متنی چهار تمرین تجسم فضایی و سه کلاس
+     زبانی (مقادیر = مقدار وندور ÷ ۰٫۹؛ دو کلاس fluency از موج‌های قبل جبران دارند).
+   · F-A18/F-B3 — اهداف لمسی: دکمه‌های ابزار/سوییچ/کنترل نونوگرام و تانگرام و کاشی حروف ≥۴۴px.
+   · F-A19 — سل‌های نونوگرام ۷×۷ از ۳۶ به ۳۸px (عرض ۷×۳۸+۱۲+۵۸=۳۳۶ ≤ ۳۴۳ مفید). */
+
+/* F-B1 — جهت فارسی ردیف‌های حروف درهم */
+html[dir="rtl"] .stage .anagram-slots,
+html[dir="rtl"] .stage .anagram-tiles,
+html[dir="rtl"] .stage .anagram-actions { direction: rtl; }
+
+/* F-B2 — جبران فونت محرک‌های زبانی (حروف درهم + متن تندخوانی) */
+html .anagram-tile { font-size: clamp(1.333rem, 3.556vw, 1.556rem); }
+html .anagram-slot { font-size: clamp(1.333rem, 4.222vw, 1.778rem); }
+html .reading-text { font-size: 1.389rem; }
+
+/* F-A17 — جبران فونت کلاس‌های متنی درون‌صحنه تجسم فضایی */
+html .matrix-status { font-size: 1.167rem; }
+html .matrix-badge { font-size: .944rem; }
+html .matrix-confirm { font-size: 1.167rem; }
+html .nonogram-badge { font-size: 1.056rem; }
+html .nonogram-tool-btn { font-size: 1.056rem; }
+html .nonogram-toggle-btn { font-size: 1rem; }
+html .nonogram-cell.crossed { font-size: 1.167rem; }
+html .tangram-badge { font-size: 1.022rem; }
+html .tangram-decoy-badge { font-size: .867rem; }
+html .tangram-tool-btn { font-size: 1.022rem; }
+html .tangram-control-btn { font-size: 1rem; }
+html .tangram-timer-badge { font-size: .933rem; }
+html .tangram-reveal-text { font-size: 1.222rem; }
+
+/* F-A18 + F-B3 — اهداف لمسی ≥۴۴px */
+html .nonogram-tool-btn,
+html .nonogram-toggle-btn,
+html .tangram-tool-btn,
+html .tangram-control-btn { min-height: 44px; }
+html .anagram-tile { min-width: 44px; }
+
+/* F-A19 — سل نونوگرام ۷×۷ (سقف هندسی وندور اجازه ۴۴ نمی‌دهد؛ ۳۸ امن است) */
+html .nonogram-board.size-7 { --nono-cell-size: 38px; }
+
+/* F-B7 — موج ۱.۲۷.۱۷۴: کنتراست پد واکنش ساده — متن سفید روی کهربایی #f59e0b (۲٫۱۵:۱)
+   و سبز #10b981 (۲٫۵۴:۱) زیر آستانه AA-large ۳:۱ بود؛ دو قاعده با پیشوند html
+   (خاصیت‌بالاتر از CSS وندور) متن را به تیره هم‌خانواده هر زمینه می‌برد: ۶٫۹:۱ و ۵٫۹:۱.
+   قرمز false-start (۳٫۶:۱) و پدهای success/slow با رنگ fg خودشان سالم‌اند و دست نمی‌خورند. */
+html .reaction-pad.waiting { color: #451a03; }
+html .reaction-pad.active { color: #052e16; }
+
+/* ---------- موج ۱.۲۷.۱۷۶ — حکم کامل بازی‌ها (بازی کامل همه بازی‌ها توسط کارفرما) ----------
+   پنج گروه قاعده نمایشی روی فایل آزاد ما؛ باندل وندور یک بایت تغییر نمی‌کند:
+
+   ۱) کشیدن دوطرفه فقط لمسی — حکم «صفحه کلید ها باید حذف بشه بازی فقط لمسی باشه با
+      کارت های بزرگتر»: دو صفحه‌کلید جهت‌نمای روی‌صفحه (swipe-dpad) حذف می‌شوند؛
+      نواحی کشیدن به‌جای آن‌ها بلندتر و با لبه پررنگ‌تر می‌شوند و پیکان داخل‌شان
+      بزرگ‌تر — کشیدن با شست روی همان ناحیه، همان مسیر pointerdown/up وندور.
+   ۲) ردپای صفحه‌کلید روی پدهای دوطرفه — برچسب‌های [←]/[→]/[W]/[A] روی پدها و
+      چیپ‌های دمو (pad-key-hint/k-hint) در رابط لمسی فقط نویزند؛ حذف نمایشی.
+   ۳) حرکات ضربدری نامفهوم بود — بنر قانون بزرگ‌تر و رنگ‌ثابت‌تر، میدان بلندتر،
+      توپ بزرگ‌تر و دو برچسب ماندگار «چپ/راست» روی دو نیمه میدان تا نگاشت
+      «توپ → دکمه ضربدری/هم‌سو» بی‌ابهام شود.
+   ۴) ریتم دو طرفه نامفهوم بود — نوار ضرب بلندتر و خواناتر، پدها بزرگ‌تر، شمارنده
+      ضرب درشت‌تر؛ متن راهنمای فارسی هم در پچ موج ۱۷۶ بازنویسی شد.
+   ۵) یک نگاه — وسیله مرکز و دو دکمه انتخاب درشت‌تر؛ خودِ وسیله‌ها با وکتور خطی
+      ماشین/کامیون در sd-fa-ui.js جای ایموجی می‌نشیند (بخش ۱-م آن فایل). */
+html .swipe-dpad { display: none !important; }
+html .swipe-col { gap: 6px; }
+html .swipe-container { max-width: 520px; gap: 12px; }
+html .swipe-zone {
+  height: 210px !important;
+  min-height: 210px;
+  border-width: 3px !important;
+  border-radius: 22px !important;
+}
+html .swipe-zone .swipe-arrow { font-size: 3.2rem !important; }
+html .swipe-zone .swipe-label { font-size: 1.15rem; }
+html .stage .pad-key-hint, html .stage .k-hint { display: none !important; }
+html .cross-rule {
+  font-size: 1.45rem !important;
+  padding: 10px 22px !important;
+  margin-bottom: 14px !important;
+  border-radius: 18px !important;
+}
+html .cross-arena { height: 200px !important; max-width: 430px !important; }
+html .cross-orb { font-size: 3.6rem !important; }
+html .cross-half::after {
+  position: absolute;
+  top: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+html .cross-half { position: relative; }
+html .cross-half.left-half::after { content: 'چپ'; left: 10px; }
+html .cross-half.right-half::after { content: 'راست'; right: 10px; }
+html .rhythm-meter { height: 22px !important; max-width: 420px !important; }
+html .rhythm-zone { box-shadow: inset 0 0 0 1px #16a34a; }
+html .rhythm-pads { gap: 20px; }
+html .rhythm-pad { min-width: 156px !important; min-height: 92px !important; }
+html .rhythm-beat-indicator { font-size: 2.1rem !important; }
+html .glance-center { width: 92px; height: 92px; font-size: 3.4rem; }
+html .glance-choice { font-size: 2.6rem !important; padding: 12px 34px !important; }

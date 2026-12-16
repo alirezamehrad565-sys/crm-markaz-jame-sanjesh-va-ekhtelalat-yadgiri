@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>شولته چرخان — مرکز جامع سنجش</title>
+
+  <link href="style/rotating-schulte.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین جست‌وجوی دیداری روی سه حلقه چرخان با ۴۲ عدد برای کودکان — اجرا در جلسه درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body class="rs-page is-idle">
+  <main class="wrap">
+    <div class="rs-top">
+      <header class="head">
+        <h1 class="title">شولته چرخان</h1>
+        <p class="intro">حلقه‌ها می‌چرخند؛ اعداد را به ترتیب پیدا کن و لمس کن؛ مرحله از حلقهٔ تنها شروع می‌شود و با باز شدن مراحل، حلقه‌ها پرشمارتر و تندتر می‌شوند.</p>
+      </header>
+
+      <div class="hud">
+        <span class="badge" id="rs-next" aria-live="polite">عدد بعدی: ۱</span>
+        <span class="badge" id="rs-mistakes">خطاها: ۰</span>
+        <button class="ghost-btn" id="rs-restart" type="button" hidden>از نو</button>
+        <button class="ghost-btn" id="rs-end" type="button" hidden>پایان</button>
+      </div>
+    </div>
+
+    <div class="rs-stage" id="rs-stage" dir="ltr" aria-label="صفحه شولته چرخان">
+      <svg class="rs-board" id="rs-board" viewBox="0 0 100 100" role="group" aria-label="حلقه‌های چرخان" focusable="false"></svg>
+    </div>
+
+    <div class="rs-bottom">
+      <p class="hint">روی مرکز بمان و با نگاه جانبی عدد بعدی را در حلقه‌ها پیدا کن؛ ضربه اشتباه قرمز می‌شود و ضربه درست سبز.</p>
+
+      <p class="source-note">الهام از پارادایم شولته چرخان؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+  </main>
+
+  <section class="play-open" id="rs-open">
+    <div class="play-open__card">
+      <div class="play-open__hero">
+        <span class="play-hero__halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle cx="60" cy="60" r="52" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"></circle>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#111827" stroke-width="9" stroke-dasharray="19 7" transform="rotate(-12 60 60)"></circle>
+          <circle cx="60" cy="60" r="30" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-dasharray="13 5" transform="rotate(9 60 60)"></circle>
+          <circle cx="60" cy="60" r="15" fill="none" stroke="#111827" stroke-width="10" stroke-dasharray="12 6" transform="rotate(-5 60 60)"></circle>
+          <circle cx="60" cy="60" r="6.5" fill="#e2e8f0"></circle>
+          <circle cx="60" cy="60" r="2.2" fill="#0f172a"></circle>
+          <text x="60" y="16" dominant-baseline="central" text-anchor="middle" font-size="13" font-weight="700" fill="#f8fafc">۴</text>
+          <text x="60" y="30" dominant-baseline="central" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">۱۷</text>
+          <text x="60" y="45" dominant-baseline="central" text-anchor="middle" font-size="12" font-weight="700" fill="#f8fafc">۳۴</text>
+        </svg>
+      </div>
+      <div class="play-open__body">
+        <p class="play-open__kicker" id="rs-open-kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">شولته چرخان</h2>
+        <p class="play-open__hint" id="rs-open-hint">حلقه‌ها می‌چرخند ولی عددها راست می‌مانند؛ عجله نکن، مهم کم کردن خطاهاست.</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="rs-map" class="play-map__row" aria-hidden="true"></div>
+        </div>
+        <button class="play-open__btn" id="rs-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="rs-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+        <p class="play-finish__msg" id="rs-finish-msg">تمام شد؛ کاری که کردی خوب بود.</p>
+        <p class="rs-finish-line" id="rs-finish-line">خطاها: ۰</p>
+        <p class="rs-finish-line" id="rs-finish-unlock" hidden></p>
+        <button class="play-finish__again" id="rs-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/rotating-schulte.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

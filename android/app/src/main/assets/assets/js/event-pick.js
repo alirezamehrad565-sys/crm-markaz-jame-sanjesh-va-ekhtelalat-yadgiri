@@ -1,0 +1,98 @@
+import { api } from './api.js';
+import { el, icon, openModal, emptyState, skeletonState } from './ui.js';
+import { fa } from './format.js';
+import { typeIconNode } from './case-event-icons.js';
+
+const CATEGORY_LABELS = { session: 'جلسه', checklist: 'چک‌لیست', note: 'یادداشت' };
+const AUDIENCE_LABELS = { family: 'خانواده', teacher: 'معلم کلاس', both: 'خانواده و معلم' };
+const CATEGORY_KEYS = ['session', 'checklist', 'note'];
+
+export function openEventPicker({ onPick } = {}) {
+  const state = { q: '', cat: 'all' };
+  let types = null;
+
+  const listBox = el('div', { class: 'expick-list' });
+  const foot = el('div', { class: 'cell-sub expick-foot' });
+
+  function chipsRow() {
+    return el('div', { class: 'expick-chips' },
+      el('button', { class: `chip${state.cat === 'all' ? ' is-active' : ''}`, type: 'button',
+        onclick: (e) => { state.cat = 'all'; markChip(e); renderList(); } }, 'همه'),
+      ...CATEGORY_KEYS.map((k) => el('button', {
+        class: `chip${state.cat === k ? ' is-active' : ''}`, type: 'button',
+        onclick: (e) => { state.cat = k; markChip(e); renderList(); }
+      }, CATEGORY_LABELS[k]))
+    );
+  }
+  function markChip(e) {
+    e.currentTarget.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('is-active'));
+    e.currentTarget.classList.add('is-active');
+  }
+
+  function row(t) {
+    return el('div', { class: 'expick-row' },
+      el('div', { class: 'expick-row__main' },
+        el('b', { class: 'expick-row__title', style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+          typeIconNode(t.category, t.icon, 15), t.title),
+        el('div', { class: 'expick-row__meta' },
+          el('span', { class: 'badge badge--neutral' }, CATEGORY_LABELS[t.category] ?? t.category),
+          t.audience && t.category === 'checklist' ? el('span', { class: 'cell-sub' }, AUDIENCE_LABELS[t.audience] ?? '') : null)),
+      el('button', {
+        class: 'btn btn--soft btn--sm', type: 'button',
+        onclick: () => { onPick?.(t); close(); }
+      }, icon('plus', 13), 'افزودن')
+    );
+  }
+
+  function renderList() {
+    if (types === null) { listBox.replaceChildren(skeletonState('list', 4)); return; }
+    const all = types;
+    const q = state.q;
+    const list = all
+      .filter((t) => (state.cat === 'all' ? true : t.category === state.cat))
+      .filter((t) => !q || (t.title ?? '').includes(q) || (t.key ?? '').includes(q));
+    if (!all.length) {
+      listBox.replaceChildren(emptyState({
+        iconName: 'clipboard',
+        title: 'هنوز فرم/پرسش‌نامه‌ای ساخته نشده',
+        hint: 'از تب «رویدادساز» فرم یا پرسش‌نامه بسازید — بعد اینجا به جلسه پیوست می‌شود.'
+      }));
+    } else if (!list.length) {
+      listBox.replaceChildren(emptyState({
+        iconName: 'search',
+        title: 'چیزی پیدا نشد',
+        hint: 'جستجو یا دسته را تغییر دهید.'
+      }));
+    } else {
+      listBox.replaceChildren(...list.map(row));
+    }
+    foot.textContent = all.length
+      ? (list.length === all.length ? `${fa(all.length)} فرم/پرسش‌نامه فعال` : `${fa(list.length)} از ${fa(all.length)} فرم/پرسش‌نامه فعال`)
+      : '';
+  }
+
+  async function load() {
+    try {
+      const res = await api.get('/api/case-events/types?active=true');
+      types = res.data ?? [];
+    } catch {
+      types = [];
+    }
+    renderList();
+  }
+
+  const search = el('input', { class: 'input', placeholder: 'جستجوی عنوان فرم یا پرسش‌نامه…' });
+  search.addEventListener('input', () => { state.q = search.value.trim(); renderList(); });
+
+  const { close } = openModal({
+    title: 'افزودن رویداد — فرم و پرسش‌نامه',
+    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+      search,
+      chipsRow(),
+      listBox,
+      foot)
+  });
+
+  renderList();
+  load();
+}

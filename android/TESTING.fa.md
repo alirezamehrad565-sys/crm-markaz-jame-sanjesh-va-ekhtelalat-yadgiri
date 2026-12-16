@@ -60,3 +60,9 @@ cd android && gradle :app:testDebugUnitTest   # یا assembleDebug
 - android-all-instrumented (151MB) فقط یک‌بار از آینهٔ aliyun به `tools/robolectric-deps` دانلود شد؛ حالت `robolectric.offline` محیط‌محور است
 - APK نسخهٔ ۰٫۳٫۰: `therapist-app-v0.3.0-dashboard.apk` (۱۰٫۲MB) — versionCode ۳
 - شواهد بصری موج ۵: `docs/android-platform/shots/w5-{today,students,calendar,library}.png`
+
+## موج ۶ — اعتبارسنجی پورت WebView (۱۴۰۵/۹/۲۵)
+
+- تست JVM قبلی (۱۰۸) با حذف معماری Compose/Room حذف شد؛ جای تست: **اجرای واقعی موتور روی کرومیوم ۱۴۳** (`scripts/w6-shots-final.py` در سندباکس) + هارنس Node (`w6-node-harness.mjs`) + engine-smoke مخزن
+- جریان آزمون: بوت (۱۶۳ مهاجرت + سید) → ورود واقعی → ناوبری SPA → داشبورد/نوبت/حضور/مراجعین
+- APK نسخهٔ ۰٫۴٫۰: `center-app-v0.4.0-webview-site.apk` — یک فایل Kotlin؛ تست نصب روی دستگاه واقعی گام بعد است

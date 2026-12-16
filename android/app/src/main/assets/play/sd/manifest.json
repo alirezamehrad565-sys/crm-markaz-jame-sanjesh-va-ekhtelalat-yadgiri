@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "باشگاه ذهن",
+  "short_name": "باشگاه ذهن",
+  "description": "تمرین‌های شناختی برای کودکان و نوجوانان؛ ۴۰ تمرین برای پرورش ذهن، فقط برای سرگرمی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5fb",
+  "theme_color": "#5b5bf0",
+  "categories": ["games", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

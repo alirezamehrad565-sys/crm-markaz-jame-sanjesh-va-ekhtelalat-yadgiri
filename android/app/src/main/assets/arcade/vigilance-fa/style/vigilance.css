@@ -1,0 +1,395 @@
+/* موج ۱.۲۷.۱۶۷ — پنجره واکنش نگهبان توجه (دستور کارفرما): «غیر قابل بازیه، زمان واکنش بسیار کمه»
+   بازسازی زمان‌بندی در js/vigilance.js: نمایش محرّک از STIM_MS ثابت ۲۵۰ میلی‌ثانیه به ستون سطوحی stim رفت
+   (سطح پایه ۱۶۰۰ و سخت‌ترین سطح ۹۰۰) و پنجره واکنش مؤثر هر آزمون (soa) از نردبان ۱۴۰۰..۱۰۰۰
+   به نردبان ۲۶۰۰..۲۴۰۰..۲۲۰۰..۱۹۰۰..۱۶۰۰..۱۳۰۰ رسید؛ سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود.
+   قاعده SART دست‌نخورده: همه ستاره‌ها ضربه، ستاره خواب‌آلود «۳» آزاد می‌ماند.
+   پیلود vg_* و نردبان level_index ۱..۶ بیت‌به‌بیت ثابت؛ READY_MS و PULSE_MS بی‌تغییر.
+   یادداشت موج این‌جا نشسته چون گیت «صفر کامنت» موج ۲، کامنت را در js و html این بازی منع می‌کند.
+   این فایل فقط میزبان یادداشت است — هیچ قاعده نمایشی تغییر نکرده. */
+:root {
+  --vg-card-size: clamp(150px, 38vmin, 230px);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vg-wrap {
+  min-height: 100svh;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.vg-panel {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.vg-hero {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.vg-panel h1 {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 42px);
+  font-weight: 800;
+}
+
+.vg-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: clamp(15px, 3.4vw, 18px);
+}
+
+.vg-kicker {
+  display: inline-block;
+  margin: 12px 0 0;
+}
+
+.vg-demo {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin: 18px 0 6px;
+}
+
+.vg-demo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vg-demo-card {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vg-demo-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.play-map__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+  gap: 2px;
+}
+
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-map__node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.vg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vg-guide {
+  margin: 6px 0 0;
+  font-size: clamp(18px, 4.4vw, 23px);
+  line-height: 1.9;
+}
+
+.vg-guide strong {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vg-dose {
+  margin: 10px 0 0;
+  font-size: clamp(15px, 3.6vw, 18px);
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.vg-btn {
+  margin-top: 14px;
+}
+
+/* ظاهر پوسته حفظ می‌شود؛ هدف‌گیر بزرگ کودک بازگردانده می‌شود */
+.vg-panel .vg-btn {
+  min-height: 84px;
+  min-width: 220px;
+  font-size: 1.5rem;
+}
+
+.vg-btn:active {
+  transform: scale(0.97);
+}
+
+.vg-round {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.vg-stage {
+  width: 100%;
+  min-height: min(56vh, 470px);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  border-radius: 24px;
+}
+
+.vg-card {
+  width: var(--vg-card-size);
+  height: var(--vg-card-size);
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: clamp(64px, 16vmin, 110px);
+  font-weight: 700;
+  color: var(--text);
+  box-shadow: var(--shadow-lift), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+  opacity: 1;
+  transition: opacity 60ms linear, transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* کارت محرّک دایره‌ای می‌ماند — بازپس‌گیری از پوسته کارت مربعی */
+.vg-stage .vg-card {
+  border-radius: 50%;
+  border: none;
+  box-shadow: var(--shadow-lift);
+}
+
+.vg-card[data-d="3"] {
+  color: #6a6480;
+}
+
+.vg-card.is-blank {
+  opacity: 0;
+}
+
+.vg-card.is-pulse {
+  transform: scale(1.06);
+  box-shadow: var(--shadow-lift), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+}
+
+.vg-card[data-d="1"], .vg-demo-card[data-d="1"] { background: #ffd8c9; }
+.vg-card[data-d="2"], .vg-demo-card[data-d="2"] { background: #ffe9b0; }
+.vg-card[data-d="3"], .vg-demo-card[data-d="3"] { background: #d7d2e3; }
+.vg-card[data-d="4"], .vg-demo-card[data-d="4"] { background: #c9ebd3; }
+.vg-card[data-d="5"], .vg-demo-card[data-d="5"] { background: #c9e3f5; }
+.vg-card[data-d="6"], .vg-demo-card[data-d="6"] { background: #f7d2e3; }
+.vg-card[data-d="7"], .vg-demo-card[data-d="7"] { background: #e4d9f7; }
+.vg-card[data-d="8"], .vg-demo-card[data-d="8"] { background: #cfede8; }
+.vg-card[data-d="9"], .vg-demo-card[data-d="9"] { background: #f5ddc8; }
+
+.vg-hint {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.vg-panel h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 800;
+}
+
+.vg-break-text {
+  margin: 0 0 6px;
+  font-size: clamp(16px, 3.6vw, 19px);
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.vg-end-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 6px;
+}
+
+.vg-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+}
+
+.vg-end-msg {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 4vw, 20px);
+  line-height: 1.9;
+  color: var(--text);
+}
+
+.vg-end-unlock {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .vg-open {
+    width: min(680px, 100%);
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) 1fr;
+    column-gap: 22px;
+    text-align: center;
+  }
+
+  .vg-open .vg-hero {
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+
+  .vg-open .play-map,
+  .vg-open .vg-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-card,
+  .vg-btn {
+    transition: none;
+    animation: none;
+  }
+
+  .vg-card.is-pulse {
+    transform: none;
+  }
+
+  .vg-btn:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play-map__node--cur {
+    animation: vg-map-pulse 1800ms ease-in-out infinite;
+  }
+
+  .vg-star.is-filled {
+    animation: vg-star-pop 420ms ease-out backwards;
+  }
+
+  .vg-star.is-filled:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .vg-star.is-filled:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes vg-map-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
+  }
+
+  @keyframes vg-star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* متنِ روی کارت‌های پاستلی در حالت تیره — پس‌زمینه پاستلی محتواست و ثابت می‌ماند،
+   پس جوهرش باید تیره بماند وگرنه var(--text) روشن و ناخوانا می‌شود */
+@media (prefers-color-scheme: dark) {
+  .vg-card,
+  .vg-demo-card {
+    color: #1b1d2a;
+  }
+}
+
+/* تم تیره تحمیلی پخش‌کننده درون‌اپ — همان قاعده بلوک بالا عیناً با همان مقدار
+   (توکن --text روشنِ sd-shell)؛ چون بلوک media روی سیستم روشن فعال نمی‌شود،
+   در تحمیل تیره با ?theme=dark جوهر روشن روی زمینه پاستلی ناخوانا می‌شد.
+   انتخابگر ویژگی html[data-sd-theme] با var(--text) روشنِ پوسته برنده می‌ماند. */
+html[data-sd-theme="dark"] .vg-card,
+html[data-sd-theme="dark"] .vg-demo-card {
+  color: #1b1d2a;
+}
+
+.vg-btn:focus-visible,
+.vg-card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

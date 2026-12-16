@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>نگهبان توجه — مرکز جامع سنجش</title>
+
+  <link href="style/vigilance.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
+  <meta name="description" content="تمرین توجه پایدار برای کودک — اجرا در جلسه درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="vg-wrap">
+
+    <section id="vg-intro" class="vg-panel vg-open">
+      <svg class="vg-hero" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path d="M78 14a44 44 0 1 0 26 58 34 34 0 0 1-26-58z" fill="#E4AA46"></path>
+        <path d="M46 30l3.4 8.7 9.2.9-7 6.2 2.4 9-8-5.2-8 5.2 2.4-9-7-6.2 9.2-.9z" fill="#63B37F"></path>
+      </svg>
+      <h1>نگهبان توجه</h1>
+      <p class="vg-sub">نگهبانی از ستاره‌های خواب‌آلود</p>
+      <p id="vg-kicker" class="vg-kicker">مرحله امروز</p>
+
+      <div class="vg-demo" aria-hidden="true">
+        <div class="vg-demo-item">
+          <span class="vg-demo-card" data-d="2">۲</span>
+          <span class="vg-demo-label">ستاره بیدار</span>
+        </div>
+        <div class="vg-demo-item">
+          <span class="vg-demo-card" data-d="3">۳</span>
+          <span class="vg-demo-label">ستاره خواب‌آلود</span>
+        </div>
+      </div>
+
+      <div class="play-map">
+        <p class="play-map__cap">مسیر مراحل</p>
+        <div id="vg-map" class="play-map__row" aria-hidden="true"></div>
+        <span id="vg-map-sr" class="vg-sr"></span>
+      </div>
+
+      <p class="vg-guide">به همه ستاره‌ها ضربه بزن؛ فقط ستاره خواب‌آلود <strong>۳</strong> را بگذار بخوابد.</p>
+      <button id="vg-start" type="button" class="vg-btn">شروع</button>
+    </section>
+
+    <section id="vg-game" class="vg-panel" hidden>
+      <p id="vg-round" class="vg-round">دور گرمایش</p>
+      <div id="vg-stage" class="vg-stage">
+        <button id="vg-card" type="button" class="vg-card is-blank" aria-label="کارت ستاره"></button>
+      </div>
+      <p class="vg-hint">هر ستاره را ضربه بزن؛ فقط ۳ را بگذار بخوابد.</p>
+    </section>
+
+    <section id="vg-break" class="vg-panel" hidden>
+      <h2 id="vg-break-title">کمی استراحت.</h2>
+      <p id="vg-break-text" class="vg-break-text">هر وقت آماده بودی ادامه بده.</p>
+      <button id="vg-resume" type="button" class="vg-btn">ادامه</button>
+    </section>
+
+    <section id="vg-end" class="vg-panel" hidden>
+      <h2>تمام شد؛ ستاره‌ها نگهبانی شدند.</h2>
+      <div id="vg-end-stars" class="vg-end-stars" aria-hidden="true">
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+      </div>
+      <p id="vg-end-msg" class="vg-end-msg"></p>
+      <p class="vg-dose">نگهبانی امروز حدود ۳ دقیقه طول کشید؛ هر وقت خواستی دوباره می‌توانی.</p>
+      <p id="vg-end-unlock" class="vg-end-unlock" hidden>روی نقشه یک مرحله تازه باز شد.</p>
+      <button id="vg-again" type="button" class="vg-btn">دوباره</button>
+    </section>
+
+  </main>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/vigilance.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

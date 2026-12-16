@@ -1,0 +1,125 @@
+# ─────────────────────────────────────────────────────────────
+# مدیریت کش و هدرهای امنیتی (Workers Assets — فایل _headers)
+# قواعد به‌ترتیب اعمال می‌شوند؛ قاعدهٔ بعدی (خاص‌تر) مقدار قبلی را بازنویسی می‌کند.
+# نکته: فایل _headers خودش هرگز سرو نمی‌شود (Cloudflare آن را منتشر نمی‌کند).
+#
+# استراتژی کش:
+#   • پوستهٔ اپ (index.html) → no-cache — هر بار revalidate با ETag/304؛
+#     بنابراین انتشار نسخهٔ جدید بلافاصله دیده می‌شود (بدون Service Worker).
+#   • فونت/تصویر → کش یک‌سالهٔ immutable (محتوای ثابت؛ بدون نسخه‌گذاری).
+#   • JS/CSS → کش ۵ دقیقه‌ای must-revalidate (importهای داخلی ?v= ندارند؛
+#     کش بلندمدت خطر «ماژول کهنه پس از انتشار» دارد) + ?v= روی ورودی‌ها.
+#   • favicon → کش یک‌روزه (نام ثابت است و به‌ندرت عوض می‌شود).
+#   • مرکز دانلود → HTML بدون کش؛ بقیه (zip/pdf/png) کش یک‌روزه.
+# ─────────────────────────────────────────────────────────────
+
+# ۱) هدرهای امنیتی پایه — همهٔ فایل‌های استاتیک (بدون CSP/XFO)
+# ⚠️ درس موج ۲ (تست زنده): قواعد _headers جمعی هستند و قاعدهٔ بعدی مقدار همنام را
+# بازنویسی نمی‌کند و سینتکس unset (!هدر) هم پشتیبانی نمی‌شود — دو CSP متضاد روی
+# /arcade/* فريم را می‌بست (ERR_BLOCKED_BY_RESPONSE). پس CSP و X-Frame-Options فقط
+# در قواعد مجزا و بدون هم‌پوشانی روی مسیرهای سندی ست می‌شوند؛ «دقیقاً یک CSP/XFO
+# برای هر مسیر». سایر هدرهای امنیتی پایه اینجا برای همهٔ استاتیک‌ها می‌ماند.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
+# ۱الف) پوستهٔ SPA (فقط index.html) — CSP پوسته: همهٔ منابع same-origin؛ تنها
+# اسکریپت inline (بوت‌استرپ SW) با هش sha256 مجاز است. style فقط برای style-attrهای
+# داخلی unsafe-inline می‌ماند. فریم‌شدن پوسته بسته است (frame-ancestors 'none').
+# ⚠️ اگر بلاک <script> داخل index.html تغییر کرد، این هش باید دوباره محاسبه شود.
+# پیش‌نمایش درون‌برنامه‌ای بانک تمرین: img و iframe از blob: (objectURL همان صفحه؛
+# بلاک قبلی، <img src=blob:> و <iframe src=blob:> پیش‌نمایش را بی‌صدا می‌بست)
+/index.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-W+Puoy8L4eULtPUuoNCWd4x+3HCn24wX9R8s+MeRC6U=' 'sha256-iwWIrj56KSKLu7Am62wuqq+wZSYogdmk0M0sCYmOTnY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+/
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-W+Puoy8L4eULtPUuoNCWd4x+3HCn24wX9R8s+MeRC6U=' 'sha256-iwWIrj56KSKLu7Am62wuqq+wZSYogdmk0M0sCYmOTnY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+# ۱ب) صفحات فعالیت کودک (/arcade/*) — تحویل در حالت جلسهٔ درمانگر داخل iframe هم‌مبدا.
+#     فریم از هر مبدا دیگر همچنان بسته می‌ماند (هم‌تراز با EMBEDDABLE_ACTIVITY_PAGE_CSP
+#     در csp.ts). مسیرهای /m/:token سمت worker با همان ثابت سرو می‌شوند (اینجا نمی‌آیند).
+/arcade/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+# ۱پ) پخش‌کنندهٔ وندور سیناپس‌دوجو (/play/sd/*) — هدف iframe پخش‌کنندهٔ fullscreen درون‌اپ مرکز
+#     (صفحهٔ بازی وندور و SPA آن). CSP عیناً از _headers خود وندور (public/play/sd/_headers)
+#     کپی شده و تنها هدر فریمینگ از 'none' به 'self' باز شده است؛ XFO هم SAMEORIGIN —
+#     فریم از هر مبدأ دیگر همچنان بسته است. مطابق درس موج ۲ در همین فایل («دقیقاً یک CSP/XFO
+#     برای هر مسیر»): بررسی شد که هیچ قاعدهٔ دیگر این فایل روی /play/sd/* منطبق نمی‌شود
+#     (قواعد /index.html و / فقط ریشه را می‌گیرند و قواعد /assets/* زیرمسیر ریشه‌اند)، پس
+#     CSP/XFO فقط از همین قاعده می‌آید و خطر «دو CSP متضاد → ERR_BLOCKED_BY_RESPONSE» نیست.
+/play/sd/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+
+# ۲) پوستهٔ اپ — همیشه revalidate (انتشار نسخهٔ جدید فوراً اعمال شود)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# ۳) فونت و تصاویر — محتوای تقریباً ثابت → کش یک‌سالهٔ immutable
+#    استثنای موج «ارقام فارسی» (۱۵ آذر ۱۴۰۵): سه فایل وزیرمتن در /assets/fonts/* بدون تغییر
+#    نام به واریانت FD تعویض شدند (رندر ارقام فارسی؛ سند: public/play/sd/NOTICE-MODIFICATIONS.md)؛
+#    با نام ثابت و کش یک‌ساله، بازدیدکنندهٔ قدیمی تا یک سال ارقام لاتین می‌دید — کش فونت یک‌روزه شد
+#    تا تعویض درون‌محتوایی حداکثر یک روز پس از deploy بنشیند؛ تصاویر/کمک‌ها بی‌تغییر immutable ماندند.
+/assets/fonts/*
+  Cache-Control: public, max-age=86400
+/assets/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/help/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# ۴) JS/CSS — چون importهای داخلی ماژول‌ها (?v= ندارند) کش یک‌ساله خطر
+#    «ماژول کهنه پس از انتشار» دارد؛ کش کوتاه ۵ دقیقه‌ای با must-revalidate
+#    انتخاب شد: بازدیدهای مکرر سریع می‌ماند و حداکثر کهنگی پس از deploy ۵ دقیقه است.
+#    (?v= روی ارجاع‌های index.html باطل‌سازی فوری همان ۶ فایل ورودی را تضمین می‌کند)
+# این قاعده دیگر مسیر اجرایی اصلی نیست: ورودی اپ boot.[hash].js است (۴ت)؛
+#    منبع خام assets/js فقط برای dev/مقایسه سرو می‌شود.
+/assets/css/*
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/js/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+# ۴ب) وندور فرانت (web-vitals / xlsx) — بدون نام hash، پس همان سیاست محتاطِ JS:
+#    کش کوتاه با must-revalidate تا ارتقای نسخه دیر ننشیند (xlsx خودش on-demand است)
+/assets/vendor/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+# ۴ت) خروجی باندل کلاینت (build-client.mjs): نامِ hashدار = محتوایش هرگز عوض نمی‌شود
+#    → کش یک‌ساله immutable. انتشار نسخهٔ جدید = نام hash جدید + ارجاع تازه در index.html
+#    (که no-cache است) — هیچ revalidation شرطی برای بازدید مکرر لازم نیست.
+/assets/dist/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# ۴ث) دارایی‌های صفحهٔ کودک (پخش‌کنندهٔ بازی — G7/۱.۲۵.۴۳): engine/kinds/fx/scene
+#    بدون ?v= بار می‌شوند؛ همان سیاست محتاط JS — کش کوتاه با must-revalidate تا
+#    کهنگی پس از deploy از ۵ دقیقه بگذرد (skins/<kind>.css هم با ?v= می‌آید اما
+#    همین سقف برای کل پوشه کافی است — پوشهٔ کودک از قاعدهٔ «یک‌ساله» مستثناست)
+/assets/play/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+# ۵) favicon — نام ثابت؛ کش کوتاه‌تر برای اطمینان
+/favicon.png
+  Cache-Control: public, max-age=86400
+
+# ۶) PWA — 
+#    sw.js باید همیشه تازه باشد (چرخهٔ به‌روزرسانی SW)؛ مانیفست کش کوتاه.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+
+# ۷) مرکز دانلود — همه‌چیز no-cache (revalidate با ETag/304):
+# HTML برای تازگیِ فوری؛ zipها «نسخه‌دار»اند (.zip = نام جدید → کش‌میس)؛
+#    pdf/html به‌روزشونده هم بدون ریسک کهنگی — فایل بزرگ هرگز دوباره منتقل نمی‌شود.
+/downloads/*
+  Cache-Control: no-cache
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-W+Puoy8L4eULtPUuoNCWd4x+3HCn24wX9R8s+MeRC6U=' 'sha256-iwWIrj56KSKLu7Am62wuqq+wZSYogdmk0M0sCYmOTnY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

@@ -1,0 +1,511 @@
+{
+  "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
+  "boot": "boot.H4MX5VHM.js",
+  "bootImports": [
+    "chunk.KPX3C6MD.js",
+    "chunk.CNTGHQEI.js",
+    "chunk.LFMCF3FJ.js",
+    "chunk.MV75CLMW.js",
+    "chunk.75KU3CFA.js",
+    "chunk.VRNL4G6K.js"
+  ],
+  "outputs": [
+    {
+      "name": "appointments.JKAAYVAU.js",
+      "raw": 46455,
+      "gz": 14878,
+      "role": "lazy"
+    },
+    {
+      "name": "archive.F5UJX37L.js",
+      "raw": 11268,
+      "gz": 4329,
+      "role": "lazy"
+    },
+    {
+      "name": "backup.RXJB4SIZ.js",
+      "raw": 19308,
+      "gz": 6466,
+      "role": "lazy"
+    },
+    {
+      "name": "boot.CO37FMVC.js",
+      "raw": 1121,
+      "gz": 616,
+      "role": "lazy"
+    },
+    {
+      "name": "boot.H4MX5VHM.js",
+      "raw": 91931,
+      "gz": 29027,
+      "role": "boot"
+    },
+    {
+      "name": "bug-report.WEHIBWUV.js",
+      "raw": 6940,
+      "gz": 2820,
+      "role": "lazy"
+    },
+    {
+      "name": "case-event-types.DXSK32R5.js",
+      "raw": 50082,
+      "gz": 14735,
+      "role": "lazy"
+    },
+    {
+      "name": "case-events.WBZ3C7JS.js",
+      "raw": 352,
+      "gz": 225,
+      "role": "lazy"
+    },
+    {
+      "name": "center-kpi.RTBBNV6P.js",
+      "raw": 7228,
+      "gz": 2842,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.2TH3SV6N.js",
+      "raw": 4568,
+      "gz": 1828,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.43HDOTRP.js",
+      "raw": 457,
+      "gz": 323,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.75KU3CFA.js",
+      "raw": 2374,
+      "gz": 1143,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.BSFHCMKM.js",
+      "raw": 60341,
+      "gz": 18334,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.CNTGHQEI.js",
+      "raw": 1795,
+      "gz": 901,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.D3SWVLLI.js",
+      "raw": 9678,
+      "gz": 3709,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.D7NF65RT.js",
+      "raw": 9763,
+      "gz": 3833,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.D7V4DXYQ.js",
+      "raw": 5802,
+      "gz": 2398,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.DGH6GXJH.js",
+      "raw": 23474,
+      "gz": 7141,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.DMFDZVG5.js",
+      "raw": 241,
+      "gz": 218,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.ECZZ2OGB.js",
+      "raw": 393,
+      "gz": 282,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.EM7LK2PQ.js",
+      "raw": 4561,
+      "gz": 2066,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.FL4Y4OCE.js",
+      "raw": 4460,
+      "gz": 1886,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.FRLJOGR3.js",
+      "raw": 902,
+      "gz": 569,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.GZCNAPQR.js",
+      "raw": 1972,
+      "gz": 828,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.HLB526Q7.js",
+      "raw": 39131,
+      "gz": 8086,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.HTXM2MPZ.js",
+      "raw": 25055,
+      "gz": 8146,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.IWIBINY3.js",
+      "raw": 40495,
+      "gz": 11577,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.JAC4YYZM.js",
+      "raw": 13517,
+      "gz": 5351,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.JYDCTDOR.js",
+      "raw": 2565,
+      "gz": 1133,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.KPX3C6MD.js",
+      "raw": 2093,
+      "gz": 945,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.KXR2UZA4.js",
+      "raw": 361,
+      "gz": 263,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.LF4ZEEJP.js",
+      "raw": 20305,
+      "gz": 6693,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.LFMCF3FJ.js",
+      "raw": 161,
+      "gz": 164,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.MV75CLMW.js",
+      "raw": 3563,
+      "gz": 934,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.R6XIANRH.js",
+      "raw": 4993,
+      "gz": 1545,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.SCEWACDA.js",
+      "raw": 4239,
+      "gz": 1804,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.TQYR6SQ3.js",
+      "raw": 7251,
+      "gz": 3264,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.U3JEPWJM.js",
+      "raw": 2801,
+      "gz": 1430,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.VAIE34GI.js",
+      "raw": 9078,
+      "gz": 3858,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.VC4FPZK7.js",
+      "raw": 11583,
+      "gz": 4468,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.VRNL4G6K.js",
+      "raw": 55219,
+      "gz": 20501,
+      "role": "boot-dep"
+    },
+    {
+      "name": "chunk.W377XRDR.js",
+      "raw": 52137,
+      "gz": 18217,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.YK6TFBTP.js",
+      "raw": 7265,
+      "gz": 2890,
+      "role": "lazy"
+    },
+    {
+      "name": "clearbook.6VNUFWUW.js",
+      "raw": 37914,
+      "gz": 12061,
+      "role": "lazy"
+    },
+    {
+      "name": "cloud-setup.6H6NAKH5.js",
+      "raw": 26641,
+      "gz": 8126,
+      "role": "lazy"
+    },
+    {
+      "name": "cloud-setup.LEX5OCBO.js",
+      "raw": 19601,
+      "gz": 6728,
+      "role": "lazy"
+    },
+    {
+      "name": "coordinator.GJ5VDIG3.js",
+      "raw": 256,
+      "gz": 194,
+      "role": "lazy"
+    },
+    {
+      "name": "docs.GY73BCEG.js",
+      "raw": 16039,
+      "gz": 5543,
+      "role": "lazy"
+    },
+    {
+      "name": "exercise-send.DPCUE27L.js",
+      "raw": 155,
+      "gz": 145,
+      "role": "lazy"
+    },
+    {
+      "name": "exercises.3VAONAED.js",
+      "raw": 52374,
+      "gz": 15817,
+      "role": "lazy"
+    },
+    {
+      "name": "family-surveys.ZLS33WZJ.js",
+      "raw": 28045,
+      "gz": 8695,
+      "role": "lazy"
+    },
+    {
+      "name": "finance.UBNQBSDS.js",
+      "raw": 25592,
+      "gz": 7183,
+      "role": "lazy"
+    },
+    {
+      "name": "form-builder.IFRBUFJF.js",
+      "raw": 23063,
+      "gz": 7100,
+      "role": "lazy"
+    },
+    {
+      "name": "games-console.4WPCXHXN.js",
+      "raw": 222,
+      "gz": 168,
+      "role": "lazy"
+    },
+    {
+      "name": "games.CKSG2VJM.js",
+      "raw": 109413,
+      "gz": 29961,
+      "role": "lazy"
+    },
+    {
+      "name": "global-search.TZ6IH6OD.js",
+      "raw": 113,
+      "gz": 113,
+      "role": "lazy"
+    },
+    {
+      "name": "health-panel.Q57SR4CB.js",
+      "raw": 62590,
+      "gz": 17716,
+      "role": "lazy"
+    },
+    {
+      "name": "my-stats.C2GMXNGT.js",
+      "raw": 6244,
+      "gz": 2376,
+      "role": "lazy"
+    },
+    {
+      "name": "my-todos.XVB4UYSD.js",
+      "raw": 10926,
+      "gz": 4153,
+      "role": "lazy"
+    },
+    {
+      "name": "not-found.PP7YK7OS.js",
+      "raw": 1151,
+      "gz": 703,
+      "role": "lazy"
+    },
+    {
+      "name": "outbox.TTGV6WFW.js",
+      "raw": 5747,
+      "gz": 2406,
+      "role": "lazy"
+    },
+    {
+      "name": "panel.MDZ3Y74Z.js",
+      "raw": 4155,
+      "gz": 1540,
+      "role": "lazy"
+    },
+    {
+      "name": "progress-panel.ZQJKPA6A.js",
+      "raw": 22907,
+      "gz": 8575,
+      "role": "lazy"
+    },
+    {
+      "name": "progress-report.GUTIQ3DE.js",
+      "raw": 33021,
+      "gz": 11159,
+      "role": "lazy"
+    },
+    {
+      "name": "rehacom.VYN4FMQJ.js",
+      "raw": 832,
+      "gz": 490,
+      "role": "lazy"
+    },
+    {
+      "name": "reports.BV43USLU.js",
+      "raw": 25532,
+      "gz": 7648,
+      "role": "lazy"
+    },
+    {
+      "name": "runner.IUWRY2RZ.js",
+      "raw": 640,
+      "gz": 363,
+      "role": "lazy"
+    },
+    {
+      "name": "schools.KYRLVKEB.js",
+      "raw": 20192,
+      "gz": 6502,
+      "role": "lazy"
+    },
+    {
+      "name": "screening.GCXL5NZX.js",
+      "raw": 33591,
+      "gz": 11160,
+      "role": "lazy"
+    },
+    {
+      "name": "settings.WXX4BXXY.js",
+      "raw": 53991,
+      "gz": 15640,
+      "role": "lazy"
+    },
+    {
+      "name": "special-needs.UP2EQAWX.js",
+      "raw": 9813,
+      "gz": 3834,
+      "role": "lazy"
+    },
+    {
+      "name": "staff.GCIDKF5F.js",
+      "raw": 17396,
+      "gz": 6074,
+      "role": "lazy"
+    },
+    {
+      "name": "state.ADWDEIVU.js",
+      "raw": 413,
+      "gz": 268,
+      "role": "lazy"
+    },
+    {
+      "name": "student-narrative.T25YP4NW.js",
+      "raw": 5638,
+      "gz": 2412,
+      "role": "lazy"
+    },
+    {
+      "name": "student-profile.SZMBD34K.js",
+      "raw": 186940,
+      "gz": 54382,
+      "role": "lazy"
+    },
+    {
+      "name": "students.OPID7SRU.js",
+      "raw": 19671,
+      "gz": 6865,
+      "role": "lazy"
+    },
+    {
+      "name": "treatment-plans.E55YECSQ.js",
+      "raw": 267,
+      "gz": 179,
+      "role": "lazy"
+    },
+    {
+      "name": "tutorial.XVUTM2AC.js",
+      "raw": 16401,
+      "gz": 5809,
+      "role": "lazy"
+    },
+    {
+      "name": "verify.2MMUGNNX.js",
+      "raw": 115,
+      "gz": 116,
+      "role": "lazy"
+    },
+    {
+      "name": "version.TRXBQJTD.js",
+      "raw": 106,
+      "gz": 110,
+      "role": "lazy"
+    },
+    {
+      "name": "waitlist.NEZZQ5AH.js",
+      "raw": 34050,
+      "gz": 10115,
+      "role": "lazy"
+    },
+    {
+      "name": "working-day.POKVWXP6.js",
+      "raw": 31588,
+      "gz": 10180,
+      "role": "lazy"
+    }
+  ],
+  "totals": {
+    "files": 82,
+    "raw": 1610623,
+    "gz": 515275
+  }
+}

@@ -1,0 +1,369 @@
+
+/* یادداشت موج ۱.۲۷.۱۷۴ (F-A1) — ISI هر آزمون یک قرعه یکنواخت تازه است (foreperiod متغیر
+   پارادایم SRT)؛ لمس زودتر از روشن‌شدن همان آزمون را با ISI تازه تصادفی بی‌جریمه تکرار می‌کند
+   و برگه پنهان‌شده آزمون جاری را بی‌ثبت رها می‌کند تا هنگام بازگشت از نو اجرا شود.
+   یادداشت در js نمی‌نشیند چون گیت «صفر کامنت» موج ۲ آن را منع می‌کند. */
+/* توکن‌های وندور (--bg/--surface/--text/--accent/...) از sd-shell.css (لینک آخر) می‌آیند؛
+   اینجا فقط متغیرهای چیدمانی بومی همین تمرین نگه داشته می‌شوند. */
+:root {
+  --lamp-size: clamp(180px, 36vmin, 340px);
+  --shell-max: 620px;
+  --pad: clamp(12px, 4vmin, 32px);
+  --gap: clamp(12px, 3vmin, 26px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+.game-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  text-align: center;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.play-card {
+  width: min(480px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(16px, 4vmin, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.4vmin, 18px);
+  box-shadow: var(--shadow);
+}
+
+.play-hero {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+}
+
+.game-title {
+  margin: 0;
+  font-size: clamp(28px, 6vmin, 44px);
+  font-weight: 800;
+}
+
+/* پوستِ چیپ در sd-shell (بخش ۶) هست؛ فقط حاشیه بومی می‌ماند */
+.play-kicker {
+  margin: 0;
+}
+
+.game-intro {
+  margin: 0;
+  font-size: clamp(17px, 2.6vmin, 22px);
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.play-map__row {
+  direction: rtl;
+  gap: 2px;
+}
+
+/* پوسته گره‌های نقشه (پایه، done/cur/lock و مسیر بین گره‌ها) و الگوی sr-only در sd-shell
+   (بخش‌های ۹، ۱۱ و ۱۴) هست. فقط دو قاعده بومیِ گره قفل اینجا می‌ماند:
+   JS ستاره را در همه گره‌ها می‌گذارد و sd-shell پنهان‌سازی گلِیف قفل و
+   نقطه جایگزین را فراهم نمی‌کند (بدون این دو، ستاره سیاهِ پیش‌فرض SVG رندر می‌شود). */
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.play-age {
+  margin: 0;
+  font-size: clamp(13px, 1.8vmin, 15px);
+  color: var(--muted);
+}
+
+.device-best {
+  margin: 0;
+  font-size: clamp(14px, 2vmin, 17px);
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 16px;
+}
+
+/* پوستِ کامل دکمه اصلی (گرادیان اکسنت، شعاع، فونت‌وزن، hover/active/focus) در sd-shell (بخش ۵) است */
+.big-button {
+  min-width: min(300px, 78vw);
+}
+
+.round-label {
+  margin: 0;
+  font-size: clamp(15px, 2.2vmin, 19px);
+  color: var(--muted);
+}
+
+.stage {
+  flex: 1;
+  width: 100%;
+  min-height: var(--lamp-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 24px;
+}
+
+.stage.scene--1 {
+  background: radial-gradient(circle at 50% 88%, #FDF6E4 0%, #F3EBD8 58%, #EFE3C6 100%);
+}
+
+.stage.scene--2 {
+  background: radial-gradient(circle at 50% 12%, #2E3A5C 0%, #3A4A72 46%, #55628C 100%);
+}
+
+.stage.scene--3 {
+  background: radial-gradient(circle at 50% 100%, #E7F0DC 0%, #DCE8CF 56%, #CFE0C0 100%);
+}
+
+.stage.scene--4 {
+  background: radial-gradient(circle at 50% 0%, #33456B 0%, #46587F 44%, #6B7BA0 100%);
+}
+
+.stage.scene--5 {
+  background: radial-gradient(circle at 50% 16%, #232E4F 0%, #2C3A62 50%, #3D4E7C 100%);
+}
+
+.stage.scene--6 {
+  background: radial-gradient(circle at 50% 100%, #FDEBCB 0%, #F8DFB0 52%, #F2D293 100%);
+}
+
+/* موج ۱.۲۸.۱۳ — صحنه‌های سه پلهٔ سقف نردبان نه‌مرحله‌ای؛ الگوی شب/روز پابرجاست:
+   ۷ شب دوردست، ۸ روز شفق، ۹ شب صاعقه */
+.stage.scene--7 {
+  background: radial-gradient(circle at 50% 12%, #26324F 0%, #303D62 48%, #4A5780 100%);
+}
+
+.stage.scene--8 {
+  background: radial-gradient(circle at 50% 88%, #FDF0E0 0%, #F6E3C8 58%, #EDD6B4 100%);
+}
+
+.stage.scene--9 {
+  background: radial-gradient(circle at 50% 16%, #1F2842 0%, #273252 50%, #38466E 100%);
+}
+
+.note {
+  margin: 0;
+  min-height: 1.7em;
+  font-size: clamp(14px, 2vmin, 17px);
+  color: var(--muted);
+}
+
+.lamp {
+  width: var(--lamp-size);
+  height: var(--lamp-size);
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 50% 40%, #F1F5F8, #E3E9EF 72%);
+  box-shadow: 0 10px 30px rgba(23, 27, 32, 0.18);
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.lamp.is-warn {
+  border-color: rgba(255, 217, 138, 0.55);
+  box-shadow: 0 0 0 10px rgba(216, 148, 40, 0.10);
+}
+
+/* جداسازی هنر چراغ از توکن اکسنت وندور — رنگ روشنِ چراغ، هنرِ محتوایی خودِ تمرین است */
+.lamp.is-on {
+  border-color: #D89428;
+  background: radial-gradient(circle at 50% 40%, #FFD98A, #D89428 78%);
+  box-shadow:
+    0 0 0 14px rgba(216, 148, 40, 0.14),
+    0 12px 34px rgba(216, 148, 40, 0.28);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: clamp(22px, 4vmin, 32px);
+  font-weight: 800;
+}
+
+.panel-text {
+  margin: 0;
+  font-size: clamp(16px, 2.4vmin, 20px);
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.play-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* وضعیت‌های خالی/پر ستاره (fill/stroke) در sd-shell (بخش ۸) هست؛ فقط اندازه بومی می‌ماند */
+.play-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+}
+
+.play-unlock {
+  margin: 0;
+  font-size: clamp(14px, 2.2vmin, 17px);
+  font-weight: 700;
+  color: var(--good);
+}
+
+hr {
+  width: min(620px, 90%);
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 8px auto 16px;
+}
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .screen--card .play-card {
+    width: min(680px, 100%);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .screen--card .play-card > * {
+    flex: 1 1 240px;
+    max-width: 320px;
+  }
+
+  .screen--card .play-hero {
+    flex: 0 0 auto;
+  }
+
+  .screen--card .play-map,
+  .screen--card .big-button {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp,
+  .big-button {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play-map__node--cur {
+    animation: map-cur-pulse 1800ms ease-in-out infinite;
+  }
+
+  .play-star.is-filled {
+    animation: star-pop 420ms ease-out backwards;
+  }
+
+  .play-star.is-filled:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .play-star.is-filled:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes map-cur-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
+  }
+
+  @keyframes star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* ---------- موج دوم ممیزی زنده embed — تیره‌کردن صحنه‌های روشن ----------
+   ممیزی موبایل ۳۹۰×۸۴۴ تیره (VLM+DOM): صحنه‌های روشن صبح/پسازظهر/عصر (scene--1 کرم
+   #FDF6E4، scene--3 سبزکم‌رنگ #E7F0DC، scene--6 هلوئی #FDEBCB) در تم تیره تحمیلیِ
+   پخش‌کننده درخشش تمام‌صفحه می‌دهند و با تکلیف (چراغ) رقابت می‌کنند — بزرگ‌ترین سطح
+   نویز بصری شش بازی. همان hue هر صحنه با روشنایی سرکوب‌شده بازنویسی شد تا هویت
+   «زمان روز» صحنه بماند و درخشش برود؛ صحنه‌های شب (scene--2/4/5) از قبل تیره‌اند و
+   دست نمی‌خورند. چراغ (هنر محتوایی: حالت خاموش #F1F5F8 و روشن طلایی #FFD98A→#D89428)
+   دست‌نخورده می‌ماند — محرک اصلی تمرین است و روی زمینه تیره‌تر حتی واضح‌تر دیده می‌شود.
+   انتخابگر html[data-sd-theme="dark"] (ست‌شده پل arcade با ?theme=dark/?embed=1) از
+   قواعد کلاس بالا خاص‌تر است و بدون ترتیب می‌برد. نمای روشن (بدون embed) عیناً قبلی. */
+html[data-sd-theme="dark"] .stage.scene--1 {
+  background: radial-gradient(circle at 50% 88%, #3d3626 0%, #34301f 58%, #2c2919 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--3 {
+  background: radial-gradient(circle at 50% 100%, #2c3324 0%, #262d1f 56%, #20261a 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--6 {
+  background: radial-gradient(circle at 50% 100%, #3a331f 0%, #332d1c 52%, #2b2718 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--7 {
+  background: radial-gradient(circle at 50% 12%, #232c42 0%, #2a3450 48%, #3b4664 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--8 {
+  background: radial-gradient(circle at 50% 88%, #38301f 0%, #312a1c 58%, #2a2418 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--9 {
+  background: radial-gradient(circle at 50% 16%, #1d2438 0%, #232d47 50%, #303c5e 100%);
+}
+
+.big-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>حافظه مکان — مرکز جامع سنجش</title>
+
+  <link rel="stylesheet" href="style/spatial-nback.css">
+  <link rel="stylesheet" href="/assets/arcade/sd-shell.css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
+</head>
+<body>
+  <div class="container">
+
+    <section class="panel open-panel" id="panel-intro">
+      <div class="open-hero" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <rect x="8" y="8" width="104" height="104" rx="14" fill="#eef0f8"></rect>
+          <rect x="16" y="16" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="47" y="16" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="78" y="16" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="16" y="47" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="47" y="47" width="26" height="26" rx="7" fill="#E4AA46"></rect>
+          <rect x="78" y="47" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="16" y="78" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="47" y="78" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+          <rect x="78" y="78" width="26" height="26" rx="7" fill="#f4f5fb"></rect>
+        </svg>
+      </div>
+      <p class="open-kicker">مرحله امروز</p>
+      <h2 class="open-title">حافظه مکان</h2>
+      <p class="open-hint">مکانِ محرکِ چند گامِ عقب را به خاطر بسپار و هنگام تکرار اعلام کن؛ سطح‌ها با موفقیت بالا می‌روند.</p>
+      <p id="intro-best" class="summary-best" hidden></p>
+      <div class="map-dots" id="nback-dots" aria-hidden="true"></div>
+      <span class="dots-sr" id="dots-sr"></span>
+      <div class="actions">
+        <button type="button" class="btn primary start-btn" id="start-btn">شروع</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-game" hidden>
+      <div class="status">
+        <span class="chip" id="status-level"></span>
+        <span class="chip" id="status-trial"></span>
+      </div>
+      <div class="nback-board" id="nback-board" aria-hidden="true"></div>
+      <button type="button" class="respond-btn" id="respond-btn">همسان بود</button>
+      <button type="button" class="finish-btn" id="finish-btn">پایان و دیدن خلاصه</button>
+    </section>
+
+    <section class="panel" id="panel-between" hidden>
+      <h2 id="between-title"></h2>
+      <p id="between-text"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="next-btn">ادامه</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-summary" hidden>
+      <h2>خلاصه نشست</h2>
+      <div class="finish-stars" id="summary-stars" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="star"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+        <svg viewBox="0 0 24 24" class="star star--big"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+        <svg viewBox="0 0 24 24" class="star"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+      </div>
+      <p class="finish-msg" id="summary-msg" hidden>تمام شد؛ کاری که کردی خوب بود.</p>
+      <div id="summary-lines"></div>
+      <div class="map-dots" id="nback-end-dots" aria-hidden="true"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="again-btn">دوباره</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/spatial-nback.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

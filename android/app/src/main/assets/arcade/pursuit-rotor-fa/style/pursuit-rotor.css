@@ -1,0 +1,422 @@
+
+/* یادداشت موج ۱.۲۷.۱۷۴ (F-B1) — پنهان‌شدن برگه وسط دور، همان دور را بی‌ثبت رها می‌کند:
+   درصد همراهی ثبت نمی‌شود و با گرفتن دوباره نقطه نورانی از نو آغاز می‌شود (الگوی ترمز ۱۶۹)؛
+   یادداشت در js نمی‌نشیند چون گیت «صفر کامنت» موج ۲ آن را منع می‌کند. */
+:root {
+  --font: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
+  --ink: var(--text);
+  --ink-2: var(--muted);
+  --page-bg: var(--bg);
+  --board-bg: #18223f;
+  --board-edge: rgba(255, 255, 255, 0.08);
+  /* کارت روی توکن سطح پوسته — ممیزی زنده تیره (موج دوم): مقدار خام #ffffff در تم
+     تیره تحمیلی پخش‌کننده پنل روشنِ خیره‌کننده می‌ساخت (کشف VLM+DOM: .play-card و
+     .play-map__node--lock از همین متغیر می‌خوانند)؛ var(--surface) در روشن همان
+     #fff پوسته را می‌دهد و در تیره #1b1d29 — صفر تغییر رفتار روشن. */
+  --card-bg: var(--surface);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--page-bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* موج ۱.۲۷.۱۷۴ — رندر دقیقاً وسط صفحه (الگوی موج ۱۶۱ شولته): کانتینر flex در کل ارتفاع
+   viewport؛ در پرده اجرا برچسب دور fixed بالا و راهنما fixed پایین تا بورد تنها عنصر
+   جریان و مرکز بورد == مرکز viewport باشد */
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.play-card {
+  width: min(480px, 100%);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(16px, 4vmin, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.4vmin, 18px);
+  box-shadow: var(--shadow);
+}
+
+.play-hero {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+}
+
+.title {
+  font-size: clamp(30px, 6vmin, 42px);
+  font-weight: 800;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: clamp(14px, 2.4vmin, 17px);
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.play-map__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+  gap: 2px;
+}
+
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-map__node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.play-map__node--done {
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+}
+
+.play-map__node--done svg path {
+  fill: #FFFFFF;
+  stroke-width: 1.4;
+}
+
+.play-map__node--cur {
+  background: var(--accent);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.play-map__node--cur svg path {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 1.8;
+}
+
+.play-map__node--lock {
+  background: var(--card-bg);
+  border: 3px dashed var(--border);
+}
+
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+
+.play-map__trail {
+  width: 16px;
+  height: 4px;
+  border-top: 4px dotted var(--border);
+}
+
+.play-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.play-age {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.big-button {
+  min-height: 60px;
+  min-width: min(280px, 78vw);
+  padding: 12px 32px;
+  font-family: var(--font);
+  font-size: clamp(17px, 2.8vmin, 22px);
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s ease;
+}
+
+.big-button:active {
+  transform: scale(0.97);
+}
+
+.big-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.play-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.play-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+}
+
+.play-unlock {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#screen-play .round-label {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 30;
+}
+
+#screen-play .board-hint {
+  position: fixed;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  padding: 0 16px;
+  margin: 0;
+  z-index: 30;
+}
+
+.round-label {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.board-wrap {
+  direction: ltr;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: var(--board-bg);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--board-edge);
+}
+
+#rotor-canvas {
+  display: block;
+  border-radius: 16px;
+  touch-action: none;
+  -ms-touch-action: none;
+}
+
+.board-hint {
+  font-size: 15px;
+  color: var(--ink-2);
+  min-height: 1.6em;
+  margin: 14px auto 0;
+  max-width: 30em;
+}
+
+@media (max-height: 560px) {
+  #screen-play .board-hint { font-size: 13px; bottom: 6px; }
+  #screen-play .round-label { font-size: 13px; top: 6px; }
+}
+
+.panel-title {
+  font-size: clamp(22px, 4.6vmin, 30px);
+  font-weight: 800;
+  margin: 0;
+}
+
+.panel-text {
+  font-size: clamp(15px, 2.4vmin, 18px);
+  line-height: 1.9;
+  color: var(--ink);
+  margin: 0;
+}
+
+.best-line {
+  font-size: clamp(14px, 2.2vmin, 16px);
+  line-height: 1.9;
+  color: var(--accent);
+  margin: 0;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .screen--card .play-card {
+    width: min(680px, 100%);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .screen--card .play-card > * {
+    flex: 1 1 240px;
+    max-width: 320px;
+  }
+
+  .screen--card .play-hero {
+    flex: 0 0 auto;
+  }
+
+  .screen--card .play-map,
+  .screen--card .big-button {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-button {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play-map__node--cur {
+    animation: pr-map-pulse 1800ms ease-in-out infinite;
+  }
+
+  .play-star.is-filled {
+    animation: pr-star-pop 420ms ease-out backwards;
+  }
+
+  .play-star.is-filled:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .play-star.is-filled:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes pr-map-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
+  }
+
+  @keyframes pr-star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ کادر روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .container { padding-top: var(--sp-4); }
+
+/* موج ۱.۲۷.۱۷۶ — حکم کارفرما «بازی به صورت افقی قفل بشه»: پرده چرخش فقط وقتی فعال
+   است که JS نشانه data-land روی body گذاشته و قاب پرتره باشد؛ در بسترهایی که
+   Screen Orientation API اجازه قفل نمی‌دهد، همین پرده جای قفل را می‌گیرد. */
+.rotate-veil {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--board-bg);
+  color: #eef2ff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+}
+
+.rotate-veil[hidden] {
+  display: none;
+}
+
+.rotate-veil svg {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.rotate-veil p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+body[data-land="1"] .rotate-veil:not([hidden]) {
+  display: flex;
+}
