@@ -9,10 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import ir.sdt144.center.therapist.AppContainer
 
 /**
@@ -41,7 +43,7 @@ fun AppNav(container: AppContainer) {
             NavigationBar {
                 TABS.forEach { tab ->
                     NavigationBarItem(
-                        selected = currentRoute == tab.route,
+                        selected = currentRoute.substringBefore('?') == tab.route,
                         onClick = {
                             navController.navigate(tab.route) {
                                 popUpTo("today") { saveState = true }
@@ -61,9 +63,20 @@ fun AppNav(container: AppContainer) {
             startDestination = "today",
             modifier = Modifier.padding(padding)
         ) {
-            composable("today") { TodayScreen(container) }
-            composable("calendar") { CalendarScreen(container) }
-            composable("students") { StudentsScreen(container) }
+            // اکشن‌های سریع داشبورد با روت پارامتردار: خودکار-بازکردن فرم‌های موجود (بدون کپی)
+            composable("today") { TodayScreen(container, onNavigate = { navController.navigate(it) }) }
+            composable(
+                "calendar?add={add}",
+                arguments = listOf(navArgument("add") { type = NavType.StringType; defaultValue = "0" })
+            ) { entry ->
+                CalendarScreen(container, autoAddToday = entry.arguments?.getString("add") == "1")
+            }
+            composable(
+                "students?add={add}",
+                arguments = listOf(navArgument("add") { type = NavType.StringType; defaultValue = "0" })
+            ) { entry ->
+                StudentsScreen(container, autoAdd = entry.arguments?.getString("add") == "1")
+            }
             composable("games") { GamesScreen(container) }
             composable("exercises") { LibraryScreen(container) }
             composable("assessment") { AssessmentScreen(container) }

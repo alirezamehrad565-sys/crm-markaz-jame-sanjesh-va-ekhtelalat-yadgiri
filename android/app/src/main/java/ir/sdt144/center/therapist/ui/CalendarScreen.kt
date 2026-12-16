@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +55,7 @@ import java.util.UUID
  * ثبت نوبت با چک تعارض درجا و پیشنهاد اولین اسلات آزاد (مغز اسلات).
  */
 @Composable
-fun CalendarScreen(container: AppContainer) {
+fun CalendarScreen(container: AppContainer, autoAddToday: Boolean = false) {
     val appointments by container.db.appointmentDao().observeAll().collectAsState(initial = emptyList())
     val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
@@ -64,6 +65,13 @@ fun CalendarScreen(container: AppContainer) {
     var selectedDay by remember { mutableStateOf<Pair<Int, Int>?>(null) } // (jm, jd)
     var showAdd by remember { mutableStateOf(false) }
     var conflictMsg by remember { mutableStateOf<String?>(null) }
+    // اکشن سریع داشبورد: انتخاب امروز و بازشدن خودکار فرم نوبت
+    LaunchedEffect(autoAddToday) {
+        if (autoAddToday) {
+            selectedDay = todayJ.jm to todayJ.jd
+            showAdd = true
+        }
+    }
 
     val monthLen = Jalali.monthLength(viewJy, viewJm)
     val firstG = Jalali.jalaliToGregorian(viewJy, viewJm, 1)
@@ -163,97 +171,4 @@ fun CalendarScreen(container: AppContainer) {
             )
         }
     }
-}
-
-@Composable
-private fun AddAppointmentDialog(
-    container: AppContainer,
-    jalaliDay: Triple<Int, Int, Int>,
-    existing: List<AppointmentEntity>,
-    onDismiss: () -> Unit,
-    onSave: (AppointmentEntity, List<String>) -> Unit
-) {
-    val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
-    var studentId by remember { mutableStateOf(students.firstOrNull()?.id ?: "") }
-    var typeIdx by remember { mutableStateOf(0) }
-    var hour by remember { mutableStateOf("9") }
-    var minute by remember { mutableStateOf("0") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("ثبت نوبت") },
-        text = {
-            Column {
-                if (students.isEmpty()) {
-                    Text("اول یک مراجع در تب «مراجعین» تعریف کنید.")
-                    return@Column
-                }
-                Text("مراجع:", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    students.take(4).forEach { st ->
-                        OutlinedButton(
-                            onClick = { studentId = st.id },
-                            modifier = Modifier.border(1.dp, if (studentId == st.id) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        ) { Text(Exercises.truncateLabel(st.fullName, 10)) }
-                    }
-                }
-                Text("نوع جلسه:", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Schedule.SESSION_TYPES.take(3).forEachIndexed { i, t ->
-                        OutlinedButton(onClick = { typeIdx = i }) { Text(t.label) }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Schedule.SESSION_TYPES.drop(3).forEachIndexed { i, t ->
-                        OutlinedButton(onClick = { typeIdx = i + 3 }) { Text(t.label) }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = hour, onValueChange = { hour = Digits.digitsOnly(it).take(2) }, label = { Text("ساعت") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.size(width = 90.dp, height = 70.dp))
-                    OutlinedTextField(value = minute, onValueChange = { minute = Digits.digitsOnly(it).take(2) }, label = { Text("دقیقه") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.size(width = 90.dp, height = 70.dp))
-                }
-                Text(Schedule.SESSION_TYPES[typeIdx].hint, style = MaterialTheme.typography.labelSmall)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val h = hour.toIntOrNull(); val m = minute.toIntOrNull()
-                when {
-                    studentId.isEmpty() -> error = "مراجع را انتخاب کنید"
-                    h == null || h !in 0..23 -> error = "ساعت نامعتبر است"
-                    m == null || m !in 0..59 || m % Schedule.SLOT_MINUTES != 0 -> error = "دقیقه باید مضرب ${Schedule.SLOT_MINUTES} باشد"
-                    else -> {
-                        val g = Jalali.jalaliToGregorian(jalaliDay.first, jalaliDay.second, jalaliDay.third)
-                        val ymd = Jalali.ymdOf(g.gy, g.gm, g.gd)
-                        val startMin = h * 60 + m
-                        val type = Schedule.SESSION_TYPES[typeIdx]
-                        val duration = Schedule.clampDuration(type.durationMin)
-                        val (wStart, _) = Schedule.tehranMinuteWindow(ymd, startMin, startMin + Schedule.SLOT_MINUTES)
-                        val startIso = Schedule.snapToSlot(wStart)
-                        val endIso = Schedule.addMinutes(startIso, duration.toLong())
-                        val staffId = "therapist-local"
-                        val warnings = Schedule.findOverlaps(
-                            existing.map { Schedule.ExistingAppointment(it.id, it.staffId, it.startAt, it.endAt, it.status) },
-                            Schedule.ProposedWindow(staffId, startIso, endIso)
-                        ).map { "تعارض با جلسهٔ موجود: ${Instant.parse(it.existingStartAt)} تا ${Instant.parse(it.existingEndAt)}" }
-                        val nowYmd = Jalali.tehranTodayYmd()
-                        onSave(
-                            AppointmentEntity(
-                                id = UUID.randomUUID().toString().take(12),
-                                studentId = studentId, staffId = staffId,
-                                sessionType = type.key,
-                                startAt = startIso, endAt = endIso, durationMin = duration,
-                                status = Schedule.STATUS_SCHEDULED, attendance = "pending",
-                                note = "", createdAt = nowYmd, updatedAt = nowYmd
-                            ),
-                            warnings
-                        )
-                    }
-                }
-            }) { Text("ثبت") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
-    )
 }

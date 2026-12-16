@@ -52,3 +52,11 @@ cd android && gradle :app:testDebugUnitTest   # یا assembleDebug
 - Room v5→v6 با مهاجرت واقعی — روی دادهٔ واقعیِ همین دستگاه هم اجرا شد (بیلد موفق پس از مهاجرت = اعتبارسنجی طرح جدول‌ها)
 - همان روش ابزار سندباکس بالای سند؛ سندباکس در میانهٔ موج بازیابی شد و بوت‌استرپ با `scripts/android-toolchain.sh` (نسخهٔ دوم، شامل Temurin) چند دقیقه‌ای برگشت — کش `tools/gradle-home` همهٔ وابستگی‌ها را حفظ کرد و دانلود Maven لازم نشد
 - APK نسخهٔ ۰٫۲٫۰: `therapist-app-v0.2.0-library.apk` (۱۰٫۱MB) — چرخهٔ کامل کتابخانه/انتشار/دریافت/بازخورد + پشتیبان‌گیری
+
+## موج ۵ — داشبورد + نقد اسکرین‌شات‌محور (۱۴۰۵/۹/۲۵)
+
+- **۱۰۸ تست JVM، صفر شکست** (۹ تازهٔ Dashboard شامل رگرسیون locale + ۴ تست اسکرین‌شات Roborazzi)
+- اسکرین‌شات: `gradle :app:recordRoborazziDebug` با متغیرهای محیطی سندباکس (`ROBOLECTRIC_DEPS`، اختیاری `ROBORAZZI_RECORD`) — در CI بدون این envها بی‌اثر و ایمن
+- android-all-instrumented (151MB) فقط یک‌بار از آینهٔ aliyun به `tools/robolectric-deps` دانلود شد؛ حالت `robolectric.offline` محیط‌محور است
+- APK نسخهٔ ۰٫۳٫۰: `therapist-app-v0.3.0-dashboard.apk` (۱۰٫۲MB) — versionCode ۳
+- شواهد بصری موج ۵: `docs/android-platform/shots/w5-{today,students,calendar,library}.png`

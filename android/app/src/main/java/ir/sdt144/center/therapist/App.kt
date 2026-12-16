@@ -12,9 +12,9 @@ import kotlinx.coroutines.launch
 
 /**
  * کانتینر دستی (بدون Hilt برای سادگی فاز ۱) — دیتابیس، نرم‌های وکسلر و سید اولیه.
+ * db تزریق‌پذیر است تا تست‌های Robolectric/Roborazzi دیتابیس in-memory بدهند.
  */
-class AppContainer(context: Context) {
-    val db: AppDatabase = AppDatabase.build(context)
+class AppContainer(context: Context, val db: AppDatabase = AppDatabase.build(context)) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val norms: Wechsler.WiscNorms by lazy {

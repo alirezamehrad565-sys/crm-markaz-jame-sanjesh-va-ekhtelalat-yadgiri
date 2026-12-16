@@ -128,7 +128,7 @@ object Jalali {
         "${WEEKDAY_NAMES_FA[iranianWeekdayOfYmd(ymdOf(gy, gm, gd))]} ${jalaliLabel(gy, gm, gd)}"
 
     fun ymdOf(gy: Int, gm: Int, gd: Int): String =
-        String.format("%04d-%02d-%02d", gy, gm, gd)
+        String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", gy, gm, gd)
 
     fun todayGregorianTehran(nowMs: Long = System.currentTimeMillis()): GregorianParts {
         val t = Instant.ofEpochMilli(nowMs + TEHRAN_OFFSET_MS).atOffset(ZoneOffset.UTC)

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,12 +49,14 @@ import java.util.UUID
  * ویزارد تعریف با پیشنهاد پروتکل از NEED_PROTOCOL_SUGGESTIONS (پورت مرکز)؛ بدون سید فیک.
  */
 @Composable
-fun StudentsScreen(container: AppContainer) {
+fun StudentsScreen(container: AppContainer, autoAdd: Boolean = false) {
     val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
     val caseEvents by container.db.caseEventDao().observeAll().collectAsState(initial = emptyList())
     val libraryProtocols by container.db.protocolDao().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var showAdd by remember { mutableStateOf(false) }
+    // اکشن سریع داشبورد: بازشدن خودکار فرم تعریف مراجع
+    LaunchedEffect(autoAdd) { if (autoAdd) showAdd = true }
     var flowTarget by remember { mutableStateOf<StudentEntity?>(null) }
     var historyTarget by remember { mutableStateOf<StudentEntity?>(null) }
     var query by remember { mutableStateOf("") }

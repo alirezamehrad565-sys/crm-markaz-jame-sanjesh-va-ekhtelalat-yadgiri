@@ -23,14 +23,14 @@ object PinLock {
     fun newSalt(): String {
         val bytes = ByteArray(8)
         SecureRandom().nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
+        return bytes.joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
     }
 
     /** hash = SHA-256(salt + ":" + pin) به صورت هگز */
     fun hash(pin: String, salt: String): String {
         require(isValid(pin)) { "INVALID_PIN" }
         val digest = MessageDigest.getInstance("SHA-256").digest((salt + ":" + pin).toByteArray())
-        return digest.joinToString("") { "%02x".format(it) }
+        return digest.joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
     }
 
     /** مقایسهٔ ثابت‌زمان — هم ارقام فارسی ورودی را نرمال می‌کند */

@@ -6,8 +6,6 @@ pluginManagement {
         maven("https://maven.aliyun.com/repository/public")
         mavenCentral()
     }
-    // دور زدن plugin markerها که فقط روی plugins.gradle.org هستند (آینهٔ ناپایدار) —
-    // مستقیم آرتیفکت اصلی از google/public؛ نسخه‌ها هم‌قرانداد با build.gradle.kts
     resolutionStrategy {
         eachPlugin {
             when (requested.id.id) {
@@ -16,6 +14,7 @@ pluginManagement {
                 "org.jetbrains.kotlin.plugin.compose" -> useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.0.21")
                 "org.jetbrains.kotlin.plugin.serialization" -> useModule("org.jetbrains.kotlin:kotlin-serialization:2.0.21")
                 "com.google.devtools.ksp" -> useModule("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.0.21-1.0.25")
+                "io.github.takahirom.roborazzi" -> useModule("io.github.takahirom.roborazzi:roborazzi-gradle-plugin:1.26.0")
             }
         }
     }
