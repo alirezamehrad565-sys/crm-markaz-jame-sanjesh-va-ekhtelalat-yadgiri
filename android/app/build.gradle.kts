@@ -12,8 +12,8 @@ android {
         applicationId = "ir.sdt144.center.therapist"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.4.2"
     }
 
     buildTypes {

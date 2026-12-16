@@ -58,7 +58,25 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest
-            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(mapDirectoryUrl(request.url))
+
+            /**
+             * صفحات بازی با URL دایرکتوری بار می‌شوند: /arcade/<slug>/?embed=1 و /play/sd/ —
+             * وب‌سرور ابر index.html دایرکتوری را می‌دهد، اما AssetsPathHandler فقط فایل دقیق
+             * را سرو می‌کند. اگر نگاشت به index.html در دارایی‌ها موجود بود، همان را می‌دهیم.
+             */
+            private fun mapDirectoryUrl(url: android.net.Uri): android.net.Uri {
+                val path = url.path ?: return url
+                val last = path.substringAfterLast('/')
+                if (last.contains('.')) return url
+                val mapped = if (path.endsWith("/")) path + "index.html" else "$path/index.html"
+                return try {
+                    assets.open(mapped.trimStart('/')).close()
+                    url.buildUpon().path(mapped).build()
+                } catch (_: Exception) {
+                    url
+                }
+            }
         }
         view.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
