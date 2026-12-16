@@ -28,9 +28,18 @@ import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.Digits
 import ir.sdt144.center.therapist.core.Jalali
+import ir.sdt144.center.therapist.data.AppointmentEntity
+import ir.sdt144.center.therapist.data.Backup
+import ir.sdt144.center.therapist.data.CaseEventEntity
+import ir.sdt144.center.therapist.data.DailyCheckEntity
+import ir.sdt144.center.therapist.data.ExerciseEntity
+import ir.sdt144.center.therapist.data.GameSessionEntity
+import ir.sdt144.center.therapist.data.OwnerEntity
+import ir.sdt144.center.therapist.data.ProtocolEntity
+import ir.sdt144.center.therapist.data.ProtocolStepEntity
+import ir.sdt144.center.therapist.data.StudentEntity
 import ir.sdt144.center.therapist.core.PinLock
 import ir.sdt144.center.therapist.core.OwnerForm
-import ir.sdt144.center.therapist.data.OwnerEntity
 import kotlinx.coroutines.launch
 
 /**
@@ -122,6 +131,9 @@ fun RegistrationScreen(container: AppContainer) {
     var pin by remember { mutableStateOf("") }
     var sessionMin by remember { mutableStateOf(OwnerForm.DEFAULT_SESSION_MIN) }
     var error by remember { mutableStateOf<String?>(null) }
+    var backupJson by remember { mutableStateOf<String?>(null) }
+    var backupSummary by remember { mutableStateOf("") }
+    var restoreOpen by remember { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxSize().padding(20.dp),
@@ -190,5 +202,92 @@ fun RegistrationScreen(container: AppContainer) {
             },
             modifier = Modifier.fillMaxWidth()
         ) { Text("ثبت‌نام و ورود") }
+
+        // ── پشتیبان‌گیری محلی — همهٔ داده‌ها در یک فایل JSON (بستن ریسک دادهٔ رودمپ) ──
+        Text("پشتیبان‌گیری", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "همهٔ داده‌ها در یک فایل JSON. فایل دادهٔ مراجع دارد؛ فقط خودتان نگه دارید.",
+            style = MaterialTheme.typography.bodySmall
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                scope.launch {
+                    val bundle = Backup.build(
+                        owner = container.db.ownerDao().get(),
+                        students = container.db.studentDao().getAll(),
+                        appointments = container.db.appointmentDao().getAll(),
+                        exercises = container.db.exerciseDao().getAll(),
+                        protocols = container.db.protocolDao().getAll(),
+                        steps = container.db.protocolDao().getAllSteps(),
+                        caseEvents = container.db.caseEventDao().getAll(),
+                        gameSessions = container.db.gameSessionDao().getAll(),
+                        dailyChecks = container.db.dailyCheckDao().getAll(),
+                        exportedAt = Jalali.tehranTodayYmd()
+                    )
+                    backupSummary = Backup.describe(bundle)
+                    backupJson = Backup.serialize(bundle)
+                }
+            }) { Text("خروجی پشتیبان") }
+            OutlinedButton(onClick = { restoreOpen = true }) { Text("بازگردانی") }
+        }
+    }
+
+    backupJson?.let { json ->
+        BackupExportDialog(json = json, summaryFa = backupSummary, onDismiss = { backupJson = null })
+    }
+    if (restoreOpen) {
+        BackupImportDialog(
+            onDismiss = { restoreOpen = false },
+            onRestore = { b ->
+                restoreOpen = false
+                scope.launch {
+                    b.owner?.let { o ->
+                        container.db.ownerDao().upsert(
+                            OwnerEntity(o.id, o.fullName, o.specialty, o.phone, o.clinicName, o.defaultSessionMin, o.pinHash, o.pinSalt, o.createdAt)
+                        )
+                    }
+                    b.students.forEach { s ->
+                        container.db.studentDao().upsert(
+                            StudentEntity(s.id, s.fullName, s.birthJy, s.birthJm, s.birthJd, s.guardianName, s.guardianPhone,
+                                s.specialNeed, s.protocol, s.caseStage, s.notes, s.protocolIds, s.createdAt, s.updatedAt)
+                        )
+                    }
+                    b.appointments.forEach { a ->
+                        container.db.appointmentDao().upsert(
+                            AppointmentEntity(a.id, a.studentId, a.staffId, a.sessionType, a.startAt, a.endAt,
+                                a.durationMin, a.status, a.attendance, a.note, a.createdAt, a.updatedAt)
+                        )
+                    }
+                    b.exercises.forEach { e ->
+                        container.db.exerciseDao().upsert(
+                            ExerciseEntity(e.id, e.title, e.description, e.format, e.published, e.externalUrl,
+                                e.audience, e.durationMinutes, e.method, e.materials, e.easier, e.harder,
+                                e.executionNote, e.tags, e.focus, e.createdBy, e.createdAt, e.updatedAt,
+                                e.origin, e.sourceOrigin, e.sourceId, e.archived)
+                        )
+                    }
+                    b.protocols.forEach { p ->
+                        container.db.protocolDao().upsert(
+                            ProtocolEntity(p.id, p.title, p.goal, p.published, p.origin, p.sourceOrigin, p.sourceId,
+                                p.archived, p.version, p.publishedAt, p.tags, p.focus, p.createdBy, p.createdAt, p.updatedAt)
+                        )
+                    }
+                    container.db.protocolDao().insertSteps(
+                        b.protocolSteps.map { st -> ProtocolStepEntity(st.id, st.protocolId, st.cardId, st.orderIndex, st.sessionNumber, st.dosage, st.note) }
+                    )
+                    b.caseEvents.forEach { c ->
+                        container.db.caseEventDao().insert(CaseEventEntity(c.id, c.studentId, c.fromStage, c.toStage, c.note, c.createdAt))
+                    }
+                    b.gameSessions.forEach { g ->
+                        container.db.gameSessionDao().insert(
+                            GameSessionEntity(g.id, g.studentId, g.gameKey, g.durationMs, g.errorCount, g.score, g.statusKind, g.headlineFa, g.startedAt, g.endedAt)
+                        )
+                    }
+                    container.db.dailyCheckDao().insertAll(
+                        b.dailyChecks.map { d -> DailyCheckEntity(d.id, d.studentId, d.dayYmd, d.domain, d.score, d.statusKind, d.epochMs, d.createdAt) }
+                    )
+                }
+            }
+        )
     }
 }

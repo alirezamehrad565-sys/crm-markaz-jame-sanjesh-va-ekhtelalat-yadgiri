@@ -25,7 +25,7 @@ val TABS = listOf(
     Tab("calendar", "تقویم"),
     Tab("students", "مراجع"),
     Tab("games", "بازی"),
-    Tab("exercises", "تمرین"),
+    Tab("exercises", "کتابخانه"),
     Tab("assessment", "ارزیابی"),
     Tab("stats", "آمار")
 )
@@ -65,7 +65,7 @@ fun AppNav(container: AppContainer) {
             composable("calendar") { CalendarScreen(container) }
             composable("students") { StudentsScreen(container) }
             composable("games") { GamesScreen(container) }
-            composable("exercises") { ExercisesScreen(container) }
+            composable("exercises") { LibraryScreen(container) }
             composable("assessment") { AssessmentScreen(container) }
             composable("stats") { StatsScreen(container) }
         }

@@ -14,6 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,6 +37,7 @@ import ir.sdt144.center.therapist.core.Digits
 import ir.sdt144.center.therapist.core.Jalali
 import ir.sdt144.center.therapist.core.Schedule
 import ir.sdt144.center.therapist.data.CaseEventEntity
+import ir.sdt144.center.therapist.data.ProtocolEntity
 import ir.sdt144.center.therapist.data.StudentEntity
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -49,6 +51,7 @@ import java.util.UUID
 fun StudentsScreen(container: AppContainer) {
     val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
     val caseEvents by container.db.caseEventDao().observeAll().collectAsState(initial = emptyList())
+    val libraryProtocols by container.db.protocolDao().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var showAdd by remember { mutableStateOf(false) }
     var flowTarget by remember { mutableStateOf<StudentEntity?>(null) }
@@ -97,6 +100,7 @@ fun StudentsScreen(container: AppContainer) {
         AddStudentDialog(
             initial = editing,
             onDismiss = { showAdd = false },
+            libraryProtocols = libraryProtocols.filter { it.origin == "own" && !it.archived },
             onSave = { st ->
                 scope.launch {
                     container.db.studentDao().upsert(st)
@@ -289,7 +293,12 @@ private fun CaseHistoryDialog(student: StudentEntity, events: List<CaseEventEnti
 }
 
 @Composable
-private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Unit, onSave: (StudentEntity) -> Unit) {
+private fun AddStudentDialog(
+    initial: StudentEntity? = null,
+    onDismiss: () -> Unit,
+    onSave: (StudentEntity) -> Unit,
+    libraryProtocols: List<ProtocolEntity> = emptyList()
+) {
     var fullName by remember { mutableStateOf(initial?.fullName ?: "") }
     var jy by remember { mutableStateOf(initial?.birthJy?.toString() ?: "1398") }
     var jm by remember { mutableStateOf(initial?.birthJm?.toString() ?: "1") }
@@ -297,6 +306,8 @@ private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Un
     var guardianName by remember { mutableStateOf(initial?.guardianName ?: "") }
     var phone by remember { mutableStateOf(initial?.guardianPhone ?: "") }
     var specialNeed by remember { mutableStateOf(initial?.specialNeed ?: "") }
+    var pickedProtocols by remember { mutableStateOf(initial?.protocolIdList() ?: emptyList()) }
+    var showProtocolPicker by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val needKeys = Schedule.NEED_PROTOCOL_SUGGESTIONS.keys.toList()
@@ -336,6 +347,10 @@ private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Un
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+                // پروتکل‌های کتابخانه — استفاده در جلسات درمان (بند ۷ دیاگرام)
+                OutlinedButton(onClick = { showProtocolPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("پروتکل‌های کتابخانه (" + Jalali.faDigits(pickedProtocols.size) + ")")
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
@@ -360,6 +375,7 @@ private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Un
                                 protocol = suggestion?.protocol ?: initial?.protocol ?: "learning",
                                 caseStage = initial?.caseStage ?: "intake",
                                 notes = initial?.notes ?: "",
+                                protocolIds = pickedProtocols.joinToString(","),
                                 createdAt = initial?.createdAt ?: now,
                                 updatedAt = now
                             )
@@ -370,4 +386,28 @@ private fun AddStudentDialog(initial: StudentEntity? = null, onDismiss: () -> Un
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
     )
+
+    if (showProtocolPicker) {
+        AlertDialog(
+            onDismissRequest = { showProtocolPicker = false },
+            title = { Text("انتخاب پروتکل از کتابخانه") },
+            text = {
+                Column {
+                    if (libraryProtocols.isEmpty()) {
+                        Text("هنوز پروتکلی در کتابخانه نیست — از تب «کتابخانه» بسازید.")
+                    }
+                    libraryProtocols.forEach { p ->
+                        FilterChip(
+                            selected = p.id in pickedProtocols,
+                            onClick = {
+                                pickedProtocols = if (p.id in pickedProtocols) pickedProtocols - p.id else pickedProtocols + p.id
+                            },
+                            label = { Text(p.title) }
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showProtocolPicker = false }) { Text("ثبت") } }
+        )
+    }
 }
