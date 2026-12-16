@@ -17,7 +17,7 @@ class WechslerTest {
     }
 
     @Test
-    fun `band for age clamps to 6..14`() {
+    fun `band for age clamps to 6 to 14`() {
         assertEquals("sq-6", Wechsler.bandForAge(5))
         assertEquals("sq-8", Wechsler.bandForAge(8))
         assertEquals("sq-14", Wechsler.bandForAge(15))
@@ -37,8 +37,8 @@ class WechslerTest {
             "PCm" to null, "CA" to null, "IN" to null, "AR" to null, "WR" to null
         )
         val s = Wechsler.scaledFor(norms, raws, years = 8)
-        // جدول sq-8 BD: [[0,1],[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[7,8],[9,9],[10,10],[13,11],[16,12],...]
-        assertEquals(10, s["BD"]) // raw=11 → کف: 10→10
+        // جدول واقعی sq-8 BD: [0,1],[3,2],[4,4],[5,5],[6,6],[8,7],[11,8],[14,9],[17,10],[21,11],...
+        assertEquals(8, s["BD"]) // raw=11 → کف: 11→8
         assertEquals(0, s["SI"])  // خام غایب → ۰
     }
 
@@ -91,7 +91,7 @@ class WechslerTest {
         // خام‌ها طوری که همهٔ خردها ~۱۰ شوند (جمع شاخص‌ها ≈ ۱۰۰)
         val rawMap: Map<String, Int?> = Wechsler.SUBTEST_CODES.associateWith { code ->
             when (code) {
-                "BD" -> 11 // → 10 در sq-8
+                "BD" -> 11 // → 10 در sq-7 (جدول واقعی: [11,10])
                 else -> null
             }
         }
@@ -101,7 +101,7 @@ class WechslerTest {
             Jalali.JalaliParts(1398, 3, 10)
         )
         assertEquals(7, r.age.years) // سن جلالی از 1405/9/24 تا 1398/3/10
-        assertEquals("sq-8", r.age.band)
+        assertEquals("sq-7", r.age.band) // ۷ سال کامل — باند همان سال دقیق
         assertEquals(10, r.indices["FSIQ"]?.sum) // فقط BD با نمرهٔ ۱۰؛ بقیه خام غایب → صفر
     }
 }

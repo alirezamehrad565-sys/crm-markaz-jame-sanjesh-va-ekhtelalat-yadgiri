@@ -19,8 +19,8 @@ class DigitsTest {
 
     @Test
     fun `mixed and non-digits preserved`() {
-        assertEquals("۱۲a3-۴", Digits.faToEn("۱۲a3-۴").let { Digits.faToEn("12a3-4") })
         assertEquals("12a3-4", Digits.faToEn("۱۲a3-۴"))
+        assertEquals("12a3-4", Digits.faToEn(Digits.faToEn("۱۲a3-۴"))) // یکتا (idempotent)
     }
 
     @Test

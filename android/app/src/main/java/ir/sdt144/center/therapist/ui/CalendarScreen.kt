@@ -137,7 +137,7 @@ fun CalendarScreen(container: AppContainer) {
                             )
                             TextButton(onClick = {
                                 scope.launch {
-                                    container.db.appointmentDao().upsert(appt.copy(status = Schedule.STATUS_CANCELLED, updatedAt = todayYmd.toString()))
+                                    container.db.appointmentDao().upsert(appt.copy(status = Schedule.STATUS_CANCELLED, updatedAt = Jalali.tehranTodayYmd()))
                                 }
                             }) { Text("لغو") }
                         }

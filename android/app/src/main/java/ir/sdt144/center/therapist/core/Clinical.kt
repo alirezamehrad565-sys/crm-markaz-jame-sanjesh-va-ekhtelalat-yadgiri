@@ -210,7 +210,7 @@ object Clinical {
         val differentialsFa = if (confidence == "کم") emptyList() else ruleSet.differentials.map { it.fa }
         val missingFa = ruleSet.nextInstrument
             .filter { tool -> input.events.none { it.toolKey == tool } }
-            .map { "ابزار «$tool» هنوز گرفته نشده است." }
+            .map { "ابزار «$it» هنوز گرفته نشده است." }
 
         return Hypothesis(
             targetKey = ruleSet.targetKey,

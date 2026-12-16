@@ -1,0 +1,47 @@
+# تست اپ «دفتر درمانگر» — راهنمای اجرا
+
+## اجرای واقعی در سندباکس (انجام شد — ۱۴۰۵/۹/۲۴)
+
+کل پشتهٔ ساخت داخل سندباکس بوت‌استرپ شد و هر دو گیت واقعی سبز شدند:
+
+| گیت | فرمان | نتیجه |
+|---|---|---|
+| تست JVM | `gradle :app:testDebugUnitTest` | **۷۶ تست، صفر شکست** |
+| ساخت APK | `gradle :app:assembleDebug` | **app-debug.apk — ۹/۹MB** |
+
+## ابزار (همه در `tools/` سندباکس — برون‌کرده از مخزن)
+
+- **Gradle 8.7** → `tools/gradle-8.7` (بدون wrapper در مخزن؛ نسخه هم‌قرانداد AGP 8.5.2)
+- **Android SDK 34** → `tools/android-sdk` (platform-tools + platform;android-34 + build-tools;34.0.0 + لایسنس‌ها)
+- **Temurin JDK 17 کامل** → `tools/jdk-17-home` — سیستم فقط JRE-headless دارد و `jlink` لازم javac اندروید نبود؛ نصب کامل JDK الزامی بود
+- **آینهٔ Maven**: `maven.aliyun.com/repository/public` — مرکال/پورتال پلاگین به IP سندباکس 429 می‌دهند. پلاگین‌ها هم با `resolutionStrategy.eachPlugin` به آرتیفکت اصلی مپ شدند چون markerها فقط روی plugins.gradle.org هستند. این تغییر در `settings.gradle.kts` **محلی است و کامیت نمی‌شود** — CI با تنظیم اصلی کار می‌کند.
+
+## نکات اجرا
+
+```bash
+export JAVA_HOME=/home/z/my-project/tools/jdk-17-home
+export ANDROID_HOME=/home/z/my-project/tools/android-sdk
+export GRADLE_USER_HOME=/home/z/my-project/tools/gradle-home
+cd android && gradle :app:testDebugUnitTest   # یا assembleDebug
+```
+
+- حافظه: سندباکس ۳GB رم دارد → `-Dorg.gradle.jvmargs=-Xmx1536m -Dkotlin.daemon.jvmargs=-Xmx1024m`
+- **امولاتور ممکن نیست** (بدون KVM) — تست ابزاری روی دستگاه واقعی به موج دمو موکول است.
+
+## باگ‌هایی که همین اجرای واقعی بیرون کشید (هر دو گیت قبلاً فقط «روی کاغذ» سبز بودند)
+
+1. `Clinical.kt` — نام لامبای filter در لامبای map استفاده شده بود (`$tool` بیرون از دامنه)
+2. `CalendarScreen.kt` — `todayYmd` تعریف‌نشده → `Jalali.tehranTodayYmd()`
+3. `GamesScreen.kt` + `AssessmentScreen.kt` — import گمشدهٔ `core.Exercises`
+4. `GamesScreen.kt` — بلوک آمار بازی قبل از تعریف `pickedStudent` درج شده بود (ارجاع جلوتر)
+5. `ExercisesScreen.kt` — مپر `ExerciseEntity → Exercises.ExerciseRecord` هرگز نوشته نشده بود
+6. `StudentsScreen.kt` + `Jalali.kt` — `ageFromJalali` صدازده می‌شد ولی وجود نداشت؛ حالا خالص + ۴ تست (قرض روز با طول ماه جلالی)
+7. `WechslerTest.kt` — نام تابع با `..` (غیرمجاز JVM) و انتظارهای ناسازگار با جدول نُرم واقعی (band سن ۷ سال = sq-7؛ خام ۱۱ در sq-8 = نمرهٔ ۸)
+8. `Wechsler.kt` — دکودر JSON برای فیلدهای رشته‌ای جدول واقعی (`"<.1"`) نرم شد (`isLenient` + `percentile: String?`)
+9. `DigitsTest.kt` — خود تست دوباره‌پارس اشتباه داشت؛ قرارداد درست ثبت شد (faToEn یکتا، غیرارقام دست‌نخورده)
+10. `Jalali.ageFromJalali` — تولد در آینده اکنون صفر برمی‌گرداند
+
+## بعد از این موج
+
+- APK در `/home/z/my-project/download/therapist-app-v0.1.0-debug.apk` قابل نصب روی گوشی واقعی است (install از فایل، نسخهٔ debug)
+- گیت CI مخزن هم همان دو تسک را اجرا می‌کند؛ اکنون از سندباکس سبز بودن‌شان مستقیم اثبات شده است

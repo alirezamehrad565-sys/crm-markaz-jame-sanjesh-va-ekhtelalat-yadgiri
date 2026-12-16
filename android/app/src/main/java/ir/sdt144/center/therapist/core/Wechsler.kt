@@ -48,7 +48,7 @@ object Wechsler {
     data class SubtestDef(val code: String, val col: String = "", val fa: String = "")
 
     @Serializable
-    data class IndexRow(val sum: Int, val scaled: Int, val percentile: Int? = null, val ci95: String? = null)
+    data class IndexRow(val sum: Int, val scaled: Int, val percentile: String? = null, val ci95: String? = null) // percentile در جدول نُرم واقعی رشتهٔ «&lt;.1» هم دارد
 
     @Serializable
     data class IndexTable(val rows: List<IndexRow> = emptyList())
@@ -60,7 +60,7 @@ object Wechsler {
         val indices: Map<String, IndexTable> = emptyMap()
     )
 
-    fun parseNorms(text: String): WiscNorms = Json { ignoreUnknownKeys = true }.decodeFromString(serializer(), text)
+    fun parseNorms(text: String): WiscNorms = Json { ignoreUnknownKeys = true; isLenient = true }.decodeFromString(serializer(), text)
 
     fun loadNorms(stream: InputStream): WiscNorms = parseNorms(stream.readBytes().decodeToString())
 
@@ -156,7 +156,7 @@ object Wechsler {
         "FSIQ" to SUBTEST_CODES.sumOf { v[it] ?: 0 }
     )
 
-    data class IndexResult(val sum: Int, val fa: String, val scaled: Int?, val percentile: Int?, val ci95: String?)
+    data class IndexResult(val sum: Int, val fa: String, val scaled: Int?, val percentile: String?, val ci95: String?)
 
     /** پورت convertIndex — تبدیل جمع به نمرهٔ معیار/صدکی/فاصلهٔ اطمینان از جدول شاخص */
     fun convertIndex(norms: WiscNorms, tableKey: String, total: Int): IndexRow? {

@@ -147,6 +147,33 @@ object Jalali {
 
     fun pad2(n: Int): String = if (n < 10) "0$n" else n.toString()
 
+    /**
+     * سن بر پایهٔ تاریخ جلالی — خروجی (سال، ماه، روز)؛ امانت‌داری روز با طول ماه جلالی.
+     * اگر امروز قبل از سالگرد تولد باشد، ماه و سال کم می‌شود.
+     */
+    fun ageFromJalali(
+        todayJy: Int, todayJm: Int, todayJd: Int,
+        birthJy: Int, birthJm: Int, birthJd: Int
+    ): Triple<Int, Int, Int> {
+        var years = todayJy - birthJy
+        var months = todayJm - birthJm
+        var days = todayJd - birthJd
+        if (years < 0 || (years == 0 && (months < 0 || (months == 0 && days < 0)))) {
+            return Triple(0, 0, 0)
+        }
+        if (days < 0) {
+            months--
+            val prevYear = if (todayJm == 1) todayJy - 1 else todayJy
+            val prevMonth = if (todayJm == 1) 12 else todayJm - 1
+            days += monthLength(prevYear, prevMonth)
+        }
+        if (months < 0) {
+            months += 12
+            years--
+        }
+        return Triple(years.coerceAtLeast(0), months.coerceAtLeast(0), days.coerceAtLeast(0))
+    }
+
     private fun div(a: Int, b: Int): Int = a / b
     private fun mod(a: Int, b: Int): Int = a % b
 }

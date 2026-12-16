@@ -192,7 +192,7 @@ private fun StudentCard(
                 st.birthJy, st.birthJm, st.birthJd
             )
             Text(
-                "سن: ${Jalali.faDigits(age.third)} سال و ${Jalali.faDigits(age.second)} ماه · تولد: " +
+                "سن: ${Jalali.faDigits(age.first)} سال و ${Jalali.faDigits(age.second)} ماه · تولد: " +
                     Jalali.faDigits("${st.birthJy}/${Jalali.pad2(st.birthJm)}/${Jalali.pad2(st.birthJd)}"),
                 style = MaterialTheme.typography.bodySmall
             )

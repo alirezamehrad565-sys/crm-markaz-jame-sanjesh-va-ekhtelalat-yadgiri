@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.Exercises
+import ir.sdt144.center.therapist.data.ExerciseEntity
 import ir.sdt144.center.therapist.core.Jalali
 
 /**
@@ -119,3 +120,27 @@ fun ExercisesScreen(container: AppContainer) {
         )
     }
 }
+
+/** نگاشت موجودیت Room به مدل دامنهٔ بانک تمرین (پورت مرکز) */
+private fun ExerciseEntity.toDomain(): Exercises.ExerciseRecord = Exercises.ExerciseRecord(
+    id = id,
+    title = title,
+    description = description,
+    format = Exercises.Format.of(format) ?: Exercises.Format.WORKSHEET,
+    published = published,
+    externalUrl = externalUrl,
+    audience = audienceList(),
+    durationMinutes = durationMinutes,
+    method = method,
+    materials = materials,
+    easier = easier,
+    harder = harder,
+    executionNote = executionNote,
+    tags = tagList().map { Exercises.TagRef(it, it) },
+    focus = focusList(),
+    files = emptyList(),
+    createdBy = createdBy,
+    coCreatedBy = null,
+    createdAt = createdAt,
+    updatedAt = updatedAt
+)

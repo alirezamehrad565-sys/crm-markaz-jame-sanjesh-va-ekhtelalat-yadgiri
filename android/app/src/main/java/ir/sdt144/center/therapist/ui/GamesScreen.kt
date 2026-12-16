@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
+import ir.sdt144.center.therapist.core.Exercises
 import ir.sdt144.center.therapist.core.Jalali
 import ir.sdt144.center.therapist.core.Schulte
 import ir.sdt144.center.therapist.data.GameSessionEntity
@@ -54,13 +55,6 @@ import java.util.UUID
 fun GamesScreen(container: AppContainer) {
     val students by container.db.studentDao().observeAll().collectAsState(initial = emptyList())
     val sessions by container.db.gameSessionDao().observeRecent().collectAsState(initial = emptyList())
-    var mySessions by remember(pickedStudent?.id) { mutableStateOf<List<GameSessionEntity>>(emptyList()) }
-    LaunchedEffect(pickedStudent?.id) {
-        val sid = pickedStudent?.id
-        if (sid != null) {
-            container.db.gameSessionDao().byStudent(sid).collect { mySessions = it }
-        }
-    }
     val scope = rememberCoroutineScope()
 
     var playing by remember { mutableStateOf(false) }
@@ -70,6 +64,13 @@ fun GamesScreen(container: AppContainer) {
     var errorCount by remember { mutableStateOf(0) }
     var startedMs by remember { mutableStateOf(0L) }
     var pickedStudent by remember { mutableStateOf<StudentEntity?>(null) }
+    var mySessions by remember(pickedStudent?.id) { mutableStateOf<List<GameSessionEntity>>(emptyList()) }
+    LaunchedEffect(pickedStudent?.id) {
+        val sid = pickedStudent?.id
+        if (sid != null) {
+            container.db.gameSessionDao().byStudent(sid).collect { mySessions = it }
+        }
+    }
     var lastScore by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().padding(12.dp)) {

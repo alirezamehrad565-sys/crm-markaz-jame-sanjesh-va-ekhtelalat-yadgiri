@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.Clinical
 import ir.sdt144.center.therapist.core.ClinicalRules
+import ir.sdt144.center.therapist.core.Exercises
 import ir.sdt144.center.therapist.core.Jalali
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.collectAsState
