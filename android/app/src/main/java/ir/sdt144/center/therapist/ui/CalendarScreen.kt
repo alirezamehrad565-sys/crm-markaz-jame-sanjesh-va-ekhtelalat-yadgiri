@@ -23,7 +23,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.Exercises
+import ir.sdt144.center.therapist.core.Digits
 import ir.sdt144.center.therapist.core.Jalali
 import ir.sdt144.center.therapist.core.Schedule
 import ir.sdt144.center.therapist.data.AppointmentEntity
@@ -207,8 +210,8 @@ private fun AddAppointmentDialog(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = hour, onValueChange = { hour = it.filter { c -> c.isDigit() }.take(2) }, label = { Text("ساعت") }, modifier = Modifier.size(width = 90.dp, height = 70.dp))
-                    OutlinedTextField(value = minute, onValueChange = { minute = it.filter { c -> c.isDigit() }.take(2) }, label = { Text("دقیقه") }, modifier = Modifier.size(width = 90.dp, height = 70.dp))
+                    OutlinedTextField(value = hour, onValueChange = { hour = Digits.digitsOnly(it).take(2) }, label = { Text("ساعت") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.size(width = 90.dp, height = 70.dp))
+                    OutlinedTextField(value = minute, onValueChange = { minute = Digits.digitsOnly(it).take(2) }, label = { Text("دقیقه") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.size(width = 90.dp, height = 70.dp))
                 }
                 Text(Schedule.SESSION_TYPES[typeIdx].hint, style = MaterialTheme.typography.labelSmall)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

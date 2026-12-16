@@ -16,7 +16,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ir.sdt144.center.therapist.AppContainer
 import ir.sdt144.center.therapist.core.CaseFlow
+import ir.sdt144.center.therapist.core.Digits
 import ir.sdt144.center.therapist.core.Jalali
 import ir.sdt144.center.therapist.core.Schedule
 import ir.sdt144.center.therapist.data.CaseEventEntity
@@ -56,6 +59,11 @@ fun StudentsScreen(container: AppContainer) {
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         Text("مدیریت مراجعین (${Jalali.faDigits(students.size)})", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
+        Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text("تعریف مراجع") }
+        Spacer(Modifier.height(8.dp))
+        if (students.isEmpty()) {
+            Text("هنوز مراجعی ثبت نشده است — با دکمهٔ «تعریف مراجع» اولین پرونده را بسازید. همه‌چیز آفلاین روی همین دستگاه ذخیره می‌شود.", style = MaterialTheme.typography.bodyMedium)
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(students, key = { it.id }) { st ->
                 StudentCard(
@@ -251,13 +259,13 @@ private fun AddStudentDialog(onDismiss: () -> Unit, onSave: (StudentEntity) -> U
             Column {
                 OutlinedTextField(value = fullName, onValueChange = { fullName = it }, label = { Text("نام و نام خانوادگی") })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = jy, onValueChange = { jy = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("سال تولد") })
-                    OutlinedTextField(value = jm, onValueChange = { jm = it.filter { c -> c.isDigit() }.take(2) }, label = { Text("ماه") })
-                    OutlinedTextField(value = jd, onValueChange = { jd = it.filter { c -> c.isDigit() }.take(2) }, label = { Text("روز") })
+                    OutlinedTextField(value = jy, onValueChange = { jy = Digits.digitsOnly(it).take(4) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("سال تولد") })
+                    OutlinedTextField(value = jm, onValueChange = { jm = Digits.digitsOnly(it).take(2) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("ماه") })
+                    OutlinedTextField(value = jd, onValueChange = { jd = Digits.digitsOnly(it).take(2) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text("روز") })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = guardianName, onValueChange = { guardianName = it }, label = { Text("سرپرست") })
-                    OutlinedTextField(value = phone, onValueChange = { phone = it.filter { c -> c.isDigit() }.take(11) }, label = { Text("تلفن") })
+                    OutlinedTextField(value = phone, onValueChange = { phone = Digits.digitsOnly(it).take(11) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), label = { Text("تلفن") })
                 }
                 Text("نیاز ویژه (پیشنهاد پروتکل خودکار):", style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

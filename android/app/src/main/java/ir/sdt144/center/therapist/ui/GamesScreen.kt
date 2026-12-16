@@ -175,6 +175,9 @@ fun GamesScreen(container: AppContainer) {
 
         Spacer(Modifier.height(12.dp))
         Text("آخرین جلسات (${Jalali.faDigits(sessions.size)})", style = MaterialTheme.typography.titleMedium)
+        if (sessions.isEmpty()) {
+            Text("هنوز جلسه‌ای ثبت نشده — اولین بازی را شروع کنید.", style = MaterialTheme.typography.bodySmall)
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(sessions, key = { it.id }) { s ->
                 Card(Modifier.fillMaxWidth()) {
