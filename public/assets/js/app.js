@@ -57,7 +57,7 @@ const NAV = [
   { hash: '#/appointments', label: 'تقویم نوبت‌ها', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['manager', 'secretary'] },
   { hash: '#/appointments', label: 'تقویم من', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['therapist'] },
   { hash: '#/working-day', label: 'روز کاری', icon: 'board', group: 'امروز', roles: ['manager', 'secretary'] },
-  { hash: '#/screening', label: 'سنجش روزانه', icon: 'checklist', group: 'امروز', roles: ['manager', 'secretary'] },
+  { hash: '#/screening', label: 'سنجش روزانه', icon: 'checklist', group: 'امروز', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/reports', label: 'آمار دوره', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['manager', 'secretary'] },
   { hash: '#/reports', label: 'آمار من', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['therapist'] },
   { hash: '#/staff', label: 'کارکنان', icon: 'users', group: 'مرکز', roles: ['manager'] },
@@ -495,7 +495,7 @@ register('#/working-day', {
 });
 register('#/my-attendance', { title: 'روز کاری', render: (c) => { location.hash = '#/working-day'; } });
 register('#/my-reports', { title: 'روز کاری', render: (c) => { location.hash = '#/working-day'; } });
-register('#/screening', { title: 'سنجش روزانه', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/screening.js'), 'renderScreening', '#/screening')) });
+register('#/screening', { title: 'سنجش روزانه', render: roleOnly(['manager', 'secretary', 'therapist'], lazyView(() => import('./views/screening.js'), 'renderScreening', '#/screening')) });
 register('#/attendance', { title: 'روز کاری', render: (c) => { location.hash = '#/working-day'; } });
 const myStatsView = lazyView(() => import('./views/my-stats.js'), 'renderMyStats');
 register('#/reports', {

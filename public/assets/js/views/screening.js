@@ -144,7 +144,7 @@ async function renderDailyTab(box, container, myGen) {
   if (myGen !== tabGen) return;
 
   let entries = [...(result.entries ?? [])];
-  const canEdit = session.user && ['manager', 'secretary'].includes(session.user.role);
+  const canEdit = session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
 
   const composer = { toggles: new Set(), custom: new Set() };
   if (state.editingId) {
@@ -1192,7 +1192,7 @@ export async function renderScreeningDayWidget(box, ymd) {
     return;
   }
 
-  const canWrite = ['manager', 'secretary'].includes(session.user?.role);
+  const canWrite = ['manager', 'secretary', 'therapist'].includes(session.user?.role);
 
   body.replaceChildren(
     el('div', { class: 'sanj-widget__rows' },

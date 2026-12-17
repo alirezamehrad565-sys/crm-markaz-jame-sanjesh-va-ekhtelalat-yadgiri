@@ -76,11 +76,11 @@ describe('ماژول سنجش روزانه', () => {
     expect(res.status).toBe(400);
   });
 
-  it('بدون احراز هویت → ۴۰۱ و درمانگر → ۴۰۳ (RBAC نوشتن)', async () => {
+  it('بدون احراز هویت → ۴۰۱؛ درمانگر → مجاز به ثبت (RBAC موج ۱۴)', async () => {
     const anon = new Api(A);
     expect((await anon.post('/api/screening', { name: 'بی‌نام تست' })).status).toBe(401);
-    const denied = await ali.post('/api/screening', { name: 'دانش‌آموز درمانگر' });
-    expect(denied.status).toBe(403);
+    const allowed = await ali.post('/api/screening', { name: 'دانش‌آموز درمانگر' });
+    expect(allowed.status).toBe(201);
     expect((await ali.get('/api/screening')).status).toBe(200);
   });
 
@@ -123,7 +123,7 @@ describe('ماژول سنجش روزانه', () => {
     expect(e.tags).toEqual(['عدم همکاری', 'زهرا کریمی']);
 
     expect((await mgr.patch(`/api/screening/${id}`, {})).status).toBe(400);
-    expect((await ali.patch(`/api/screening/${id}`, { tags: [] })).status).toBe(403);
+    expect((await ali.patch(`/api/screening/${id}`, { tags: [] })).status).toBe(200);
   });
 
   it('خلاصه برچسب‌ها — ثابت با kind و آزاد با custom', async () => {

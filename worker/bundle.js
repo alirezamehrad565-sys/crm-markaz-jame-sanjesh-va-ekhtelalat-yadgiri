@@ -43608,7 +43608,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.30.9";
+var APP_VERSION = "1.30.10";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -68392,7 +68392,7 @@ function registerScreeningRoutes(app, service) {
     const data = await service.tagsSummary();
     return c.json({ data }, 200);
   });
-  app.post("/api/screening", requireRole("manager", "secretary"), async (c) => {
+  app.post("/api/screening", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = ScreeningCreateSchema.parse(await c.req.json());
     const created = await service.create(
@@ -68408,7 +68408,7 @@ function registerScreeningRoutes(app, service) {
     );
     return c.json({ data: created }, 201);
   });
-  app.patch("/api/screening/:id", requireRole("manager", "secretary"), async (c) => {
+  app.patch("/api/screening/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = ScreeningUpdateSchema.parse(await c.req.json());
     const updated = await service.update(
@@ -68424,7 +68424,7 @@ function registerScreeningRoutes(app, service) {
     );
     return c.json({ data: updated }, 200);
   });
-  app.delete("/api/screening/:id", requireRole("manager", "secretary"), async (c) => {
+  app.delete("/api/screening/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     await service.remove(c.req.param("id"), actor);
     return c.json({ data: { ok: true } }, 200);

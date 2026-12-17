@@ -30,7 +30,7 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
     return c.json({ data }, 200);
   });
 
-  app.post('/api/screening', requireRole('manager', 'secretary'), async (c) => {
+  app.post('/api/screening', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = ScreeningCreateSchema.parse(await c.req.json<unknown>());
     const created = await service.create(
@@ -47,7 +47,7 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
     return c.json({ data: created }, 201);
   });
 
-  app.patch('/api/screening/:id', requireRole('manager', 'secretary'), async (c) => {
+  app.patch('/api/screening/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = ScreeningUpdateSchema.parse(await c.req.json<unknown>());
     const updated = await service.update(
@@ -64,7 +64,7 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
     return c.json({ data: updated }, 200);
   });
 
-  app.delete('/api/screening/:id', requireRole('manager', 'secretary'), async (c) => {
+  app.delete('/api/screening/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     await service.remove(c.req.param('id'), actor);
     return c.json({ data: { ok: true } }, 200);
