@@ -1,4 +1,4 @@
-import { api, qs } from '../api.js';
+import { api, qs, session } from '../api.js';
 import { fa, gridTimes, minuteToLabel, timeToMinute, weeklyHoursLabel, WEEKDAY_NAMES, WEEKDAY_ABBRS } from '../format.js';
 import { el, icon, toast, toastError, emptyState, errorState, confirmModal } from '../ui.js';
 
@@ -320,7 +320,9 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
     return;
   }
 
-  local.staffId = requestedStaff || local.staffId || local.staffList[0]?.id || '';
+  const selfId = session.user?.staffId ?? '';
+  const selfInList = selfId && local.staffList.some((s) => s.id === selfId);
+  local.staffId = requestedStaff || local.staffId || (selfInList ? selfId : local.staffList[0]?.id) || '';
 
   if (!local.staffId) {
     container.replaceChildren(

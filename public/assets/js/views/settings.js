@@ -19,6 +19,9 @@ export async function renderSettings(container, ctx = {}) {
   if (local.tab === 'sanj' && session.user?.role !== 'manager') local.tab = 'center';
   if (local.tab === 'scoring' && session.user?.role !== 'manager') local.tab = 'center';
   if (local.tab === 'knowledge' && !['manager', 'secretary'].includes(session.user?.role)) local.tab = 'center';
+  const isOffice = ['manager', 'secretary'].includes(session.user?.role);
+  const isTherapist = session.user?.role === 'therapist';
+  if (isTherapist && local.tab !== 'staff') local.tab = 'staff';
   const staffParam = params.get('staff') ?? '';
 
   let settings = null;
@@ -31,9 +34,9 @@ export async function renderSettings(container, ctx = {}) {
 
   const isManager = session.user?.role === 'manager';
   const tabDefs = [
-    { key: 'center', label: 'بازه کاری مرکز', icon: 'clock' },
+    ...(isOffice ? [{ key: 'center', label: 'بازه کاری مرکز', icon: 'clock' }] : []),
     { key: 'staff', label: 'بازه کاری کارکنان', icon: 'users' },
-    { key: 'notify', label: 'اعلان‌ها و بات', icon: 'bell' },
+    ...(isOffice ? [{ key: 'notify', label: 'اعلان‌ها و بات', icon: 'bell' }] : []),
     ...(isManager ? [{ key: 'sanj', label: 'شاخص سنجش', icon: 'dashboard' }] : []),
     ...(isManager ? [{ key: 'scoring', label: 'امتیازبندی همکاران', icon: 'trophy' }] : []),
     ...(isManager ? [{ key: 'announce', label: 'اعلان‌های مدیر', icon: 'zap' }] : []),

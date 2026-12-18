@@ -56,7 +56,7 @@ const NAV = [
   { hash: '#/dashboard', label: 'داشبورد', icon: 'dashboard', group: 'امروز' },
   { hash: '#/appointments', label: 'تقویم نوبت‌ها', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['manager', 'secretary'] },
   { hash: '#/appointments', label: 'تقویم من', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['therapist'] },
-  { hash: '#/working-day', label: 'روز کاری', icon: 'board', group: 'امروز', roles: ['manager', 'secretary'] },
+  { hash: '#/working-day', label: 'روز کاری', icon: 'board', group: 'امروز', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/screening', label: 'سنجش روزانه', icon: 'checklist', group: 'امروز', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/reports', label: 'آمار دوره', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['manager', 'secretary'] },
   { hash: '#/reports', label: 'آمار من', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['therapist'] },
@@ -75,7 +75,7 @@ const NAV = [
   { hash: '#/case-event-types', label: 'فرم‌ها و پرسش‌نامه‌ها', icon: 'timeline', group: 'ارزیابی و درمان', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/family-surveys', label: 'نظرسنجی خانواده‌ها', icon: 'heart', group: 'مرکز', roles: ['manager'] },
   { hash: '#/special-needs', label: 'نیازهای ویژه', icon: 'clip', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
-  { hash: '#/settings', label: 'تنظیمات', icon: 'settings', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
+  { hash: '#/settings', label: 'تنظیمات', icon: 'settings', group: 'سند و تنظیمات', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/backup', label: 'پشتیبان‌گیری', icon: 'save', group: 'سند و تنظیمات', roles: ['manager'] },
   { hash: '#/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'سند و تنظیمات' }
 ];
@@ -507,7 +507,7 @@ register('#/reports', {
 });
 const reportsView = lazyView(() => import('./views/reports.js'), 'renderReports', '#/reports');
 register('#/staff', { title: 'کارکنان', render: managerOnly(lazyView(() => import('./views/staff.js'), 'renderStaff', '#/staff')) });
-register('#/settings', { title: 'تنظیمات', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/settings.js'), 'renderSettings', '#/settings'), 'تنظیمات فقط برای دفتر مرکز (مدیر و منشی) فعال است.') });
+register('#/settings', { title: 'تنظیمات', render: roleOnly(['manager', 'secretary', 'therapist'], lazyView(() => import('./views/settings.js'), 'renderSettings', '#/settings'), 'تنظیمات برای درمانگر فقط ساعات کاری را نشان می‌دهد؛ بقیهٔ بخش‌ها برای دفتر مرکز (مدیر و منشی) فعال است.') });
 register('#/backup', { title: 'پشتیبان‌گیری و بازیابی', render: managerOnly(lazyView(() => import('./views/backup.js'), 'renderBackup', '#/backup')) });
 register('#/health-panel', { title: 'پنل سلامت', render: managerOnly(desktopOnly(lazyView(() => import('./views/health-panel.js'), 'renderHealthPanel', '#/health-panel'))) });
 register('#/cloud-setup', { title: 'پیکربندی اتصال ابری', render: managerOnly(desktopOnly(lazyView(() => import('./views/cloud-setup.js'), 'renderCloudSetup', '#/cloud-setup'))) });
