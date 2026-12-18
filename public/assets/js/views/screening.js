@@ -1141,8 +1141,8 @@ export async function renderScreening(container, ctx = {}) {
   const body = el('div', {});
   const tabbar = tabs(
     [
-      { key: 'daily', label: 'ثبت روزانه (منشی و مدیر)', onSelect: (k) => { state.tab = k; draw(k); } },
-      { key: 'manager', label: 'گزارش و KPI (مدیر)', onSelect: (k) => { state.tab = k; draw(k); } }
+      { key: 'daily', label: 'ثبت روزانه', onSelect: (k) => { state.tab = k; draw(k); } },
+      { key: 'manager', label: 'گزارش و KPI', onSelect: (k) => { state.tab = k; draw(k); } }
     ],
     state.tab
   );
