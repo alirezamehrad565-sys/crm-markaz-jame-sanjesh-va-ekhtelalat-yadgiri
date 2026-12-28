@@ -352,12 +352,12 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
         clinicName
       });
 
-      let enqueued = 0;
-      let duplicates = 0;
-      for (const p of plan.plans) {
-        const outcome = await notify.enqueue({
+      // یک درج دسته‌ای به‌جای حلقهٔ N enqueue جدا — enqueueMany چک dedup را با یک SELECT
+      // و درج‌ها را با یک INSERT چندردیفی انجام می‌دهد (حذف N+1 نوشتن).
+      const outcomes = await notify.enqueueMany(
+        plan.plans.map((p) => ({
           channel: p.channel,
-          template: 'appointment_reminder',
+          template: 'appointment_reminder' as const,
           payload: p.payload,
           recipient: p.recipient,
           studentId: p.studentId,
@@ -365,7 +365,11 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
           staffId: p.staffId,
           dedupKey: p.dedupKey,
           sendAt: p.sendAt
-        });
+        }))
+      );
+      let enqueued = 0;
+      let duplicates = 0;
+      for (const outcome of outcomes) {
         if (outcome.duplicate) duplicates += 1;
         else enqueued += 1;
       }

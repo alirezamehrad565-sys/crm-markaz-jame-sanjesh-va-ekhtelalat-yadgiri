@@ -96,6 +96,24 @@ async function liveCount(db: DbClient, table: string): Promise<number | null> {
   }
 }
 
+// شمارش زندهٔ همهٔ جدول‌ها در «یک» کوئری (UNION ALL از زیرکوئری‌های اسکالر) —
+// به‌جای یک COUNT جدا به‌ازای هر جدول (~۱۱۳ کوئری در هر اسنپ‌شات شبانه).
+// نام‌ها از sqlite_master می‌آیند؛ با فیلتر سخت‌گیرانهٔ شناسه امن می‌شوند.
+function safeTableNames(tables: string[]): string[] {
+  return tables.filter((t) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(t));
+}
+
+async function liveCounts(db: DbClient, tables: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const safe = safeTableNames(tables);
+  if (safe.length === 0) return out;
+  const rows = await db.query<{ t: string; n: number }>(
+    safe.map((t) => `SELECT '${t}' AS t, COUNT(*) AS n FROM "${t}"`).join(' UNION ALL ')
+  );
+  for (const r of rows) out.set(r.t, Number(r.n));
+  return out;
+}
+
 function daysBetween(fromYmd: string, toYmd: string): number {
   const from = Date.parse(`${fromYmd}T00:00:00Z`);
   const to = Date.parse(`${toYmd}T00:00:00Z`);
@@ -128,13 +146,21 @@ export function createGrowthService(deps: GrowthDeps): GrowthService {
       const tables = (await listUserTables(db)).filter((t) => t !== GROWTH_TABLE_SELF);
 
       const counts: { table: string; rows: number }[] = [];
-      for (const t of tables) {
-        const n = await liveCount(db, t);
-        if (n === null) {
-          logger.warn('growth.snapshot.count_failed', { table: t });
-          continue;
+      try {
+        // مسیر اصلی: شمارش همهٔ جدول‌ها در یک کوئری
+        const live = await liveCounts(db, tables);
+        for (const [t, n] of live) counts.push({ table: t, rows: n });
+      } catch (err) {
+        // مسیر پشتیبان مقاوم: شمارش جدول‌به‌جدول (رفتار قدیمی) تا خطای گذرا اسنپ‌شات را حذف نکند
+        logger.warn('growth.snapshot.bulk_count_failed', { error: err instanceof Error ? err.message : String(err) });
+        for (const t of tables) {
+          const n = await liveCount(db, t);
+          if (n === null) {
+            logger.warn('growth.snapshot.count_failed', { table: t });
+            continue;
+          }
+          counts.push({ table: t, rows: n });
         }
-        counts.push({ table: t, rows: n });
       }
 
       const UPSERT = `INSERT INTO table_growth_snapshots (snapshot_date, table_name, row_count, captured_at)
@@ -170,47 +196,64 @@ export function createGrowthService(deps: GrowthDeps): GrowthService {
 
       const lastSnapshotIso = await readIsoStamp(db, GROWTH_SNAPSHOT_SEAL_KEY);
 
-      const out: GrowthTableReport[] = [];
-      for (const name of names) {
-        const latest = await db
-          .queryOne<{ row_count: number; snapshot_date: string }>(
-            'SELECT row_count, snapshot_date FROM table_growth_snapshots WHERE table_name = ? ORDER BY snapshot_date DESC LIMIT 1',
-            [name]
-          )
-          .catch(() => null);
-        const ref7 = await db
-          .queryOne<{ row_count: number; snapshot_date: string }>(
-            'SELECT row_count, snapshot_date FROM table_growth_snapshots WHERE table_name = ? AND snapshot_date <= ? ORDER BY snapshot_date DESC LIMIT 1',
-            [name, base7]
-          )
-          .catch(() => null);
-        const ref30 = await db
-          .queryOne<{ row_count: number; snapshot_date: string }>(
-            'SELECT row_count, snapshot_date FROM table_growth_snapshots WHERE table_name = ? AND snapshot_date <= ? ORDER BY snapshot_date DESC LIMIT 1',
-            [name, base30]
-          )
-          .catch(() => null);
+      // سه اسکن مجموعه‌ای (آخرین/۷روز/۳۰روز) به‌جای سه کوئری به‌ازای هر جدول —
+      // پنل رشد پیش‌تر برای ~۱۱۳ جدول ~۴۵۰ کوئری می‌کشید؛ حالا ~۷ کوئری.
+      const snap = GROWTH_TABLE_SELF;
+      const latestRows = await db.query<{ table_name: string; row_count: number; snapshot_date: string }>(
+        `SELECT table_name, row_count, snapshot_date FROM (
+           SELECT table_name, row_count, snapshot_date,
+                  ROW_NUMBER() OVER (PARTITION BY table_name ORDER BY snapshot_date DESC) AS rn
+           FROM ${snap}) WHERE rn = 1`
+      ).catch(() => [] as { table_name: string; row_count: number; snapshot_date: string }[]);
+      const ref7Rows = await db.query<{ table_name: string; row_count: number; snapshot_date: string }>(
+        `SELECT table_name, row_count, snapshot_date FROM (
+           SELECT table_name, row_count, snapshot_date,
+                  ROW_NUMBER() OVER (PARTITION BY table_name ORDER BY snapshot_date DESC) AS rn
+           FROM ${snap} WHERE snapshot_date <= ?) WHERE rn = 1`,
+        [base7]
+      ).catch(() => [] as { table_name: string; row_count: number; snapshot_date: string }[]);
+      const ref30Rows = await db.query<{ table_name: string; row_count: number; snapshot_date: string }>(
+        `SELECT table_name, row_count, snapshot_date FROM (
+           SELECT table_name, row_count, snapshot_date,
+                  ROW_NUMBER() OVER (PARTITION BY table_name ORDER BY snapshot_date DESC) AS rn
+           FROM ${snap} WHERE snapshot_date <= ?) WHERE rn = 1`,
+        [base30]
+      ).catch(() => [] as { table_name: string; row_count: number; snapshot_date: string }[]);
+      const latest = new Map(latestRows.map((r) => [r.table_name, r]));
+      const ref7 = new Map(ref7Rows.map((r) => [r.table_name, r]));
+      const ref30 = new Map(ref30Rows.map((r) => [r.table_name, r]));
+      let live = new Map<string, number>();
+      try {
+        live = await liveCounts(db, liveTables);
+      } catch (err) {
+        logger.warn('growth.report.bulk_live_failed', { error: err instanceof Error ? err.message : String(err) });
+      }
+
+      const out: GrowthTableReport[] = names.map((name) => {
+        const lat = latest.get(name);
+        const r7 = ref7.get(name);
+        const r30 = ref30.get(name);
 
         let delta7: number | null = null;
-        if (latest && ref7) delta7 = Number(latest.row_count) - Number(ref7.row_count);
+        if (lat && r7) delta7 = Number(lat.row_count) - Number(r7.row_count);
         let delta30: number | null = null;
-        if (latest && ref30) delta30 = Number(latest.row_count) - Number(ref30.row_count);
+        if (lat && r30) delta30 = Number(lat.row_count) - Number(r30.row_count);
 
         let avgDaily: number | null = null;
-        if (delta7 !== null) avgDaily = Math.round((delta7 / daysBetween(ref7!.snapshot_date, latest!.snapshot_date)) * 10) / 10;
-        else if (delta30 !== null) avgDaily = Math.round((delta30 / daysBetween(ref30!.snapshot_date, latest!.snapshot_date)) * 10) / 10;
+        if (delta7 !== null) avgDaily = Math.round((delta7 / daysBetween(r7!.snapshot_date, lat!.snapshot_date)) * 10) / 10;
+        else if (delta30 !== null) avgDaily = Math.round((delta30 / daysBetween(r30!.snapshot_date, lat!.snapshot_date)) * 10) / 10;
 
-        out.push({
+        return {
           table_name: name,
           policy: policyOfTable(name),
-          latest_count: latest ? Number(latest.row_count) : null,
-          latest_date: latest ? latest.snapshot_date : null,
+          latest_count: lat ? Number(lat.row_count) : null,
+          latest_date: lat ? lat.snapshot_date : null,
           delta_7d: delta7,
           delta_30d: delta30,
           avg_daily: avgDaily,
-          live_count: await liveCount(db, name)
-        });
-      }
+          live_count: live.get(name) ?? null
+        };
+      });
 
       out.sort((a, b) => {
         const pa = a.policy === POLICY_UNKNOWN ? 0 : 1;

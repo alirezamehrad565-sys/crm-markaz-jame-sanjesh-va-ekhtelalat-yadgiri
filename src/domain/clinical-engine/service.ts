@@ -1507,9 +1507,40 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   }
 
 
+  // کش ۶۰ثانیه‌ای داشبورد اعتبارسنجی به‌ازای هر binding DB:
+  // این بردار ~۶ کوئری سنگین (شامل اسکن ۵۰۰۰ پراپ و همهٔ پرونده‌ها) می‌کشد و پیش‌تر در
+  // هر بار شدن داشبورد مدیر تکرار می‌شد. برای اطمینان از تازگی، هر hit با «یک» کوئری
+  // اثرانگشت ارزان (COUNT/MAX روی جدول‌های درگیر) اعتبارسنجی می‌شود — تغییر هر ردیف
+  // مرتبط اثرانگشت را عوض می‌کند و کش بی‌درنگ بازسازی می‌شود؛ پس هرگز داده کهنه سرو نمی‌شود.
+  const VALIDATION_KPI_TTL_MS = 60_000;
+  const validationKpiCache = new WeakMap<object, { at: number; fp: string; kpis: ValidationKpis }>();
+
+  async function validationFingerprint(): Promise<string> {
+    const row = await db.queryOne<Record<string, string | number>>(
+      `SELECT
+         (SELECT COUNT(*) FROM intervention_paths WHERE deleted_at IS NULL) AS a,
+         (SELECT COALESCE(MAX(updated_at),'')||'#'||COALESCE(MAX(created_at),'') FROM intervention_paths WHERE deleted_at IS NULL) AS b,
+         (SELECT COUNT(*) FROM pathway_sessions WHERE status = 'done') AS c,
+         (SELECT COALESCE(MAX(done_at),'')||'#'||COALESCE(MAX(updated_at),'') FROM pathway_sessions WHERE status = 'done') AS d,
+         (SELECT COUNT(*) FROM pathway_probes) AS e,
+         (SELECT COALESCE(MAX(taken_at),'')||'#'||COALESCE(MAX(updated_at),'') FROM pathway_probes) AS f,
+         (SELECT COUNT(*) FROM case_events WHERE deleted_at IS NULL) AS g,
+         (SELECT COALESCE(MAX(updated_at),'')||'#'||COALESCE(MAX(occurred_at),'') FROM case_events WHERE deleted_at IS NULL) AS h,
+         (SELECT COUNT(*) FROM students) AS i,
+         (SELECT COALESCE(MAX(created_at),'') FROM students) AS j`
+    );
+    return row ? Object.values(row).map(String).join('|') : '';
+  }
+
   async function getValidationKpis(actor: AuthContext): Promise<ValidationKpis> {
     if (actor.role !== 'manager') {
       throw new ForbiddenError('داشبورد اعتبارسنجی فقط برای مدیر قابل مشاهده است');
+    }
+    const nowMs = Date.now();
+    const cached = validationKpiCache.get(db as unknown as object);
+    if (cached && nowMs - cached.at < VALIDATION_KPI_TTL_MS) {
+      const fp = await validationFingerprint();
+      if (fp === cached.fp) return cached.kpis;
     }
     const paths = (await db.query<{
       id: string; student_id: string; engine_hypothesis: string | null; decision: string | null; reassess_at: string | null;
@@ -1561,7 +1592,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
          FROM case_events e JOIN case_event_types t ON t.id = e.event_type_id
         WHERE t.key = 'ce-followup-3m-v1' AND e.deleted_at IS NULL`
     );
-    return { ...kpis, followups: { sent: fuRow?.sent ?? 0, filled: fuRow?.filled ?? 0 } };
+    const result: ValidationKpis = { ...kpis, followups: { sent: fuRow?.sent ?? 0, filled: fuRow?.filled ?? 0 } };
+    validationKpiCache.set(db as unknown as object, { at: nowMs, fp: await validationFingerprint(), kpis: result });
+    return result;
   }
 
   async function createCaseAudit(input: CaseAuditCreateInput, actor: AuthContext): Promise<CaseAuditRecord> {

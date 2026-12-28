@@ -1,4 +1,5 @@
 import type {
+  ConflictWarning,
   DashboardPeriodSummary,
   DashboardScreeningGoal,
   DashboardTodayCards,
@@ -75,6 +76,53 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
     return map;
   }
 
+  // شمارش فعالیت «یک» درمانگر در چند ماه پی‌درپی با یک کوئری به‌ازای هر جدول —
+  // پیش‌تر برای ماه قبل + ۵ ماه تاریخچه، ۶ بار × ۴ کوئری = ۲۴ کوئری می‌کشید؛ حالا ۴ کوئری.
+  // سطل‌ها ماه‌های شمسی‌اند (نه میلادی) — مرز هر سطل با پارامتر جدا ست می‌شود.
+  async function myActivityBuckets(
+    staffId: string,
+    buckets: { from: string; to: string }[]
+  ): Promise<TherapistActivityCounts[]> {
+    if (buckets.length === 0) return [];
+    const ranges = buckets.map((b) => tehranRange(b.from, b.to));
+    const tAppt = "replace(a.start_at, ' ', 'T')";
+    const tTime = "replace(created_at, ' ', 'T')";
+    // جلسات: معنای دقیق countSessionsPerStaff — بدون لغو، با حداقل یک حضور/تأخیر (JOIN + DISTINCT)
+    const countCases = ranges
+      .map((_, i) => `COUNT(DISTINCT CASE WHEN ${tAppt} >= ? AND ${tAppt} < ? THEN a.id END) AS c${i}`)
+      .join(', ');
+    const sumCases = ranges
+      .map((_, i) => `SUM(CASE WHEN ${tTime} >= ? AND ${tTime} < ? THEN 1 ELSE 0 END) AS c${i}`)
+      .join(', ');
+    const rangeParams = ranges.flatMap((r) => [r.start, r.end]);
+    const [sessRow, exRow, evRow, fuRow] = await Promise.all([
+      db.queryOne<Record<string, number>>(
+        `SELECT ${countCases} FROM appointments a
+           JOIN appointment_students s ON s.appointment_id = a.id
+          WHERE a.staff_id = ? AND a.status != 'cancelled' AND s.attendance IN ('present', 'late')`,
+        [...rangeParams, staffId]
+      ),
+      db.queryOne<Record<string, number>>(
+        `SELECT ${sumCases} FROM exercises WHERE deleted_at IS NULL AND created_by = ?`,
+        [...rangeParams, staffId]
+      ),
+      db.queryOne<Record<string, number>>(
+        `SELECT ${sumCases} FROM case_events WHERE created_by = ?`,
+        [...rangeParams, staffId]
+      ),
+      db.queryOne<Record<string, number>>(
+        `SELECT ${sumCases} FROM followups WHERE created_by = ?`,
+        [...rangeParams, staffId]
+      )
+    ]);
+    return ranges.map((_, i) => ({
+      sessions: Number(sessRow?.[`c${i}`] ?? 0),
+      exercises: Number(exRow?.[`c${i}`] ?? 0),
+      events: Number(evRow?.[`c${i}`] ?? 0),
+      followups: Number(fuRow?.[`c${i}`] ?? 0)
+    }));
+  }
+
   async function activityCounts(fromYmd: string, toYmd: string): Promise<Map<string, TherapistActivityCounts>> {
     const range = tehranRange(fromYmd, toYmd);
     const [monthAppointments, exRows, evRows, fuRows] = await Promise.all([
@@ -128,12 +176,14 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
         students.getDirectoryStats()
       ]);
 
-      let activeConflicts = 0;
-      const activeStaffIds = dayAppointments.filter((a) => a.status === 'scheduled').map((a) => a.staffId);
-      const conflictLists = await Promise.all(
-        [...new Set(activeStaffIds)].map((staffId) => conflicts.findConflicts(staffId, range.start, range.end))
-      );
-      activeConflicts = conflictLists.reduce((sum, found) => sum + found.length, 0);
+      // یک SELECT برای همهٔ درمانگرهای فعال به‌جای یک SELECT به‌ازای هر درمانگر (حذف N+1)
+      const conflictStaffIds = [
+        ...new Set(dayAppointments.filter((a) => a.status === 'scheduled').map((a) => a.staffId))
+      ];
+      const conflictMap = conflictStaffIds.length > 0
+        ? await conflicts.findConflictsMany(conflictStaffIds, range.start, range.end)
+        : new Map<string, ConflictWarning[]>();
+      const activeConflicts = [...conflictMap.values()].reduce((sum, found) => sum + found.length, 0);
 
       const attendanceStats = computeAttendanceStats(dayAppointments);
       return {
@@ -278,9 +328,26 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
       const prevStart = jalaliToGregorianYmd(prevJy, prevJm, 1);
       const prevEnd = addDaysYmd(monthStart, -1);
 
-      const [curCounts, prevCounts, staffRows, missing, nextRow, myActivity] = await Promise.all([
+      // سطل‌های ماهانهٔ شش‌گانه (۵ ماه تاریخچه + ماه قبل) — با ترتیب زمانی؛ ماه قبل آخرین سطل است
+      const buckets: { from: string; to: string; y: number; m: number }[] = [];
+      for (let i = 5; i >= 1; i -= 1) {
+        let y = j.jy;
+        let m = j.jm - i;
+        while (m <= 0) { m += 12; y -= 1; }
+        const nextY = m === 12 ? y + 1 : y;
+        const nextM = m === 12 ? 1 : m + 1;
+        buckets.push({
+          from: jalaliToGregorianYmd(y, m, 1),
+          to: addDaysYmd(jalaliToGregorianYmd(nextY, nextM, 1), -1),
+          y,
+          m
+        });
+      }
+      buckets.push({ from: prevStart, to: prevEnd, y: prevJy, m: prevJm });
+
+      const [curCounts, historyCounts, staffRows, missing, nextRow, myActivity] = await Promise.all([
         activityCounts(monthStart, todayYmd),
-        activityCounts(prevStart, prevEnd),
+        myActivityBuckets(actorStaffId, buckets),
         listStaff(db, true),
         countMissingNotes(db, actorStaffId, monthStart, todayYmd),
         db.queryOne<{ id: string; start_at: string; end_at: string; names: string | null }>(
@@ -299,7 +366,7 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
       ]);
 
       const cur = curCounts.get(actorStaffId) ?? { sessions: 0, exercises: 0, events: 0, followups: 0 };
-      const prev = prevCounts.get(actorStaffId) ?? { sessions: 0, exercises: 0, events: 0, followups: 0 };
+      const prev = historyCounts[historyCounts.length - 1] ?? { sessions: 0, exercises: 0, events: 0, followups: 0 };
 
       const therapists = staffRows.filter((r) => r.role === 'therapist');
       const entries = computeScoreboard(
@@ -309,23 +376,11 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
       const mine = entries.find((e) => e.staffId === actorStaffId);
 
       const EMPTY = { sessions: 0, exercises: 0, events: 0, followups: 0 };
-      const historyTasks = [];
-      for (let i = 5; i >= 1; i -= 1) {
-        let y = j.jy;
-        let m = j.jm - i;
-        while (m <= 0) { m += 12; y -= 1; }
-        const nextY = m === 12 ? y + 1 : y;
-        const nextM = m === 12 ? 1 : m + 1;
-        const start = jalaliToGregorianYmd(y, m, 1);
-        const end = addDaysYmd(jalaliToGregorianYmd(nextY, nextM, 1), -1);
-        historyTasks.push(
-          activityCounts(start, end).then((counts) => ({
-            label: `${JALALI_MONTHS_FA[m - 1]} ${y}`,
-            score: scoreOf(counts.get(actorStaffId) ?? EMPTY)
-          }))
-        );
-      }
-      const prevHistory = await Promise.all(historyTasks);
+      // پنج ماه اولِ سطل‌ها = تاریخچه — از همان نتیجهٔ دسته‌ای، بدون ۲۰ کوئری اضافه
+      const prevHistory = buckets.slice(0, 5).map((b, i) => ({
+        label: `${JALALI_MONTHS_FA[b.m - 1]} ${b.y}`,
+        score: scoreOf(historyCounts[i] ?? EMPTY)
+      }));
 
       return {
         staffId: actorStaffId,

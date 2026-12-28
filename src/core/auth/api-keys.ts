@@ -48,7 +48,16 @@ export function findApiKeyByHash(db: D1Database, keyHash: string): Promise<ApiKe
     .first<ApiKeyLookupRow>();
 }
 
+// به‌روزرسانی last_used_at حداکثر یک‌بار در دقیقه برای هر کلید (کش isolate):
+// مصرف API پیوسته نباید سهمیهٔ نوشتن D1 را با یک UPDATE بی‌اثر در هر درخواست هدر دهد.
+const KEY_TOUCH_TTL_MS = 60_000;
+const keyTouchAt = new Map<string, number>();
+
 export async function touchApiKeyLastUsed(db: D1Database, id: string): Promise<void> {
+  const now = Date.now();
+  const at = keyTouchAt.get(id);
+  if (at !== undefined && now - at < KEY_TOUCH_TTL_MS) return;
+  keyTouchAt.set(id, now);
   try {
     await db
       .prepare(`UPDATE api_keys SET last_used_at = datetime('now') WHERE id = ?`)

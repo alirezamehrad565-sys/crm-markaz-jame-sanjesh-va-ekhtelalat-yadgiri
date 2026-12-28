@@ -53,7 +53,6 @@ export async function renderDashboard(container) {
   const announcements = kpis?.announcements ?? null;
   const waitlist = kpis?.waitlist ?? null;
   const followups = kpis?.followups ?? null;
-  const validation = kpis?.validation ?? null;
 
   if ((!isTherapist && !todayData) || (isTherapist && !myStats)) {
     container.replaceChildren(errorState(new Error('بارگذاری داشبورد ناموفق بود'), () => renderDashboard(container)));
@@ -65,10 +64,29 @@ export async function renderDashboard(container) {
   if (isTherapist) {
     parts.push(...therapistDashboard(container, { myStats, scoring, knowledge, announcements }));
   } else {
-    parts.push(...(await officeDashboard(container, { todayData, summaryData, goalData, scoring, knowledge, announcements, waitlist, followups, today, validation })));
+    parts.push(...(await officeDashboard(container, { todayData, summaryData, goalData, scoring, knowledge, announcements, waitlist, followups, today })));
   }
 
   container.replaceChildren(...parts.filter(Boolean));
+
+  // داشبورد اعتبارسنجی: فقط مدیر، بعد از نقاشی، مستقل از بردار KPI — endpoint موجود
+  if (role === 'manager') {
+    const zone = container.querySelector('[data-validation-zone]');
+    if (zone) loadValidationZone(zone);
+  }
+}
+
+async function loadValidationZone(zoneEl) {
+  try {
+    const [kRes, aRes] = await Promise.all([
+      api.get('/api/validation-kpis'),
+      api.get('/api/case-audits')
+    ]);
+    if (!zoneEl.isConnected || !kRes?.data) return;
+    zoneEl.replaceWith(validationCard(kRes.data, aRes.data ?? []));
+  } catch {
+    zoneEl.remove();
+  }
 }
 
 function therapistDashboard(container, { myStats, scoring, knowledge, announcements }) {
@@ -981,7 +999,7 @@ function scoreTiles(myStats) {
   );
 }
 
-async function officeDashboard(container, { todayData, summaryData, goalData, scoring, knowledge, announcements, waitlist, followups, today, validation }) {
+async function officeDashboard(container, { todayData, summaryData, goalData, scoring, knowledge, announcements, waitlist, followups, today }) {
   const parts = [];
 
   parts.push(
@@ -1054,7 +1072,11 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   const agingCard = waitlistAgingCard(waitlist);
   if (agingCard) parts.push(agingCard);
 
-  if (validation) parts.push(validationCard(validation.kpis, validation.audits));
+  // جای کارت اعتبارسنجی حفظ می‌شود؛ محتوایش تنبل و بعد از نقاشی از /api/validation-kpis پر می‌شود
+  // (پیش‌تر همین کارت با ~۶ کوئری سنگین در هر بار شدن بردار KPI حساب می‌شد)
+  if (session.user?.role === 'manager') {
+    parts.push(el('div', { class: 'dz-reserve', dataset: { validationZone: '1' } }));
+  }
 
   if (summaryData) {
     const weekHasAny = summaryData.byDay.some((d) => d.total > 0);

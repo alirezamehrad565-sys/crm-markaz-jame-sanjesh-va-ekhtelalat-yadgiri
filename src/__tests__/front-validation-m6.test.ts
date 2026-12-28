@@ -50,9 +50,15 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
     expect(routes).toContain("app.post('/api/case-audits', requireRole('manager', 'secretary')");
     const routing = read('src/application/dashboard/kpi-source.ts');
     expect(routing).toContain("const isTherapist = role === 'therapist'");
-    expect(routing).toContain('isManager\n          ? part(\n              Promise.all([\n                part(deps.clinicalEngine.getValidationKpis(actor))');
+    // موج بهینه‌سازی منابع: بردار اعتبارسنجی سنگین (~۶ کوئری + اسکن ۵۰۰۰ پراپ) از بردار KPI
+    // جدا شد — کلاینت پس از نقاشی داشبورد آن را تنبل از endpointهای مستقل می‌گیرد
+    // (همان کارت، همان داده؛ فقط بدون توقف بار شدن داشبورد و بدون کوئری اضافه برای منشی/درمانگر)
+    expect(routing).not.toContain('deps.clinicalEngine.getValidationKpis');
     expect(routing).toContain('isTherapist ? Promise.resolve(null) : part(dashboard.getTodayCards(date))');
     const dash = read('public/assets/js/views/dashboard.js');
+    expect(dash).toContain('loadValidationZone');
+    expect(dash).toContain("api.get('/api/validation-kpis')");
+    expect(dash).toContain("api.get('/api/case-audits')");
     expect(dash).toContain('نمای فقط‌خواندنی — حسابرسی موردیِ پرونده‌های شما');
     expect(dash).toContain('const isTherapistView = !kpis');
   });

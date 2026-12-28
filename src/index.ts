@@ -200,15 +200,11 @@ async function runBackupAutoSendCycle(env: Env): Promise<void> {
     ...(await buildRuntimeEnv(env, db))
   });
 
-  const archive = await services.backup.archiveLatest({ staffId: 'system' }).catch((err: unknown) => {
-    logger.error('backup.archive.failed', { error: err instanceof Error ? err.message : String(err) });
+  const nightly = await services.backup.runNightlyCycle({ staffId: 'system' }).catch((err: unknown) => {
+    logger.error('backup.nightly.failed', { error: err instanceof Error ? err.message : String(err) });
     return null;
   });
-  const outcome = await services.backup.runScheduledAutoSend().catch((err: unknown) => {
-    logger.error('backup.auto.failed', { error: err instanceof Error ? err.message : String(err) });
-    return null;
-  });
-  logger.info('backup.auto.cycle.done', { archive, outcome });
+  logger.info('backup.auto.cycle.done', { nightly });
 }
 
 async function runCpSyncCycle(env: Env): Promise<void> {

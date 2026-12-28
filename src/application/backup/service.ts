@@ -128,7 +128,7 @@ export interface ScheduledAutoSendOutcome {
 export interface ArchiveOutcome {
   archived: boolean;
   bytes: number;
-  reason?: 'too_large' | 'schema_incompatible' | 'error' | 'invalid_envelope';
+  reason?: 'too_large' | 'schema_incompatible' | 'error' | 'invalid_envelope' | 'auto_disabled';
 }
 
 export interface ArchivedBackup {
@@ -191,7 +191,9 @@ export interface BackupService {
   saveDelivery(actor: { staffId: string }, input: unknown): Promise<DeliveryConfig>;
   sendBackup(actor: { staffId: string }, input: unknown): Promise<SendReport>;
   runScheduledAutoSend(): Promise<ScheduledAutoSendOutcome>;
+  runNightlyCycle(actor: { staffId: string }): Promise<{ archive: ArchiveOutcome; auto: ScheduledAutoSendOutcome }>;
   archiveLatest(actor: { staffId: string }): Promise<ArchiveOutcome>;
+  archiveFromBytes(bytes: Uint8Array, actor: { staffId: string }): Promise<ArchiveOutcome>;
   getArchivedBackup(): Promise<ArchivedBackup | null>;
 }
 
@@ -318,13 +320,16 @@ export function createBackupService(deps: {
 
   async function sendToDestinations(
     chosen: BackupDestination[],
-    includeFiles: boolean
+    includeFiles: boolean,
+    preset?: { bytes: Uint8Array; filename: string }
   ): Promise<SendReport> {
     const senderFn = resolveSender();
     if (!senderFn) {
       throw new ValidationError('توکن ربات بله تنظیم نشده است — بدون آن ارسال پشتیبان به آیدی ممکن نیست');
     }
-    const { bytes, filename } = await collectExport(includeFiles);
+    // preset: باندلِ از پیش ساخته‌شدهٔ همان چرخهٔ شبانه — از خواندن کامل دومِ DB جلوگیری می‌کند
+    // (فقط وقتی include_files خاموش است — با فایل پیوستی، باندل متفاوت و بزرگ‌تر است)
+    const { bytes, filename } = preset ?? await collectExport(includeFiles);
     const caption = buildCaption();
     const results: SendDestinationResult[] = [];
     for (const d of chosen) {
@@ -825,9 +830,9 @@ export function createBackupService(deps: {
     },
 
 
-    async archiveLatest(actor): Promise<ArchiveOutcome> {
+    // هستهٔ آرشیو از روی باندلِ آماده — هم archiveLatest و هم چرخهٔ شبانه از همین استفاده می‌کنند
+    async archiveFromBytes(bytes: Uint8Array, actor: { staffId: string }): Promise<ArchiveOutcome> {
       try {
-        const { bytes } = await collectExport(false);
         if (bytes.byteLength > BACKUP_MAX_SEND_BYTES) {
           logger.warn('backup.archive.too_large', { bytes: bytes.byteLength });
           return { archived: false, bytes: bytes.byteLength, reason: 'too_large' };
@@ -873,6 +878,64 @@ export function createBackupService(deps: {
         logger.warn('backup.archive.failed', { error: err instanceof Error ? err.message : String(err) });
         return { archived: false, bytes: 0, reason: 'error' };
       }
+    },
+
+    async archiveLatest(actor): Promise<ArchiveOutcome> {
+      try {
+        const { bytes } = await collectExport(false);
+        return await service.archiveFromBytes(bytes, actor);
+      } catch (err) {
+        logger.warn('backup.archive.failed', { error: err instanceof Error ? err.message : String(err) });
+        return { archived: false, bytes: 0, reason: 'error' };
+      }
+    },
+
+    // چرخهٔ شبانهٔ یکپارچه (منطق ۹۷): اول فقط یک read سبک از تنظیمات؛ اگر auto-send خاموش است
+    // نه export کامل DB و نه نوشتن آرشیو (پیش‌تر هر دو بی‌قیدوشرط انجام می‌شد).
+    // وقتی فعال است: یک export کامل → همان باندل هم آرشیو می‌شود هم ارسال (خواندن دوم حذف).
+    async runNightlyCycle(actor): Promise<{ archive: ArchiveOutcome; auto: ScheduledAutoSendOutcome }> {
+      const auto = await readSetting<Partial<AutoSendConfig>>(SETTING_KEYS.BACKUP_AUTO_SEND, {});
+      if (auto.enabled !== true) {
+        logger.info('backup.nightly.skipped', { reason: 'disabled' });
+        return {
+          archive: { archived: false, bytes: 0, reason: 'auto_disabled' },
+          auto: { skipped: true, reason: 'disabled' }
+        };
+      }
+      const { bytes, filename } = await collectExport(false);
+      const archive = await service.archiveFromBytes(bytes, actor);
+      const destinations = await readSetting<BackupDestination[]>(SETTING_KEYS.BACKUP_DESTINATIONS, []);
+      const chosen = destinations.filter(
+        (d) => (auto.destination_ids ?? []).includes(d.id) && d.active
+      );
+      if (chosen.length === 0) {
+        return { archive, auto: { skipped: true, reason: 'no_destination' } };
+      }
+      const includeFiles = auto.include_files === true;
+      const report = await sendToDestinations(
+        chosen,
+        includeFiles,
+        // باندل بدون فایل پیوستی همان آرشیو است — از نو ساخته نمی‌شود؛
+        // با include_files باندل متفاوت و بزرگ‌تر است و باید تازه ساخته شود.
+        includeFiles ? undefined : { bytes, filename }
+      ).catch((err: unknown) => {
+        logger.error('backup.auto.failed', { error: err instanceof Error ? err.message : String(err) });
+        return { ok: false, filename, size_bytes: bytes.byteLength, include_files: includeFiles, sent: 0, failed: chosen.length, results: [] as SendDestinationResult[] };
+      });
+      await auditSafe(
+        {
+          actorId: 'system',
+          action: 'backup.auto_send',
+          resourceId: report.filename,
+          changes: {
+            sent: { from: null, to: report.sent },
+            failed: { from: null, to: report.failed }
+          }
+        },
+        'backup.auto.audit_failed'
+      );
+      logger.info('backup.auto.done', { sent: report.sent, failed: report.failed });
+      return { archive, auto: { skipped: false, report } };
     },
 
     async getArchivedBackup(): Promise<ArchivedBackup | null> {
