@@ -2,7 +2,7 @@ import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { AuthContext, BotLinkRecord, ClassBotLinkRecord, DispatchSummary, NotificationPrefs, NotificationRecord, NotificationStatus, ReminderEnqueueSummary, StaffBotLinkRecord, Appointment, Todo } from '@core/shared';
-import { REMINDER_HORIZON_HOURS, addMinutes } from '@core/shared';
+import { REMINDER_HORIZON_HOURS, addMinutes, addDaysYmd, tehranRange, tehranTodayYmd } from '@core/shared';
 import { listStaff } from '@core/auth';
 import { timingSafeEqualStr } from '@core/security/timing';
 import type { AppointmentService } from '@domain/appointment-core';
@@ -100,6 +100,8 @@ export interface NotifyAppService {
   stats(): Promise<Record<NotificationStatus, number>>;
   dispatchPending(limit?: number): Promise<DispatchSummary>;
   enqueueUpcomingReminders(now?: Date, horizonHours?: number): Promise<ReminderEnqueueSummary>;
+  /** گارد سبک چرخهٔ ۱۵دقیقه‌ای: با یک خواندن تصمیم می‌گیرد چرخهٔ کامل اجرا شود یا رد */
+  hasPendingWork(nowDate?: Date, horizonHours?: number): Promise<boolean>;
   getPrefs(studentId: string): Promise<NotificationPrefs | null>;
   upsertPrefs(studentId: string, input: UpsertPrefsInput, actor: AuthContext): Promise<NotificationPrefs>;
   createLink(studentId: string, actor: AuthContext): Promise<BotLinkRecord>;
@@ -313,6 +315,16 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
 
     async dispatchPending(limit = 50): Promise<DispatchSummary> {
       return notify.dispatchPending(limit);
+    },
+
+    async hasPendingWork(nowDate = now(), horizonHours = REMINDER_HORIZON_HOURS): Promise<boolean> {
+      const nowIso = nowDate.toISOString();
+      const horizonTo = addMinutes(nowIso, horizonHours * 60);
+      // پنجرهٔ نادج حضور: همان هفتهٔ اخیر تهران که enqueuePendingAttendanceNudges می‌گردد
+      const today = tehranTodayYmd(nowDate);
+      const weekAgo = addDaysYmd(today, -7);
+      const nudge = tehranRange(weekAgo, today);
+      return notify.hasPendingWork({ nowIso, horizonTo, nudgeFrom: nudge.start, nudgeTo: nudge.end });
     },
 
     async enqueueUpcomingReminders(nowDate = now(), horizonHours = REMINDER_HORIZON_HOURS): Promise<ReminderEnqueueSummary> {

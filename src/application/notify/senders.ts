@@ -2,7 +2,7 @@ import { ConflictError, NotFoundError } from '@core/errors';
 import type { AuthContext, Appointment, Todo } from '@core/shared';
 import { assertStudentScope } from '@core/shared/student-scope';
 import { addDaysYmd, faDigits, jalaliFullLabel, tehranRange, tehranTimeLabel, tehranTodayYmd, tehranYmdOf } from '@core/shared';
-import { renderTemplate, rowToPrefs, selectPrefsMany, selectStaffChats, selectClassChats } from '@core/notify';
+import { renderTemplate, rowToPrefs, selectPrefsMany, selectStaffChats, selectStaffChatsMany, selectClassChats } from '@core/notify';
 import type { PrefsRow, SendResult } from '@core/notify';
 import { planLifecycleNotifications } from './lifecycle';
 import type { LifecycleEvent } from './lifecycle';
@@ -480,28 +480,49 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
       if (rows.length === 0) return 0;
 
       const channel: 'bale' | 'internal' = notify.getChannel('bale') ? 'bale' : 'internal';
-      const staffNames = await staffNamesMap();
-      let enqueued = 0;
+      // یک کوئری برای چت‌های همهٔ کارمندانی که نادج دارند (چانک‌شده) به‌جای یک کوئری در هر کارمند؛
+      // نام کلینیک هم یک بار بیرون حلقه خوانده می‌شود نه به‌ازای هر چت.
+      const [chatRows, clinicName, staffNames] = await Promise.all([
+        (async () => {
+          const out: { staff_id: string; chat_id: string | null }[] = [];
+          for (const stmt of selectStaffChatsMany(rows.map((r) => r.staff_id))) {
+            out.push(...await db.query<{ staff_id: string; chat_id: string | null }>(...spreadStmt(stmt)));
+          }
+          return out;
+        })(),
+        deps.settings.getClinicName(),
+        staffNamesMap()
+      ]);
+      const chatsByStaff = new Map<string, string[]>();
+      for (const row of chatRows) {
+        if (!row.chat_id) continue;
+        const list = chatsByStaff.get(row.staff_id) ?? [];
+        list.push(row.chat_id);
+        chatsByStaff.set(row.staff_id, list);
+      }
 
-      for (const row of rows) {
-        const chatRows = await db.query<{ chat_id: string }>(
-          ...spreadStmt(selectStaffChats(row.staff_id))
-        );
-        for (const chatRow of chatRows) {
-          const outcome = await notify.enqueue({
+      const inputs = [];
+      for (const item of rows) {
+        for (const chatId of chatsByStaff.get(item.staff_id) ?? []) {
+          inputs.push({
             channel,
-            template: 'staff_attendance_nudge',
-            recipient: chatRow.chat_id,
-            staffId: row.staff_id,
+            template: 'staff_attendance_nudge' as const,
+            recipient: chatId,
+            staffId: item.staff_id,
             payload: {
-              staffName: staffNames.get(row.staff_id) ?? '',
-              extra: `${faDigits(String(row.n))} نوبت از جلسات هفته اخیر شما بدون ثبت حضور دانش‌آموز است.`,
-              clinicName: await deps.settings.getClinicName()
+              staffName: staffNames.get(item.staff_id) ?? '',
+              extra: `${faDigits(String(item.n))} نوبت از جلسات هفته اخیر شما بدون ثبت حضور دانش‌آموز است.`,
+              clinicName
             },
-            dedupKey: `att-nudge:${today}:${row.staff_id}:${chatRow.chat_id}`
+            dedupKey: `att-nudge:${today}:${item.staff_id}:${chatId}`
           });
-          if (!outcome.duplicate) enqueued++;
         }
+      }
+      // یک درج دسته‌ای به‌جای حلقهٔ enqueue به‌ازای هر چت — dedup با SELECT چانک‌شده انجام می‌شود.
+      const outcomes = await notify.enqueueMany(inputs);
+      let enqueued = 0;
+      for (const outcome of outcomes) {
+        if (!outcome.duplicate) enqueued++;
       }
       if (enqueued > 0) await notify.dispatchPending(50);
       log.info('attendance.nudge.enqueued', { staff: rows.length, enqueued });

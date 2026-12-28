@@ -120,7 +120,18 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
   const { db, audit, logger } = deps;
   const log = logger.child('settings');
 
+  // کش isolate برای readAll: جدول settings کوچک است ولی به‌ندرت تغییر می‌کند (فقط اقدام مدیر)؛
+  // خواننده‌های پرتکرار مثل getNotifyFlags در هر ساخت/جابه‌جایی/لغو نوبت و در هر چرخهٔ ۱۵دقیقه‌ای
+  // کل جدول را می‌خواندند. با TTL ۶۰ثانیه همان ایزوله یک خواندن به‌جای N خواندن دارد.
+  // باطل‌سازی دقیق در همان ایزوله با upsertSetting انجام می‌شود (تنها مسیر نوشتن کلیدهای
+  // خوانندهٔ readAll)؛ ایزوله‌های دیگر با TTL هم‌روز می‌شوند. توکن بات مسیر مستقل بدون کش دارد و
+  // writeSetting سرویس پشتیبان‌گیری فقط کلیدهای BACKUP_* می‌نویسد که هیچ خوانندهٔ این کش نیستند.
+  const SETTINGS_CACHE_TTL_MS = 60_000;
+  let readAllCache: { map: Map<string, unknown>; at: number } | null = null;
+
   async function readAll(): Promise<Map<string, unknown>> {
+    const cached = readAllCache;
+    if (cached && Date.now() - cached.at < SETTINGS_CACHE_TTL_MS) return cached.map;
     const rows = await db.query<SettingRow>(`SELECT key, value FROM settings`, []);
     const map = new Map<string, unknown>();
     for (const row of rows) {
@@ -130,6 +141,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
         log.warn('settings.corrupt', { key: row.key });
       }
     }
+    readAllCache = { map, at: Date.now() };
     return map;
   }
 
@@ -143,6 +155,8 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
          updated_at = excluded.updated_at`,
       [key, JSON.stringify(value), actor.staffId]
     );
+    // نوشتن در همان ایزوله کش را دقیق باطل می‌کند؛ ایزوله‌های دیگر با TTL ۶۰ثانیه هم‌روز می‌شوند.
+    readAllCache = null;
   }
 
   return {
@@ -292,6 +306,8 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
           changes: { ranges: { from: 'previous', to: `${items.length} ranges` } }
         });
       });
+      // نوشتن تراکنشی هم کش را باطل می‌کند (getCenterHours در apply-to-all بلافاصله بعدش می‌خواند)
+      readAllCache = null;
 
       log.info('center_hours.replaced', { count: items.length });
       return items;
@@ -400,6 +416,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
       const before = await this.getBaleBotToken();
       if (token === null) {
         await db.execute(`DELETE FROM settings WHERE key = ?`, [SETTING_KEYS.BALE_BOT_TOKEN]);
+        readAllCache = null; // بهداشت کش: هر مسیر مستقیم نوشتن/حذف در جدول settings کش را می‌شکند
       } else {
         await upsertSetting(SETTING_KEYS.BALE_BOT_TOKEN, token.trim(), actor);
       }
@@ -435,9 +452,20 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
     },
 
     async getExerciseBankEnabled(): Promise<boolean> {
-      const stored = await readAll();
-      const v = stored.get(SETTING_KEYS.EXERCISE_BANK_ENABLED);
-      return typeof v === 'boolean' ? v : DEFAULT_SETTINGS[SETTING_KEYS.EXERCISE_BANK_ENABLED];
+      // عمداً از کش readAll نمی‌خواند: این پرچم مسیر نوشتنی در سرویس ندارد و امروز با SQL مستقیم
+      // عملیاتی می‌شود (و آزمون‌های e2e همین را گواه می‌گیرند) — خوانش زندهٔ تک‌کلیدی تا تغییر
+      // مستقیم دیتابیس بلافاصله دیده شود؛ فقط روی پیام‌های بات صدا زده می‌شود، نه هر درخواست.
+      const row = await db.queryOne<SettingRow>(
+        `SELECT value FROM settings WHERE key = ?`,
+        [SETTING_KEYS.EXERCISE_BANK_ENABLED]
+      );
+      if (!row) return DEFAULT_SETTINGS[SETTING_KEYS.EXERCISE_BANK_ENABLED];
+      try {
+        const parsed = JSON.parse(row.value) as unknown;
+        return typeof parsed === 'boolean' ? parsed : DEFAULT_SETTINGS[SETTING_KEYS.EXERCISE_BANK_ENABLED];
+      } catch {
+        return DEFAULT_SETTINGS[SETTING_KEYS.EXERCISE_BANK_ENABLED];
+      }
     },
 
     async getScreeningTargets(): Promise<ScreeningTargetConfig[]> {

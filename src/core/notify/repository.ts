@@ -7,6 +7,7 @@ import type {
   NotificationTemplateId,
   TemplateVars
 } from '@core/shared';
+import { IN_PARAM_CHUNK, inParamChunks, inPlaceholders } from '../db/in-chunks';
 
 export interface NotificationRow {
   id: string;
@@ -151,6 +152,44 @@ export function selectPendingNotifications(limit: number, maxAttempts: number, n
            ORDER BY created_at
            LIMIT ?`,
     params: [maxAttempts, nowIso, limit]
+  };
+}
+
+// گارد سبک چرخهٔ ۱۵دقیقه‌ای: یک کوئری با ۴ زیرکوئری اسکالر به‌جای اجرای کامل چرخه (۸+ خواندن).
+// «unplanned»: نوبت scheduled در افق یادآور که هنوز ردیف یادآورش (dedup_key = reminder:نوبت:دانش‌آموز)
+// ساخته نشده — شرط همان فیلتر appointments.list (start_at بین از/تا) + status/attendance در سطح planner.
+// «dispatchable»: ردیف pending که الان قابل ارسال است (شرط selectPendingNotifications بدون LIMIT).
+// «retryable»: ردیف failed موجود (شرط retryFailedNotifications).
+// «nudges»: نوبت پایان‌رفتهٔ هفتهٔ اخیر با حضور ثبت‌نشده (شرط enqueuePendingAttendanceNudges).
+// سیاست: اگر یکی روشن شد چرخهٔ کامل اجرا می‌شود (پلنر با dedup خودش ایمن است)؛ هیچ‌کدام نبود،
+// چرخه با یک خواندن رد می‌شود — بیشتر اسلات‌های شبانه/بی‌کاری.
+export function selectNotifyWorkGuard(input: { nowIso: string; horizonTo: string; maxAttempts: number; nudgeFrom: string; nudgeTo: string }): { sql: string; params: unknown[] } {
+  return {
+    sql: `SELECT
+            (SELECT EXISTS(
+               SELECT 1
+                 FROM appointments a
+                 JOIN appointment_students s ON s.appointment_id = a.id
+                WHERE a.status = 'scheduled'
+                  AND a.start_at >= ? AND a.start_at <= ?
+                  AND s.attendance != 'cancelled'
+                  AND NOT EXISTS(SELECT 1 FROM notifications n
+                                  WHERE n.dedup_key = 'reminder:' || a.id || ':' || s.student_id)
+             )) AS unplanned,
+            (SELECT EXISTS(
+               SELECT 1 FROM notifications
+                WHERE status = 'pending' AND attempts < ?
+                  AND (send_at IS NULL OR send_at <= ?)
+             )) AS dispatchable,
+            (SELECT EXISTS(SELECT 1 FROM notifications WHERE status = 'failed')) AS retryable,
+            (SELECT EXISTS(
+               SELECT 1
+                 FROM appointments a
+                 JOIN appointment_students s ON s.appointment_id = a.id
+                WHERE a.status = 'scheduled' AND s.attendance = 'pending'
+                  AND a.end_at <= ? AND a.start_at >= ?
+             )) AS nudges`,
+    params: [input.nowIso, input.horizonTo, input.maxAttempts, input.nowIso, input.nudgeTo, input.nudgeFrom]
   };
 }
 
@@ -444,6 +483,19 @@ export function selectStaffChats(staffId: string): { sql: string; params: unknow
            WHERE staff_id = ? AND status = 'linked' AND chat_id IS NOT NULL`,
     params: [staffId]
   };
+}
+
+// نسخهٔ دسته‌ای selectStaffChats برای چند کارمند در یک کوئری (چانک‌شده با قرارداد in-chunks) —
+// به‌جای یک کوئری به‌ازای هر کارمند در مسیرهایی مثل نادج حضور.
+export function selectStaffChatsMany(staffIds: string[]): { sql: string; params: unknown[] }[] {
+  const unique = [...new Set(staffIds)];
+  if (unique.length === 0) return [];
+  return inParamChunks(unique, IN_PARAM_CHUNK).map((chunk) => ({
+    sql: `SELECT DISTINCT staff_id, chat_id FROM staff_bot_links
+           WHERE staff_id IN (${inPlaceholders(chunk.length)})
+             AND status = 'linked' AND chat_id IS NOT NULL`,
+    params: chunk
+  }));
 }
 
 export interface ClassBotLinkRow {

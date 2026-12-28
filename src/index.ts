@@ -87,6 +87,17 @@ async function runNotificationCycle(env: Env): Promise<void> {
     ...(await buildRuntimeEnv(env, db))
   });
 
+  // گارد سبک: با یک خواندن تصمیم می‌گیریم چرخهٔ کامل اجرا شود یا رد — بیشتر اسلات‌های
+  // شبانه/بی‌کاری کاری برای انجام ندارند و به‌جای ۸+ خواندن فقط همین یک خواندن هزینه دارد.
+  // خطای گارد = fail-open به چرخهٔ کامل (رفتار پیشین).
+  const hasWork = await services.notify
+    .hasPendingWork(new Date(), REMINDER_HORIZON_HOURS)
+    .catch(() => true);
+  if (!hasWork) {
+    logger.info('cycle.skip', { reason: 'no_pending_work' });
+    return;
+  }
+
   const summary = await services.notify
     .enqueueUpcomingReminders(new Date(), REMINDER_HORIZON_HOURS)
     .catch((err: unknown) => {

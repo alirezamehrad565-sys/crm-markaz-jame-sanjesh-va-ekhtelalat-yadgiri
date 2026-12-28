@@ -41,11 +41,33 @@ export interface ApiKeyLookupRow {
   created_by: string;
 }
 
-export function findApiKeyByHash(db: D1Database, keyHash: string): Promise<ApiKeyLookupRow | null> {
+export function findApiKeyByHashUncached(db: D1Database, keyHash: string): Promise<ApiKeyLookupRow | null> {
   return db
     .prepare(`SELECT id, name, prefix, role, active, created_by FROM api_keys WHERE key_hash = ? LIMIT 1`)
     .bind(keyHash)
     .first<ApiKeyLookupRow>();
+}
+
+// کش isolate برای lookup کلید API در authMiddleware: هر درخواستِ کلیددار یک خواندن به‌ازای کلید می‌کند؛
+// ردیف کلید فقط با اقدام مدیر تغییر می‌کند (ایجاد/باطل‌سازی) — TTL ۶۰ثانیه یعنی باطل‌سازی کلید
+// حداکثر یک دقیقه دیرتر در همان ایزوله اعمال می‌شود؛ در ایزوله‌های دیگر تا یک دقیقه. پذیرفته‌شده.
+// کش WeakMap-بر-Binding است (نه Map سراسری) تا چند binding/تست با هم قاطی نشوند.
+const KEY_LOOKUP_TTL_MS = 60_000;
+const keyLookupCache = new WeakMap<object, Map<string, { row: ApiKeyLookupRow | null; at: number }>>();
+
+export function findApiKeyByHash(db: D1Database, keyHash: string): Promise<ApiKeyLookupRow | null> {
+  let byKey = keyLookupCache.get(db);
+  if (!byKey) {
+    byKey = new Map();
+    keyLookupCache.set(db, byKey);
+  }
+  const hit = byKey.get(keyHash);
+  const now = Date.now();
+  if (hit && now - hit.at < KEY_LOOKUP_TTL_MS) return Promise.resolve(hit.row);
+  return findApiKeyByHashUncached(db, keyHash).then((row) => {
+    byKey!.set(keyHash, { row, at: now });
+    return row;
+  });
 }
 
 // به‌روزرسانی last_used_at حداکثر یک‌بار در دقیقه برای هر کلید (کش isolate):

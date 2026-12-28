@@ -19,6 +19,7 @@ import {
   retryFailedNotifications,
   selectNotificationById,
   selectNotifications,
+  selectNotifyWorkGuard,
   selectPendingNotifications,
   stalePendingToSkipped
 } from './repository';
@@ -43,6 +44,8 @@ export interface NotifyService {
   enqueue(input: EnqueueInput): Promise<EnqueueOutcome>;
   enqueueMany(inputs: EnqueueInput[]): Promise<EnqueueOutcome[]>;
   dispatchPending(limit?: number): Promise<DispatchSummary>;
+  /** گارد سبک چرخهٔ زمان‌بند: آیا کاری برای انجام هست؟ (یک خواندن به‌جای چرخهٔ کامل) */
+  hasPendingWork(input: { nowIso: string; horizonTo: string; nudgeFrom: string; nudgeTo: string }): Promise<boolean>;
   retryFailed(limit?: number): Promise<number>;
   release(id: string): Promise<boolean>;
   releaseAllDrafts(): Promise<number>;
@@ -226,6 +229,14 @@ export function createNotifyService(deps: NotifyDeps): NotifyService {
         log.info('dispatch.done', { ...summary });
       }
       return summary;
+    },
+
+    /** گارد سبک چرخهٔ زمان‌بند: آیا کاری برای انجام هست؟ (یک خواندن به‌جای چرخهٔ کامل ۸+ خواندنی) */
+    async hasPendingWork(input: { nowIso: string; horizonTo: string; nudgeFrom: string; nudgeTo: string }): Promise<boolean> {
+      const row = await db.queryOne<{ unplanned: number; dispatchable: number; retryable: number; nudges: number }>(
+        ...spreadInsert(selectNotifyWorkGuard({ ...input, maxAttempts }))
+      );
+      return Boolean(row && (row.unplanned || row.dispatchable || row.retryable || row.nudges));
     },
 
     async retryFailed(limit = 50): Promise<number> {
