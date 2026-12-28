@@ -330,6 +330,43 @@ function probeBugReportForward(env: Env, ctx: ExecutionContext): void {
   );
 }
 
+// کش اپ در سطح isolate: createApp (۴۵ کارخانهٔ سرویس + ثبت‌روت) یک بار در هر isolate
+// ساخته می‌شود نه در هر درخواست — مصرف CPU هر فراخوانی API به‌طور معنادار پایین می‌آید.
+// کلید بازسازی فقط توکن بله است (تک پیکربندیِ پویا؛ با کش ۶۰ثانیه‌ای resolveBaleToken).
+// بقیهٔ پیکربندی از env می‌آید که در عمر isolate ثابت است. WeakMap روی env.DB تا در
+// آزمون‌ها با envهای متفاوت نشتی نگیرد. پیش‌گام همین الگو: worker/src-entry-node.mjs.
+interface CachedFetchApp {
+  key: string | null;
+  app: ReturnType<typeof createApp>;
+}
+const appCache = new WeakMap<object, CachedFetchApp>();
+
+async function getFetchApp(env: Env): Promise<ReturnType<typeof createApp>> {
+  const db = createDb(env.DB);
+  const runtime = await buildRuntimeEnv(env, db);
+  const key = runtime.baleToken ?? null;
+  const cached = appCache.get(env.DB);
+  if (cached && cached.key === key) return cached.app;
+  const audit = createAuditWriter(db);
+  const logger = createLogger('worker');
+  const cpContentCfg = buildCpContentConfig(env);
+  const app = createApp({
+    db,
+    audit,
+    logger,
+    teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
+    ...runtime,
+    cpSyncUrl: env.CP_SYNC_URL ?? null,
+    cpNodeCode: cpContentCfg.cpNodeCode,
+    cpNodeKey: cpContentCfg.cpNodeKey,
+    envName: env.ENV ?? null,
+    clientErrorsMax: env.ALERT_CLIENT_ERRORS_MAX ?? null,
+    gamesHealthUrl: env.GAMES_HEALTH_URL ?? null
+  });
+  appCache.set(env.DB, { key, app });
+  return app;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     (globalThis as { ENV?: string }).ENV = env.ENV ?? (globalThis as { ENV?: string }).ENV;
@@ -337,23 +374,7 @@ export default {
     probeCpReport(env, ctx);
     probeCpContent(env, ctx);
     probeBugReportForward(env, ctx);
-    const db = createDb(env.DB);
-    const audit = createAuditWriter(db);
-    const logger = createLogger('worker');
-    const cpContentCfg = buildCpContentConfig(env);
-    const app = createApp({
-      db,
-      audit,
-      logger,
-      teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
-      ...(await buildRuntimeEnv(env, db)),
-      cpSyncUrl: env.CP_SYNC_URL ?? null,
-      cpNodeCode: cpContentCfg.cpNodeCode,
-      cpNodeKey: cpContentCfg.cpNodeKey,
-      envName: env.ENV ?? null,
-      clientErrorsMax: env.ALERT_CLIENT_ERRORS_MAX ?? null,
-      gamesHealthUrl: env.GAMES_HEALTH_URL ?? null
-    });
+    const app = await getFetchApp(env);
     return app.fetch(request, env, ctx);
   },
 

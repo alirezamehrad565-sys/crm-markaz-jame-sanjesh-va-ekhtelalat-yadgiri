@@ -7,8 +7,9 @@
 #   • پوستهٔ اپ (index.html) → no-cache — هر بار revalidate با ETag/304؛
 #     بنابراین انتشار نسخهٔ جدید بلافاصله دیده می‌شود (بدون Service Worker).
 #   • فونت/تصویر → کش یک‌سالهٔ immutable (محتوای ثابت؛ بدون نسخه‌گذاری).
-#   • JS/CSS → کش ۵ دقیقه‌ای must-revalidate (importهای داخلی ?v= ندارند؛
-#     کش بلندمدت خطر «ماژول کهنه پس از انتشار» دارد) + ?v= روی ورودی‌ها.
+#   • CSS سه‌گانه → یک‌ساله immutable (فقط از index.html با ?v= ارجاع می‌شوند؛ @import داخلی ندارند؛
+#     ?v= با APP_VERSION در هر انتشار همگام می‌شود — build-worker-bundle.mjs).
+#   • JS خام → کش ۵ دقیقه‌ای must-revalidate (مسیر dev/مقایسه؛ مسیر اجرایی dist هش‌دار و immutable است).
 #   • favicon → کش یک‌روزه (نام ثابت است و به‌ندرت عوض می‌شود).
 #   • مرکز دانلود → HTML بدون کش؛ بقیه (zip/pdf/png) کش یک‌روزه.
 # ─────────────────────────────────────────────────────────────
@@ -76,14 +77,13 @@
 /assets/help/*
   Cache-Control: public, max-age=31536000, immutable
 
-# ۴) JS/CSS — چون importهای داخلی ماژول‌ها (?v= ندارند) کش یک‌ساله خطر
-#    «ماژول کهنه پس از انتشار» دارد؛ کش کوتاه ۵ دقیقه‌ای با must-revalidate
-#    انتخاب شد: بازدیدهای مکرر سریع می‌ماند و حداکثر کهنگی پس از deploy ۵ دقیقه است.
-#    (?v= روی ارجاع‌های index.html باطل‌سازی فوری همان ۶ فایل ورودی را تضمین می‌کند)
-# این قاعده دیگر مسیر اجرایی اصلی نیست: ورودی اپ boot.[hash].js است (۴ت)؛
-#    منبع خام assets/js فقط برای dev/مقایسه سرو می‌شود.
+# ۴) CSS سه‌گانه (موج ۱.۳۰.۱۳ — کاهش مصرف منابع): فقط index.html با ?v= به آن‌ها ارجاع
+#    می‌دهد، @import داخلی ندارند و ?v= در هر انتشار با APP_VERSION همگام می‌شود
+#    (build-worker-bundle.mjs) → یک‌ساله immutable بی‌خطر است و revalidation شرطی حذف می‌شود.
+#    JS خام همچنان ۵ دقیقه‌ای می‌ماند — این مسیر دیگر اجرایی اصلی نیست: ورودی اپ
+#    boot.[hash].js است (۴ت) و منبع خام assets/js فقط برای dev/مقایسه سرو می‌شود.
 /assets/css/*
-  Cache-Control: public, max-age=300, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
 /assets/js/*
   Cache-Control: public, max-age=300, must-revalidate
 
@@ -104,6 +104,28 @@
 #    همین سقف برای کل پوشه کافی است — پوشهٔ کودک از قاعدهٔ «یک‌ساله» مستثناست)
 /assets/play/*
   Cache-Control: public, max-age=300, must-revalidate
+
+# ۴چ) پخش‌کنندهٔ وندور سیناپس‌دوجو (موج ۱.۳۰.۱۳): چانک‌های assets/ نام hashدار دارند
+#    (محتوای تغییرناپذیر) → یک‌ساله immutable؛ فونت‌های وندور ماهانه. CSP/XFO این مسیر فقط
+#    در §1پ ست می‌شود و اینجا فقط Cache-Control اضافه می‌شود («دقیقاً یک CSP/XFO برای هر مسیر»).
+/play/sd/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/play/sd/fonts/*
+  Cache-Control: public, max-age=2592000
+
+# ۴ح) صفحات فعالیت کودک /arcade (موج ۱.۳۰.۱۳): js/style/img بازی‌ها محتوای منجمد دارند
+#    اما نام هش‌دار ندارند → کش هفتگی تا اصلاحِ محتمل یک بازی حداکثر ۷ روز بنشیند؛
+#    HTML بازی‌ها بدون قاعدهٔ کش می‌ماند (هوریستیک مرورگر). CSP/XFO فقط از §1ب.
+/arcade/*/js/*
+  Cache-Control: public, max-age=604800
+/arcade/*/style/*
+  Cache-Control: public, max-age=604800
+/arcade/*/img/*
+  Cache-Control: public, max-age=604800
+
+# ۴خ) جلسهٔ خانواده — runner و HTML جفت‌اند؛ کش یک‌روزه تا ناهم‌زمانی نسخه پیش نیاید
+/fam-session/*
+  Cache-Control: public, max-age=86400
 
 # ۵) favicon — نام ثابت؛ کش کوتاه‌تر برای اطمینان
 /favicon.png

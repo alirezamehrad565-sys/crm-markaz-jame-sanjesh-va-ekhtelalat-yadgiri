@@ -14,6 +14,10 @@ const args = [
   '--platform=neutral',
   '--target=es2022',
   '--keep-names',
+  // minify + charset=utf8 (موج ۱.۳۰.۱۳ — سبک‌سازی منابع): باندل خام ~۴.۶MB → ~۲MB؛
+  // charset=utf8 escapeهای ‎\uXXXX‎ متن فارسی را حذف می‌کند (≈ ‎−۴۵۰KB‎) و پارس isolate سرد سبک‌تر می‌شود.
+  '--minify',
+  '--charset=utf8',
   `--outfile=${out}`
 ];
 execFileSync(esbuild, args, { stdio: 'inherit' });

@@ -14,6 +14,9 @@ const args = [
   '--platform=neutral',
   '--target=es2022',
   '--keep-names',
+  // minify + charset=utf8 — هماهنگ با build-worker-bundle.mjs (موج ۱.۳۰.۱۳ — سبک‌سازی منابع)
+  '--minify',
+  '--charset=utf8',
   `--outfile=${out}`
 ];
 execFileSync(esbuild, args, { stdio: 'inherit' });

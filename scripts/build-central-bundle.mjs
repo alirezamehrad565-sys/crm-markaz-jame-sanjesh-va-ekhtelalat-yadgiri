@@ -8,7 +8,9 @@ const out = path.join(root, 'worker', 'central-bundle.js');
 
 const esbuild = path.join(root, 'node_modules', '.bin', 'esbuild');
 execFileSync(esbuild, [path.join(root, 'worker', 'src-entry-node.mjs'),
-  '--bundle', '--format=esm', '--platform=neutral', '--target=es2022', '--keep-names', `--outfile=${out}`],
+  '--bundle', '--format=esm', '--platform=neutral', '--target=es2022', '--keep-names',
+  // minify + charset=utf8 — هماهنگ با build-worker-bundle.mjs (موج ۱.۳۰.۱۳ — سبک‌سازی منابع)
+  '--minify', '--charset=utf8', `--outfile=${out}`],
   { stdio: 'inherit' });
 
 const body = readFileSync(out, 'utf8');
