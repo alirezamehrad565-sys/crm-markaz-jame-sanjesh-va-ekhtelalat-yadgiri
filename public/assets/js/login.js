@@ -89,7 +89,7 @@ export function renderLoginPage(onSuccess) {
     autocomplete: 'current-password',
     placeholder: 'رمز عبور خود را وارد کنید',
     dir: 'ltr',
-    style: { textAlign: 'right' }
+    style: { textAlign: 'left' }
   });
   const errorBox = el('div', { class: 'login__error', id: 'login-error', role: 'alert', style: { display: 'none' } });
   const annBox = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } });

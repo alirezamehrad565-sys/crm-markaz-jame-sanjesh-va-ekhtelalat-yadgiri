@@ -891,16 +891,22 @@ function openIqResultModal(entry, isEdit, onSaved) {
   ensureIqCss();
   let selected = 0;
   const body = el('div', {});
-  const cards = IQ_RESULT_OPTIONS.map((o) =>
+  const cards = IQ_RESULT_OPTIONS.map((o, i) =>
     el('button', {
       type: 'button',
       class: 'iq-opt',
+      role: 'radio',
+      'aria-checked': 'false',
+      tabindex: i === 0 ? 0 : -1,
       dataset: { option: String(o.option) },
-      onclick: () => {
-        selected = o.option;
-        cards.forEach((c) => c.classList.toggle('iq-opt--sel', c.dataset.option === String(o.option)));
-        saveBtn.disabled = false;
-        footHint.classList.remove('show');
+      onclick: () => pickCard(cards[i]),
+      onkeydown: (e) => {
+        if (!['ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+        e.preventDefault();
+        const delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+        const next = cards[(i + delta + cards.length) % cards.length];
+        pickCard(next);
+        next.focus();
       }
     },
       el('span', { class: 'iq-opt__head' },
@@ -910,6 +916,24 @@ function openIqResultModal(entry, isEdit, onSaved) {
       el('span', { class: 'iq-opt__text' }, o.text)
     )
   );
+
+  const syncCards = () => {
+    cards.forEach((c) => {
+      const on = Number(c.dataset.option) === selected;
+      c.classList.toggle('iq-opt--sel', on);
+      c.setAttribute('aria-checked', String(on));
+      c.tabIndex = -1;
+    });
+    const tabbable = selected ? cards.find((c) => Number(c.dataset.option) === selected) : cards[0];
+    if (tabbable) tabbable.tabIndex = 0;
+  };
+  const pickCard = (card) => {
+    selected = Number(card.dataset.option);
+    syncCards();
+    saveBtn.disabled = false;
+    footHint.classList.remove('show');
+  };
+  const iqGroup = el('div', { role: 'radiogroup', 'aria-label': 'نتیجه نهایی ارزیابی هوش' }, ...cards);
 
   const autismInput = el('input', { type: 'checkbox' });
   const autismSwitch = el('label', { class: 'switch' }, autismInput, el('span', { class: 'switch__track' }));
@@ -939,7 +963,7 @@ function openIqResultModal(entry, isEdit, onSaved) {
 
   body.append(
     el('p', { class: 'muted', style: { fontSize: 'var(--fs-sm)', margin: '0 0 var(--sp-3)' } }, 'نتیجه نهایی ارزیابی را انتخاب کنید. فقط یک گزینه قابل انتخاب است.'),
-    ...cards,
+    iqGroup,
     el('hr', { class: 'iq-sep' }),
     autismRow,
     el('hr', { class: 'iq-sep' }),
@@ -970,7 +994,7 @@ function openIqResultModal(entry, isEdit, onSaved) {
       const d = res.data;
       if (!d) return;
       selected = d.resultOption;
-      cards.forEach((c) => c.classList.toggle('iq-opt--sel', Number(c.dataset.option) === selected));
+      syncCards();
       saveBtn.disabled = false;
       autismInput.checked = Boolean(d.autismReferral);
       const byKey = { leiter: d.leiterScore, wechsler: d.wechslerVerbalScore, goodenough: d.goodenoughScore };

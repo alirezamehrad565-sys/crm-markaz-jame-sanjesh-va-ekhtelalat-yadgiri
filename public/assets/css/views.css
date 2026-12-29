@@ -72,12 +72,12 @@
   width: 100%;
   max-width: 44px;
   border-radius: 4px 4px 0 0;
-  background: linear-gradient(to top, var(--primary), color-mix(in srgb, var(--primary) 55%, transparent));
+  background: var(--primary);
   min-height: 4px;
   position: relative;
 }
 .spark__bar--ahead {
-  background: linear-gradient(to top, var(--success), var(--success));
+  background: var(--success);
 }
 .spark__num { font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
 .spark__day { font-size: var(--fs-xs); color: var(--text-3); }
@@ -578,15 +578,14 @@
   display: flex;
   align-items: flex-start;
   gap: var(--sp-3);
-  background: linear-gradient(135deg, var(--accent-soft), transparent 60%), var(--surface);
+  background: var(--surface);
   border: 1px solid var(--accent);
   border-radius: var(--radius-md);
   padding: var(--sp-3) var(--sp-4);
   color: var(--text);
-  animation: annIn var(--slow) both;
-  transition: opacity var(--normal), transform var(--normal);
+  transition: opacity var(--normal);
 }
-.ann-banner.is-leaving { opacity: 0; transform: translateY(-6px); }
+.ann-banner.is-leaving { opacity: 0; }
 .ann-banner .ico { color: var(--accent); margin-top: var(--sp-05); }
 .ann-banner__text { flex: 1; min-width: 0; }
 .ann-banner__text b { display: block; margin-bottom: var(--sp-05); }
@@ -612,10 +611,7 @@
   transition: background var(--fast), color var(--fast);
 }
 .ann-banner__close:hover { background: var(--surface-2); color: var(--text); }
-@keyframes annIn {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* annIn حذف شد — بنر بدون انیمیشن ورود */
 
 .ann-compose { display: flex; flex-direction: column; gap: var(--sp-3); }
 .ann-compose .input, .ann-compose .textarea { width: 100%; }
@@ -712,7 +708,7 @@
 .chart__hbar-value { font-variant-numeric: tabular-nums; }
 .chart__hbar-track { height: 9px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
 .chart__hbar-fill { height: 100%; width: 100%; border-radius: var(--radius-full); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--slow); }
-.chart__hbar-fill--accent { background: linear-gradient(to left, var(--accent), var(--primary)); }
+.chart__hbar-fill--accent { background: var(--accent); }
 .chart__hbar-fill--primary { background: var(--primary); }
 .chart__hbar-fill--success { background: var(--success); }
 .chart__hbar-fill--warning { background: var(--warning); }
@@ -916,9 +912,8 @@
 }
 .wgrid__cell:hover { border-color: var(--primary); }
 .wgrid__cell.is-on {
-  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  background: var(--primary);
   border-color: var(--primary-hover);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-primary) 18%, transparent);
 }
 .wgrid__cell:active { transform: scale(0.96); }
 
@@ -946,10 +941,7 @@ body.is-login { background: var(--bg); }
   position: fixed; inset: 0; z-index: var(--z-popover);
   display: flex; align-items: center; justify-content: center;
   padding: var(--sp-5);
-  background:
-    radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
-    radial-gradient(700px 420px at 8% 110%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
-    var(--bg);
+  background: var(--bg);
   overflow: auto;
 }
 
@@ -1008,16 +1000,7 @@ body.is-login { background: var(--bg); }
   padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm);
 }
 
-.login-card::after {
-  content: '';
-  order: 99;
-  margin-top: var(--sp-25);
-  height: 3px; width: 56px;
-  border-radius: var(--radius-full);
-  background: var(--grad-primary, var(--primary));
-  align-self: center;
-  opacity: 0.85;
-}
+/* نوار تزئینی گرادیانی زیر کارت لاگین حذف شد */
 
 .att-day__hint { font-size: var(--fs-xs); color: var(--text-3); align-self: center; }
 
@@ -2114,7 +2097,7 @@ tr.wl-row--urgent > td:first-child {
 .hero-score {
   position: relative; overflow: hidden;
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4);
-  background: linear-gradient(135deg, var(--primary-soft), var(--surface) 60%);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: var(--sp-5) var(--sp-5);
@@ -3139,7 +3122,7 @@ tr.wl-row--urgent > td:first-child {
   padding: var(--sp-35) var(--sp-25); border: 1px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); box-shadow: var(--shadow-1);
 }
-.pb-podium__card--1 { border-color: var(--warn); background: linear-gradient(180deg, color-mix(in srgb, var(--warn) 12%, transparent), transparent); } /* گیت ۴۸: توکنی */
+.pb-podium__card--1 { border-color: var(--warn); background: var(--surface); }
 .pb-podium__card.is-me { outline: 2px solid var(--primary); outline-offset: -2px; }
 .pb-podium__rank { color: var(--warn); }
 .pb-podium__name { font-weight: 700; }
@@ -3793,8 +3776,8 @@ tr.wl-row--urgent > td:first-child {
     --hue-7-soft:#EAE3F8; --hue-7-strong:#8A70BB; --hue-7-on:#533B85;
     --hue-8-soft:#E2E8EE; --hue-8-strong:#4C85B9; --hue-8-on:#37506A;
     --medal-gold: #D89428; --medal-silver: #9BA6AF; --medal-bronze: #C08552; --on-medal: #241A08;
-    --grad-primary: linear-gradient(135deg, #0F7AB3 0%, #0D72A8 55%, #0B6798 100%);
-    --grad-primary-hover: linear-gradient(135deg, #0C6E9F 0%, #0B6798 55%, #095B85 100%);
+    --grad-primary: var(--primary);
+    --grad-primary-hover: var(--primary-hover);
     --shadow-1: none; --shadow-2: none; --shadow-3: none; --shadow-4: none; --shadow-sidebar: none; --shadow-lg: none;
     --scrollbar-thumb: #CFC8B9; --scrollbar-thumb-hover: #B9B1A0;
   }
@@ -4593,8 +4576,7 @@ body.cb-printing #cb-print-root { display: block; }
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(6px);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--sp-3) var(--sp-4);

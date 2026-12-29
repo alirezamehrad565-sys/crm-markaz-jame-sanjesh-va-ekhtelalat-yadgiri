@@ -218,20 +218,21 @@ export async function renderProgressReport(container, ctx) {
     kpi(totals ? `${fa(totals.scored)}/${fa(totals.total)}` : '—', 'مهارت‌های ارزیابی‌شده از چک‌لیست')
   ));
 
-  const scorePoints = sessions.map((s) => ({
+  const scoredSessions = sessions.filter((s) => s.total > 0);
+  const scorePoints = scoredSessions.map((s) => ({
     x: `ج${fa(s.ord)}`,
     y: Math.round(sessionScore(s) * 10) / 10,
     note: `${fa(s.mastered)} بلد؛ ${fa(s.withHelp)} با کمک؛ ${fa(s.notYet)} هنوز نه`
   }));
-  const slope = olsSlope(sessions.map(sessionScore));
+  const slope = olsSlope(scoredSessions.map(sessionScore));
   const tv = trendVerdict(slope);
-  const firstScore = sessions.length ? sessionScore(sessions[0]) : null;
-  const lastScore = sessions.length ? sessionScore(sessions[sessions.length - 1]) : null;
+  const firstScore = scoredSessions.length ? sessionScore(scoredSessions[0]) : null;
+  const lastScore = scoredSessions.length ? sessionScore(scoredSessions[scoredSessions.length - 1]) : null;
   sheetParts.push(card({
     title: 'روند تسلط مهارتی — جلسه به جلسه',
     icon: 'trendingUp',
-    badge: sessions.length ? el('span', { class: `badge ${tv.cls}` }, tv.label) : null,
-    body: sessions.length
+    badge: scoredSessions.length ? el('span', { class: `badge ${tv.cls}` }, tv.label) : null,
+    body: scoredSessions.length
       ? [
           deferredChart(() => lineChart({ points: scorePoints, yMin: 0, yMax: 100 }), { reserveH: 190 }),
           el('div', { class: 'cell-sub' },

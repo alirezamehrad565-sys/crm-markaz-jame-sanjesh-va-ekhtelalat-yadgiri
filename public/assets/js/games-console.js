@@ -35,11 +35,12 @@ const QUALITY = {
   incomplete_or_invalid: { label: 'ناقص/نامعتبر', cls: 'badge--error' }
 };
 const PURPOSE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
+/* موج ممیزی UI — رنگ سنجه‌ها توکن تم است (روشن/تاریک هر دو خوانا)؛ مثل کلاس‌های chart__seg--* در views.css */
 const CHART_COLORS = {
-  correct_go_pct: '#438C89',
-  correct_nogo_pct: '#153E50',
-  commission_pct: '#E4AA46',
-  omission_pct: '#B4552D'
+  correct_go_pct: 'var(--success)',
+  correct_nogo_pct: 'var(--primary)',
+  commission_pct: 'var(--warning)',
+  omission_pct: 'var(--error)'
 };
 
 /* نشت شنودهٔ document — فقط یک شنودهٔ سراسری ثبت می‌شود؛ فیلدهای زنده در Set نگه داشته می‌شوند و
@@ -539,12 +540,13 @@ function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
     const line = document.createElementNS(NS, 'line');
     line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
     line.setAttribute('y1', y); line.setAttribute('y2', y);
-    line.setAttribute('stroke', '#E3DCC9'); line.setAttribute('stroke-width', '1');
+    /* stroke به‌جای attribute تا var() تم روی تاریک هم درست حل شود */
+    line.setAttribute('stroke-width', '1'); line.style.stroke = 'var(--line)';
     svg.appendChild(line);
     const lbl = document.createElementNS(NS, 'text');
     lbl.setAttribute('x', padL - 6); lbl.setAttribute('y', y + 4);
     lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-size', '10');
-    lbl.setAttribute('fill', '#6E7B76');
+    lbl.style.fill = 'var(--text-3)';
     lbl.textContent = fa(Math.round(v));
     svg.appendChild(lbl);
   }
@@ -555,15 +557,15 @@ function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
       const poly = document.createElementNS(NS, 'polyline');
       poly.setAttribute('points', pts);
       poly.setAttribute('fill', 'none');
-      poly.setAttribute('stroke', s.color);
       poly.setAttribute('stroke-width', '2');
+      poly.style.stroke = s.color;
       poly.setAttribute('stroke-linejoin', 'round');
       svg.appendChild(poly);
     }
     for (let i = 0; i < s.points.length; i += 1) {
       const c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', xAt(s.points[i].x ?? i)); c.setAttribute('cy', yAt(s.points[i].y));
-      c.setAttribute('r', '3.2'); c.setAttribute('fill', s.color);
+      c.setAttribute('r', '3.2'); c.style.fill = s.color;
       const t = document.createElementNS(NS, 'title');
       t.textContent = `${s.label}: ${fa(s.points[i].y)}${unit ? ' ' + unit : ''}`;
       c.appendChild(t);
@@ -575,7 +577,7 @@ function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
     const lbl = document.createElementNS(NS, 'text');
     lbl.setAttribute('x', xAt(i)); lbl.setAttribute('y', H - 8);
     lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-size', '10');
-    lbl.setAttribute('fill', '#6E7B76');
+    lbl.style.fill = 'var(--text-3)';
     lbl.textContent = fa(i + 1);
     svg.appendChild(lbl);
   }
@@ -828,7 +830,7 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
       .map((p) => ({ x: sessionIndex.get(p.session_id) ?? 0, y: p.value }))
       .sort((a, b) => a.x - b.x);
     if (!points.length) continue;
-    const entry = { label: METRIC_LABELS[m.metric_id] ?? 'سنجه جانبی', color: CHART_COLORS[m.metric_id] ?? '#438C89', points };
+    const entry = { label: METRIC_LABELS[m.metric_id] ?? 'سنجه جانبی', color: CHART_COLORS[m.metric_id] ?? 'var(--primary)', points };
     if (m.metric_id === 'median_rt' || m.unit === 'ms') rtSeries.push(entry);
     else pctSeries.push(entry);
   }

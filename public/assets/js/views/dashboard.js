@@ -321,7 +321,7 @@ function weekStripCard(rows) {
           el(
             'span',
             { class: `week-strip__count${waiting ? ' is-waiting' : ''}`, 'aria-hidden': 'true' },
-            list.length ? fa(list.length) : '·'
+            list.length ? fa(list.length) : '۰'
           )
         );
       })
@@ -1050,7 +1050,7 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   parts.push(
     el(
       'div',
-      { class: `kpi-grid${document.body.dataset.kpiStaggered ? '' : ' stagger'}`, style: { marginBottom: 'var(--sp-5)' }, ...(document.body.dataset.kpiStaggered ? {} : { dataset: { staggerOnce: '1' } }) },
+      { class: 'kpi-grid', style: { marginBottom: 'var(--sp-5)' } },
       kpi('نوبت‌های امروز', fa(todayData.appointments.total), `برنامه‌ریزی‌شده ${fa(todayData.appointments.scheduled)}؛ لغوشده ${fa(todayData.appointments.cancelled)}`, 'primary', null, '#/appointments'),
       kpi('در انتظار حضور و غیاب', fa(todayData.pendingAttendance), 'نوبت‌های امروز بدون وضعیت', 'accent', null, '#/working-day'),
       kpi('نرخ غیبت', hasAttendanceData ? `${fa(absencePct)}٪` : '—', hasAttendanceData ? 'آمار حضور امروز' : 'هنوز حاضری امروز ثبت نشده', hasAttendanceData ? ((todayData.absenceRate ?? 0) >= KPI_ALERT_RATE ? 'error' : 'success') : 'neutral', null, '#/working-day'),
@@ -1060,7 +1060,6 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
       kpi('دانش‌آموزان فعال', fa(todayData.studentsSummary.totalStudents), `در ${fa(todayData.studentsSummary.totalSchools)} مدرسه`, 'primary', null, '#/students')
     )
   );
-  if (!document.body.dataset.kpiStaggered) document.body.dataset.kpiStaggered = '1';
 
   const scoreRows = scoring?.rows ?? [];
   if (scoreRows.length) {

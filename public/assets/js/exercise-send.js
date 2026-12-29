@@ -137,7 +137,7 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
               if (send.data.sent > 0) {
                 toast(`تمرین‌ها برای ${studentLabel(target)} به چت خانواده ارسال شد (${fa(send.data.sent)} پیام)`);
               } else {
-                toast('تمرین‌ها در پرونده ثبت شد — ولیّ هنوز به بات متصل نیست', 'warning');
+                toast('تمرین‌ها در پرونده ثبت شد — ولی هنوز به بات متصل نیست', 'warning');
               }
               onSent?.(batch, send.data);
               close();

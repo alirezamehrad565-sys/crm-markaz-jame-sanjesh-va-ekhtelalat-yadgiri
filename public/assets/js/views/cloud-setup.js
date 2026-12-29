@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, icon, confirmModal, formModal, toast, lockBtn, card } from '../ui.js';
+import { el, icon, confirmModal, formModal, toast, lockBtn, card, skeletonState } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 
 
@@ -283,6 +283,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     secretRevealed: false,
     secretMasked: false,
     status: null,
+    statusLoading: false,
     result: null
   };
 
@@ -310,14 +311,19 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
   }
 
   async function refreshStatus() {
+    /* موج ممیزی UI — اسکلت حین واکشی اولیه وضعیت فاز؛ paint() پس از پاسخ با محتوای واقعی جایگزین می‌کند */
+    state.statusLoading = true;
     try {
       const res = await d.api.get('/api/instance-sync/status');
       const data = unwrapPacket(res);
       state.status = data && typeof data === 'object' ? data : null;
     } catch { state.status = null; }
+    finally { state.statusLoading = false; }
   }
 
   function statusRows(status) {
+    /* اسکلت درحین واکشی وضعیت فاز — جای نگه‌دارندهٔ گمراه‌کنندهٔ «وضعیت نامشخص» */
+    if (state.statusLoading && status == null) return skeletonState('list', 2);
     const view = cloudSetupStatusView(status);
     const sub = [];
     if (typeof status?.url === 'string' && status.url) sub.push(status.url);
@@ -342,6 +348,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     }
     if (key === 'existing') {
       state.step = 'existing';
+      state.statusLoading = true; /* اسکلت از اولین paint تا پایان واکشی وضعیت فاز */
       paint();
       void refreshStatus().then(paint);
       return;

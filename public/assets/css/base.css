@@ -90,19 +90,19 @@ html {
   --shadow-1: 0 1px 2px rgba(32, 42, 58, 0.05), 0 4px 12px rgba(32, 42, 58, 0.06);
   --shadow-2: 0 2px 5px rgba(32, 42, 58, 0.06), 0 8px 22px rgba(32, 42, 58, 0.08);
   --shadow-3: 0 4px 12px rgba(32, 42, 58, 0.07), 0 16px 36px rgba(32, 42, 58, 0.11);
-  --shadow-sidebar: 0 6px 16px rgba(32, 42, 58, 0.07), 0 20px 44px rgba(32, 42, 58, 0.10);
+  --shadow-sidebar: none;
   --logo-tile: #0A0A0A;
   --logo-glyph: #FFFFFF;
 
   --radius-xs: 8px;
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-2: 14px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --radius-panel: 18px;
-  --radius-xl: 22px;
-  --radius-2xl: 34px;
+  --radius-2: 10px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --radius-panel: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
   --radius-full: 999px;
 
   --ease: cubic-bezier(0.2, 0.6, 0.3, 1);
@@ -191,7 +191,7 @@ html {
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.20), 0 4px 12px rgba(0, 0, 0, 0.18);
   --shadow-2: 0 2px 5px rgba(0, 0, 0, 0.24), 0 8px 22px rgba(0, 0, 0, 0.22);
   --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.28), 0 16px 36px rgba(0, 0, 0, 0.26);
-  --shadow-sidebar: 0 6px 16px rgba(0, 0, 0, 0.26), 0 20px 44px rgba(0, 0, 0, 0.24);
+  --shadow-sidebar: none;
   --logo-tile: #F7F3EA;
   --logo-glyph: #171B20;
 
@@ -310,8 +310,8 @@ html {
   --fs-display: 1.5rem;
   --lh-tight: 1.25;
 
-  --grad-primary: linear-gradient(135deg, #0F7AB3 0%, #0D72A8 55%, #0B6798 100%);
-  --grad-primary-hover: linear-gradient(135deg, #0C6E9F 0%, #0B6798 55%, #095B85 100%);
+  --grad-primary: var(--primary);
+  --grad-primary-hover: var(--primary-hover);
   --glow-primary: 0 4px 14px color-mix(in srgb, var(--primary) 38%, transparent);
   --skel-base: color-mix(in srgb, var(--text-3) 16%, var(--surface-2));
   --skel-shine: color-mix(in srgb, var(--text-3) 7%, var(--surface));
@@ -321,8 +321,8 @@ html {
 :root[data-theme='dark'] {
   --shadow-4: 0 6px 16px rgba(0, 0, 0, 0.26), 0 18px 40px rgba(0, 0, 0, 0.24);
 
-  --grad-primary: linear-gradient(135deg, #5FC2F4 0%, #45B7F0 55%, #33A8E6 100%);
-  --grad-primary-hover: linear-gradient(135deg, #6CCDF7 0%, #55BEF2 55%, #3AAAE4 100%);
+  --grad-primary: var(--primary);
+  --grad-primary-hover: var(--primary-hover);
   --glow-primary: 0 4px 18px color-mix(in srgb, var(--primary) 30%, transparent);
   --skel-base: color-mix(in srgb, var(--text-3) 18%, var(--surface-2));
   --skel-shine: color-mix(in srgb, var(--text-3) 8%, var(--surface-2));
@@ -659,29 +659,17 @@ label,
 }
 
 @keyframes view-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.view-enter { animation: view-in var(--normal) both; }
+.view-enter { animation: view-in 140ms ease-out both; }
 
 @media (hover: hover) {
-  .card--lift { transition: transform var(--fast); } /* گیت ۱۵: box-shadow از ترنزیشن حذف شد — حلقهٔ فوکوس آنی؛ سایهٔ هاور بی‌درنگ می‌نشیند */
-  .card--lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  /* هاور فقط سایه و آنی — بدون transform و بدون transition (حلقهٔ فوکوس هم آنی می‌ماند) */
+  .card--lift:hover { box-shadow: var(--shadow-2); }
 }
 
-@keyframes stagger-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-.stagger > * { animation: stagger-in var(--dur-3, 240ms) var(--ease-out) both; }
-.stagger > *:nth-child(1) { animation-delay: 0ms; }
-.stagger > *:nth-child(2) { animation-delay: 40ms; }
-.stagger > *:nth-child(3) { animation-delay: 80ms; }
-.stagger > *:nth-child(4) { animation-delay: 120ms; }
-.stagger > *:nth-child(5) { animation-delay: 160ms; }
-.stagger > *:nth-child(6) { animation-delay: 200ms; }
-.stagger > *:nth-child(7) { animation-delay: 240ms; }
-.stagger > *:nth-child(n+8) { animation-delay: 280ms; }
+/* ورود پله‌ای حذف شد — بدون انیمیشن stagger */
 
 .cv-block { content-visibility: auto; contain-intrinsic-size: auto 480px; }
 @media print { .cv-block { content-visibility: visible; } }
@@ -986,14 +974,14 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 }
 .day-node:hover { background: var(--surface-3); }
 .day-node__dot { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--text-3); }
-.day-node--now .day-node__dot { background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); animation: dayNowPulse 2s var(--ease-out) infinite; }
+.day-node--now .day-node__dot { background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
 .day-node--upcoming .day-node__dot { width: 8px; height: 8px; background: var(--surface-3); border: 2px solid var(--primary); }
 .day-node--attended .day-node__dot { background: var(--success); }
 .day-node--absent .day-node__dot { background: var(--error); }
 .day-node--pending .day-node__dot { background: var(--warning); }
 .day-node__time { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-2); white-space: nowrap; }
 .day-node--now .day-node__time { color: var(--primary); }
-@keyframes dayNowPulse { 50% { box-shadow: 0 0 0 7px transparent; } }
+/* dayNowPulse حذف شد — نقطهٔ «الان» ثابت است */
 @media (prefers-reduced-motion: reduce) {
   .day-node--now .day-node__dot { animation: none; }
 }

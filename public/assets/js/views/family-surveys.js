@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { fa, formatJalaliDateTime, formatJalaliShort } from '../format.js';
-import { el, icon, openModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, collapseRemove, flashNode, kpi, dataTable, card, chipFilter } from '../ui.js';
+import { el, icon, openModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, collapseRemove, flashNode, lockBtn, kpi, dataTable, card, chipFilter } from '../ui.js';
 import { lineChart, hbars } from '../charts.js';
 import { session } from '../api.js';
 import { fetchAllStudents } from '../student-fetch.js';
@@ -334,7 +334,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
     ]
   });
 
-  const newBtn = el('button', { class: 'btn btn--primary', onclick: () => openCreateModal() },
+  const newBtn = el('button', { class: 'btn btn--primary', onclick: (ev) => lockBtn(ev.currentTarget, () => openCreateModal()) },
     icon('send', 16), 'نظرسنجی جدید');
 
   function matchesFilter(s) {
@@ -512,7 +512,6 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
   async function openCreateModal() {
     let students = [];
     let staffList = [];
-    listZone.replaceChildren(skeletonState('table', 3));
     try {
       [students, staffList] = await Promise.all([
         fetchAllStudents(),
@@ -520,12 +519,10 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
       ]);
     } catch (err) {
       toastError(err);
-      paintList();
       return;
     }
     if (students.length === 0) {
       toast('دانش‌آموز فعالی برای نظرسنجی نیست — اول از «دانش‌آموزان» دانش‌آموز فعال ثبت کنید');
-      paintList();
       return;
     }
 
@@ -680,7 +677,7 @@ export async function renderFamilySurveys(container) {
         'دو فرم سیستم («پایان دوره» و «حین درمان») را خانواده‌ها پر می‌کنند؛ پاسخ‌ها این‌جا به شاخص تبدیل می‌شود: نمره با مقایسه دوره قبل، روند زمانی، مقایسه دو فرم، کارنامه درمانگران و صدای خانواده. پاسخ‌ها بی‌نام جمع می‌شوند و فقط متن پیشنهاد با نام خانواده می‌آید.'
       )
     ),
-    el('button', { class: 'btn btn--primary', onclick: async () => { await mount('surveys', { openCreate: true }); } },
+    el('button', { class: 'btn btn--primary', onclick: (ev) => lockBtn(ev.currentTarget, () => mount('surveys', { openCreate: true })) },
       icon('send', 16), 'نظرسنجی جدید')
   );
 

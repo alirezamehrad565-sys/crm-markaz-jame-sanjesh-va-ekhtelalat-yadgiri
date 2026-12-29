@@ -1979,6 +1979,11 @@ export async function renderHealthPanel(outlet) {
     );
   }
 
+  /* موج ممیزی UI — اسکلت اولین بارگذاری (هم‌الگوی dashboard.js)؛ بازخوانی ۶۰ثانیه‌ای عمداً اسکلت نمی‌گیرد */
+  const skel = skeletonState('cards', 4);
+  skel.classList.add('skel-state--stack');
+  root.replaceChildren(skel);
+
   await reload();
   stopTimer();
   timer = setInterval(() => {

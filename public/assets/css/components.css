@@ -16,7 +16,7 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   justify-content: center;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius);
   border: 1px solid transparent;
   font-size: var(--fs-md);
   font-weight: 500;
@@ -51,17 +51,11 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
 .btn--primary {
   background: var(--grad-primary, var(--primary));
   color: var(--on-primary);
-  box-shadow:
-    0 1px 4px color-mix(in srgb, var(--primary) 22%, transparent),
-    0 8px 20px -8px color-mix(in srgb, var(--primary) 32%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--on-primary) 18%, transparent); /* گیت ۴۸: توکنی */
+  box-shadow: none;
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--grad-primary-hover, var(--primary-hover));
-  box-shadow:
-    0 2px 6px color-mix(in srgb, var(--primary) 26%, transparent),
-    0 12px 26px -8px color-mix(in srgb, var(--primary) 40%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--on-primary) 18%, transparent); /* گیت ۴۸: توکنی */
+  box-shadow: none;
 }
 .btn--primary:active:not(:disabled) { box-shadow: none; }
 
@@ -428,8 +422,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   position: fixed;
   inset: 0;
   background: var(--backdrop);
-  backdrop-filter: blur(12px) saturate(1.25);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
   display: grid;
   place-items: center;
   padding: var(--sp-4);
@@ -446,11 +438,11 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-3);
-  animation: pop-in var(--dur-4, 380ms) var(--ease) both; /* گیت ۱۲ hallmark: بدون overshoot روی وضعیت UI */
+  animation: fade-in var(--fast) both; /* مودال: فقط محو ساده، بدون pop-in */
 }
 
 @keyframes modal-out {
-  to { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 0; }
 }
 @keyframes overlay-out {
   to { opacity: 0; }
@@ -1397,7 +1389,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: linear-gradient(270deg, var(--primary), var(--primary-hover));
+  background: var(--primary);
   transform: scaleX(0);
   transform-origin: 100% 50%;
   transition: transform var(--slow);
