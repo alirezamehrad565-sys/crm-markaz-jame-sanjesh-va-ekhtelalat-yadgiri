@@ -200,9 +200,9 @@ export async function renderStudents(container, ctx) {
   async function archiveStudent(s) {
     if (!(await confirmModal({ title: 'انتقال به آرشیو', message: `«${s.firstName} ${s.lastName}» از چرخه فعال خارج و به «آرشیو» (دیتابیس شهر) منتقل می‌شود. سابقه پرونده حفظ می‌شود.`, confirmLabel: 'به آرشیو ببر', danger: true }))) return;
     try {
-      const res = await api.post(`/api/students/${s.id}/deactivate`);
+      await api.post(`/api/students/${s.id}/deactivate`);
       toast('به آرشیو منتقل شد — در ماژول «آرشیو» دیده می‌شود', 'success');
-      ctl.patch(res.data);
+      ctl.remove(s.id);
     } catch (err) { toastError(err); }
   }
 
@@ -233,12 +233,23 @@ export async function renderStudents(container, ctx) {
       tag_id: local.tagId || undefined,
       owner_id: local.ownerId || undefined,
       sort: local.sort || undefined,
+      active: 'true',
       page: local.page,
       page_size: local.pageSize
     })}`);
   }
 
   function rowNumber(idx) { return ((result?.meta?.page ?? 1) - 1) * local.pageSize + idx + 1; }
+
+  function renumberRows() {
+    tbody.querySelectorAll('tr[data-id]').forEach((tr, i) => {
+      const cell = tr.querySelector('.cell-rownum');
+      if (!cell) return;
+      const n = fa(rowNumber(i));
+      cell.textContent = n;
+      cell.setAttribute('aria-label', `ردیف ${n}`);
+    });
+  }
 
   function rowEl(s, idx = 0) {
     return el(
@@ -366,6 +377,7 @@ export async function renderStudents(container, ctx) {
           };
         }
         collapseRemove(old);
+        setTimeout(renumberRows, 300);
         ensureNonEmptyPaint();
         ctl.quietSyncCount();
         return;
@@ -384,7 +396,7 @@ export async function renderStudents(container, ctx) {
         };
       }
       const old = tbody.querySelector(`[data-id="${CSS.escape(String(id))}"]`);
-      if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
+      if (old) { collapseRemove(old); ensureNonEmptyPaint(); setTimeout(renumberRows, 300); }
       ctl.quietSyncCount();
     },
     quietSync: refreshRows,

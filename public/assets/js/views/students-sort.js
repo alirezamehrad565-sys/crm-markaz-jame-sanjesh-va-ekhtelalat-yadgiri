@@ -38,15 +38,15 @@ export function createStudentsSort({ local, hasFilter, countBadge, getResult, on
 
   function syncTotalAll() {
     if (!hasFilter() || totalAll !== null) return;
-    api.get(`/api/students${qs({ page: 1, page_size: 1 })}`)
+    api.get(`/api/students${qs({ active: 'true', page: 1, page_size: 1 })}`)
       .then((r) => { totalAll = r.meta?.total ?? null; if (countBadge.isConnected) paintCount(getResult()?.meta?.total ?? 0); })
       .catch(() => {});
   }
 
   function quietSyncCount() {
     Promise.all([
-      api.get(`/api/students${qs({ query: local.query || undefined, school_id: local.schoolId || undefined, tag_id: local.tagId || undefined, owner_id: local.ownerId || undefined, page: 1, page_size: 1 })}`),
-      hasFilter() ? api.get(`/api/students${qs({ page: 1, page_size: 1 })}`) : Promise.resolve(null)
+      api.get(`/api/students${qs({ query: local.query || undefined, school_id: local.schoolId || undefined, tag_id: local.tagId || undefined, owner_id: local.ownerId || undefined, active: 'true', page: 1, page_size: 1 })}`),
+      hasFilter() ? api.get(`/api/students${qs({ active: 'true', page: 1, page_size: 1 })}`) : Promise.resolve(null)
     ])
       .then(([res, allRes]) => {
         if (allRes) totalAll = allRes.meta?.total ?? totalAll;
