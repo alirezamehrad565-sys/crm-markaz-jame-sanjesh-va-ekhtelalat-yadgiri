@@ -70,10 +70,10 @@ describe('۱.۲۷.۶۷ (sdt145) — ردیف فشرده «همه‌چیز» نو
     expect(css).not.toMatch(/\.idbar__facts \{/);
   });
 
-  it('۸) بلور پس‌زمینه یکدست و حرفه‌ای: مودال و سایدبار ۱۲px + اشباع ۱٫۲۵ — کشو کلاً حذف شد', () => {
+  it('۸) بدون glassmorphism: backdrop-filter از مودال و پس‌زمینهٔ سایدبار حذف شد — پس‌زمینهٔ تخت var(--backdrop) (دور دوم no-slop-ui)', () => {
     expect(css).not.toMatch(/\.refdrawer/);
-    expect(comp).toMatch(/\.modal-overlay \{[\s\S]*?backdrop-filter: blur\(12px\) saturate\(1\.25\);/);
-    expect(base).toMatch(/\.sidebar-backdrop \{[\s\S]*?backdrop-filter: blur\(12px\) saturate\(1\.25\);/);
+    expect(comp).not.toMatch(/backdrop-filter/);
+    expect(base).not.toMatch(/backdrop-filter/);
     expect(css).not.toMatch(/rgb\(0 0 0 \/ \.38\)/);
   });
 });

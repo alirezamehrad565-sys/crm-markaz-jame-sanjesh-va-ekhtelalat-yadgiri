@@ -15,9 +15,9 @@ describe('گیت B1 — صفحه ورود ۱.۲۷.۷۷', () => {
     expect(views).not.toContain('28px 26px');
   });
 
-  it('② شعاع‌های ورود توکن‌اند (لوگو radius-lg، نوار radius-full)', () => {
+  it('② شعاع‌های ورود توکن‌اند (لوگو radius-lg؛ دکمهٔ ورود بدون pill و بدون گرادیان — دور دوم no-slop-ui)', () => {
     expect(views).toContain('width: 80px; height: 80px; border-radius: var(--radius-lg);');
-    expect(views).toContain('border-radius: var(--radius-full);\n  background: var(--grad-primary');
+    expect(views).not.toContain('border-radius: var(--radius-full);\n  background: var(--grad-primary');
     expect(views).not.toContain('border-radius: 999px;\n  background: var(--grad-primary');
   });
 

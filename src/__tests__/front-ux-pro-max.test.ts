@@ -52,7 +52,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخه سایدبار)', () => {
-    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.13'/);
+    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.14'/);
   });
 
   test('۱.۱۹.۰ — روز کاری: جریان پیوسته (هیچ اکشنی کل نما را re-render نمی‌کند)', () => {
@@ -89,7 +89,10 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(views).toMatch(/\.wd-appt__sactions \{[\s\S]*?border-radius: var\(--radius-full\)/);
     expect(views).toMatch(/\.wd-appt__meta \.btn--icon \{ width: 26px/);
     expect(views).toMatch(/@media \(min-width: 1100px\) \{\n  \.wd-flow \{ display: grid/);
-    expect(views).toMatch(/@keyframes wdNowRing/);
+    // موج ۱.۳۰.۱۳ دور دوم no-slop-ui: پالس بی‌پایان حلقهٔ «الان» حذف و به حلقهٔ ثابت (opacity ۰٫۳۵) تبدیل شد —
+    // گیت هم با حالت جدید هم‌روز شد: کلیدفریم پالس نباید برگردد و حلقهٔ ثابت باید بماند.
+    expect(views).not.toMatch(/@keyframes wdNowRing/);
+    expect(views).toMatch(/\.wd-tl__dot--now::after \{[\s\S]*?opacity: 0\.35/);
     expect(views).not.toMatch(/\.wd-appt__savatar/);
   });
 
@@ -187,7 +190,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(office).toMatch(/knowledgeCard\(knowledge\)/);
     const duoIdx = office.indexOf('dash-duo');
     const knIdx = office.indexOf('knowledgeCard(knowledge)');
-    const kpiIdx = office.indexOf("class: `kpi-grid");
+    const kpiIdx = office.indexOf("class: 'kpi-grid'");
     expect(duoIdx).toBeGreaterThan(-1);
     expect(knIdx).toBeGreaterThan(duoIdx);
     expect(kpiIdx).toBeGreaterThan(knIdx);
