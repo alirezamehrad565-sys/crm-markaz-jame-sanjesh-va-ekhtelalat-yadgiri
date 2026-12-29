@@ -734,7 +734,7 @@
   animation: dd-in var(--fast) both;
 }
 @keyframes dd-in {
-  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  from { opacity: 0; }
 }
 .dd__group {
   font-size: var(--fs-xs);
@@ -958,8 +958,7 @@ body.is-login { background: var(--bg); }
 }
 
 @keyframes login-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
 }
 
 .login__logo {
@@ -977,8 +976,7 @@ body.is-login { background: var(--bg); }
   display: block;
 }
 @keyframes logo-in {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; }
 }
 
 .login__title { text-align: center; font-size: clamp(1.125rem, 1rem + 0.55vw, 1.375rem); font-weight: 700; line-height: var(--lh-heading, 1.4); color: var(--text-1); }
@@ -1125,12 +1123,7 @@ body.is-login { background: var(--bg); }
 .wd-tl__dot--now { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .wd-tl__dot--now::after {
   content: ''; position: absolute; inset: -4px; border-radius: 50%;
-  border: 2px solid var(--accent); opacity: 0.7;
-  animation: wdNowRing 2.2s ease-out infinite; pointer-events: none;
-}
-@keyframes wdNowRing {
-  0% { transform: scale(0.55); opacity: 0.85; }
-  70%, 100% { transform: scale(1.45); opacity: 0; }
+  border: 2px solid var(--accent); opacity: 0.35; pointer-events: none; /* پالس بی‌پایان حذف شد — حلقهٔ ثابت */
 }
 .wd-tl__body { min-width: 0; padding-bottom: var(--sp-3); }
 .wd-tl__item:last-child .wd-tl__body { padding-bottom: 0; }
@@ -1155,7 +1148,7 @@ body.is-login { background: var(--bg); }
   transition: color var(--fast), background var(--fast), transform var(--fast);
 }
 @media (hover: hover) {
-  .wd-appt__sphone:hover, .call-badge:hover { color: var(--primary); background: var(--primary-soft); transform: scale(1.12); }
+  .wd-appt__sphone:hover, .call-badge:hover { color: var(--primary); background: var(--primary-soft); }
 }
 .wd-appt__sphone:active, .call-badge:active { transform: scale(0.94); }
 
@@ -1177,11 +1170,10 @@ body.is-login { background: var(--bg); }
   border: 1px solid color-mix(in srgb, var(--appt-strong) 32%, var(--border));
   border-radius: var(--radius); padding: var(--sp-2) var(--sp-3);
   display: flex; flex-direction: column; gap: var(--sp-15);
-  transition: transform var(--fast), border-color var(--fast); /* گیت ۱۵ */
+  transition: border-color var(--fast); /* هاور فقط رنگ‌وحازه، بدون transform */
 }
 @media (hover: hover) {
   .wd-appt:hover {
-    transform: translateY(-1px);
     border-color: color-mix(in srgb, var(--appt-strong) 55%, var(--border));
     box-shadow: 0 2px 12px color-mix(in srgb, var(--appt-strong) 12%, transparent);
   }

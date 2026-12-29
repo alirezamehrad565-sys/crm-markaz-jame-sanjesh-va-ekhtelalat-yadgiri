@@ -862,9 +862,7 @@ html[lang='fa'] .nav__label { letter-spacing: 0; }
     box-shadow: none;
   }
   .sidebar-backdrop {
-    background: var(--backdrop);
-    backdrop-filter: blur(12px) saturate(1.25);
-    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+    background: var(--backdrop); /* بدون blur — یکدست با مودال */
   }
   .sidebar::after {
     content: ''; position: absolute; top: 6px; inset-inline-start: 50%;
