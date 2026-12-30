@@ -48,7 +48,7 @@ import { runInference, anamnesisSignalsOf } from './infer';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
 import { linksOf } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
-import { formulateCase, ageYearsFromBirthDate } from '@domain/case-formulation';
+import { formulateCase, ageYearsFromBirthDate, formulationEvidenceFromAtoms } from '@domain/case-formulation';
 import type { FormulationEvidence, FormulationResult } from '@domain/case-formulation';
 import type { GatesOutput, OtProfile } from '@domain/ot-engine/types';
 import { HYPOTHESIS_LOG_EVENT_KEY, hypothesisLogFingerprint, hypothesisLogPayload, hypothesisLogSummary } from './hypothesis-log';
@@ -931,16 +931,23 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
     const ot = formulationOt ? await formulationOt.otProfileOf(studentId, actor) : null;
     const gates = formulationOt ? await formulationOt.gatesOf(studentId, actor) : null;
+    const ageYears = ageYearsFromBirthDate(birthRow?.birth_date ?? null);
     const evidence: FormulationEvidence = {
       events: events as unknown as FormulationEvidence['events'],
       wechsler,
       ot,
       gates,
-      child: { id: student.id, ageYears: ageYearsFromBirthDate(birthRow?.birth_date ?? null), grade: student.grade }
+      child: { id: student.id, ageYears, grade: student.grade }
     };
     const result = formulateCase(evidence, { now });
-    log.debug('case formulation computed', { studentId, constructs: result.constructs.length, coverage: result.dataCoverage.percent });
-    return result;
+    const inf = runInference(events, { now, studentAgeMonths: ageYears === undefined ? null : Math.round(ageYears * 12) });
+    const evidenceDigest = formulationEvidenceFromAtoms(
+      inf.atoms,
+      events,
+      { targetTitlesFa: Object.fromEntries((result.inferenceRanked ?? []).map((h) => [h.targetKey, h.targetTitle])) }
+    );
+    log.debug('case formulation computed', { studentId, constructs: result.constructs.length, coverage: result.dataCoverage.percent, digestTargets: evidenceDigest.targets.length });
+    return { ...result, evidenceDigest };
   }
 
   async function homeMonitorFocusOf(studentId: string, actor: AuthContext) {

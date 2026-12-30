@@ -100,6 +100,22 @@ function narrativeLead(insights) {
   return el('div', { class: 'clx-syn__lead' }, icon('message', 13), el('span', {}, text));
 }
 
+function evidenceDigestBlock(f) {
+  const d = f?.evidenceDigest;
+  if (!d || !Array.isArray(d.targets) || !d.targets.length) return null;
+  const rows = d.targets
+    .filter((t) => t && t.coverageFa)
+    .map((t) => el('div', { style: { margin: '3px 0' } },
+      el('strong', { style: { marginInlineEnd: '6px' } }, t.titleFa || t.targetKey),
+      el('span', { class: 'cell-sub' }, t.coverageFa)));
+  if (!rows.length) return null;
+  return el('details', { class: 'clx-syn__candidates' },
+    el('summary', {}, icon('layers', 14), ' پوشش شواهد (نمای اتم‌ها)'),
+    el('div', { style: { marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' } },
+      d.summaryFa ? el('div', { class: 'cell-sub' }, d.summaryFa) : null,
+      ...rows));
+}
+
 function primaryBlock({ f, insights }) {
   const primary = f?.primaryProfile ?? null;
   const top = (insights?.ranked ?? [])[0] ?? null;
@@ -277,6 +293,7 @@ export async function synthesisSection({ student, formulation = null, insights =
       primaryBlock({ f, insights }),
       constructsBlock,
       patternsBlock,
+      evidenceDigestBlock(f),
       mergedConflictsBlock({ f, insights }),
       mergedFlagsBlock({ f, insights }),
       nextStepsBlock({ f, insights }),

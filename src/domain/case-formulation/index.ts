@@ -7,6 +7,8 @@ import {
 import type { RankedHypothesis } from "../clinical-engine/types";
 import type { ConvergenceItem } from "../clinical-engine/convergence";
 import { runInference } from "../clinical-engine/infer";
+import { formulationEvidenceFromAtoms } from "./evidence-converter";
+import type { EvidenceDigest, EvidenceDigestTarget, FormulationDigestOptions } from "./evidence-converter";
 
 export interface EvidenceEvent {
   eventId?: string;
@@ -152,6 +154,7 @@ export interface FormulationResult {
   disclaimer: string;
   inferenceRanked?: readonly RankedHypothesis[];
   inferenceConvergence?: readonly ConvergenceItem[];
+  evidenceDigest?: EvidenceDigest;
 }
 
 export function formulateCase(
@@ -165,4 +168,5 @@ export function formulateCase(
   return { ...raw, inferenceRanked: inf.ranked, inferenceConvergence: inf.convergence };
 }
 
-export { ageYearsFromBirthDate };
+export { ageYearsFromBirthDate, formulationEvidenceFromAtoms };
+export type { EvidenceDigest, EvidenceDigestTarget, FormulationDigestOptions };

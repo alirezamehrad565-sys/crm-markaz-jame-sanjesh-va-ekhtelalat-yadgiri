@@ -13,7 +13,8 @@ const APPROVED_EDGES: Record<string, string> = {
   'clinical-engine→tools': 'فقط-خواندنی — هنجارها و رجیستری ابزار (موج ۲)',
   'case-events→tools': 'اجرایی — تحلیل‌گر پروب v۲ (موج ۲)',
   'clinical-engine→screening': 'فقط-خواندنی — گزینه‌های نتیجهٔ غربال هوش برای هشدار تناقض (موج ۲)',
-  'clinical-engine→evidence-core': 'اجرایی — ساخت اتم شواهد و هم‌خوانی (موج ۳)'
+  'clinical-engine→evidence-core': 'اجرایی — ساخت اتم شواهد و هم‌خوانی (موج ۳)',
+  'case-formulation→evidence-core': 'فقط-تایپ/فقط-خواندنی — مبدل نمای دوم صورت‌بندی مورد (موج ۳)'
 };
 
 function domainFiles(): string[] {
