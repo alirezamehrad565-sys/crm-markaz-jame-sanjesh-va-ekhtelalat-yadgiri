@@ -90,10 +90,38 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
       .run(new Date(Date.now() - 1 * DAY).toISOString(), expiredEvent);
   });
 
-  it('تابلوی تحلیل فقط مدیر است — منشی و درمانگر ۴۰۳ می‌گیرند', async () => {
+  it('همان‌دیده‌بینی نقش‌محور: مدیر کامل؛ درمانگر بی‌نام و فقط دربارهٔ خودش؛ منشی ۴۰۳', async () => {
     expect((await manager.get('/api/case-events/surveys/insights?days=30')).status).toBe(200);
     expect((await secretary.get('/api/case-events/surveys/insights?days=30')).status).toBe(403);
-    expect((await therapist.get('/api/case-events/surveys/insights?days=30')).status).toBe(403);
+
+    const th = dataOf<{
+      current: { sent: number; filled: number; therapist_avg: number | null };
+      notes: { student_name: string | null; staff_name: string | null; note: string; themes: string[] }[];
+      therapists: { therapist_id: string | null; therapist_name: string | null; sent: number; filled: number }[];
+    }>(await therapist.get('/api/case-events/surveys/insights?days=30'));
+    expect(th.current.sent).toBe(1);
+    expect(th.current.filled).toBe(1);
+    expect(th.current.therapist_avg).toBe(75);
+    expect(th.notes).toHaveLength(1);
+    expect(th.notes[0].student_name).toBeNull();
+    expect(th.notes[0].staff_name).toBeNull();
+    expect(th.notes[0].note).toContain('نوبت');
+    expect(th.notes[0].themes).toEqual(['scheduling']);
+    expect(th.therapists).toHaveLength(1);
+    expect(th.therapists[0].therapist_id).toBe(therapistStaffId);
+    expect(th.therapists[0].therapist_name).toBeNull();
+    expect(th.therapists[0].filled).toBe(1);
+
+    const mgr = dataOf<{
+      current: { sent: number };
+      notes: { student_name: string | null; staff_name: string | null }[];
+      therapists: { therapist_name: string | null }[];
+    }>(await manager.get('/api/case-events/surveys/insights?days=30'));
+    expect(mgr.current.sent).toBe(3);
+    expect(mgr.notes).toHaveLength(1);
+    expect(mgr.notes[0].student_name).toContain('تابلو۱');
+    expect(mgr.notes[0].staff_name).toContain('دکتر');
+    expect(mgr.therapists.every((t) => t.therapist_name !== null)).toBe(true);
   });
 
   it('پنجره جاری در برابر دوره قبل: ارسال/پاسخ/نرخ/میانگین‌ها دقیق است', async () => {

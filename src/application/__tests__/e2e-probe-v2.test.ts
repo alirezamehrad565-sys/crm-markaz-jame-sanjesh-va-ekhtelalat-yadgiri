@@ -12,6 +12,7 @@ interface V2Analysis {
   flags?: { key?: string; label: string }[];
   interpretation?: string[];
   limitationFa?: string;
+  chips?: { key: string; label: string; value: string }[];
 }
 interface V2Event {
   id: string;
@@ -84,6 +85,21 @@ describe('موج ۲ — پروب‌های فارسی v2، گزارش بیرون�
     const ev = (res.body as { data: V2Event }).data;
     expect(ev.analysis?.band).toBe('مرزی — نیازمند تمرین');
     expect(ev.analysis?.interpretation?.includes('هم‌آوا')).toBe(true);
+  });
+
+  it('پل تمرین — چیپ «پیشنهاد کمکی» در payload رویداد v۲ می‌نشیند', async () => {
+    const res = await createEvent('ce-probe-write-v2', {
+      grade: 'سوم', dict_words_total: 20, dict_words_correct: 10, err_homophone: 5, transcription_15s: 20
+    });
+    const ev = (res.body as { data: V2Event }).data;
+    expect(ev.payload?.chip_bridge_exercise?.label).toBe('پیشنهاد کمکی — نیاز به تأیید متخصص');
+    expect(ev.payload?.chip_bridge_exercise?.value).toContain('هم‌آوا');
+    expect(ev.analysis?.chips?.some((c) => c.key === 'chip_bridge_exercise')).toBe(true);
+    expect(Object.keys(ev.payload ?? {}).some((k) => /^chip_metric_[0-9]+$/.test(k) && (ev.payload as Record<string, { label: string }>)[k].label.includes('پیشنهاد کمکی'))).toBe(false);
+    const healthy = await createEvent('ce-probe-calc-v2', {
+      grade: 'چهارم', number_sense: 9, calc_correct_2min: 22, number_line_score: 5, word_problem: 'مستقل'
+    });
+    expect((healthy.body as { data: V2Event }).data.payload?.chip_bridge_exercise).toBeUndefined();
   });
 
   it('حساب v2 — حس عدد خوب و محاسبه ضعیف → تمرین روانی حقایق', async () => {

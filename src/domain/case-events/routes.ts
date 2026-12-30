@@ -75,10 +75,12 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: items }, 200);
   });
 
-  app.get('/api/case-events/surveys/insights', requireRole('manager'), async (c) => {
+  app.get('/api/case-events/surveys/insights', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
     const raw = Number(c.req.query('days') ?? 30);
     const days = raw === 7 || raw === 90 ? raw : 30;
-    const data = await service.surveyInsights(days);
+    const selfScoped = actor.role === 'manager' ? {} : { selfStaffId: actor.staffId ?? '__none__' };
+    const data = await service.surveyInsights(days, selfScoped);
     return c.json({ data }, 200);
   });
 

@@ -20,6 +20,14 @@ export type {
 export { TOOL_REGISTRY, toolOf, analyzeToolEvent, analyzeToolEventWithCtx } from './registry';
 export { analyzeProbeReadV2, analyzeProbeWriteV2, analyzeProbeCalcV2 } from './probe-v2';
 export { analyzeOddV2, ODD_V2_KEY } from './odd-v2';
+export {
+  EXERCISE_BRIDGE_CHIP_KEY,
+  EXERCISE_BRIDGE_CHIP_LABEL,
+  exerciseBridgeForProbeCalc,
+  exerciseBridgeForProbeRead,
+  exerciseBridgeForProbeWrite
+} from './exercise-bridge.config';
+export type { ExerciseBridgeSuggestion } from './exercise-bridge.config';
 
 export const WCPM_NORM_50TH: Record<string, number> = { ...PROBE_NORM_CONFIG.legacyV1.wcpm50 };
 export const ALPHA_15S_NORM: Record<string, number> = { ...PROBE_NORM_CONFIG.legacyV1.alpha15s };

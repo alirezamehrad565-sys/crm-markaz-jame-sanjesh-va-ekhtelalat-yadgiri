@@ -3,7 +3,7 @@ import { addDaysYmd, FAMILY_SURVEY_EVENT_KEYS, FOLLOWUP_DEFAULT_DUE_DAYS, HOME_M
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 import { inPlaceholders } from '@core/db/in-chunks';
-import { TOOL_REGISTRY, toolOf, analyzeToolEventWithCtx, ODD_V2_KEY } from '@domain/tools';
+import { TOOL_REGISTRY, toolOf, analyzeToolEventWithCtx, EXERCISE_BRIDGE_CHIP_KEY, ODD_V2_KEY } from '@domain/tools';
 import type {
   CaseEventAnalysis, CaseEventAudience, CaseEventBand, CaseEventDeps, CaseEventField, CaseEventFileMeta,
   CaseEventInput, CaseEventRecord, CaseEventStatus, CaseEventSubscale, CaseEventTypeInput, CaseEventTypeRecord,
@@ -21,7 +21,7 @@ import {
   validateFileInput, validateProbeValues, validateReadCoreLevels, validateRehabFxValues, validateSensoryChipLevels, validateTypeDefinition, withTeacherName
 } from './pure';
 import type { PayloadEntry, ProbeArea } from './pure';
-import { applySurveyStructuredAnalysis, buildSurveyInsights, buildSurveyStructuredInsight, surveyKindOfEventKey, surveyStructuredSummaryFa } from './survey-insights';
+import { anonymizeSurveyInsightsForSelf, applySurveyStructuredAnalysis, buildSurveyInsights, buildSurveyStructuredInsight, surveyKindOfEventKey, surveyStructuredSummaryFa } from './survey-insights';
 import type { SurveyInsightRow } from './survey-insights';
 import { applyWechslerEngineToPayload, WISC4_EVENT_KEY } from '../wechsler-engine';
 
@@ -111,9 +111,11 @@ async function probeV2WiringOf(db: DbClient, typeKey: string, payload: PayloadMa
   });
   if (!out) return null;
   const next: PayloadMap = { ...payload };
-  out.chips.forEach((chip, i) => {
+  out.chips.filter((chip) => chip.key !== EXERCISE_BRIDGE_CHIP_KEY).forEach((chip, i) => {
     next[`chip_metric_${i + 1}`] = { value: chip.value, label: chip.label };
   });
+  const bridgeChip = out.chips.find((chip) => chip.key === EXERCISE_BRIDGE_CHIP_KEY) ?? null;
+  if (bridgeChip) next[EXERCISE_BRIDGE_CHIP_KEY] = { value: bridgeChip.value, label: bridgeChip.label };
   const band = out.band?.label ?? null;
   if (band) next['chip_band'] = { value: band, label: 'باند' };
   if (out.normFa) next['norm_fa'] = { value: out.normFa, label: 'انتظار پایه (تخمین داخلی مرکز)' };
@@ -1888,7 +1890,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return rows.map((r) => surveyItemOf(r, base));
     },
 
-    async surveyInsights(days) {
+    async surveyInsights(days, opts) {
       const nowMs = now().getTime();
       const todayYmd = tehranTodayYmd(now());
       const firstYmd = addDaysYmd(todayYmd, -(days - 1));
@@ -1907,7 +1909,10 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
           ORDER BY e.created_at DESC LIMIT 2000`,
         [...FAMILY_SURVEY_EVENT_KEYS, fromIso, toIso]
       );
-      return buildSurveyInsights(rows.map((r) => insightRowOf(r, nowMs)), { days, now: now() });
+      const selfStaffId = typeof opts?.selfStaffId === 'string' && opts.selfStaffId.length > 0 ? opts.selfStaffId : null;
+      const scoped = selfStaffId ? rows.filter((r) => r.staff_id === selfStaffId) : rows;
+      const insights = buildSurveyInsights(scoped.map((r) => insightRowOf(r, nowMs)), { days, now: now() });
+      return selfStaffId ? anonymizeSurveyInsightsForSelf(insights) : insights;
     }
   };
 }

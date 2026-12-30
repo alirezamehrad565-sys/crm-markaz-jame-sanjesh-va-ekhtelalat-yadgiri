@@ -1,6 +1,7 @@
-import { api } from '../api.js';
+import { api, session } from '../api.js';
 import { el, icon, emptyState, errorState, progressRing, skeletonState, card, sparkChart } from '../ui.js';
 import { fa, formatJalaliNumeric, tehranTimeOfIso, tehranYmdOfIso } from '../format.js';
+import { mySurveyFeedbackSection } from '../profile/my-survey-feedback.js';
 
 
 export async function renderMyStats(container) {
@@ -16,14 +17,16 @@ export async function renderMyStats(container) {
     return;
   }
   const retry = () => renderMyStats(container);
-  container.replaceChildren(
+  const nodes = [
     pageHead(retry),
     heroCard(stats),
     missingNotesCard(stats, retry),
     nextAppointmentCard(stats),
     scoreTilesRow(stats),
     historyCard(stats, retry)
-  );
+  ];
+  if (session.user?.role === 'therapist') nodes.push(mySurveyFeedbackSection());
+  container.replaceChildren(...nodes);
 }
 
 function pageHead(onRefresh) {

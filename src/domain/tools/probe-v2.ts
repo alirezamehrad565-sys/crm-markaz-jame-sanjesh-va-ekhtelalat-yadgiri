@@ -8,6 +8,7 @@ import type {
   ToolSubscaleScore
 } from './types';
 import { PROBE_NORM_CONFIG } from './probe-norms.config';
+import { EXERCISE_BRIDGE_CHIP_KEY, EXERCISE_BRIDGE_CHIP_LABEL, exerciseBridgeForProbeCalc, exerciseBridgeForProbeRead, exerciseBridgeForProbeWrite } from './exercise-bridge.config';
 
 const GRADES = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم'] as const;
 type ProbeGrade = (typeof GRADES)[number];
@@ -255,6 +256,16 @@ export function analyzeProbeReadV2(payload: ToolPayload): ToolAnalysisOutput {
   if (textId.length > 0) {
     chips.push({ key: 'chip_text_id', label: 'شناسه متن', value: textId });
   }
+  const readBridge = exerciseBridgeForProbeRead({
+    dominantError,
+    decodeWeak: accuracyPct < cfg.accuracy.warnMinPct,
+    pseudoWeak: pseudo !== null && pseudo <= 5,
+    fluencyBelowExpectation: !isGrade1 && band.color !== 'ok',
+    comprehensionWeak: comprehension !== null && comprehension <= 1
+  });
+  if (readBridge) {
+    chips.push({ key: EXERCISE_BRIDGE_CHIP_KEY, label: EXERCISE_BRIDGE_CHIP_LABEL, value: readBridge.labelFa });
+  }
 
   return {
     dataStatus: 'complete',
@@ -386,6 +397,18 @@ export function analyzeProbeWriteV2(payload: ToolPayload): ToolAnalysisOutput {
   if (quality.length > 0) {
     chips.push({ key: 'chip_quality', label: 'کیفیت دست‌خط', value: quality });
   }
+  const writeBridge = exerciseBridgeForProbeWrite({
+    phoneticPct: profileOn ? share(errPhonetic) : 0,
+    homophonePct: profileOn ? share(errHomophone) : 0,
+    visualMotorPct: profileOn ? share(errVisualMotor) : 0,
+    rulePct: profileOn ? share(errRule) : 0,
+    profileOn,
+    quality,
+    transcriptionSlow: transPct !== null && transPct < PROBE_NORM_CONFIG.v2.bands.warnMinPct
+  });
+  if (writeBridge) {
+    chips.push({ key: EXERCISE_BRIDGE_CHIP_KEY, label: EXERCISE_BRIDGE_CHIP_LABEL, value: writeBridge.labelFa });
+  }
 
   return {
     dataStatus: 'complete',
@@ -501,6 +524,16 @@ export function analyzeProbeCalcV2(payload: ToolPayload): ToolAnalysisOutput {
   }
   if (wordProblem.length > 0) {
     chips.push({ key: 'chip_word_problem', label: 'حل مسئله کلامی', value: wordProblem });
+  }
+  const calcBridge = exerciseBridgeForProbeCalc({
+    factsDrill: conceptGood && pctOfNorm < PROBE_NORM_CONFIG.v2.bands.warnMinPct,
+    numberSenseWeak:
+      (numberSense !== null && numberSense < cfg.numberSense.goodMin)
+      || (numberLine !== null && numberLine < cfg.numberLine.goodMin),
+    wordProblem
+  });
+  if (calcBridge) {
+    chips.push({ key: EXERCISE_BRIDGE_CHIP_KEY, label: EXERCISE_BRIDGE_CHIP_LABEL, value: calcBridge.labelFa });
   }
 
   return {

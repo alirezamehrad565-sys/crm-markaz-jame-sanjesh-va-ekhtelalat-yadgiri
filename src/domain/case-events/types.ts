@@ -332,7 +332,7 @@ export interface CaseEventsService {
   setMonitorFocusProvider(fn: MonitorFocusProvider | null): void;
   createSurveyEvents(input: SurveyCreateInput, actor: AuthContext): Promise<{ created: SurveyEventItem[] }>;
   listSurveys(): Promise<SurveyEventItem[]>;
-  surveyInsights(days: 7 | 30 | 90): Promise<import('./survey-insights').SurveyInsights>;
+  surveyInsights(days: 7 | 30 | 90, opts?: { selfStaffId?: string | null }): Promise<import('./survey-insights').SurveyInsights>;
   assertFamilyChat(studentId: string, chatId: string): Promise<boolean>;
   verifyFillToken(id: string, token: string): Promise<boolean>;
   mintFillLink(id: string, publicBaseUrl: string): Promise<string | null>;

@@ -328,6 +328,17 @@ export function surveyKindOfEventKey(key: string): SurveyKindName {
   return 'general';
 }
 
+export const SURVEY_ANON_FA = 'بی‌نام';
+export const SURVEY_ANON_NOTE_FA = 'نمایش بی‌نام — هویت خانواده و دانش‌آموز پنهان است';
+
+export function anonymizeSurveyInsightsForSelf(insights: SurveyInsights): SurveyInsights {
+  return {
+    ...insights,
+    therapists: insights.therapists.map((t) => ({ ...t, therapist_name: null })),
+    notes: insights.notes.map((n) => ({ ...n, student_name: null, staff_name: null }))
+  };
+}
+
 
 export type SurveyConcernLevel = 'low' | 'medium' | 'high';
 

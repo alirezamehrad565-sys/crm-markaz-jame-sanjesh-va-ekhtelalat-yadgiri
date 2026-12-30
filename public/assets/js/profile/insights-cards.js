@@ -4,6 +4,7 @@ import { fa, formatJalaliDateTime, formatJalaliNumeric } from '../format.js';
 import { lineChart } from '../charts.js';
 import { jalaliDateInput } from '../jalali-picker.js';
 import { openCaseEventForm } from '../case-events.js';
+import { openExerciseSendModal } from '../exercise-send.js';
 import { toneBadgeOf } from './evidence-drawer.js';
 
 export function sensoryBandBadge(text, color) {
@@ -49,6 +50,32 @@ export const PROBE_V2_AREAS = [
 ];
 export const PROBE_LIMITATION_FA = 'تخمین داخلی — رتبه رسمی نیست';
 export const PROBE_TREND_EMPTY_FA = 'دو اجرا برای روند لازم است';
+export const PROBE_BRIDGE_CONFIRM_FA = 'پیشنهاد کمکی — نیاز به تأیید متخصص';
+export const PROBE_BRIDGE_BADGE_FA = 'پیشنهاد کمکی';
+export const PROBE_BRIDGE_ACTION_FA = 'انتقال به بانک تمرین';
+
+export function probeBridgeOf(event) {
+  const chip = event?.payload?.chip_bridge_exercise;
+  if (!chip?.value) return null;
+  return { value: String(chip.value), label: String(chip.label || PROBE_BRIDGE_CONFIRM_FA) };
+}
+
+function probeBridgeRow(bridge, { student, refresh, canDecide }) {
+  return el('div', {
+    class: 'clx-probe__bridge',
+    style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap', marginTop: 'var(--sp-2)' },
+    title: bridge.label
+  },
+    el('span', { class: 'badge badge--info' }, PROBE_BRIDGE_BADGE_FA),
+    el('span', { class: 'cell-sub', style: { flex: '1', minWidth: '10rem' } }, bridge.value),
+    canDecide
+      ? el('button', {
+        class: 'btn btn--soft btn--sm', type: 'button',
+        title: `${PROBE_BRIDGE_ACTION_FA} — ${PROBE_BRIDGE_CONFIRM_FA}`,
+        onclick: () => openExerciseSendModal({ student, onSent: refresh })
+      }, icon('zap', 13), PROBE_BRIDGE_ACTION_FA)
+      : null);
+}
 export const PROBE_TREND_KEYS = [
   'ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-calc-v1',
   'ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2'
@@ -93,6 +120,7 @@ export function probeV2CardOf(area, { student, events, typesById, canDecide, ref
   if (existing) {
     const bandLabel = existing.analysis?.band ?? existing.payload?.chip_band?.value ?? null;
     const color = ((existing.typeBands ?? []).find((b) => b.label === bandLabel) ?? {}).color ?? null;
+    const bridge = probeBridgeOf(existing);
     const metricRows = [];
     for (let i = 1; i <= 6; i++) {
       const m = existing.payload?.[`chip_metric_${i}`];
@@ -112,6 +140,7 @@ export function probeV2CardOf(area, { student, events, typesById, canDecide, ref
         existing.payload?.norm_fa?.value
           ? el('div', { class: 'cell-sub clx-probe__norm' }, icon('compass', 12), ' ', existing.payload.norm_fa.value)
           : null,
+        bridge ? probeBridgeRow(bridge, { student, refresh, canDecide }) : null,
         el('div', { class: 'cell-sub clx-probe__norm' }, icon('compass', 12), ' ', PROBE_LIMITATION_FA),
         existing.occurredAt ? el('div', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(existing.occurredAt)}`) : null,
         runBtn ? el('div', { class: 'clx-actions' }, runBtn) : null));
