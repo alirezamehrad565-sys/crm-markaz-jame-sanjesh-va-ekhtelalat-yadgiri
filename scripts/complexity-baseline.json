@@ -8,12 +8,13 @@
     "p99": 291,
     "max": 2353
   },
-  "fnsOver80": 171,
+  "fnsOver80": 174,
   "fnsOver150": 85,
   "filesOver600": 51,
   "maxFileLoc": 2477,
   "topFilesSum": 22921,
   "dupRatio": 0.0273,
   "elFiles": 75,
-  "htmlFiles": 13
+  "htmlFiles": 13,
+  "_comment": " · توابع ≥۸۰خط ۱۷۱→۱۷۴ (موج ۲ موتور تحلیل): سه تابع تازهٔ ≥۸۰خط ویژگی واقعی‌اند — probeV2CardOf (کارت پروب v2 با اجرای دوباره)، wireProbeTrend (بارگذاری تنبل روند اجراها)، anamnesisSignalsCard (۱۳ سنجه شرح‌حال) — پس از استخراج ماژول insights-cards.js؛ maxFileLoc با همین استخراج ۲۶۹۵→۲۴۵۳ برگشت"
 }

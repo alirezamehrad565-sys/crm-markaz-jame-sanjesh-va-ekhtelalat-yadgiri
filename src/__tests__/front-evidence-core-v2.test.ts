@@ -17,7 +17,7 @@ import {
   PROBE_TREND_EMPTY_FA,
   PROBE_TREND_KEYS
 // @ts-ignore
-} from '../../public/assets/js/clinical-insights.js';
+} from '../../public/assets/js/profile/insights-cards.js';
 
 const teacherPayload = (name: string) => ({ teacher_name: { value: name, label: 'نام معلم' } });
 
