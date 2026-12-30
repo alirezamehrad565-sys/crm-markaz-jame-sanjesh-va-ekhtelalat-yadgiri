@@ -32,6 +32,7 @@ import type { FamilySheetModel, FamilySheetPath } from './family-sheet';
 import { evaluateProbeSeries, masteryOf } from './progress';
 import type { ChecklistPlan } from './recommender';
 import { INTERVENTION_PATH_STATUS_LABELS, PATHWAY_ITEM_TYPES, PATHWAY_SESSION_STATUSES } from './types';
+import { BATTERY_VERSION } from './types';
 import type {
   PathSessionItem,
   PathSessionRecord,
@@ -45,6 +46,7 @@ import type {
 } from './types';
 import { runInference, anamnesisSignalsOf } from './infer';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
+import { linksOf } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
 import { formulateCase, ageYearsFromBirthDate } from '@domain/case-formulation';
 import type { FormulationEvidence, FormulationResult } from '@domain/case-formulation';
@@ -58,6 +60,105 @@ import { ALL_TARGETS_INCLUDING_REHAB, targetOf } from './targets';
 
 export const MAX_ACTIVE_PATHS = 2;
 export const DECISION_NOTE_MAX = 500;
+
+export const CLINICAL_DECISION_ACTIONS = ['confirm', 'reject', 'note'] as const;
+export type ClinicalDecisionAction = (typeof CLINICAL_DECISION_ACTIONS)[number];
+export const CLINICAL_DECISION_KEY_RE = /^(?:target|atom|criterion):[A-Za-z0-9_:\-\.]{1,120}$/;
+
+export interface ClinicalDecisionInput {
+  decisionKey: string;
+  action: ClinicalDecisionAction;
+  noteFa?: string | null;
+}
+
+export interface ClinicalDecisionRecord {
+  id: string;
+  decisionKey: string;
+  action: ClinicalDecisionAction;
+  noteFa: string | null;
+  actorId: string;
+  actorName: string | null;
+  createdAt: string;
+}
+
+interface DecisionRow {
+  id: string;
+  decision_key: string;
+  action: string;
+  note_fa: string | null;
+  created_by: string;
+  created_at: string;
+  actor_name: string | null;
+}
+
+interface AnalysisRunRow {
+  id: string;
+  student_id: string;
+  input_hash: string;
+  atom_count: number;
+  superseded: number;
+  output_json: string | null;
+  created_by: string;
+  created_at: string;
+}
+
+export interface AnalysisRunSummary {
+  id: string;
+  createdAt: string;
+  inputHash: string;
+  atomCount: number;
+  superseded: boolean;
+  createdBy: string;
+}
+
+export interface AnalysisRunDetail extends AnalysisRunSummary {
+  output: Record<string, unknown> | null;
+  atoms: unknown[];
+}
+
+interface AtomRow {
+  id: string;
+  target_key: string | null;
+  rule_key: string | null;
+  canonical_key: string | null;
+  dependency_group_id: string | null;
+  event_id: string;
+  tool_key: string;
+  informant_id: string | null;
+  informant_role: string | null;
+  polarity: string;
+  strength: string;
+  diagnostic_allowed: number;
+  source: string;
+  occurred_at: string;
+  item_ids_json: string;
+  raw_values_json: string;
+  summary_fa: string;
+}
+
+function djb2Hash(input: string): string {
+  let h = 5381;
+  for (let i = 0; i < input.length; i++) h = (((h << 5) + h) + input.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
+function fnv1aHash(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+export function analysisInputHashOf(events: EvidenceEvent[], studentAgeMonths: number | null): string {
+  const parts = events.map((e) =>
+    `${e.eventId}|${e.occurredAt}|${e.status}|${JSON.stringify(e.payload)}|${JSON.stringify(e.analysis)}|${e.informantId ?? ''}`
+  );
+  parts.sort();
+  const material = `${parts.join('\u0001')}\u0002age:${studentAgeMonths ?? ''}`;
+  return `${djb2Hash(material)}${fnv1aHash(material)}`;
+}
 
 export const IQ_SCORE_NORMAL_MIN = 90;
 export const IQ_SCORE_IMPAIRED_MAX = 84;
@@ -250,6 +351,8 @@ interface EventJoinRow {
   analysis: string | null;
   type_bands: string | null;
   type_subscales: string | null;
+  informant_id: string | null;
+  informant_role: string | null;
 }
 
 interface PathRow {
@@ -438,6 +541,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
               e.occurred_at,
               e.payload,
               e.analysis,
+              e.informant_id,
+              e.informant_role,
               t.bands          AS type_bands,
               t.subscales      AS type_subscales
          FROM case_events e
@@ -459,7 +564,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       payload: parseJson<Record<string, { value: string; label: string }> | null>(r.payload, null),
       analysis: parseJson<CaseEventAnalysis | null>(r.analysis, null),
       bands: parseJson<CaseEventBand[] | null>(r.type_bands, null),
-      subscales: parseJson<CaseEventSubscale[] | null>(r.type_subscales, null)
+      subscales: parseJson<CaseEventSubscale[] | null>(r.type_subscales, null),
+      informantId: r.informant_id ?? null,
+      informantRole: r.informant_role ?? null
     }));
   }
 
@@ -506,6 +613,234 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
   }
 
+  async function persistAnalysisRun(
+    studentId: string,
+    actor: AuthContext,
+    events: EvidenceEvent[],
+    studentAgeMonths: number | null,
+    result: InferenceOutput
+  ): Promise<{ runId: string | null; reused: boolean }> {
+    try {
+      const inputHash = analysisInputHashOf(events, studentAgeMonths);
+      const last = await db.queryOne<AnalysisRunRow>(
+        `SELECT id, student_id, input_hash, atom_count, superseded, output_json, created_by, created_at
+           FROM case_analysis_runs
+          WHERE student_id = ?
+          ORDER BY created_at DESC, rowid DESC
+          LIMIT 1`,
+        [studentId]
+      );
+      if (last && last.superseded === 0 && last.input_hash === inputHash) {
+        return { runId: last.id, reused: true };
+      }
+      const at = iso();
+      const id = `run_${djb2Hash(`${studentId}|${inputHash}`)}${fnv1aHash(at)}`;
+      const outputJson = JSON.stringify({
+        batteryVersion: result.batteryVersion,
+        generatedAt: result.generatedAt,
+        ranked: result.ranked,
+        atoms: result.atoms,
+        agreements: result.agreements,
+        conflictFa: result.conflictFa,
+        convergence: result.convergence,
+        discrepancies: result.discrepancies,
+        nextActions: result.nextActions,
+        referralFlags: result.referralFlags,
+        dataCoverage: result.dataCoverage
+      });
+      await db.execute(
+        `INSERT INTO case_analysis_runs (id, student_id, input_hash, engine_version, output_json, atom_count, superseded, created_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+        [id, studentId, inputHash, BATTERY_VERSION, outputJson, result.atoms.length, actor.staffId, at]
+      );
+      for (const atom of result.atoms) {
+        await db.execute(
+          `INSERT INTO evidence_atoms (id, student_id, run_id, target_key, rule_key, canonical_key, dependency_group_id,
+             event_id, tool_key, informant_id, informant_role, polarity, strength, diagnostic_allowed, source,
+             occurred_at, item_ids_json, raw_values_json, summary_fa, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [String(atom.id), studentId, id, atom.targetKey ?? null, atom.ruleKey ?? null, atom.canonicalKey ?? null,
+            atom.dependencyGroupId ?? null, String(atom.eventId), String(atom.toolKey), atom.informantId ?? null,
+            atom.informantRole ?? null, String(atom.polarity), String(atom.strength), atom.diagnosticAllowed ? 1 : 0,
+            String(atom.source), String(atom.occurredAt), JSON.stringify(atom.itemIds ?? []),
+            typeof atom.rawValuesJson === 'string' && atom.rawValuesJson.length > 0 ? atom.rawValuesJson : '{}',
+            String(atom.summaryFa), at]
+        );
+        for (const link of linksOf(atom)) {
+          await db.execute(
+            `INSERT OR IGNORE INTO evidence_links (atom_id, run_id, kind, ref_key) VALUES (?, ?, ?, ?)`,
+            [String(atom.id), id, String(link.kind), String(link.refKey)]
+          );
+        }
+      }
+      await db.execute(
+        `UPDATE case_analysis_runs SET superseded = 1 WHERE student_id = ? AND id <> ? AND superseded = 0`,
+        [studentId, id]
+      );
+      await audit.log({
+        actorId: actor.staffId,
+        action: 'clinical_insights.analysis_run',
+        resourceType: 'student',
+        resourceId: studentId,
+        changes: { runId: { from: null, to: id }, atomCount: { from: null, to: result.atoms.length } }
+      });
+      log.debug('analysis run persisted', { studentId, runId: id, atoms: result.atoms.length });
+      return { runId: id, reused: false };
+    } catch (err) {
+      log.warn('analysis run persistence failed', { studentId, error: String(err) });
+      return { runId: null, reused: false };
+    }
+  }
+
+  async function listClinicalDecisionsOf(studentId: string): Promise<ClinicalDecisionRecord[]> {
+    const rows = await db.query<DecisionRow>(
+      `SELECT d.id, d.decision_key, d.action, d.note_fa, d.created_by, d.created_at,
+              s.full_name AS actor_name
+         FROM clinician_decisions d
+         LEFT JOIN staff s ON s.id = d.created_by
+        WHERE d.student_id = ?
+        ORDER BY d.created_at DESC, d.rowid DESC
+        LIMIT 400`,
+      [studentId]
+    );
+    const seen = new Set<string>();
+    const out: ClinicalDecisionRecord[] = [];
+    for (const r of rows) {
+      if (seen.has(r.decision_key)) continue;
+      seen.add(r.decision_key);
+      out.push({
+        id: r.id,
+        decisionKey: r.decision_key,
+        action: r.action as ClinicalDecisionAction,
+        noteFa: r.note_fa,
+        actorId: r.created_by,
+        actorName: r.actor_name && r.actor_name.length > 0 ? r.actor_name : null,
+        createdAt: r.created_at
+      });
+    }
+    return out;
+  }
+
+  async function addClinicalDecision(studentId: string, input: ClinicalDecisionInput, actor: AuthContext): Promise<ClinicalDecisionRecord> {
+    const student = await loadStudent(studentId);
+    assertCanDecide(student, actor);
+    const decisionKey = (input.decisionKey ?? '').trim();
+    if (!CLINICAL_DECISION_KEY_RE.test(decisionKey)) {
+      throw new ValidationError('کلید تصمیم نامعتبر است — الگوی مجاز: target:… یا atom:… یا criterion:…');
+    }
+    if (!CLINICAL_DECISION_ACTIONS.includes(input.action)) {
+      throw new ValidationError('اقدام تصمیم باید یکی از confirm/reject/note باشد');
+    }
+    const noteFa = input.noteFa && input.noteFa.trim() ? input.noteFa.trim().slice(0, DECISION_NOTE_MAX) : null;
+    const at = iso();
+    const id = `dec_${djb2Hash(`${studentId}|${decisionKey}|${input.action}|${noteFa ?? ''}`)}${fnv1aHash(at)}`;
+    await db.execute(
+      `INSERT INTO clinician_decisions (id, student_id, decision_key, action, note_fa, created_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, studentId, decisionKey, input.action, noteFa, actor.staffId, at]
+    );
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'clinical.decision_logged',
+      resourceType: 'student',
+      resourceId: studentId,
+      changes: { decisionKey: { from: null, to: decisionKey }, action: { from: null, to: input.action } }
+    });
+    log.debug('clinical decision logged', { studentId, decisionKey, action: input.action });
+    const nameRow = await db.queryOne<{ actor_name: string | null }>(
+      `SELECT full_name AS actor_name FROM staff WHERE id = ?`,
+      [actor.staffId]
+    );
+    return { id, decisionKey, action: input.action, noteFa, actorId: actor.staffId, actorName: nameRow?.actor_name || null, createdAt: at };
+  }
+
+  async function listClinicalDecisions(studentId: string, actor: AuthContext): Promise<ClinicalDecisionRecord[]> {
+    const student = await loadStudent(studentId);
+    assertCanView(student, actor);
+    return listClinicalDecisionsOf(studentId);
+  }
+
+  async function listAnalysisRuns(studentId: string, actor: AuthContext): Promise<AnalysisRunSummary[]> {
+    const student = await loadStudent(studentId);
+    assertCanView(student, actor);
+    const rows = await db.query<AnalysisRunRow>(
+      `SELECT id, student_id, input_hash, atom_count, superseded, output_json, created_by, created_at
+         FROM case_analysis_runs
+        WHERE student_id = ?
+        ORDER BY created_at DESC, rowid DESC
+        LIMIT 20`,
+      [studentId]
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      createdAt: r.created_at,
+      inputHash: r.input_hash,
+      atomCount: r.atom_count,
+      superseded: r.superseded === 1,
+      createdBy: r.created_by
+    }));
+  }
+
+  async function getAnalysisRun(studentId: string, runId: string, actor: AuthContext): Promise<AnalysisRunDetail> {
+    const student = await loadStudent(studentId);
+    assertCanView(student, actor);
+    const row = await db.queryOne<AnalysisRunRow>(
+      `SELECT id, student_id, input_hash, atom_count, superseded, output_json, created_by, created_at
+         FROM case_analysis_runs WHERE id = ?`,
+      [runId]
+    );
+    if (!row || row.student_id !== studentId) throw new NotFoundError('ران تحلیل');
+    let atoms: unknown[] = [];
+    const atomRows = await db.query<AtomRow>(
+      `SELECT id, target_key, rule_key, canonical_key, dependency_group_id, event_id, tool_key,
+              informant_id, informant_role, polarity, strength, diagnostic_allowed, source, occurred_at,
+              item_ids_json, raw_values_json, summary_fa
+         FROM evidence_atoms WHERE run_id = ? ORDER BY created_at, rowid`,
+      [runId]
+    );
+    atoms = atomRows.map((r) => ({
+      id: r.id,
+      studentId,
+      targetKey: r.target_key,
+      ruleKey: r.rule_key,
+      canonicalKey: r.canonical_key,
+      dependencyGroupId: r.dependency_group_id,
+      eventId: r.event_id,
+      toolKey: r.tool_key,
+      typeTitle: null,
+      informantId: r.informant_id,
+      informantRole: r.informant_role,
+      polarity: r.polarity,
+      strength: r.strength,
+      diagnosticAllowed: r.diagnostic_allowed === 1,
+      weight: null,
+      source: r.source,
+      occurredAt: r.occurred_at,
+      itemIds: parseJson<string[]>(r.item_ids_json, []),
+      rawValuesJson: r.raw_values_json,
+      summaryFa: r.summary_fa
+    }));
+    let output: Record<string, unknown> | null = null;
+    if (row.output_json) {
+      try {
+        output = JSON.parse(row.output_json) as Record<string, unknown>;
+      } catch {
+        output = null;
+      }
+    }
+    if (atoms.length === 0 && Array.isArray(output?.atoms)) atoms = (output?.atoms ?? []) as unknown[];
+    return {
+      id: row.id,
+      createdAt: row.created_at,
+      inputHash: row.input_hash,
+      atomCount: row.atom_count,
+      superseded: row.superseded === 1,
+      createdBy: row.created_by,
+      output,
+      atoms
+    };
+  }
+
   async function studentAgeMonthsOf(studentId: string): Promise<number | null> {
     const row = await db.queryOne<{ birth_date: string | null }>(`SELECT birth_date FROM students WHERE id = ?`, [studentId]);
     const years = ageYearsFromBirthDate(row?.birth_date ?? null);
@@ -519,6 +854,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     ranked: (InferenceOutput['ranked'][number] & { narrative: ReturnType<typeof narrativeOfHypothesis> })[];
     anamnesisSignals: ClinicalSignal[] | null;
     iqScreening: IqScreeningSummary;
+    decisions: ClinicalDecisionRecord[];
   }> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
@@ -538,16 +874,25 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const result = runInference(events, { now, studentAgeMonths });
     const anamSignals = anamnesisSignalsOf(events.find((e) => e.toolKey === 'ce-anamnesis-v3'));
     await persistHypothesisLogIfChanged(studentId, actor, result);
-    log.debug('insights computed', { studentId, ranked: result.ranked.length });
+    const run = await persistAnalysisRun(studentId, actor, events, studentAgeMonths, result);
+    let decisions: ClinicalDecisionRecord[] = [];
+    try {
+      decisions = await listClinicalDecisionsOf(studentId);
+    } catch {
+      decisions = [];
+    }
+    log.debug('insights computed', { studentId, ranked: result.ranked.length, runId: run.runId });
     const { anamnesisSignals: _engineAnamSignals, ...resultLegacy } = result;
     return {
       ...resultLegacy,
+      runId: run.runId,
       ranked: result.ranked.map((h) => ({ ...h, narrative: narrativeOfHypothesis(h) })),
       basis: basisSuggestionsOf(events),
       student: { id: student.id, name: studentNameOf(student), grade: student.grade },
       narrative: narrativeOf(result).text,
       anamnesisSignals: anamSignals.length > 0 ? anamSignals : null,
-      iqScreening: iqScreeningSummaryOf(iqRow)
+      iqScreening: iqScreeningSummaryOf(iqRow),
+      decisions
     };
   }
 
@@ -1940,7 +2285,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink };
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;

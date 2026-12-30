@@ -1,9 +1,18 @@
+import type { DbClient } from '@core/db';
+
 export type ToolLane = 'clinical_evidence' | 'intervention_monitoring';
 export type ToolLifecycle = 'active' | 'legacy_readonly' | 'archived';
 export type ToolNormTag = 'estimated_internal' | 'adapted_standard' | 'none';
 export type ToolBandColor = 'ok' | 'warn' | 'danger';
 
 export type ToolPayload = Readonly<Record<string, unknown>>;
+
+export interface ToolAnalyzerContext {
+  readonly db: DbClient;
+  readonly studentId: string;
+  readonly occurredAt: string;
+  readonly informantId: string | null;
+}
 
 export interface ToolCutoffs {
   okMinPct?: number;
@@ -24,9 +33,10 @@ export interface ToolDefinition {
   readonly cutoffs: ToolCutoffs;
   readonly canonicalKeys?: readonly string[];
   readonly analyze?: (payload: ToolPayload) => ToolAnalysisOutput;
+  readonly analyzeWithCtx?: (payload: ToolPayload, ctx: ToolAnalyzerContext) => Promise<ToolAnalysisOutput>;
 }
 
-export type ToolDataStatus = 'complete' | 'partial_draft' | 'out_of_range';
+export type ToolDataStatus = 'complete' | 'partial_draft' | 'out_of_range' | 'empty' | 'incomplete';
 
 export interface ToolBand {
   label: string;

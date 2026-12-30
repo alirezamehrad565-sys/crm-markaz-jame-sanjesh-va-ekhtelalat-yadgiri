@@ -103,7 +103,8 @@ function fakeHypothesis(targetKey: string, score: number, confidence: RankedHypo
     criteriaSummary: { met: 0, partial: 0, unknown: 0, notMet: 0 },
     exclusionsFa: [],
     exclusionPenalty: 0,
-    needsExclusionRuling: false
+    needsExclusionRuling: false,
+    atomIds: []
   };
 }
 

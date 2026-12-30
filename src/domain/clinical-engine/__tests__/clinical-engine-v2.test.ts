@@ -233,7 +233,11 @@ describe('T6 — هم‌گرایی چندمنبعی (سه حالت خوانا)',
       'referralFlags',
       'anamnesisSignals',
       'exclusions',
-      'convergence'
+      'convergence',
+      'atoms',
+      'runId',
+      'agreements',
+      'conflictFa'
     ]);
   });
 });

@@ -77,7 +77,7 @@ export interface CaseEventAnalysis {
   flags?: CaseEventFlag[];
   interpretation?: string | null;
   survey?: CaseEventSurveyAnalysis | null;
-  dataStatus?: 'complete' | 'partial_draft' | 'out_of_range' | null;
+  dataStatus?: 'complete' | 'partial_draft' | 'out_of_range' | 'empty' | 'incomplete' | null;
   chips?: CaseEventChip[] | null;
   normFa?: string | null;
   limitationFa?: string | null;

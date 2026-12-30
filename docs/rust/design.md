@@ -109,6 +109,7 @@
 | `clinical-engine→tools` | فقط-خواندنی | هنجارها و رجیستری ابزار (موج ۲) |
 | `case-events→tools` | اجرایی | تحلیل‌گر پروب v۲ (موج ۲) |
 | `clinical-engine→screening` | فقط-خواندنی | گزینه‌های نتیجهٔ غربال هوش برای هشدار تناقض (موج ۲) |
+| `clinical-engine→evidence-core` | اجرایی | ساخت اتم شواهد و هم‌خوانی (موج ۳) |
 
 برش‌های SNAP/SCARED به `@core/shared/cutoffs`، گروه اعتبارسنجی فایل به `@core/shared/file-sanitize`
 و پارسر multipart به `@core/shared/multipart` منتقل شدند — یال‌های مقدارِ تمرین↔مالی/کلیربوک/

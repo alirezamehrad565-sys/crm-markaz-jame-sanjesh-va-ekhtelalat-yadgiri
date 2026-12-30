@@ -18,6 +18,8 @@ export interface ConvergenceItem {
   targetKey: string;
   state: ConvergenceState;
   implicationFa: string;
+  level?: 'کم' | 'متوسط' | 'زیاد';
+  reasonFa?: string;
 }
 
 export const ID_ADAPT_EVENT_KEY = 'ce-id-adapt-v1';

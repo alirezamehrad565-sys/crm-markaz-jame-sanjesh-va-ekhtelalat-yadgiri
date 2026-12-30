@@ -4,13 +4,10 @@ import { fa, formatJalaliDateTime, formatJalaliNumeric } from '../format.js';
 import { lineChart } from '../charts.js';
 import { jalaliDateInput } from '../jalali-picker.js';
 import { openCaseEventForm } from '../case-events.js';
+import { toneBadgeOf } from './evidence-drawer.js';
 
 export function sensoryBandBadge(text, color) {
-  const cls = color === 'ok' ? 'badge--success'
-    : color === 'warn' ? 'badge--warning'
-      : color === 'danger' ? 'badge--error'
-        : 'badge--neutral';
-  return el('span', { class: `badge ${cls}` }, text);
+  return toneBadgeOf(text, color);
 }
 export const SENSORY_CHIP_LEVELS = ['بدون حساسیت', 'حساسیت جزئی', 'حساسیت آزارنده'];
 

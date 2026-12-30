@@ -2,6 +2,7 @@ import { PROBE_NORM_CONFIG } from './probe-norms.config';
 
 export { PROBE_NORM_CONFIG } from './probe-norms.config';
 export type {
+  ToolAnalyzerContext,
   ToolAnalysisOutput,
   ToolBand,
   ToolBandColor,
@@ -16,8 +17,9 @@ export type {
   ToolPayload,
   ToolSubscaleScore
 } from './types';
-export { TOOL_REGISTRY, toolOf, analyzeToolEvent } from './registry';
+export { TOOL_REGISTRY, toolOf, analyzeToolEvent, analyzeToolEventWithCtx } from './registry';
 export { analyzeProbeReadV2, analyzeProbeWriteV2, analyzeProbeCalcV2 } from './probe-v2';
+export { analyzeOddV2, ODD_V2_KEY } from './odd-v2';
 
 export const WCPM_NORM_50TH: Record<string, number> = { ...PROBE_NORM_CONFIG.legacyV1.wcpm50 };
 export const ALPHA_15S_NORM: Record<string, number> = { ...PROBE_NORM_CONFIG.legacyV1.alpha15s };

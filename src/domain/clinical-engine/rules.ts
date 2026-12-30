@@ -220,6 +220,7 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-odd-criteria-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'الگوی مقابله‌گری بالای حد انتظار گزارش شده است.' },
       { kind: 'instrument', toolKey: 'ce-odd-criteria-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند ملاک مقابله‌گری با نمره کامل گزارش شده است.' },
       { kind: 'instrument', toolKey: 'ce-snap-iv-p-v1', subscaleId: 'odd', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'زیرمقیاس نافرمانی SNAP-IV والد بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-odd-criteria-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم کوتاه نافرمانی (بر پایه SNAP همان پرکننده)، الگوی مقابله‌گری را بالای حد انتظار نشان می‌دهد.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'cond', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس رفتاری SDQ والد قابل توجه است.' }
     ],
     consensus: { parent: 'ce-odd-criteria-v1', teacher: 'ce-odd-criteria-v1' },

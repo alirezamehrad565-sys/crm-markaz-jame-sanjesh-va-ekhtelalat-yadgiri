@@ -11,6 +11,7 @@ interface V2Analysis {
   subscaleScores?: { id: string; score: number; color?: string }[];
   flags?: { key?: string; label: string }[];
   interpretation?: string[];
+  limitationFa?: string;
 }
 interface V2Event {
   id: string;

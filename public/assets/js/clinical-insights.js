@@ -11,6 +11,7 @@ import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, in
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard } from './profile/insights-cards.js';
+import { agreementBadgeOf, wireEvidenceDrawer } from './profile/evidence-drawer.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
 import { synthesisSection, fetchFormulation } from './case-formulation.js';
@@ -1041,7 +1042,7 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
 
 }
 
-function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, basis }) {
+function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, basis, insights }) {
   const livePath = (paths ?? []).find(
     (p) => p.targetKey === h.targetKey && ['suggested', 'reviewed', 'active'].includes(p.status)
   );
@@ -1070,7 +1071,7 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
       )
     : null;
 
-  return el('div', { class: 'card clx-hyp' },
+  const node = el('div', { class: 'card clx-hyp' },
     el('div', { class: 'card__body' },
       el('div', { class: 'clx-hyp__head' },
         el('span', { class: 'clx-hyp__rank' }, fa(rank)),
@@ -1094,6 +1095,7 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
         el('div', { class: 'clx-sub__title' }, 'هم‌گرایی منابع:'),
         el('div', { class: 'clx-conv' },
           el('span', { class: `badge ${CONV_BADGE[conv.state] ?? 'badge--neutral'}` }, icon(CONV_ICON[conv.state] ?? 'eye', 13), conv.state),
+          agreementBadgeOf((insights?.agreements ?? []).find((a) => a.targetKey === conv.targetKey) ?? null),
           el('div', { class: 'cell-sub' }, conv.implicationFa))) : null,
       h.evidenceFa?.length ? el('div', { class: 'clx-sub' },
         el('div', { class: 'clx-sub__title' }, 'شواهد:'),
@@ -1122,6 +1124,8 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
       actions
     )
   );
+  wireEvidenceDrawer(node, { student, hypothesis: h, insights, canDecide, refresh, rank });
+  return node;
 }
 
 function criteriaGroups(criteria, ranked) {
@@ -2254,7 +2258,11 @@ async function clxEngineSections(c) {
         el('div', { class: 'clx-section__title' }, icon('sparkles', 16), 'فرضیه‌ها — به ترتیب شواهد'),
         insights.ranked.length
           ? el('div', { class: 'clx-hyps' },
-              insights.ranked.map((h, i) => hypothesisCard(h, i + 1, { student, paths, canDecide, refresh, conv: convergenceOf(insights, h.targetKey), basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null })))
+              insights.ranked.map((h, i) => hypothesisCard(h, i + 1, {
+                student, paths, canDecide, refresh, insights,
+                conv: convergenceOf(insights, h.targetKey),
+                basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null
+              })))
           : emptyState({
               iconName: 'compass',
               title: 'هنوز فرضیه‌ای ساخته نشده است',

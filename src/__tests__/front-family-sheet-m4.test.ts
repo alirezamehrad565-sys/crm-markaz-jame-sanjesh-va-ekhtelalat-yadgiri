@@ -41,7 +41,7 @@ describe('POLISH-3 M4 — برگه پیشرفت خانواده', () => {
     const service = read('src/domain/clinical-engine/service.ts');
     expect(service).toContain('async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null)');
     expect(service).toContain('if (actor) assertCanView(student, actor);');
-    expect(service).toContain('listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink }');
+    expect(service).toContain('listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions }');
     const sheetStart = service.indexOf('async function getFamilyProgressSheet');
     const sheetEnd = service.indexOf('async function mintProgressSheetLink');
     const body = service.slice(sheetStart, sheetEnd);

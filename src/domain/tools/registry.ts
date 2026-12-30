@@ -1,6 +1,7 @@
-import type { ToolAnalysisOutput, ToolDefinition, ToolPayload } from './types';
+import type { ToolAnalysisOutput, ToolAnalyzerContext, ToolDefinition, ToolPayload } from './types';
 import { PROBE_NORM_CONFIG } from './probe-norms.config';
 import { analyzeProbeCalcV2, analyzeProbeReadV2, analyzeProbeWriteV2 } from './probe-v2';
+import { analyzeOddV2 } from './odd-v2';
 
 const legacy = PROBE_NORM_CONFIG.legacyV1;
 
@@ -40,6 +41,18 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     cutoffs: { okMinPct: PROBE_NORM_CONFIG.v2.bands.okMinPct, warnMinPct: PROBE_NORM_CONFIG.v2.bands.warnMinPct },
     canonicalKeys: ['grade', 'number_sense', 'calc_correct_2min', 'number_line_score', 'word_problem'],
     analyze: analyzeProbeCalcV2
+  },
+  'ce-odd-criteria-v2': {
+    key: 'ce-odd-criteria-v2',
+    familyKey: 'odd-criteria',
+    version: '2',
+    lane: 'clinical_evidence',
+    lifecycle: 'active',
+    titleFa: 'چک‌لیست کوتاه نافرمانی — مکمل SNAP',
+    normTag: 'none',
+    cutoffs: {},
+    canonicalKeys: ['oB1', 'oC1', 'oD1'],
+    analyzeWithCtx: analyzeOddV2
   },
   'ce-probe-read-v1': {
     key: 'ce-probe-read-v1',
@@ -84,4 +97,11 @@ export function analyzeToolEvent(key: string, payload: ToolPayload): ToolAnalysi
   const def = toolOf(key);
   if (!def?.analyze) return null;
   return def.analyze(payload);
+}
+
+export async function analyzeToolEventWithCtx(key: string, payload: ToolPayload, ctx: ToolAnalyzerContext): Promise<ToolAnalysisOutput | null> {
+  const def = toolOf(key);
+  if (!def) return null;
+  if (def.analyzeWithCtx) return def.analyzeWithCtx(payload, ctx);
+  return def.analyze ? def.analyze(payload) : null;
 }

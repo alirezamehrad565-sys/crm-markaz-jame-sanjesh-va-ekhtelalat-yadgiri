@@ -191,11 +191,46 @@ export const PathGoalSchema = z.object({
   goal: z.string().max(PATHWAY_GOAL_MAX).nullish()
 });
 
+export const ClinicalDecisionCreateSchema = z.object({
+  decision_key: z.string().regex(/^(?:target|atom|criterion):[A-Za-z0-9_:\-\.]{1,120}$/, 'کلید تصمیم باید با target:/atom:/criterion: آغاز شود و تا ۱۲۰ نویسه لاتین/رقم/خط باشد'),
+  action: z.enum(['confirm', 'reject', 'note']),
+  note_fa: z.string().max(500).nullish()
+});
+
 export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngineService): void {
   app.get('/api/students/:id/clinical-insights', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getInsights(c.req.param('id'), actor);
     return c.json({ data }, 200);
+  });
+
+  app.get('/api/students/:id/analysis-runs', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.listAnalysisRuns(c.req.param('id'), actor);
+    return c.json({ data }, 200);
+  });
+
+  app.get('/api/students/:id/analysis-runs/:runId', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.getAnalysisRun(c.req.param('id'), c.req.param('runId'), actor);
+    return c.json({ data }, 200);
+  });
+
+  app.get('/api/students/:id/clinical-decisions', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.listClinicalDecisions(c.req.param('id'), actor);
+    return c.json({ data }, 200);
+  });
+
+  app.post('/api/students/:id/clinical-decisions', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = ClinicalDecisionCreateSchema.parse(await c.req.json<unknown>());
+    const data = await service.addClinicalDecision(
+      c.req.param('id'),
+      { decisionKey: body.decision_key, action: body.action, noteFa: body.note_fa ?? null },
+      actor
+    );
+    return c.json({ data }, 201);
   });
 
   app.get('/api/students/:id/checklist-plan', requireRole('manager', 'secretary', 'therapist'), async (c) => {

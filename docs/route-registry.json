@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)",
   "summary": {
-    "totalEndpoints": 453,
+    "totalEndpoints": 457,
     "byMethod": {
-      "get": 190,
-      "post": 177,
+      "get": 193,
+      "post": 178,
       "put": 16,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
-      "domain": 342,
+      "domain": 346,
       "application": 96,
       "other": 15
     }
@@ -703,8 +703,8 @@
       "layer": "domain",
       "zone": "protected",
       "counts": {
-        "get": 13,
-        "post": 9,
+        "get": 16,
+        "post": 10,
         "put": 0,
         "patch": 4,
         "delete": 1
@@ -718,8 +718,11 @@
         "GET /api/clinical-paths/:id/report",
         "GET /api/clinical-targets",
         "GET /api/pathway-templates",
+        "GET /api/students/:id/analysis-runs",
+        "GET /api/students/:id/analysis-runs/:runId",
         "GET /api/students/:id/case-formulation",
         "GET /api/students/:id/checklist-plan",
+        "GET /api/students/:id/clinical-decisions",
         "GET /api/students/:id/clinical-insights",
         "GET /api/students/:id/clinical-narrative",
         "GET /api/students/:id/clinical-paths",
@@ -736,6 +739,7 @@
         "POST /api/clinical-paths/:id/sessions/reorder",
         "POST /api/clinical-paths/:id/steps/toggle",
         "POST /api/pathway-templates",
+        "POST /api/students/:id/clinical-decisions",
         "POST /api/students/:id/clinical-paths",
         "POST /api/students/:id/progress-sheet-link"
       ]

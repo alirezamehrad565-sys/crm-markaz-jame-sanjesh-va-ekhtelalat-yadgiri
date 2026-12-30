@@ -1,4 +1,5 @@
 import type { CaseEventField, CaseEventSubscale, CaseEventBand, CaseEventCategory, CaseEventAudience, CaseEventAnalysis } from '@domain/case-events';
+import type { EvidenceAtom, TargetAgreement } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
 import type { ConvergenceItem } from './convergence';
 import type { ProbeVerdict, ProbeMasteryEvaluation, ProbePointLike, ProbeMonitor } from './progress';
@@ -111,6 +112,8 @@ export interface EvidenceEvent {
   analysis: CaseEventAnalysis | null;
   bands: CaseEventBand[] | null;
   subscales: CaseEventSubscale[] | null;
+  informantId?: string | null;
+  informantRole?: string | null;
 }
 
 export type ConfidenceLevel = 'کم' | 'متوسط' | 'زیاد';
@@ -143,6 +146,7 @@ export interface RankedHypothesis {
   exclusionsFa: string[];
   exclusionPenalty: number;
   needsExclusionRuling: boolean;
+  atomIds: string[];
 }
 
 export interface InferenceOutput {
@@ -157,6 +161,10 @@ export interface InferenceOutput {
   anamnesisSignals: ClinicalSignal[];
   convergence: ConvergenceItem[];
   exclusions: ExclusionHit[];
+  atoms: EvidenceAtom[];
+  runId: string | null;
+  agreements: TargetAgreement[];
+  conflictFa: string | null;
 }
 
 export interface IqScreeningSummary {

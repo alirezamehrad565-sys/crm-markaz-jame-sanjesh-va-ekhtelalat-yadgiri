@@ -20,11 +20,11 @@ const EXISTING_TOOLS = new Set([
 ]);
 
 describe('باتری battery-v1 — اعتبار ساختاری', () => {
-  it('۲۶ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخه ۳ کنار نسخه ۲ — T5: SDQ والد + سنجه انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هسته خواندن — موج v2: سه پروب نسخهٔ دوم + SCARED نسخهٔ دوم + یادداشت بیرونی)', () => {
+  it('۲۷ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخه ۳ کنار نسخه ۲ — T5: SDQ والد + سنجه انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هسته خواندن — موج v2: سه پروب نسخهٔ دوم + SCARED نسخهٔ دوم + یادداشت بیرونی + فرم کوتاه ODD)', () => {
     const BATTERY_KEYS = BATTERY.map((d) => d.key);
-    expect(BATTERY.length).toBe(26);
-    expect(new Set(BATTERY_KEYS).size).toBe(26);
-    for (const k of ['ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2', 'ce-scared-p-v2', 'ce-external-note-v1']) {
+    expect(BATTERY.length).toBe(27);
+    expect(new Set(BATTERY_KEYS).size).toBe(27);
+    for (const k of ['ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2', 'ce-scared-p-v2', 'ce-external-note-v1', 'ce-odd-criteria-v2']) {
       expect(BATTERY_KEYS.includes(k), k).toBe(true);
     }
     expect(BATTERY_VERSION).toBe('battery-v1');

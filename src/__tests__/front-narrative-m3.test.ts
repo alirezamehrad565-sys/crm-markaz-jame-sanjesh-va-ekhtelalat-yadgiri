@@ -14,7 +14,7 @@ describe('POLISH-3 M3 — روایت بالینی', () => {
   test('سرویس: getClinicalNarrative در رجیستری متدها و پشت assertCanView', () => {
     const service = read('src/domain/clinical-engine/service.ts');
     expect(service).toContain('async function getClinicalNarrative(studentId: string, actor: AuthContext)');
-    expect(service).toContain('getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink }');
+    expect(service).toContain('getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions }');
     expect(service).toMatch(/async function getClinicalNarrative[\s\S]*?assertCanView\(student, actor\);[\s\S]*?await listPaths\(studentId, actor\);/);
     expect(service).toMatch(/FROM committee_items ci[\s\S]*?JOIN committee_meetings m[\s\S]*?WHERE ci\.student_id = \? AND ci\.deleted_at IS NULL/);
     expect(service).toMatch(/inParamChunks\(pathIds\)/);

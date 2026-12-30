@@ -164,5 +164,7 @@
   "0165_hamza_sweep_seeded_rows.sql": "d5a9ff5d78607276242d411fe39f40348a8643f75091ade0ee33815f3f0ed588",
   "0166_case_events_informant.sql": "b9ea1f95f203d1a9fa26d26c478828f2de433404e657159058edc3308f857fea",
   "0167_snap_bands_align.sql": "7f1b00d937c9e0c2c773f0cbdd982f2c86f8984e7d1ef312b321697994219842",
-  "0168_tools_wave2_seeds.sql": "30e1e14cffd5f3d72d52a8f8f05caa76990b01d8f61ad5da390477837b791d93"
+  "0168_tools_wave2_seeds.sql": "30e1e14cffd5f3d72d52a8f8f05caa76990b01d8f61ad5da390477837b791d93",
+  "0169_evidence_core.sql": "0b87b235be5986a7d5b79ebee4d838ec1a13038ca645dba1ec4abc853b9806e3",
+  "0170_odd_criteria_v2.sql": "cedc01f1d173278a1116c1dfbffd7fda57fc77825190d08daa31cab8bd22bdfb"
 }

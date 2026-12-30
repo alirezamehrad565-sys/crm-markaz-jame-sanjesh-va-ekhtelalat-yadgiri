@@ -3,7 +3,7 @@ import { addDaysYmd, FAMILY_SURVEY_EVENT_KEYS, FOLLOWUP_DEFAULT_DUE_DAYS, HOME_M
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 import { inPlaceholders } from '@core/db/in-chunks';
-import { TOOL_REGISTRY, toolOf, analyzeToolEvent } from '@domain/tools';
+import { TOOL_REGISTRY, toolOf, analyzeToolEventWithCtx, ODD_V2_KEY } from '@domain/tools';
 import type {
   CaseEventAnalysis, CaseEventAudience, CaseEventBand, CaseEventDeps, CaseEventField, CaseEventFileMeta,
   CaseEventInput, CaseEventRecord, CaseEventStatus, CaseEventSubscale, CaseEventTypeInput, CaseEventTypeRecord,
@@ -90,14 +90,25 @@ function isProbeV2Key(key: string): boolean {
   return PROBE_V2_KEY_RE.test(key) && Boolean(toolOf(key)?.analyze);
 }
 
+interface ToolEventContext {
+  studentId: string;
+  occurredAt: string;
+  informantId: string | null;
+}
+
 interface ProbeWiring {
   payload: PayloadMap;
   analysis: CaseEventAnalysis;
 }
 
-function probeV2WiringOf(typeKey: string, payload: PayloadMap): ProbeWiring | null {
-  if (!isProbeV2Key(typeKey)) return null;
-  const out = analyzeToolEvent(typeKey, payload);
+async function probeV2WiringOf(db: DbClient, typeKey: string, payload: PayloadMap, eventCtx: ToolEventContext): Promise<ProbeWiring | null> {
+  if (!isProbeV2Key(typeKey) && typeKey !== ODD_V2_KEY) return null;
+  const out = await analyzeToolEventWithCtx(typeKey, payload, {
+    db,
+    studentId: eventCtx.studentId,
+    occurredAt: eventCtx.occurredAt,
+    informantId: eventCtx.informantId
+  });
   if (!out) return null;
   const next: PayloadMap = { ...payload };
   out.chips.forEach((chip, i) => {
@@ -998,7 +1009,11 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         payload = buildEventPayload(type.fields, input.values ?? {}, !asDraft);
         if (!asDraft) {
           payload = await applyWechslerHook(db, type.key, payload, input.studentId, input.occurredAt ?? now().toISOString());
-          const wiring = probeV2WiringOf(type.key, payload);
+          const wiring = await probeV2WiringOf(db, type.key, payload, {
+            studentId: input.studentId,
+            occurredAt: input.occurredAt ?? now().toISOString(),
+            informantId: actor.staffId ?? null
+          });
           if (wiring) {
             payload = wiring.payload;
             analysis = wiring.analysis;
@@ -1188,7 +1203,13 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       if (row.status !== 'draft') {
         payload = await applyWechslerHook(db, type.key, payload, row.student_id, row.occurred_at);
         const v1Area = (Object.keys(PROBE_AREA_KEYS) as ProbeArea[]).find((a) => PROBE_AREA_KEYS[a] === type.key) ?? null;
-        const wiring = v1Area ? v1ProbeWiringOf(v1Area, payload) : probeV2WiringOf(type.key, payload);
+        const wiring = v1Area
+          ? v1ProbeWiringOf(v1Area, payload)
+          : await probeV2WiringOf(db, type.key, payload, {
+              studentId: row.student_id,
+              occurredAt: row.occurred_at,
+              informantId: row.informant_id ?? null
+            });
         if (wiring) {
           payload = wiring.payload;
           rebuiltAnalysis = wiring.analysis;
@@ -1234,7 +1255,11 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         }
         const payload = buildEventPayload(type.fields, mergedValues, true);
         const hookedPayload = await applyWechslerHook(db, type.key, payload, row.student_id, row.occurred_at);
-        const wiring = probeV2WiringOf(type.key, hookedPayload);
+        const wiring = await probeV2WiringOf(db, type.key, hookedPayload, {
+          studentId: row.student_id,
+          occurredAt: row.occurred_at,
+          informantId: row.informant_id ?? null
+        });
         if (wiring) {
           const summary = buildSummary(summarySafePayload(wiring.payload), wiring.analysis);
           await tx.execute(
@@ -1686,11 +1711,11 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
           .filter(([k]) => scoredKeys.has(k))
           .map(([k, v]) => [k, Number(v)])
       );
-      const analysis = analyzeChecklist(type.fields, bands, numericValues, subscales);
+      let analysis = analyzeChecklist(type.fields, bands, numericValues, subscales);
       const structured = buildSurveyStructuredInsight(type.fields, numericValues, subscales);
       if (structured && analysis.band === null) applySurveyStructuredAnalysis(analysis, structured);
       const teacher = teacherBindingOfPayload(parseJson<unknown>(row.payload, null));
-      const payload = withTeacherName((() => {
+      let payload = withTeacherName((() => {
         const p: Record<string, { value: string; label: string }> = {};
         for (const f of type.fields) {
           const raw = values[f.key];
@@ -1706,13 +1731,24 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       for (const [k, v] of Object.entries(previous)) {
         if (k.startsWith('_') && v && !payload[k]) payload[k] = v;
       }
+      const sourceTag = input.viaWeb ? `web:${now().toISOString()}` : (input.sourceChatId ?? 'unknown');
+      if (type.key === ODD_V2_KEY) {
+        const wiring = await probeV2WiringOf(db, type.key, payload, {
+          studentId: row.student_id,
+          occurredAt: row.occurred_at,
+          informantId: sourceTag
+        });
+        if (wiring) {
+          payload = wiring.payload;
+          analysis = wiring.analysis;
+        }
+      }
       const baseSummary = buildSummary(payload, analysis);
       const summary = analysis.survey
         ? (analysis.maxScore === 0
           ? surveyStructuredSummaryFa(analysis.survey)
           : [baseSummary, surveyStructuredSummaryFa(analysis.survey)].filter(Boolean).join(' — '))
         : baseSummary;
-      const sourceTag = input.viaWeb ? `web:${now().toISOString()}` : (input.sourceChatId ?? 'unknown');
       const ctx = contextFieldsOf({
         type, student: await studentContextOf(db, row.student_id), occurredAt: row.occurred_at, payload, staffId: null, filledById: sourceTag
       });

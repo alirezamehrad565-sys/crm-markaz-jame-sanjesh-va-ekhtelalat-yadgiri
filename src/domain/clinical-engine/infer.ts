@@ -2,34 +2,28 @@ import type {
   EvidenceEvent,
   EvidenceRule,
   InferenceOutput,
-  ProbeDef,
   RankedHypothesis,
   RuleSet,
   ConfidenceLevel,
   DsmCriterionStatus
 } from './types';
 import { BATTERY_VERSION } from './types';
-import type { CaseEventBand } from '@domain/case-events';
-import { RULES, rulesOf, CONFIDENCE_THRESHOLDS, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA, BIF_IQ_RANGE, SCARED_SCHOOL_CUTOFF, FSIQ_BAND_BIF, ID_PATH_MAX_FSIQ, SCATTER_UNIFORM_MAX, fsiqBandOf } from './rules';
+import { RULES, rulesOf, CONFIDENCE_THRESHOLDS, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA, SCARED_SCHOOL_CUTOFF, FSIQ_BAND_BIF, ID_PATH_MAX_FSIQ, SCATTER_UNIFORM_MAX, fsiqBandOf } from './rules';
 import { DSM_RECORDS } from './dsm-criteria';
 import { targetOf } from './targets';
-import { WCPM_NORM_50TH, ALPHA_15S_NORM, DIGITS_2MIN_NORM, batteryDef } from './instruments';
+import { batteryDef } from './instruments';
 import { WECHSLER_W4_EVENT_KEY, wechslerEngineOutputOf } from './wechsler-link';
 import type { ClinicalSignal, SignalDomain, WechslerFsiqBand } from './signals';
 import { makeSignal, sortSignals } from './signals';
 import { convergenceSourceOfTool, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
 import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions';
 import { criterionStatus, fullCriteriaCount, autismPattern, num, DCDQ_TOOL_KEY, type CriterionContext } from './criteria';
+import { markConflicts, agreementOf, conflictExplanationFa, ODD_PATTERN_GROUP } from '@domain/evidence-core';
+import type { TargetAgreement } from '@domain/evidence-core';
+import { PROBES, probeDefOf, payloadText, ruleColor, consensusOf } from './consensus';
+import { oddPatternTagOf, ODD_PATTERN_RULE_KEYS, ruleKeyOf, canonicalKeyOfRule, dependencyGroupOfRule, diagnosticAllowedOf, informantKeyOf, eventLikeOf, atomSeedOf, createAtomCollector } from './atom-wiring';
 
-export const PROBES: ProbeDef[] = [
-  { toolKey: 'ce-probe-read-v1', valueField: 'wcpm', gradeField: 'text_grade', norm: WCPM_NORM_50TH, fa: 'پروب روانی‌خواندن' },
-  { toolKey: 'ce-probe-write-v1', valueField: 'alpha15s', gradeField: 'dict_grade', norm: ALPHA_15S_NORM, fa: 'پروب روانی‌نوشتن' },
-  { toolKey: 'ce-probe-calc-v1', valueField: 'digits2min', gradeField: 'calc_grade', norm: DIGITS_2MIN_NORM, fa: 'پروب سلیقه حساب' }
-];
-
-function probeDefOf(toolKey: string): ProbeDef | undefined {
-  return PROBES.find((p) => p.toolKey === toolKey);
-}
+export { PROBES, ruleColor, consensusOf } from './consensus';
 
 export const ANAMNESIS_V2_KEY = 'ce-anamnesis-v2';
 export const ANAMNESIS_V3_KEY = 'ce-anamnesis-v3';
@@ -178,52 +172,6 @@ function latestTwoPerTool(events: EvidenceEvent[]): Map<string, EvidenceEvent[]>
   return map;
 }
 
-function colorOfBandLabel(label: string | null | undefined, bands: CaseEventBand[] | null | undefined): 'ok' | 'warn' | 'danger' | null {
-  if (!label || !bands) return null;
-  return bands.find((b) => b.label === label)?.color ?? null;
-}
-
-function payloadText(e: EvidenceEvent, keys: string[]): string {
-  if (!e.payload) return '';
-  return keys.map((k) => e.payload?.[k]?.value ?? '').join(' ');
-}
-
-type BandColor = 'ok' | 'warn' | 'danger';
-
-export function ruleColor(rule: EvidenceRule, event: EvidenceEvent | undefined): BandColor | null {
-  if (!event) return null;
-
-  if (rule.kind === 'probe') {
-    const def = probeDefOf(rule.toolKey);
-    if (!def) return null;
-    const value = num(event.payload?.[def.valueField]?.value);
-    const grade = event.payload?.[def.gradeField]?.value ?? null;
-    if (value === null || !grade) return null;
-    const n = def.norm[grade];
-    if (!n) return null;
-    return value < n * 0.8 ? 'danger' : 'ok';
-  }
-
-  if (rule.kind === 'wechsler') {
-    const fsiq = num(event.payload?.['fsiq']?.value);
-    if (fsiq === null) return null;
-    return fsiq >= BIF_IQ_RANGE.min && fsiq <= BIF_IQ_RANGE.max ? 'danger' : 'ok';
-  }
-
-  if (rule.kind === 'anamnesis') return null;
-
-  const analysis = event.analysis;
-  if (!analysis) return null;
-  if (rule.subscaleId) {
-    const ss = analysis.subscaleScores?.find((s) => s.id === rule.subscaleId);
-    if (!ss) return null;
-    if (ss.color) return ss.color;
-    const def = event.subscales?.find((s) => s.id === rule.subscaleId);
-    return colorOfBandLabel(ss.band, def?.bands ?? null);
-  }
-  return colorOfBandLabel(analysis.band, event.bands);
-}
-
 const ANAMNESIS_TEXT_FIELDS = ['chief_complaint', 'weak_subjects', 'development', 'medical'];
 
 function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): boolean {
@@ -250,40 +198,10 @@ function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): 
   return false;
 }
 
-
-function dangerWeightOf(rules: EvidenceRule[], toolKey: string, event: EvidenceEvent): number | null {
-  for (const rule of rules) {
-    if (rule.toolKey !== toolKey || rule.band !== 'danger') continue;
-    if (rule.kind === 'anamnesis') continue;
-    if (ruleColor(rule, event) === 'danger') return rule.weight;
-  }
-  return null;
-}
-
-interface ConsensusResult {
-  bonus: number;
-  oneSided: boolean;
-}
-
-function consensusOf(ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>): ConsensusResult {
-  if (!ruleSet.consensus) return { bonus: 0, oneSided: false };
-  const { parent, teacher } = ruleSet.consensus;
-  const parentEvents = perTool.get(parent) ?? [];
-  const teacherEvents = teacher === parent ? parentEvents.slice(1) : perTool.get(teacher) ?? [];
-  const pw = parentEvents.length > 0 ? dangerWeightOf(ruleSet.evidence, parent, parentEvents[0]) : null;
-  const tw = teacherEvents.length > 0 ? dangerWeightOf(ruleSet.evidence, teacher, teacherEvents[0]) : null;
-  if (pw !== null && tw !== null) {
-    return { bonus: pw * 0.5 + tw * 0.5, oneSided: false };
-  }
-  if (parentEvents.length > 0 && teacherEvents.length > 0 && (pw !== null) !== (tw !== null)) {
-    return { bonus: 0, oneSided: true };
-  }
-  return { bonus: 0, oneSided: false };
-}
-
 export interface InferOptions {
   now?: () => Date;
   studentAgeMonths?: number | null;
+  studentId?: string | null;
 }
 
 function normalizeSdqParentKeys(done: EvidenceEvent[]): EvidenceEvent[] {
@@ -330,6 +248,13 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const seen = [...latest.keys()];
   const seenTitles = [...new Set([...latest.values()].map((e) => e.typeTitle))];
   const anamnesisSignals = anamnesisSignalsOf(latest.get(ANAMNESIS_V3_KEY));
+
+  const collector = createAtomCollector(options.studentId ?? '');
+  const addAtom = collector.addAtom;
+  const addAtomFromRule = collector.addFromRule;
+  const atoms = collector.atoms;
+  const agreements: TargetAgreement[] = [];
+  const oneSidedFa: string[] = [];
 
   const hypotheses: RankedHypothesis[] = [];
   const criteria: InferenceOutput['criteria'] = [];
@@ -396,21 +321,33 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       if (fired && !srcPositive.includes(s)) srcPositive.push(s);
     };
     let score = 0;
+    const patternCounted = new Map<string, number>();
+    const countPatternWeight = (rule: EvidenceRule, event: EvidenceEvent, weight: number): number => {
+      if (ruleSet.targetKey !== 'odd' || !ODD_PATTERN_RULE_KEYS.has(oddPatternTagOf(rule))) return weight;
+      const key = informantKeyOf(event);
+      const prev = patternCounted.get(key) ?? 0;
+      const counted = Math.max(0, weight - prev);
+      patternCounted.set(key, Math.max(prev, weight));
+      return counted;
+    };
     for (const rule of ruleSet.evidence) {
       if (rule.kind === 'anamnesis') continue;
       if (rule.kind === 'wechsler' && ruleSet.targetKey === 'slow_learner') continue;
       if (rule.kind === 'probe' || rule.kind === 'wechsler') {
-        const color = ruleColor(rule, latest.get(rule.toolKey));
+        const event = latest.get(rule.toolKey);
+        const color = ruleColor(rule, event);
         if (color === null || color !== rule.band) continue;
         score += rule.weight;
         addFa(rule.fa);
+        addAtomFromRule(ruleSet, rule, event);
         continue;
       }
       for (const event of perTool.get(rule.toolKey) ?? []) {
         const color = ruleColor(rule, event);
         if (color === null || color !== rule.band) continue;
-        score += rule.weight;
+        score += countPatternWeight(rule, event, rule.weight);
         addFa(rule.fa);
+        addAtomFromRule(ruleSet, rule, event);
       }
     }
     for (const rule of ruleSet.evidence) {
@@ -431,13 +368,13 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     }
 
     if (ruleSet.targetKey === 'slow_learner') {
-      const cands: { weight: number; fa: string }[] = [];
+      const cands: { weight: number; fa: string; rule?: EvidenceRule }[] = [];
       for (const rule of ruleSet.evidence) {
         if (rule.kind !== 'wechsler') continue;
         const color = ruleColor(rule, wEvent);
         if (color !== null) {
           noteSource(rule.toolKey, color === rule.band);
-          if (color === rule.band) cands.push({ weight: rule.weight, fa: rule.fa });
+          if (color === rule.band) cands.push({ weight: rule.weight, fa: rule.fa, rule });
         }
       }
       if (wEvent?.payload || wEvent?.analysis) noteSource(WECHSLER_W4_EVENT_KEY, false);
@@ -449,11 +386,20 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         });
       }
       if (!idPathActive) {
-        const best = cands.reduce<{ weight: number; fa: string } | null>((a, b) => (a === null || b.weight > a.weight ? b : a), null);
+        const best = cands.reduce<{ weight: number; fa: string; rule?: EvidenceRule } | null>((a, b) => (a === null || b.weight > a.weight ? b : a), null);
         if (best) {
           score += best.weight;
           addFa(best.fa);
           noteSource(WECHSLER_W4_EVENT_KEY, true);
+          addAtom(wEvent, atomSeedOf(ruleSet.targetKey, {
+            ruleKey: best.rule ? ruleKeyOf(ruleSet.targetKey, best.rule) : `${ruleSet.targetKey}.${WECHSLER_W4_EVENT_KEY}.bif`,
+            canonicalKey: null,
+            dependencyGroupId: 'dg:id.path',
+            band: best.rule ? best.rule.band : 'danger',
+            weight: best.weight,
+            summaryFa: best.fa,
+            diagnosticAllowed: true
+          }));
         }
       }
     }
@@ -480,9 +426,23 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
 
     const anamRule = ruleSet.evidence.find((r) => r.kind === 'anamnesis');
     const anamFired = Boolean(anamRule) && anamnesisFlagFor(ruleSet.targetKey, latest.get(anamKey));
-    if (anamFired) {
+    if (anamFired && anamRule) {
       score += 1;
-      if (anamRule) evidenceFa.push(anamRule.fa);
+      evidenceFa.push(anamRule.fa);
+      const anamEvent = latest.get(anamKey);
+      const sparseKey = ruleSet.targetKey === 'slow_learner' ? 'anam.decline_scope' : ruleSet.targetKey === 'anxiety' ? 'anam.morning_somatic' : null;
+      const sparse = sparseKey ? anamnesisSignals.find((s) => s.key === sparseKey && s.value > 0) : undefined;
+      if (anamEvent && sparse) {
+        addAtom(anamEvent, atomSeedOf(ruleSet.targetKey, {
+          ruleKey: `${ruleSet.targetKey}.${anamKey}.${sparse.key}`,
+          canonicalKey: null,
+          dependencyGroupId: null,
+          band: anamRule.band,
+          weight: anamRule.weight,
+          summaryFa: sparse.fa,
+          diagnosticAllowed: false
+        }));
+      }
     }
     if (anamRule && latest.get(anamKey)?.payload) noteSource(anamKey, anamFired);
 
@@ -491,7 +451,20 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     if (consensus.bonus > 0) {
       evidenceFa.push('گزارش خانه و مدرسه هم‌رأی است — وزن شواهد بیشتر شد.');
     } else if (consensus.oneSided) {
-      discrepancies.push(`برای «${target.title}» گزارش خانه و مدرسه هم‌رأی نیست — هیچ‌کدام را قطعی نگیرید؛ بررسی بیشتر لازم است.`);
+      const oneSidedText = `برای «${target.title}» گزارش خانه و مدرسه هم‌رأی نیست — هیچ‌کدام را قطعی نگیرید؛ بررسی بیشتر لازم است.`;
+      discrepancies.push(oneSidedText);
+      oneSidedFa.push(oneSidedText);
+      if (consensus.against) {
+        addAtom(consensus.against.event, atomSeedOf(ruleSet.targetKey, {
+          ruleKey: `${ruleSet.targetKey}.${consensus.against.toolKey}.no-sign`,
+          canonicalKey: ruleSet.targetKey === 'odd' ? ODD_PATTERN_GROUP : null,
+          dependencyGroupId: null,
+          band: 'ok',
+          weight: null,
+          summaryFa: `${consensus.against.event.typeTitle} این منبع در همین محور نشانه‌ای بالاتر از حد انتظار گزارش نکرده است.`,
+          diagnosticAllowed: true
+        }));
+      }
     }
 
     if (ruleSet.targetKey === 'odd') {
@@ -558,7 +531,8 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         criteriaSummary: critSummary,
         exclusionsFa: targetHits.map((x) => `${x.titleFa} — ${x.evidenceFa}`),
         exclusionPenalty: exPenalty,
-        needsExclusionRuling: needsRuling
+        needsExclusionRuling: needsRuling,
+        atomIds: []
       });
     }
 
@@ -604,6 +578,21 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     if (item) convergence.push(item);
   }
 
+  const conflictAtoms = markConflicts(atoms);
+  for (const h of ranked) h.atomIds = collector.idsOf(h.targetKey);
+  const AGREEMENT_LEVEL_FA: Record<TargetAgreement['level'], 'کم' | 'متوسط' | 'زیاد'> = { low: 'کم', medium: 'متوسط', high: 'زیاد' };
+  for (const h of ranked) {
+    const agreement = agreementOf(h.targetKey, h.targetTitle, conflictAtoms);
+    if (!agreement) continue;
+    agreements.push(agreement);
+    const item = convergence.find((c) => c.targetKey === h.targetKey);
+    if (item) {
+      item.level = AGREEMENT_LEVEL_FA[agreement.level];
+      item.reasonFa = agreement.reasonFa;
+    }
+  }
+  const conflictFa = conflictExplanationFa(conflictAtoms) ?? oneSidedFa[0] ?? null;
+
   const output = {
     batteryVersion: BATTERY_VERSION,
     generatedAt: now().toISOString(),
@@ -616,5 +605,5 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     anamnesisSignals,
     exclusions: exclusionHits
   };
-  return { ...output, convergence };
+  return { ...output, convergence, atoms: conflictAtoms, runId: null, agreements, conflictFa };
 }
