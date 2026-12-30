@@ -903,7 +903,8 @@ body:not(.dock-mode) #topbar-search-btn { display: none; }
 .dock__item:active { transform: scale(0.96); }
 .dock__ico, .dock__label { position: relative; z-index: 1; }
 .dock__ind {
-  position: absolute; top: 7px; inset-inline-start: 0; width: 44px; height: 36px;
+  position: absolute; top: 7px; left: 0; width: 44px; height: 36px;
+  /* پایهٔ فیزیکی left:0 (نه inset-inline-start) — در RTL پایهٔ راست، translate مثبت را بیرون دک می‌برد (رفع ۱.۳۰.۱۶) */
   border-radius: var(--radius-full);
   background: var(--primary-soft);
   transition: translate 200ms var(--ease-out);
@@ -935,6 +936,16 @@ body:not(.dock-mode) #topbar-search-btn { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .dock__ico { transition: none; }
   .dock__ind { transition: none; }
+}
+
+/* منوی سریع شناور دک — الگوی فشار طولانی تلگرام؛ پنل کوچک بالای دکمهٔ «بیشتر».
+   موقعیت با left/top ثابت صفحه از JS ست می‌شود؛ ورود و خروج با WAAPI در dock.js است (بدون transition CSS) */
+.dock-pop {
+  position: fixed; z-index: var(--z-popover);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
+  padding: var(--sp-3); width: min(380px, calc(100% - 24px)); /* گیت ۳۴: 100% به‌جای 100vw — عرض نوار اسکرول را نمی‌گیرد */
+  transform-origin: bottom center;
 }
 
 .tdash {

@@ -1,5 +1,5 @@
 import { api, clearSession } from './api.js';
-import { bindThemeBtn, confirmModal, el, emptyState, icon, initTheme, skeletonState, toast, toastError } from './ui.js';
+import { bindThemeBtn, confirmModal, el, emptyState, icon, initTheme, motionOK, skeletonState, toast, toastError } from './ui.js';
 import { register, start, render, registerNotFound } from './router.js';
 import { renderLoginPage, showApp } from './login.js';
 
@@ -168,8 +168,16 @@ async function updateTodosBadge() {
   } catch {}
   for (const badge of badges) {
     if (attention > 0) {
+      const wasHidden = badge.hidden;
       badge.textContent = fa(attention);
       badge.hidden = false;
+      /* پاپ بج هنگام آشکارشدن (سبک دک تلگرام) — فقط از حالت مخفی، با گارد حرکت‌کاهشی */
+      if (wasHidden && motionOK(badge)) {
+        badge.animate(
+          [{ transform: 'scale(0.5)' }, { transform: 'scale(1.15)', offset: 0.7 }, { transform: 'scale(1)' }],
+          { duration: 260, easing: 'ease-out' }
+        );
+      }
     } else {
       badge.hidden = true;
     }

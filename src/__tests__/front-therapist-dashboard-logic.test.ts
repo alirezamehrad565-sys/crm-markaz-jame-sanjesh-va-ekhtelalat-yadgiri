@@ -150,3 +150,40 @@ describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گز�
     expect(fn).toContain("e.key === 'Escape'");
   });
 });
+
+describe('موج ۱.۳۰.۱۶ — دک درمانگر به سبک تلگرام: پرش ایکون و منوی سریع فشار طولانی', () => {
+  it('پرش ایکون با WAAPI و گارد حرکت‌کاهشی اجرا می‌شود — نه transition CSS روی transform', () => {
+    const dock = read('dock.js');
+    expect(dock).toContain('import { el, openModal, icon, motionOK } from \'./ui.js\';');
+    expect(dock).toContain('function bounceIcon');
+    expect(dock).toContain('ico.animate(');
+    expect(read('ui.js')).toContain('export function motionOK');
+    // پرش فقط هنگام تغییر مقصد، نه در نخستین ترسیم
+    expect(dock).toContain('lastActiveKey !== null');
+  });
+
+  it('«بیشتر» منوی سریع شناور دارد: فشار طولانی ۴۲۰ms، راست‌کلیک، Esc، بستن بیرون‌کلیک و aria-expanded', () => {
+    const dock = read('dock.js');
+    expect(dock).toContain('const LONGPRESS_MS = 420');
+    expect(dock).toContain("addEventListener('pointerdown'");
+    expect(dock).toContain("addEventListener('contextmenu'");
+    expect(dock).toContain("e.key === 'Escape'");
+    expect(dock).toContain("document.addEventListener('pointerdown', onPopOutside, true)");
+    expect(dock).toContain("'aria-expanded'");
+    expect(dock).toContain("role: 'menu'");
+    // حرکت انگشت منو را لغو می‌کند تا با اسکرول اشتباه نشود
+    expect(dock).toContain('Math.hypot');
+    // داده‌های منو یک منبع دارد — popover و شیت هر دو moreGrid را می‌خوانند، تکرار ممنوع
+    expect((dock.match(/MORE_ITEMS\.map/g) || []).length).toBe(1);
+    const pop = dock.slice(dock.indexOf('function openQuickPop'));
+    expect(pop).toContain('moreGrid(');
+    expect(pop).not.toContain('#/waitlist');
+  });
+
+  it('بج توجه هنگام آشکارشدن با گارد حرکت‌کاهشی پاپ می‌شود و در هر نوسازی تکرار نمی‌شود', () => {
+    const app = read('app.js');
+    expect(app).toContain('const wasHidden = badge.hidden');
+    expect(app).toContain('if (wasHidden && motionOK(badge))');
+    expect(app).toContain('badge.animate(');
+  });
+});

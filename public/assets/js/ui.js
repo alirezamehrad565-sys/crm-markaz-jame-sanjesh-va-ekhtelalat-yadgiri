@@ -6,6 +6,11 @@ export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/* اجازهٔ انیمیشن برنامه‌ریزی‌شده (Web Animations API) — دروازهٔ واحد همهٔ پرش‌ها و پاپ‌ها */
+export function motionOK(elm) {
+  return !prefersReducedMotion() && typeof elm?.animate === 'function';
+}
+
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs ?? {})) {
