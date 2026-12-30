@@ -2246,4 +2246,485 @@
       }
     ]
   }
+,
+  {
+    "key": "ce-external-note-v1",
+    "title": "گزارش بیرونی — مدرسه یا متخصص دیگر",
+    "description": "ثبت خلاصه گزارش‌های بیرونی (مدرسه، کلینیک/متخصص دیگر، شنوایی‌سنجی، بینایی‌سنجی) با نتیجه هر گزارش — بدون نمره‌دهی؛ کنار شواهد داخلی پرونده دیده می‌شود.",
+    "category": "note",
+    "icon": "📎",
+    "familyFillable": false,
+    "audience": "family",
+    "source": "گزارش بیرونی ثبت‌شده — منبع مشخص می‌شود",
+    "tool_norm": "بدون نمره‌دهی",
+    "batteryCategory": "غربگری",
+    "tags": [],
+    "fields": [
+      {
+        "key": "source_type",
+        "label": "منبع گزارش",
+        "type": "select",
+        "options": ["مدرسه","کلینیک/متخصص دیگر","شنوایی‌سنجی","بینایی‌سنجی","سایر"],
+        "required": false
+      },
+      {
+        "key": "summary",
+        "label": "خلاصه گزارش",
+        "type": "longtext",
+        "required": true
+      },
+      {
+        "key": "status",
+        "label": "نتیجه گزارش",
+        "type": "select",
+        "options": ["رد شده","مشکل تأییدشده","نامشخص"],
+        "required": true
+      },
+      {
+        "key": "reported_at",
+        "label": "تاریخ گزارش",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "notes",
+        "label": "یادداشت درمانگر",
+        "type": "longtext",
+        "required": false
+      }
+    ],
+    "subscales": null,
+    "bands": null
+  },
+  {
+    "key": "ce-scared-p-v2",
+    "title": "پرسش‌نامه اضطراب کودک — فرم خانواده (SCARED نسخه ۲)",
+    "description": "چهل‌ویک جمله درباره ترس‌ها و نگرانی‌های فرزندتان — نسخه ۲ با چیدمان ترازشده زیرمقیاس‌ها (جسمانی ۱۳، فراگیر ۹، جدایی ۸، جمع ۷، مدرسه ۴). پاسخ درست یا غلط ندارد؛ حدود ۱۰ تا ۱۵ دقیقه وقت می‌برد. نسخه ۱ فقط برای سابقه قدیمی است.",
+    "category": "checklist",
+    "icon": "😟",
+    "familyFillable": true,
+    "audience": "family",
+    "source": "Birmaher SCARED-41 — بازآفرینی فارسی عملی؛ چیدمان زیرمقیاس‌ها تراز شد",
+    "tool_norm": "برش‌های منبع با بازآفرینی فارسی",
+    "batteryCategory": "اجتماعی-هیجانی",
+    "tags": ["aaaaaaaa-0000-4000-8000-000000000007"],
+    "subscales": [
+      {
+        "id": "panic",
+        "name": "ترس‌های جسمانی",
+        "bands": [
+          {"max":6,"label":"در محدوده عادی","color":"ok"},
+          {"max":9999,"label":"قابل توجه — نیاز به بررسی بیشتر","color":"danger","advice":"نشانه‌های جسمانی اضطراب بالاست؛ علت پزشکی با والدین بررسی و ارزیابی اضطراب انجام شود."}
+        ]
+      },
+      {
+        "id": "gad",
+        "name": "نگرانی فراگیر",
+        "bands": [
+          {"max":8,"label":"در محدوده عادی","color":"ok"},
+          {"max":9999,"label":"قابل توجه — نیاز به بررسی بیشتر","color":"danger","advice":"نگرانی فراگیر بالای حد انتظار است؛ مداخله اضطراب (مواجهه پله‌پله) پیشنهاد می‌شود."}
+        ]
+      },
+      {
+        "id": "sep",
+        "name": "نگرانی از جدایی",
+        "bands": [
+          {"max":4,"label":"در محدوده عادی","color":"ok"},
+          {"max":9999,"label":"قابل توجه — نیاز به بررسی بیشتر","color":"danger"}
+        ]
+      },
+      {
+        "id": "soc",
+        "name": "خجالت در جمع",
+        "bands": [
+          {"max":7,"label":"در محدوده عادی","color":"ok"},
+          {"max":9999,"label":"قابل توجه — نیاز به بررسی بیشتر","color":"danger"}
+        ]
+      },
+      {
+        "id": "sch",
+        "name": "ترس از مدرسه",
+        "bands": [
+          {"max":2,"label":"در محدوده عادی","color":"ok"},
+          {"max":9999,"label":"اجتناب از مدرسه — قابل توجه","color":"warn","advice":"اجتناب از مدرسه بالای برش است — با خانواده و مدرسه بررسی شود و در صورت تداوم ارجاع داده شود."}
+        ]
+      }
+    ],
+    "bands": [
+      {"max":24,"label":"در محدوده عادی","color":"ok","advice":"نمره کل اضطراب زیر برش است — عامل‌ها را هم ببینید."},
+      {"max":9999,"label":"بالای برش — نیاز به بررسی تخصصی","color":"danger","advice":"نمره کل بالای برش است؛ عامل پرنمره در تفسیر بالینی دیده شود و برنامه مواجهه پله‌پله بچیند."}
+    ],
+    "fields": [
+      {
+        "key": "sc01",
+        "label": "وقتی می‌ترسد، نفس کشیدن برایش سخت می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc02",
+        "label": "وقتی با مشکلی روبرو می‌شود، دل‌درد یا سردرد می‌گیرد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc03",
+        "label": "از خوابیدن تنها می‌ترسد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc04",
+        "label": "درباره آینده نگران است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc05",
+        "label": "بودن در جمع افراد ناآشنا را دوست ندارد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc06",
+        "label": "احساس می‌کند چیزی وحشتناک در پیش است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc07",
+        "label": "به من می‌چسبد و همه‌جا دنبال من می‌آید",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc08",
+        "label": "در جمع افراد ناآشنا عصبی است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc09",
+        "label": "وقتی قلبش تند می‌زند می‌ترسد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc10",
+        "label": "درباره کارهایی که در گذشته کرده نگران است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc11",
+        "label": "لرزان و مضطرب به نظر می‌رسد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc12",
+        "label": "کابوس جدایی از خانواده می‌بیند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc13",
+        "label": "از نظر دیگران درباره خودش نگران است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc14",
+        "label": "نگران است اتفاق بدی برای خودش بیفتد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc15",
+        "label": "می‌ترسد برای والدینش اتفاق بدی بیفتد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc16",
+        "label": "درباره مدرسه نگران است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sch"
+      },
+      {
+        "key": "sc17",
+        "label": "قلبش تند می‌زند یا ضربانش نامنظم می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc18",
+        "label": "بدنش می‌لرزد یا دست‌هایش می‌لرزند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc19",
+        "label": "کابوس بد شدن حال والدینش می‌بیند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc20",
+        "label": "از دور بودن من نگران می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc21",
+        "label": "منقبض، بی‌قرار و پرتنش است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc22",
+        "label": "توجه جمع را به خودش نمی‌خواهد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc23",
+        "label": "وقتی می‌ترسد عرق می‌کند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc24",
+        "label": "درباره اتفاق‌های آینده زیاد فکر می‌کند و نگران می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc25",
+        "label": "جدا شدن از من برایش سخت است و مقاومت می‌کند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc26",
+        "label": "در موقعیت‌های تازه یا ناآشنا سخت می‌ترسد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc27",
+        "label": "دست‌هایش عرق می‌کند یا می‌لرزد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc28",
+        "label": "نگران اتفاق بد برای خانواده است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc29",
+        "label": "از حرف زدن و بازی با هم‌سن‌ها می‌ترسد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc30",
+        "label": "وقتی در جمع توجه می‌شود صورتش سرخ می‌شود یا دست‌پاچه می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc31",
+        "label": "از مهمانی و جمع‌های شلوغ پرهیز می‌کند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      },
+      {
+        "key": "sc32",
+        "label": "از خانه دور بودن را دوست ندارد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc33",
+        "label": "نگرانی‌هایش ذهنش را می‌گیرد و رها نمی‌کند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc34",
+        "label": "در اتاقش تنها نمی‌ماند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc35",
+        "label": "می‌گوید چیزی در گلویش گیر می‌کند یا نفسش بند می‌آید",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "panic"
+      },
+      {
+        "key": "sc36",
+        "label": "وقتی از خانه دور است، دلتنگی و نگرانی شدید دارد",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sep"
+      },
+      {
+        "key": "sc37",
+        "label": "از رفتن به مدرسه پرهیز یا مقاومت می‌کند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sch"
+      },
+      {
+        "key": "sc38",
+        "label": "در موقعیت‌های جدید مدرسه (کلاس یا معلم جدید) مضطرب می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sch"
+      },
+      {
+        "key": "sc39",
+        "label": "برای امتحان یا موقعیت‌های ارزشیابی شدیداً نگران می‌شود",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "sch",
+        "critical": true
+      },
+      {
+        "key": "sc40",
+        "label": "درباره درست انجام دادن کارها و اشتباه کردنش نگران است",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "gad"
+      },
+      {
+        "key": "sc41",
+        "label": "با کسی که خوب نمی‌شناسد راحت حرف نمی‌زند",
+        "type": "scale",
+        "scaleMax": 2,
+        "scaleLabels": ["درست نیست","کمی درست است","کاملاً درست است"],
+        "required": true,
+        "subscaleId": "soc"
+      }
+    ]
+  }
 ]

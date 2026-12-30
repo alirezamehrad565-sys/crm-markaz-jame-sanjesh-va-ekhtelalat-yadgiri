@@ -81,6 +81,48 @@ export const BASIS_RULES: BasisRule[] = [
     detect: (f) => probeColor(f, 'ce-probe-write-v1') === 'danger'
   },
   {
+    key: 'dyslexia_probe_v2', targetKey: 'dyslexia',
+    ifFa: 'پروب خواندن نسخهٔ دوم، عملکرد را زیر انتظار پایه نشان داده است (تخمین داخلی)',
+    thenFa: 'تمرین روانی‌خواندن تکراری روزانه شروع شود و برای کالیبراسیون، پروب نرمال‌دار نسخهٔ اول نیز ثبت گردد',
+    sourceFa: 'پروب خواندن v2',
+    detect: (f) => colorOf(f, 'ce-probe-read-v2', 'main') === 'danger'
+  },
+  {
+    key: 'dysgraphia_probe_v2', targetKey: 'dysgraphia',
+    ifFa: 'پروب نوشتن نسخهٔ دوم، عملکرد را زیر انتظار پایه نشان داده است (تخمین داخلی)',
+    thenFa: 'کپی‌برداری زمان‌دار و بازنویسی املای قاعده‌مند شروع شود؛ برای برآورد رسمی، پروب نرمال‌دار نسخهٔ اول تکمیل گردد',
+    sourceFa: 'پروب نوشتن v2',
+    detect: (f) => colorOf(f, 'ce-probe-write-v2', 'main') === 'danger'
+  },
+  {
+    key: 'dyscalculia_probe_v2', targetKey: 'dyscalculia',
+    ifFa: 'پروب حساب نسخهٔ دوم، عملکرد را زیر انتظار پایه نشان داده است (تخمین داخلی)',
+    thenFa: 'تمرین بازی‌وار حقایق عددی و مصورسازی مفاهیم شروع شود؛ برای برآورد رسمی، پروب نرمال‌دار نسخهٔ اول تکمیل گردد',
+    sourceFa: 'پروب حساب v2',
+    detect: (f) => colorOf(f, 'ce-probe-calc-v2', 'main') === 'danger'
+  },
+  {
+    key: 'dyslexia_class_teacher', targetKey: 'dyslexia',
+    ifFa: 'فرم معلم کلاسی، نشانه‌های خواندن را بالا گزارش کرده است',
+    thenFa: 'هماهنگی کلاسی با معلم — جای نشستن، زمان اضافه و بازخورد هفتگی کلاس؛ در کنار آن پروب خواندن برای اندازه‌گیری دقیق',
+    sourceFa: 'فرم معلم کلاسی',
+    detect: (f) => colorOf(f, 'ce-sld-class-t-v1', 'sld_read') === 'danger'
+  },
+  {
+    key: 'dysgraphia_class_teacher', targetKey: 'dysgraphia',
+    ifFa: 'فرم معلم کلاسی، نشانه‌های نوشتن و املا را بالا گزارش کرده است',
+    thenFa: 'با معلم درباره بار نگارش کلاس هماهنگ شود — تکلیف تنظیم‌شده و نمونه املا هفتگی؛ در کنار آن پروب نوشتن ثبت گردد',
+    sourceFa: 'فرم معلم کلاسی',
+    detect: (f) => colorOf(f, 'ce-sld-class-t-v1', 'sld_write') === 'danger'
+  },
+  {
+    key: 'dyscalculia_class_teacher', targetKey: 'dyscalculia',
+    ifFa: 'فرم معلم کلاسی، نشانه‌های حساب را بالا گزارش کرده است',
+    thenFa: 'هماهنگی با معلم برای ماده عملی ریاضی و پایش جلسه‌ای؛ در کنار آن پروب حساب ثبت گردد',
+    sourceFa: 'فرم معلم کلاسی',
+    detect: (f) => colorOf(f, 'ce-sld-class-t-v1', 'sld_calc') === 'danger'
+  },
+  {
     key: 'dysgraphia_checklist', targetKey: 'dysgraphia',
     ifFa: 'چک‌لیست ملاکی نوشتن نشانه‌های محوری را بالا گزارش کرده است',
     thenFa: 'برنامه‌ریزی نوشتار (طرح جمله → متن) با آسان‌سازی بار املا در مرحله پیش‌نویس',

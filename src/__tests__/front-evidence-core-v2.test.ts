@@ -7,6 +7,17 @@ import { CONSTRUCT_LEVELS, constructLevelOf, buildFeedbackSheet } from '../../pu
 import { followupOutcomeOf } from '../../public/assets/js/views/student-profile.js';
 // @ts-ignore
 import { docCaptionOf } from '../../public/assets/js/document-requests.js';
+// @ts-ignore
+import {
+  sensoryModalitiesOf,
+  anamnesisSignalRowOf,
+  iqScreeningCardModel,
+  probeTrendSeriesModel,
+  PROBE_LIMITATION_FA,
+  PROBE_TREND_EMPTY_FA,
+  PROBE_TREND_KEYS
+// @ts-ignore
+} from '../../public/assets/js/clinical-insights.js';
 
 const teacherPayload = (name: string) => ({ teacher_name: { value: name, label: 'نام معلم' } });
 
@@ -116,5 +127,107 @@ describe('پیام همراه مدرک دریافتی (docCaptionOf)', () => {
     expect(docCaptionOf({ caption: '  ' })).toBeNull();
     expect(docCaptionOf({})).toBeNull();
     expect(docCaptionOf(null)).toBeNull();
+  });
+});
+
+describe('الگوی مجرای چیپ حسی (sensoryModalitiesOf)', () => {
+  it('دو مجرا یا بیشتر بالا → چندمجرا + یادآوری بررسی زمینهٔ حسی', () => {
+    const payload = {
+      sound: { value: 'حساسیت آزارنده', label: 'صدا' },
+      light: { value: 'بدون حساسیت', label: 'نور' },
+      touch: { value: 'حساسیت جزئی', label: 'لمس' }
+    };
+    const m = sensoryModalitiesOf(payload);
+    expect(m.patternLabel).toBe('الگوی چندمجرا');
+    expect(m.elevated).toEqual(['صدا', 'لمس']);
+    expect(m.reminder).toBe('بررسی زمینهٔ حسی');
+  });
+
+  it('یک مجرای بالا → تک‌مجرا؛ هیچ مجرای بالا → بدون الگو و بدون یادآوری', () => {
+    const one = sensoryModalitiesOf({ light: { value: 'حساسیت جزئی', label: 'نور' }, sound: { value: 'بدون حساسیت', label: 'صدا' }, touch: { value: 'بدون حساسیت', label: 'لمس' } });
+    expect(one.patternLabel).toBe('الگوی تک‌مجرا');
+    expect(one.elevated).toEqual(['نور']);
+    expect(one.reminder).toBe('بررسی زمینهٔ حسی');
+    const none = sensoryModalitiesOf({ sound: { value: 'بدون حساسیت', label: 'صدا' }, light: { value: 'بدون حساسیت', label: 'نور' }, touch: { value: 'بدون حساسیت', label: 'لمس' } });
+    expect(none.patternLabel).toBe('بدون مجرای برجسته');
+    expect(none.elevated).toEqual([]);
+    expect(none.reminder).toBeNull();
+  });
+
+  it('بدون چیپ ثبت‌شده → بدون الگو؛ دادهٔ ناقص هم پاسخ سالم می‌دهد', () => {
+    expect(sensoryModalitiesOf({})).toEqual({ elevated: [], patternLabel: null, reminder: null });
+    expect(sensoryModalitiesOf(null)).toEqual({ elevated: [], patternLabel: null, reminder: null });
+    expect(sensoryModalitiesOf({ sound: { value: 'حساسیت آزارنده', label: 'صدا' } }).patternLabel).toBe('الگوی تک‌مجرا');
+  });
+});
+
+describe('سطرهای کارت نشانه‌های شرح‌حال (anamnesisSignalRowOf)', () => {
+  it('چهار سطح ۰/۰٫۳۳/۰٫۶۷/۱ → سالم/کم/متوسط/زیاد با بج و درصد نوار', () => {
+    const mk = (value: number, fa: string) => ({ domain: 'academic', key: 'k', value, source: 'anamnesis', fa });
+    expect(anamnesisSignalRowOf(mk(0, 'رویداد بحرانی اخیر: نه'))).toEqual({ head: 'رویداد بحرانی اخیر', fa: 'رویداد بحرانی اخیر: نه', levelLabel: 'سالم', pct: 0, badgeCls: 'badge--success' });
+    expect(anamnesisSignalRowOf(mk(0.33, 'نوشتن و املا: کم'))).toMatchObject({ head: 'نوشتن و املا', levelLabel: 'کم', pct: 33, badgeCls: 'badge--neutral' });
+    expect(anamnesisSignalRowOf(mk(0.67, 'خواندن: متوسط'))).toMatchObject({ head: 'خواندن', levelLabel: 'متوسط', pct: 67, badgeCls: 'badge--warning' });
+    expect(anamnesisSignalRowOf(mk(1, 'ریاضی: زیاد — نگران\u200cکننده'))).toMatchObject({ head: 'ریاضی', levelLabel: 'زیاد', pct: 100, badgeCls: 'badge--error' });
+  });
+
+  it('مقادیر میانی قرارداد (۰٫۵ و ۰٫۷۵) در همان سبد سطح می‌نشینند', () => {
+    expect(anamnesisSignalRowOf({ value: 0.5, fa: 'نشانه جسمانی صبحگاهی: گاهی' })!.levelLabel).toBe('کم');
+    expect(anamnesisSignalRowOf({ value: 0.75, fa: 'رویداد بحرانی اخیر: بله — برای خانواده' })!.levelLabel).toBe('متوسط');
+  });
+
+  it('ورودی نامعتبر → هیچ سطری ساخته نمی‌شود', () => {
+    expect(anamnesisSignalRowOf(null)).toBeNull();
+    expect(anamnesisSignalRowOf({ value: 'x', fa: 'متن' })).toBeNull();
+    expect(anamnesisSignalRowOf({ value: 1, fa: 12 })).toBeNull();
+    expect(anamnesisSignalRowOf({ value: 1 })).toBeNull();
+  });
+});
+
+describe('کارت غربالگری هوش (iqScreeningCardModel)', () => {
+  it('نمره با گرد شدن فارسی + نتیجه + تناقض به مدل کارت می‌آید', () => {
+    const m = iqScreeningCardModel({ score: 104.4, verdictLabel: 'گروه عادی (همسن)', recordedAt: '2026-10-02T06:00:00.000Z', contradictionFa: 'تناقض: …' });
+    expect(m).toEqual({ scoreText: '۱۰۴', verdictLabel: 'گروه عادی (همسن)', recordedAt: '2026-10-02T06:00:00.000Z', contradictionFa: 'تناقض: …' });
+    expect(iqScreeningCardModel({ score: null, verdictLabel: 'گروه دیرآموز (مرزی)', recordedAt: null, contradictionFa: null })).toMatchObject({ scoreText: null, verdictLabel: 'گروه دیرآموز (مرزی)' });
+  });
+
+  it('بدون نمره و بدون نتیجه → کارت پنهان می‌ماند', () => {
+    expect(iqScreeningCardModel(null)).toBeNull();
+    expect(iqScreeningCardModel({ score: null, verdictLabel: null, recordedAt: null, contradictionFa: null })).toBeNull();
+    expect(iqScreeningCardModel(undefined)).toBeNull();
+  });
+});
+
+describe('مدل نمودار روند پروب (probeTrendSeriesModel)', () => {
+  it('دو نقطه معتبر → روند؛ سری v2 سطر تخمین داخلی می‌گیرد', () => {
+    const m = probeTrendSeriesModel({
+      key: 'ce-probe-read-v2',
+      metricLabel: 'واژه درست در دقیقه',
+      points: [
+        { eventId: 'e1', takenAt: '2026-10-01T08:00:00.000Z', value: 60 },
+        { eventId: 'e2', takenAt: '2026-10-05T08:00:00.000Z', value: 75 }
+      ]
+    });
+    expect(m.hasTrend).toBe(true);
+    expect(m.title).toBe('واژه درست در دقیقه');
+    expect(m.limitation).toBe(PROBE_LIMITATION_FA);
+    expect(m.points).toHaveLength(2);
+    expect(m.points[0].y).toBe(60);
+    expect(m.points[1].x).toMatch(/[۰-۹]/);
+  });
+
+  it('یک نقطه یا نقاط بی‌عدد → بدون روند با پیام «دو اجرا»؛ کلید v1 سطر تخمین ندارد', () => {
+    const one = probeTrendSeriesModel({ key: 'ce-probe-read-v1', metricLabel: 'واژه درست در دقیقه', points: [{ eventId: 'e1', takenAt: '2026-10-01T08:00:00.000Z', value: 60 }] });
+    expect(one.hasTrend).toBe(false);
+    expect(one.limitation).toBeNull();
+    const broken = probeTrendSeriesModel({ key: 'ce-probe-calc-v2', metricLabel: 'ارقام درست در دو دقیقه', points: [{ eventId: 'e1', takenAt: 'x', value: 'NaN' }, { eventId: 'e2', takenAt: 'y', value: 12 }] });
+    expect(broken.hasTrend).toBe(false);
+    expect(broken.limitation).toBe(PROBE_LIMITATION_FA);
+    expect(broken.points.map((p: { y: number }) => p.y)).toEqual([12]);
+    expect(probeTrendSeriesModel(null).hasTrend).toBe(false);
+    expect(probeTrendSeriesModel({}).points).toEqual([]);
+    expect(PROBE_TREND_EMPTY_FA).toBe('دو اجرا برای روند لازم است');
+    expect(PROBE_TREND_KEYS).toContain('ce-probe-read-v1');
+    expect(PROBE_TREND_KEYS).toContain('ce-probe-read-v2');
+    expect(PROBE_TREND_KEYS).not.toContain('ce-scared-p-v2');
   });
 });

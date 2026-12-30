@@ -163,5 +163,6 @@
   "0164_interference_probe_rebalance.sql": "341b7a56dcab604eff06d967218ab72fddf0efbeba4f642a00e71a2aea43cbff",
   "0165_hamza_sweep_seeded_rows.sql": "d5a9ff5d78607276242d411fe39f40348a8643f75091ade0ee33815f3f0ed588",
   "0166_case_events_informant.sql": "b9ea1f95f203d1a9fa26d26c478828f2de433404e657159058edc3308f857fea",
-  "0167_snap_bands_align.sql": "7f1b00d937c9e0c2c773f0cbdd982f2c86f8984e7d1ef312b321697994219842"
+  "0167_snap_bands_align.sql": "7f1b00d937c9e0c2c773f0cbdd982f2c86f8984e7d1ef312b321697994219842",
+  "0168_tools_wave2_seeds.sql": "30e1e14cffd5f3d72d52a8f8f05caa76990b01d8f61ad5da390477837b791d93"
 }

@@ -30,6 +30,8 @@ export const RULES: RuleSet[] = [
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'probe', toolKey: 'ce-probe-read-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب خواندن، سرعت یا دقت پایین‌تر از انتظار پایه بود.' },
+      { kind: 'instrument', toolKey: 'ce-probe-read-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب خواندن v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
+      { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_read', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های خواندن را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی خواندن، نشانه‌های محوری را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری خواندن گزارش شده است.' }
     ],
@@ -46,13 +48,15 @@ export const RULES: RuleSet[] = [
       { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم است، شکاف در پایه‌های مشخص و سابقه جابه‌جایی/غیبت دارد → فقر فرصت آموزشی را بررسی کنید.' },
       { targetKey: 'dysgraphia', fa: 'اگر خطای املای آوایی با WCPM پایین همراه است، خواندن و نوشتن با هم ارزیابی شوند.' }
     ],
-    nextInstrument: ['ce-probe-read-v1', 'ce-sld-read-v1']
+    nextInstrument: ['ce-probe-read-v1', 'ce-sld-read-v1', 'ce-probe-read-v2']
   },
   {
     targetKey: 'dysgraphia',
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'probe', toolKey: 'ce-probe-write-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب نوشتن، خطای دیکته یا روانی نوشتن پایین‌تر از انتظار پایه بود.' },
+      { kind: 'instrument', toolKey: 'ce-probe-write-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب نوشتن v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
+      { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_write', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های نوشتن و املا را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی نوشتن، نشانه‌های محوری را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری نوشتن گزارش شده است.' }
     ],
@@ -69,13 +73,15 @@ export const RULES: RuleSet[] = [
       { targetKey: 'motor_coordination', fa: 'اگر دکمه/قیچی/توپ هم مشکل دارند → DCDQ بگیرید؛ مشکل ممکن است حرکتی باشد نه صرفاً نوشتاری.' },
       { targetKey: 'dyslexia', fa: 'خطای دیکته آوایی + WCPM پایین → نارساخوانی همراه را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-probe-write-v1', 'ce-sld-wri-v1']
+    nextInstrument: ['ce-probe-write-v1', 'ce-sld-wri-v1', 'ce-probe-write-v2']
   },
   {
     targetKey: 'dyscalculia',
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'probe', toolKey: 'ce-probe-calc-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب حساب، سلیقه یا مقایسه مقدار پایین‌تر از انتظار پایه بود.' },
+      { kind: 'instrument', toolKey: 'ce-probe-calc-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب حساب v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
+      { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_calc', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های حساب را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی ریاضی، نشانه‌های محوری را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری ریاضی گزارش شده است.' }
     ],
@@ -92,7 +98,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'opportunity_gap', fa: 'اگر فقط جدول ضرب نخوانده و استدلال سالم است → فقر فرصت آموزشی.' },
       { targetKey: 'test_anxiety', fa: 'اگر خطا فقط زیر فشار ارزشیابی است → اضطراب امتحان را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-probe-calc-v1', 'ce-sld-calc-v1']
+    nextInstrument: ['ce-probe-calc-v1', 'ce-sld-calc-v1', 'ce-probe-calc-v2']
   },
   {
     targetKey: 'adhd',
@@ -170,6 +176,7 @@ export const RULES: RuleSet[] = [
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل SCARED بالای مرز ۲۵ است.' },
+      { kind: 'instrument', toolKey: 'ce-scared-p-v2', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل SCARED v2 بالای مرز ۲۵ است.' },
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ معلم قابل توجه است.' },
@@ -178,14 +185,16 @@ export const RULES: RuleSet[] = [
     consensus: { parent: 'ce-scared-p-v1', teacher: 'ce-sdq-t-v1' },
     criteriaMap: [
       { criterionId: 'anxiety.a1', toolKey: 'ce-scared-p-v1', itemRefs: ['sc04', 'sc14', 'sc16'], passScore: 2 },
-      { criterionId: 'anxiety.a3', toolKey: 'ce-scared-p-v1', itemRefs: ['sc02', 'sc11', 'sc21'], passScore: 2 }
+      { criterionId: 'anxiety.a1', toolKey: 'ce-scared-p-v2', itemRefs: ['sc04', 'sc14', 'sc16'], passScore: 2 },
+      { criterionId: 'anxiety.a3', toolKey: 'ce-scared-p-v1', itemRefs: ['sc02', 'sc11', 'sc21'], passScore: 2 },
+      { criterionId: 'anxiety.a3', toolKey: 'ce-scared-p-v2', itemRefs: ['sc02', 'sc11', 'sc21'], passScore: 2 }
     ],
     differentials: [
       { targetKey: 'test_anxiety', fa: 'اگر فقط به موقعیت ارزشیابی محدود است → اضطراب امتحان (وضعیت غیراختلالی).' },
       { targetKey: 'family_stress', fa: 'اگر شروع ناگهانی هم‌زمان با بحران خانوادگی است → استرس محیطی را بررسی کنید.' },
       { targetKey: 'autism', fa: 'اگر اجتناب اجتماعی همه‌جانبه و با الگوی حسی همراه است → چک‌لیست اتیسم.' }
     ],
-    nextInstrument: ['ce-scared-p-v1']
+    nextInstrument: ['ce-scared-p-v1', 'ce-scared-p-v2']
   },
   {
     targetKey: 'motor_coordination',

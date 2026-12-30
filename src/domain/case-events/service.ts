@@ -2,19 +2,21 @@ import { NotFoundError, ForbiddenError, ConflictError, ValidationError } from '@
 import { addDaysYmd, FAMILY_SURVEY_EVENT_KEYS, FOLLOWUP_DEFAULT_DUE_DAYS, HOME_MONITOR_EVENT_KEY, SURVEY_KIND_EVENT_KEYS, tehranDayRange, tehranTodayYmd } from '@core/shared';
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
+import { inPlaceholders } from '@core/db/in-chunks';
+import { TOOL_REGISTRY, toolOf, analyzeToolEvent } from '@domain/tools';
 import type {
   CaseEventAnalysis, CaseEventAudience, CaseEventBand, CaseEventDeps, CaseEventField, CaseEventFileMeta,
   CaseEventInput, CaseEventRecord, CaseEventStatus, CaseEventSubscale, CaseEventTypeInput, CaseEventTypeRecord,
-  CaseEventsService, ChecklistSuggestion, FillObserver, FillObserverInput, MonitorFocusProvider, NewCaseEventFileInput, PendingChecklist, RespondentRole, SendObserver,
+  CaseEventsService, ChecklistSuggestion, FillObserver, FillObserverInput, MonitorFocusProvider, NewCaseEventFileInput, PendingChecklist, ProbeSeries, ProbeSeriesPoint, RespondentRole, SendObserver,
   SurveyCreateInput, SurveyEventItem
 } from './types';
 import { CASE_EVENT_STATUSES } from './types';
 import {
   ageAtEventMonthsOf, analyzeChecklist, analyzeProbe, analyzeRehabFx, analyzeReadCore, analyzeSensoryChip, base64ToBytes, buildEventPayload, buildProbePayload, buildReadCorePayload,
   buildRehabFxPayload, buildSensoryChipPayload, buildSummary, canTransitionStatus, estimateBase64Bytes, EVENT_FILES_MAX,
-  extractFollowUpAction, PROBE_AREA_KEYS, probeAnalysisOf,
+  extractFollowUpAction, PROBE_AREA_KEYS, PROBE_BANDS, probeAnalysisOf,
   READ_CORE_BANDS, READ_CORE_FIELDS, READ_CORE_KEY, READ_CORE_SUBSCALES,
-  READ_CORE_TYPE_ID, rehabFxAnalysisOf, rehabFxTypeFields, REHAB_FX_BANDS, REHAB_FX_KEY, REHAB_FX_TYPE_ID, resolveBand, respondentRoleOf, SENSORY_CHIP_BANDS, SENSORY_CHIP_FIELDS, SENSORY_CHIP_KEY, SENSORY_CHIP_SUBSCALES,
+  READ_CORE_TYPE_ID, rehabFxAnalysisOf, rehabFxTypeFields, REHAB_FX_BANDS, REHAB_FX_KEY, REHAB_FX_TYPE_ID, resolveBand, resolveBandV2, respondentRoleOf, SENSORY_CHIP_BANDS, SENSORY_CHIP_FIELDS, SENSORY_CHIP_KEY, SENSORY_CHIP_SUBSCALES,
   SENSORY_CHIP_TYPE_ID, sanitizeFilename, sanitizeTeacherName, stripDataUrlPrefix, teacherBindingOfPayload, toolVersionOf,
   validateFileInput, validateProbeValues, validateReadCoreLevels, validateRehabFxValues, validateSensoryChipLevels, validateTypeDefinition, withTeacherName
 } from './pure';
@@ -79,6 +81,146 @@ const eventContextParams = (ctx: EventContextFields): unknown[] => [
 function summarySafePayload(payload: PayloadMap): PayloadMap {
   const { engine_output: _engineOutput, ...rest } = payload;
   return rest;
+}
+
+const PROBE_V2_KEY_RE = /^ce-probe-(read|write|calc)-v2$/;
+const PROBE_CHIP_KEYS_RE = /^(chip_|norm_fa|fa_summary|advice_)/;
+
+function isProbeV2Key(key: string): boolean {
+  return PROBE_V2_KEY_RE.test(key) && Boolean(toolOf(key)?.analyze);
+}
+
+interface ProbeWiring {
+  payload: PayloadMap;
+  analysis: CaseEventAnalysis;
+}
+
+function probeV2WiringOf(typeKey: string, payload: PayloadMap): ProbeWiring | null {
+  if (!isProbeV2Key(typeKey)) return null;
+  const out = analyzeToolEvent(typeKey, payload);
+  if (!out) return null;
+  const next: PayloadMap = { ...payload };
+  out.chips.forEach((chip, i) => {
+    next[`chip_metric_${i + 1}`] = { value: chip.value, label: chip.label };
+  });
+  const band = out.band?.label ?? null;
+  if (band) next['chip_band'] = { value: band, label: 'باند' };
+  if (out.normFa) next['norm_fa'] = { value: out.normFa, label: 'انتظار پایه (تخمین داخلی مرکز)' };
+  const fa = out.interpretation[0] ?? band ?? '';
+  if (fa) next['fa_summary'] = { value: fa, label: 'خلاصه تحلیل ابزار' };
+  const main = out.subscaleScores.find((s) => s.id === 'main') ?? null;
+  const analysis: CaseEventAnalysis = {
+    score: out.score ?? main?.score ?? 0,
+    band,
+    answered: out.answered,
+    total: out.total,
+    maxScore: out.maxScore,
+    subscaleScores: out.subscaleScores.map((s) => ({
+      id: s.id, name: s.name ?? s.id, score: s.score, max: s.max ?? 0, band: null, color: s.color ?? null
+    })),
+    flags: out.flags.length > 0
+      ? out.flags.map((f, i) => ({ key: `tool_${i + 1}`, label: f.label, value: 1 }))
+      : undefined,
+    interpretation: out.interpretation.length > 0 ? out.interpretation.join('\n') : null,
+    dataStatus: out.dataStatus,
+    chips: out.chips,
+    normFa: out.normFa,
+    limitationFa: out.limitationFa
+  };
+  return { payload: next, analysis };
+}
+
+function v1ProbeWiringOf(area: ProbeArea, payload: PayloadMap): ProbeWiring | null {
+  const raw: Record<string, string> = {};
+  for (const [k, entry] of Object.entries(payload)) {
+    if (PROBE_CHIP_KEYS_RE.test(k)) continue;
+    raw[k] = entry.value;
+  }
+  let values: Record<string, string | number>;
+  try {
+    values = validateProbeValues(area, raw);
+  } catch {
+    return null;
+  }
+  const result = analyzeProbe(area, values);
+  const canonical = buildProbePayload(area, values, result);
+  const next: PayloadMap = { ...payload };
+  for (const [k, v] of Object.entries(canonical)) {
+    if (PROBE_CHIP_KEYS_RE.test(k)) next[k] = v;
+  }
+  return { payload: next, analysis: probeAnalysisOf(area, values, result) };
+}
+
+const PROBE_SERIES_FALLBACK: Record<string, { label: string; unit: string }> = {
+  'ce-probe-read-v1': { label: 'واژه درست در دقیقه', unit: 'واژه/دقیقه' },
+  'ce-probe-write-v1': { label: 'حروف درست در ۱۵ ثانیه', unit: 'حرف/۱۵ثانیه' },
+  'ce-probe-calc-v1': { label: 'ارقام درست در دو دقیقه', unit: 'رقم/۲دقیقه' },
+  'ce-probe-read-v2': { label: 'روانی خواندن (٪)', unit: '٪' },
+  'ce-probe-write-v2': { label: 'املای درست (٪)', unit: '٪' },
+  'ce-probe-calc-v2': { label: 'روانی محاسبه (٪)', unit: '٪' }
+};
+
+interface ProbeSeriesRow {
+  id: string;
+  occurred_at: string;
+  payload: string | null;
+  analysis: string | null;
+  type_key: string;
+}
+
+function seriesNumOf(entry: { value: string } | undefined): number | null {
+  if (!entry || typeof entry.value !== 'string') return null;
+  const n = Number(entry.value.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
+  return Number.isFinite(n) ? n : null;
+}
+
+function probeSeriesPointOf(row: ProbeSeriesRow): { point: ProbeSeriesPoint; label: string; unit: string } | null {
+  const payload = parseJson<Record<string, { value: string; label: string }> | null>(row.payload, null);
+  const analysis = parseJson<CaseEventAnalysis | null>(row.analysis, null);
+  if (row.type_key.endsWith('-v2')) {
+    const main = analysis?.subscaleScores?.find((s) => s.id === 'main') ?? null;
+    const score = Number(main?.score);
+    if (!main || !Number.isFinite(score)) return null;
+    return {
+      point: {
+        eventId: row.id,
+        takenAt: row.occurred_at,
+        value: score,
+        unit: '٪',
+        band: analysis?.band ?? null,
+        color: main.color ?? null
+      },
+      label: `${main.name ?? 'نمره اصلی'} (٪)`,
+      unit: '٪'
+    };
+  }
+  const spec = PROBE_SERIES_FALLBACK[row.type_key];
+  if (!spec) return null;
+  let value: number | null = null;
+  let label = spec.label;
+  let unit = spec.unit;
+  if (row.type_key === 'ce-probe-read-v1') {
+    value = seriesNumOf(payload?.['wcpm']);
+  } else if (row.type_key === 'ce-probe-write-v1') {
+    const spelling = seriesNumOf(payload?.['spelling_pct']);
+    if (spelling !== null) {
+      value = spelling;
+      label = 'دقت املایی (٪)';
+      unit = '٪';
+    } else {
+      value = seriesNumOf(payload?.['alpha15s']);
+    }
+  } else {
+    value = seriesNumOf(payload?.['digits2min']);
+  }
+  if (value === null) return null;
+  const score = Number(analysis?.score);
+  const color = Number.isFinite(score) ? resolveBandV2(score, PROBE_BANDS)?.color ?? null : null;
+  return {
+    point: { eventId: row.id, takenAt: row.occurred_at, value, unit, band: analysis?.band ?? null, color },
+    label,
+    unit
+  };
 }
 
 interface SurveyListRow {
@@ -297,6 +439,7 @@ interface MicroEventInsert {
   payload: Record<string, PayloadEntry>;
   analysis: CaseEventAnalysis;
   summary: string | null;
+  occurredAt?: string | null;
   auditAction: string;
   auditChanges: Record<string, { from: unknown; to: unknown }>;
   logEvent: string;
@@ -396,6 +539,17 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
   const log = logger.child('case-events');
   const now = deps.now ?? (() => new Date());
   const fillExpiryHours = deps.fillExpiryHours ?? 168;
+  const occurredAtOf = (raw: string | null | undefined): string | null => {
+    if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+    const s = String(raw).trim();
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(s) || !Number.isFinite(Date.parse(s))) {
+      throw new ValidationError('تاریخ رویداد باید ISO UTC معتبر باشد — مثال: 2026-12-01T09:30:00.000Z');
+    }
+    if (Date.parse(s) > now().getTime() + 60_000) {
+      throw new ValidationError('تاریخ رویداد نمی‌تواند در آینده باشد');
+    }
+    return s;
+  };
   let sendFn: SendObserver | null = null;
   let fillFn: FillObserver | null = null;
   let focusFn: MonitorFocusProvider | null = null;
@@ -563,7 +717,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
 
   async function insertCompletedMicroEvent(spec: MicroEventInsert): Promise<CaseEventRecord> {
     const id = crypto.randomUUID();
-    const occurredAt = now().toISOString();
+    const occurredAt = spec.occurredAt ?? now().toISOString();
     const ctx = contextFieldsOf({
       type: spec.type, student: spec.student, occurredAt, payload: spec.payload, staffId: spec.actor.staffId, filledById: null
     });
@@ -784,6 +938,36 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return map;
     },
 
+    async probeSeries(studentId, keys) {
+      const cleaned = [...new Set((keys ?? []).map((k) => String(k).trim()).filter((k) => TOOL_REGISTRY[k]?.familyKey?.startsWith('probe-')))];
+      if (cleaned.length === 0) throw new ValidationError('کلید معتبری برای سری زمانی پروب داده نشده است');
+      const rows = await db.query<ProbeSeriesRow>(
+        `SELECT e.id, e.occurred_at, e.payload, e.analysis, t.key AS type_key
+           FROM case_events e
+           JOIN case_event_types t ON t.id = e.event_type_id
+          WHERE e.student_id = ? AND e.status = 'completed' AND e.deleted_at IS NULL
+            AND t.key IN (${inPlaceholders(cleaned.length)})
+          ORDER BY e.occurred_at ASC, e.created_at ASC`,
+        [studentId, ...cleaned]
+      );
+      const byKey = new Map<string, { point: ProbeSeriesPoint; label: string; unit: string }[]>(cleaned.map((k) => [k, []]));
+      for (const r of rows) {
+        const item = probeSeriesPointOf(r);
+        if (item) byKey.get(r.type_key)?.push(item);
+      }
+      return cleaned.map((key) => {
+        const items = byKey.get(key) ?? [];
+        const last = items[items.length - 1];
+        const fallback = PROBE_SERIES_FALLBACK[key];
+        return {
+          key,
+          metricLabel: last?.label ?? fallback?.label ?? key,
+          unit: last?.unit ?? fallback?.unit ?? null,
+          points: items.map((it) => it.point)
+        };
+      });
+    },
+
     async getEventById(id) {
       try {
         return eventRowToRecord(await getEventRow(id));
@@ -814,8 +998,13 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         payload = buildEventPayload(type.fields, input.values ?? {}, !asDraft);
         if (!asDraft) {
           payload = await applyWechslerHook(db, type.key, payload, input.studentId, input.occurredAt ?? now().toISOString());
+          const wiring = probeV2WiringOf(type.key, payload);
+          if (wiring) {
+            payload = wiring.payload;
+            analysis = wiring.analysis;
+          }
         }
-        summary = buildSummary(summarySafePayload(payload), null);
+        summary = buildSummary(summarySafePayload(payload), analysis);
         if (asDraft) status = 'draft';
       }
 
@@ -916,6 +1105,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       }
       const area = areaRaw as ProbeArea;
       const values = validateProbeValues(area, input.values);
+      const occurredAt = occurredAtOf(input.occurredAt);
       const typeRow = await loadTypeRowByKey(PROBE_AREA_KEYS[area]);
       if (!typeRow) throw new ConflictError('ابزار آزمون عملکرد در کتابخانه فرم نیست');
       const type = typeRowToRecord(typeRow);
@@ -931,6 +1121,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         payload,
         analysis,
         summary,
+        occurredAt,
         auditAction: 'case_event.probe_created',
         auditChanges: {
           eventTypeId: { from: null, to: type.id },
@@ -992,14 +1183,30 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         }
       }
       let payload = buildEventPayload(type.fields, mergedValues, row.status !== 'draft');
+      let rebuiltAnalysis: CaseEventAnalysis | null = null;
+      let analysisRebuilt = false;
       if (row.status !== 'draft') {
         payload = await applyWechslerHook(db, type.key, payload, row.student_id, row.occurred_at);
+        const v1Area = (Object.keys(PROBE_AREA_KEYS) as ProbeArea[]).find((a) => PROBE_AREA_KEYS[a] === type.key) ?? null;
+        const wiring = v1Area ? v1ProbeWiringOf(v1Area, payload) : probeV2WiringOf(type.key, payload);
+        if (wiring) {
+          payload = wiring.payload;
+          rebuiltAnalysis = wiring.analysis;
+          analysisRebuilt = true;
+        }
       }
-      const summary = input.summary?.trim() ? input.summary.trim() : buildSummary(summarySafePayload(payload), null);
-      await db.execute(
-        `UPDATE case_events SET payload = ?, summary = ?, updated_at = ? WHERE id = ?`,
-        [JSON.stringify(payload), summary, now().toISOString(), id]
-      );
+      const summary = input.summary?.trim() ? input.summary.trim() : buildSummary(summarySafePayload(payload), analysisRebuilt ? rebuiltAnalysis : null);
+      if (analysisRebuilt) {
+        await db.execute(
+          `UPDATE case_events SET payload = ?, analysis = ?, summary = ?, updated_at = ? WHERE id = ?`,
+          [JSON.stringify(payload), JSON.stringify(rebuiltAnalysis), summary, now().toISOString(), id]
+        );
+      } else {
+        await db.execute(
+          `UPDATE case_events SET payload = ?, summary = ?, updated_at = ? WHERE id = ?`,
+          [JSON.stringify(payload), summary, now().toISOString(), id]
+        );
+      }
       await audit.log({
         actorId: actor.staffId,
         action: 'case_event.updated',
@@ -1027,11 +1234,20 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         }
         const payload = buildEventPayload(type.fields, mergedValues, true);
         const hookedPayload = await applyWechslerHook(db, type.key, payload, row.student_id, row.occurred_at);
-        const summary = buildSummary(summarySafePayload(hookedPayload), null);
-        await tx.execute(
-          `UPDATE case_events SET status = 'completed', payload = ?, summary = ?, updated_at = ? WHERE id = ?`,
-          [JSON.stringify(hookedPayload), summary, now().toISOString(), id]
-        );
+        const wiring = probeV2WiringOf(type.key, hookedPayload);
+        if (wiring) {
+          const summary = buildSummary(summarySafePayload(wiring.payload), wiring.analysis);
+          await tx.execute(
+            `UPDATE case_events SET status = 'completed', payload = ?, analysis = ?, summary = ?, updated_at = ? WHERE id = ?`,
+            [JSON.stringify(wiring.payload), JSON.stringify(wiring.analysis), summary, now().toISOString(), id]
+          );
+        } else {
+          const summary = buildSummary(summarySafePayload(hookedPayload), null);
+          await tx.execute(
+            `UPDATE case_events SET status = 'completed', payload = ?, summary = ?, updated_at = ? WHERE id = ?`,
+            [JSON.stringify(hookedPayload), summary, now().toISOString(), id]
+          );
+        }
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
           action: 'case_event.finalized',

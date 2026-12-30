@@ -77,6 +77,16 @@ export interface CaseEventAnalysis {
   flags?: CaseEventFlag[];
   interpretation?: string | null;
   survey?: CaseEventSurveyAnalysis | null;
+  dataStatus?: 'complete' | 'partial_draft' | 'out_of_range' | null;
+  chips?: CaseEventChip[] | null;
+  normFa?: string | null;
+  limitationFa?: string | null;
+}
+
+export interface CaseEventChip {
+  key: string;
+  label: string;
+  value: string;
 }
 
 export interface CaseEventSurveyDomain {
@@ -132,6 +142,22 @@ export interface CaseEventTypeRecord {
   isSystem: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProbeSeriesPoint {
+  eventId: string;
+  takenAt: string;
+  value: number;
+  unit?: string | null;
+  band?: string | null;
+  color?: string | null;
+}
+
+export interface ProbeSeries {
+  key: string;
+  metricLabel: string;
+  unit?: string | null;
+  points: ProbeSeriesPoint[];
 }
 
 export interface CaseEventFileMeta {
@@ -277,11 +303,12 @@ export interface CaseEventsService {
   listEventsByStudent(studentId: string, filters?: { limit?: number }): Promise<CaseEventRecord[]>;
   listEventsByAppointment(appointmentId: string, actor: AuthContext): Promise<CaseEventRecord[]>;
   listEventsByAppointments(appointmentIds: string[]): Promise<Map<string, CaseEventRecord[]>>;
+  probeSeries(studentId: string, keys: string[]): Promise<ProbeSeries[]>;
   getEventById(id: string): Promise<CaseEventRecord | null>;
   createEvent(input: CaseEventInput, actor: AuthContext): Promise<CaseEventRecord>;
   createSensoryChipEvent(studentId: string, input: { levels: Record<string, unknown> }, actor: AuthContext): Promise<CaseEventRecord>;
   createReadCoreEvent(studentId: string, input: { levels: Record<string, unknown> }, actor: AuthContext): Promise<CaseEventRecord>;
-  createProbeEvent(studentId: string, input: { area: string; values: Record<string, unknown> }, actor: AuthContext): Promise<CaseEventRecord>;
+  createProbeEvent(studentId: string, input: { area: string; values: Record<string, unknown>; occurredAt?: string | null }, actor: AuthContext): Promise<CaseEventRecord>;
   createRehabFxEvent(studentId: string, input: { values: Record<string, unknown> }, actor: AuthContext): Promise<CaseEventRecord>;
   updateEvent(id: string, input: { values?: Record<string, string | number | null>; summary?: string }, actor: AuthContext): Promise<CaseEventRecord>;
   finalizeEvent(id: string, actor: AuthContext): Promise<CaseEventRecord>;

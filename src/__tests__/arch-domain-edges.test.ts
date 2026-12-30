@@ -9,7 +9,10 @@ const APPROVED_EDGES: Record<string, string> = {
   'appointment-core→assessment-blocks': 'سد بلوک سنجش — خواست کارفرما (۱.۲۷.۱۴/۱۵)',
   'clinical-engine→case-events': 'فقط-تایپ — قرارداد رویداد پرونده',
   'clinical-engine→case-formulation': 'اجرایی — خط لوله صورت‌بندی مورد',
-  'working-day→attendance': 'فقط-تایپ — وضعیت حضور'
+  'working-day→attendance': 'فقط-تایپ — وضعیت حضور',
+  'clinical-engine→tools': 'فقط-خواندنی — هنجارها و رجیستری ابزار (موج ۲)',
+  'case-events→tools': 'اجرایی — تحلیل‌گر پروب v۲ (موج ۲)',
+  'clinical-engine→screening': 'فقط-خواندنی — گزینه‌های نتیجهٔ غربال هوش برای هشدار تناقض (موج ۲)'
 };
 
 function domainFiles(): string[] {

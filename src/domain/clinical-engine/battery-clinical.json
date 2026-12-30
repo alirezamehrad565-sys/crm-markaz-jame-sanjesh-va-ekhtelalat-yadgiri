@@ -169,4 +169,195 @@
       { "key": "next_action", "label": "اقدام بعدی", "type": "select", "options": ["هیچ", "پیگیری", "نوبت بعدی", "تماس با خانواده", "ارجاع"] }
     ]
   }
+,
+  {
+    "key": "ce-probe-read-v2",
+    "title": "آزمون کوتاه خواندن نسخه ۲ — ثبت درمانگر",
+    "description": "یک دقیقه خواندن بلند از متن هم‌پایه با ثبت کل واژه‌ها و خطاها + ده شبه‌واژه و سه پرسش درک مطلب. تحلیل خودکار نسخه ۲ بر پایه جدول تخمین داخلی مرکز (probe-norms.config.ts) انجام می‌شود و با نسخه ۱ هم‌مقیاس نیست — نسخه ۱ فقط برای سابقه است.",
+    "category": "session",
+    "icon": "⏱️",
+    "familyFillable": false,
+    "audience": "family",
+    "source": "پروب عملکردی فارسی — تخمین داخلی مرکز، قابل ویرایش (probe-norms.config.ts)",
+    "tool_norm": "تخمین داخلی — رتبه رسمی نیست",
+    "batteryCategory": "زبان-گفتار",
+    "tags": [],
+    "fields": [
+      {
+        "key": "grade",
+        "label": "پایه تحصیلی",
+        "type": "select",
+        "options": ["اول","دوم","سوم","چهارم","پنجم","ششم","هفتم","هشتم"],
+        "required": true
+      },
+      {
+        "key": "text_id",
+        "label": "شماره/نام متن",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "words_total",
+        "label": "تعداد کل واژه خوانده‌شده در ۱ دقیقه",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "errors",
+        "label": "تعداد خطا",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "pseudo_correct",
+        "label": "شبه‌واژه درست از ۱۰",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "comprehension",
+        "label": "درک مطلب درست از ۳",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "dominant_error",
+        "label": "الگوی خطای غالب",
+        "type": "select",
+        "options": ["هجی/بخش‌خوانی","حدس از شکل/عجله","ردشدن خط یا تکرار","گیر در کسره اضافه/بی‌اعرابی","روان ولی بی‌درک"],
+        "required": false
+      },
+      {
+        "key": "condition",
+        "label": "شرایط اجرا",
+        "type": "select",
+        "options": ["مستقل","کمکی","خسته/پرت"],
+        "required": false
+      }
+    ],
+    "subscales": null,
+    "bands": null
+  },
+  {
+    "key": "ce-probe-write-v2",
+    "title": "آزمون کوتاه نوشتن نسخه ۲ — ثبت درمانگر",
+    "description": "یک دیکته هم‌پایه با شمارش کل واژه‌ها و واژه‌های درست + خطا به تفکیک نوع (آوایی، هم‌آوا، دیداری-فضایی/دست‌خط، قاعده‌ای) + رونویسی ۱۵ ثانیه‌ای. تحلیل خودکار نسخه ۲ درصد املای درست و الگوی خطا را بر پایه تخمین داخلی مرکز می‌سازد.",
+    "category": "session",
+    "icon": "⏱️",
+    "familyFillable": false,
+    "audience": "family",
+    "source": "پروب عملکردی فارسی — تخمین داخلی مرکز، قابل ویرایش (probe-norms.config.ts)",
+    "tool_norm": "تخمین داخلی — رتبه رسمی نیست",
+    "batteryCategory": "زبان-گفتار",
+    "tags": [],
+    "fields": [
+      {
+        "key": "grade",
+        "label": "پایه",
+        "type": "select",
+        "options": ["اول","دوم","سوم","چهارم","پنجم","ششم","هفتم","هشتم"],
+        "required": true
+      },
+      {
+        "key": "dict_words_total",
+        "label": "کل واژه‌های املا",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "dict_words_correct",
+        "label": "واژهٔ درست",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "err_phonetic",
+        "label": "خطای آوایی",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "err_homophone",
+        "label": "خطای هم‌آوا/املایی",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "err_visual_motor",
+        "label": "خطای دیداری-فضایی/دست‌خط",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "err_rule",
+        "label": "خطای قاعده‌ای",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "quality",
+        "label": "کیفیت نوشتن",
+        "type": "select",
+        "options": ["روان و خوانا","کند ولی خوانا","ناخوانا","خستگی دست"],
+        "required": false
+      },
+      {
+        "key": "transcription_15s",
+        "label": "رونویسی ۱۵ ثانیه",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "subscales": null,
+    "bands": null
+  },
+  {
+    "key": "ce-probe-calc-v2",
+    "title": "آزمون کوتاه حساب نسخه ۲ — ثبت درمانگر",
+    "description": "دو دقیقه محاسبه سریع + ده پرسش حس عدد + شش جای‌گذاری روی خط عددی + یک مسئله کلامی. تحلیل خودکار نسخه ۲ روانی محاسبه و نشانه‌های مفهومی را بر پایه تخمین داخلی مرکز می‌سازد.",
+    "category": "session",
+    "icon": "⏱️",
+    "familyFillable": false,
+    "audience": "family",
+    "source": "پروب عملکردی فارسی — تخمین داخلی مرکز، قابل ویرایش (probe-norms.config.ts)",
+    "tool_norm": "تخمین داخلی — رتبه رسمی نیست",
+    "batteryCategory": "شناختی/هوش",
+    "tags": [],
+    "fields": [
+      {
+        "key": "grade",
+        "label": "پایه",
+        "type": "select",
+        "options": ["اول","دوم","سوم","چهارم","پنجم","ششم","هفتم","هشتم"],
+        "required": true
+      },
+      {
+        "key": "number_sense",
+        "label": "حس عدد از ۱۰",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "calc_correct_2min",
+        "label": "پاسخ درست در ۲ دقیقه",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "number_line_score",
+        "label": "خط عدد از ۶",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "word_problem",
+        "label": "مسئلهٔ کلامی",
+        "type": "select",
+        "options": ["مستقل","با تصویر/جسم ملموس","با توضیح کلامی","بی‌راه‌حل"],
+        "required": false
+      }
+    ],
+    "subscales": null,
+    "bands": null
+  }
 ]

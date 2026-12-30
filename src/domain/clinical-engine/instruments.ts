@@ -52,17 +52,7 @@ export function batteryCategoryOf(key: string): BatteryCategory | null {
   return BATTERY_CATEGORY_BY_KEY.get(key) ?? null;
 }
 
-export const WCPM_NORM_50TH: Record<string, number> = {
-  'اول': 60, 'دوم': 89, 'سوم': 107, 'چهارم': 123, 'پنجم': 139, 'ششم': 150, 'هفتم': 150, 'هشتم': 150
-};
-
-export const ALPHA_15S_NORM: Record<string, number> = {
-  'اول': 20, 'دوم': 35, 'سوم': 45, 'چهارم': 50, 'پنجم': 55, 'ششم': 60, 'هفتم': 60, 'هشتم': 60
-};
-
-export const DIGITS_2MIN_NORM: Record<string, number> = {
-  'اول': 15, 'دوم': 25, 'سوم': 35, 'چهارم': 45, 'پنجم': 55, 'ششم': 55, 'هفتم': 55, 'هشتم': 55
-};
+export { WCPM_NORM_50TH, ALPHA_15S_NORM, DIGITS_2MIN_NORM } from '@domain/tools';
 
 export { SNAP_IV_CUTOFFS, SCARED_CUTOFFS } from '@core/shared';
 

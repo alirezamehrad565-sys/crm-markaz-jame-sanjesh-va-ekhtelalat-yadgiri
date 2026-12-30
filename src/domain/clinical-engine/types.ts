@@ -159,6 +159,13 @@ export interface InferenceOutput {
   exclusions: ExclusionHit[];
 }
 
+export interface IqScreeningSummary {
+  score: number | null;
+  verdictLabel: string | null;
+  recordedAt: string | null;
+  contradictionFa: string | null;
+}
+
 export interface PathDecision {
   action: 'confirm' | 'edit' | 'reject' | 'need_info';
   by: string;

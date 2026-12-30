@@ -169,9 +169,21 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
 
   app.post('/api/students/:id/case-events/probe', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json<{ area?: string; values?: Record<string, unknown> }>().catch(() => null);
-    const item = await service.createProbeEvent(c.req.param('id'), { area: body?.area ?? '', values: body?.values ?? {} }, actor);
+    const body = await c.req.json<{ area?: string; values?: Record<string, unknown>; occurred_at?: string; occurredAt?: string }>().catch(() => null);
+    const item = await service.createProbeEvent(
+      c.req.param('id'),
+      { area: body?.area ?? '', values: body?.values ?? {}, occurredAt: body?.occurred_at ?? body?.occurredAt ?? null },
+      actor
+    );
     return c.json({ data: item }, 201);
+  });
+
+  app.get('/api/students/:id/probe-series', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
+    const keys = (c.req.query('keys') ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+    const data = await service.probeSeries(c.req.param('id'), keys);
+    return c.json({ data }, 200);
   });
 
   app.post('/api/students/:id/case-events/rehab-fx', requireRole('manager', 'therapist'), async (c) => {

@@ -6,9 +6,11 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { CaseEventAnalysis, CaseEventBand, CaseEventSubscale } from '@domain/case-events';
+import { IQ_RESULT_OPTIONS } from '@domain/screening';
 import type {
   ClinicalNarrative,
   EvidenceEvent,
+  IqScreeningSummary,
   InferenceOutput,
   InterventionPathRecord,
   InterventionPathStatus,
@@ -41,8 +43,9 @@ import type {
   PathBasisSnapshot,
   SessionFidelity
 } from './types';
-import { runInference } from './infer';
+import { runInference, anamnesisSignalsOf } from './infer';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
+import type { ClinicalSignal } from './signals';
 import { formulateCase, ageYearsFromBirthDate } from '@domain/case-formulation';
 import type { FormulationEvidence, FormulationResult } from '@domain/case-formulation';
 import type { GatesOutput, OtProfile } from '@domain/ot-engine/types';
@@ -55,6 +58,45 @@ import { ALL_TARGETS_INCLUDING_REHAB, targetOf } from './targets';
 
 export const MAX_ACTIVE_PATHS = 2;
 export const DECISION_NOTE_MAX = 500;
+
+export const IQ_SCORE_NORMAL_MIN = 90;
+export const IQ_SCORE_IMPAIRED_MAX = 84;
+
+const faDigits = (n: number): string => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+
+export function iqContradictionFaOf(resultOption: number, score: number | null): string | null {
+  if (score === null || !Number.isFinite(score)) return null;
+  if (resultOption === 1 && score <= IQ_SCORE_IMPAIRED_MAX) {
+    return `تناقض: نتیجهٔ ثبت‌شده «گروه عادی» است ولی نمرهٔ آزمون (${faDigits(score)}) در بازهٔ غیرعادی (۸۴ و پایین‌تر) قرار دارد — پیش از استناد، ارزیابی بازبینی شود.`;
+  }
+  if (resultOption >= 2 && resultOption <= 7 && score >= IQ_SCORE_NORMAL_MIN) {
+    const label = IQ_RESULT_OPTIONS.find((o) => o.option === resultOption)?.title ?? '';
+    return `تناقض: نتیجهٔ ثبت‌شده «${label}» است ولی نمرهٔ آزمون (${faDigits(score)}) در بازهٔ عادی (۹۰ و بالاتر) قرار دارد — پیش از استناد، ارزیابی بازبینی شود.`;
+  }
+  return null;
+}
+
+interface IqEvalLatestRow {
+  result_option: number;
+  leiter_score: number | null;
+  wechsler_verbal_score: number | null;
+  goodenough_score: number | null;
+  updated_at: string;
+  created_at: string;
+}
+
+function iqScreeningSummaryOf(row: IqEvalLatestRow | null | undefined): IqScreeningSummary {
+  if (!row) return { score: null, verdictLabel: null, recordedAt: null, contradictionFa: null };
+  const score = row.wechsler_verbal_score ?? row.leiter_score ?? row.goodenough_score;
+  const pick = (v: number | null): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const verdict = IQ_RESULT_OPTIONS.find((o) => o.option === row.result_option) ?? null;
+  return {
+    score: pick(score),
+    verdictLabel: verdict?.title ?? null,
+    recordedAt: row.updated_at ?? row.created_at ?? null,
+    contradictionFa: iqContradictionFaOf(row.result_option, pick(score))
+  };
+}
 
 export const PATHWAY_SESSION_TITLE_MAX = 120;
 export const PATHWAY_SESSION_PLAN_MAX = 500;
@@ -470,24 +512,42 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return years === undefined ? null : years * 12;
   }
 
-  async function getInsights(studentId: string, actor: AuthContext): Promise<InferenceOutput & {
+  async function getInsights(studentId: string, actor: AuthContext): Promise<Omit<InferenceOutput, 'anamnesisSignals'> & {
     basis: BasisSuggestion[];
     student: { id: string; name: string; grade: string | null };
     narrative: ReturnType<typeof narrativeOf>['text'];
     ranked: (InferenceOutput['ranked'][number] & { narrative: ReturnType<typeof narrativeOfHypothesis> })[];
+    anamnesisSignals: ClinicalSignal[] | null;
+    iqScreening: IqScreeningSummary;
   }> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
-    const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
+    const [events, studentAgeMonths, iqRow] = await Promise.all([
+      loadEvidenceEvents(studentId),
+      studentAgeMonthsOf(studentId),
+      db.queryOne<IqEvalLatestRow>(
+        `SELECT i.result_option, i.leiter_score, i.wechsler_verbal_score, i.goodenough_score, i.updated_at, i.created_at
+           FROM iq_evaluations i
+           JOIN screening_entries s ON s.id = i.screening_entry_id
+          WHERE s.name = ? AND i.deleted_at IS NULL
+          ORDER BY i.updated_at DESC, i.created_at DESC
+          LIMIT 1`,
+        [studentNameOf(student)]
+      ).catch(() => null)
+    ]);
     const result = runInference(events, { now, studentAgeMonths });
+    const anamSignals = anamnesisSignalsOf(events.find((e) => e.toolKey === 'ce-anamnesis-v3'));
     await persistHypothesisLogIfChanged(studentId, actor, result);
     log.debug('insights computed', { studentId, ranked: result.ranked.length });
+    const { anamnesisSignals: _engineAnamSignals, ...resultLegacy } = result;
     return {
-      ...result,
+      ...resultLegacy,
       ranked: result.ranked.map((h) => ({ ...h, narrative: narrativeOfHypothesis(h) })),
       basis: basisSuggestionsOf(events),
       student: { id: student.id, name: studentNameOf(student), grade: student.grade },
-      narrative: narrativeOf(result).text
+      narrative: narrativeOf(result).text,
+      anamnesisSignals: anamSignals.length > 0 ? anamSignals : null,
+      iqScreening: iqScreeningSummaryOf(iqRow)
     };
   }
 

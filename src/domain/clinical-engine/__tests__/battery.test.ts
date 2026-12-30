@@ -15,14 +15,18 @@ import type { CaseEventBand, CaseEventSubscale } from '@domain/case-events';
 
 const EXISTING_TOOLS = new Set([
   'sdq-parent', 'conners-short', 'achenbach-practical', 'teacher-classroom', 'quick-multi-v1',
-  'anamnesis', 'intervention', 'home_behavior', 'legacy_assessment', 'wechsler', 'ce-wechsler-w4-v1'
+  'anamnesis', 'intervention', 'home_behavior', 'legacy_assessment', 'wechsler', 'ce-wechsler-w4-v1',
+  'ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2', 'ce-scared-p-v2'
 ]);
 
 describe('باتری battery-v1 — اعتبار ساختاری', () => {
-  it('۲۱ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخه ۳ کنار نسخه ۲ — T5: SDQ والد + سنجه انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هسته خواندن)', () => {
+  it('۲۶ ابزار ثابت دارد و کلیدها یکتا هستند (: بدون فرم‌های جامع — T4: شرح‌حال نسخه ۳ کنار نسخه ۲ — T5: SDQ والد + سنجه انطباق — T7: ملاک‌های کلاسی — T9/: چیپ حسی — T10/: چیپ هسته خواندن — موج v2: سه پروب نسخهٔ دوم + SCARED نسخهٔ دوم + یادداشت بیرونی)', () => {
     const BATTERY_KEYS = BATTERY.map((d) => d.key);
-    expect(BATTERY.length).toBe(21);
-    expect(new Set(BATTERY_KEYS).size).toBe(21);
+    expect(BATTERY.length).toBe(26);
+    expect(new Set(BATTERY_KEYS).size).toBe(26);
+    for (const k of ['ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2', 'ce-scared-p-v2', 'ce-external-note-v1']) {
+      expect(BATTERY_KEYS.includes(k), k).toBe(true);
+    }
     expect(BATTERY_VERSION).toBe('battery-v1');
   });
 
@@ -303,11 +307,11 @@ describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => 
     }
   });
 
-  it('هر آیتم criteriaMap واقعاً در ابزار مربوط وجود دارد', () => {
+  it('هر آیتم criteriaMap واقعاً در ابزار مربوط وجود دارد — انواع نسخهٔ دوم با آیتم‌های هم‌نام نسخهٔ اول سنجیده می‌شوند', () => {
     for (const r of RULES) {
       for (const c of r.criteriaMap) {
         const fields = c.toolKey.startsWith('ce-')
-          ? (batteryDef(c.toolKey)?.fields ?? []).filter((f) => f.type === 'scale' || f.type === 'single')
+          ? ((batteryDef(c.toolKey) ?? batteryDef(c.toolKey.replace(/-v2$/, '-v1')))?.fields ?? []).filter((f) => f.type === 'scale' || f.type === 'single')
           : [];
         for (const ref of c.itemRefs) {
           expect(fields.some((f) => f.key === ref), `${r.targetKey}: ${c.criterionId} ← ${ref}`).toBe(true);

@@ -22,7 +22,7 @@ const BLOCKS = [
   ...(clinicalJson as unknown as Array<{ key: string; source: string; batteryCategory: string }>)
 ];
 
-const NORM_LABELS = ['مستند', 'کالیبراسیون داخلی', 'بدون مبدأ — نیازمند تأیید'];
+const NORM_LABELS = ['مستند', 'کالیبراسیون داخلی', 'بدون مبدأ — نیازمند تأیید', 'تخمین داخلی — رتبه رسمی نیست', 'بدون نمره‌دهی', 'برش‌های منبع با بازآفرینی فارسی'];
 const NO_NORM_KEYS = ['ce-anamnesis-v2', 'ce-anamnesis-v3'];
 const CODE_RESIDENT_KEYS = ['ce-sensory-chip-v1', 'ce-read-core-v1'];
 const DB_BLOCKS = BLOCKS.filter((b) => !CODE_RESIDENT_KEYS.includes(b.key));
@@ -40,7 +40,7 @@ describe('شناسنامه ابزار باتری (0126 — ممیزی روان�
     );
   });
 
-  it('tool_source هر ۱۹ قالب باتریِ مقیم DB عیناً برابر فیلد source همان بلوک JSON است', () => {
+  it('tool_source هر ۲۴ قالب باتریِ مقیم DB عیناً برابر فیلد source همان بلوک JSON است', () => {
     for (const b of DB_BLOCKS) {
       const row = rows.get(b.key);
       expect(row, `قالب باتری ${b.key} در پاسخ types نیست`).toBeTruthy();
@@ -62,6 +62,19 @@ describe('شناسنامه ابزار باتری (0126 — ممیزی روان�
     }
     expect(rows.get('ce-scared-p-v1')!.toolNorm).toBe('مستند');
     expect(rows.get('ce-probe-read-v1')!.toolNorm).toBe('بدون مبدأ — نیازمند تأیید');
+  });
+
+  it('موج ۲ (۰۱۶۸) — نسخه‌های جدید شناسنامه دارند: پروب v۲ تخمین داخلی، گزارش بیرونی بدون نمره، SCARED v۲ با برش منبع', () => {
+    for (const k of ['ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2']) {
+      const row = rows.get(k);
+      expect(row, `قالب ${k} در پاسخ types نیست`).toBeTruthy();
+      expect(row!.toolNorm).toBe('تخمین داخلی — رتبه رسمی نیست');
+      expect(row!.active).toBe(true);
+      expect(row!.batteryCategory).toBe(k === 'ce-probe-calc-v2' ? 'شناختی/هوش' : 'زبان-گفتار');
+    }
+    expect(rows.get('ce-external-note-v1')!.toolNorm).toBe('بدون نمره‌دهی');
+    expect(rows.get('ce-scared-p-v2')!.toolNorm).toBe('برش‌های منبع با بازآفرینی فارسی');
+    expect(rows.get('ce-scared-p-v2')!.batteryCategory).toBe('اجتماعی-هیجانی');
   });
 
   it('batteryCategory پاسخ API برابر بلوک JSON است و قالب‌های خارج از باتری null می‌گیرند', () => {

@@ -30,6 +30,13 @@ interface InsightsBody {
   referralFlags: string[];
   student: { id: string; name: string; grade: string | null };
   narrative: string;
+  anamnesisSignals: { domain: string; key: string; value: number; source: string; fa: string }[] | null;
+  iqScreening: {
+    score: number | null;
+    verdictLabel: string | null;
+    recordedAt: string | null;
+    contradictionFa: string | null;
+  };
 }
 
 interface PathBody {
@@ -426,5 +433,110 @@ describe('DCDQ و تاریخ تولد — ملاک A هماهنگی حرکتی �
     expect(snap).not.toBeNull();
     expect(snap!.criteriaSummary.met).toBe(1);
     expect(snap!.missingFa.some((m) => m.includes(DCDQ_AGE_MISSING))).toBe(false);
+  });
+});
+
+describe('round-2 — anamnesisSignals و iqScreening در خروجی تفسیر بالینی', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let ali: Api;
+  let emptyStudent: string;
+  let anamStudent: string;
+  let anamTypeId: string;
+
+  const LEVEL4 = ['بدون نگرانی', 'کم', 'متوسط', 'زیاد — نگران\u200cکننده'];
+
+  beforeAll(async () => {
+    A = createTestApp();
+    ali = await asRole(A, 'therapist');
+    emptyStudent = (await createStudent(ali)).id;
+    anamStudent = (await createStudent(ali)).id;
+    const types = dataOf<{ id: string; key: string }[]>(await ali.get('/api/case-events/types?active=true'));
+    anamTypeId = types.find((t) => t.key === 'ce-anamnesis-v3')!.id;
+  });
+
+  function seedIqEvaluation(studentName: string, resultOption: number, wechslerScore: number | null): void {
+    const entryId = `aaaaaaaa-7000-4000-8000-${String(Math.floor(Math.random() * 1e12)).padStart(12, '0')}`;
+    const evalId = `aaaaaaaa-7000-4000-8000-${String(Math.floor(Math.random() * 1e12)).padStart(12, '0')}`;
+    A.sql
+      .prepare(`INSERT INTO screening_entries (id, name, day, tags, created_by, created_at, updated_at)
+                VALUES (?, ?, '2026-10-01', '[]', 'seed', '2026-10-01T06:00:00.000Z', '2026-10-01T06:00:00.000Z')`)
+      .run(entryId, studentName);
+    A.sql
+      .prepare(`INSERT INTO iq_evaluations (id, screening_entry_id, result_option, autism_referral, leiter_score,
+                wechsler_verbal_score, goodenough_score, created_by, created_at, updated_at)
+                VALUES (?, ?, ?, 0, NULL, ?, NULL, 'seed', '2026-10-02T06:00:00.000Z', '2026-10-02T06:00:00.000Z')`)
+      .run(evalId, entryId, resultOption, wechslerScore);
+  }
+
+  it('پرونده بی‌داده → anamnesisSignals با «null» و iqScreening خالیِ سالم', async () => {
+    const body = dataOf<InsightsBody>(await ali.get(`/api/students/${emptyStudent}/clinical-insights`));
+    expect(body.anamnesisSignals).toBeNull();
+    expect(body.iqScreening).toEqual({ score: null, verdictLabel: null, recordedAt: null, contradictionFa: null });
+  });
+
+  it('شرح‌حال نسخهٔ ۳ کامل → سیزده سیگنال ساخت‌یافته در خروجی', async () => {
+    const created = await ali.post(`/api/students/${anamStudent}/case-events`, {
+      eventTypeId: anamTypeId,
+      values: {
+        chief_complaint: 'نگرانی خانواده درباره یادگیری',
+        sld_read_concern: LEVEL4[2],
+        sld_write_concern: LEVEL4[1],
+        sld_calc_concern: LEVEL4[3],
+        attention_concern: LEVEL4[2],
+        hyper_concern: LEVEL4[1],
+        exam_anxiety: LEVEL4[2],
+        morning_somatic: 'نه',
+        crisis_event: 'نه',
+        sensory_concern: LEVEL4[2],
+        home_language: 'فارسی',
+        decline_scope: 'همه درس\u200cها با هم افت کرده\u200cاند',
+        absence_level: 'ندارد',
+        school_change: 'هیچ'
+      }
+    });
+    expect(created.status).toBe(201);
+    const body = dataOf<InsightsBody>(await ali.get(`/api/students/${anamStudent}/clinical-insights`));
+    expect(body.anamnesisSignals).not.toBeNull();
+    expect(body.anamnesisSignals!).toHaveLength(13);
+    for (const s of body.anamnesisSignals!) {
+      expect(s.source).toBe('anamnesis');
+      expect(s.domain.length).toBeGreaterThan(0);
+      expect(s.fa).toContain(':');
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(1);
+    }
+    const keys = body.anamnesisSignals!.map((s) => s.key);
+    for (const k of ['anam.sld_read', 'anam.sld_write', 'anam.sld_calc', 'anam.attention', 'anam.sensory', 'anam.decline_scope']) {
+      expect(keys, k).toContain(k);
+    }
+    expect(body.anamnesisSignals!.find((s) => s.key === 'anam.sld_calc')!.value).toBe(1);
+    expect(body.anamnesisSignals!.find((s) => s.key === 'anam.sld_write')!.value).toBeCloseTo(0.33, 5);
+  });
+
+  it('غربالگری هوش — تناقض نتیجه/نمره پرچم می‌خورد؛ هم‌جهت بی‌تناقض؛ بی‌رکورد خالی', async () => {
+    const contraName = `تناقضی${Math.floor(Math.random() * 100000)}`;
+    A.sql.prepare(`UPDATE students SET first_name = 'تناقضی', last_name = ? WHERE id = ?`).run(contraName, anamStudent);
+    seedIqEvaluation(`تناقضی ${contraName}`, 3, 105);
+    const contra = dataOf<InsightsBody>(await ali.get(`/api/students/${anamStudent}/clinical-insights`));
+    expect(contra.iqScreening.score).toBe(105);
+    expect(contra.iqScreening.verdictLabel).toContain('نارسایی هوشی');
+    expect(contra.iqScreening.recordedAt).toBeTruthy();
+    expect(contra.iqScreening.contradictionFa).toContain('تناقض');
+    expect(contra.iqScreening.contradictionFa).toContain('بازهٔ عادی');
+
+    const okName = `همسو${Math.floor(Math.random() * 100000)}`;
+    const okStudent = (await createStudent(ali, { first_name: 'همسو', last_name: okName })).id;
+    seedIqEvaluation(`همسو ${okName}`, 1, 105);
+    const okBody = dataOf<InsightsBody>(await ali.get(`/api/students/${okStudent}/clinical-insights`));
+    expect(okBody.iqScreening.score).toBe(105);
+    expect(okBody.iqScreening.verdictLabel).toContain('گروه عادی');
+    expect(okBody.iqScreening.contradictionFa).toBeNull();
+
+    const lowName = `مرزی${Math.floor(Math.random() * 100000)}`;
+    const lowStudent = (await createStudent(ali, { first_name: 'مرزی', last_name: lowName })).id;
+    seedIqEvaluation(`مرزی ${lowName}`, 2, 78);
+    const lowBody = dataOf<InsightsBody>(await ali.get(`/api/students/${lowStudent}/clinical-insights`));
+    expect(lowBody.iqScreening.score).toBe(78);
+    expect(lowBody.iqScreening.contradictionFa).toBeNull();
   });
 });
