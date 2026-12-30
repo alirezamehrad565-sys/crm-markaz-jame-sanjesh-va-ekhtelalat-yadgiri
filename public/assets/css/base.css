@@ -100,9 +100,9 @@ html {
   --radius-2: 10px;
   --radius: 10px;
   --radius-lg: 12px;
-  --radius-panel: 12px;
-  --radius-xl: 12px;
-  --radius-2xl: 14px;
+  --radius-panel: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
   --radius-full: 999px;
 
   --ease: cubic-bezier(0.2, 0.6, 0.3, 1);
@@ -508,7 +508,8 @@ label,
 .side-search:hover {
   border-color: var(--primary);
   color: var(--text-2);
-  box-shadow: var(--shadow-1);
+  /* حلقهٔ تعاملی: بازخورد هاور با ring ۳px کم‌رنگ — بدون گرادیان و درخشش */
+  box-shadow: var(--shadow-1), 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .side-search:focus-visible { box-shadow: var(--focus-ring); }
 .side-search__label {
@@ -554,7 +555,8 @@ label,
 .nav__item:hover {
   background: var(--surface-2);
   color: var(--text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 85%, transparent);
+  /* خط مویی داخلی + حلقهٔ تعاملی ۳px — رنگِ کم‌رنگِ primary، بازخورد لحظه‌ای */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 85%, transparent), 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 .nav__item:active { transform: scale(0.985); }
 .nav__item:focus-visible { box-shadow: var(--focus-ring); }
@@ -886,20 +888,35 @@ body.dock-mode .sidebar,
 body.dock-mode .sidebar-backdrop { display: none; }
 body.dock-mode #menu-btn { display: none; }
 body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* سرچ تاپ‌بار فقط در حالت دک (درمانگر بدون سایدبار) معنا دارد؛ در نمای مدیریت سرچ داخل سایدبار است */
+body:not(.dock-mode) #topbar-search-btn { display: none; }
 .dock__badge[hidden] { display: none; }
 .dock__item {
   appearance: none; border: 0; background: none; font: inherit; position: relative;
   min-height: 56px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: var(--sp-1); padding: var(--sp-15) var(--sp-1);
+  margin: 0 2px; border-radius: var(--radius-lg);
   color: var(--text-2); font-size: var(--fs-2xs); font-weight: 700; cursor: pointer;
+  transition: background var(--fast), color var(--fast);
 }
+.dock__item:not(.is-active):hover { background: var(--surface-2); color: var(--text); }
+.dock__item:active { transform: scale(0.96); }
+.dock__ico, .dock__label { position: relative; z-index: 1; }
+.dock__ind {
+  position: absolute; top: 7px; inset-inline-start: 0; width: 44px; height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  transition: translate 200ms var(--ease-out);
+  pointer-events: none; z-index: 0;
+}
+.dock__ind[hidden] { display: none; }
 .dock__ico {
   display: grid; place-items: center; width: 36px; height: 30px;
   border-radius: var(--radius-full);
   transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
 }
 .dock__item.is-active { color: var(--primary); }
-.dock__item.is-active .dock__ico { background: var(--primary-soft); }
+.dock__item.is-active .dock__ico { background: transparent; }
 .dock__badge {
   position: absolute; top: 3px; inset-inline-end: calc(50% - 20px);
   min-width: 16px; height: 16px; padding: 0 var(--sp-1); border-radius: var(--radius-full);
@@ -917,6 +934,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 }
 @media (prefers-reduced-motion: reduce) {
   .dock__ico { transition: none; }
+  .dock__ind { transition: none; }
 }
 
 .tdash {
@@ -1010,7 +1028,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
   color: var(--text); display: flex; align-items: center; gap: var(--sp-2);
   padding: var(--sp-3); min-height: 52px; cursor: pointer;
 }
-.dock-more__item:hover { border-color: var(--primary); color: var(--primary); }
+.dock-more__item:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent); }
 @media (max-width: 640px) {
   .dock-more { grid-template-columns: 1fr; }
 }
