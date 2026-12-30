@@ -112,7 +112,10 @@ describe('تابلوی رقابتی و کارنامه من', () => {
     const t = await mgr.post('/api/case-events/types', {
       title: 'یادداشت مشاهده ',
       category: 'session',
-      fields: [{ key: 'note', label: 'یادداشت', type: 'text' }]
+      fields: [
+        { key: 'note', label: 'یادداشت', type: 'text' },
+        { key: 'next_action', label: 'اقدام بعدی', type: 'select', options: ['هیچ', 'پیگیری'] }
+      ]
     });
     expect(t.status).toBe(201);
     typeId = (t.body as { data: { id: string } }).data.id;
@@ -138,14 +141,10 @@ describe('تابلوی رقابتی و کارنامه من', () => {
     });
     expect(ex.status).toBe(201);
 
-    const ev = await ther.post(`/api/students/${studentId}/case-events`, { eventTypeId: typeId, values: { note: 'پیشرفت در همخوان‌ها' } });
+    /* گزارش جلسه = فرم رسمی روی خط زمانی (case_event لینک به نوبت) — یادداشت آزاد بازنشسته شده است؛
+       «اقدام بعدی» از طریق فیلد next_actionِ خود فرم، پیگیری می‌سازد */
+    const ev = await ther.post(`/api/students/${studentId}/case-events`, { eventTypeId: typeId, appointmentId: a1, values: { note: 'جلسه اول خوب پیش رفت', next_action: 'پیگیری' } });
     expect(ev.status).toBe(201);
-
-    const note = await ther.put(`/api/appointments/${a1}/students/${studentId}/note`, {
-      session_note: 'جلسه اول خوب پیش رفت',
-      next_action: 'follow_up'
-    });
-    expect(note.status).toBe(200);
 
     const deadBoard = await ther.get('/api/dashboard/leaderboard');
     expect(deadBoard.status).toBe(404);
@@ -171,14 +170,14 @@ describe('تابلوی رقابتی و کارنامه من', () => {
     expect(me.score).toBe(0);
   });
 
-  it('کارنامه من — یادداشتِ نوشته‌شده از شمارنده جاافتاده کم می‌شود', async () => {
+  it('کارنامه من — گزارش ثبت‌شده از شمارنده جاافتاده کم می‌شود', async () => {
     const me = dataOf<{
       sessions: number;
       sessionsPrev: number;
       exercises: number;
       events: number;
       followups: number;
-      missingNotes: number;
+      missingReports: number;
       rank: { position: number; of: number } | null;
       nextAppointment: { studentNames: string[] } | null;
     }>(await ther.get('/api/dashboard/me'));
@@ -187,7 +186,7 @@ describe('تابلوی رقابتی و کارنامه من', () => {
     expect(me.exercises).toBe(1);
     expect(me.events).toBe(1);
     expect(me.followups).toBe(1);
-    expect(me.missingNotes).toBe(1);
+    expect(me.missingReports).toBe(1);
     expect(me.rank?.position).toBe(1);
     expect(me.sessionsPrev).toBe(0);
   });

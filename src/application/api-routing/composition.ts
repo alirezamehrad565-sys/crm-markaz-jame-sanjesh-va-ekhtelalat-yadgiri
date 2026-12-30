@@ -98,8 +98,6 @@ import { createSearchService } from '@app/search';
 import type { SearchService } from '@app/search';
 import { createReportService } from '@app/reports';
 import type { ReportService } from '@app/reports';
-import { createSessionNotesService } from '@app/session-notes';
-import type { SessionNotesService } from '@app/session-notes';
 import { createRumService } from '@app/rum';
 import type { RumService } from '@app/rum';
 
@@ -153,7 +151,6 @@ export interface Services {
   reports: ReportService;
   waitlist: WaitlistService;
   followups: FollowUpsService;
-  sessionNotes: SessionNotesService;
   todos: TodosService;
   exerciseBank: ExerciseBankService;
   documentRequests: DocumentRequestService;
@@ -405,7 +402,6 @@ export function createServices(deps: AppDeps): Services {
 
   const reports = createReportService({ db, logger });
 
-  const sessionNotes = createSessionNotesService({ db, audit, logger, followups });
 
   const announcements = createAnnouncementService({
     db,
@@ -506,5 +502,5 @@ export function createServices(deps: AppDeps): Services {
     followups
   });
 
-  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, sessionNotes, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
+  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
 }

@@ -49,7 +49,6 @@ import { registerRumRoutes } from '@app/rum';
 import { registerKeysRoutes } from '@app/keys';
 import { registerSearchRoutes } from '@app/search';
 import { registerRoutes as reportRoutes } from '@app/reports';
-import { registerSessionNoteRoutes } from '@app/session-notes';
 import { createNodeSyncApp, registerCentralQuotaRoutes, registerCentralNodesMapRoutes } from '@sync/node-sync/app';
 import { registerInternalSyncRoutes } from '@sync/internal-sync';
 import { registerNodeSyncStatusRoute } from '@sync/node-sync-runner/status';
@@ -205,7 +204,6 @@ function registerContentDomainRoutes(app: AppHono, services: Services, deps: App
 
   reportRoutes(app, services.reports);
 
-  registerSessionNoteRoutes(app, services.sessionNotes);
 
   staffRoutes(app, services.staff);
   workingHoursRoutes(app, services.workingHours);

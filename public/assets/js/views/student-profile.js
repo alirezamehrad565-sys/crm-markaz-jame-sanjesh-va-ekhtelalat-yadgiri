@@ -38,7 +38,7 @@ const KIND_META = {
 const TIMELINE_FILTERS = [
   { key: 'all', label: 'همه', kinds: null },
   { key: 'sessions', label: 'جلسات', kinds: 'appointment,appointment_moved' },
-  { key: 'notes', label: 'یادداشت جلسه', kinds: 'session_note' },
+  { key: 'notes', label: 'یادداشت جلسه (آرشیو)', kinds: 'session_note' },
   { key: 'case_events', label: 'رویدادها/گزارش‌ها', kinds: 'case_event' },
   { key: 'followups', label: 'پیگیری', kinds: 'followup' },
   { key: 'committee', label: 'کمیسیون', kinds: 'committee' },
@@ -725,7 +725,7 @@ export async function renderStudentProfile(container, ctx) {
   function renderArcadeTabContent(box) {
     box.replaceChildren(skeletonState('list', 2));
     api.get(`/api/games/children/${encodeURIComponent(student.id)}/arcade-results`)
-      .then((res) => box.replaceChildren(arcadeSectionOf(res)))
+      .then(async (res) => box.replaceChildren(await arcadeSectionOf(res)))
       .catch((err) => box.replaceChildren(errorState(err, () => renderArcadeTabContent(box))));
   }
 
@@ -752,7 +752,7 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   const KIND_LINKS = {
-    session_note: { hash: '#/reports', label: 'یادداشت جلسه در «گزارش جلسات من»' },
+    session_note: { hash: '#/reports', label: 'یادداشت جلسه (آرشیو) در «گزارش جلسات من»' },
     exercise: { hash: '#/exercises', label: 'مشاهده در کارت‌های آماده' },
     followup: { hash: `#/students/${id}?tab=timeline&filter=followups`, label: 'مشاهده در تاریخچه (فیلتر پیگیری)' },
     appointment: { hash: '#/appointments', label: 'مشاهده در تقویم نوبت‌ها' },
@@ -1028,7 +1028,7 @@ export async function renderStudentProfile(container, ctx) {
                     ? el('button', { class: 'chip', type: 'button', title: 'ثبت/تغییر حضور', onclick: () => openAttendanceModal(a) }, statusBadge(a.myAttendance))
                     : statusBadge(a.myAttendance) },
                   { key: 'report', label: 'گزارش', render: reportCell },
-                  { key: 'go', label: '', align: 'end', render: () => el('button', { class: 'btn btn--ghost btn--sm', title: 'مشاهده در تقویم', onclick: () => { location.hash = '#/appointments'; } }, icon('calendar', 15)) }
+                  { key: 'go', label: '', align: 'end', render: (a) => el('button', { class: 'btn btn--ghost btn--sm', title: 'مشاهده در تقویم — پرش به همین نوبت', onclick: () => { location.hash = `#/appointments?date=${tehranYmdOfIso(a.startAt)}&focus=${a.appointmentId}`; } }, icon('calendar', 15)) }
                 ],
                 rows: appointments
               })

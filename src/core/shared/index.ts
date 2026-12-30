@@ -44,7 +44,6 @@ export {
   NewWorkingHourSchema,
   NotificationListQuerySchema,
   NewTagSchema,
-  SaveSessionNoteSchema,
   ReplaceCenterHoursSchema,
   ReplaceStudentTagsSchema,
   ReplaceStudentFocusSchema,
@@ -221,7 +220,6 @@ export type {
 export {
   APPOINTMENT_STATUS,
   NEXT_ACTION_VALUES,
-  SESSION_NOTE_MAX,
   DAY_NOTE_KINDS,
   FOLLOWUP_DEFAULT_DUE_DAYS,
   FOLLOWUP_ENTITY_TYPES,

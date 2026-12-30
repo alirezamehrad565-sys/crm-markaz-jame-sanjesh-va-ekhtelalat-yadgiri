@@ -164,7 +164,7 @@ async function updateTodosBadge() {
     const res = isOffice
       ? await api.getDetached('/api/todos?box=inbox')
       : await api.getDetached('/api/dashboard/attention');
-    attention = isOffice ? (res.badge?.attention ?? 0) : (res.data?.missingNotes ?? 0) + (res.data?.pendingSurveys ?? 0);
+    attention = isOffice ? (res.badge?.attention ?? 0) : (res.data?.missingReports ?? 0) + (res.data?.pendingSurveys ?? 0);
   } catch {}
   for (const badge of badges) {
     if (attention > 0) {

@@ -8,8 +8,8 @@ const pastOnGridIso = (minutesAgo: number): string => {
 };
 
 interface AttentionPayload {
-  missingNotes: number;
-  missingNoteItems: { appointmentId: string; studentId: string; displayName: string; startAt: string; endAt: string }[];
+  missingReports: number;
+  missingReportItems: { appointmentId: string; studentId: string; displayName: string; startAt: string; endAt: string }[];
   pendingSurveys: number;
 }
 
@@ -37,7 +37,7 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
     sec = await asRole(A, 'secretary');
     ther = await asRole(A, 'therapist');
     maryam = new Api(A, await loginToken(A, 'maryam'));
-    baseline = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention')).missingNotes;
+    baseline = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention')).missingReports;
 
     sMine1 = (await createStudent(mgr, { first_name: 'آرش', last_name: 'صف گزارش' })).id;
     sMine2 = (await createStudent(mgr, { first_name: 'بهنام', last_name: 'صف گزارش' })).id;
@@ -64,18 +64,18 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
     'فهرست فقط جلسه‌های خودم را دارد و «تأخیر» هم بی‌گزارش حساب می‌شود — جلسه مریم در صف علی نیست',
     async () => {
       const mine = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention'));
-      expect(mine.missingNotes).toBe(baseline + 2);
-      const ids = mine.missingNoteItems.map((i) => i.appointmentId);
+      expect(mine.missingReports).toBe(baseline + 2);
+      const ids = mine.missingReportItems.map((i) => i.appointmentId);
       expect(ids).toContain(aPresent);
       expect(ids).toContain(aLate);
       expect(ids).not.toContain(aForeign);
-      const lateRow = mine.missingNoteItems.find((i) => i.appointmentId === aLate)!;
+      const lateRow = mine.missingReportItems.find((i) => i.appointmentId === aLate)!;
       expect(lateRow.studentId).toBe(sMine2);
       expect(lateRow.displayName).toContain('بهنام');
       expect(lateRow.startAt).toContain('T');
 
       const hers = dataOf<AttentionPayload>(await maryam.get('/api/dashboard/attention'));
-      const herIds = hers.missingNoteItems.map((i) => i.appointmentId);
+      const herIds = hers.missingReportItems.map((i) => i.appointmentId);
       expect(herIds).toContain(aForeign);
       expect(herIds).not.toContain(aPresent);
       expect(herIds).not.toContain(aLate);
@@ -83,18 +83,22 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
   );
 
   it.skipIf(!inToday)(
-    'پس از ذخیره یادداشت جلسه، مورد از صف می‌افتد و شمارنده /me و /attention یکی می‌مانند',
+    'پس از ثبت فرم رسمی گزارش جلسه، مورد از صف می‌افتد و شمارنده /me و /attention یکی می‌مانند',
     async () => {
-      expect(
-        (await ther.put(`/api/appointments/${aPresent}/students/${sMine1}/note`, { session_note: 'گزارش درجا', next_action: 'none' })).status
-      ).toBe(200);
+      /* یادداشت آزاد بازنشسته شده — گزارش جلسه یعنی فرم رسمی روی خط زمانی (case_event لینک به نوبت) */
+      const ce = await ther.post(`/api/students/${sMine1}/case-events`, {
+        eventTypeId: 'seed-intervention-0001',
+        appointmentId: aPresent,
+        values: { goal: 'بهبود همخوان پایانی', activities: 'تمرین هدفمند واژه‌ها' }
+      });
+      expect(ce.status).toBe(201);
 
       const mine = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention'));
-      expect(mine.missingNotes).toBe(baseline + 1);
-      expect(mine.missingNoteItems.map((i) => i.appointmentId)).not.toContain(aPresent);
+      expect(mine.missingReports).toBe(baseline + 1);
+      expect(mine.missingReportItems.map((i) => i.appointmentId)).not.toContain(aPresent);
 
-      const me = dataOf<{ missingNotes: number; pendingSurveys?: { count: number } }>(await ther.get('/api/dashboard/me'));
-      expect(me.missingNotes).toBe(mine.missingNotes);
+      const me = dataOf<{ missingReports: number; pendingSurveys?: { count: number } }>(await ther.get('/api/dashboard/me'));
+      expect(me.missingReports).toBe(mine.missingReports);
       expect(me.pendingSurveys?.count ?? 0).toBe(mine.pendingSurveys);
     }
   );
@@ -102,17 +106,17 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
   it.skipIf(!inToday)(
     'جلسه‌ای که هنوز تمام نشده «گزارش مانده» نیست — حضورِ ثبت‌شده پیش از پایان، گزارشِ نوشتنی نمی‌سازد',
     async () => {
-      const before = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention')).missingNotes;
+      const before = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention')).missingReports;
       const created = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(15), 45, [sMine1]));
       expect(created.status).toBe(201);
       const aRunning = dataOf<{ id: string }>(created).id;
       expect((await ther.patch(`/api/attendance/${aRunning}/${sMine1}`, { status: 'present' })).status).toBe(200);
 
       const mine = dataOf<AttentionPayload>(await ther.get('/api/dashboard/attention'));
-      expect(mine.missingNotes).toBe(before);
-      expect(mine.missingNoteItems.map((i) => i.appointmentId)).not.toContain(aRunning);
-      const me = dataOf<{ missingNotes: number }>(await ther.get('/api/dashboard/me'));
-      expect(me.missingNotes).toBe(before);
+      expect(mine.missingReports).toBe(before);
+      expect(mine.missingReportItems.map((i) => i.appointmentId)).not.toContain(aRunning);
+      const me = dataOf<{ missingReports: number }>(await ther.get('/api/dashboard/me'));
+      expect(me.missingReports).toBe(before);
     }
   );
 
@@ -121,9 +125,9 @@ describe('کارهای در انتظار درمانگر — GET /api/dashboard/a
       const res = await client.get('/api/dashboard/attention');
       expect(res.status).toBe(200);
       const data = dataOf<AttentionPayload>(res);
-      expect(typeof data.missingNotes).toBe('number');
+      expect(typeof data.missingReports).toBe('number');
       expect(typeof data.pendingSurveys).toBe('number');
-      expect(Array.isArray(data.missingNoteItems)).toBe(true);
+      expect(Array.isArray(data.missingReportItems)).toBe(true);
     }
   });
 });

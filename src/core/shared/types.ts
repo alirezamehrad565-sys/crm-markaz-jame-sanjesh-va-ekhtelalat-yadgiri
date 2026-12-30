@@ -704,7 +704,7 @@ export interface MyPerformanceStats {
   followupsPrev: number;
   score: number;
   scorePrev: number;
-  missingNotes: number;
+  missingReports: number;
   rank: { position: number; of: number } | null;
   nextAppointment: { id: string; startAt: string; endAt: string; studentNames: string[] } | null;
   history?: { label: string; score: number }[];

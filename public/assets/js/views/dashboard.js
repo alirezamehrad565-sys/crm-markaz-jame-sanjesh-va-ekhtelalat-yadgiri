@@ -119,20 +119,19 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     .then((r) => (Array.isArray(r?.data) ? r.data : []))
     .catch(() => null);
 
-  const onNoteSaved = () => {
-    if (container.isConnected) refreshMissingNotesBadge(container);
+  const onReportSaved = () => {
+    if (container.isConnected) refreshMissingReportsBadge(container);
   };
   const heroZone = el('div', { class: 'dz-reserve' });
   const weekZone = el('div', { class: 'dz-reserve' });
   const actions = {
-    refresh: () => paintAgenda(heroZone, weekZone, fetchWeekAppts(), myStats, actions),
-    onNoteSaved
+    refresh: () => paintAgenda(heroZone, weekZone, fetchWeekAppts(), myStats, actions)
   };
   paintAgenda(heroZone, weekZone, fetchWeekAppts(), myStats, actions);
 
   push(heroZone, 'hero');
   const attention = [
-    (myStats?.missingNotes ?? 0) > 0 ? missingNotesCard(myStats, container) : null,
+    (myStats?.missingReports ?? 0) > 0 ? missingReportsCard(myStats, container) : null,
     (myStats?.pendingSurveys?.count ?? 0) > 0 ? pendingSurveysCard(myStats) : null
   ].filter(Boolean);
   for (const node of attention) push(node, attention.length === 2 ? 'w3' : 'w6');
@@ -329,7 +328,7 @@ function weekStripCard(rows) {
   });
 }
 
-function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
+function todayHeroCard(rows, nameMap, myStats, { refresh }) {
   const now = Date.now();
   const states = rows.map((a) => ({ a, state: sessionStateOf(a, now) }));
   const current = states.find((x) => x.state === 'now') ?? null;
@@ -338,7 +337,7 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
   const later = focus ? null : (myStats?.nextAppointment ?? null);
   const nameOf = (s) => `${nameMap.get(s.studentId)?.firstName ?? ''} ${nameMap.get(s.studentId)?.lastName ?? ''}`.trim() || 'دانش‌آموز';
   const studsOf = (a) => (a.students ?? []).filter((s) => s.attendance !== 'cancelled').map(nameOf);
-  const openSheet = (a) => openSessionSheet(a, nameMap, refresh, onNoteSaved);
+  const openSheet = (a) => openSessionSheet(a, nameMap, refresh);
   const openLater = async () => {
     try {
       openSheet((await api.get(`/api/appointments${qs({ id: later.id })}`)).data);
@@ -462,14 +461,14 @@ function quickTile(hash, iconName, title, sub) {
   );
 }
 
-function refreshMissingNotesBadge(container) {
+function refreshMissingReportsBadge(container) {
   window.dispatchEvent(new Event('todos:changed'));
   return api
     .get('/api/dashboard/attention')
     .then((r) => {
       if (!container.isConnected) return;
-      const missing = r.data?.missingNotes ?? 0;
-      const tile = container.querySelector('[data-missing-notes-tile]');
+      const missing = r.data?.missingReports ?? 0;
+      const tile = container.querySelector('[data-missing-reports-tile]');
       if (!tile) return;
       if (missing > 0) {
         const badge = tile.querySelector('.card__head .badge');
@@ -481,30 +480,45 @@ function refreshMissingNotesBadge(container) {
     .catch(() => {});
 }
 
-function missingNotesCard(myStats, container) {
+function missingReportsCard(myStats, container) {
   return card({
     title: 'گزارش جلسه مانده',
     icon: 'edit',
-    badge: el('span', { class: 'badge badge--warning' }, fa(myStats.missingNotes)),
-    dataset: { missingNotesTile: '1' },
+    badge: el('span', { class: 'badge badge--warning' }, fa(myStats.missingReports)),
+    dataset: { missingReportsTile: '1' },
     body: el(
       'div',
       { class: 'tdash-stack' },
-      el('span', { class: 'cell-sub' }, 'جلسه‌های برگزارشده این ماه که یادداشت جلسه ندارند — همین‌جا بنویسید؛ یادداشت روی خط زمانی پرونده هم ثبت می‌شود.'),
-      el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { alignSelf: 'flex-start' }, onclick: () => openMissingNotes(container) }, icon('edit', 14), 'نوشتن گزارش‌ها')
+      el('span', { class: 'cell-sub' }, 'جلسه‌های برگزارشده این ماه که فرم رسمی گزارش جلسه ندارند — همین‌جا ثبت کنید؛ گزارش روی خط زمانی پرونده می‌نشیند.'),
+      el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { alignSelf: 'flex-start' }, onclick: () => openMissingReports(container) }, icon('edit', 14), 'ثبت گزارش‌ها')
     ),
     class: 'tdash-card--warning'
   });
 }
 
-function openMissingNotes(container) {
+function openMissingReports(container) {
   const list = el('div', { class: 'tdash-stack' });
   let dirty = false;
+  const saveReport = (item, onDone) => {
+    (async () => {
+      try {
+        const prof = await api.get(`/api/students/${item.studentId}`);
+        const m = await import('../case-events.js');
+        m.openCaseEventForm({
+          student: prof.data,
+          appointmentId: item.appointmentId,
+          occurredYmd: tehranYmdOfIso(item.startAt),
+          onSaved: onDone
+        });
+      } catch (err) {
+        toastError(err);
+      }
+    })();
+  };
   const paint = (items) => {
     list.replaceChildren(
       ...(items.length
         ? items.map((item) => {
-            const editorHost = el('div');
             const ymd = tehranYmdOfIso(item.startAt);
             return el(
               'div',
@@ -524,20 +538,19 @@ function openMissingNotes(container) {
                     class: 'btn btn--soft btn--sm',
                     type: 'button',
                     onclick: () =>
-                      noteEditor(editorHost, item, () => {
+                      saveReport(item, () => {
                         dirty = true;
                         window.dispatchEvent(new Event('todos:changed'));
                         paint(items.filter((i) => i !== item));
                       })
                   },
                   icon('edit', 13),
-                  'نوشتن گزارش'
+                  'ثبت گزارش'
                 )
-              ),
-              editorHost
+              )
             );
           })
-        : [emptyState({ iconName: 'check', title: 'گزارشِ مانده‌ای نمانده است', hint: 'همه جلسه‌های برگزارشده این ماه یادداشت دارند.' })])
+        : [emptyState({ iconName: 'check', title: 'گزارشِ مانده‌ای نمانده است', hint: 'همه جلسه‌های برگزارشده این ماه فرم رسمی گزارش دارند.' })])
     );
   };
   const modal = openModal({
@@ -545,86 +558,24 @@ function openMissingNotes(container) {
     body: el(
       'div',
       { class: 'tdash-stack' },
-      el('span', { class: 'cell-sub' }, 'هر جلسه را باز کنید، یادداشت را بنویسید و ذخیره کنید؛ مورد از صف کنار می‌رود.'),
+      el('span', { class: 'cell-sub' }, 'برای هر جلسه فرم رسمی گزارش را پر کنید؛ گزارش روی خط زمانی پرونده می‌نشیند و مورد از صف کنار می‌رود.'),
       list
     ),
     onClose: () => {
-      if (dirty && container.isConnected) refreshMissingNotesBadge(container);
+      if (dirty && container.isConnected) refreshMissingReportsBadge(container);
     }
   });
   list.replaceChildren(skeletonState('table', 3));
   api
     .get('/api/dashboard/attention')
-    .then((r) => paint(r.data?.missingNoteItems ?? []))
+    .then((r) => paint(r.data?.missingReportItems ?? []))
     .catch((err) => {
       modal.close();
       toastError(err);
     });
 }
 
-function noteEditor(host, target, onSaved) {
-  if (host.childElementCount) {
-    host.replaceChildren();
-    return;
-  }
-  const ta = el('textarea', {
-    class: 'textarea',
-    rows: 3,
-    maxlength: 2000,
-    placeholder: 'نتیجه و مشاهده‌های این جلسه برای همین دانش‌آموز…',
-    'aria-label': `یادداشت جلسه ${target.displayName}`,
-    style: { width: '100%', resize: 'vertical', minHeight: '56px', fontSize: 'var(--fs-sm)' }
-  });
-  const sel = el('select', { class: 'select', 'aria-label': 'اقدام بعدی', style: { width: 'auto', padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-xs)' } },
-    ...Object.entries(NEXT_ACTION_LABELS).map(([v, label]) => el('option', { value: v }, label))
-  );
-  const status = el('span', { class: 'cell-sub', 'aria-live': 'polite' });
-  const save = el(
-    'button',
-    {
-      class: 'btn btn--primary btn--sm',
-      type: 'button',
-      disabled: true,
-      onclick: async (e) => {
-        const btn = e.currentTarget;
-        btn.disabled = true;
-        try {
-          await api.put(`/api/appointments/${target.appointmentId}/students/${target.studentId}/note`, { session_note: ta.value, next_action: sel.value });
-          toast('گزارش جلسه ذخیره شد', 'success');
-          host.replaceChildren();
-          onSaved?.();
-        } catch (err) {
-          toastError(err);
-          btn.disabled = false;
-        }
-      }
-    },
-    icon('check', 14),
-    'ذخیره گزارش'
-  );
-  host.replaceChildren(
-    el(
-      'div',
-      { class: 'sess-note' },
-      el('div', { class: 'sess-note__head' }, icon('file', 13), 'یادداشت جلسه'),
-      ta,
-      el('div', { class: 'sess-note__actions' }, el('span', { class: 'cell-sub' }, 'اقدام بعدی:'), sel, el('span', { style: { flex: 1 } }), status, save)
-    )
-  );
-  api
-    .get(`/api/appointments/${target.appointmentId}/students/${target.studentId}/note`)
-    .then((r) => {
-      ta.value = r.data?.sessionNote ?? '';
-      sel.value = r.data?.nextAction ?? 'none';
-      save.disabled = false;
-      ta.focus();
-    })
-    .catch((err) => {
-      status.textContent = errorStateMessage(err, 'یادداشت پیشین بارگذاری نشد؛ برای جلوگیری از جایگزینی، ذخیره قفل است.');
-    });
-}
-
-function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
+function openSessionSheet(appt, nameMap, onDone) {
   const nameOf = (s) => `${nameMap.get(s.studentId)?.firstName ?? ''} ${nameMap.get(s.studentId)?.lastName ?? ''}`.trim() || 'دانش‌آموز';
   const studs = (appt.students ?? []).filter((s) => s.attendance !== 'cancelled');
   const ATT = { present: 'حاضر', late: 'تأخیر', absent: 'غایب' };
@@ -637,7 +588,6 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
   const rows = studs.map((s) => {
     const seg = el('div', { class: 'att-seg', role: 'group', 'aria-label': `ثبت حضور ${nameOf(s)}` });
     const status = el('div', { class: 'cell-sub' });
-    const editorHost = el('div');
     const paint = () => {
       status.textContent = `وضعیت: ${STATUS[s.attendance] ?? STATUS.pending}`;
       seg.replaceChildren(
@@ -677,13 +627,12 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
       el(
         'div',
         { class: 'sess-tools', role: 'group', 'aria-label': `ابزارهای جلسه برای ${nameOf(s)}` },
-        tool('گزارش', 'edit', `نوشتن یادداشت جلسه ${nameOf(s)}`, () => noteEditor(editorHost, { appointmentId: appt.id, studentId: s.studentId, displayName: nameOf(s) }, onNoteSaved)),
         tool('تکلیف', 'send', `ارسال تکلیف به ${nameOf(s)}`, () => {
           import('../exercise-send.js')
             .then((m) => m.openExerciseSendModal({ student: { id: s.studentId, firstName: nameMap.get(s.studentId)?.firstName ?? '', lastName: nameMap.get(s.studentId)?.lastName ?? '' } }))
             .catch((err) => toastError(err));
         }),
-        tool('فرم', 'file', `فرم رسمی گزارش جلسه ${nameOf(s)} — روی خط زمانی پرونده می‌نشیند`, async () => {
+        tool('گزارش', 'edit', `فرم رسمی گزارش جلسه ${nameOf(s)} — روی خط زمانی پرونده می‌نشیند`, async () => {
           try {
             const prof = await api.get(`/api/students/${s.studentId}`);
             const m = await import('../case-events.js');
@@ -696,8 +645,7 @@ function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
           closeSheet();
           location.hash = `#/students/${s.studentId}?tab=sessions`;
         })
-      ),
-      editorHost
+      )
     );
   });
 

@@ -2,17 +2,17 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)",
   "summary": {
-    "totalEndpoints": 452,
+    "totalEndpoints": 450,
     "byMethod": {
-      "get": 189,
+      "get": 188,
       "post": 177,
-      "put": 16,
+      "put": 15,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
       "domain": 341,
-      "application": 96,
+      "application": 94,
       "other": 15
     }
   },
@@ -365,23 +365,6 @@
       "mounts": [],
       "endpoints": [
         "GET /api/search"
-      ]
-    },
-    {
-      "file": "src/application/session-notes/routes.ts",
-      "layer": "application",
-      "zone": "protected",
-      "counts": {
-        "get": 1,
-        "post": 0,
-        "put": 1,
-        "patch": 0,
-        "delete": 0
-      },
-      "mounts": [],
-      "endpoints": [
-        "GET /api/appointments/:id/students/:studentId/note",
-        "PUT /api/appointments/:id/students/:studentId/note"
       ]
     },
     {

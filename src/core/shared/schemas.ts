@@ -44,7 +44,6 @@ import {
   SCHOOL_KINDS,
   SCREENING_TARGETS_MAX,
   SEARCH_QUERY_MAX_LENGTH,
-  SESSION_NOTE_MAX,
   SESSION_TYPE_KEYS,
   SLOT_MINUTES,
   STUDENT_CASE_STATUSES,
@@ -791,14 +790,6 @@ export const NewDayNoteSchema = z.object({
     .trim()
     .min(2, 'متن توضیحات حداقل ۲ نویسه است')
     .max(DAY_NOTE_BODY_MAX, 'متن توضیحات بیش از حد طولانی است')
-});
-
-export const SaveSessionNoteSchema = z.object({
-  session_note: z
-    .string()
-    .max(SESSION_NOTE_MAX, `متن گزارش جلسه بیش از ${SESSION_NOTE_MAX} نویسه است`)
-    .default(''),
-  next_action: z.enum(NEXT_ACTION_VALUES).default('none')
 });
 
 export const WaitlistSourceSchema = z.enum(WAITLIST_SOURCES);

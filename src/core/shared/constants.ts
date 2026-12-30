@@ -379,7 +379,6 @@ export const DAY_NOTE_KINDS = ['human', 'system'] as const;
 
 export const NEXT_ACTION_VALUES = ['none', 'follow_up', 'next_appointment', 'contact', 'referral'] as const;
 
-export const SESSION_NOTE_MAX = 2000;
 
 export const STUDENT_GRADES = ['پیش‌دبستانی', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'] as const;
 

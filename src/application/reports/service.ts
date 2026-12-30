@@ -320,9 +320,16 @@ export function createReportService(deps: ReportDeps): ReportService {
         coverageRate: safeRateOrNull(withAny, activeStudents)
       };
 
+      /* پوشش «گزارش جلسه» بر پایهٔ فرم رسمی روی خط زمانی (case_event با category='session') —
+         یادداشت آزاد جلسه دیگر گزارش شمرده نمی‌شود (حذف سیستم موازی یادداشت). */
       const noteRow = await db.queryOne<{ total: number; with_note: number }>(
         `SELECT COUNT(*) AS total,
-                SUM(CASE WHEN s.session_note IS NOT NULL AND s.session_note != '' THEN 1 ELSE 0 END) AS with_note
+                SUM(CASE WHEN EXISTS (
+                  SELECT 1 FROM case_events ce
+                   JOIN case_event_types cet ON cet.id = ce.event_type_id
+                   WHERE ce.appointment_id = a.id AND ce.student_id = s.student_id
+                     AND ce.deleted_at IS NULL AND ce.status != 'cancelled' AND cet.category = 'session'
+                ) THEN 1 ELSE 0 END) AS with_note
            FROM appointment_students s
            JOIN appointments a ON a.id = s.appointment_id
           WHERE a.start_at >= ? AND a.start_at <= ? AND a.status != 'cancelled'`,

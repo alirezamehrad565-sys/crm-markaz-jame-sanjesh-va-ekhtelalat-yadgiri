@@ -38,7 +38,8 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
     expect(therapist.length).toBeGreaterThan(1000);
     expect(therapist).not.toContain('#/working-day');
     expect(therapist).toContain("'/api/dashboard/attention'");
-    expect(therapist).toContain('students/${target.studentId}/note`');
+    expect(therapist).toContain('openCaseEventForm');
+    expect(therapist).not.toContain('/note`');
     expect(therapist).toContain('location.hash = `#/appointments?date=${ymd}`');
   });
 
@@ -90,15 +91,16 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
 describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گزارش و a11y چیپ‌ها و کاشی امتیاز', () => {
   it('ذخیره گزارش جلسه داشبورد را کامل دوباره نمی‌سازد — بج کاشی با اندپوینت سبک هدفمند نوسازی می‌شود', () => {
     const dash = read('views/dashboard.js');
-    expect(dash).toContain('function refreshMissingNotesBadge(container)');
-    expect(dash).toContain("dataset: { missingNotesTile: '1' }");
-    expect(dash).toMatch(/refreshMissingNotesBadge[\s\S]*?\/api\/dashboard\/attention/);
-    const onNoteSaved = dash.slice(dash.indexOf('const onNoteSaved'), dash.indexOf('const heroZone'));
-    expect(onNoteSaved).toContain('refreshMissingNotesBadge');
-    expect(onNoteSaved).not.toContain('renderDashboard');
-    const queue = dash.slice(dash.indexOf('function openMissingNotes(container)'), dash.indexOf('function noteEditor(host, target, onSaved)'));
+    expect(dash).toContain('function refreshMissingReportsBadge(container)');
+    expect(dash).toContain("dataset: { missingReportsTile: '1' }");
+    expect(dash).toMatch(/refreshMissingReportsBadge[\s\S]*?\/api\/dashboard\/attention/);
+    const onReportSaved = dash.slice(dash.indexOf('const onReportSaved'), dash.indexOf('const heroZone'));
+    expect(onReportSaved).toContain('refreshMissingReportsBadge');
+    expect(onReportSaved).not.toContain('renderDashboard');
+    const queue = dash.slice(dash.indexOf('function openMissingReports(container)'), dash.indexOf('function openSessionSheet(appt, nameMap, onDone)'));
     expect(queue).not.toContain('renderDashboard');
-    expect(queue).toContain('refreshMissingNotesBadge');
+    expect(queue).toContain('refreshMissingReportsBadge');
+    expect(queue).toContain('openCaseEventForm');
   });
 
   it('چیپ‌های دو مودال نوبت وضعیت aria-pressed صادقانه دارند — هم‌گام با کلاس is-active', () => {

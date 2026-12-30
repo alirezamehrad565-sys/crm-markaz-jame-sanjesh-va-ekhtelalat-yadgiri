@@ -305,6 +305,11 @@
 }
 .grid-appt:active { cursor: grabbing; }
 .grid-appt.is-dragging { opacity: 0.45; transform: scale(0.98); }
+/* پیوند عمیق تقویم — حلقهٔ تعاملی روی نوبت هدف (هم‌الگوی حلقهٔ فوکوس base.css؛ بدون انیمیشن) */
+.grid-appt.is-focus-ring {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  z-index: 5;
+}
 .grid-appt.is-cancelled {
   background: color-mix(in srgb, var(--surface-3) 70%, transparent);
   border-color: var(--border);

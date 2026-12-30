@@ -208,6 +208,11 @@ export async function renderAppointments(container, ctx = {}) {
     state.dayYmd = ctx.query.date;
     state.weekStart = weekStartOf(ctx.query.date);
   }
+  if (ctx.query?.focus) {
+    /* پیوند عمیق «مشاهده در تقویم» — پرش مستقیم به همان نوبت (قرارداد date+focus) */
+    state.viewMode = 'day';
+    if (ctx.query?.date && YMD_RE.test(ctx.query.date)) state.dayYmd = ctx.query.date;
+  }
   if (!state.weekStart) state.weekStart = weekStartOf(tehranTodayYmd());
   if (!state.viewMode) state.viewMode = 'week';
   if (!state.dayYmd) state.dayYmd = tehranTodayYmd();
@@ -406,6 +411,7 @@ export async function renderAppointments(container, ctx = {}) {
 
   drawGrid(appointments);
   autoScrollToWorkingHours();
+  if (ctx.query?.focus) focusAppointmentCard(gridInner, ctx.query.focus);
 
   function currentRange() {
     const anchor = state.viewMode === 'day' ? state.dayYmd : state.weekStart;
@@ -633,6 +639,16 @@ function commCard(weekAppts) {
       })
     )
   });
+}
+
+/* پرش عمیق به یک نوبت مشخص — اسکرول + حلقهٔ تعاملی + بازکردن جزئیات همان نوبت */
+function focusAppointmentCard(gridInner, apptId) {
+  const card = gridInner.querySelector(`.grid-appt[data-id="${CSS.escape(String(apptId))}"]`);
+  if (!card) return;
+  card.scrollIntoView({ block: 'center', inline: 'center' });
+  card.classList.add('is-focus-ring');
+  setTimeout(() => card.classList.remove('is-focus-ring'), 1600);
+  card.click();
 }
 
 function buildDayColumn(ymd, items, isToday, opts = {}) {
