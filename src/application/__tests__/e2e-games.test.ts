@@ -92,6 +92,13 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
+// تاریخ‌های آیندهٔ نسبی برای مأموریت‌ها — تاریخ هاردکد با گذر روز به «امروز/گذشته» تبدیل و سقف/انقضا را می‌شکند
+function ymdOffset(days: number): string {
+  const now = new Date();
+  const tehran = new Date(now.getTime() + 3.5 * 3600 * 1000 + days * 86400 * 1000);
+  return tehran.toISOString().slice(0, 10);
+}
+
 describe('بستر بک‌اند بازی — زنجیره کامل', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
@@ -341,7 +348,7 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
     const missions = dataOf<{ id: string; status: string }[]>(await ali.get(`/api/games/missions?prescription_id=${rxId}`));
     expect(missions.find((m) => m.id === missionId)?.status).toBe('done');
 
-    const tomorrow = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-31' });
+    const tomorrow = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: ymdOffset(1) });
     expect(tomorrow.status).toBe(201);
     const mid = dataOf<{ id: string }>(tomorrow).id;
     A.sql.prepare(`UPDATE game_missions SET scheduled_for = ? WHERE id = ?`).run(today, mid);
@@ -379,7 +386,7 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
   it('جلسه ناقص (شکاف بیش از ۵ دقیقه) وارد سنجه می‌شود ولی برچسب ناقص می‌خورد', async () => {
     const probeCount = () => (A.sql.prepare(`SELECT COUNT(*) AS c FROM pathway_probes`).get() as { c: number }).c;
     const beforeProbes = probeCount();
-    const m2 = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-30' });
+    const m2 = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: ymdOffset(1) });
     const m2id = dataOf<{ id: string }>(m2).id;
     const l2 = dataOf<LinkBody>(await ali.post(`/api/games/missions/${m2id}/link`, {}));
     await anon.post(`/api/m/${l2.token}/start`, {});
@@ -414,7 +421,7 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
         child_id: studentId, package_id: 'attention', package_version: '1.0.0', goal_id: 'inhibition'
       });
       attRxId = dataOf<{ id: string }>(rx).id;
-      const m = await mgr.post('/api/games/missions', { prescription_id: attRxId, mission_ref: 'gonogo_m1', scheduled_for: '2026-12-29' });
+      const m = await mgr.post('/api/games/missions', { prescription_id: attRxId, mission_ref: 'gonogo_m1', scheduled_for: ymdOffset(2) });
       attMissionId = dataOf<{ id: string }>(m).id;
       attLink = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${attMissionId}/link`, {}));
       await anon.post(`/api/m/${attLink.token}/start`, {});
@@ -499,7 +506,7 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
   });
 
   it('لینک مأموریت با تاریخ گذشته منقضی می‌شود (نه صدور)', async () => {
-    const m = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-31' });
+    const m = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: ymdOffset(3) });
     const mid = dataOf<{ id: string }>(m).id;
     A.sql.prepare(`UPDATE game_missions SET scheduled_for = '2020-01-01' WHERE id = ?`).run(mid);
     const res = await ali.post(`/api/games/missions/${mid}/link`, {});
