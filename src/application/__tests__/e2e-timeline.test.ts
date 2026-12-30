@@ -260,3 +260,44 @@ describe('فاز ۶ — «اقدام بعدی» پروفایل (§14)', () => {
     expect(body.nextAction).toBeNull();
   });
 });
+
+interface FollowUpRowResponse {
+  title: string;
+  result?: string | null;
+  completedAt?: string | null;
+}
+
+describe('نتیجه پیگیری روی تاریخچه — سطر تکمیل/به‌روزرسانی متن نتیجه و زمان تکمیل را می‌آورد', () => {
+  it('سطر ایجاد بدون نتیجه؛ پس از بستن با نتیجه، سطر تکمیل result و completedAt دارد', async () => {
+    const A2 = createTestApp();
+    const mgr2 = await asRole(A2, 'manager');
+    const st = await createStudent(mgr2);
+    const fuRes = await mgr2.post('/api/followups', {
+      entity_type: 'student',
+      entity_id: st.id,
+      student_id: st.id,
+      title: 'تماس با خانواده',
+      assignee_id: '00000000-0000-0000-0000-000000000004'
+    });
+    expect(fuRes.status).toBe(201);
+    const fuId = (fuRes.body as { data: { id: string } }).data.id;
+
+    const rowsBefore = bodyOf(await mgr2.get(URL(st.id, 'kinds=followup'))).data as unknown as FollowUpRowResponse[];
+    expect(rowsBefore).toHaveLength(1);
+    expect(rowsBefore[0].result).toBeUndefined();
+    expect(rowsBefore[0].completedAt).toBeUndefined();
+
+    const closed = await mgr2.patch(`/api/followups/${fuId}`, { status: 'done', result: 'خانواده تأیید کرد؛ جلسه بعد رزرو شد.' });
+    expect(closed.status).toBe(200);
+
+    const rowsAfter = bodyOf(await mgr2.get(URL(st.id, 'kinds=followup'))).data as unknown as FollowUpRowResponse[];
+    const completed = rowsAfter.find((e) => e.title === 'پیگیری تکمیل شد');
+    expect(completed).toBeTruthy();
+    expect(completed!.result).toBe('خانواده تأیید کرد؛ جلسه بعد رزرو شد.');
+    expect(completed!.completedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    const created = rowsAfter.find((e) => e.title === 'پیگیری ایجاد شد');
+    expect(created).toBeTruthy();
+    expect(created!.result).toBeUndefined();
+    expect(created!.completedAt).toBeUndefined();
+  });
+});

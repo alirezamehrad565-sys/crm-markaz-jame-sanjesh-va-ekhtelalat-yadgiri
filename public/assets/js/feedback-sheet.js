@@ -22,11 +22,16 @@ const CONSTRUCT_STRENGTHS = {
   social_adl: 'مهارت‌های اجتماعی و خودیاری او خوب است.'
 };
 
-const LEVEL_PLAIN = {
-  'مرزی': 'کمی نیاز به توجه دارد',
-  'قابل‌توجه': 'نیاز به توجه و کمک بیشتر دارد',
-  'هم‌گرای-بالا': 'به‌روشنی به توجه و کمک بیشتر نیاز دارد'
+export const CONSTRUCT_LEVELS = {
+  'پایین': { badge: 'badge--neutral', rank: 0, plain: '' },
+  'مرزی': { badge: 'badge--warning', rank: 1, plain: 'کمی نیاز به توجه دارد' },
+  'قابل‌توجه': { badge: 'badge--warning', rank: 2, plain: 'نیاز به توجه و کمک بیشتر دارد' },
+  'هم‌گرا-بالا': { badge: 'badge--danger', rank: 3, plain: 'به‌روشنی به توجه و کمک بیشتر نیاز دارد' }
 };
+
+export function constructLevelOf(level) {
+  return CONSTRUCT_LEVELS[level] ?? CONSTRUCT_LEVELS['پایین'];
+}
 
 const PLAN_TOOL_PLAIN = {
   'ce-snap-iv-p-v1': 'پرسش‌نامه توجه و بی‌قراری (خانواده)',
@@ -82,7 +87,8 @@ export function buildFeedbackSheet({ student, formulation, plan, todayLabel = '�
   const findingItems = constructs
     .filter((c) => c.level !== 'پایین' && CONSTRUCT_FINDINGS[c.key])
     .map((c) => {
-      const level = LEVEL_PLAIN[c.level] ? ` (${LEVEL_PLAIN[c.level]})` : '';
+      const plain = constructLevelOf(c.level).plain;
+      const level = plain ? ` (${plain})` : '';
       return { text: `${CONSTRUCT_FINDINGS[c.key]}${level}` };
     });
   if (findingItems.length === 0) {

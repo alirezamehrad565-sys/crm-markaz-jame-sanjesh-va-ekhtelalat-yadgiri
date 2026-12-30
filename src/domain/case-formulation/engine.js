@@ -177,7 +177,7 @@ var FORMULATION_DISCLAIMER = "\u0627\u06CC\u0646 \u0635\u0648\u0631\u062A\u200C\
 function num3(value) {
   if (value === null || value === void 0 || value === "")
     return null;
-  const n = Number(String(value).replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
+  const n = Number(String(value).replace(/[۰-۹٠-٩]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d) % 10)));
   return Number.isFinite(n) ? n : null;
 }
 __name(num3, "num3");
@@ -389,7 +389,7 @@ function mapDcdq(rows, event, ageYears) {
   const score = event.analysis?.score;
   if (ageYears !== undefined && ageYears !== null && typeof score === "number") {
     const cut = dcdqDangerCutoffFor(ageYears);
-    c = score <= cut ? "danger" : score <= DCDQ_WARN_CEILING ? "warn" : "ok";
+    c = score < cut ? "danger" : score <= DCDQ_WARN_CEILING ? "warn" : "ok";
   }
   const source = TOOL_SOURCE[event.toolKey];
   if (c === "danger") {
@@ -1316,13 +1316,13 @@ function idxValueOf(wInj, key) {
   const line2 = wInj.link?.indicesFa.find((l) => l.startsWith(`${key}=`));
   if (!line2)
     return null;
-  const m = line2.match(/=(\d+)/);
+  const m = line2.replace(/[۰-۹٠-٩]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d) % 10)).match(/=(\d+)/);
   return m ? Number(m[1]) : null;
 }
 __name(idxValueOf, "idxValueOf");
 __name2(idxValueOf, "idxValueOf");
 function maxIndexValueOf(wInj) {
-  const vals = (wInj.link?.indicesFa ?? []).map((l) => Number((l.match(/=(\d+)/) ?? [])[1])).filter((n) => Number.isFinite(n));
+  const vals = (wInj.link?.indicesFa ?? []).map((l) => Number((l.replace(/[۰-۹٠-٩]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d) % 10)).match(/=(\d+)/) ?? [])[1])).filter((n) => Number.isFinite(n));
   return vals.length ? Math.max(...vals) : 0;
 }
 __name(maxIndexValueOf, "maxIndexValueOf");
@@ -1859,7 +1859,7 @@ function wechslerFromEvent(payload) {
     const raw2 = payload[key]?.value;
     if (raw2 === void 0 || raw2 === null || raw2 === "")
       return null;
-    const n = Number(String(raw2).replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
+    const n = Number(String(raw2).replace(/[۰-۹٠-٩]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d) % 10)));
     return Number.isFinite(n) ? n : null;
   }, "num");
   const vci = num5("vci");

@@ -42,6 +42,80 @@ export function fillTargetOf(type) {
   return { key: 'therapist', group: 'therapist', label: 'درمانگر', badge: 'فرم درمانگر — همین‌جا در سایت', badgeClass: 'badge--info' };
 }
 
+const INFORMANT_LEGACY_PARENT_LABEL = 'پاسخ خانواده';
+const INFORMANT_UNKNOWN_LABEL = 'منبع پاسخ نامشخص';
+const TOOL_SOURCE_LABEL_MAX = 48;
+
+function cleanText(value) {
+  const s = String(value ?? '').replace(/\s+/g, ' ').trim();
+  return s || null;
+}
+
+function informantNameOf(ev) {
+  return cleanText(ev?.payload?.['teacher_binding']?.name)
+    ?? cleanText(ev?.payload?.['teacher_name']?.value)
+    ?? null;
+}
+
+export function informantBadgeOf(ev) {
+  if (!ev) return null;
+  const role = ev.informantRole;
+  const name = informantNameOf(ev);
+  if (role === 'parent') return { tone: 'accent', label: 'پاسخ والد' };
+  if (role === 'teacher') return { tone: 'warning', label: name ? `پاسخ معلم: ${name}` : 'پاسخ معلم' };
+  if (role === 'clinician') return { tone: 'info', label: 'ثبت متخصص' };
+  if (role === undefined) {
+    if (!ev.filledByChatId) return null;
+    return { tone: 'accent', label: name ? `پاسخ معلم: ${name}` : INFORMANT_LEGACY_PARENT_LABEL };
+  }
+  return { tone: 'neutral', label: INFORMANT_UNKNOWN_LABEL };
+}
+
+export function informantBadgeNode(ev) {
+  const badge = informantBadgeOf(ev);
+  if (!badge) return null;
+  return el('span', { class: `badge badge--${badge.tone}`, style: { fontSize: 'var(--fs-2xs)', padding: '1px 8px' } }, badge.label);
+}
+
+export function toolSourceBadgeOf(source) {
+  const full = cleanText(source);
+  if (!full) return null;
+  const lead = full.split(/\s*—\s*/)[0].trim();
+  const short = lead.length > TOOL_SOURCE_LABEL_MAX ? `${lead.slice(0, TOOL_SOURCE_LABEL_MAX - 1).trimEnd()}…` : lead;
+  return { label: `مبدأ ابزار: ${short}`, title: full };
+}
+
+export function toolSourceBadgeNode(source) {
+  const badge = toolSourceBadgeOf(source);
+  if (!badge) return null;
+  return el('span', {
+    class: 'badge badge--neutral',
+    title: badge.title,
+    style: { fontSize: 'var(--fs-2xs)', padding: '1px 8px', fontWeight: 400 }
+  }, badge.label);
+}
+
+let toolTypeMemo = { at: 0, list: [] };
+
+async function toolSourceOfEvent(event, type = null) {
+  const direct = cleanText(event?.toolSource) ?? cleanText(event?.typeToolSource) ?? cleanText(type?.toolSource);
+  if (direct) return direct;
+  if (type || (!event?.eventTypeId && !event?.typeKey)) return null;
+  let list = toolTypeMemo.list;
+  if (!list.length || Date.now() - toolTypeMemo.at > 60000) {
+    try {
+      list = await fetchCaseEventTypes(false);
+      toolTypeMemo = { at: Date.now(), list };
+    } catch {
+      return null;
+    }
+  }
+  const found = list.find((t) => event.eventTypeId && t.id === event.eventTypeId)
+    ?? list.find((t) => event.typeKey && t.key === event.typeKey)
+    ?? null;
+  return cleanText(found?.toolSource);
+}
+
 export function canCreateCaseEvents() {
   return Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
 }
@@ -525,23 +599,26 @@ function surveyAnalysisSection(sv) {
   return wrap;
 }
 
-export function openCaseEventDetail(event, { onChanged } = {}) {
+export function openCaseEventDetail(event, { onChanged, type = null } = {}) {
   const canEdit = Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
   const body = el('div', {});
 
+  const toolSlot = el('span', {});
   const head = el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' } },
     (() => {
       const STATUS_TONE = { draft: 'warning', completed: 'success', pending_family: 'primary', cancelled: 'error' };
       return el('span', { class: `badge badge--${STATUS_TONE[event.status] ?? 'neutral'}` }, STATUS_LABELS[event.status] ?? event.status);
     })(),
     el('span', { class: 'cell-sub' }, formatJalaliDateTime(event.occurredAt)),
-    event.filledByChatId
-      ? el('span', { class: 'badge badge--accent' },
-          event.payload?.['teacher_name']?.value ? `پاسخ معلم: ${event.payload['teacher_name'].value}` : 'پاسخ خانواده')
-      : null,
+    informantBadgeNode(event),
+    toolSlot,
     event.staffName ? el('span', { class: 'cell-sub' }, `ثبت: ${event.staffName}`) : null
   );
   body.appendChild(head);
+  toolSourceOfEvent(event, type).then((src) => {
+    const node = toolSourceBadgeNode(src);
+    if (node) toolSlot.replaceWith(node);
+  });
 
   const a = event.analysis;
   if (a && a.survey) {

@@ -34,6 +34,17 @@ const DOC_STATUS_LABEL = { sent: 'در انتظار مدارک', received: 'مد
 
 const docFileUrl = (doc) => `/api/students/${doc.studentId}/received-docs/${doc.id}/file`;
 
+export function docCaptionOf(doc) {
+  const caption = String(doc?.caption ?? '').trim();
+  return caption || null;
+}
+
+function docCaptionLine(doc) {
+  const caption = docCaptionOf(doc);
+  if (!caption) return null;
+  return el('div', { class: 'cell-sub', style: { whiteSpace: 'pre-wrap' } }, `پیام همراه فایل: ${caption}`);
+}
+
 function resolvedMime(doc) {
   const declared = String(doc.mime ?? '').toLowerCase();
   if (declared && declared !== 'application/octet-stream') return declared;
@@ -188,7 +199,7 @@ function openDocPreviewModal(doc) {
   const { close } = openModal({
     title: doc.fileName,
     wide: true,
-    body: el('div', { class: 'exb-preview' }, status, stage, pdfBar),
+    body: el('div', { class: 'exb-preview' }, status, stage, pdfBar, docCaptionLine(doc)),
     actions: [
       (c) => el('button', {
         class: 'btn btn--soft',
@@ -253,11 +264,12 @@ export async function openDocDownload(doc) {
 
 function docThumb(doc) {
   const mime = resolvedMime(doc);
+  const caption = docCaptionOf(doc);
   const stage = el('div', {
     class: `exb-thumb${mime === 'application/pdf' || mime.startsWith('image/') ? ' exb-thumb--click' : ''}`,
     ...(mime === 'application/pdf' || mime.startsWith('image/') ? { role: 'button', tabindex: '0' } : {}),
     'aria-label': `مشاهده ${doc.fileName}`,
-    title: 'مشاهده',
+    title: caption ? `مشاهده — ${caption}` : 'مشاهده',
     onclick: mime === 'application/pdf' || mime.startsWith('image/')
       ? () => openDocPreviewModal(doc)
       : null
@@ -351,7 +363,8 @@ export function renderDocsQuickCard(mount, student, { onChanged } = {}) {
           tagBadges(d, requestOfId)
         ),
         el('div', { class: 'cell-sub' },
-          `${formatJalaliDateTime(d.storedAt)} — ${d.mediaKind === 'photo' ? 'عکس' : 'فایل'}${d.caption ? ` — «${d.caption}»` : ''}`)
+          `${formatJalaliDateTime(d.storedAt)} — ${d.mediaKind === 'photo' ? 'عکس' : 'فایل'}`),
+        docCaptionLine(d)
       ),
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', justifyContent: 'center' } },
         el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'دانلود', 'aria-label': `دانلود ${d.fileName ?? 'فایل'}`, onclick: () => openDocDownload(d) }, icon('download', 15)),

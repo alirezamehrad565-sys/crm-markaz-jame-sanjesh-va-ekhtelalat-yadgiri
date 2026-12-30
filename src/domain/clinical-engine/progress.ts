@@ -126,7 +126,7 @@ export function fourPointRuleOf(series: ProbePointLike[]): FourPointEvaluation {
     return { key: 'insufficient', label: 'برای قاعده ۴-نقطه حداقل شش داده لازم است', window: null, above: null, baseline: null };
   }
   const window = Math.min(8, series.length);
-  const w = series.slice(0, window).map((p) => p.value);
+  const w = series.slice(-window).map((p) => p.value);
   const head = w.slice(0, window - 4);
   const tail = w.slice(window - 4);
   const sorted = [...head].sort((a, b) => a - b);

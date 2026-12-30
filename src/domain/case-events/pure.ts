@@ -3,7 +3,7 @@ import { ValidationError } from '@core/errors';
 import { ALLOWED_FILE_MIME_TYPES, MAX_FILE_BYTES } from '@core/shared';
 import type {
   CaseEventAnalysis, CaseEventBand, CaseEventField, CaseEventFieldType, CaseEventFlag,
-  CaseEventSubscale, CaseEventSubscaleScore, CaseEventScoredOption
+  CaseEventSubscale, CaseEventSubscaleScore, CaseEventScoredOption, RespondentRole
 } from './types';
 import { CASE_EVENT_CATEGORIES, CASE_EVENT_FIELD_TYPES, CASE_EVENT_BAND_COLORS } from './types';
 
@@ -56,6 +56,42 @@ export function withTeacherName(
 ): Record<string, { value: string; label: string }> {
   if (!teacher) return payload;
   return { ...payload, [TEACHER_NAME_FIELD_KEY]: { value: teacher.name, label: TEACHER_NAME_LABEL } };
+}
+
+function payloadNamesTeacher(payload: unknown): boolean {
+  if (!payload || typeof payload !== 'object') return false;
+  if (teacherBindingOfPayload(payload)) return true;
+  const entry = (payload as Record<string, unknown>)[TEACHER_NAME_FIELD_KEY];
+  if (!entry || typeof entry !== 'object') return false;
+  return sanitizeTeacherName((entry as { value?: unknown }).value as string | undefined) !== null;
+}
+
+export function respondentRoleOf(input: {
+  audience: string | null | undefined;
+  familyFillable: boolean | undefined;
+  payload: unknown;
+  staffId: string | null | undefined;
+}): RespondentRole | null {
+  if (input.familyFillable) {
+    if (input.audience === 'family') return 'parent';
+    if (input.audience === 'teacher') return 'teacher';
+  }
+  if (payloadNamesTeacher(input.payload)) return 'teacher';
+  if (input.staffId) return 'clinician';
+  return null;
+}
+
+export function toolVersionOf(typeKey: string): string | null {
+  const m = /-(v[0-9]+)$/.exec(typeKey);
+  return m ? m[1] : null;
+}
+
+export function ageAtEventMonthsOf(birthDate: string | null | undefined, occurredAt: string): number | null {
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+  const birthMs = Date.parse(birthDate);
+  const atMs = Date.parse(occurredAt);
+  if (!Number.isFinite(birthMs) || !Number.isFinite(atMs)) return null;
+  return Math.trunc((atMs - birthMs) / (30.4375 * 86_400_000));
 }
 
 export const NEXT_ACTION_FOLLOW_UP = 'پیگیری';
@@ -393,24 +429,22 @@ export function analyzeChecklist(
 
   for (const f of fields) {
     const itemMax = itemMaxScore(f);
-    const isScored = f.type === 'scale' || f.type === 'single';
-    if (isScored && !(f.subscaleId && excluded.has(f.subscaleId))) {
-      maxScore += itemMax;
-    }
+    const excludedItem = Boolean(f.subscaleId && excluded.has(f.subscaleId));
     if (f.subscaleId && subAcc.has(f.subscaleId)) {
-      subAcc.get(f.subscaleId)!.max += itemMax;
       subAcc.get(f.subscaleId)!.count += 1;
     }
     const v = values[f.key];
     if (v === undefined || v === null) continue;
     const eff = itemScoreOf(f, v);
     if (eff === null) continue;
-    if (!(f.subscaleId && excluded.has(f.subscaleId))) {
+    if (!excludedItem) {
       score += eff;
+      maxScore += itemMax;
     }
     if (f.subscaleId && subAcc.has(f.subscaleId)) {
       const acc = subAcc.get(f.subscaleId)!;
       acc.score += eff;
+      acc.max += itemMax;
       acc.answered += 1;
     }
     answered += 1;

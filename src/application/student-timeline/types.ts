@@ -34,6 +34,8 @@ export interface TimelineEvent {
   chapterId?: string;
   dueAt?: string | null;
   open?: boolean;
+  result?: string | null;
+  completedAt?: string | null;
 }
 
 export type TimelinePhase = 'screening' | 'assessment' | 'plan' | 'treatment' | 'review';

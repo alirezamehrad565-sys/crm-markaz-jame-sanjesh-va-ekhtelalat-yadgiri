@@ -464,6 +464,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
   }
 
+  async function studentAgeMonthsOf(studentId: string): Promise<number | null> {
+    const row = await db.queryOne<{ birth_date: string | null }>(`SELECT birth_date FROM students WHERE id = ?`, [studentId]);
+    const years = ageYearsFromBirthDate(row?.birth_date ?? null);
+    return years === undefined ? null : years * 12;
+  }
+
   async function getInsights(studentId: string, actor: AuthContext): Promise<InferenceOutput & {
     basis: BasisSuggestion[];
     student: { id: string; name: string; grade: string | null };
@@ -472,8 +478,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   }> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
-    const events = await loadEvidenceEvents(studentId);
-    const result = runInference(events, { now });
+    const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
+    const result = runInference(events, { now, studentAgeMonths });
     await persistHypothesisLogIfChanged(studentId, actor, result);
     log.debug('insights computed', { studentId, ranked: result.ranked.length });
     return {
@@ -771,8 +777,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const target = targetOf(targetKey);
     if (!target) throw new ValidationError('هدف انتخابی در فهرست شناخته‌شده سامانه نیست');
 
-    const events = await loadEvidenceEvents(studentId);
-    const result = runInference(events, { now });
+    const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
+    const result = runInference(events, { now, studentAgeMonths });
     const hypothesis = result.ranked.find((h) => h.targetKey === targetKey) ?? null;
     const goalBasis = basisSnapshotForTarget(events, targetKey);
     const goal = input.goal?.trim() ? input.goal.trim().slice(0, PATHWAY_GOAL_MAX) : null;

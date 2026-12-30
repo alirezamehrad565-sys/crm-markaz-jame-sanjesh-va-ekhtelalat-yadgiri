@@ -18,6 +18,9 @@ export type CaseEventCategory = (typeof CASE_EVENT_CATEGORIES)[number];
 export const CASE_EVENT_AUDIENCES = ['family', 'teacher', 'both'] as const;
 export type CaseEventAudience = (typeof CASE_EVENT_AUDIENCES)[number];
 
+export const CASE_EVENT_INFORMANT_ROLES = ['parent', 'teacher', 'clinician'] as const;
+export type RespondentRole = (typeof CASE_EVENT_INFORMANT_ROLES)[number];
+
 export const CASE_EVENT_FIELD_TYPES = ['text', 'longtext', 'number', 'select', 'scale', 'single', 'heading'] as const;
 export type CaseEventFieldType = (typeof CASE_EVENT_FIELD_TYPES)[number];
 
@@ -164,6 +167,11 @@ export interface CaseEventRecord {
   sentAt: string | null;
   sentCount: number;
   filledByChatId: string | null;
+  informantId: string | null;
+  informantRole: RespondentRole | null;
+  toolVersion: string | null;
+  ageAtEventMonths: number | null;
+  gradeAtEvent: string | null;
   createdAt: string;
   files?: CaseEventFileMeta[];
 }

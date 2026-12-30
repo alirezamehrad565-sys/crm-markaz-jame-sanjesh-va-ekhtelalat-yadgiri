@@ -2,22 +2,8 @@ import { api } from './api.js';
 import { el, icon } from './ui.js';
 import { fa, formatJalaliFull, tehranTodayYmd } from './format.js';
 import { openNeedsModal } from './ot-checklist.js';
-import { openFeedbackSheetModal } from './feedback-sheet.js';
+import { openFeedbackSheetModal, constructLevelOf } from './feedback-sheet.js';
 import { CONFIDENCE_BADGE, SYNTHESIS_META } from './clinical-content.js';
-
-const LEVEL_BADGE = {
-  'پایین': 'badge--neutral',
-  'مرزی': 'badge--warning',
-  'قابل‌توجه': 'badge--warning',
-  'هم‌گرای-بالا': 'badge--danger'
-};
-
-const LEVEL_BAR = {
-  'پایین': 0,
-  'مرزی': 1,
-  'قابل‌توجه': 2,
-  'هم‌گرای-بالا': 3
-};
 
 const COHERENCE_BADGE = {
   'هم‌گرا': 'badge--success',
@@ -33,7 +19,7 @@ const PROTOCOL_FA = {
 };
 
 function levelBar(level) {
-  const n = LEVEL_BAR[level] ?? 0;
+  const n = constructLevelOf(level).rank;
   const segs = [];
   for (let i = 0; i < 3; i++) {
     segs.push(el('span', {
@@ -71,7 +57,7 @@ function constructRow(c) {
   return el('details', { class: 'clx-syn__construct', style: { borderTop: '1px solid var(--line)', padding: '7px 2px' } },
     el('summary', { style: { cursor: elevated ? 'pointer' : 'default', listStyle: 'none', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
       el('span', { style: { fontWeight: elevated ? 700 : 400, minWidth: '190px' } }, c.titleFa),
-      el('span', { class: `badge ${LEVEL_BADGE[c.level] ?? 'badge--neutral'}` }, c.level),
+      el('span', { class: `badge ${constructLevelOf(c.level).badge}` }, c.level),
       levelBar(c.level),
       c.subtypeFa?.length ? el('span', { class: 'badge badge--info', style: { fontSize: 'var(--fs-2xs)' } }, c.subtypeFa.join(' + ')) : null,
       c.sharedWith ? el('span', { class: 'badge badge--info', style: { fontSize: 'var(--fs-2xs)', title: 'با یک توضیح تلفیقی گزارش شد (پارسیمونی)' } }, 'اشتراکی') : null,

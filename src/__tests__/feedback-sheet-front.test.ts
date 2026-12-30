@@ -7,7 +7,7 @@ const FORMULATION = {
   constructs: [
     { key: 'attention_exec', level: 'قابل‌توجه' },
     { key: 'academic_learning', level: 'مرزی' },
-    { key: 'internalizing', level: 'هم‌گرای-بالا' },
+    { key: 'internalizing', level: 'هم‌گرا-بالا' },
     { key: 'language_comm', level: 'پایین' },
     { key: 'motor_coord', level: 'پایین' },
     { key: 'unknown_future_key', level: 'قابل‌توجه' }

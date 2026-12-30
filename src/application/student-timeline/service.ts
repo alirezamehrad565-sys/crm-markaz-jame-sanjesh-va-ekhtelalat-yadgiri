@@ -47,6 +47,8 @@ interface FollowUpRow {
   title: string;
   due_at: string | null;
   status: string;
+  result: string | null;
+  completed_at: string | null;
 }
 
 interface WaitlistRow {
@@ -169,7 +171,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
       );
 
       const followups = await db.query<FollowUpRow>(
-        `SELECT id, title, due_at, status FROM followups WHERE student_id = ?`,
+        `SELECT id, title, due_at, status, result, completed_at FROM followups WHERE student_id = ?`,
         [studentId]
       );
       const fuIds = followups.map((f) => f.id);
@@ -347,12 +349,13 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
         const fu = fuById.get(fa.resource_id);
         if (!fu) continue;
         const open = (FOLLOWUP_OPEN_STATUSES as readonly string[]).includes(fu.status);
+        const outcome = { result: fu.result ?? null, completedAt: fu.completed_at ?? null };
         if (fa.action === 'followup.created') {
           raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری ایجاد شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open });
         } else if (fa.action === 'followup.completed') {
-          raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری تکمیل شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open });
+          raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری تکمیل شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open, ...outcome });
         } else if (fa.action === 'followup.updated') {
-          raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری به‌روزرسانی شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open });
+          raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری به‌روزرسانی شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open, ...outcome });
         }
       }
 

@@ -1282,6 +1282,14 @@ function renderTimelineTab(env, box) {
   else paint();
 }
 
+export function followupOutcomeOf(e) {
+  if (!e || e.kind !== 'followup') return null;
+  const result = String(e.result ?? '').replace(/\s+/g, ' ').trim();
+  const completedAt = e.completedAt ?? null;
+  if (!result && !completedAt) return null;
+  return { result: result || null, completedAt };
+}
+
 function timelineItem(env, e) {
   const { kindLinks: KIND_LINKS, caseEvents, isNewEvent, canCompleteFollowup, openSnapshotModal, onCaseEventSaved } = env;
   const meta = KIND_META[e.kind] ?? { icon: 'clock', tone: 'neutral' };
@@ -1326,6 +1334,13 @@ function timelineItem(env, e) {
             ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => lockBtn(ev2.currentTarget, () => completeFollowup(env, e)) }, icon('check', 12), 'ثبت نتیجه')
             : null)
       : null,
+    (() => {
+      const outcome = followupOutcomeOf(e);
+      if (!outcome) return null;
+      return el('div', { class: 'tl-item__sub' },
+        outcome.result ? `نتیجه: ${outcome.result}` : null,
+        outcome.completedAt ? el('span', { class: 'cell-sub' }, `${outcome.result ? ' — ' : ''}تکمیل: ${formatJalaliDateTime(outcome.completedAt)}`) : null);
+    })(),
     isCaseEvent ? (() => {
       const ev = caseEvents.find((x) => x.id === e.ref?.id);
       if (!ev) return null;

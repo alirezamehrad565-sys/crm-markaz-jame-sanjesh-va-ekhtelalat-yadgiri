@@ -81,12 +81,15 @@ export interface DifferentialRule {
   fa: string;
 }
 
+export type CriterionVoteMode = 'majority' | 'any_distinct';
+
 export interface RuleSet {
   targetKey: string;
   batteryVersion: BatteryVersion;
   evidence: EvidenceRule[];
   consensus?: { parent: string; teacher: string };
   criteriaMap: CriterionMapEntry[];
+  voteMode?: CriterionVoteMode;
   differentials: DifferentialRule[];
   nextInstrument: string[];
 }

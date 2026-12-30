@@ -6,7 +6,7 @@ import { lineChart } from './charts.js';
 import { session } from './api.js';
 import { openExerciseSendModal } from './exercise-send.js';
 import { cardListEditor } from './plan-cards.js';
-import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal } from './case-events.js';
+import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, informantBadgeNode, toolSourceBadgeNode } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
@@ -863,13 +863,6 @@ const rowStatusBadge = (e) =>
       : e.status === 'pending_family' ? el('span', { class: 'badge badge--warning' }, 'در انتظار پاسخ')
         : el('span', { class: 'badge badge--neutral' }, e.status ? 'وضعیت دیگر' : '—');
 
-function informantBadgeOf(e) {
-  if (!e.filledByChatId) return null;
-  const tName = e.payload?.['teacher_name']?.value;
-  return el('span', { class: 'badge badge--accent', style: { fontSize: 'var(--fs-2xs)', padding: '1px 8px' } },
-    tName ? `پاسخ معلم: ${tName}` : 'پاسخ خانواده');
-}
-
 function eventRowsBlock({ events, typesById, keys, cap = 6, expandable = true, onOpen = null }) {
   const wantedIds = new Set(keys.map((k) => typesById.get(k)?.id).filter(Boolean));
   const wantedKeyOf = (typeId) => {
@@ -883,6 +876,7 @@ function eventRowsBlock({ events, typesById, keys, cap = 6, expandable = true, o
     const k = wantedKeyOf(e.eventTypeId);
     const clickable = Boolean(onOpen);
     return el('div', {
+      style: { flexWrap: 'wrap' },
       ...(clickable ? {
         role: 'button', tabindex: '0', class: 'clx-row--link',
         onclick: () => onOpen(e),
@@ -891,9 +885,10 @@ function eventRowsBlock({ events, typesById, keys, cap = 6, expandable = true, o
     },
       el('span', { style: { fontWeight: 600, fontSize: 'var(--fs-sm)' } }, e.typeTitle ?? RESULTS_LABELS[k] ?? 'فرم'),
       rowStatusBadge(e),
-      informantBadgeOf(e),
+      informantBadgeNode(e),
       el('span', { class: 'cell-sub' }, formatJalaliDateTime(e.occurredAt)),
-      e.summary ? el('span', { class: 'cell-sub', style: { flex: 1, minWidth: '160px' } }, e.summary) : null);
+      e.summary ? el('span', { class: 'cell-sub', style: { flex: 1, minWidth: '160px' } }, e.summary) : null,
+      toolSourceBadgeNode(e.toolSource ?? e.typeToolSource ?? typesById.get(e.typeKey)?.toolSource ?? null));
   });
 
   if (!expandable && rows.length > cap) rows.length = cap;
@@ -2022,11 +2017,11 @@ function clxChecklistKeys(typesById) {
   return checklistAllKeys;
 }
 
-function clxOpener(refresh) {
+function clxOpener(refresh, typesById = new Map()) {
   return async (e) => {
     try {
       const full = (await api.get(`/api/case-events/${e.id}`)).data;
-      openCaseEventDetail(full, { onChanged: refresh });
+      openCaseEventDetail(full, { onChanged: refresh, type: typesById.get(e.typeKey) ?? null });
     } catch (err) { toastError(err); }
   };
 }
@@ -2590,7 +2585,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         }));
       } catch {}
     }
-    const openEventDetailOf = clxOpener(refresh);
+    const openEventDetailOf = clxOpener(refresh, c.typesById);
     await clxDerive(c);
     c.glanceOf = clxGlanceOf(c);
     c.statsOf = clxStatsOf(c);

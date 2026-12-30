@@ -19,6 +19,7 @@ import type { ClinicalSignal, SignalDomain, WechslerFsiqBand } from './signals';
 import { makeSignal, sortSignals } from './signals';
 import { convergenceSourceOfTool, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
 import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions';
+import { criterionStatus, fullCriteriaCount, autismPattern, num, DCDQ_TOOL_KEY, type CriterionContext } from './criteria';
 
 export const PROBES: ProbeDef[] = [
   { toolKey: 'ce-probe-read-v1', valueField: 'wcpm', gradeField: 'text_grade', norm: WCPM_NORM_50TH, fa: 'پروب روانی‌خواندن' },
@@ -32,6 +33,9 @@ function probeDefOf(toolKey: string): ProbeDef | undefined {
 
 export const ANAMNESIS_V2_KEY = 'ce-anamnesis-v2';
 export const ANAMNESIS_V3_KEY = 'ce-anamnesis-v3';
+export const SPEECH_CRITERIA_TOOL_KEY = 'ce-speech-criteria-v1';
+export const HEARING_REFERRAL_FLAG = 'ارجاع برای ارزیابی شنوایی';
+export const DCDQ_AGE_MISSING_FA = 'تاریخ تولد دانش‌آموز ثبت نشده است — ملاک A هماهنگی حرکتی (DCDQ) با مرزِ گروه سنی مقایسه نشد؛ تاریخ تولد را در پرونده ثبت کنید.';
 
 const ANAMNESIS_V3_LEVEL4: Record<string, number> = {
   'بدون نگرانی': 0,
@@ -179,12 +183,6 @@ function colorOfBandLabel(label: string | null | undefined, bands: CaseEventBand
   return bands.find((b) => b.label === label)?.color ?? null;
 }
 
-function num(value: string | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const n = Number(String(value).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-  return Number.isFinite(n) ? n : null;
-}
-
 function payloadText(e: EvidenceEvent, keys: string[]): string {
   if (!e.payload) return '';
   return keys.map((k) => e.payload?.[k]?.value ?? '').join(' ');
@@ -244,7 +242,7 @@ function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): 
   const text = payloadText(event, ANAMNESIS_TEXT_FIELDS);
   if (!text) return false;
   if (targetKey === 'slow_learner') {
-    return text.includes('افت') && (text.includes('همه') || text.includes('همه'));
+    return text.includes('افت') && (text.includes('همه') || text.includes('بیشتر'));
   }
   if (targetKey === 'anxiety') {
     return text.includes('صبح') && ['دل‌درد', 'دل درد', 'تهوع', 'شکم', 'استفراغ', 'سردرد'].some((w) => text.includes(w));
@@ -252,61 +250,6 @@ function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): 
   return false;
 }
 
-function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>): DsmCriterionStatus {
-  const entries = ruleSet.criteriaMap.filter((m) => m.criterionId === criterionId);
-  let metCount = 0;
-  let answeredEvents = 0;
-  let zeroOnly = true;
-  const sources: string[] = [];
-
-  for (const entry of entries) {
-    for (const event of perTool.get(entry.toolKey) ?? []) {
-      const values = entry.itemRefs.map((k) => num(event.payload?.[k]?.value));
-      if (!values.some((v) => v !== null)) continue;
-      answeredEvents += 1;
-      const endorsed = values.some((v) => v !== null && v >= entry.passScore);
-      const partial = values.some((v) => v !== null && v > 0 && v < entry.passScore);
-      if (endorsed) {
-        metCount += 1;
-        zeroOnly = false;
-      } else if (partial) {
-        zeroOnly = false;
-      }
-      sources.push(event.typeTitle);
-    }
-  }
-
-  if (metCount >= 2) return { criterionId, status: 'met', sources };
-  if (metCount === 1) return { criterionId, status: 'partial', sources };
-  if (answeredEvents > 0 && zeroOnly) return { criterionId, status: 'not_met', sources };
-  return { criterionId, status: 'unknown', sources };
-}
-
-function fullCriteriaCount(targetKey: string, perTool: Map<string, EvidenceEvent[]>): number {
-  const ruleSet = rulesOf(targetKey);
-  if (!ruleSet) return 0;
-  let full = 0;
-  for (const entry of ruleSet.criteriaMap) {
-    if (!entry.criterionId.startsWith(`${targetKey}.a`)) continue;
-    const endorsed = (perTool.get(entry.toolKey) ?? []).some((event) =>
-      entry.itemRefs.some((k) => {
-        const v = num(event.payload?.[k]?.value);
-        return v !== null && entry.passScore > 0 && v >= entry.passScore;
-      })
-    );
-    if (endorsed) full += 1;
-  }
-  return full;
-}
-
-function autismPattern(perTool: Map<string, EvidenceEvent[]>): { allA: boolean; bMet: number } {
-  const ruleSet = rulesOf('autism');
-  if (!ruleSet) return { allA: false, bMet: 0 };
-  const status = (id: string) => criterionStatus(id, ruleSet, perTool).status;
-  const allA = ['autism.a1', 'autism.a2', 'autism.a3'].every((id) => status(id) === 'met');
-  const bMet = ['autism.b1', 'autism.b2', 'autism.b3', 'autism.b4'].filter((id) => status(id) === 'met').length;
-  return { allA, bMet };
-}
 
 function dangerWeightOf(rules: EvidenceRule[], toolKey: string, event: EvidenceEvent): number | null {
   for (const rule of rules) {
@@ -340,6 +283,7 @@ function consensusOf(ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>): C
 
 export interface InferOptions {
   now?: () => Date;
+  studentAgeMonths?: number | null;
 }
 
 function normalizeSdqParentKeys(done: EvidenceEvent[]): EvidenceEvent[] {
@@ -381,6 +325,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const facts = engineFactsOf(events);
   const { latest, perTool, wEvent, wFacts, adapt, anamKey } = facts;
   const now = options.now ?? (() => new Date());
+  const ctx: CriterionContext = { studentAgeMonths: options.studentAgeMonths ?? null };
 
   const seen = [...latest.keys()];
   const seenTitles = [...new Set([...latest.values()].map((e) => e.typeTitle))];
@@ -391,6 +336,12 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const discrepancies: string[] = [];
   const referralFlags: string[] = [];
   const nextActionsSet = new Set<string>();
+
+  for (const e of facts.done) {
+    if (e.toolKey !== SPEECH_CRITERIA_TOOL_KEY) continue;
+    const hearing = num(e.payload?.['spR1']?.value);
+    if (hearing !== null && hearing > 0) referralFlags.push(HEARING_REFERRAL_FLAG);
+  }
 
   const exclusionHits = collectExclusions({ anamV3: latest.get(ANAMNESIS_V3_KEY), fsiq: wFacts.fsiq, adaptLow: adapt === 'low' });
   const idPathActive = wFacts.fsiq !== null && wFacts.fsiq <= ID_PATH_MAX_FSIQ && adapt === 'low';
@@ -544,16 +495,16 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     }
 
     if (ruleSet.targetKey === 'odd') {
-      const full = fullCriteriaCount('odd', perTool);
+      const full = fullCriteriaCount('odd', perTool, ctx);
       if (full >= ODD_MIN_FULL_CRITERIA) {
-        evidenceFa.push(`${full} ملاک A نافرمانی با نمره کامل گزارش شده است (حداقل لازم: ${ODD_MIN_FULL_CRITERIA}).`);
+        evidenceFa.push(`${faNum(full)} ملاک A نافرمانی با نمره کامل گزارش شده است (حداقل لازم: ${faNum(ODD_MIN_FULL_CRITERIA)}).`);
         score += 1;
       }
     }
     if (ruleSet.targetKey === 'autism') {
-      const asd = autismPattern(perTool);
+      const asd = autismPattern(perTool, ctx);
       if (asd.allA && asd.bMet >= ASD_B_FULL_CRITERIA) {
-        evidenceFa.push(`هر سه ملاک A و ${asd.bMet} ملاک B اتیسم برآورده شده است (حداقل B لازم: ${ASD_B_FULL_CRITERIA}).`);
+        evidenceFa.push(`هر سه ملاک A و ${faNum(asd.bMet)} ملاک B اتیسم برآورده شده است (حداقل B لازم: ${faNum(ASD_B_FULL_CRITERIA)}).`);
         score += 1;
       }
     }
@@ -565,7 +516,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     const critSummary = { met: 0, partial: 0, unknown: 0, notMet: 0 };
     if (dsm) {
       for (const criterion of dsm.criteria) {
-        let status = criterionStatus(criterion.id, ruleSet, perTool);
+        let status = criterionStatus(criterion.id, ruleSet, perTool, ctx);
         if (criterion.group === 'D' && targetHits.length) {
           const exFa = targetHits.map((x) => `${x.titleFa} — ${x.evidenceFa}`);
           if (needsRuling) status = { ...status, status: 'not_met', exclusionsFa: exFa };
@@ -578,6 +529,9 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     }
 
     const missingFa: string[] = [];
+    if (ruleSet.targetKey === 'motor_coordination' && ctx.studentAgeMonths === null && (perTool.get(DCDQ_TOOL_KEY) ?? []).some((e) => e.analysis)) {
+      missingFa.push(DCDQ_AGE_MISSING_FA);
+    }
     for (const toolKey of ruleSet.nextInstrument) {
       const satisfied = latest.has(toolKey) || (toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY));
       if (!satisfied) {

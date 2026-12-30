@@ -159,7 +159,9 @@ export function formulateCase(
   options?: FormulationOptions
 ): FormulationResult {
   const raw = formulateCaseRaw(evidence as never, options) as unknown as FormulationResult;
-  const inf = runInference((evidence.events ?? []) as never, options);
+  const ageYears = (evidence as { child?: { ageYears?: number | null } }).child?.ageYears;
+  const studentAgeMonths = typeof ageYears === 'number' && Number.isFinite(ageYears) ? Math.round(ageYears * 12) : null;
+  const inf = runInference((evidence.events ?? []) as never, { studentAgeMonths });
   return { ...raw, inferenceRanked: inf.ranked, inferenceConvergence: inf.convergence };
 }
 

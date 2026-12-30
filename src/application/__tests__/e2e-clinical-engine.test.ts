@@ -361,3 +361,70 @@ describe('چک‌لیست مراحل مسیر مداخله (toggle)', () => {
     expect(rows).toHaveLength(1);
   });
 });
+
+describe('DCDQ و تاریخ تولد — ملاک A هماهنگی حرکتی با مرزِ سن (گزارش بالینی)', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let ali: Api;
+  let withBirth: string;
+  let noBirth: string;
+
+  const DCDQ_AGE_MISSING = 'ملاک A هماهنگی حرکتی (DCDQ) با مرزِ گروه سنی مقایسه نشد';
+
+  beforeAll(async () => {
+    A = createTestApp();
+    ali = await asRole(A, 'therapist');
+    withBirth = (await createStudent(ali, {
+      birth_date: new Date(Date.now() - Math.round(8.2 * 365.2425 * 24 * 3600 * 1000)).toISOString().slice(0, 10)
+    })).id;
+    noBirth = (await createStudent(ali)).id;
+  });
+
+  async function fillDcdq(studentId: string, answer: number): Promise<void> {
+    const types = dataOf<{ id: string; key: string }[]>(await ali.get('/api/case-events/types?active=true'));
+    const dcdq = types.find((t) => t.key === 'ce-dcdq-v1');
+    expect(dcdq).toBeDefined();
+    const created = await ali.post(`/api/students/${studentId}/case-events`, { eventTypeId: dcdq!.id });
+    expect(created.status).toBe(201);
+    const id = (created.body as { data: { id: string } }).data.id;
+    const token = (A.sql.prepare(`SELECT fill_token FROM case_events WHERE id = ?`).get(id) as { fill_token: string }).fill_token;
+    const answers = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`d${String(i + 1).padStart(2, '0')}`, answer]));
+    const fill = await ali.post(`/public/case-events/${id}/fill`, { token, answers });
+    expect(fill.status).toBe(200);
+  }
+
+  function dcdAOf(body: InsightsBody) {
+    return body.criteria.find((c) => c.targetKey === 'motor_coordination' && c.criterionId === 'dcd.a');
+  }
+
+  it('با تاریخ تولد (۸ ساله، مرز ۴۰): نمره کل ۱۵ برآورده؛ نمره کل ۶۰ برآورده‌نشده — حتی با آیتم‌های ۴', async () => {
+    await fillDcdq(withBirth, 1);
+    const low = dataOf<InsightsBody>(await ali.get(`/api/students/${withBirth}/clinical-insights`));
+    expect(dcdAOf(low)!.status).toBe('met');
+    expect(low.ranked.find((h) => h.targetKey === 'motor_coordination')!.missingFa.some((m) => m.includes(DCDQ_AGE_MISSING))).toBe(false);
+
+    const high = (await createStudent(ali, {
+      birth_date: new Date(Date.now() - Math.round(8.2 * 365.2425 * 24 * 3600 * 1000)).toISOString().slice(0, 10)
+    })).id;
+    await fillDcdq(high, 4);
+    const highBody = dataOf<InsightsBody>(await ali.get(`/api/students/${high}/clinical-insights`));
+    expect(dcdAOf(highBody)!.status).toBe('not_met');
+  });
+
+  it('بدون تاریخ تولد: dcd.a «نیاز به بررسی» + یادداشت نبودِ سن در missingFa و اقدام بعدی', async () => {
+    await fillDcdq(noBirth, 1);
+    const body = dataOf<InsightsBody>(await ali.get(`/api/students/${noBirth}/clinical-insights`));
+    expect(dcdAOf(body)!.status).toBe('unknown');
+    const h = body.ranked.find((x) => x.targetKey === 'motor_coordination')!;
+    expect(h.missingFa.some((m) => m.includes(DCDQ_AGE_MISSING))).toBe(true);
+    expect(body.nextActions.some((a) => a.includes(DCDQ_AGE_MISSING))).toBe(true);
+  });
+
+  it('با تاریخ تولد و مسیر مداخله: snapshot فرضیه هم همان وضعیت ملاک را می‌گیرد', async () => {
+    const created = await ali.post(`/api/students/${withBirth}/clinical-paths`, { target_key: 'motor_coordination' });
+    expect(created.status).toBe(201);
+    const snap = dataOf<PathBody>(created).engineHypothesis;
+    expect(snap).not.toBeNull();
+    expect(snap!.criteriaSummary.met).toBe(1);
+    expect(snap!.missingFa.some((m) => m.includes(DCDQ_AGE_MISSING))).toBe(false);
+  });
+});

@@ -183,7 +183,7 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
 
 import { fourPointRuleOf, stallJudgementOf, goalLineOf, GOAL_LINE_WINDOW_WEEKS } from '../progress';
 
-describe('قاعده ۴-نقطه (چهار داده آخر از ۶–۸ داده نخست)', () => {
+describe('قاعده ۴-نقطه (چهار داده آخر از ۶–۸ داده اخیر)', () => {
   it('کمتر از شش داده → ناکافی', () => {
     expect(fourPointRuleOf(seriesOf([10, 11, 12, 13, 14, 15]).slice(0, 5)).key).toBe('insufficient');
   });
@@ -206,10 +206,43 @@ describe('قاعده ۴-نقطه (چهار داده آخر از ۶–۸ داده
     expect(mid.above).toBe(2);
   });
 
-  it('پنجره در سری بلند روی ۸ داده نخست می‌ماند (نه کل سری)', () => {
+  it('پنجره در سری بلند روی ۸ داده اخیر می‌ماند (نه کل سری) و صعود اخیر دیده می‌شود', () => {
     const long = fourPointRuleOf(seriesOf([40, 40, 40, 40, 40, 40, 40, 40, 90, 90, 90, 90]));
     expect(long.window).toBe(8);
-    expect(long.key).toBe('indeterminate');
+    expect(long.key).toBe('rising');
+    expect(long.above).toBe(4);
+    expect(long.baseline).toBe(40);
+  });
+
+  it('سری ۱۰-نقطه‌ای با افت اخیر → نزول (پنجره از انتهای سری)', () => {
+    const falling = fourPointRuleOf(seriesOf([40, 40, 40, 40, 80, 80, 45, 50, 30, 35]));
+    expect(falling.key).toBe('falling');
+    expect(falling.window).toBe(8);
+    expect(falling.above).toBe(0);
+    expect(falling.baseline).toBe(60);
+  });
+
+  it('سری ۱۰-نقطه‌ای با شکل معکوس → صعود (پنجره از انتهای سری)', () => {
+    const rising = fourPointRuleOf(seriesOf([60, 60, 60, 60, 20, 20, 55, 50, 70, 65]));
+    expect(rising.key).toBe('rising');
+    expect(rising.window).toBe(8);
+    expect(rising.above).toBe(4);
+    expect(rising.baseline).toBe(40);
+  });
+
+  it('سری بلند تخت → نامعین', () => {
+    const flat = fourPointRuleOf(seriesOf(Array(10).fill(50)));
+    expect(flat.key).toBe('indeterminate');
+    expect(flat.window).toBe(8);
+    expect(flat.above).toBe(0);
+  });
+
+  it('دقیقاً ۸ نقطه: پنجره کل سری است و پایه از چهار نقطه اول می‌آید', () => {
+    const exact = fourPointRuleOf(seriesOf([40, 41, 40, 41, 55, 56, 57, 58]));
+    expect(exact.window).toBe(8);
+    expect(exact.baseline).toBe(40.5);
+    expect(exact.above).toBe(4);
+    expect(exact.key).toBe('rising');
   });
 });
 

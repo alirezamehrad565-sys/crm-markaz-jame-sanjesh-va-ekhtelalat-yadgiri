@@ -8,7 +8,7 @@ import {
   resolveBand,
   validateTypeDefinition
 } from '../pure';
-import type { CaseEventBand, CaseEventField } from '../types';
+import type { CaseEventBand, CaseEventField, CaseEventSubscale } from '../types';
 import { ValidationError } from '@core/errors';
 
 const FIELDS: CaseEventField[] = [
@@ -78,6 +78,63 @@ describe('analyzeChecklist و باندها', () => {
     const partial = analyzeChecklist(ITEMS, BANDS, { i1: 1, i2: 2 });
     expect(partial.answered).toBe(2);
     expect(partial.score).toBe(3);
+  });
+
+  it('پیش‌نویس ناقص: maxScore فقط آیتم‌های پاسخ‌داده‌شده؛ total همه آیتم‌ها؛ باند مطلق بی‌تغییر', () => {
+    const partial = analyzeChecklist(ITEMS, BANDS, { i1: 3, i2: 2 });
+    expect(partial.score).toBe(5);
+    expect(partial.maxScore).toBe(6);
+    expect(partial.answered).toBe(2);
+    expect(partial.total).toBe(8);
+    expect(partial.band).toBe('مطلوب');
+    expect(partial.interpretation).toContain('نمره کل: ۵ از ۶');
+    expect(partial.interpretation).not.toContain('از ۲۴');
+    expect(buildSummary(null, partial)).toBe('امتیاز: ۵ از ۶ — مطلوب');
+
+    const empty = analyzeChecklist(ITEMS, BANDS, {});
+    expect(empty.score).toBe(0);
+    expect(empty.maxScore).toBe(0);
+    expect(empty.answered).toBe(0);
+    expect(empty.total).toBe(8);
+
+    const full = analyzeChecklist(ITEMS, BANDS, { i1: 3, i2: 2, i3: 1, i4: 0, i5: 3, i6: 2, i7: 1, i8: 0 });
+    expect(full.maxScore).toBe(24);
+    expect(full.band).toBe('توجه');
+  });
+
+  it('باند مطلق با maxScore پاسخ‌داده‌شده جابه‌جا نمی‌شود — نمره ۱۲ نیمه‌پر همان باند ۱۲ کامل را می‌گیرد', () => {
+    const half = analyzeChecklist(ITEMS.slice(0, 4), BANDS, { i1: 3, i2: 3, i3: 3, i4: 3 });
+    expect(half.score).toBe(12);
+    expect(half.maxScore).toBe(12);
+    expect(half.band).toBe('توجه');
+    expect(resolveBand(12, BANDS)).toBe('توجه');
+  });
+
+  it('زیرمقیاس: max پاسخ‌داده‌شده + زیرمقیاس مستثنا از کل در score/maxScore نمی‌آید', () => {
+    const fields: CaseEventField[] = [
+      { key: 'a', label: 'الف', type: 'scale', scaleMax: 3, subscaleId: 'sub' },
+      { key: 'b', label: 'ب', type: 'scale', scaleMax: 3, subscaleId: 'sub' },
+      { key: 'x', label: 'ایکس', type: 'scale', scaleMax: 3, subscaleId: 'ex' },
+      { key: 'y', label: 'وای', type: 'scale', scaleMax: 3, subscaleId: 'ex' }
+    ];
+    const subscales: CaseEventSubscale[] = [
+      { id: 'sub', name: 'زیر' },
+      { id: 'ex', name: 'مستثنا', excludeFromTotal: true }
+    ];
+    const full = analyzeChecklist(fields, BANDS, { a: 2, b: 3, x: 1, y: 1 }, subscales);
+    expect(full.score).toBe(5);
+    expect(full.maxScore).toBe(6);
+    expect(full.subscaleScores?.find((s) => s.id === 'sub')).toMatchObject({ score: 5, max: 6 });
+    expect(full.subscaleScores?.find((s) => s.id === 'ex')).toMatchObject({ score: 2, max: 6 });
+
+    const partial = analyzeChecklist(fields, BANDS, { a: 2, x: 1 }, subscales);
+    expect(partial.score).toBe(2);
+    expect(partial.maxScore).toBe(3);
+    expect(partial.answered).toBe(2);
+    expect(partial.total).toBe(4);
+    expect(partial.subscaleScores?.find((s) => s.id === 'sub')).toMatchObject({ score: 2, max: 3 });
+    expect(partial.subscaleScores?.find((s) => s.id === 'ex')).toMatchObject({ score: 1, max: 3 });
+    expect(partial.band).toBe('مطلوب');
   });
 });
 

@@ -157,8 +157,7 @@ export const RULES: RuleSet[] = [
     criteriaMap: [
       { criterionId: 'speech.a1', toolKey: 'ce-speech-criteria-v1', itemRefs: ['spL1', 'spL2', 'spL3', 'spL4', 'spL5', 'spL6'], passScore: 2 },
       { criterionId: 'speech.a2', toolKey: 'ce-speech-criteria-v1', itemRefs: ['spS1', 'spS2', 'spS3', 'spF1', 'spF2'], passScore: 2 },
-      { criterionId: 'speech.d', toolKey: 'ce-speech-criteria-v1', itemRefs: ['spB1'], passScore: 2 },
-      { criterionId: 'speech.e', toolKey: 'ce-speech-criteria-v1', itemRefs: ['spR1'], passScore: 0 }
+      { criterionId: 'speech.d', toolKey: 'ce-speech-criteria-v1', itemRefs: ['spB1'], passScore: 2 }
     ],
     differentials: [
       { targetKey: 'autism', fa: 'اگر الگوی تکراری/حسی و کمبود تقابل اجتماعی هست → چک‌لیست اتیسم بگیرید.' },
@@ -197,7 +196,6 @@ export const RULES: RuleSet[] = [
     ],
     consensus: undefined,
     criteriaMap: [
-      { criterionId: 'dcd.a', toolKey: 'ce-dcdq-v1', itemRefs: ['d01', 'd02', 'd03', 'd04', 'd05', 'd06', 'd07', 'd08', 'd09', 'd10', 'd11', 'd12', 'd13', 'd14', 'd15'], passScore: 4 },
       { criterionId: 'dcd.b', toolKey: 'ce-dcdq-v1', itemRefs: [], passScore: 0 }
     ],
     differentials: [
@@ -216,6 +214,7 @@ export const RULES: RuleSet[] = [
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'cond', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس رفتاری SDQ والد قابل توجه است.' }
     ],
     consensus: { parent: 'ce-odd-criteria-v1', teacher: 'ce-odd-criteria-v1' },
+    voteMode: 'any_distinct',
     criteriaMap: [
       { criterionId: 'odd.a1', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oA1'], passScore: 2 },
       { criterionId: 'odd.a2', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oA2'], passScore: 2 },

@@ -78,8 +78,8 @@ describe('باتری battery-v1 — اعتبار ساختاری', () => {
     expect(t?.fields?.[0].key).toBe(p?.fields?.[0].key);
     const pIa = (p?.subscales as CaseEventSubscale[]).find((s) => s.id === 'ia');
     const tIa = (t?.subscales as CaseEventSubscale[]).find((s) => s.id === 'ia');
-    expect(pIa?.bands?.[0].max).toBe(16);
-    expect(tIa?.bands?.[0].max).toBe(23);
+    expect(pIa?.bands?.[0].max).toBe(10);
+    expect(tIa?.bands?.[0].max).toBe(13);
   });
 
   it('سقف فیلد برای SCARED-41 و SNAP-IV-26 کافی است', () => {
@@ -218,14 +218,15 @@ describe('باتری — برش‌ها و باندها (شواهد منتشرش�
     expect(last.max).toBeGreaterThanOrEqual(60);
   });
 
-  it('SNAP-IV والد: برش کم‌توجهی ۱۶ (میانگین ۱٫۷۸×۹) و نافرمانی ۱۵ (۱٫۸۸×۸ — )', () => {
+  it('SNAP-IV والد: باندها از cutoffs.ts — کم‌توجهی ۱۰/۱۵ و نافرمانی ۹/۱۳ (۰۱۶۷)', () => {
     const def = batteryDef('ce-snap-iv-p-v1');
     const ia = (def?.subscales as CaseEventSubscale[]).find((s) => s.id === 'ia');
     expect(ia?.bands?.length).toBe(3);
-    expect(ia?.bands?.[0].max).toBe(16);
+    expect(ia?.bands?.[0].max).toBe(10);
+    expect(ia?.bands?.[1].max).toBe(15);
     const odd = (def?.subscales as CaseEventSubscale[]).find((s) => s.id === 'odd');
-    expect(odd?.bands?.[0].max).toBe(15);
-    expect(odd?.bands?.[1].max).toBe(19);
+    expect(odd?.bands?.[0].max).toBe(9);
+    expect(odd?.bands?.[1].max).toBe(13);
   });
 
   it('SCARED: برش اجتماعی ۸ (عادی ≤۷) و مدرسه ۳ در قواعد؛ DCDQ: باندهای سنی محتاطانه ۳۱/۴۲/۶۰', () => {

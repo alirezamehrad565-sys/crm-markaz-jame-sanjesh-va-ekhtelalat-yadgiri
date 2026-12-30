@@ -5,17 +5,17 @@ import type { DbClient } from '@core/db';
 import type {
   CaseEventAnalysis, CaseEventAudience, CaseEventBand, CaseEventDeps, CaseEventField, CaseEventFileMeta,
   CaseEventInput, CaseEventRecord, CaseEventStatus, CaseEventSubscale, CaseEventTypeInput, CaseEventTypeRecord,
-  CaseEventsService, ChecklistSuggestion, FillObserver, FillObserverInput, MonitorFocusProvider, NewCaseEventFileInput, PendingChecklist, SendObserver,
+  CaseEventsService, ChecklistSuggestion, FillObserver, FillObserverInput, MonitorFocusProvider, NewCaseEventFileInput, PendingChecklist, RespondentRole, SendObserver,
   SurveyCreateInput, SurveyEventItem
 } from './types';
 import { CASE_EVENT_STATUSES } from './types';
 import {
-  analyzeChecklist, analyzeProbe, analyzeRehabFx, analyzeReadCore, analyzeSensoryChip, base64ToBytes, buildEventPayload, buildProbePayload, buildReadCorePayload,
+  ageAtEventMonthsOf, analyzeChecklist, analyzeProbe, analyzeRehabFx, analyzeReadCore, analyzeSensoryChip, base64ToBytes, buildEventPayload, buildProbePayload, buildReadCorePayload,
   buildRehabFxPayload, buildSensoryChipPayload, buildSummary, canTransitionStatus, estimateBase64Bytes, EVENT_FILES_MAX,
   extractFollowUpAction, PROBE_AREA_KEYS, probeAnalysisOf,
   READ_CORE_BANDS, READ_CORE_FIELDS, READ_CORE_KEY, READ_CORE_SUBSCALES,
-  READ_CORE_TYPE_ID, rehabFxAnalysisOf, rehabFxTypeFields, REHAB_FX_BANDS, REHAB_FX_KEY, REHAB_FX_TYPE_ID, resolveBand, SENSORY_CHIP_BANDS, SENSORY_CHIP_FIELDS, SENSORY_CHIP_KEY, SENSORY_CHIP_SUBSCALES,
-  SENSORY_CHIP_TYPE_ID, sanitizeFilename, sanitizeTeacherName, stripDataUrlPrefix, teacherBindingOfPayload,
+  READ_CORE_TYPE_ID, rehabFxAnalysisOf, rehabFxTypeFields, REHAB_FX_BANDS, REHAB_FX_KEY, REHAB_FX_TYPE_ID, resolveBand, respondentRoleOf, SENSORY_CHIP_BANDS, SENSORY_CHIP_FIELDS, SENSORY_CHIP_KEY, SENSORY_CHIP_SUBSCALES,
+  SENSORY_CHIP_TYPE_ID, sanitizeFilename, sanitizeTeacherName, stripDataUrlPrefix, teacherBindingOfPayload, toolVersionOf,
   validateFileInput, validateProbeValues, validateReadCoreLevels, validateRehabFxValues, validateSensoryChipLevels, validateTypeDefinition, withTeacherName
 } from './pure';
 import type { PayloadEntry, ProbeArea } from './pure';
@@ -25,13 +25,56 @@ import { applyWechslerEngineToPayload, WISC4_EVENT_KEY } from '../wechsler-engin
 
 type PayloadMap = Record<string, { value: string; label: string }>;
 
-async function studentBirthDate(db: DbClient, studentId: string): Promise<string | null> {
-  const row = await db.queryOne<{ birth_date: string | null }>(
-    `SELECT birth_date FROM students WHERE id = ?`,
+interface StudentContext {
+  id: string | null;
+  birthDate: string | null;
+  grade: string | null;
+}
+
+async function studentContextOf(db: DbClient, studentId: string): Promise<StudentContext> {
+  const row = await db.queryOne<{ id: string; birth_date: string | null; grade: string | null }>(
+    `SELECT id, birth_date, grade FROM students WHERE id = ?`,
     [studentId]
   );
-  return row?.birth_date ?? null;
+  return { id: row?.id ?? null, birthDate: row?.birth_date ?? null, grade: row?.grade ?? null };
 }
+
+interface EventContextFields {
+  informantId: string | null;
+  informantRole: RespondentRole | null;
+  toolVersion: string | null;
+  ageAtEventMonths: number | null;
+  gradeAtEvent: string | null;
+}
+
+function contextFieldsOf(input: {
+  type: Pick<CaseEventTypeRecord, 'key' | 'audience' | 'familyFillable'>;
+  student: StudentContext;
+  occurredAt: string;
+  payload: unknown;
+  staffId: string | null;
+  filledById: string | null;
+}): EventContextFields {
+  const grade = (input.student.grade ?? '').trim();
+  return {
+    informantId: input.filledById ?? input.staffId ?? null,
+    informantRole: respondentRoleOf({
+      audience: input.type.audience,
+      familyFillable: input.type.familyFillable,
+      payload: input.payload,
+      staffId: input.staffId
+    }),
+    toolVersion: toolVersionOf(input.type.key),
+    ageAtEventMonths: ageAtEventMonthsOf(input.student.birthDate, input.occurredAt),
+    gradeAtEvent: grade || null
+  };
+}
+
+const EVENT_CONTEXT_COLUMNS = `informant_id, informant_role, tool_version, age_at_event_months, grade_at_event`;
+
+const eventContextParams = (ctx: EventContextFields): unknown[] => [
+  ctx.informantId, ctx.informantRole, ctx.toolVersion, ctx.ageAtEventMonths, ctx.gradeAtEvent
+];
 
 function summarySafePayload(payload: PayloadMap): PayloadMap {
   const { engine_output: _engineOutput, ...rest } = payload;
@@ -157,7 +200,7 @@ async function applyWechslerHook(
   occurredAtIso: string
 ): Promise<PayloadMap> {
   if (typeKey !== WISC4_EVENT_KEY) return payload;
-  const birthDate = await studentBirthDate(db, studentId);
+  const birthDate = (await studentContextOf(db, studentId)).birthDate;
   const hook = applyWechslerEngineToPayload(payload, birthDate, occurredAtIso);
   if (!hook.ran) return payload;
   if (!hook.result?.ok) {
@@ -206,6 +249,11 @@ interface EventRow {
   filled_by_chat_id: string | null;
   created_by: string;
   created_at: string;
+  informant_id: string | null;
+  informant_role: string | null;
+  tool_version: string | null;
+  age_at_event_months: number | null;
+  grade_at_event: string | null;
   type_title: string;
   type_key: string;
   type_category: string;
@@ -243,6 +291,7 @@ interface EnsureTypeSpec {
 
 interface MicroEventInsert {
   studentId: string;
+  student: StudentContext;
   actor: AuthContext;
   type: CaseEventTypeRecord;
   payload: Record<string, PayloadEntry>;
@@ -322,6 +371,11 @@ function eventRowToRecord(r: EventRow): CaseEventRecord {
     sentAt: r.sent_at ?? null,
     sentCount: r.sent_count ?? 0,
     filledByChatId: r.filled_by_chat_id ?? null,
+    informantId: r.informant_id ?? null,
+    informantRole: (r.informant_role as RespondentRole | null) ?? null,
+    toolVersion: r.tool_version ?? null,
+    ageAtEventMonths: r.age_at_event_months ?? null,
+    gradeAtEvent: r.grade_at_event ?? null,
     createdAt: r.created_at
   };
 }
@@ -350,6 +404,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     SELECT e.id, e.event_type_id, e.student_id, e.staff_id, s.full_name AS staff_name,
            e.appointment_id, e.occurred_at, e.status, e.payload, e.analysis, e.summary,
            e.fill_expires_at, e.sent_at, e.sent_count, e.filled_by_chat_id, e.created_by, e.created_at,
+           e.informant_id, e.informant_role, e.tool_version, e.age_at_event_months, e.grade_at_event,
            t.title AS type_title, t.key AS type_key, t.category AS type_category, t.icon AS type_icon, t.bands AS type_bands,
            t.audience AS type_audience, t.family_fillable AS type_family_fillable
       FROM case_events e
@@ -373,9 +428,10 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     );
   }
 
-  async function assertStudent(studentId: string): Promise<void> {
-    const row = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [studentId]);
-    if (!row) throw new NotFoundError('دانش‌آموز');
+  async function assertStudent(studentId: string): Promise<StudentContext> {
+    const ctx = await studentContextOf(db, studentId);
+    if (!ctx.id) throw new NotFoundError('دانش‌آموز');
+    return ctx;
   }
 
   async function ensureTypeRow(key: string, build: () => EnsureTypeSpec): Promise<TypeRow> {
@@ -484,9 +540,15 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
   async function bindTeacherToEvent(row: EventRow, teacher: { name: string; teacherId: string | null }): Promise<void> {
     const current = parseJson<Record<string, unknown> | null>(row.payload, null) ?? {};
     current['teacher_binding'] = { name: teacher.name, teacherId: teacher.teacherId };
+    const role = respondentRoleOf({
+      audience: row.type_audience,
+      familyFillable: row.type_family_fillable === 1,
+      payload: current,
+      staffId: row.staff_id
+    });
     await db.execute(
-      `UPDATE case_events SET payload = ?, updated_at = ? WHERE id = ?`,
-      [JSON.stringify(current), now().toISOString(), row.id]
+      `UPDATE case_events SET payload = ?, informant_role = ?, updated_at = ? WHERE id = ?`,
+      [JSON.stringify(current), role, now().toISOString(), row.id]
     );
   }
 
@@ -502,12 +564,16 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
   async function insertCompletedMicroEvent(spec: MicroEventInsert): Promise<CaseEventRecord> {
     const id = crypto.randomUUID();
     const occurredAt = now().toISOString();
+    const ctx = contextFieldsOf({
+      type: spec.type, student: spec.student, occurredAt, payload: spec.payload, staffId: spec.actor.staffId, filledById: null
+    });
     await db.transaction(async (tx) => {
       await tx.execute(
         `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                  status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-         VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-        [id, spec.type.id, spec.studentId, spec.actor.staffId, occurredAt, JSON.stringify(spec.payload), JSON.stringify(spec.analysis), spec.summary, spec.actor.staffId, occurredAt, occurredAt]
+                                  status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at,
+                                  ${EVENT_CONTEXT_COLUMNS})
+         VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, spec.type.id, spec.studentId, spec.actor.staffId, occurredAt, JSON.stringify(spec.payload), JSON.stringify(spec.analysis), spec.summary, spec.actor.staffId, occurredAt, occurredAt, ...eventContextParams(ctx)]
       );
       await audit.logInTransaction(tx, {
         actorId: spec.actor.staffId,
@@ -727,7 +793,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async createEvent(input, actor) {
-      await assertStudent(input.studentId);
+      const student = await assertStudent(input.studentId);
       const type = typeRowToRecord(await loadTypeRow(input.eventTypeId));
       if (!type.active) throw new ConflictError('این نوع رویداد غیرفعال است');
 
@@ -755,15 +821,17 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
 
       const id = crypto.randomUUID();
       const occurredAt = input.occurredAt ?? now().toISOString();
+      const ctx = contextFieldsOf({ type, student, occurredAt, payload, staffId: actor.staffId, filledById: null });
       await db.transaction(async (tx) => {
         await tx.execute(
           `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at,
+                                    ${EVENT_CONTEXT_COLUMNS})
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id, type.id, input.studentId, actor.staffId, input.appointmentId ?? null, occurredAt,
             status, payload ? JSON.stringify(payload) : null, analysis ? JSON.stringify(analysis) : null, summary,
-            fillToken, fillExpires, actor.staffId, now().toISOString(), now().toISOString()
+            fillToken, fillExpires, actor.staffId, now().toISOString(), now().toISOString(), ...eventContextParams(ctx)
           ]
         );
         await audit.logInTransaction(tx, {
@@ -787,7 +855,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async createSensoryChipEvent(studentId, input, actor) {
-      await assertStudent(studentId);
+      const student = await assertStudent(studentId);
       const levels = validateSensoryChipLevels(input.levels);
       const type = typeRowToRecord(await ensureSensoryChipType());
       const payload = buildSensoryChipPayload(levels);
@@ -795,6 +863,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const summary = buildSummary(payload, analysis);
       return insertCompletedMicroEvent({
         studentId,
+        student,
         actor,
         type,
         payload,
@@ -813,7 +882,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async createReadCoreEvent(studentId, input, actor) {
-      await assertStudent(studentId);
+      const student = await assertStudent(studentId);
       const levels = validateReadCoreLevels(input.levels);
       const type = typeRowToRecord(await ensureReadCoreType());
       const payload = buildReadCorePayload(levels);
@@ -821,6 +890,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const summary = buildSummary(payload, analysis);
       return insertCompletedMicroEvent({
         studentId,
+        student,
         actor,
         type,
         payload,
@@ -839,7 +909,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async createProbeEvent(studentId, input, actor) {
-      await assertStudent(studentId);
+      const student = await assertStudent(studentId);
       const areaRaw = String(input.area ?? '').trim();
       if (!(areaRaw in PROBE_AREA_KEYS)) {
         throw new ValidationError('حوزه آزمون نامعتبر است — خواندن، نوشتن یا حساب');
@@ -855,6 +925,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const summary = buildSummary(payload, analysis);
       return insertCompletedMicroEvent({
         studentId,
+        student,
         actor,
         type,
         payload,
@@ -874,7 +945,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async createRehabFxEvent(studentId, input, actor) {
-      await assertStudent(studentId);
+      const student = await assertStudent(studentId);
       const values = validateRehabFxValues(input.values);
       const type = typeRowToRecord(await ensureRehabFxType());
       const result = analyzeRehabFx(values);
@@ -883,6 +954,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const summary = buildSummary(payload, analysis);
       return insertCompletedMicroEvent({
         studentId,
+        student,
         actor,
         type,
         payload,
@@ -1184,6 +1256,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         `SELECT e.id, e.event_type_id, e.student_id, e.staff_id, s.full_name AS staff_name,
                 e.appointment_id, e.occurred_at, e.status, e.payload, e.analysis, e.summary,
                 e.fill_expires_at, e.sent_at, e.sent_count, e.created_by, e.created_at,
+                e.filled_by_chat_id, e.informant_id, e.informant_role, e.tool_version, e.age_at_event_months, e.grade_at_event,
                 t.title AS type_title, t.category AS type_category, t.icon AS type_icon,
                 t.bands AS type_bands, t.audience AS type_audience,
                 t.family_fillable AS type_family_fillable,
@@ -1424,15 +1497,23 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
           : [baseSummary, surveyStructuredSummaryFa(analysis.survey)].filter(Boolean).join(' — '))
         : baseSummary;
       const sourceTag = input.viaWeb ? `web:${now().toISOString()}` : (input.sourceChatId ?? 'unknown');
+      const ctx = contextFieldsOf({
+        type, student: await studentContextOf(db, row.student_id), occurredAt: row.occurred_at, payload, staffId: null, filledById: sourceTag
+      });
 
       // گارد دابل‌سابمیت بات/وب — UPDATE مشروط به وضعیت؛ صفر بودن changes یعنی یکی دیگر
       // همین حالا فرم را پر کرده و باید ۴۰۹ برگردد، نه موفقِ جعلی (الگوی runGuardedUpdate فینانس).
       const fillRes = await db.execute(
         `UPDATE case_events
             SET status = 'completed', payload = ?, analysis = ?, summary = ?,
-                filled_by_chat_id = ?, updated_at = ?
+                filled_by_chat_id = ?, informant_id = ?, informant_role = ?,
+                tool_version = COALESCE(tool_version, ?), age_at_event_months = COALESCE(age_at_event_months, ?), grade_at_event = COALESCE(grade_at_event, ?),
+                updated_at = ?
           WHERE id = ? AND status = 'pending_family'`,
-        [JSON.stringify(payload), JSON.stringify(analysis), summary, sourceTag, now().toISOString(), id]
+        [
+          JSON.stringify(payload), JSON.stringify(analysis), summary, sourceTag, ctx.informantId, ctx.informantRole,
+          ctx.toolVersion, ctx.ageAtEventMonths, ctx.gradeAtEvent, now().toISOString(), id
+        ]
       );
       if (Number((fillRes.meta as { changes?: unknown } | undefined)?.changes ?? 0) === 0) {
         throw new ConflictError('این چک‌لیست قبلاً پاسخ گرفته است');
@@ -1486,15 +1567,17 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const fillExpires = new Date(now().getTime() + fillExpiryHours * 3600_000).toISOString();
 
       for (const studentId of ids) {
-        await assertStudent(studentId);
+        const student = await assertStudent(studentId);
         const id = crypto.randomUUID();
         const token = crypto.randomUUID();
+        const ctx = contextFieldsOf({ type, student, occurredAt: nowIso, payload: null, staffId: therapistId ?? actor.staffId, filledById: null });
         await db.transaction(async (tx) => {
           await tx.execute(
             `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                      status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, NULL, ?, 'pending_family', NULL, NULL, NULL, ?, ?, ?, ?, ?)`,
-            [id, type.id, studentId, therapistId ?? actor.staffId, nowIso, token, fillExpires, actor.staffId, nowIso, nowIso]
+                                      status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at,
+                                      ${EVENT_CONTEXT_COLUMNS})
+             VALUES (?, ?, ?, ?, NULL, ?, 'pending_family', NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [id, type.id, studentId, therapistId ?? actor.staffId, nowIso, token, fillExpires, actor.staffId, nowIso, nowIso, ...eventContextParams(ctx)]
           );
           await audit.logInTransaction(tx, {
             actorId: actor.staffId,
