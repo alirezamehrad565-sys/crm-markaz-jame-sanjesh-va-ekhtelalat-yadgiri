@@ -30,6 +30,26 @@ export interface EvidenceDossier {
   recommendation: { action: 'promote' | 'hold' | 'review'; reason_fa: string };
 }
 
+export const GAME_EVIDENCE_LANE_NOTE_FA = 'مشاهدهٔ عملکرد جلسه — خارج از لاین تشخیص';
+
+export interface GameEvidenceKindEntry {
+  kind: GameKind;
+  session_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  validity: 'valid' | 'partial' | 'invalid';
+  dossier: EvidenceDossier;
+}
+
+export interface GameEvidencePanel {
+  child_id: string;
+  generated_at: string;
+  lane: 'B';
+  diagnostic_allowed: false;
+  note_fa: string;
+  kinds: GameEvidenceKindEntry[];
+}
+
 const CV_OK = 0.35;
 const CV_WATCH = 0.5;
 const DRIFT_OK_PP = 5;

@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)",
   "summary": {
-    "totalEndpoints": 457,
+    "totalEndpoints": 459,
     "byMethod": {
-      "get": 193,
+      "get": 194,
       "post": 178,
       "put": 16,
-      "patch": 35,
+      "patch": 36,
       "delete": 35
     },
     "byLayer": {
-      "domain": 346,
+      "domain": 348,
       "application": 96,
       "other": 15
     }
@@ -706,7 +706,7 @@
         "get": 16,
         "post": 10,
         "put": 0,
-        "patch": 4,
+        "patch": 5,
         "delete": 1
       },
       "mounts": [],
@@ -731,6 +731,7 @@
         "PATCH /api/clinical-paths/:id/goal",
         "PATCH /api/clinical-paths/:id/probes/:pid",
         "PATCH /api/clinical-paths/:id/sessions/:sid",
+        "PATCH /api/clinical-paths/:id/target",
         "PATCH /api/pathway-templates/:key",
         "POST /api/case-audits",
         "POST /api/clinical-paths/:id/decision",
@@ -932,7 +933,7 @@
       "layer": "domain",
       "zone": "public+protected",
       "counts": {
-        "get": 18,
+        "get": 19,
         "post": 22,
         "put": 0,
         "patch": 0,
@@ -956,6 +957,7 @@
         "GET /api/m/:token/next-item",
         "GET /api/m/:token/state",
         "GET /api/play/preview/:token/item/:n",
+        "GET /api/students/:id/game-evidence",
         "GET /m/:token",
         "GET /play/preview/:token",
         "POST /api/arcade/:token/results",

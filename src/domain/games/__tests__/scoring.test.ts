@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeAttempts } from '../scoring';
+import { summarizeAttempts, dprimeOf } from '../scoring';
 import type { AttemptEvidence } from '../scoring';
 import { scoreAttempt } from '../pure';
 import type { MissionConfig, MissionItem } from '../types';
@@ -86,8 +86,9 @@ describe('خلاصه جلسه — مجموع‌ها و درصدها (نمونه 
     expect(s.blocks[0].median_rt).toBe(575);
   });
 
-  it('d-prime رزرو است و هیچ مقدار ساختگی ندارد', () => {
-    expect(s.dprime).toBeNull();
+  it('d-prime از گو/نوگو با تصحیح log-linear — نمونهٔ طلایی ۸/۱۰ هیت و ۱/۶ آژ', () => {
+    expect(s.dprime).toBe(1.539);
+    expect(s.zero_denominator.some((x) => x.includes('dprime'))).toBe(false);
   });
 });
 
@@ -132,6 +133,33 @@ describe('قاعده دامنه صفر — صادقانه null، نه صفرِ �
     expect(s.rt.median).toBeNull();
     expect(s.blocks).toEqual([]);
     expect(s.dprime).toBeNull();
+    expect(s.zero_denominator.some((x) => x.includes('dprime'))).toBe(true);
+  });
+
+  it('d-prime با صفر آژ — کران پایین نرخ آژ با log-linear بالا می‌ماند نه صفر', () => {
+    const items = referenceItems();
+    const mm = missionOf(items);
+    const scored = [];
+    for (let i = 0; i < 10; i++) scored.push(scoreAttempt(mm.items[i], mm, { touched: true }, 500));
+    for (let i = 10; i < 16; i++) scored.push(scoreAttempt(mm.items[i], mm, { touched: false }, null));
+    const s = summarizeAttempts(scored, [], 24);
+    expect(s.totals.commission).toBe(0);
+    expect(s.totals.correct_go).toBe(10);
+    expect(s.dprime).toBe(3.028);
+    expect(s.dprime).toBeGreaterThan(0);
+  });
+
+  it('d-prime با صددرصد هیت و صفر آژ — کران‌ها به ۰٫۵/n جین می‌شوند و مقدار متناهی می‌ماند', () => {
+    const full = dprimeOf(10, 10, 0, 6) as number;
+    expect(full).toBeGreaterThan(dprimeOf(8, 10, 0, 6) as number);
+    expect(full).toBeLessThan(6);
+    expect(Number.isFinite(full)).toBe(true);
+  });
+
+  it('d-prime بدون نوگو صادقانه null است — نه صفر ساختگی', () => {
+    expect(dprimeOf(3, 3, 0, 0)).toBeNull();
+    expect(dprimeOf(0, 0, 1, 4)).toBeNull();
+    expect(dprimeOf(Number.NaN, 3, 1, 3)).toBeNull();
   });
 });
 

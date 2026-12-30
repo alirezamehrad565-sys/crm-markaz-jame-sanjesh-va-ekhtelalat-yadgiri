@@ -258,6 +258,7 @@ describe('رفع موج بازی‌ها: idem_key نشست‌محور، گارد
     await answerAll(fx, true, false, 'inject-wave');
     const fin = await anon.post(`/api/m/${fx.token}/finish`, {});
     expect(fin.status).toBe(200);
+    await A.background.flush();
     const probes = A.sql.prepare(`SELECT metric FROM pathway_probes WHERE pathway_id = ?`).all(pathId) as unknown as Array<{ metric: string }>;
     expect(probes.some((p) => p.metric === 'accuracy_gonogo')).toBe(true);
     expect(probes.some((p) => p.metric === 'commission_pct_gonogo')).toBe(false);

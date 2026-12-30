@@ -3,6 +3,8 @@ import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
 import { EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
+import { createDb } from '@core/db';
+import { assertStudentScope } from '@core/shared/student-scope';
 import type { ArcadeResultReportPayload, ArcadeResultRow, GamesService } from './types';
 import type { QualityVerdict } from './quality';
 import { renderGamesPage, renderPreviewPage } from './page';
@@ -73,6 +75,17 @@ const FinishSchema = z.object({
     pause_total_ms: z.number().min(0).max(3_600_000).nullable().optional()
   }).nullable().optional()
 });
+
+type FinishContextLike = { executionCtx: { waitUntil: (task: Promise<unknown>) => void } };
+
+function waitUntilOf(c: FinishContextLike): ((task: Promise<unknown>) => void) | null {
+  try {
+    const ec = c.executionCtx;
+    return (task) => ec.waitUntil(task);
+  } catch {
+    return null;
+  }
+}
 
 const AttemptSchema = z.object({
   item_id: z.string().trim().min(1).max(64),
@@ -518,6 +531,13 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     const data = await service.childSessionEngine(c.req.param('childId'), refs);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
+
+  app.get('/api/students/:id/game-evidence', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
+    const data = await service.gameEvidenceOfChild(c.req.param('id'));
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
 }
 
 export function registerGamesPublicRoutes(app: AppHono, service: GamesService): void {
@@ -614,7 +634,8 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
   app.post('/api/m/:token/finish', async (c) => {
     try {
       const body = FinishSchema.parse((await c.req.json<unknown>().catch(() => ({}))) ?? {});
-      return c.json({ data: await service.finish(c.req.param('token'), body.session_evidence ?? undefined) }, 200, jsonHeaders);
+      const data = await service.finish(c.req.param('token'), body.session_evidence ?? undefined, { waitUntil: waitUntilOf(c) });
+      return c.json({ data }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
     }

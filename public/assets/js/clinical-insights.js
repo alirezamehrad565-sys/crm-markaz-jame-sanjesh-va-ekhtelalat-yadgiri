@@ -10,6 +10,7 @@ import { cardListEditor } from './plan-cards.js';
 import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, informantBadgeNode, toolSourceBadgeNode } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { therapyLineOf } from './profile/therapy-line.js';
+import { directionBadgeOf, limitBadgeOf, chartGoalLineOf, trendLabelOf, schoolReportHref } from './profile/probe-goal.js';
 import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard } from './profile/insights-cards.js';
 import { agreementBadgeOf, wireEvidenceDrawer } from './profile/evidence-drawer.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
@@ -1435,8 +1436,8 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     const th = s.mastery.threshold;
     const pts = s.points.map((pt) => ({ x: formatJalaliShort(tehranYmdOfIso(pt.takenAt)), y: pt.value }));
     const yHi = Math.max(...s.points.map((pt) => pt.value), th);
-    let goalLine = null;
-    if (pts.length > 1 && th > pts[0].y) {
+    let goalLine = chartGoalLineOf(s);
+    if (!goalLine && pts.length > 1 && th > pts[0].y) {
       const days = (new Date(s.points[s.points.length - 1].takenAt) - new Date(s.points[0].takenAt)) / 864e5;
       const weeks = Math.min(6, Math.max(days / 7, 1 / 7));
       const toY = Math.min(th, pts[0].y + ((th - pts[0].y) / 6) * weeks);
@@ -1444,20 +1445,25 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     }
     const FOUR_BADGE = { rising: 'badge--success', falling: 'badge--warning', indeterminate: 'badge--neutral', insufficient: 'badge--neutral' };
     const STALL_BADGE = { continue: 'badge--success', dose: 'badge--warning', change: 'badge--error', none: 'badge--info' };
+    const dirBadge = directionBadgeOf(s);
+    const limitB = limitBadgeOf(s);
     const monitorRow = s.monitor
       ? el('div', { class: 'path-probes__monitor' },
-          el('span', { class: `badge ${FOUR_BADGE[s.monitor.fourPoint.key] ?? 'badge--neutral'}`, title: 'قاعده ۴-نقطه: چهار داده آخر از ۶–۸ داده نخست نسبت به خط پایه' }, s.monitor.fourPoint.label),
+          el('span', { class: `badge ${FOUR_BADGE[s.monitor.fourPoint.key] ?? 'badge--neutral'}`, title: 'قاعده ۴-نقطه: چهار داده آخر از ۶–۸ داده نخست نسبت به خط پایه' }, trendLabelOf(s, s.monitor.fourPoint.label)),
           el('span', { class: `badge ${STALL_BADGE[s.monitor.stall.key] ?? 'badge--neutral'}`, title: s.monitor.stall.hint }, `تصمیم پیشنهادی: ${s.monitor.stall.label}`),
           el('span', { class: 'cell-sub' }, s.monitor.stall.hint))
       : null;
     return el('div', { class: 'path-probes__trend' },
       el('div', { class: 'path-probes__trendhead' },
         el('b', {}, s.metric),
+        dirBadge ? el('span', { class: `badge ${dirBadge.cls}`, title: dirBadge.title }, dirBadge.label) : null,
+        limitB ? el('span', { class: `badge ${limitB.cls}`, title: limitB.title }, limitB.label) : null,
         s.unit ? el('span', { class: 'badge badge--neutral' }, `واحد: ${s.unit}`) : null,
         el('span', { class: 'cell-sub' },
           `آخرین: ${s.latestValue != null ? fa(Math.round(s.latestValue * 100) / 100) : '—'}؛ ${fa(s.count)} پراپ`)),
       lineChart({ points: pts, yMin: 0, yMax: yHi, threshold: { value: th, label: `خط ملاک ${fa(th)}٪` }, goalLine }),
       monitorRow,
+      limitB ? el('p', { class: 'cell-sub path-probes__verdicttext' }, limitB.title) : null,
       el('p', { class: 'cell-sub path-probes__verdicttext' }, s.verdict.text));
   }
 
@@ -1782,11 +1788,20 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       }, icon('printer', 13), 'گزارش دوره')
     : null;
 
+  const schoolReportBtn = student?.id
+    ? el('button', {
+        class: 'btn btn--soft btn--sm',
+        title: 'نسخه همکاری با مدرسه در همان گزارش دوره — عملکرد کلاس و توصیه‌های اجرایی',
+        onclick: () => { location.hash = schoolReportHref(student.id, p.id); }
+      }, icon('school', 13), 'گزارش مدرسه')
+    : null;
+
   return el('div', { class: 'path-sessions' },
     el('div', { class: 'clx-sub__title' }, 'برنامه جلسه به جلسه',
       sessions.length ? el('span', { class: 'badge badge--neutral' }, `${fa(sessions.length)} جلسه`) : null,
       addBtn,
-      reportBtn),
+      reportBtn,
+      schoolReportBtn),
     canManage && sessions.length > 1 ? el('div', { class: 'cell-sub path-session__hint' }, 'جلسه‌ها را با دستگیره ⠿ جابه‌جا کنید — ترتیب همان‌جا ذخیره می‌شود.') : null,
     emptyLine,
     rowsBox,

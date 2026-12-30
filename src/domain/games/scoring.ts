@@ -56,7 +56,7 @@ export interface SessionSummary {
     max_frame_delta_ms: number | null;
     evidence_coverage: number | null;
   };
-  dprime: null;
+  dprime: number | null;
   numline: { mean_error_pct: number | null };
   scan: {
     waves: number;
@@ -82,6 +82,47 @@ export interface SessionSummary {
 const CV_MIN_RT_COUNT = 5;
 
 export const NBACK_HIT_GATE_MIN_PCT = 50;
+
+const PROBIT_LOW = 0.02425;
+const PROBIT_A = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+const PROBIT_B = [-54.47609898112103, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+const PROBIT_C = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+const PROBIT_D = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+
+function probitOf(p: number): number {
+  let q: number;
+  if (p < PROBIT_LOW) {
+    q = Math.sqrt(-2 * Math.log(p));
+    return (((((PROBIT_C[0] * q + PROBIT_C[1]) * q + PROBIT_C[2]) * q + PROBIT_C[3]) * q + PROBIT_C[4]) * q + PROBIT_C[5]) /
+      ((((PROBIT_D[0] * q + PROBIT_D[1]) * q + PROBIT_D[2]) * q + PROBIT_D[3]) * q + 1);
+  }
+  if (p > 1 - PROBIT_LOW) {
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((PROBIT_C[0] * q + PROBIT_C[1]) * q + PROBIT_C[2]) * q + PROBIT_C[3]) * q + PROBIT_C[4]) * q + PROBIT_C[5]) /
+      ((((PROBIT_D[0] * q + PROBIT_D[1]) * q + PROBIT_D[2]) * q + PROBIT_D[3]) * q + 1);
+  }
+  q = p - 0.5;
+  const r = q * q;
+  return (((((PROBIT_A[0] * r + PROBIT_A[1]) * r + PROBIT_A[2]) * r + PROBIT_A[3]) * r + PROBIT_A[4]) * r + PROBIT_A[5]) * q /
+    (((((PROBIT_B[0] * r + PROBIT_B[1]) * r + PROBIT_B[2]) * r + PROBIT_B[3]) * r + PROBIT_B[4]) * r + 1);
+}
+
+function clampOf(v: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, v));
+}
+
+function correctedRateOf(count: number, total: number): number {
+  const safeCount = clampOf(count, 0, total);
+  return clampOf((safeCount + 0.5) / (total + 1), 0.5 / total, 1 - 0.5 / total);
+}
+
+export function dprimeOf(hits: number, signalCount: number, falseAlarms: number, noiseCount: number): number | null {
+  if (!Number.isFinite(hits) || !Number.isFinite(falseAlarms)) return null;
+  if (signalCount <= 0 || noiseCount <= 0) return null;
+  const hitRate = correctedRateOf(hits, signalCount);
+  const faRate = correctedRateOf(falseAlarms, noiseCount);
+  return Math.round((probitOf(hitRate) - probitOf(faRate)) * 1000) / 1000;
+}
 
 export function nbackMasteryGateOf(
   accuracy: number | null | undefined,
@@ -122,6 +163,11 @@ export function summarizeAttempts(
   const omissionPct = omissionPctOf(t);
   if (go.length === 0) zeroDenominator.push('go=0 — correct_go/omission درصدشان تعریف‌نشده');
   if (nogo.length === 0) zeroDenominator.push('nogo=0 — correct_nogo/commission درصدشان تعریف‌نشده');
+
+  const hits = correctGo.length;
+  const falseAlarms = nogo.filter((s) => s.commission).length;
+  const dprime = dprimeOf(hits, go.length, falseAlarms, nogo.length);
+  if (dprime === null && (go.length === 0 || nogo.length === 0)) zeroDenominator.push('dprime: بدون هر دو ردهٔ گو و نوگو — تعریف‌نشده');
 
   const rts = t
     .filter((s) => s.correct && s.rtValid && typeof s.rtMs === 'number' && (s.rtMs as number) >= 0)
@@ -192,7 +238,7 @@ export function summarizeAttempts(
       max_frame_delta_ms: maxDelta.length > 0 ? Math.max(...maxDelta) : null,
       evidence_coverage: ev.length > 0 ? Math.round((evWithPresentation / ev.length) * 100) / 100 : null
     },
-    dprime: null,
+    dprime,
     numline: { mean_error_pct: meanNumlineErrorOf(t) },
     scan: scanSummaryOf(t, zeroDenominator),
     nback: nbackSummaryOf(t, zeroDenominator),
