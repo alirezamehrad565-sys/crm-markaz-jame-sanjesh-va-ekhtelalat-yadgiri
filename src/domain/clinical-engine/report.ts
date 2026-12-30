@@ -40,7 +40,9 @@ export function buildMonitoring(
     dosePlanned: doseTotal,
     doseDone: summary.sessionsDone,
     doseAdherencePct: doseTotal > 0 ? Math.round((summary.sessionsDone / doseTotal) * 100) : null,
-    fidelityPct
+    fidelityPct,
+    direction: primary?.direction ?? null,
+    limitKey: primary?.limitWarning?.key ?? null
   };
 }
 

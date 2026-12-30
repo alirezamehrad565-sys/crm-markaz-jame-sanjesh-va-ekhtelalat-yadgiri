@@ -1,6 +1,12 @@
 export const PATH_PROBE_DEFAULT_THRESHOLD = 80;
 export const PATH_PROBE_MASTERY_STREAK = 2;
 
+export type ProbeDirection = 'higher_better' | 'lower_better';
+
+export function normalizeProbeDirection(value?: string | null): ProbeDirection {
+  return value === 'lower_better' ? 'lower_better' : 'higher_better';
+}
+
 export interface ProbeVerdict {
   key: 'insufficient' | 'improving' | 'gradual' | 'plateau' | 'slight_decline' | 'regressed';
   label: string;
@@ -37,11 +43,14 @@ export function olsSlopeOf(values: number[]): number {
 export function masteryOf(
   series: ProbePointLike[],
   threshold: number = PATH_PROBE_DEFAULT_THRESHOLD,
-  streakNeeded: number = PATH_PROBE_MASTERY_STREAK
+  streakNeeded: number = PATH_PROBE_MASTERY_STREAK,
+  direction?: string | null
 ): ProbeMasteryEvaluation {
+  const dir = normalizeProbeDirection(direction);
   let streak = 0;
   for (let i = series.length - 1; i >= 0; i--) {
-    if (series[i].value >= threshold) streak += 1;
+    const hit = dir === 'lower_better' ? series[i].value <= threshold : series[i].value >= threshold;
+    if (hit) streak += 1;
     else break;
   }
   if (streak >= streakNeeded) {
@@ -101,12 +110,45 @@ export function probeVerdictOf(slope: number, span: number, count: number): Prob
   };
 }
 
+export const PROBE_LIMIT_NOTICE = 'به بهبود بیشتر با این سنجه نمی‌رسیم — سنجه یا هدف را بازبینی کن.';
+
+export type ProbeLimitKey = 'ceiling' | 'floor';
+
+export interface ProbeLimitWarning {
+  key: ProbeLimitKey;
+  bound: number;
+  label: string;
+  text: string;
+}
+
+export interface ProbeLimitOptions {
+  direction?: string | null;
+  ceiling?: number | null;
+}
+
+export function limitWarningOf(series: ProbePointLike[], opts: ProbeLimitOptions = {}): ProbeLimitWarning | null {
+  if (series.length < 2) return null;
+  const direction = normalizeProbeDirection(opts.direction);
+  const tail = series.slice(-2);
+  const pinnedAt = (bound: number) => tail.every((p) => p.value === bound);
+  if (direction === 'lower_better' && pinnedAt(0)) {
+    return { key: 'floor', bound: 0, label: 'سنجه روی کف ممکن', text: PROBE_LIMIT_NOTICE };
+  }
+  const ceiling = opts.ceiling;
+  if (direction === 'higher_better' && ceiling != null && Number.isFinite(ceiling) && pinnedAt(ceiling)) {
+    return { key: 'ceiling', bound: ceiling, label: 'سنجه روی سقف ممکن', text: PROBE_LIMIT_NOTICE };
+  }
+  return null;
+}
+
 export interface ProbeSeriesEvaluation {
   slope: number;
   verdict: ProbeVerdict;
   mastery: ProbeMasteryEvaluation;
   latestValue: number | null;
   count: number;
+  direction: ProbeDirection;
+  limitWarning: ProbeLimitWarning | null;
   monitor: ProbeMonitor;
 }
 
@@ -176,22 +218,26 @@ export interface GoalLineSpec {
   weeklyGain: number;
   windowWeeks: number;
   criterion: number;
+  direction: ProbeDirection;
 }
 
 export function goalLineOf(
   series: ProbePointLike[],
   criterion: number,
-  windowWeeks: number = GOAL_LINE_WINDOW_WEEKS
+  windowWeeks: number = GOAL_LINE_WINDOW_WEEKS,
+  direction?: string | null
 ): GoalLineSpec | null {
   if (series.length < 2) return null;
   const first = series[0];
+  const dir = normalizeProbeDirection(direction);
   const weeklyGain = (criterion - first.value) / Math.max(windowWeeks, 1);
   return {
     startAt: first.takenAt,
     startValue: first.value,
     weeklyGain: Math.round(weeklyGain * 100) / 100,
     windowWeeks,
-    criterion
+    criterion,
+    direction: dir
   };
 }
 
@@ -200,24 +246,36 @@ export interface ProbeMonitor {
   stall: StallJudgement;
 }
 
+export interface ProbeSeriesOptions {
+  direction?: string | null;
+  ceiling?: number | null;
+}
+
 export function evaluateProbeSeries(
   series: ProbePointLike[],
-  threshold: number = PATH_PROBE_DEFAULT_THRESHOLD
+  threshold: number = PATH_PROBE_DEFAULT_THRESHOLD,
+  opts: ProbeSeriesOptions = {}
 ): ProbeSeriesEvaluation {
   const count = series.length;
   const values = series.map((p) => p.value);
   const slope = olsSlopeOf(values);
+  const direction = normalizeProbeDirection(opts.direction);
+  const oriented = direction === 'lower_better' ? series.map((p) => ({ value: -p.value, takenAt: p.takenAt })) : series;
+  const orientedSlope = olsSlopeOf(oriented.map((p) => p.value));
   const span = count ? Math.max(...values) - Math.min(...values) : 0;
-  const verdict = probeVerdictOf(slope, span, count);
-  const mastery = masteryOf(series, threshold);
-  const fourPoint = fourPointRuleOf(series);
+  const verdict = probeVerdictOf(orientedSlope, span, count);
+  const mastery = masteryOf(series, threshold, PATH_PROBE_MASTERY_STREAK, direction);
+  const fourPoint = fourPointRuleOf(oriented);
   const stall = stallJudgementOf(verdict, fourPoint, mastery);
+  const limitWarning = limitWarningOf(series, { direction, ceiling: opts.ceiling });
   return {
     slope,
     verdict,
     mastery,
     latestValue: count ? values[count - 1] : null,
     count,
+    direction,
+    limitWarning,
     monitor: { fourPoint, stall }
   };
 }

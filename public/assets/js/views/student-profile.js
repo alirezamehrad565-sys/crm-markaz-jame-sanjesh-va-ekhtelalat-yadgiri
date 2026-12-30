@@ -522,6 +522,7 @@ export async function renderStudentProfile(container, ctx) {
     const progressBox = el('div', {});
     const effortBox = el('div', {});
     const gamesBox = el('div', {});
+    const gameEvidenceBox = el('div', {});
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
       el('div', { class: 'card' },
@@ -538,12 +539,17 @@ export async function renderStudentProfile(container, ctx) {
           progressBox,
           effortBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی سابقه این پرونده'),
-          gamesBox))));
+          gamesBox)),
+      el('div', { class: 'card' },
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'شواهد بازی — پایش عملکرد جلسه')),
+        el('div', { class: 'card__body' },
+          gameEvidenceBox))));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
     renderArcadeTabContent(arcadeBox);
     renderProgressCards(recBox, progressBox, effortBox);
     renderGamesTabContent(gamesBox);
+    renderGameEvidenceSegment(gameEvidenceBox);
   }
 
   /* سه کارت تحلیلی/انگیزشی تازه موج ۱۹ و موج اتصال بازی‌ها به پرونده (بند الف-۱ سند توصیه‌گر
@@ -564,6 +570,13 @@ export async function renderStudentProfile(container, ctx) {
         progressBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox, effortBox)));
         effortBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox, effortBox)));
       });
+  }
+
+  function renderGameEvidenceSegment(box) {
+    box.replaceChildren(skeletonState('list', 2));
+    import('../profile/game-evidence.js')
+      .then((m) => m.renderGameEvidenceCard(box, student))
+      .catch((err) => box.replaceChildren(errorState(err, () => renderGameEvidenceSegment(box))));
   }
 
   function segItems() {

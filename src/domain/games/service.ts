@@ -51,14 +51,14 @@ import {
   type StageHistoryRow,
   type StageProgress
 } from './stages';
-import { buildEvidenceDossier } from './evidence';
+import { buildEvidenceDossier, GAME_EVIDENCE_LANE_NOTE_FA, type EvidenceDossier, type GameEvidenceKindEntry, type GameEvidencePanel } from './evidence';
 import { summarizeAttempts } from './scoring';
 import { assessQuality, serializeQuality, type QualityInput, type QualityVerdict } from './quality';
 import { buildComparison, buildReviewItems, REVIEW_RULES_SUMMARY, type ChildGameReport, type ReportRawAttempt, type ReportSession } from './report';
 import { decideAdaptive, applyAdaptiveLevel, serializeDecision, type AdaptiveSessionInput, type AdaptiveDecision } from './adaptive';
 import { generateSequence, serializeSequence, parseSequenceRecord, nbackRotationOffsetOf, nbackOrderedItems, serializeNbackRotation, parseNbackRotation } from './stimulus';
 import { ENGINE_METRICS, ENGINE_ONLY_FORMULAS, mergeEngineMetrics } from './registry-extra';
-import { gameKindOf } from './registry';
+import { gameKindOf, GAME_KIND_IDS } from './registry';
 import {
   RESULTS_ENGINE_VERSION,
   RESULTS_DISCLAIMER_FA,
@@ -85,6 +85,7 @@ import type {
   SessionEvidenceFromClient,
   AttemptFeedback,
   GamesDeps,
+  GameFinishHost,
   GamesService,
   ItemView,
   LinkIssueOutcome,
@@ -1544,7 +1545,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  async function finish(token: string, sessionEvidence?: SessionEvidenceFromClient): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }> {
+  async function finish(token: string, sessionEvidence?: SessionEvidenceFromClient, host?: GameFinishHost): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }> {
     const res = await requireActiveToken(token);
     if (res.session && res.session.state === 'child_done') {
       return { state: await stateViewOf(res), metrics: parseJson<SessionMetricOutcome[]>(res.session.metrics_json, []) };
@@ -1598,26 +1599,43 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
 
     if (metrics.length > 0 && res.rx.pathway_id && deps.injectPathProbe) {
-      const actor = await staffActorOf(res.rx.created_by);
-      if (actor) {
-        for (const outcome of metrics) {
-          if (higherIsBetterById.get(outcome.metricId) !== true) {
-            logger.warn('games.probe.inject_skipped_lower_is_better', { metric: outcome.metricId, session_id: session.id });
-            continue;
+      const pathId = res.rx.pathway_id;
+      const injectPathProbe = deps.injectPathProbe;
+      const runInjections = async () => {
+        try {
+          const actor = await staffActorOf(res.rx.created_by);
+          if (!actor) return;
+          for (const outcome of metrics) {
+            if (higherIsBetterById.get(outcome.metricId) !== true) {
+              logger.warn('games.probe.inject_skipped_lower_is_better', { metric: outcome.metricId, session_id: session.id });
+              continue;
+            }
+            try {
+              await injectPathProbe(pathId, {
+                metric: outcome.metricId,
+                value: outcome.value,
+                unit: unitFa(outcome.unit),
+                takenAt: nowIso,
+                note: `بازی «${mission.title ?? mission.id}» — جلسه بازی ${session.id.slice(0, 8)}${validity === 'partial' ? ' (ناقص)' : ''} — خودکار`,
+                direction: 'higher_better',
+                source: `game:${session.id}`
+              }, actor);
+              outcome.injected = true;
+            } catch (err) {
+              logger.warn('games.probe.inject_failed', { error: err instanceof Error ? err.message : String(err) });
+            }
           }
-          try {
-            await deps.injectPathProbe(res.rx.pathway_id, {
-              metric: outcome.metricId,
-              value: outcome.value,
-              unit: unitFa(outcome.unit),
-              takenAt: nowIso,
-              note: `بازی «${mission.title ?? mission.id}» — جلسه بازی ${session.id.slice(0, 8)}${validity === 'partial' ? ' (ناقص)' : ''} — خودکار`
-            }, actor);
-            outcome.injected = true;
-          } catch (err) {
-            logger.warn('games.probe.inject_failed', { error: err instanceof Error ? err.message : String(err) });
-          }
+        } catch (err) {
+          logger.warn('games.probe.inject_failed', { error: err instanceof Error ? err.message : String(err) });
         }
+      };
+      if (host?.waitUntil) {
+        for (const outcome of metrics) {
+          if (higherIsBetterById.get(outcome.metricId) === true) outcome.injected = true;
+        }
+        host.waitUntil(runInjections());
+      } else {
+        await runInjections();
       }
     }
 
@@ -2503,6 +2521,50 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { child_id: clean, generated_at: isoOf(now()), ...draft };
   }
 
+  async function gameEvidenceOfChild(childId: string): Promise<GameEvidencePanel> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسه دانش‌آموز نامعتبر است');
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError('کودک');
+    const rows = await db.query<SessionRow & { summary_json: string }>(
+      `SELECT s.id, s.validity, s.started_at, s.ended_at, s.summary_json
+       FROM game_sessions s
+       JOIN game_missions m ON m.id = s.mission_id
+       JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE p.child_id = ? AND s.state IN ('child_done','closed') AND s.validity = 'valid' AND s.summary_json IS NOT NULL
+       ORDER BY s.created_at DESC, s.id DESC
+       LIMIT 400`,
+      [clean]
+    );
+    const latestOf = new Map<string, GameEvidenceKindEntry>();
+    for (const row of rows) {
+      const evidence = parseJson<{ evidence?: EvidenceDossier | null } | null>(row.summary_json, null)?.evidence ?? null;
+      if (!evidence || typeof evidence !== 'object') continue;
+      if (!(GAME_KIND_IDS as readonly string[]).includes(evidence.kind)) continue;
+      if (!evidence.flags || typeof evidence.flags !== 'object' || !Array.isArray(evidence.signals)) continue;
+      if (latestOf.has(evidence.kind)) continue;
+      latestOf.set(evidence.kind, {
+        kind: evidence.kind,
+        session_id: row.id,
+        started_at: row.started_at,
+        ended_at: row.ended_at,
+        validity: (row.validity as GameEvidenceKindEntry['validity']) ?? 'valid',
+        dossier: evidence
+      });
+    }
+    const kinds = GAME_KIND_IDS
+      .filter((k) => latestOf.has(k))
+      .map((k) => latestOf.get(k) as GameEvidenceKindEntry);
+    return {
+      child_id: clean,
+      generated_at: isoOf(now()),
+      lane: 'B',
+      diagnostic_allowed: false,
+      note_fa: GAME_EVIDENCE_LANE_NOTE_FA,
+      kinds
+    };
+  }
+
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۶ جلسه در یک خلاصه مجاز نیست');
@@ -2624,6 +2686,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
     createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
     arcadeResultsOfChild, arcadeResultsOfChildReport,
-    childProgressReport, childRecommendations, childSessionEngine
+    childProgressReport, childRecommendations, childSessionEngine, gameEvidenceOfChild
   };
 }

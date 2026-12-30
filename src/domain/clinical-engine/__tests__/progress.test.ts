@@ -266,7 +266,7 @@ describe('داوری سکون و خط هدف', () => {
   it('خط هدف: گام هفتگی = (ملاک − پایه)/۶؛ سری کوتاه null', () => {
     const s = seriesOf([40, 46]);
     const gl = goalLineOf(s, 70);
-    expect(gl).toEqual({ startAt: s[0].takenAt, startValue: 40, weeklyGain: 5, windowWeeks: GOAL_LINE_WINDOW_WEEKS, criterion: 70 });
+    expect(gl).toEqual({ startAt: s[0].takenAt, startValue: 40, weeklyGain: 5, windowWeeks: GOAL_LINE_WINDOW_WEEKS, criterion: 70, direction: 'higher_better' });
     expect(goalLineOf(seriesOf([40]), 70)).toBeNull();
   });
 });

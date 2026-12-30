@@ -2,7 +2,7 @@ import type { CaseEventField, CaseEventSubscale, CaseEventBand, CaseEventCategor
 import type { EvidenceAtom, TargetAgreement } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
 import type { ConvergenceItem } from './convergence';
-import type { ProbeVerdict, ProbeMasteryEvaluation, ProbePointLike, ProbeMonitor } from './progress';
+import type { ProbeVerdict, ProbeMasteryEvaluation, ProbePointLike, ProbeMonitor, ProbeDirection, ProbeLimitWarning, GoalLineSpec, ProbeLimitKey } from './progress';
 
 export const BATTERY_VERSION = 'battery-v1' as const;
 export type BatteryVersion = typeof BATTERY_VERSION;
@@ -291,6 +291,9 @@ export interface InterventionPathRecord {
   reassessAt: string | null;
   goal: string | null;
   goalBasis: PathBasisSnapshot | null;
+  targetMetric?: string | null;
+  targetDirection?: ProbeDirection;
+  targetValue?: number | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -363,6 +366,8 @@ export interface PathProbeRecord {
   takenAt: string;
   takenBy: string;
   note: string | null;
+  direction: ProbeDirection;
+  source: string | null;
   createdAt: string;
 }
 
@@ -378,6 +383,9 @@ export interface PathProbeSeries {
   mastery: ProbeMasteryEvaluation;
   monitor: ProbeMonitor;
   points: ProbePointLike[];
+  direction?: ProbeDirection;
+  limitWarning?: ProbeLimitWarning | null;
+  goalLine?: GoalLineSpec | null;
 }
 
 export interface PathwayReportPeriod {
@@ -466,6 +474,8 @@ export interface PathwayReportMonitoring {
   doseDone: number;
   doseAdherencePct: number | null;
   fidelityPct: number | null;
+  direction: ProbeDirection | null;
+  limitKey: ProbeLimitKey | null;
 }
 
 export interface ProbeDef {

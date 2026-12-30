@@ -135,7 +135,8 @@ export async function renderProgressReport(container, ctx) {
       id,
       pathwayId,
       from: ctx.query?.from ?? null,
-      to: ctx.query?.to ?? null
+      to: ctx.query?.to ?? null,
+      audience: ctx.query?.audience ?? null
     });
   }
 
@@ -530,7 +531,7 @@ function prMetaItem(label, value) {
     el('span', { class: 'pr-meta__value' }, value ?? '—'));
 }
 
-async function renderPathwayReportView(container, { student, id, pathwayId, from, to }) {
+async function renderPathwayReportView(container, { student, id, pathwayId, from, to, audience: audiencePreset }) {
   let report;
   try {
       const reportRes = await api.get(`/api/clinical-paths/${pathwayId}/report${qs({ from, to })}`);
@@ -561,6 +562,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     { key: 'family', label: 'والدپسند' },
     { key: 'school', label: 'مدرسه' }
   ];
+  if (AUD_CHIPS.some((a) => a.key === audiencePreset)) audience = audiencePreset;
   const variantHost = el('div', { class: 'pr-variants' });
   const chipHost = el('span', { class: 'pr-period', role: 'group', 'aria-label': 'نسخه گزارش' });
   const audienceChip = (a) => el('button', {

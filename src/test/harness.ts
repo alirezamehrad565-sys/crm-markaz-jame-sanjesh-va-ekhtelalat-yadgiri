@@ -66,11 +66,30 @@ function silentLogger(scope = 'test'): Logger {
 
 export { silentLogger };
 
+export interface TestBackground {
+  pending: Promise<unknown>[];
+  flush: () => Promise<void>;
+}
+
+function createBackgroundCollector(): TestBackground {
+  const pending: Promise<unknown>[] = [];
+  return {
+    pending,
+    flush: async () => {
+      while (pending.length > 0) {
+        const batch = pending.splice(0, pending.length);
+        await Promise.allSettled(batch);
+      }
+    }
+  };
+}
+
 export interface TestApp {
   sql: DatabaseSyncInstance;
   d1: MockD1;
   db: DbClient;
   app: ReturnType<typeof createApp>;
+  background: TestBackground;
   env: {
     DB: unknown;
     ENV: string;
@@ -120,7 +139,7 @@ export function createTestApp(
     DEV_IMPERSONATION: opts?.devImpersonation === false ? undefined : '1',
     API_RATE_LIMIT_PER_MIN: '0'
   };
-  return { sql: store, d1, db, app, env };
+  return { sql: store, d1, db, app, background: createBackgroundCollector(), env };
 }
 
 export function createTestGamesApp(
@@ -143,10 +162,10 @@ export function createTestGamesApp(
     CF_ACCESS_TEAM_DOMAIN: 'test.team.example.com',
     API_RATE_LIMIT_PER_MIN: '0'
   };
-  return { sql: store, d1, db, app, env };
+  return { sql: store, d1, db, app, background: createBackgroundCollector(), env };
 }
 
-const FAKE_CTX = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;export interface JsonOutcome<T = unknown> {
+export interface JsonOutcome<T = unknown> {
   status: number;
   ok: boolean;
   body: T;
@@ -171,11 +190,16 @@ export class Api {
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (this.token) headers['authorization'] = `Bearer ${this.token}`;
     if (this.cookie) headers['cookie'] = this.cookie;
+    const pending = this.testApp.background.pending;
+    const ctx = {
+      waitUntil: (p: Promise<unknown>) => { pending.push(p); },
+      passThroughOnException: () => undefined
+    } as unknown as ExecutionContext;
     const res = await this.testApp.app.request(
       url,
       { method, headers, body: body === undefined ? undefined : JSON.stringify(body) },
       this.testApp.env as never,
-      FAKE_CTX
+      ctx
     );
     const setCookie = res.headers.get('set-cookie');
     if (setCookie?.startsWith('cs_session=')) {

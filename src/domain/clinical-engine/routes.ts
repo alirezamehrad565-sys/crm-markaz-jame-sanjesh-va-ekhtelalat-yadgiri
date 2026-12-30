@@ -88,6 +88,12 @@ export const PathSessionFidelitySchema = z.object({
   parent: z.boolean()
 });
 
+export const PathTargetSetSchema = z.object({
+  metric: z.string().max(PATH_PROBE_METRIC_MAX).nullish(),
+  direction: z.enum(['higher_better', 'lower_better']).nullish(),
+  value: z.number().min(0).max(PATH_PROBE_VALUE_MAX).nullish()
+});
+
 export const CaseAuditCreateSchema = z.object({
   student_id: z.string().min(8),
   reviewer_a: z.string().min(2).max(80),
@@ -164,7 +170,8 @@ export const PathProbeAddSchema = z.object({
   unit: z.string().trim().min(1).max(PATH_PROBE_UNIT_MAX).nullish(),
   session_id: z.string().min(1).nullish(),
   taken_at: z.iso.datetime({ offset: true }).nullish(),
-  note: z.string().trim().max(PATH_PROBE_NOTE_MAX).nullish()
+  note: z.string().trim().max(PATH_PROBE_NOTE_MAX).nullish(),
+  direction: z.enum(['higher_better', 'lower_better']).nullish()
 });
 
 export const PathProbeUpdateSchema = z.object({
@@ -303,6 +310,17 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
+  app.patch('/api/clinical-paths/:id/target', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = PathTargetSetSchema.parse(await c.req.json<unknown>());
+    const data = await service.updatePathTarget(
+      c.req.param('id'),
+      { metric: body.metric ?? null, direction: body.direction ?? null, value: body.value ?? null },
+      actor
+    );
+    return c.json({ data }, 200);
+  });
+
   app.get('/api/validation-kpis', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getValidationKpis(actor);
@@ -361,7 +379,7 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     const body = PathProbeAddSchema.parse(await c.req.json<unknown>());
     const data = await service.addPathProbe(
       c.req.param('id'),
-      { metric: body.metric, value: body.value, unit: body.unit ?? null, sessionId: body.session_id ?? null, takenAt: body.taken_at ?? null, note: body.note ?? null },
+      { metric: body.metric, value: body.value, unit: body.unit ?? null, sessionId: body.session_id ?? null, takenAt: body.taken_at ?? null, note: body.note ?? null, direction: body.direction ?? null },
       actor
     );
     return c.json({ data }, 201);

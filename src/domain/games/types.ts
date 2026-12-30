@@ -325,9 +325,13 @@ export interface SessionMetricOutcome {
 export interface PathProbeInjector {
   (
     pathId: string,
-    input: { metric: string; value: number; unit?: string | null; sessionId?: string | null; takenAt?: string | null; note?: string | null },
+    input: { metric: string; value: number; unit?: string | null; sessionId?: string | null; takenAt?: string | null; note?: string | null; direction?: 'higher_better' | 'lower_better' | null; source?: string | null },
     actor: AuthContext
   ): Promise<unknown>;
+}
+
+export interface GameFinishHost {
+  waitUntil?: ((task: Promise<unknown>) => void) | null;
 }
 
 export interface SessionLinkItemInput {
@@ -558,7 +562,7 @@ export interface GamesService {
   start(token: string, sessionGroupId?: string): Promise<PublicStateView>;
   nextItem(token: string): Promise<{ item: ItemView | null; progress: { done: number; total: number } }>;
   submitAttempt(token: string, draft: AttemptDraftInput): Promise<AttemptFeedback>;
-  finish(token: string, sessionEvidence?: SessionEvidenceFromClient): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }>;
+  finish(token: string, sessionEvidence?: SessionEvidenceFromClient, host?: GameFinishHost): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }>;
   parentGate(token: string, solve: boolean): Promise<PublicStateView>;
   confirm(token: string): Promise<PublicStateView>;
 
@@ -573,6 +577,7 @@ export interface GamesService {
   childProgressReport(childId: string, weeks?: number): Promise<import('./progress').ChildProgressReportPayload>;
   childRecommendations(childId: string): Promise<import('./recommender').ChildRecommendationPayload>;
   childSessionEngine(childId: string, lastQueueRefs: string[]): Promise<import('./session-engine').SessionEngineDraft & { child_id: string; generated_at: string }>;
+  gameEvidenceOfChild(childId: string): Promise<import('./evidence').GameEvidencePanel>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

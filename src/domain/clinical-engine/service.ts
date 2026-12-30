@@ -29,7 +29,8 @@ import type {
 import { buildPathwayReport } from './report';
 import { mintFamilySheetToken } from './family-sheet';
 import type { FamilySheetModel, FamilySheetPath } from './family-sheet';
-import { evaluateProbeSeries, masteryOf } from './progress';
+import { evaluateProbeSeries, goalLineOf, GOAL_LINE_WINDOW_WEEKS, masteryOf, normalizeProbeDirection } from './progress';
+import type { ProbeDirection } from './progress';
 import type { ChecklistPlan } from './recommender';
 import { INTERVENTION_PATH_STATUS_LABELS, PATHWAY_ITEM_TYPES, PATHWAY_SESSION_STATUSES } from './types';
 import { BATTERY_VERSION } from './types';
@@ -296,6 +297,7 @@ export const PATH_PROBE_UNIT_MAX = 20;
 export const PATH_PROBE_NOTE_MAX = 300;
 export const PATH_PROBE_VALUE_MAX = 10000;
 export const PATH_PROBES_PER_PATH_MAX = 600;
+export const PATH_PROBE_SOURCE_MAX = 120;
 
 export interface PathProbeAddInput {
   metric: string;
@@ -304,6 +306,8 @@ export interface PathProbeAddInput {
   sessionId?: string | null;
   takenAt?: string | null;
   note?: string | null;
+  direction?: string | null;
+  source?: string | null;
 }
 
 export interface PathProbeUpdateInput {
@@ -371,6 +375,9 @@ interface PathRow {
   reassess_at: string | null;
   goal: string | null;
   goal_basis: string | null;
+  target_metric: string | null;
+  target_direction: string | null;
+  target_value: number | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -387,6 +394,8 @@ interface PathProbeRow {
   taken_at: string;
   taken_by: string;
   note: string | null;
+  direction: string | null;
+  source: string | null;
   created_at: string;
 }
 
@@ -1074,6 +1083,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       reassessAt: r.reassess_at,
       goal: r.goal ?? null,
       goalBasis: parseJson<PathBasisSnapshot | null>(r.goal_basis, null),
+      targetMetric: r.target_metric ?? null,
+      targetDirection: normalizeProbeDirection(r.target_direction),
+      targetValue: r.target_value ?? null,
       createdBy: r.created_by,
       createdAt: r.created_at,
       updatedAt: r.updated_at
@@ -1657,7 +1669,39 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       takenAt: r.taken_at,
       takenBy: r.taken_by,
       note: r.note,
+      direction: normalizeProbeDirection(r.direction),
+      source: r.source ?? null,
       createdAt: r.created_at
+    };
+  }
+
+  function ceilingBoundOf(unit: string | null): number | null {
+    return unit && unit.includes('درصد') ? 100 : null;
+  }
+
+  function probeSeriesOf(list: PathProbeRow[], row: PathRow, threshold?: number | null): PathProbeSeries {
+    const metric = list[0].metric;
+    const direction = normalizeProbeDirection(list[0]?.direction);
+    const points = list.map((r) => ({ value: r.value, takenAt: r.taken_at }));
+    const ev = evaluateProbeSeries(points, threshold ?? undefined, { direction, ceiling: ceilingBoundOf(list[0]?.unit ?? null) });
+    const goalLine = row.target_metric && row.target_value != null && row.target_metric === metric
+      ? goalLineOf(points, row.target_value, GOAL_LINE_WINDOW_WEEKS, row.target_direction)
+      : null;
+    return {
+      metric,
+      unit: list[0].unit,
+      count: ev.count,
+      firstAt: list[0].taken_at,
+      lastAt: list[list.length - 1].taken_at,
+      latestValue: ev.latestValue,
+      slope: ev.slope,
+      verdict: ev.verdict,
+      mastery: ev.mastery,
+      monitor: ev.monitor,
+      points,
+      direction,
+      limitWarning: ev.limitWarning,
+      goalLine
     };
   }
 
@@ -1681,6 +1725,20 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       if (Number.isNaN(t.getTime())) throw new ValidationError('تاریخ پراپ معتبر نیست');
       takenAt = t.toISOString();
     }
+    const metric = input.metric.trim();
+    const direction: ProbeDirection = normalizeProbeDirection(input.direction);
+    const source = input.source?.trim().slice(0, PATH_PROBE_SOURCE_MAX) || null;
+    if (source) {
+      const dup = await db.queryOne<{ id: string }>(
+        `SELECT id FROM pathway_probes WHERE pathway_id = ? AND metric = ? AND source = ?`,
+        [pathId, metric, source]
+      );
+      if (dup) {
+        log.info('path probe dedup skipped', { pathId, metric, source });
+        const existing = await db.queryOne<PathProbeRow>(`SELECT * FROM pathway_probes WHERE id = ?`, [dup.id]);
+        return probeRowToRecord(existing as PathProbeRow);
+      }
+    }
     const count = await db.queryOne<{ n: number }>(
       `SELECT COUNT(*) AS n FROM pathway_probes WHERE pathway_id = ?`,
       [pathId]
@@ -1689,13 +1747,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       throw new ConflictError(`حداکثر ${PATH_PROBES_PER_PATH_MAX} پراپ برای یک مسیر مجاز است`);
     }
     const id = crypto.randomUUID();
-    const metric = input.metric.trim();
     const unit = parseText(input.unit, PATH_PROBE_UNIT_MAX);
     const note = parseText(input.note, PATH_PROBE_NOTE_MAX);
     await db.execute(
-      `INSERT INTO pathway_probes (id, pathway_id, session_id, target_key, metric, value, unit, taken_at, taken_by, note, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, pathId, input.sessionId ?? null, row.target_key, metric, input.value, unit, takenAt, actor.staffId, note, iso(), iso()]
+      `INSERT INTO pathway_probes (id, pathway_id, session_id, target_key, metric, value, unit, taken_at, taken_by, note, direction, source, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, pathId, input.sessionId ?? null, row.target_key, metric, input.value, unit, takenAt, actor.staffId, note, direction, source, iso(), iso()]
     );
     await audit.log({
       actorId: actor.staffId,
@@ -1734,25 +1791,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       else groups.set(r.metric, [r]);
     }
     const threshold = opts?.threshold ?? undefined;
-    const metrics: PathProbeSeries[] = [...groups.entries()].map(([metric, list]) => {
-      const ev = evaluateProbeSeries(
-        list.map((r) => ({ value: r.value, takenAt: r.taken_at })),
-        threshold
-      );
-      return {
-        metric,
-        unit: list[0].unit,
-        count: ev.count,
-        firstAt: list[0].taken_at,
-        lastAt: list[list.length - 1].taken_at,
-        latestValue: ev.latestValue,
-        slope: ev.slope,
-        verdict: ev.verdict,
-        mastery: ev.mastery,
-        monitor: ev.monitor,
-        points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
-      };
-    });
+    const metrics: PathProbeSeries[] = [...groups.entries()].map(([, list]) => probeSeriesOf(list, row, threshold));
     return { metrics, total: rows.length };
   }
 
@@ -1846,22 +1885,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       if (list) list.push(r);
       else probeGroups.set(r.metric, [r]);
     }
-    const metrics: PathProbeSeries[] = [...probeGroups.entries()].map(([metric, list]) => {
-      const ev = evaluateProbeSeries(list.map((r) => ({ value: r.value, takenAt: r.taken_at })));
-      return {
-        metric,
-        unit: list[0].unit,
-        count: ev.count,
-        firstAt: list[0].taken_at,
-        lastAt: list[list.length - 1].taken_at,
-        latestValue: ev.latestValue,
-        slope: ev.slope,
-        verdict: ev.verdict,
-        mastery: ev.mastery,
-        monitor: ev.monitor,
-        points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
-      };
-    });
+    const metrics: PathProbeSeries[] = [...probeGroups.entries()].map(([, list]) => probeSeriesOf(list, row));
     return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics, await metricTitlesOf(metrics.map((m) => m.metric)));
   }
 
@@ -1921,6 +1945,41 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       changes: { goal: { from: row.goal ?? null, to: text } }
     });
     log.info('path goal updated', { pathId, hasGoal: Boolean(text) });
+    return pathRowToRecord(await loadPathRow(pathId), await loadPathSessions(pathId));
+  }
+
+  async function updatePathTarget(
+    pathId: string,
+    input: { metric?: string | null; direction?: string | null; value?: number | null },
+    actor: AuthContext
+  ): Promise<InterventionPathRecord> {
+    const row = await loadPathRow(pathId);
+    const student = await loadStudent(row.student_id);
+    assertCanDecide(student, actor);
+    const metric = input.metric?.trim() ? input.metric.trim().slice(0, PATH_PROBE_METRIC_MAX) : null;
+    const value = metric && input.value != null && Number.isFinite(input.value) && input.value >= 0 && input.value <= PATH_PROBE_VALUE_MAX
+      ? input.value
+      : null;
+    if (metric && value == null) {
+      throw new ValidationError('برای سنجهٔ هدف، مقدار هدف معتبر (۰ تا ۱۰۰۰۰) لازم است');
+    }
+    const direction = normalizeProbeDirection(input.direction);
+    await db.execute(
+      `UPDATE intervention_paths SET target_metric = ?, target_direction = ?, target_value = ?, updated_at = ? WHERE id = ?`,
+      [metric, direction, value, iso(), pathId]
+    );
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'clinical_path.target',
+      resourceType: 'intervention_path',
+      resourceId: pathId,
+      changes: {
+        target_metric: { from: row.target_metric ?? null, to: metric },
+        target_value: { from: row.target_value ?? null, to: value },
+        target_direction: { from: row.target_direction ?? null, to: direction }
+      }
+    });
+    log.info('path target updated', { pathId, metric, direction, value });
     return pathRowToRecord(await loadPathRow(pathId), await loadPathSessions(pathId));
   }
 
@@ -2292,7 +2351,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;
