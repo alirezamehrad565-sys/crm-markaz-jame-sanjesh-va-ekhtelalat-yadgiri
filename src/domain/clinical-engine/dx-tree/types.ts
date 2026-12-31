@@ -122,6 +122,37 @@ export interface DxNodeRecord {
   noteFa: string;
 }
 
+export interface DxEngineCriteriaCheck {
+  kind: 'engine_criteria';
+  targetKey: string;
+  criterionIdsA: readonly string[];
+  minA: number;
+  criterionIdsB: readonly string[];
+  minB: number | null;
+}
+
+export interface DxItemGroup {
+  id: string;
+  itemRefs: readonly string[];
+  passScore: number;
+  minEndorsed: number;
+}
+
+export interface DxItemGroupsCheck {
+  kind: 'item_groups';
+  toolKeys: readonly string[];
+  groups: readonly DxItemGroup[];
+  minGroupsMet: number;
+}
+
+export interface DxScoreCheck {
+  kind: 'score_at_least';
+  toolKeys: readonly string[];
+  minScore: number;
+}
+
+export type DxScreenCheckSpec = DxEngineCriteriaCheck | DxItemGroupsCheck | DxScoreCheck;
+
 export interface DxScreenNode {
   id: string;
   tier: 2;
@@ -134,6 +165,7 @@ export interface DxScreenNode {
   sourceToolKeys: readonly string[];
   subscaleId: string | null;
   cutoff: number | null;
+  checkSpec: DxScreenCheckSpec | null;
   alwaysRefer: boolean;
   noteFa: string;
 }
@@ -188,6 +220,16 @@ export interface DxTreeOutput {
   referrals: DxReferralView[];
   coverageFa: string[];
   noteFa: string[];
+}
+
+export interface DxEngineCriterionEntry {
+  value: DxCriterionValue;
+  sourcesFa: string[];
+}
+
+export interface DxScreenCheckResult {
+  crossed: boolean;
+  basisFa: string | null;
 }
 
 export interface DxTreeOptions {

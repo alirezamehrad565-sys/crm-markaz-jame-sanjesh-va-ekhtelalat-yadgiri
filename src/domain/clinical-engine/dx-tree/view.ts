@@ -10,6 +10,7 @@ import type {
   DxReferralView,
   DxScreenNode,
   DxScreenView,
+  DxEngineCriterionEntry,
   DxTreeOptions,
   DxTreeOutput,
   DxWarning
@@ -19,6 +20,7 @@ import { DX_CRITERION_VALUE_FA, DX_FSIQ70_NOTE_FA, DX_KNOWLEDGE_NOTE_FA, DX_STAT
 import { activateComplaints, dxAnamnesisFactsOf } from './complaints';
 import { evaluateWarnings } from './warnings';
 import { symptomTally } from './criterion-tally';
+import { evaluateScreenCheck } from './screen-crossing';
 import { toDxCriterionValue } from './criterion-values';
 import { statusOfCriteria } from './states';
 import { DX_L1_NODES } from './criteria-records';
@@ -30,13 +32,8 @@ const faNum = (s: string | number): string => String(s).replace(/[0-9]/g, (d) =>
 
 const HALT_NOTE_FA = 'مسیر استنتاج به‌سبب کد هشدار متوقف شده است — پس از رسیدگی به هشدار، نما را دوباره اجرا کنید.';
 
-interface EngineCriterionEntry {
-  value: DxCriterionValue;
-  sourcesFa: string[];
-}
-
-function engineCriterionMapOf(inf: InferenceOutput): Map<string, EngineCriterionEntry> {
-  const map = new Map<string, EngineCriterionEntry>();
+function engineCriterionMapOf(inf: InferenceOutput): Map<string, DxEngineCriterionEntry> {
+  const map = new Map<string, DxEngineCriterionEntry>();
   for (const c of inf.criteria) {
     map.set(`${c.targetKey}:${c.criterionId}`, {
       value: toDxCriterionValue(c.status),
@@ -68,11 +65,11 @@ interface CriterionEval {
 function criteriaStatusValueOf(
   node: { targetKey: string },
   rec: DxCriterionRecord,
-  engineMap: Map<string, EngineCriterionEntry>
+  engineMap: Map<string, DxEngineCriterionEntry>
 ): CriterionEval {
   const entries = rec.engineCriterionIds
     .map((id) => ({ id, entry: engineMap.get(`${node.targetKey}:${id}`) ?? null }))
-    .filter((x) => x.entry !== null) as { id: string; entry: EngineCriterionEntry }[];
+    .filter((x) => x.entry !== null) as { id: string; entry: DxEngineCriterionEntry }[];
   if (entries.length === 0) {
     return {
       value: 'not_assessed',
@@ -193,7 +190,7 @@ function exclusionValueOf(
 function criterionEvalOf(
   node: { targetKey: string },
   rec: DxCriterionRecord,
-  engineMap: Map<string, EngineCriterionEntry>,
+  engineMap: Map<string, DxEngineCriterionEntry>,
   events: EvidenceEvent[],
   exclusionActive: boolean,
   exclusionComplete: boolean
@@ -215,7 +212,7 @@ function rankedOf(inf: InferenceOutput, targetKey: string): RankedHypothesis | u
 function hypothesisViewOf(
   node: (typeof DX_L1_NODES)[number],
   inf: InferenceOutput,
-  engineMap: Map<string, EngineCriterionEntry>,
+  engineMap: Map<string, DxEngineCriterionEntry>,
   events: EvidenceEvent[],
   exclusionActive: boolean
 ): DxHypothesisView {
@@ -282,7 +279,9 @@ function screenViewOf(
   complaintBasis: Map<string, string>,
   latest: Map<string, EvidenceEvent>,
   fsiq: number | null,
-  adapt: 'low' | 'border' | 'normal' | 'unknown'
+  adapt: 'low' | 'border' | 'normal' | 'unknown',
+  engineMap: ReadonlyMap<string, DxEngineCriterionEntry>,
+  events: EvidenceEvent[]
 ): { view: DxScreenView | null; referral: DxReferralView | null } {
   const complaintActivated = node.complaints.some((code) => complaintCodes.includes(code));
   let crossed = false;
@@ -297,6 +296,13 @@ function screenViewOf(
     if (node.subscaleId !== null && node.cutoff !== null && score !== null && score >= node.cutoff) {
       crossed = true;
       crossedBasisFa = `زیرمقیاس ${node.subscaleId} برابر ${faNum(score)} با برش ${faNum(node.cutoff)} است`;
+    }
+    if (!crossed && node.checkSpec !== null) {
+      const check = evaluateScreenCheck(node.checkSpec, engineMap, events, latest);
+      if (check.crossed) {
+        crossed = true;
+        crossedBasisFa = check.basisFa;
+      }
     }
   }
   if (!complaintActivated && !crossed) return { view: null, referral: null };
@@ -483,7 +489,7 @@ function inferredOutputOf(events: EvidenceEvent[], ctx: TreeContext, options: Dx
   }
   const screens: DxScreenView[] = [];
   for (const node of DX_SCREEN_NODES) {
-    const result = screenViewOf(node, ctx.complaintCodes, ctx.complaintBasis, ctx.facts.latest, ctx.fsiq, ctx.adapt);
+    const result = screenViewOf(node, ctx.complaintCodes, ctx.complaintBasis, ctx.facts.latest, ctx.fsiq, ctx.adapt, engineMap, events);
     if (result.view === null) continue;
     screens.push(result.view);
     if (result.referral !== null) ctx.referrals.push(result.referral);

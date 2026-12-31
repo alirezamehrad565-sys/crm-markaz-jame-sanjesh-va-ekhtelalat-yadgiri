@@ -116,8 +116,11 @@ describe('dx-tree view — آزمون‌های پذیرش درخت مادر', ()
     const cA = adhd?.criteria.find((c) => c.id === 'dx-a3-adhd.cA');
     expect(cA?.value).toBe('present');
     expect(adhd?.status).not.toBe('criteria_met_pending_review');
-    const gaps = adhd?.criteria.filter((c) => ['dx-a3-adhd.cB', 'dx-a3-adhd.cC', 'dx-a3-adhd.cD', 'dx-a3-adhd.cE'].includes(c.id)) ?? [];
+    const gaps = adhd?.criteria.filter((c) => ['dx-a3-adhd.cB', 'dx-a3-adhd.cC', 'dx-a3-adhd.cE'].includes(c.id)) ?? [];
     for (const c of gaps) expect(c.value).toBe('not_assessed');
+    const cD = adhd?.criteria.find((c) => c.id === 'dx-a3-adhd.cD');
+    expect(cD?.value).toBe('present');
+    expect(cD?.basisFa).toContain('adhd.c');
   });
 
   it('آزمون ۵ — ضعف خواندن بدون بررسی آموزش و زبان و حسی به SLD قطعی نمی‌رسد و wrn-04 معلق می‌کند', () => {

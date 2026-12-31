@@ -167,5 +167,6 @@
   "0168_tools_wave2_seeds.sql": "30e1e14cffd5f3d72d52a8f8f05caa76990b01d8f61ad5da390477837b791d93",
   "0169_evidence_core.sql": "0b87b235be5986a7d5b79ebee4d838ec1a13038ca645dba1ec4abc853b9806e3",
   "0170_odd_criteria_v2.sql": "cedc01f1d173278a1116c1dfbffd7fda57fc77825190d08daa31cab8bd22bdfb",
-  "0171_probe_direction_target.sql": "34f09a9a07193b797ea40561f7734db62110107abf109cfbf930456cc6e951b6"
+  "0171_probe_direction_target.sql": "34f09a9a07193b797ea40561f7734db62110107abf109cfbf930456cc6e951b6",
+  "0172_dx_structured_checklist.sql": "e50b36f7a75f582ccd77ca8f8552695d791742ae512b8c26618cce09f090411d"
 }
