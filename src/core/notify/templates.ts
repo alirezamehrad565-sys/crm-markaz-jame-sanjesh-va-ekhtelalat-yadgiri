@@ -50,6 +50,8 @@ const STATIC_TEMPLATES = {
 
   bot_followups_denied: 'این بخش برای همکاران مرکز است.\n\nاگر همکار مرکز هستید، کد ملی یا شماره خود را بفرستید تا گفتگوی شما متصل شود.',
 
+  bot_vstats_denied: 'آمار آموزش مجازی فقط برای همکاران مرکز است.\n\nاگر همکار مرکز هستید، کد ملی یا شماره خود را بفرستید تا گفتگوی شما متصل شود.',
+
   bot_attendance_denied: 'این دستور برای والدین است.\n\nکد ملی فرزند یا شماره همراه ثبت‌شده را بفرستید تا گفتگو متصل شود.',
 
   bot_help_guest: roleHelp(
@@ -204,8 +206,11 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         line([vars.studentName, 'عزیز،']),
         `نوبت شما در ${clinic} برای تاریخ ${vars.dateYmd ?? '—'} ساعت ${vars.timeLabel ?? '—'} ثبت شده است.`,
         vars.staffName ? `متخصص: ${vars.staffName}` : undefined,
-        '',
-        'اگر نمی‌توانید در جلسه حاضر شوید، لطفاً از طریق دفتر مرکز خبر بدهید.'
+        /* طرح C — جلسهٔ مجازی: «حضور در مرکز» معنا ندارد؛ پانوشت اتصال برخط جایگزین می‌شود */
+        vars.deliveryMode === 'virtual'
+          ? 'این جلسه به‌صورت «مجازی» برگزار می‌شود — لینک اتصال پیش از موعد از همین گفتگو برای شما ارسال می‌شود.'
+          : undefined,
+        vars.deliveryMode === 'virtual' ? undefined : 'اگر نمی‌توانید در جلسه حاضر شوید، لطفاً از طریق دفتر مرکز خبر بدهید.'
       ].filter((l): l is string => l !== undefined).join('\n');
 
     case 'appointment_created':
@@ -764,6 +769,18 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         `تاریخ: ${vars.dateLabel || ''}`,
         '',
         'تعطیلی حضوری برداشته شد؛ جلسات این روز طبق برنامهٔ قبلی در مرکز برگزار می‌شود.',
+        `— ${clinic}`
+      ].filter((l): l is string => l !== undefined && l !== '').join('\n');
+
+    /* طرح C — آمار پایانی آموزش مجازی همکار (فرمان بات «آمار مجازی من») */
+    case 'virtual_stats_report':
+      return [
+        `آمار آموزش مجازی شما — ${vars.rangeLabel ?? '—'}`,
+        '',
+        `جلسات مجازی: ${vars.sessions ?? '۰'}${vars.students ? ` · دانش‌آموز: ${vars.students}` : ''}${vars.minutes ? ` · مجموع دقیقه: ${vars.minutes}` : ''}`,
+        `درسنامه/تکلیف ارسال‌شده با بله: ${vars.homeworkSent ?? '۰'}`,
+        '',
+        vars.extra?.trim() || '',
         `— ${clinic}`
       ].filter((l): l is string => l !== undefined && l !== '').join('\n');
 

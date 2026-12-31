@@ -178,6 +178,13 @@ export interface TemplateVars {
   dateLabel?: string;
   digestBody?: string;
   reportNo?: string;
+  /* طرح C — حالت برگزاری در یادآوری نوبت و اعداد آمار مجازی همکار */
+  deliveryMode?: string;
+  sessions?: string;
+  minutes?: string;
+  students?: string;
+  homeworkSent?: string;
+  rangeLabel?: string;
 }
 
 export interface NotificationRecord {

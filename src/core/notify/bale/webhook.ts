@@ -60,6 +60,7 @@ export type BotCommand =
   | { kind: 'followups_me'; chatId: string }
   | { kind: 'followup_done'; chatId: string; followupId: string }
   | { kind: 'attendance_summary'; chatId: string }
+  | { kind: 'virtual_stats'; chatId: string }
   | { kind: 'family_feed_now'; chatId: string }
   | { kind: 'unlink_ask'; chatId: string }
   | { kind: 'unlink_do'; chatId: string }
@@ -154,6 +155,8 @@ const HELP_LABELS = new Set(['راهنما', 'کمک']);
 const ABOUT_LABELS = new Set(['درباره مرکز', 'درباره مرکز', 'درباره ما', 'دربارهی مرکز', 'درباره ی مرکز', 'معرفی مرکز', 'معرفی مرکز', 'معرفی ما']);
 const FOLLOWUPS_LABELS = new Set(['پیگیریهای من', 'پیگیری های من']);
 const ATTENDANCE_LABELS = new Set(['حضور فرزند', 'حضور']);
+/* طرح C — آمار پایانی آموزش مجازی همکار: فرمان «آمار مجازی من» و /vstats */
+const VSTATS_LABELS = new Set(['آمار مجازی من', 'آمار آموزش مجازی', 'آمار مجازی']);
 /* فید خانواده (گام ۲) — فرمان «آخرین اخبار فرزند» برای ولیّ (خلاصهٔ ۷ روز اخیر) */
 const FAMILY_FEED_LABELS = new Set(['آخرین اخبار فرزند', 'آخرین اخبار فرزند', 'اخبار فرزند', 'چه گذشت', 'فید فرزند']);
 const UNLINK_LABELS = new Set(['قطع اتصال', 'خروج از نقش', 'قطع ارتباط', 'جدا کردن گفتگو']);
@@ -385,6 +388,7 @@ export function parseBotUpdate(update: unknown): BotCommand | null {
   if (ABOUT_LABELS.has(menuText)) return { kind: 'about', chatId: chatIdStr };
   if (FOLLOWUPS_LABELS.has(menuText)) return { kind: 'followups_me', chatId: chatIdStr };
   if (ATTENDANCE_LABELS.has(menuText)) return { kind: 'attendance_summary', chatId: chatIdStr };
+  if (VSTATS_LABELS.has(menuText)) return { kind: 'virtual_stats', chatId: chatIdStr };
   if (FAMILY_FEED_LABELS.has(menuText)) return { kind: 'family_feed_now', chatId: chatIdStr };
   if (UNLINK_LABELS.has(menuText)) return { kind: 'unlink_ask', chatId: chatIdStr };
   if (EXB_LABELS.has(menuText)) return { kind: 'exb_root', chatId: chatIdStr };
@@ -434,6 +438,8 @@ export function parseBotUpdate(update: unknown): BotCommand | null {
       return { kind: 'followups_me', chatId: chatIdStr };
     case '/attendance':
       return { kind: 'attendance_summary', chatId: chatIdStr };
+    case '/vstats':
+      return { kind: 'virtual_stats', chatId: chatIdStr };
     case '/feed':
       return { kind: 'family_feed_now', chatId: chatIdStr };
     case '/unlink':

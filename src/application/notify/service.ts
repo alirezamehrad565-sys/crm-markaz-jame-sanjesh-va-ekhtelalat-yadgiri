@@ -127,6 +127,8 @@ export interface NotifyAppService {
   handleFollowupsCommand(chatId: string): Promise<BotReply>;
   handleFollowupDone(chatId: string, followupId: string): Promise<BotReply>;
   handleAttendanceSummary(chatId: string): Promise<BotReply>;
+  /** طرح C — آمار پایانی آموزش مجازی همکار */
+  handleVirtualStatsCommand(chatId: string): Promise<BotReply>;
   /** فید خانواده (گام ۲) — «آخرین اخبار فرزند»؛ خروجی از سرویس فید تزریق‌شده */
   handleFamilyFeedNow(chatId: string): Promise<BotReply>;
   /** فید خانواده (گام ۲) — تزریق سرویس فید پس از ساخت (شکست چرخهٔ notify↔familyFeed) */
