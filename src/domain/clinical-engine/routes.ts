@@ -211,6 +211,12 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
+  app.get('/api/students/:id/dx-tree', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.getDxTree(c.req.param('id'), actor);
+    return c.json({ data }, 200);
+  });
+
   app.get('/api/students/:id/analysis-runs', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.listAnalysisRuns(c.req.param('id'), actor);

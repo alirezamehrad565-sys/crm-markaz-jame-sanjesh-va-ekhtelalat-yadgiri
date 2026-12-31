@@ -46,6 +46,8 @@ import type {
   SessionFidelity
 } from './types';
 import { runInference, anamnesisSignalsOf } from './infer';
+import { treeViewOf } from './dx-tree/index';
+import type { DxTreeOutput } from './dx-tree/index';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
 import { linksOf } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
@@ -912,6 +914,15 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const plan = recommendChecklistPlan(checklistPlanContextOf(events));
     log.debug('checklist plan computed', { studentId, planType: plan.planType, items: plan.items.length });
     return plan;
+  }
+
+  async function getDxTree(studentId: string, actor: AuthContext): Promise<DxTreeOutput> {
+    const student = await loadStudent(studentId);
+    assertCanView(student, actor);
+    const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
+    const view = treeViewOf(events, { now, studentAgeMonths });
+    log.debug('dx-tree view computed', { studentId, hypotheses: view.hypotheses.length, screens: view.screens.length, warnings: view.warnings.length });
+    return view;
   }
 
   async function getCaseFormulation(studentId: string, actor: AuthContext): Promise<FormulationResult> {
@@ -2365,7 +2376,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, getDxTree, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;

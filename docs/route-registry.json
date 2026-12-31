@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)",
   "summary": {
-    "totalEndpoints": 459,
+    "totalEndpoints": 460,
     "byMethod": {
-      "get": 194,
+      "get": 195,
       "post": 178,
       "put": 16,
       "patch": 36,
       "delete": 35
     },
     "byLayer": {
-      "domain": 348,
+      "domain": 349,
       "application": 96,
       "other": 15
     }
@@ -703,7 +703,7 @@
       "layer": "domain",
       "zone": "protected",
       "counts": {
-        "get": 16,
+        "get": 17,
         "post": 10,
         "put": 0,
         "patch": 5,
@@ -726,6 +726,7 @@
         "GET /api/students/:id/clinical-insights",
         "GET /api/students/:id/clinical-narrative",
         "GET /api/students/:id/clinical-paths",
+        "GET /api/students/:id/dx-tree",
         "GET /api/validation-kpis",
         "GET /public/family/progress-sheet/:token",
         "PATCH /api/clinical-paths/:id/goal",
