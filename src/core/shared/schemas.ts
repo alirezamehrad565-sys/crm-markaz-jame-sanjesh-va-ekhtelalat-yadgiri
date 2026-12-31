@@ -208,6 +208,16 @@ export const CopyWeekSchema = z.object({
   dry_run: z.boolean().optional().default(false)
 });
 
+/* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های یک روز تهران به مجازی/حضوری
+   + اطلاع‌رسانی خودکار خانواده‌ها با ربات؛ dry_run برای پیش‌نمایش زندهٔ شمارش‌ها */
+export const DayDeliverySchema = z.object({
+  date_ymd: TehranYmdSchema,
+  mode: z.enum(DELIVERY_MODE_KEYS),
+  dry_run: z.boolean().optional().default(false),
+  notify: z.boolean().optional().default(true),
+  staff_id: UuidSchema.optional()
+});
+
 export const MarkAttendanceSchema = z.object({
   status: z.enum([ATTENDANCE_STATUS.PENDING, ATTENDANCE_STATUS.PRESENT, ATTENDANCE_STATUS.LATE, ATTENDANCE_STATUS.ABSENT, ATTENDANCE_STATUS.CANCELLED]),
   note: z.string().max(1000).optional()

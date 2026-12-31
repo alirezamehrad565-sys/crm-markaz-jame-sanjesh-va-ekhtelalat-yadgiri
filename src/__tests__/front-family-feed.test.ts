@@ -25,7 +25,7 @@ const registry = JSON.parse(read('docs/route-registry.json')) as { summary: { to
 
 describe('گام ۲ — قرارداد فید خانواده: صفر جدول، صفر مهاجرت، صفر اندپوینت', () => {
   test('رجیستری مسیرها روی ۴۵۲ می‌ماند — کارت کارمند از تایم‌لاین موجود تغذیه می‌شود', () => {
-    expect(registry.summary.totalEndpoints).toBe(452);
+    expect(registry.summary.totalEndpoints).toBe(454);
     expect(profile).toContain("kinds: 'notification,exercise,report_export'");
     expect(profile).toContain("api.get(`/api/students/${student.id}/timeline${qs(");
   });

@@ -2,10 +2,12 @@ import {
   AppointmentStudentRefSchema,
   CancelAppointmentSchema,
   CopyWeekSchema,
+  DayDeliverySchema,
   MoveAppointmentSchema,
   NewAppointmentSchema,
   ReportQuerySchema,
   ResizeAppointmentSchema,
+  TehranYmdSchema,
   UpdateAppointmentSchema,
   UuidSchema
 } from '@core/shared';
@@ -80,6 +82,32 @@ export function registerRoutes(app: AppHono, service: AppointmentService): void 
       to: c.req.query('to')
     });
     return c.json({ data: items }, 200);
+  });
+
+  /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های یک روز به مجازی/حضوری.
+     مدیر/منشی کل مرکز (staff_id اختیاری)؛ درمانگر فقط نوبت‌های خودش (staff_id همکار = ۴۰۳) */
+  app.post('/api/appointments/day-delivery', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = DayDeliverySchema.parse(await c.req.json<unknown>());
+    const result = await service.convertDay(
+      {
+        dateYmd: body.date_ymd,
+        mode: body.mode,
+        dryRun: body.dry_run,
+        notify: body.notify,
+        staffId: body.staff_id
+      },
+      actor
+    );
+    return c.json({ data: result }, 200);
+  });
+
+  /* بازگشت دقیق ledger یک روز با اعلان معکوس — هم‌الگوی copy-week undo */
+  app.post('/api/appointments/day-delivery/:ymd/undo', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const ymd = TehranYmdSchema.parse(c.req.param('ymd'));
+    const result = await service.undoDayDelivery(ymd, actor);
+    return c.json({ data: result }, 200);
   });
 
   app.get('/api/my/virtual-stats', requireRole('manager', 'secretary', 'therapist'), async (c) => {

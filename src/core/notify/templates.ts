@@ -743,6 +743,30 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         `— ${clinic}`
       ].filter((l): l is string => l !== undefined && l !== '').join('\n');
 
+    /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — خبر تبدیل گروهی روز به مجازی و بازگشت به حضوری؛
+       فهرست ادغامی «فرزند — ساعت» در studentNames می‌آید (یک پیام به‌ازای هر گفتگوی خانواده) */
+    case 'day_virtual':
+      return [
+        'جلسات این روز به‌صورت مجازی برگزار می‌شود',
+        '',
+        vars.studentNames?.trim() || '',
+        `تاریخ: ${vars.dateLabel || ''}`,
+        '',
+        'مرکز در این روز تعطیلی حضوری است و جلسات به‌صورت مجازی برگزار می‌شود؛ درسنامه و تکلیف جلسه از طریق همین ربات برای شما ارسال می‌شود.',
+        `— ${clinic}`
+      ].filter((l): l is string => l !== undefined && l !== '').join('\n');
+
+    case 'day_virtual_revert':
+      return [
+        'بازگشت جلسات این روز به حضوری',
+        '',
+        vars.studentNames?.trim() || '',
+        `تاریخ: ${vars.dateLabel || ''}`,
+        '',
+        'تعطیلی حضوری برداشته شد؛ جلسات این روز طبق برنامهٔ قبلی در مرکز برگزار می‌شود.',
+        `— ${clinic}`
+      ].filter((l): l is string => l !== undefined && l !== '').join('\n');
+
     default: {
       const never: never = id;
       return String(never);

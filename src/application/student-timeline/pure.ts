@@ -41,6 +41,8 @@ export const NOTIFICATION_TITLES_FA: Record<string, string> = {
   game_result_reported: 'نتیجه بازی تمرینی ثبت شد',
   report_issued: 'گزارش دورهٔ مداخله برای خانواده ارسال شد',
   family_digest: 'خلاصهٔ روزانهٔ فید خانواده ارسال شد',
+  day_virtual: 'اطلاع‌رسانی روز مجازی به خانواده ارسال شد',
+  day_virtual_revert: 'اطلاع‌رسانی بازگشت به حضوری ارسال شد',
   generic: 'پیام به خانواده ارسال شد'
 };
 

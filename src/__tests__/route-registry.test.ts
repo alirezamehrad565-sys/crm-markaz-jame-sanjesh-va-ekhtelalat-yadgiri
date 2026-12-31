@@ -19,8 +19,8 @@ describe('گیت رجیستری مسیرها (architecture-004) — ۱.۲۷.۸۱
       summary: { totalEndpoints: number; byLayer: { domain: number; application: number; other: number } };
       modules: Array<{ zone: string }>;
     };
-    expect(m.summary.totalEndpoints).toBe(452);
-    expect(m.summary.byLayer).toEqual({ domain: 343, application: 94, other: 15 });
+    expect(m.summary.totalEndpoints).toBe(454);
+    expect(m.summary.byLayer).toEqual({ domain: 345, application: 94, other: 15 });
     expect(m.modules).toHaveLength(55);
     const zones = new Set(m.modules.map((x) => x.zone));
     expect(zones.has('standalone')).toBe(false);

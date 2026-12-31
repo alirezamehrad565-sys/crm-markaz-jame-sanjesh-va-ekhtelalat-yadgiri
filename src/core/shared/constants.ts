@@ -191,7 +191,11 @@ export const NOTIFICATION_TEMPLATES = [
   'game_sent',
   'game_result_reported',
   'report_issued',
-  'family_digest'
+  'family_digest',
+
+  /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — خبر تبدیل گروهی روز به مجازی و بازگشت به حضوری */
+  'day_virtual',
+  'day_virtual_revert'
 ] as const;
 
 export const MAX_DISPATCH_ATTEMPTS = 5;

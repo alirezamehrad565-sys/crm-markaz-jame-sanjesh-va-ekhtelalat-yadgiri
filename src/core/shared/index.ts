@@ -108,6 +108,7 @@ export {
   NewExercisePackageSchema,
   UpdateExercisePackageSchema,
   CreateExerciseBatchSchema,
+  DayDeliverySchema,
   ScoringWeightsSchema,
   ScoringConfigSchema,
   BotTokenUpdateSchema,

@@ -264,6 +264,8 @@ export async function renderAppointments(container, ctx = {}) {
   let dayTitle = null;
   let weekTitle = null;
   let undoBtn = null;
+  let dayDeliveryBtn = null;
+  let dayAppts = [];
   let staffChipsRoot = null;
   let staffDropdownSync = null;
   function buildStaffDropdown() {
@@ -371,7 +373,15 @@ export async function renderAppointments(container, ctx = {}) {
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز قبل', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, -1); refreshGrid(); } }, icon('chevR', 18)),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.dayYmd = tehranTodayYmd(); refreshGrid(); } }, 'امروز'),
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز بعد', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, 1); refreshGrid(); } }, icon('chevL', 18)),
-      dayTitle = el('div', { class: 'week-bar__title' }, formatJalaliFull(state.dayYmd))
+      dayTitle = el('div', { class: 'week-bar__title' }, formatJalaliFull(state.dayYmd)),
+      /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های روز به مجازی/حضوری + اطلاع‌رسانی خانواده‌ها */
+      dayDeliveryBtn = el('button', {
+        class: 'btn btn--ghost btn--sm',
+        type: 'button',
+        dataset: { mode: 'virtual' },
+        style: { display: 'none' },
+        onclick: (e) => lockBtn(e.currentTarget, () => openDayDeliveryModal())
+      }, icon('bot', 16), el('span', {}, 'تبدیل روز به مجازی'))
     ] : [
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'هفته قبل', onclick: () => shiftWeek(-1) }, icon('chevR', 18)),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.weekStart = weekStartOf(tehranTodayYmd()); refreshGrid(); } }, 'این هفته'),
@@ -442,6 +452,85 @@ export async function renderAppointments(container, ctx = {}) {
     if (undoBtn) undoBtn.style.display = state.lastBatchId && !isSupervisor ? '' : 'none';
   }
 
+  /* دکمهٔ سطح روز: روزی با نوبت حضوری → «تبدیل روز به مجازی»؛ روزِ کاملاً مجازی → «بازگشت روز به حضوری» */
+  function syncDayDeliveryBtn() {
+    if (!dayDeliveryBtn) return;
+    const items = dayAppts.filter((a) => a.status !== 'cancelled');
+    if (isSupervisor || items.length === 0) {
+      dayDeliveryBtn.style.display = 'none';
+      return;
+    }
+    const inPerson = items.filter((a) => a.deliveryMode !== 'virtual').length;
+    const toVirtual = inPerson > 0;
+    dayDeliveryBtn.dataset.mode = toVirtual ? 'virtual' : 'in_person';
+    dayDeliveryBtn.replaceChildren(
+      icon(toVirtual ? 'bot' : 'school', 16),
+      el('span', {}, toVirtual ? 'تبدیل روز به مجازی' : 'بازگشت روز به حضوری')
+    );
+    dayDeliveryBtn.style.display = '';
+  }
+
+  /* روز تعطیلی حضوری (طرح C) — پیش‌نمایش زنده با dry_run، تیک اطلاع‌رسانی خانواده، اجرا و بازآرایی تقویم */
+  async function openDayDeliveryModal() {
+    if (isSupervisor) return;
+    const ymd = state.dayYmd;
+    const mode = dayDeliveryBtn?.dataset.mode === 'in_person' ? 'in_person' : 'virtual';
+    let plan;
+    try {
+      plan = (await api.post('/api/appointments/day-delivery', { date_ymd: ymd, mode, dry_run: true, notify: true })).data;
+    } catch (err) {
+      toastError(err);
+      return;
+    }
+    if (!plan || plan.toConvert === 0) {
+      toast(mode === 'virtual' ? 'نوبت حضوری‌ای برای تبدیل در این روز نیست' : 'نوبت مجازی‌ای برای بازگشت در این روز نیست');
+      return;
+    }
+    const kv = (label, value) => el('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-2)', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-sm)' } },
+      el('span', { style: { color: 'var(--text-3)' } }, label),
+      el('span', { style: { color: 'var(--text-1)', fontWeight: '600' } }, value)
+    );
+    const notifyInput = el('input', { type: 'checkbox' });
+    notifyInput.checked = true;
+    const notifyLabel = el('label', {
+      style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', minHeight: '44px', cursor: 'pointer' }
+    }, notifyInput, el('span', {}, mode === 'virtual' ? 'اطلاع‌رسانی به خانواده‌ها با ربات بله' : 'اطلاع‌رسانی بازگشت به خانواده‌ها با ربات بله'));
+    openModal({
+      title: mode === 'virtual' ? 'تبدیل روز به مجازی' : 'بازگشت روز به حضوری',
+      body: [
+        el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-2)' } }, mode === 'virtual'
+          ? 'همهٔ نوبت‌های حضوری این روز یک‌جا مجازی می‌شوند و کارت‌هایشان در تقویم قاب نقطه‌چین و بج «مجازی» می‌گیرند.'
+          : 'نوبت‌های مجازی این روز به حالت حضوری برمی‌گردند.'),
+        el('div', { style: { border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 'var(--sp-2) var(--sp-3)', marginBottom: 'var(--sp-2)' } },
+          kv('روز', formatJalaliFull(ymd)),
+          kv(mode === 'virtual' ? 'تبدیل به مجازی' : 'بازگشت به حضوری', `${fa(plan.toConvert)} نوبت`),
+          plan.alreadyInTarget > 0 ? kv('از قبل هم‌حالت', `${fa(plan.alreadyInTarget)} نوبت`) : null,
+          plan.cancelled > 0 ? kv('لغوشده — نادیده گرفته می‌شود', `${fa(plan.cancelled)} نوبت`) : null
+        ),
+        notifyLabel,
+        el('p', { class: 'cell-sub', style: { margin: '0' } }, 'برگشت کامل این کار با همین دکمه (حالت «بازگشت روز به حضوری») یا بازگشت دقیق ledger از مسیر API انجام می‌شود.')
+      ],
+      actions: [
+        (closeRoot) => el('button', {
+          class: 'btn btn--primary',
+          onclick: async () => {
+            try {
+              const res = await api.post('/api/appointments/day-delivery', { date_ymd: ymd, mode, dry_run: false, notify: notifyInput.checked });
+              const d = res.data;
+              const bits = [`${fa(d.converted)} نوبت ${mode === 'virtual' ? 'مجازی' : 'حضوری'} شد`];
+              if (d.chatsNotified) bits.push(`اعلان برای ${fa(d.chatsNotified)} گفتگوی خانواده صف شد`);
+              toast(bits.join(' — '), 'success');
+              closeRoot();
+              VIEW?.refreshGrid?.();
+            } catch (err) {
+              toastError(err);
+            }
+          }
+        }, icon(mode === 'virtual' ? 'bot' : 'school', 16), mode === 'virtual' ? 'تبدیل کن' : 'بازگردان')
+      ]
+    });
+  }
+
   function drawGrid(appts) {
     const isDayNow = state.viewMode === 'day';
     VIEW.isDay = isDayNow;
@@ -480,6 +569,8 @@ export async function renderAppointments(container, ctx = {}) {
 
     if (isDayNow) {
     const dayItems = byDay.get(state.dayYmd) ?? [];
+    dayAppts = dayItems;
+    syncDayDeliveryBtn();
     const dayStaff = state.staffFilter
       ? state.therapistList.filter((s) => s.id === state.staffFilter)
       : state.therapistList;

@@ -6,6 +6,45 @@ export interface AppointmentUpdatePatch {
   deliveryMode?: import('@core/shared').DeliveryModeKey;
 }
 
+/* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های یک روز به مجازی/حضوری */
+export interface DayDeliveryInput {
+  dateYmd: string;
+  mode: import('@core/shared').DeliveryModeKey;
+  dryRun: boolean;
+  notify: boolean;
+  staffId?: string;
+}
+
+export interface DayDeliveryResult {
+  dateYmd: string;
+  mode: import('@core/shared').DeliveryModeKey;
+  dryRun: boolean;
+  total: number;
+  toConvert: number;
+  alreadyInTarget: number;
+  cancelled: number;
+  converted: number;
+  /** تعداد گفتگوهای خانواده که اعلان برایشان صف شد — notify=false یا خطا = null/۰ */
+  chatsNotified: number | null;
+  flag: 'set' | 'kept' | 'cleared' | 'none';
+}
+
+export interface DayDeliveryNoticeAppointment {
+  id: string;
+  staffId: string;
+  startAt: string;
+  endAt: string;
+  studentIds: string[];
+}
+
+export interface DayDeliveryNotice {
+  /** converted = این روز مجازی شد؛ reverted = بازگشت به حضوری */
+  kind: 'converted' | 'reverted';
+  dateYmd: string;
+  appointments: DayDeliveryNoticeAppointment[];
+  notify: boolean;
+}
+
 export interface ListFilters {
   staffId?: string;
   from?: string;
@@ -88,6 +127,12 @@ export interface AppointmentService {
   copyWeek(input: CopyWeekInput, actor: AuthContext): Promise<CopyWeekResult>;
   undoCopyWeek(batchId: string, actor: AuthContext): Promise<UndoCopyWeekResult>;
   virtualStats(input: { staffId: string; from: string; to: string }): Promise<VirtualStatsResult>;
+  /** روز تعطیلی (طرح C) — تبدیل گروهی نوبت‌های یک روز تهران + اطلاع‌رسانی خانواده‌ها */
+  convertDay(input: DayDeliveryInput, actor: AuthContext): Promise<DayDeliveryResult>;
+  /** روز تعطیلی (طرح C) — بازگشت دقیق ledger یک روز با اعلان معکوس */
+  undoDayDelivery(dateYmd: string, actor: AuthContext): Promise<DayDeliveryResult>;
+  /** تزریق اعلان‌رسان پس از ساخت (شکست چرخهٔ appointment↔notify) — شکستش تبدیل را نمی‌شکند */
+  setDayDeliveryNotifier(fn: (notice: DayDeliveryNotice) => Promise<number>): void;
 
   setConflictEngine(engine: {
     checkOverlap(proposed: {

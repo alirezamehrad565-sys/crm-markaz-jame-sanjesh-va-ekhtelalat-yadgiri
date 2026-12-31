@@ -327,6 +327,10 @@ export function createServices(deps: AppDeps): Services {
     onCancelled: (a) => notify.notifyAppointmentCancelled(a).then(() => notify.notifyWaitlistSlotFreed(a))
   });
 
+  /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — اعلان خودکار خانواده‌ها پس از تبدیل گروهی روز؛
+     تزریق پس از ساخت (شکست چرخهٔ appointment↔notify) و شکست اعلان هرگز تبدیل را نمی‌شکند */
+  appointments.setDayDeliveryNotifier((notice) => notify.notifyDayDelivery(notice));
+
   attendance.setObserver({
     onMarked: async (apptId, studentId, status) => {
       await notify.notifyAttendanceMarked(apptId, studentId, status);
