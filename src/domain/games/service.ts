@@ -25,6 +25,7 @@ import {
   toItemView
 } from './pure';
 import { protocolForAge, protocolSnapshotOf, bandForAge, applyNbackProtocol } from './protocol';
+import { createSessionSend } from './session-send';
 import type { ProtocolMode } from './protocol';
 import { WINDOW_MAX_MS, WINDOW_MIN_MS } from './adaptive';
 import {
@@ -282,10 +283,18 @@ export function createGamesService(deps: GamesDeps): GamesService {
   const now = deps.now ?? (() => new Date());
   const linkTtlHours = deps.linkTtlHours ?? 12;
 
-  /* موج D-4 — مشاهده‌گر اعلان (الگوی setSendObserver بانک تمرین/رویداد پرونده): پیش از سیم صفر است
-     و در لایه application (composition / games-standalone) با enqueueToMany سیم می‌شود؛
-     بی‌سیم، مسیرهای اعلان‌دار خطا می‌دهند نه سکوت. */
-  let notifyFn: GameNotifyObserver | null = null;
+  /* موج D-4 — ارسال بازی و خبر نتیجه به ماژول session-send.ts منتقل شد (گیت کمپلکسیتی: بزرگ‌ترین
+     فایل مخزن نباید بزرگ‌تر شود). مالکیت مشاهده‌گر اعلان هم همان‌جاست؛ سیم‌کشی در لایه application. */
+  const sessionSend = createSessionSend({
+    db, audit, logger,
+    publicBaseUrl: deps.publicBaseUrl ?? null,
+    linkTtlMinutes: SESSION_LINK_TTL_MINUTES,
+    now,
+    sessionArcadeOf,
+    loadPackage,
+    issueLinkForMission,
+    assertChildScope
+  });
 
 
   async function upsertMetric(input: { id: string; titleFa: string; unit: RegistryMetric['unit']; higherIsBetter: boolean; source: RegistryMetric['source']; formula: RegistryMetric['formula'] }, actor: AuthContext): Promise<RegistryMetric> {
@@ -2196,144 +2205,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /* موج D-4 «ارسال بازی به دانش‌آموز» — چت‌های ولیّ (الگوی guardianChatsOf بانک تمرین و case-events):
-     اتصال بات (bot_links) ∪ تنظیم اطلاع‌رسانی (notification_prefs با کانال بله)؛ یکتا با Set */
-  async function guardianChatsOf(studentId: string): Promise<string[]> {
-    const linkRows = await db.query<{ chat_id: string }>(
-      `SELECT DISTINCT chat_id FROM bot_links
-        WHERE student_id = ? AND status = 'linked' AND chat_id IS NOT NULL`,
-      [studentId]
-    );
-    const prefRows = await db.query<{ chat_id: string }>(
-      `SELECT chat_id FROM notification_prefs
-        WHERE student_id = ? AND chat_id IS NOT NULL AND channel = 'bale'`,
-      [studentId]
-    );
-    return [...new Set([...linkRows.map((r) => r.chat_id), ...prefRows.map((r) => r.chat_id)])];
-  }
-
-  function absoluteUrlOf(url: string): string {
-    if (!url.startsWith('/')) return url;
-    const base = deps.publicBaseUrl?.replace(/\/+$/, '') ?? '';
-    return `${base}${url}`;
-  }
-
-  /* موج D-4 «ارسال بازی به دانش‌آموز» — پیام فارسی با عنوان بازی‌ها و لینک تازه‌صادر.
-     توکن پل و لینک مأموریت فقط هش‌شده می‌نشینند و از زمان ساخت بازسازی‌شدنی نیستند؛ پس در هر ارسال
-     برای هر آیتم توکن تازه با همان TTL صدور نشست صادر می‌شود (همان مکانیک ساخت گروه) تا پیام لینکِ
-     واقعاً کارکنان بدهد و مهلت آن با تاریخ جلالی در پیام بیاید. بدون چت متصل خطا نیست —
-     { sent:false, targets:0 } با کد ۲۰۰ می‌آید (قرارداد D-4: هشدار UI + لینک کپی‌شدنی). */
-  async function sendSessionLink(sessionId: string, input: { note?: string | null }, actor: AuthContext): Promise<SessionLinkSendOutcome> {
-    if (!notifyFn) throw new ConflictError('سرویس اعلان در دسترس نیست');
-    const clean = typeof sessionId === 'string' ? sessionId.trim() : '';
-    if (clean === '' || !SESSION_GROUP_ID_PATTERN.test(clean)) throw new ValidationError('شناسه نشست نامعتبر است');
-    const note = typeof input?.note === 'string' && input.note.trim() !== '' ? input.note.trim() : null;
-    const bridgeRows = await db.query<ArcadeBridgeTokenRow>(
-      `SELECT * FROM arcade_bridge_tokens WHERE group_id = ? ORDER BY activity_index, created_at`, [clean]
-    );
-    const sessions = await db.query<SessionRow & { mission_ref: string }>(
-      `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
-       WHERE s.session_group_id = ? ORDER BY (s.activity_index IS NULL), s.activity_index`, [clean]
-    );
-    if (bridgeRows.length === 0 && sessions.length === 0) throw new NotFoundError('نشست');
-    /* گارد ابطال: ابطال گروه همه لینک‌ها/توکن‌های زنده‌اش را می‌بندد؛ هر ردیف باطل‌شده یعنی گروه باطل شده
-       و نباید لینک تازه بگیرد (لینک منقضی اما بی‌ابطال، ارسال دوباره مجاز است). */
-    const missionIds = [...new Set(sessions.map((s) => s.mission_id))];
-    let revoked = bridgeRows.some((r) => Boolean(r.revoked_at));
-    for (const chunk of inParamChunks(missionIds)) {
-      if (revoked) break;
-      const row = await db.queryOne<{ ok: number }>(
-        `SELECT 1 AS ok FROM game_links WHERE revoked_at IS NOT NULL AND mission_id IN (${inPlaceholders(chunk.length)}) LIMIT 1`,
-        chunk
-      );
-      if (row) revoked = true;
-    }
-    if (revoked) throw new ConflictError('این نشست باطل شده است — لینک تازه برای آن صادر نمی‌شود');
-
-    const childId = bridgeRows[0]?.child_id
-      ?? (sessions.length > 0
-        ? ((await db.queryOne<{ child_id: string }>(
-            `SELECT p.child_id FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id WHERE m.id = ?`,
-            [sessions[0].mission_id]
-          ))?.child_id ?? null)
-        : null);
-    if (!childId) throw new NotFoundError('کودک');
-    await assertChildScope(actor, childId);
-
-    /* صدور تازه هر آیتم به ترتیب activity_index — عنوان arcade از کاتالوگ و عنوان pkg از مأموریت بسته */
-    interface SendItem { title: string; url: string; expiresAt: string }
-    const items: SendItem[] = [];
-    for (const b of bridgeRows) {
-      const title = sessionArcadeOf(b.game_slug)?.titleFa ?? b.game_slug;
-      const token = randomSecret();
-      const expiresAt = isoOf(new Date(now().getTime() + SESSION_LINK_TTL_MINUTES * 60000));
-      await db.execute(
-        `INSERT INTO arcade_bridge_tokens (token_hash, group_id, child_id, game_slug, activity_index, issued_by, expires_at)
-         VALUES (?,?,?,?,?,?,?)`,
-        [await sha256Hex(token), clean, childId, b.game_slug, b.activity_index, actor.staffId, expiresAt]
-      );
-      items.push({
-        title,
-        url: absoluteUrlOf(`${SESSION_ARCADE_URL_PREFIX}${b.game_slug}/?bridge=${token}&ai=${b.activity_index}`),
-        expiresAt
-      });
-    }
-    for (const s of sessions) {
-      const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [s.mission_id]);
-      if (!missionRow) throw new NotFoundError('مأموریت');
-      const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
-      if (!rx) throw new NotFoundError('ارسال');
-      const pkg = await loadPackage(rx.package_id, rx.package_version);
-      const title = pkg.body.missions.find((m) => m.id === missionRow.mission_ref)?.title ?? missionRow.mission_ref;
-      /* صدور تازه با حفظ لینک‌های زنده قبلی (revoke=false — هم‌تراز برش‌های هم‌مأموریت موج ۱.۲۷.۱۷۵)؛
-         نشستِ این برش به لینک تازه سنجاق می‌شود (0162) تا لینک پیام دقیقاً همان نشست را باز کند */
-      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES, { revokeExistingLinks: false });
-      await db.execute(`UPDATE game_sessions SET link_jti = ? WHERE id = ?`, [outcome.jti, s.id]);
-      items.push({ title, url: absoluteUrlOf(outcome.url), expiresAt: outcome.expiresAt });
-    }
-    const url = items[0]?.url ?? '';
-
-    const chats = await guardianChatsOf(childId);
-    if (chats.length === 0) {
-      logger.info('games.send.no_chats', { session_id: clean, child_id: childId });
-      return { sent: false, targets: 0, url };
-    }
-
-    const expiryFa = jalaliLabel(tehranYmdOf(items.reduce((acc, it) => (it.expiresAt > acc ? it.expiresAt : acc), items[0]?.expiresAt ?? isoOf(now()))));
-    const lines: string[] = [];
-    for (const item of items) {
-      lines.push(`• ${item.title}`, `لینک بازی: ${item.url}`);
-    }
-    lines.push(`مهلت استفاده: تا ${expiryFa}`);
-    if (note) lines.push(`یادداشت: ${note}`);
-
-    const minuteBucket = Math.floor(now().getTime() / 60_000);
-    const sent = await notifyFn({
-      studentId: childId,
-      chats,
-      template: 'game_sent',
-      vars: { studentName: await childNameOf(childId), extra: lines.join('\n') },
-      dedupBase: `gs:${clean}:${minuteBucket}`
-    });
-    await audit.log({
-      actorId: actor.staffId,
-      action: 'game_session_link_sent',
-      resourceType: 'game_session_group',
-      resourceId: clean,
-      changes: { targets: { from: null, to: chats.length }, sent: { from: null, to: sent } }
-    });
-    logger.info('games.send.sent', { session_id: clean, targets: chats.length, sent });
-    return { sent: sent > 0, targets: chats.length, url };
-  }
-
-  async function childNameOf(childId: string): Promise<string> {
-    const row = await db.queryOne<{ first_name: string; last_name: string }>(
-      `SELECT first_name, last_name FROM students WHERE id = ?`, [childId]
-    );
-    const name = row ? `${row.first_name ?? ''} ${row.last_name ?? ''}`.trim() : '';
-    return name !== '' ? name : 'دانش‌آموز';
-  }
-
   async function sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults> {
     const sessions = await db.query<SessionRow & { mission_ref: string }>(
       `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
@@ -2566,24 +2437,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
        لاگ هشدار می‌نشیند. کلید dedup «ff:game:<id نتیجه>» پایدار است — id ردیف arcade_results در
        upsert پخش‌دوباره تغییر نمی‌کند، پس بازگشت دوبارهٔ همان گزارش ردیف اعلان تکراری نمی‌سازد.
        ردیف notifications با student_id می‌نشیند و در تایم‌لاین دانش‌آموز (kind notification) و تب ارتباطات دیده می‌شود. */
+    /* موج D-4 — خبر نتیجه برای خانواده: تلاش-خوب در session-send.ts؛ شکست اعلان هرگز گزارش نتیجه را نمی‌شکند */
     try {
-      if (notifyFn) {
-        const chats = await guardianChatsOf(bridge.child_id);
-        if (chats.length > 0) {
-          await notifyFn({
-            studentId: bridge.child_id,
-            chats,
-            template: 'game_result_reported',
-            vars: {
-              studentName: await childNameOf(bridge.child_id),
-              gameTitle: sessionArcadeOf(saved.game_slug)?.titleFa ?? saved.game_slug,
-              endStateFa: saved.end_state === 'completed' ? 'کامل شد' : 'نیمه‌کاره',
-              score: saved.score_raw === null || saved.score_raw === undefined ? undefined : faDigits(String(saved.score_raw))
-            },
-            dedupBase: `ff:game:${saved.id}`
-          });
-        }
-      }
+      await sessionSend.notifyGameResultOf(saved);
     } catch (err) {
       logger.warn('games.result.notify_failed', { result_id: saved.id, error: err instanceof Error ? err.message : String(err) });
     }
@@ -2833,12 +2689,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
-    createSessionGroup, sendSessionLink, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
+    createSessionGroup, sendSessionLink: sessionSend.sendSessionLink, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
     arcadeResultsOfChild, arcadeResultsOfChildReport,
     childProgressReport, childRecommendations, childSessionEngine,
 
     setNotifyObserver(fn: GameNotifyObserver | null): void {
-      notifyFn = fn;
+      sessionSend.setNotifyObserver(fn);
     }
   };
 }
