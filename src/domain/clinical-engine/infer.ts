@@ -9,6 +9,7 @@ import type {
 } from './types';
 import { BATTERY_VERSION } from './types';
 import { RULES, rulesOf, CONFIDENCE_THRESHOLDS, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA, FSIQ_BAND_BIF, ID_PATH_MAX_FSIQ, SCATTER_UNIFORM_MAX, fsiqBandOf } from './rules';
+import { familyOfTarget } from './scenario-catalog';
 import { DSM_RECORDS } from './dsm-criteria';
 import { targetOf } from './targets';
 import { batteryDef } from './instruments';
@@ -136,18 +137,32 @@ function latestTwoPerTool(events: EvidenceEvent[]): Map<string, EvidenceEvent[]>
 
 const ANAMNESIS_TEXT_FIELDS = ['chief_complaint', 'weak_subjects', 'development', 'medical'];
 
-function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): boolean {
-  if (event && event.toolKey === ANAMNESIS_V3_KEY) {
-    if (targetKey === 'slow_learner') {
-      const v = anamV3ValueOf('decline_scope', event.payload?.['decline_scope']?.value ?? '');
-      return v !== null && v >= 0.67;
-    }
-    if (targetKey === 'anxiety') {
-      const v = anamV3ValueOf('morning_somatic', event.payload?.['morning_somatic']?.value ?? '');
-      return v !== null && v >= 0.5;
-    }
-    return false;
-  }
+export const ANAM_FLAG_FIELDS: Record<string, { fieldKey: string; min: number }[]> = {
+  slow_learner: [{ fieldKey: 'decline_scope', min: 0.67 }],
+  anxiety: [{ fieldKey: 'morning_somatic', min: 0.5 }],
+  adhd: [{ fieldKey: 'attention_concern', min: 0.67 }, { fieldKey: 'hyper_concern', min: 0.67 }],
+  dyslexia: [{ fieldKey: 'sld_read_concern', min: 0.67 }],
+  dysgraphia: [{ fieldKey: 'sld_write_concern', min: 0.67 }],
+  dyscalculia: [{ fieldKey: 'sld_calc_concern', min: 0.67 }],
+  test_anxiety: [{ fieldKey: 'exam_anxiety', min: 0.67 }],
+  family_stress: [{ fieldKey: 'crisis_event', min: 0.67 }]
+};
+
+export const ANAM_RULE_SIGNAL: Record<string, string> = {
+  decline_scope: 'anam.decline_scope',
+  morning_somatic: 'anam.morning_somatic',
+  attention_concern: 'anam.attention',
+  hyper_concern: 'anam.hyper',
+  sld_read_concern: 'anam.sld_read',
+  sld_write_concern: 'anam.sld_write',
+  sld_calc_concern: 'anam.sld_calc',
+  exam_anxiety: 'anam.exam_anxiety',
+  crisis_event: 'anam.crisis_event'
+};
+
+const ANAM_V2_TEXT_TARGETS = new Set(['slow_learner', 'anxiety']);
+
+function anamV2TextFlagFor(targetKey: string, event: EvidenceEvent | undefined): boolean {
   if (!event || event.toolKey !== ANAMNESIS_V2_KEY) return false;
   const text = payloadText(event, ANAMNESIS_TEXT_FIELDS);
   if (!text) return false;
@@ -158,6 +173,20 @@ function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): 
     return text.includes('صبح') && ['دل‌درد', 'دل درد', 'تهوع', 'شکم', 'استفراغ', 'سردرد'].some((w) => text.includes(w));
   }
   return false;
+}
+
+function anamRowFired(targetKey: string, fieldKey: string, min: number, event: EvidenceEvent | undefined): boolean {
+  if (event && event.toolKey === ANAMNESIS_V3_KEY) {
+    const v = anamV3ValueOf(fieldKey, event.payload?.[fieldKey]?.value ?? '');
+    return v !== null && v >= min;
+  }
+  return anamV2TextFlagFor(targetKey, event);
+}
+
+function anamnesisFlagFor(targetKey: string, event: EvidenceEvent | undefined): boolean {
+  const specs = ANAM_FLAG_FIELDS[targetKey];
+  if (!specs) return false;
+  return specs.some((f) => anamRowFired(targetKey, f.fieldKey, f.min, event));
 }
 
 export interface InferOptions {
@@ -262,7 +291,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       toolKeys.add(ruleSet.consensus.parent);
       toolKeys.add(ruleSet.consensus.teacher);
     }
-    if (toolKeys.has(ANAMNESIS_V3_KEY)) toolKeys.add(anamKey);
+    if (toolKeys.has(ANAMNESIS_V3_KEY) && (latest.has(ANAMNESIS_V3_KEY) || ANAM_V2_TEXT_TARGETS.has(ruleSet.targetKey))) toolKeys.add(anamKey);
     const hasData = [...toolKeys].some((k) => {
       const e = latest.get(k);
       return Boolean(e && (e.analysis || e.payload));
@@ -389,21 +418,26 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       }
     }
 
-    const anamRule = ruleSet.evidence.find((r) => r.kind === 'anamnesis');
-    const anamFired = Boolean(anamRule) && anamnesisFlagFor(ruleSet.targetKey, latest.get(anamKey));
-    if (anamFired && anamRule) {
-      score += 1;
-      evidenceFa.push(anamRule.fa);
-      const anamEvent = latest.get(anamKey);
-      const sparseKey = ruleSet.targetKey === 'slow_learner' ? 'anam.decline_scope' : ruleSet.targetKey === 'anxiety' ? 'anam.morning_somatic' : null;
-      const sparse = sparseKey ? anamnesisSignals.find((s) => s.key === sparseKey && s.value > 0) : undefined;
+    const anamRules = ruleSet.evidence.filter((r) => r.kind === 'anamnesis');
+    const anamFieldSpecs = ANAM_FLAG_FIELDS[ruleSet.targetKey] ?? [];
+    const anamEvent = latest.get(anamKey);
+    const anamFired = anamnesisFlagFor(ruleSet.targetKey, anamEvent);
+    for (let i = 0; i < anamRules.length; i++) {
+      const rule = anamRules[i];
+      const spec = anamFieldSpecs[i];
+      if (!spec || !anamRowFired(ruleSet.targetKey, spec.fieldKey, spec.min, anamEvent)) continue;
+      score += rule.weight;
+      addFa(rule.fa);
+      noteSource(anamKey, true, anamEvent);
+      const sigKey = ANAM_RULE_SIGNAL[spec.fieldKey] ?? null;
+      const sparse = sigKey ? anamnesisSignals.find((s) => s.key === sigKey && s.value > 0) : undefined;
       if (anamEvent && sparse) {
         addAtom(anamEvent, atomSeedOf(ruleSet.targetKey, {
           ruleKey: `${ruleSet.targetKey}.${anamKey}.${sparse.key}`,
           canonicalKey: null,
           dependencyGroupId: null,
-          band: anamRule.band,
-          weight: anamRule.weight,
+          band: rule.band,
+          weight: rule.weight,
           summaryFa: sparse.fa,
           diagnosticAllowed: false
         }));
@@ -425,7 +459,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         }));
       }
     }
-    if (anamRule && latest.get(anamKey)?.payload) noteSource(anamKey, anamFired);
+    if (anamRules.length > 0 && anamEvent?.payload) noteSource(anamKey, anamFired);
 
     const consensus = consensusOf(ruleSet, ruleSet.consensus?.parent === 'ce-scared-p-v1' && (perTool.get('ce-scared-p-v1') ?? []).length === 0 && (perTool.get('ce-scared-p-v2') ?? []).length > 0
       ? new Map([...perTool, ['ce-scared-p-v1', perTool.get('ce-scared-p-v2') as EvidenceEvent[]]])
@@ -542,6 +576,13 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     (b.score - b.exclusionPenalty) - (a.score - a.exclusionPenalty) ||
     b.criteriaSummary.met - a.criteriaSummary.met
   );
+  for (const h of hypotheses) {
+    const fam = familyOfTarget(h.targetKey);
+    if (fam) {
+      h.familyFa = fam.fa;
+      h.familyOrder = fam.order;
+    }
+  }
   for (const h of hypotheses) h.confidenceBasisFa = confidenceBasisFaOf(h.score, h.exclusionPenalty, h.evidenceFa.length, h.criteriaSummary.met);
 
   const ranked = hypotheses.slice(0, 3);

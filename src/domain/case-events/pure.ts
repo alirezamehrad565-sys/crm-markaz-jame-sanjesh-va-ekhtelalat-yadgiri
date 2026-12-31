@@ -451,7 +451,7 @@ export function analyzeChecklist(
     if (f.critical) {
       const threshold = f.criticalMin ?? itemMax;
       if (eff >= threshold) {
-        flags.push({ key: f.key, label: f.label, value: eff });
+        flags.push({ key: f.key, label: f.label, value: eff, kind: 'referral' });
       }
     }
   }
@@ -882,11 +882,11 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
     metrics.push({ value: `${faNumProbe(wcpm)} (انتظار پایه ${grade}: ${faNumProbe(norm)})`, label: 'واژه درست در دقیقه' });
     const pseudo = Number(v.pseudo_correct);
     metrics.push({ value: `${faNumProbe(pseudo)} از ${faNumProbe(20)}`, label: 'رمزگشایی واژه بی‌معنی' });
-    if (pseudo < 10) flags.push({ key: 'pseudo_correct', label: 'رمزگشایی واژه بی‌معنی پایین (کمتر از ۱۰ از ۲۰)', value: pseudo });
+    if (pseudo < 10) flags.push({ key: 'pseudo_correct', label: 'رمزگشایی واژه بی‌معنی پایین (کمتر از ۱۰ از ۲۰)', value: pseudo, kind: 'info' });
     if (v.comprehension !== undefined) {
       const comp = Number(v.comprehension);
       metrics.push({ value: `${faNumProbe(comp)} از ${faNumProbe(3)}`, label: 'فهم متن' });
-      if (comp <= 1) flags.push({ key: 'comprehension', label: 'فهم متن پایین (۱ پرسش یا کمتر از ۳)', value: comp });
+      if (comp <= 1) flags.push({ key: 'comprehension', label: 'فهم متن پایین (۱ پرسش یا کمتر از ۳)', value: comp, kind: 'info' });
     }
     if (v.errors !== undefined) {
       metrics.push({ value: `${faNumProbe(Number(v.errors))} خطا`, label: 'خطای خواندن در همان دقیقه' });
@@ -915,7 +915,7 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
     if (phon > 0) metrics.push({ value: faNumProbe(phon), label: 'خطای صدا و حرف' });
     if (visual > 0) metrics.push({ value: faNumProbe(visual), label: 'خطای شباهت حروف' });
     if (rule > 0) metrics.push({ value: faNumProbe(rule), label: 'خطای نگارشی' });
-    if (fluPct < 80) flags.push({ key: 'alpha15s', label: `روانی نوشتن پایین‌تر از انتظار پایه (${faNumProbe(fluPct)}٪)`, value: alpha });
+    if (fluPct < 80) flags.push({ key: 'alpha15s', label: `روانی نوشتن پایین‌تر از انتظار پایه (${faNumProbe(fluPct)}٪)`, value: alpha, kind: 'info' });
     const normFa = `انتظار پایه ${grade}: حدود ${faNumProbe(norm)} حرف درست در ۱۵ ثانیه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
     const head = spellPct >= 0 && spellPct <= 100
       ? `${faNumProbe(spellPct)}٪`
@@ -942,8 +942,8 @@ export function analyzeProbe(area: ProbeArea, v: Record<string, string | number>
   const support = v.word_problem_support !== undefined ? String(v.word_problem_support) : 'کم';
   if (compareErr >= 6 || nlPct >= 25 || support === 'بی‌راه‌حل') band = PROBE_BANDS[0];
   else if ((compareErr >= 4 || nlPct >= 15 || support === 'زیاد') && band === PROBE_BANDS[2]) band = PROBE_BANDS[1];
-  if (compareErr >= 4) flags.push({ key: 'compare_errors', label: `مقایسه مقدار ضعیف (${faNumProbe(compareErr)} خطا از ۱۰)`, value: compareErr });
-  if (nlPct >= 25) flags.push({ key: 'number_line_pct', label: `برآورد خط عددی ضعیف (${faNumProbe(nlPct)}٪ خطا)`, value: nlPct });
+  if (compareErr >= 4) flags.push({ key: 'compare_errors', label: `مقایسه مقدار ضعیف (${faNumProbe(compareErr)} خطا از ۱۰)`, value: compareErr, kind: 'info' });
+  if (nlPct >= 25) flags.push({ key: 'number_line_pct', label: `برآورد خط عددی ضعیف (${faNumProbe(nlPct)}٪ خطا)`, value: nlPct, kind: 'info' });
   const normFa = `انتظار پایه ${grade}: حدود ${faNumProbe(norm)} رقم درست در دو دقیقه (هنجار داخلی مرکز — برای پیگیری پیشرفت)`;
   return { pct, band, metrics, flags, normFa, faSummary: `آزمون حساب: ${faNumProbe(pct)}٪ انتظار پایه ${grade} — ${band.label}` };
 }
@@ -1121,14 +1121,14 @@ export function analyzeRehabFx(v: Record<string, string | number>): RehabFxResul
     }
     domains.push({ key: d.key, label: d.label, value, valueFa: `${faNum(value)} ${d.unit}`, band, prompt, criterionFa: d.criterionFa });
     if (band.color !== 'ok') {
-      flags.push({ key: d.key, label: `${d.label}: ${band.label} — ${faNum(value)} ${d.unit} (ملاک: ${d.criterionFa})`, value });
+      flags.push({ key: d.key, label: `${d.label}: ${band.label} — ${faNum(value)} ${d.unit} (ملاک: ${d.criterionFa})`, value, kind: 'info' });
     }
     metrics.push({ value: `${faNum(value)} ${d.unit} — ${band.label}`, label: d.label });
   }
   if (v.d_ps_story !== undefined && String(v.d_ps_story).trim() !== '') {
     const story = rehabFxNumber(v.d_ps_story, { key: 'ps_story', label: 'توالی داستان', unit: 'تصویر', min: 0, max: REHAB_FX_STORY_MAX, kind: 'higher_better', weakMax: 0, okMin: 3, criterionFa: '', adviceFa: '' });
     metrics.push({ value: `${faNum(story)} از ${faNum(REHAB_FX_STORY_MAX)}`, label: 'توالی داستان' });
-    if (story <= 1) flags.push({ key: 'ps_story', label: `توالی داستان ضعیف (${faNum(story)} از ${faNum(REHAB_FX_STORY_MAX)}) — ترتیب‌سازی تصویری روزانه اضافه شود`, value: story });
+    if (story <= 1) flags.push({ key: 'ps_story', label: `توالی داستان ضعیف (${faNum(story)} از ${faNum(REHAB_FX_STORY_MAX)}) — ترتیب‌سازی تصویری روزانه اضافه شود`, value: story, kind: 'info' });
   }
   const band = ok >= 5 ? REHAB_FX_BANDS[2] : weak >= 3 ? REHAB_FX_BANDS[0] : REHAB_FX_BANDS[1];
   const notes = typeof v.notes === 'string' ? v.notes.trim().slice(0, 600) : '';

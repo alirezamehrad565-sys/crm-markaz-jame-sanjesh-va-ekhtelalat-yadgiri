@@ -150,6 +150,8 @@ export interface RankedHypothesis {
   needsExclusionRuling: boolean;
   atomIds: string[];
   confidenceBasisFa?: string;
+  familyFa?: string;
+  familyOrder?: number;
 }
 
 export interface InferenceOutput {

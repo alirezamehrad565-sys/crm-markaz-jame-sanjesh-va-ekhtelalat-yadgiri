@@ -102,7 +102,7 @@ interface ProbeWiring {
 }
 
 async function probeV2WiringOf(db: DbClient, typeKey: string, payload: PayloadMap, eventCtx: ToolEventContext): Promise<ProbeWiring | null> {
-  if (!isProbeV2Key(typeKey) && typeKey !== ODD_V2_KEY) return null;
+  if (!isProbeV2Key(typeKey) && typeKey !== ODD_V2_KEY && typeKey !== 'ce-external-note-v1') return null;
   const out = await analyzeToolEventWithCtx(typeKey, payload, {
     db,
     studentId: eventCtx.studentId,

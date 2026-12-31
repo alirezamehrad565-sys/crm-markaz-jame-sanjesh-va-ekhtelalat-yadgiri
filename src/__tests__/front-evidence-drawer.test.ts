@@ -58,7 +58,7 @@ describe('سیم‌کشی کشوی منشأ در insights بالینی', () => {
     expect(insights).toMatch(/import \{[^}]*\} from '\.\/profile\/evidence-drawer\.js'/);
     expect(insights).toMatch(/agreementBadgeOf\(/);
     expect(insights).toMatch(/wireEvidenceDrawer\(node, \{ student, hypothesis: h, insights, canDecide, refresh, rank \}\)/);
-    expect(insights).toMatch(/insights\.ranked\.map\(\(h, i\) => hypothesisCard/);
+    expect(insights).toMatch(/renderFamilyGroup\(insights\.ranked/);
   });
 
   it('سقف خط اجرایی clinical-insights.js — همان منطق گیت complexity-bench، زیر ۲۴۷۷', () => {

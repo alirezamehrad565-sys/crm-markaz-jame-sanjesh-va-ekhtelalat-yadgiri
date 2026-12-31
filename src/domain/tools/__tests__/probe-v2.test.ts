@@ -165,7 +165,7 @@ describe('پروب حساب v۲ — تفسیرهای شرطی', () => {
     expect(out.band?.color).toBe('danger');
     expect(out.band?.label).toBe('دشواری مشخص — اولویت مداخله');
     expect(out.flags.some((f) => f.label.includes('پرخطر'))).toBe(true);
-    expect(out.flags.every((f) => f.kind === undefined)).toBe(true);
+    expect(out.flags.every((f) => f.kind === 'referral')).toBe(true);
     expect(out.interpretation.join(' ')).toContain('بی‌راه‌حل');
   });
 

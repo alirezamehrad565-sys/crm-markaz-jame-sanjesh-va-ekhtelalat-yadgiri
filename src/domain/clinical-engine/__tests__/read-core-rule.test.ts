@@ -114,14 +114,15 @@ describe('ce-read-core-v1 — قاعدهٔ شاهد روی هدف نارساخو
     }
     const others = rulesOf('dyslexia')!.evidence.filter((r) => r.toolKey !== READ_CORE_KEY);
     expect(others.map((r) => r.toolKey)).toEqual([
-      'ce-probe-read-v1', 'ce-probe-read-v2', 'ce-sld-class-t-v1', 'ce-sld-read-v1', 'ce-sld-read-v1'
+      'ce-probe-read-v1', 'ce-probe-read-v2', 'ce-sld-class-t-v1', 'ce-sld-read-v1', 'ce-sld-read-v1', 'ce-anamnesis-v3'
     ]);
     expect(others.map((r) => [r.band, r.weight])).toEqual([
       ['danger', EVIDENCE_WEIGHTS.probeDanger],
       ['danger', EVIDENCE_WEIGHTS.probeDanger],
       ['danger', EVIDENCE_WEIGHTS.instrumentWarn],
       ['danger', EVIDENCE_WEIGHTS.instrumentDanger],
-      ['warn', EVIDENCE_WEIGHTS.instrumentWarn]
+      ['warn', EVIDENCE_WEIGHTS.instrumentWarn],
+      ['danger', EVIDENCE_WEIGHTS.anamnesisFlag]
     ]);
     expect(rulesOf('dyslexia')!.nextInstrument).not.toContain(READ_CORE_KEY);
     expect(rulesOf('dyslexia')!.criteriaMap.some((m) => m.toolKey === READ_CORE_KEY)).toBe(false);

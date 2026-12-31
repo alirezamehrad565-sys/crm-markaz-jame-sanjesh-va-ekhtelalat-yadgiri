@@ -11,7 +11,7 @@ import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, in
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { directionBadgeOf, limitBadgeOf, chartGoalLineOf, trendLabelOf, schoolReportHref } from './profile/probe-goal.js';
-import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard } from './profile/insights-cards.js';
+import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard, renderFamilyGroup } from './profile/insights-cards.js';
 import { agreementBadgeOf, wireEvidenceDrawer } from './profile/evidence-drawer.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
@@ -2272,12 +2272,7 @@ async function clxEngineSections(c) {
     ? el('div', { class: 'clx-section' },
         el('div', { class: 'clx-section__title' }, icon('sparkles', 16), 'فرضیه‌ها — به ترتیب شواهد'),
         insights.ranked.length
-          ? el('div', { class: 'clx-hyps' },
-              insights.ranked.map((h, i) => hypothesisCard(h, i + 1, {
-                student, paths, canDecide, refresh, insights,
-                conv: convergenceOf(insights, h.targetKey),
-                basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null
-              })))
+          ? renderFamilyGroup(insights.ranked, el('div', { class: 'clx-hyps' }), (h, i) => hypothesisCard(h, i + 1, { ...c, conv: convergenceOf(insights, h.targetKey), basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null }))
           : emptyState({
               iconName: 'compass',
               title: 'هنوز فرضیه‌ای ساخته نشده است',

@@ -284,3 +284,86 @@ export function iqScreeningCard(iq) {
           icon('alert', 12), ' ', m.contradictionFa)
         : null));
 }
+
+export const FAMILY_SUMMARY_FA = {
+  'اختلالات یادگیری اختصاصی': 'خواندن، نوشتن و حساب با پروب عملکردی و چک‌لیست معلم ملاک‌به‌ملاک بررسی می‌شود؛ هوش سالم است و شکاف مختص همان مهارت.',
+  'اختلالات عصبی-رشدی': 'توجه و تکانه، مقابله‌گری، ارتباط و اتیسم، زبان و هماهنگی حرکتی هم‌زمان در دو محیط خانه و مدرسه سنجیده می‌شوند.',
+  'سرنخ‌های شناختی': 'دیرآموزی با بازهٔ بهرهٔ مرزی وکسلر و ظرفیت حافظهٔ کاری و سرعت پردازش از نیم‌رخ شاخص‌ها خوانده می‌شود؛ سرنخ، نه برچسب.',
+  'احساسی-رفتاری': 'الگوی نگرانی و اجتناب با غربال SCARED، فشار موقعیت ارزشیابی و تجربهٔ شکست مکرر در سه لایه از هم تفکیک می‌شوند.',
+  'عوامل زمینه‌ای و آموزشی': 'شکاف فرصت، روتین مطالعه، گذار مقطع، بحران خانواده و تک‌درس با شرح‌حال و سابقه تحصیلی توضیح داده می‌شوند؛ آموزش جبرانی جای برچسب را می‌گیرد.',
+  'مسیر مراقبت و ارجاع': 'پلن‌های توانبخشی شناختی و حرکتی و خط قرمز ناتوانی هوشی مسیر ارجاع تخصصی را پیش از هر برچسب آموزشی می‌بندند.'
+};
+const OTHER_FAMILY_FA = 'سایر فرضیه‌ها';
+
+function familyOrderOf(h) {
+  const n = Number(h?.familyOrder);
+  return Number.isFinite(n) ? n : null;
+}
+
+function familyNameOf(h) {
+  return typeof h?.familyFa === 'string' && h.familyFa.trim() ? h.familyFa.trim() : OTHER_FAMILY_FA;
+}
+
+function summaryOf(h) {
+  return typeof h?.familySummaryFa === 'string' && h.familySummaryFa.trim() ? h.familySummaryFa.trim() : null;
+}
+
+export function familyGroupsOf(hypotheses) {
+  const groups = [];
+  const byName = new Map();
+  for (const h of Array.isArray(hypotheses) ? hypotheses : []) {
+    if (!h || typeof h !== 'object') continue;
+    const name = familyNameOf(h);
+    if (!byName.has(name)) {
+      const group = { familyFa: name, order: familyOrderOf(h), summaryFa: summaryOf(h), items: [] };
+      byName.set(name, group);
+      groups.push(group);
+    }
+    const group = byName.get(name);
+    if (group.order === null) group.order = familyOrderOf(h);
+    if (!group.summaryFa) group.summaryFa = summaryOf(h);
+    group.items.push(h);
+  }
+  for (const group of groups) if (!group.summaryFa) group.summaryFa = FAMILY_SUMMARY_FA[group.familyFa] ?? null;
+  const named = groups.filter((g) => g.familyFa !== OTHER_FAMILY_FA);
+  if (named.length === 0) return null;
+  named.sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9));
+  const other = groups.find((g) => g.familyFa === OTHER_FAMILY_FA) ?? null;
+  return other ? [...named, other] : named;
+}
+
+function familyHeadOf(group) {
+  return el('div', { class: 'clx-fam__head', style: { display: 'flex', flexDirection: 'column', gap: '2px', margin: 'var(--sp-1) 0 var(--sp-2)' } },
+    el('strong', { class: 'clx-plan__title', style: { fontSize: 'var(--fs-sm)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } },
+      icon('layers', 14), group.familyFa),
+    group.summaryFa ? el('div', { class: 'cell-sub' }, group.summaryFa) : null);
+}
+
+function hypothesisCardLite(h) {
+  const title = typeof h?.targetTitle === 'string' && h.targetTitle ? h.targetTitle : String(h?.targetKey ?? '');
+  const ev = Array.isArray(h?.evidenceFa) ? h.evidenceFa.filter((x) => typeof x === 'string' && x) : [];
+  return el('div', { class: 'card clx-probe' },
+    el('div', { class: 'card__body' },
+      el('div', { class: 'clx-plan__head' },
+        el('strong', { class: 'clx-plan__title' }, icon('sparkles', 15), title),
+        h?.confidence ? el('span', { class: 'badge badge--info' }, h.confidence) : null),
+      ev[0] ? el('div', { class: 'cell-sub' }, ev[0]) : null,
+      ev[1] ? el('div', { class: 'cell-sub' }, ev[1]) : null));
+}
+
+function hypothesisNodeOf(h) {
+  if (h instanceof Node) return h;
+  return h?.node instanceof Node ? h.node : hypothesisCardLite(h);
+}
+
+export function renderFamilyGroup(hypotheses, container, cardOf) {
+  const items = (Array.isArray(hypotheses) ? hypotheses : []).filter((h) => h && typeof h === 'object').map((h, i) => (cardOf ? { ...h, node: cardOf(h, i) } : h));
+  const groups = familyGroupsOf(items);
+  const nodes = groups
+    ? groups.map((group) => el('div', { class: 'clx-fam' },
+        familyHeadOf(group),
+        el('div', { class: 'clx-hyps' }, ...group.items.map(hypothesisNodeOf))))
+    : [el('div', { class: 'clx-hyps' }, ...items.map(hypothesisNodeOf))];
+  if (container) container.replaceChildren(...nodes);
+  return nodes;
+}

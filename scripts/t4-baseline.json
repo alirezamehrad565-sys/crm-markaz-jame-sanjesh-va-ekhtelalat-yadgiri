@@ -222,7 +222,7 @@
       "ranked": [
         {
           "targetKey": "slow_learner",
-          "targetTitle": "دیرآموزی",
+          "targetTitle": "دیرآموزی — بهرهٔ مرزی (۷۰–۸۴)",
           "confidence": "متوسط",
           "score": 3,
           "evidenceFa": [
@@ -348,7 +348,7 @@
       "ranked": [
         {
           "targetKey": "anxiety",
-          "targetTitle": "اضطراب کودکان",
+          "targetTitle": "اضطراب کودک (غربال SCARED)",
           "confidence": "کم",
           "score": 1,
           "evidenceFa": [
@@ -526,7 +526,7 @@
       "ranked": [
         {
           "targetKey": "slow_learner",
-          "targetTitle": "دیرآموزی",
+          "targetTitle": "دیرآموزی — بهرهٔ مرزی (۷۰–۸۴)",
           "confidence": "متوسط",
           "score": 2,
           "evidenceFa": [
@@ -714,7 +714,7 @@
       "ranked": [
         {
           "targetKey": "dyslexia",
-          "targetTitle": "نارساخوانی",
+          "targetTitle": "نارساخوانی (اختلال خواندن)",
           "confidence": "متوسط",
           "score": 2,
           "evidenceFa": [

@@ -20,6 +20,7 @@ export type {
 export { TOOL_REGISTRY, toolOf, analyzeToolEvent, analyzeToolEventWithCtx } from './registry';
 export { analyzeProbeReadV2, analyzeProbeWriteV2, analyzeProbeCalcV2 } from './probe-v2';
 export { analyzeOddV2, ODD_V2_KEY } from './odd-v2';
+export { analyzeExternalNoteV1, EXTERNAL_NOTE_V1_KEY } from './external-note';
 export {
   EXERCISE_BRIDGE_CHIP_KEY,
   EXERCISE_BRIDGE_CHIP_LABEL,

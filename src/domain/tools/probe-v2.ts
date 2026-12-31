@@ -499,7 +499,7 @@ export function analyzeProbeCalcV2(payload: ToolPayload): ToolAnalysisOutput {
 
   const flags: ToolFlag[] = [];
   if (wordProblem === 'بی‌راه‌حل') {
-    flags.push({ label: 'مسئله بی‌راه‌حل — نشانه پرخطر؛ پیگیری مداخله و ارزیابی زبان.' });
+    flags.push({ label: 'مسئله بی‌راه‌حل — نشانه پرخطر؛ پیگیری مداخله و ارزیابی زبان.', kind: 'referral' });
   }
 
   const subscaleScores: ToolSubscaleScore[] = [

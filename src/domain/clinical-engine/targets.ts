@@ -1,5 +1,25 @@
 import type { ClinicalTarget, PathStep } from './types';
 
+export type TargetFamily = 'sld' | 'neurodev' | 'cognitive' | 'emotional' | 'context' | 'care';
+
+export interface TargetFamilyMeta {
+  key: TargetFamily;
+  fa: string;
+  order: number;
+  summaryFa: string;
+}
+
+export type FamilyTarget = ClinicalTarget & { family: TargetFamily };
+
+export const TARGET_FAMILIES: readonly TargetFamilyMeta[] = [
+  { key: 'sld', fa: 'اختلالات یادگیری اختصاصی', order: 1, summaryFa: 'خواندن، نوشتن و حساب با پروب عملکردی و چک‌لیست معلم ملاک‌به‌ملاک بررسی می‌شود؛ هوش سالم است و شکاف مختص همان مهارت.' },
+  { key: 'neurodev', fa: 'اختلالات عصبی-رشدی', order: 2, summaryFa: 'توجه و تکانه، مقابله‌گری، ارتباط و اتیسم، زبان و هماهنگی حرکتی هم‌زمان در دو محیط خانه و مدرسه سنجیده می‌شوند.' },
+  { key: 'cognitive', fa: 'سرنخ‌های شناختی', order: 3, summaryFa: 'دیرآموزی با بازهٔ بهرهٔ مرزی وکسلر و ظرفیت حافظهٔ کاری و سرعت پردازش از نیم‌رخ شاخص‌ها خوانده می‌شود؛ سرنخ، نه برچسب.' },
+  { key: 'emotional', fa: 'احساسی-رفتاری', order: 4, summaryFa: 'الگوی نگرانی و اجتناب با غربال SCARED، فشار موقعیت ارزشیابی و تجربهٔ شکست مکرر در سه لایه از هم تفکیک می‌شوند.' },
+  { key: 'context', fa: 'عوامل زمینه‌ای و آموزشی', order: 5, summaryFa: 'شکاف فرصت، روتین مطالعه، گذار مقطع، بحران خانواده و تک‌درس با شرح‌حال و سابقه تحصیلی توضیح داده می‌شوند؛ آموزش جبرانی جای برچسب را می‌گیرد.' },
+  { key: 'care', fa: 'مسیر مراقبت و ارجاع', order: 6, summaryFa: 'پلن‌های توانبخشی شناختی و حرکتی و خط قرمز ناتوانی هوشی مسیر ارجاع تخصصی را پیش از هر برچسب آموزشی می‌بندند.' }
+];
+
 const STANDARD_PATH: PathStep[] = [
   { key: 'observe', title: 'مشاهده و ثبت' },
   { key: 'assess', title: 'ارزیابی تخصصی' },
@@ -15,11 +35,12 @@ const SLOW_LEARNER_PATH: PathStep[] = [
   { key: 'review', title: 'بازبینی دوره‌ای و جلسه مشترک' }
 ];
 
-export const CLINICAL_TARGETS: ClinicalTarget[] = [
+export const CLINICAL_TARGETS: FamilyTarget[] = [
   {
     key: 'dyslexia',
     group: 'clinical',
-    title: 'نارساخوانی',
+    family: 'sld',
+    title: 'نارساخوانی (اختلال خواندن)',
     coreDeficit: 'پیوند صدا ↔ حرف',
     homeSigns: [
       'هنگام خواندن بلند، حرف‌های نزدیک هم را جابه‌جا می‌خواند یا واژه‌ها را از شکل کلی حدس می‌زند.',
@@ -29,7 +50,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'در خواندن پای تخته یا خواندن نوبتی گیر می‌کند؛ ترس از مسخره‌شدن، فرار از خواندن را بیشتر می‌کند.',
       'سرعت خواندن با وجود تمرین روزمره بالا نمی‌رود و فهمِ آنچه خوانده کمتر از توان گفتاری‌اش است.'
     ],
-    differentials: ['فقر فرصت آموزشی (استدلال سالم + شکاف پایه‌های مشخص)', 'تک‌درس ضعیف', 'افت بر اثر تغییر مقطع'],
+    differentials: ['نارسانویسی (اختلال نوشتن)', 'نارساریاضی (اختلال حساب)', 'شکاف فرصت آموزشی — عامل زمینه‌ای (استدلال سالم + شکاف پایه)', 'دشواری تک‌درس — بررسی اختصاصی'],
     instruments: ['ce-sld-read-v1'],
     probes: ['ce-probe-read-v1'],
     exercises: [
@@ -47,7 +68,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'dysgraphia',
     group: 'clinical',
-    title: 'نارسانویسی',
+    family: 'sld',
+    title: 'نارسانویسی (اختلال نوشتن)',
     coreDeficit: 'ساخت حرکت نوشتن',
     homeSigns: [
       'دست‌خط ناخوانا و بی‌ثبات است؛ اندازه و فاصله حرف‌ها در یک خط یکدست نمی‌ماند.',
@@ -57,7 +79,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'نمی‌تواند تمیز و روی خط بنویسد؛ برگه‌هایش کنار برگه‌های هم‌کلاسی‌ها ناهمگون دیده می‌شود.',
       'رونویسی از تخته کند است و معمولاً کار در کلاس تمام نمی‌شود.'
     ],
-    differentials: ['DCD (حرکتی ظریف — هم‌زمانی با بازی/دکمه/قیچی بررسی شود)', 'ضعف انگیزشی صرف (کیفیت در تکالیف موردعلاقه خوب است)'],
+    differentials: ['نارساخوانی (اختلال خواندن)', 'نارساریاضی (اختلال حساب)', 'اختلال هماهنگی رشدی (DCD) — حرکت ظریف هم‌زمان با بازی/دکمه/قیچی بررسی شود', 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای (کیفیت در تکالیف موردعلاقه خوب است)'],
     instruments: ['ce-sld-wri-v1'],
     probes: ['ce-probe-write-v1'],
     exercises: [
@@ -75,7 +97,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'dyscalculia',
     group: 'clinical',
-    title: 'نارساریاضی',
+    family: 'sld',
+    title: 'نارساریاضی (اختلال حساب)',
     coreDeficit: 'حس عدد و مقدار',
     homeSigns: [
       'برای جمع‌های ساده همیشه انگشتانش را می‌شمارد و سرعتش بالا نمی‌رود.',
@@ -85,7 +108,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'حقایق پایه (جمع و ضرب ساده) با تمرین زیاد هم خودکار نمی‌شود.',
       'در مسئله‌های کلامی، چیدن راه‌حل برایش سخت‌تر از خود محاسبه است.'
     ],
-    differentials: ['فقر فرصت (فقط جدول ضرب نخوانده — استدلال سالم)', 'اضطراب ریاضی (دانسته موجود، خطا فقط زیر فشار)'],
+    differentials: ['نارساخوانی (اختلال خواندن)', 'نارسانویسی (اختلال نوشتن)', 'شکاف فرصت آموزشی — عامل زمینه‌ای (فقط جدول ضرب نخوانده، استدلال سالم)', 'اضطراب امتحان — وضعیت غیراختلالی (دانسته موجود، خطا فقط زیر فشار ارزشیابی)'],
     instruments: ['ce-sld-calc-v1'],
     probes: ['ce-probe-calc-v1'],
     exercises: [
@@ -103,7 +126,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'adhd',
     group: 'clinical',
-    title: 'بیش‌فعالی و کم‌توجهی',
+    family: 'neurodev',
+    title: 'کم‌توجهی/بیش‌فعالی (ADHD)',
     coreDeficit: 'مدیریت توجه و تکانه',
     homeSigns: [
       'کارها را نیمه‌کاره می‌گذارد؛ با کوچک‌ترین صدایی از کاری که کرده دور می‌شود.',
@@ -113,7 +137,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'در برگه‌ها اشتباه‌های بی‌دقتی دارد؛ سؤال را کامل نمی‌خواند و جا می‌اندازد.',
       'توجه‌اش در کلاس‌های بلند یا بی‌حرکت، بعد از چند دقیقه تمام می‌شود.'
     ],
-    differentials: ['حافظه کاری (دستور دومرحله‌ای ناقص ولی توجه در کار کوتاه حفظ است)', 'نافرمانی مقابله‌ای (چک‌لیست ODD برای تفکیک)', 'اختلال حسی/شنوایی'],
+    differentials: ['نافرمانی مقابله‌گر (ODD) — چک‌لیست ODD برای تفکیک', 'اختلال زبان (دریافتی/بیانی) — فهم دستور، نه مدیریت توجه', 'ضعف حافظهٔ کاری/سرعت پردازش — سرنخ شناختی (توجه در کار کوتاه حفظ است)', 'اختلال حسی/شنوایی — ارجاع پزشکی'],
     instruments: ['ce-snap-iv-p-v1', 'ce-snap-iv-t-v1'],
     probes: [],
     exercises: [
@@ -131,7 +155,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'autism',
     group: 'clinical',
-    title: 'طیف اتیسم',
+    family: 'neurodev',
+    title: 'نشانه‌های طیف اتیسم — غربال و ارجاع',
     coreDeficit: 'ارتباط و پردازش حسی',
     homeSigns: [
       'تماس چشمی کم است یا به‌ظاهر از شما «فرار» می‌کند وقتی حرف می‌زنید.',
@@ -141,7 +166,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'جملات استعاری و طنز را ساده‌طلبانه می‌فهمد؛ دستورالعمل باید روشن و بدون ایجاز باشد.',
       'نوبت‌گیری در گفت‌وگو و بازی گروهی برایش دشوار است.'
     ],
-    differentials: ['اختلال زبانی (فهم/بیان مختص زبان، بدون الگوی تکراری/حسی)', 'نارسایی فکری به‌تنهایی', 'اضطراب اجتماعی به‌تنهایی'],
+    differentials: ['اختلال زبان (دریافتی/بیانی) — فهم/بیان مختص زبان، بدون الگوی تکراری/حسی', 'اضطراب کودک (غربال SCARED) — اضطراب اجتماعی به‌تنهایی', 'نارسایی فکری به‌تنهایی — خط قرمز مسیر مراقبت'],
     instruments: ['ce-asd-criteria-v1'],
     probes: [],
     exercises: [
@@ -159,7 +184,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'speech_language',
     group: 'clinical',
-    title: 'اختلال زبانی و بیان',
+    family: 'neurodev',
+    title: 'اختلال زبان (دریافتی/بیانی)',
     coreDeficit: 'فهم یا ساختِ زبان',
     homeSigns: [
       'واژه‌اندوزی کندتر از هم‌سالان است یا واژه‌های عمومی («اینو»، «همون») جای اسم دقیق را می‌گیرد.',
@@ -169,7 +195,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'در کلاس پاسخ‌های کوتاه می‌دهد یا ساکت می‌ماند، هرچند دانسته‌اش بیشتر است.',
       'در فهم متن‌های درسی و دستورهای چندمرحله‌ای عقب می‌ماند.'
     ],
-    differentials: ['اتیسم (الگوی اجتماعی/حسی همراه)', 'کم‌شنوایی (اول ارجاع شنوایی)', 'دوزبانگی/فقر محرک زبانی'],
+    differentials: ['نشانه‌های طیف اتیسم — غربال و ارجاع (الگوی اجتماعی/حسی همراه)', 'کم‌شنوایی — اول گیت شنوایی بسته شود', 'شکاف فرصت آموزشی — عامل زمینه‌ای (دوزبانگی/فقر محرک زبانی)'],
     instruments: ['ce-speech-criteria-v1'],
     probes: [],
     exercises: [
@@ -187,7 +213,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'anxiety',
     group: 'clinical',
-    title: 'اضطراب کودکان',
+    family: 'emotional',
+    title: 'اضطراب کودک (غربال SCARED)',
     coreDeficit: 'نگرانی و اجتناب',
     homeSigns: [
       'صبح‌ها دل‌درد، تهوع یا سردرد دارد و تعطیلات بهتر می‌شود — بدون علت پزشکی.',
@@ -197,7 +224,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'در کلاس بلند جواب نمی‌دهد حتی وقتی جواب را می‌داند.',
       'در امتحان، دانسته‌اش را نمی‌نویسد؛ برگه خالی یا نیمه‌کاره می‌ماند.'
     ],
-    differentials: ['اضطراب امتحان (محدود به موقعیت ارزشیابی)', 'ADHD کم‌توجهی (بی‌قراری بدون الگوی نگرانی/اجتناب)', 'استرس خانوادگی (شروع هم‌زمان با بحران)'],
+    differentials: ['اضطراب امتحان — وضعیت غیراختلالی (محدود به موقعیت ارزشیابی)', 'کم‌توجهی/بیش‌فعالی (ADHD) — بی‌قراری بدون الگوی نگرانی/اجتناب', 'استرس خانوادگی/محیطی — عامل زمینه‌ای (شروع هم‌زمان با بحران)'],
     instruments: ['ce-scared-p-v1'],
     probes: [],
     exercises: [
@@ -215,7 +242,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'motor_coordination',
     group: 'clinical',
-    title: 'اختلال هماهنگی حرکتی (DCD)',
+    family: 'neurodev',
+    title: 'اختلال هماهنگی رشدی (DCD)',
     coreDeficit: 'برنامه‌ریزیِ حرکت',
     homeSigns: [
       'دست‌وپاچلپ است؛ مکرر می‌افتد، به در و دیوار می‌خورد و آب می‌ریزد.',
@@ -225,7 +253,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'در ورزش و زنگ تفریح آخر است؛ از تیم‌ها کنار گذاشته می‌شود یا خودش کنار می‌کشد.',
       'دست‌خط کند و ناخوانا؛ رونویسی از تخته زمان زیادی می‌گیرد.'
     ],
-    differentials: ['نارسانویسی (دشواری مختص نوشتن، نه کل حرکت)', 'ADHD تکانشی (افتادگی از بی‌دقتی، نه بی‌برنامگی حرکت)'],
+    differentials: ['کم‌توجهی/بیش‌فعالی (ADHD) — افتادگی از بی‌دقتی، نه بی‌برنامگی حرکت', 'نارسانویسی (اختلال نوشتن) — دشواری مختص نوشتن، نه کل حرکت'],
     instruments: ['ce-dcdq-v1'],
     probes: [],
     exercises: [
@@ -243,7 +271,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'odd',
     group: 'clinical',
-    title: 'نافرمانی مقابله‌ای',
+    family: 'neurodev',
+    title: 'نافرمانی مقابله‌گر (ODD)',
     coreDeficit: 'تنظیم تکانه و مرزها',
     homeSigns: [
       'با هر درخواست، «نه» و چانه‌زنی شروع می‌شود؛ انجام کار به بعد از دعوا موکول می‌شود.',
@@ -253,7 +282,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'قواعد کلاس را امتحان می‌کند؛ سرکشی از مرزها برایش بازی شده.',
       'با تذکر معلم، بحث و جدل راه می‌اندازد یا دیگران را به مسخره می‌گیرد.'
     ],
-    differentials: ['ADHD تکانشی (بدرفتاری از تکانه، نه از مقابله‌گری)', 'افت انگیزشی (مقاومت فقط در درس)', 'استرس خانوادگی (شروع هم‌زمان با بحران)'],
+    differentials: ['کم‌توجهی/بیش‌فعالی (ADHD) — بدرفتاری از تکانه، نه از مقابله‌گری', 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای (مقاومت فقط در درس)', 'استرس خانوادگی/محیطی — عامل زمینه‌ای (شروع هم‌زمان با بحران)'],
     instruments: ['ce-odd-criteria-v1'],
     probes: [],
     exercises: [
@@ -271,7 +300,8 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   {
     key: 'slow_learner',
     group: 'clinical',
-    title: 'دیرآموزی',
+    family: 'cognitive',
+    title: 'دیرآموزی — بهرهٔ مرزی (۷۰–۸۴)',
     coreDeficit: 'بهره مرزی (۷۰–۸۴) + تعمیم‌ناپذیری',
     homeSigns: [
       'مفاهیم پایه (شمارش، رنگ‌ها، روزهای هفته) را دیرتر و با تکرار زیاد یاد می‌گیرد.',
@@ -281,7 +311,7 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
       'عقب‌ماندگی تحصیلی تدریجی و در همه درس‌هاست — نه فقط یک درس.',
       'با وجود تلاش واقعی، نمره‌ها پایین می‌ماند و شکاف هر سال بیشتر می‌شود.'
     ],
-    differentials: ['نارسایی فکری (IQ زیر ۷۰)', 'فقر فرصت (استدلال سالم + شکاف پایه)', 'SLD (افت مختص یک حوزه)'],
+    differentials: ['ضعف حافظهٔ کاری/سرعت پردازش — سرنخ شناختی (افت مختص یک حوزه نیست)', 'نارساخوانی/نارسانویسی/نارساریاضی — افت مختص یک حوزه', 'شکاف فرصت آموزشی — عامل زمینه‌ای (استدلال سالم + شکاف پایه)', 'نارسایی فکری (IQ زیر ۷۰) — خط قرمز مسیر مراقبت'],
     instruments: [],
     probes: [],
     exercises: [
@@ -298,11 +328,12 @@ export const CLINICAL_TARGETS: ClinicalTarget[] = [
   }
 ];
 
-export const SUPPORT_TARGETS: ClinicalTarget[] = [
+export const SUPPORT_TARGETS: FamilyTarget[] = [
   {
     key: 'working_memory',
     group: 'support',
-    title: 'حافظه کاری و پردازش',
+    family: 'cognitive',
+    title: 'ضعف حافظهٔ کاری/سرعت پردازش — سرنخ شناختی',
     coreDeficit: 'نگه‌داشتن و پردازش هم‌زمان اطلاعات',
     homeSigns: [
       'دستور دو مرحله‌ای را نصفه یا سراسیمه اجرا می‌کند: «گفتی کدام‌یک اول؟»',
@@ -312,7 +343,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'دستورهای پی‌درپی معلم را جابه‌جا یا جا می‌اندازد؛ برگه‌اش ناقص می‌ماند.',
       'در حساب ذهنی، عدد وسط کار گم می‌شود و خطا می‌کند.'
     ],
-    differentials: ['ADHD کم‌توجهی (با ابزار هر دو افتراق می‌شود)', 'دوزبانگی/فقر محرک زبانی'],
+    differentials: ['دیرآموزی — بهرهٔ مرزی (۷۰–۸۴): افت همه‌درسی و تعمیم‌ناپذیری', 'کم‌توجهی/بیش‌فعالی (ADHD) — با ابزار هر دو افتراق می‌شود', 'شکاف فرصت آموزشی — عامل زمینه‌ای (دوزبانگی/فقر محرک زبانی)'],
     instruments: [],
     probes: [],
     exercises: [
@@ -330,7 +361,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'opportunity_gap',
     group: 'support',
-    title: 'فقر فرصت آموزشی',
+    family: 'context',
+    title: 'شکاف فرصت آموزشی — عامل زمینه‌ای',
     coreDeficit: 'پایه‌های آموزشی نخوانده',
     homeSigns: [
       'با موضوعات پایه‌ای (جدول ضرب، املاهای پرتکرار، شمارش) مشکل دارد اما مطلب جدید را خوب می‌فهمد.',
@@ -340,7 +372,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'شکاف در مهارت‌های پایه است، نه در فهم و استدلال؛ استدلالش سن‌خودش است.',
       'با مرور کوتاهِ پایه، در مطلب جدید می‌تواند ادامه دهد.'
     ],
-    differentials: ['دیرآموزی (افت همه‌درسی تدریجی + IQ مرزی)', 'SLD (الگوی ملاکی محور)'],
+    differentials: ['دشواری تک‌درس — بررسی اختصاصی (شکاف در چند درس، نه یک درس)', 'دیرآموزی — بهرهٔ مرزی (۷۰–۸۴): افت همه‌درسی تدریجی', 'اختلالات یادگیری اختصاصی — الگوی ملاکی محور'],
     instruments: ['ce-anamnesis-v3'],
     probes: [],
     exercises: [
@@ -358,7 +390,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'demotivation',
     group: 'support',
-    title: 'افت انگیزشی و خودباوری',
+    family: 'emotional',
+    title: 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای',
     coreDeficit: 'شکست مکرر ← خودباوری پایین',
     homeSigns: [
       'قبل از شروع تکلیف می‌گوید «من اینا یاد نمی‌گیرم» یا «من چیز نمی‌شم».',
@@ -368,7 +401,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'برگه را حتی نگاه نمی‌کند؛ «بلد نیستم» قبل از هر تلاش گفته می‌شود.',
       'در مشارکت‌های داوطلب هرگز دست بالا نمی‌کند؛ از اشتباه جلوی جمع می‌ترسد.'
     ],
-    differentials: ['اضطراب (ترس مشخص با نشانه جسمانی)', 'دیرآموزی/SLD (با ابزار همان هدف بررسی شود)'],
+    differentials: ['اضطراب کودک (غربال SCARED) — ترس مشخص با نشانه جسمانی', 'دیرآموزی — بهرهٔ مرزی (۷۰–۸۴): با ابزار همان هدف بررسی شود', 'عادت‌های مطالعهٔ ناکارآمد — عامل زمینه‌ای (کار شروع می‌شود اما بی‌روتین رها می‌شود)'],
     instruments: [],
     probes: [],
     exercises: [
@@ -386,7 +419,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'test_anxiety',
     group: 'support',
-    title: 'اضطراب امتحان',
+    family: 'emotional',
+    title: 'اضطراب امتحان — وضعیت غیراختلالی',
     coreDeficit: 'استرس موقعیت ارزیابی',
     homeSigns: [
       'شب و صبحِ امتحان، بی‌خوابی، دل‌درد یا سردرد دارد — بدون علت پزشکی.',
@@ -396,7 +430,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'در امتحان، برگه را دیر باز می‌کند یا مدت‌ها به سؤال اول خیره می‌ماند.',
       'سؤال‌های آسانی که در کلاس حل می‌کرد، در جلسه رها می‌کند؛ برگه نیمه‌کاره می‌ماند.'
     ],
-    differentials: ['اضطراب فراگیر (SCARED — اگر خارج از امتحان هم هست)'],
+    differentials: ['اضطراب کودک (غربال SCARED) — اگر نگرانی خارج از امتحان هم هست', 'عادت‌های مطالعهٔ ناکارآمد — عامل زمینه‌ای (مرور فشردهٔ شب امتحان)'],
     instruments: ['ce-scared-p-v1'],
     probes: [],
     exercises: [
@@ -414,7 +448,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'study_habits',
     group: 'support',
-    title: 'عادت‌های نادرست مطالعه',
+    family: 'context',
+    title: 'عادت‌های مطالعهٔ ناکارآمد — عامل زمینه‌ای',
     coreDeficit: 'نبودِ روتین و روش مطالعه',
     homeSigns: [
       'شروع مطالعه هر روز با چانه‌زنی و تأخیر همراه است؛ ساعت کارش روزبه‌روز جابه‌جا می‌شود.',
@@ -424,7 +459,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'تکلیف‌های خانه را ناقص، نامرتب یا با تأخیر می‌آورد.',
       'در «روش کار» ضعیف است: از کجا شروع کند نمی‌داند و کل وقت را روی یک سؤال می‌گذارد.'
     ],
-    differentials: ['ADHD (بی‌نظمی همه‌جا حاضر حتی با روتین)', 'افت انگیزشی (تکلیف اصلاً شروع نمی‌شود)'],
+    differentials: ['دشواری گذار مقطع — عامل زمینه‌ای (بی‌نظمی تازه از شروع پایه جدید)', 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای (تکلیف اصلاً شروع نمی‌شود)', 'کم‌توجهی/بیش‌فعالی (ADHD) — بی‌نظمی همه‌جا حاضر حتی با روتین'],
     instruments: [],
     probes: [],
     exercises: [
@@ -442,7 +477,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'transition',
     group: 'support',
-    title: 'سازگاری با تغییر مقطع',
+    family: 'context',
+    title: 'دشواری گذار مقطع — عامل زمینه‌ای',
     coreDeficit: 'فشار محیط و انتظارات جدید',
     homeSigns: [
       'با شروع پایه جدید، نمره یا رغبت چند درس با هم افت کرده — نه یک درس خاص.',
@@ -452,7 +488,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'در ماه‌های اول پایه جدید، سرعت کلاس را نمی‌گیرد و عقب می‌ماند.',
       'روش جدید نمره‌دهی/تکلیف را متوجه نمی‌شود؛ انتظارات معلم جدید را نمی‌شناسد.'
     ],
-    differentials: ['دیرآموزی (افت تدریجی چندساله)', 'استرس خانوادگی (هم‌زمانی با بحران، نه مقطع)'],
+    differentials: ['استرس خانوادگی/محیطی — عامل زمینه‌ای (هم‌زمانی با بحران، نه مقطع)', 'دیرآموزی — بهرهٔ مرزی (۷۰–۸۴): افت تدریجی چندساله'],
     instruments: ['ce-anamnesis-v3'],
     probes: [],
     exercises: [
@@ -470,7 +506,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'family_stress',
     group: 'support',
-    title: 'استرس محیطی و خانوادگی',
+    family: 'context',
+    title: 'استرس خانوادگی/محیطی — عامل زمینه‌ای',
     coreDeficit: 'استرس محیطی موقت',
     homeSigns: [
       'با شروع یا تشدید شرایط سخت، در خواب، اشتها یا تمرکزش تغییر محسوس دیده می‌شود.',
@@ -480,7 +517,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'افت ناگهانی و همه‌جانبه در چند درس — بدون تغییر در روش آموزش.',
       'حوصله‌نداشتن، بی‌قراری یا خواب‌آلودگی در کلاس (خواب آشفته خانه).'
     ],
-    differentials: ['اضطراب فراگیر (SCARED — الگوی نگرانی پایدار)', 'سازگاری مقطع (هم‌زمانی با پایه جدید)'],
+    differentials: ['دشواری گذار مقطع — عامل زمینه‌ای (هم‌زمانی با پایه جدید)', 'اضطراب کودک (غربال SCARED) — الگوی نگرانی پایدار'],
     instruments: ['ce-anamnesis-v3'],
     probes: [],
     exercises: [
@@ -498,7 +535,8 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   {
     key: 'single_subject',
     group: 'support',
-    title: 'تک‌درس ضعیف',
+    family: 'context',
+    title: 'دشواری تک‌درس — بررسی اختصاصی',
     coreDeficit: 'مهارت پایه جاافتاده در همان درس',
     homeSigns: [
       'فقط در یک درس مشکل دارد؛ بقیه درس‌ها و مرور و تمرکزش نرمال است.',
@@ -508,7 +546,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
       'شکاف در آزمون‌های همان درس مشخص است؛ سایر نمرات طبیعی‌اند.',
       'در مباحثی که به حلقه پایه تکیه دارند، گیر می‌کند؛ در مباحث مستقل، خوب است.'
     ],
-    differentials: ['SLD همان حوزه (الگوی ملاکی + پروب)', 'فقر فرصت (چند شکاف پایه در چند درس)'],
+    differentials: ['شکاف فرصت آموزشی — عامل زمینه‌ای (چند شکاف پایه در چند درس)', 'اختلالات یادگیری اختصاصی همان حوزه — الگوی ملاکی + پروب'],
     instruments: [],
     probes: [],
     exercises: [
@@ -525,7 +563,7 @@ export const SUPPORT_TARGETS: ClinicalTarget[] = [
   }
 ];
 
-export const ALL_TARGETS: ClinicalTarget[] = [...CLINICAL_TARGETS, ...SUPPORT_TARGETS];
+export const ALL_TARGETS: FamilyTarget[] = [...CLINICAL_TARGETS, ...SUPPORT_TARGETS];
 
 const REHAB_PATH: PathStep[] = [
   { key: 'baseline', title: 'ارزیابی پایه (شناختی/حرکتی/خودیاری)' },
@@ -535,11 +573,12 @@ const REHAB_PATH: PathStep[] = [
   { key: 'monitor', title: 'پایش و بازسنجی' }
 ];
 
-export const REHAB_TARGETS: ClinicalTarget[] = [
+export const REHAB_TARGETS: FamilyTarget[] = [
   {
     key: 'rehab_cognitive',
     group: 'support',
-    title: 'توانبخشی شناختی (کاردرمانی ذهنی)',
+    family: 'care',
+    title: 'پلن توانبخشی شناختی',
     coreDeficit: 'توجه، حافظه فعال و کارکرد اجرایی',
     homeSigns: [
       'کارها را نیمه‌کاره می‌گذارد و برای ادامه به یادآوری مدام نیاز دارد.',
@@ -549,7 +588,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
       'در فعالیت‌های ساخت‌یافته ذهنی زود خسته می‌شود و تمرکزش می‌پرد.',
       'برنامه چندگامی را بدون راهنمای دیداری دنبال نمی‌کند.'
     ],
-    differentials: ['کم‌توجهی ADHD (با ابزار همان هدف افتراق شود)', 'حافظه کاری به‌عنوان مؤلفه اجرایی'],
+    differentials: ['پلن توانبخشی حرکتی (دشواری حرکتی برجسته‌تر از شناختی)', 'ضعف حافظهٔ کاری/سرعت پردازش — سرنخ شناختی (مؤلفه اجرایی)', 'کم‌توجهی/بیش‌فعالی (ADHD) — با ابزار همان هدف افتراق شود'],
     instruments: ['ce-rehab-cog-v1'],
     probes: [],
     exercises: [
@@ -567,7 +606,8 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
   {
     key: 'rehab_motor',
     group: 'support',
-    title: 'توانبخشی حرکتی-جسمی',
+    family: 'care',
+    title: 'پلن توانبخشی حرکتی',
     coreDeficit: 'حرکت درشت/ظریف، تعادل و هماهنگی',
     homeSigns: [
       'مکرر می‌افتد، به لبه و دیوار تکیه می‌دهد یا از بازی‌های جسمانی فرار می‌کند.',
@@ -577,7 +617,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
       'در صف، ورزش و کار با وسایل کلاس هماهنگی کمتر از انتظار دارد.',
       'نوشتنش کند است و ظاهر برگه با تلاش زیاد هم ناپایدار می‌ماند.'
     ],
-    differentials: ['اختلال هماهنگی حرکتی DCD (با DCDQ و مشاهده)', 'ضعف تون عضلانی — ارجاع پزشکی در صورت شک'],
+    differentials: ['پلن توانبخشی شناختی (دشواری شناختی برجسته‌تر از حرکتی)', 'اختلال هماهنگی رشدی (DCD) — با DCDQ و مشاهده', 'ضعف تون عضلانی — ارجاع پزشکی در صورت شک'],
     instruments: ['ce-rehab-motor-v1'],
     probes: [],
     exercises: [
@@ -595,6 +635,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
   {
     key: 'rehab_adl',
     group: 'support',
+    family: 'care',
     title: 'مهارت‌های خودیاری و زندگی روزمره',
     coreDeficit: 'استقلال در کارهای روزانه پایه',
     homeSigns: [
@@ -605,7 +646,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
       'در بسته‌بندی کیف، مرتب‌کردن میز و رفت‌وآمد داخل مدرسه راهنمای ثابت می‌خواهد.',
       'در موقعیت‌های روزمره کلاس (صف، سرویس، ناهار) وابستگی نشان می‌دهد.'
     ],
-    differentials: ['تأخیر رشدی همه‌جانبه — ارجاع تخصصی', 'فقر تمرین خانگی (با آموزش خانواده جبران می‌شود)'],
+    differentials: ['توانمندسازی خانواده (خانواده‌محور) — فقر تمرین خانگی با آموزش جبران می‌شود', 'تأخیر رشدی همه‌جانبه — ارجاع تخصصی'],
     instruments: ['ce-rehab-adl-v1'],
     probes: [],
     exercises: [
@@ -623,6 +664,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
   {
     key: 'rehab_family',
     group: 'support',
+    family: 'care',
     title: 'توانمندسازی خانواده (خانواده‌محور)',
     coreDeficit: 'آموزش و همراهی خانواده در تمرین روزانه',
     homeSigns: [
@@ -633,7 +675,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
       'هماهنگی خانه و مدرسه در تکالیف و رفتار ناپایدار است.',
       'گزارش پیشرفت به خانواده منظم منتقل نمی‌شود.'
     ],
-    differentials: ['استرس خانوادگی (با گفت‌وگوی شرح حال بررسی شود)', 'انتظارهای فراتر از توان کودک — تنظیم انتظار'],
+    differentials: ['مهارت‌های خودیاری و زندگی روزمره (انتظار فراتر از توان کودک بررسی شود)', 'استرس خانوادگی/محیطی — عامل زمینه‌ای (با گفت‌وگوی شرح حال بررسی شود)'],
     instruments: [],
     probes: [],
     exercises: [
@@ -650,7 +692,7 @@ export const REHAB_TARGETS: ClinicalTarget[] = [
   }
 ];
 
-export const ALL_TARGETS_INCLUDING_REHAB: ClinicalTarget[] = [...ALL_TARGETS, ...REHAB_TARGETS];
+export const ALL_TARGETS_INCLUDING_REHAB: FamilyTarget[] = [...ALL_TARGETS, ...REHAB_TARGETS];
 
 const BY_KEY = new Map(ALL_TARGETS_INCLUDING_REHAB.map((t) => [t.key, t]));
 

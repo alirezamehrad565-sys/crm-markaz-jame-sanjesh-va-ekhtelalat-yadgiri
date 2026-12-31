@@ -160,7 +160,7 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     const { status, body } = await createPath(ali);
     expect(status).toBe(201);
     expect(body.status).toBe('suggested');
-    expect(body.targetTitle).toBe('نارساخوانی');
+    expect(body.targetTitle).toBe('نارساخوانی (اختلال خواندن)');
     expect(body.steps.map((s) => s.key)).toEqual(['observe', 'assess', 'intervene', 'monitor']);
     expect(body.steps.every((s) => s.doneAt === null)).toBe(true);
     expect(body.engineHypothesis).toBeNull();

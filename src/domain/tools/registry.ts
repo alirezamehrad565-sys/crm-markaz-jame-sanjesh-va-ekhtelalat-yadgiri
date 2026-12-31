@@ -2,6 +2,7 @@ import type { ToolAnalysisOutput, ToolAnalyzerContext, ToolDefinition, ToolPaylo
 import { PROBE_NORM_CONFIG } from './probe-norms.config';
 import { analyzeProbeCalcV2, analyzeProbeReadV2, analyzeProbeWriteV2 } from './probe-v2';
 import { analyzeOddV2 } from './odd-v2';
+import { analyzeExternalNoteV1 } from './external-note';
 
 const legacy = PROBE_NORM_CONFIG.legacyV1;
 
@@ -53,6 +54,18 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     cutoffs: {},
     canonicalKeys: ['oB1', 'oC1', 'oD1'],
     analyzeWithCtx: analyzeOddV2
+  },
+  'ce-external-note-v1': {
+    key: 'ce-external-note-v1',
+    familyKey: 'external-note',
+    version: '1',
+    lane: 'clinical_evidence',
+    lifecycle: 'active',
+    titleFa: 'گزارش بیرونی — مدرسه یا متخصص دیگر',
+    normTag: 'none',
+    cutoffs: {},
+    canonicalKeys: ['source_type', 'summary', 'status', 'reported_at', 'notes'],
+    analyze: analyzeExternalNoteV1
   },
   'ce-probe-read-v1': {
     key: 'ce-probe-read-v1',

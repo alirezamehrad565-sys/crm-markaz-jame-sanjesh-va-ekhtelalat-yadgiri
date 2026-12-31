@@ -284,8 +284,8 @@ describe('لایه DSM — ملاک‌های ۱۰ هدف بالینی', () => {
 });
 
 describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => {
-  it('هر هدف قاعده دارد، ۱۰ قاعده بالینی', () => {
-    expect(RULES.length).toBe(10);
+  it('هر هدف بالینی قاعده دارد، ۱۲ مجموعهٔ قاعده', () => {
+    expect(RULES.length).toBe(12);
     for (const t of CLINICAL_TARGETS) {
       expect(rulesOf(t.key)?.targetKey, t.key).toBe(t.key);
     }
@@ -323,6 +323,10 @@ describe('قواعد شواهد — گره ابزار/آیتم/ملاک', () => 
   it('شناسه ملاک‌های criteriaMap در رکورد DSM همان هدف تعریف شده‌اند', () => {
     for (const r of RULES) {
       const dsm = DSM_RECORDS[r.targetKey];
+      if (!dsm) {
+        expect(r.criteriaMap, r.targetKey).toEqual([]);
+        continue;
+      }
       const ids = new Set(dsm.criteria.map((c) => c.id));
       for (const c of r.criteriaMap) {
         expect(ids.has(c.criterionId), `${r.targetKey}: ${c.criterionId}`).toBe(true);

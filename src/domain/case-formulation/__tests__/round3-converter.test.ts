@@ -377,7 +377,7 @@ describe('موج ۳ — صورت‌بندی مورد با evidenceDigest (e2e و
     expect(keys).toContain('adhd');
     expect(keys).toContain('odd');
     const adhdRow = digest.targets.find((t) => t.targetKey === 'adhd')!;
-    expect(adhdRow.titleFa).toBe('بیش‌فعالی و کم‌توجهی');
+    expect(adhdRow.titleFa).toBe('کم‌توجهی/بیش‌فعالی (ADHD)');
     expect(adhdRow.support).toBe(2);
     expect(adhdRow.coverageFa).toContain('چندمنبعی');
     expect(digest.summaryFa).toContain('اتم شواهد');

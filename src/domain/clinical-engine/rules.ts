@@ -34,7 +34,8 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی خواندن، نشانه‌های محوری را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری خواندن گزارش شده است.' },
       { kind: 'instrument', toolKey: 'ce-read-core-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'در چیپ هسته خواندن، ضعف آشکار در مؤلفه‌های خواندن (مشاهده درمانگر) ثبت شده است — زمینهٔ پشتیبان نارساخوانی، نه جایگزین ارزیابی جامع خواندن.' },
-      { kind: 'instrument', toolKey: 'ce-read-core-v1', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'در چیپ هسته خواندن، گیر مرزی در مؤلفه‌های خواندن (مشاهده درمانگر) ثبت شده است — زمینهٔ پشتیبان نارساخوانی، نه جایگزین ارزیابی جامع خواندن.' }
+      { kind: 'instrument', toolKey: 'ce-read-core-v1', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'در چیپ هسته خواندن، گیر مرزی در مؤلفه‌های خواندن (مشاهده درمانگر) ثبت شده است — زمینهٔ پشتیبان نارساخوانی، نه جایگزین ارزیابی جامع خواندن.' },
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از خواندن در شرح حال خانواده ثبت شده است.' }
     ],
     consensus: { parent: 'ce-sld-read-v1', teacher: 'ce-sld-read-v1' },
     criteriaMap: [
@@ -59,7 +60,8 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-probe-write-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب نوشتن v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
       { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_write', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های نوشتن و املا را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی نوشتن، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری نوشتن گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-wri-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری نوشتن گزارش شده است.' },
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از نوشتن و املا در شرح حال خانواده ثبت شده است.' }
     ],
     consensus: { parent: 'ce-sld-wri-v1', teacher: 'ce-sld-wri-v1' },
     criteriaMap: [
@@ -84,7 +86,8 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-probe-calc-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب حساب v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
       { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_calc', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های حساب را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی ریاضی، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری ریاضی گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-calc-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری ریاضی گزارش شده است.' },
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از حساب در شرح حال خانواده ثبت شده است.' }
     ],
     consensus: { parent: 'ce-sld-calc-v1', teacher: 'ce-sld-calc-v1' },
     criteriaMap: [
@@ -110,7 +113,9 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'ia', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کم‌توجهی در فرم معلم بالای حد انتظار است.' },
       { kind: 'instrument', toolKey: 'ce-snap-iv-t-v1', subscaleId: 'hi', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره بیش‌فعالی/تکانشگری در فرم معلم بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'hyper', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس بیش‌فعالی SDQ والد قابل توجه است.' },
-      { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'hyper', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس بیش‌فعالی SDQ معلم قابل توجه است.' }
+      { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'hyper', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس بیش‌فعالی SDQ معلم قابل توجه است.' },
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از توجه و تمرکز در شرح حال خانواده ثبت شده است.' },
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از بی‌قراری و تکانش در شرح حال خانواده ثبت شده است.' }
     ],
     consensus: { parent: 'ce-snap-iv-p-v1', teacher: 'ce-snap-iv-t-v1' },
     criteriaMap: [
@@ -280,6 +285,33 @@ export const RULES: RuleSet[] = [
     differentials: [
       { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم و شکاف پایه‌ای است → فقر فرصت؛ وکسلر فرق اصلی را می‌گوید.' },
       { targetKey: 'working_memory', fa: 'اگر فقط بار پردازش مشکل دارد و استدلال خوب است → حافظه کاری.' }
+    ],
+    nextInstrument: ['ce-anamnesis-v3']
+  },
+  {
+    targetKey: 'test_anxiety',
+    batteryVersion: 'battery-v1',
+    evidence: [
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نگرانی جدی از اضطراب امتحان در شرح حال خانواده ثبت شده است.' }
+    ],
+    consensus: undefined,
+    criteriaMap: [],
+    differentials: [
+      { targetKey: 'anxiety', fa: 'اگر نگرانی خارج از موقعیت امتحان هم هست → SCARED بگیرید؛ اضطراب فراگیر را از اضطراب امتحان جدا کنید.' }
+    ],
+    nextInstrument: ['ce-anamnesis-v3']
+  },
+  {
+    targetKey: 'family_stress',
+    batteryVersion: 'battery-v1',
+    evidence: [
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'رویداد بحرانی اخیر در شرح حال خانواده ثبت شده است.' }
+    ],
+    consensus: undefined,
+    criteriaMap: [],
+    differentials: [
+      { targetKey: 'anxiety', fa: 'اگر نگرانی پایدار و فراگیر است و به بحران گره نخورده → SCARED بگیرید.' },
+      { targetKey: 'odd', fa: 'اگر مقابله‌گری پس از بحران خانوادگی تشدید شده است → چک‌لیست ODD بگیرید.' }
     ],
     nextInstrument: ['ce-anamnesis-v3']
   }
