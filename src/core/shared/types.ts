@@ -68,6 +68,7 @@ export interface Appointment {
   endAt: string;
   status: AppointmentStatus;
   sessionType?: import('./constants').SessionTypeKey | null;
+  deliveryMode?: import('./constants').DeliveryModeKey;
   note: string | null;
   version: number;
   batchId: string | null;
@@ -84,6 +85,7 @@ export interface NewAppointmentInput {
   students: { studentId: string; facetId?: string }[];
   note?: string | null;
   sessionType?: import('./constants').SessionTypeKey | null;
+  deliveryMode?: import('./constants').DeliveryModeKey | null;
 }
 
 export interface CopyWeekInput {

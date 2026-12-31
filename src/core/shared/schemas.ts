@@ -21,6 +21,7 @@ import {
   ATTENDANCE_STATUS,
   CLASS_NAME_MAX,
   DAY_NOTE_BODY_MAX,
+  DELIVERY_MODE_KEYS,
   EXERCISE_DESCRIPTION_MAX,
   EXERCISE_AUDIENCES,
   EXERCISE_DURATION_MAX_MINUTES,
@@ -132,7 +133,8 @@ export const NewAppointmentSchema = z
     end_at: IsoDateTimeSchema,
     students: z.array(AppointmentStudentRefSchema).max(20).default([]),
     note: z.string().max(2000).nullish(),
-    session_type: z.enum(SESSION_TYPE_KEYS).nullish()
+    session_type: z.enum(SESSION_TYPE_KEYS).nullish(),
+    delivery_mode: z.enum(DELIVERY_MODE_KEYS).nullish()
   })
   .refine((v) => Date.parse(v.end_at) > Date.parse(v.start_at), {
     message: 'زمان پایان باید بعد از زمان شروع باشد',
@@ -181,6 +183,7 @@ export const AssessmentBlockPatchSchema = z
 
 export const UpdateAppointmentSchema = z.object({
   note: z.string().max(2000).nullish(),
+  delivery_mode: z.enum(DELIVERY_MODE_KEYS).optional(),
   version: z.number().int().positive()
 });
 
@@ -1135,6 +1138,8 @@ export const UpdateExercisePackageSchema = z
 export const CreateExerciseBatchSchema = z
   .object({
     package_id: UuidSchema.nullable().optional(),
+    /* پیوند نرم بستهٔ تمرین به نوبت مجازی (۱.۳۰.۲۱) — برای آمار ارسال تکلیف/درسنامهٔ هر جلسه */
+    appointment_id: UuidSchema.nullable().optional(),
     exercise_ids: z
       .array(UuidSchema)
       .max(MAX_EXERCISE_BATCH_ITEMS, `حداکثر ${MAX_EXERCISE_BATCH_ITEMS} تمرین در هر ارسال`)

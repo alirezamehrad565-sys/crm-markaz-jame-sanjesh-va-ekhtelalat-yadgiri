@@ -3,6 +3,7 @@ import type { DbClient } from '@core/db';
 
 export interface AppointmentUpdatePatch {
   note?: string | null;
+  deliveryMode?: import('@core/shared').DeliveryModeKey;
 }
 
 export interface ListFilters {
@@ -44,6 +45,31 @@ export interface UndoCopyWeekResult {
   blocked: number;
 }
 
+/* آمار آموزش مجازی (۱.۳۰.۲۱) — فقط جلسات مجازیِ خودِ همکار در بازه */
+export interface VirtualStatsSession {
+  id: string;
+  startAt: string;
+  endAt: string;
+  status: string;
+  sessionType: string | null;
+  students: string[];
+  sends: number;
+}
+
+export interface VirtualStatsResult {
+  from: string;
+  to: string;
+  staffId: string;
+  totals: {
+    virtualSessions: number;
+    virtualStudents: number;
+    virtualSends: number;
+    inPersonSessions: number;
+    totalSessions: number;
+  };
+  sessions: VirtualStatsSession[];
+}
+
 export interface AppointmentService {
   create(input: NewAppointmentInput, actor: AuthContext): Promise<{ appointment: Appointment; warnings: ConflictWarning[] }>;
   createWithinTx(tx: DbClient, input: NewAppointmentInput, actor: AuthContext): Promise<{ appointment: Appointment; warnings: ConflictWarning[] }>;
@@ -61,6 +87,7 @@ export interface AppointmentService {
   removeStudent(appointmentId: string, studentId: string, actor: AuthContext): Promise<void>;
   copyWeek(input: CopyWeekInput, actor: AuthContext): Promise<CopyWeekResult>;
   undoCopyWeek(batchId: string, actor: AuthContext): Promise<UndoCopyWeekResult>;
+  virtualStats(input: { staffId: string; from: string; to: string }): Promise<VirtualStatsResult>;
 
   setConflictEngine(engine: {
     checkOverlap(proposed: {

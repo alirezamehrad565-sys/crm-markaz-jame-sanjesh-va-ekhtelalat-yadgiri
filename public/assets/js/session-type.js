@@ -25,6 +25,19 @@ export function sessionTypeOptions({ withNone = true } = {}) {
   return [...none, ...SESSION_TYPES.map((t) => ({ value: t.key, label: t.label }))];
 }
 
+/* حالت برگزاری نوبت — آموزش مجازی (۱.۳۰.۲۱): حضوری پیش‌فرض؛ مجازی برای روزهای تعطیلی حضوری
+   (مثل دوره کرونا) که درسنامه و تکلیف با ربات بله ارسال می‌شود */
+export const DELIVERY_MODES = [
+  { key: 'in_person', label: 'حضوری', icon: 'school', hint: 'در مرکز برگزار می‌شود — پیش‌فرض' },
+  { key: 'virtual', label: 'مجازی', icon: 'bot', hint: 'برای روز تعطیلی حضوری؛ درسنامه و تکلیف با ربات بله ارسال می‌شود' }
+];
+
+/* بج «مجازی» برای کارت تقویم و شیت جزئیات — حضوری بج نمی‌گیرد تا نویز بصری صفر بماند */
+export function deliveryChip(key) {
+  if (key !== 'virtual') return null;
+  return el('span', { class: 'appt-badge--virtual', title: 'برگزاری به‌صورت مجازی', 'aria-label': 'حالت برگزاری: مجازی' }, icon('bot', 11), 'مجازی');
+}
+
 export const STUDENT_PATHWAYS = [
   {
     key: 'learning', label: 'مسیر اختلال یادگیری',

@@ -281,6 +281,61 @@
   border-color: color-mix(in srgb, var(--warn) 70%, transparent);
 }
 
+/* نوبت آموزش مجازی (۱.۳۰.۲۱ — طرح برندهٔ مسابقه A+B): تمایز با لبهٔ نقطه‌چین، نه رنگ پررنگ؛
+   رنگ هویت درمانگر حفظ می‌شود. ترنزیشن فقط رنگ/مرز ۱۵۰ms — مطابق گیت‌های no-slop.
+   انتخابگر دو-کلاسه: آبشار پایین‌تر (~خط ۲۳۰۰) background/border کارت‌ها را بازمی‌نویسد */
+.grid-appt.grid-appt--virtual {
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.grid-appt.grid-appt--virtual:hover {
+  border-color: var(--primary);
+}
+.grid-appt.grid-appt--virtual .grid-appt__time { color: var(--text-1); }
+.grid-appt.grid-appt--virtual .grid-appt__title,
+.grid-appt.grid-appt--virtual .grid-appt__stu { color: var(--text-1); }
+
+/* بج «مجازی» — روی کارت بلند تقویم و ردیف شیت جزئیات */
+.appt-badge--virtual {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  width: fit-content;
+}
+
+/* رادیوکارت «حالت برگزاری» در فرم نوبت — الگوی path-choice با چیدمان دوستونه */
+.deliv-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deliv-choice__opt .path-choice__label { display: inline-flex; align-items: center; gap: var(--sp-1); }
+
+/* دکمهٔ ارسال درسنامه/تکلیف کنار نام دانش‌آموز در نوبت مجازی —
+   مستقل از range-chip__x (hover قرمز مخرب ندارد)؛ هدف لمسی ≥۴۴px روی لمسی */
+.appt-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--surface-1);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.appt-send-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+.appt-send-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .appt-send-btn { width: 44px; height: 44px; }
+}
+
 .grid-appt {
   position: absolute;
   inset-inline: 4px;

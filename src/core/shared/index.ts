@@ -415,7 +415,7 @@ export {
   SESSION_TYPE_KEYS,
   STUDENT_PATHWAYS,
 } from './constants';
-export type { SessionTypeKey, StudentPathway } from './constants';
+export type { DeliveryModeKey, SessionTypeKey, StudentPathway } from './constants';
 
 export {
   STUDENT_PROTOCOLS,

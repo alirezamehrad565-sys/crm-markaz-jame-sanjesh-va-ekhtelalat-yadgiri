@@ -1,5 +1,5 @@
 import type { AppointmentStudent, AuthContext, ConflictWarning } from '@core/shared';
-import { addMinutes, isOnGrid, SLOT_MINUTES } from '@core/shared';
+import { addMinutes, isOnGrid, SLOT_MINUTES, tehranRange } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
@@ -8,7 +8,7 @@ import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { assertNoAssessmentBlockInRange } from '@domain/assessment-blocks';
 import { rowToAppointment, rowToStudent, selectAppointmentById, selectAppointments, selectStudentsOfAppointments, APPOINTMENT_STUDENT_QUERY_CHUNK } from './repository';
 import type { AppointmentRow, AppointmentStudentRow } from './repository';
-import type { Appointment, AppointmentDeps, AppointmentLifecycleObserver, AppointmentService, AppointmentUpdatePatch, CopyWeekInput, CopyWeekResult, ListFilters, MyStudent, NewAppointmentInput, UndoCopyWeekResult } from './types';
+import type { Appointment, AppointmentDeps, AppointmentLifecycleObserver, AppointmentService, AppointmentUpdatePatch, CopyWeekInput, CopyWeekResult, ListFilters, MyStudent, NewAppointmentInput, UndoCopyWeekResult, VirtualStatsResult } from './types';
 import { copyWeek as copyWeekImpl, undoCopyWeek as undoCopyWeekImpl } from './week-copy';
 
 interface ConflictChecker {
@@ -255,9 +255,9 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
       const id = crypto.randomUUID();
       await tx.execute(
-        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, note, version, created_by)
-         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, 1, ?)`,
-        [id, input.staffId, input.startAt, input.endAt, input.sessionType ?? null, input.note ?? null, actor.staffId]
+        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, delivery_mode, note, version, created_by)
+         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, 1, ?)`,
+        [id, input.staffId, input.startAt, input.endAt, input.sessionType ?? null, input.deliveryMode === 'virtual' ? 'virtual' : 'in_person', input.note ?? null, actor.staffId]
       );
       for (const s of input.students) {
         await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
@@ -285,6 +285,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         endAt: input.endAt,
         status: 'scheduled',
         sessionType: input.sessionType ?? null,
+        deliveryMode: input.deliveryMode === 'virtual' ? 'virtual' : 'in_person',
         note: input.note ?? null,
         version: 1,
         batchId: null,
@@ -327,23 +328,28 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       if (row.version !== version) throw new ConflictError(STALE_VERSION_MSG, row.version);
 
       const students = await loadStudents(db, id);
-      if (patch.note === undefined || patch.note === row.note) {
+      const nextNote = patch.note === undefined ? row.note : patch.note;
+      const nextMode = patch.deliveryMode === undefined ? (row.delivery_mode ?? 'in_person') : patch.deliveryMode;
+      if (nextNote === row.note && nextMode === (row.delivery_mode ?? 'in_person')) {
         return rowToAppointment(row as AppointmentRow, students.map(rowToStudent));
       }
       await gateVersionedUpdate(
         db,
         id,
-        `UPDATE appointments SET note = ?, version = version + 1, updated_at = datetime('now') WHERE id = ? AND version = ?`,
-        [patch.note, id, version]
+        `UPDATE appointments SET note = ?, delivery_mode = ?, version = version + 1, updated_at = datetime('now') WHERE id = ? AND version = ?`,
+        [nextNote, nextMode, id, version]
       );
       await audit.log({
         actorId: actor.staffId,
         action: 'appointment.update',
         resourceType: 'appointment',
         resourceId: id,
-        changes: { note: { from: row.note, to: patch.note } }
+        changes: {
+          ...(nextNote !== row.note ? { note: { from: row.note, to: nextNote } } : {}),
+          ...(nextMode !== (row.delivery_mode ?? 'in_person') ? { delivery_mode: { from: row.delivery_mode ?? 'in_person', to: nextMode } } : {})
+        }
       });
-      const merged = { ...row, note: patch.note, version: row.version + 1 };
+      const merged = { ...row, note: nextNote, delivery_mode: nextMode, version: row.version + 1 };
       return rowToAppointment(merged as AppointmentRow, students.map(rowToStudent));
     },
 
@@ -677,6 +683,69 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
     async undoCopyWeek(batchId: string, actor: AuthContext): Promise<UndoCopyWeekResult> {
       return undoCopyWeekImpl({ db, audit, logger, actor, batchId });
+    },
+
+    /* آمار آموزش مجازی (۱.۳۰.۲۱): جلسات مجازیِ همکار در بازه + تعداد ارسال‌های تکلیف/درسنامهٔ چسبیده به هر جلسه */
+    async virtualStats(input: { staffId: string; from: string; to: string }): Promise<VirtualStatsResult> {
+      const range = tehranRange(input.from, input.to);
+      const rows = await db.query<{
+        id: string;
+        start_at: string;
+        end_at: string;
+        status: string;
+        session_type: string | null;
+        delivery_mode: string | null;
+        sends: number;
+        students: number;
+      }>(
+        `SELECT a.id, a.start_at, a.end_at, a.status, a.session_type, a.delivery_mode,
+                (SELECT COUNT(*) FROM exercise_batches eb WHERE eb.appointment_id = a.id AND eb.sent_at IS NOT NULL) AS sends,
+                (SELECT COUNT(*) FROM appointment_students s WHERE s.appointment_id = a.id AND s.attendance != 'cancelled') AS students
+           FROM appointments a
+          WHERE a.staff_id = ? AND a.start_at >= ? AND a.start_at <= ? AND a.status != 'cancelled'
+          ORDER BY a.start_at`,
+        [input.staffId, range.start, range.end]
+      );
+
+      const virtual = rows.filter((r) => (r.delivery_mode ?? 'in_person') === 'virtual');
+      const ids = virtual.map((r) => r.id);
+      const namesByAppt = new Map<string, string[]>();
+      for (const chunk of inParamChunks(ids)) {
+        const nameRows = await db.query<{ appointment_id: string; first_name: string; last_name: string }>(
+          `SELECT s.appointment_id, st.first_name, st.last_name
+             FROM appointment_students s
+             JOIN students st ON st.id = s.student_id
+            WHERE s.appointment_id IN (${inPlaceholders(chunk.length)}) AND s.attendance != 'cancelled'`,
+          chunk
+        );
+        for (const n of nameRows) {
+          const list = namesByAppt.get(n.appointment_id) ?? [];
+          list.push(`${n.first_name} ${n.last_name}`.trim());
+          namesByAppt.set(n.appointment_id, list);
+        }
+      }
+
+      return {
+        from: input.from,
+        to: input.to,
+        staffId: input.staffId,
+        totals: {
+          virtualSessions: virtual.length,
+          virtualStudents: virtual.reduce((acc, r) => acc + Number(r.students ?? 0), 0),
+          virtualSends: virtual.reduce((acc, r) => acc + Number(r.sends ?? 0), 0),
+          inPersonSessions: rows.length - virtual.length,
+          totalSessions: rows.length
+        },
+        sessions: virtual.map((r) => ({
+          id: r.id,
+          startAt: r.start_at,
+          endAt: r.end_at,
+          status: r.status,
+          sessionType: r.session_type,
+          students: namesByAppt.get(r.id) ?? [],
+          sends: Number(r.sends ?? 0)
+        }))
+      };
     }
   };
 

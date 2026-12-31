@@ -27,7 +27,7 @@ export async function downloadSubmissionFile(submissionId, filename) {
   }
 }
 
-export async function openExerciseSendModal({ student, onSent, preset } = {}) {
+export async function openExerciseSendModal({ student, onSent, preset, appointmentId } = {}) {
   if (!isStaff()) {
     toast('ارسال تمرین برای نقش شما فعال نیست');
     return;
@@ -130,7 +130,9 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
                 toast('حداقل یک تمرین انتخاب کنید', 'warning');
                 return;
               }
+              /* پیوند بستهٔ تمرین به نوبت مجازی (۱.۳۰.۲۱) — مبنای آمار «ارسال به هر جلسه» */
               const payload = { exercise_ids: [...picked], note: note.value.trim() || null };
+              if (appointmentId) payload.appointment_id = appointmentId;
               const created = await api.post(`/api/students/${target.id}/exercises/batches`, payload);
               const batch = created.data;
               const send = await api.post(`/api/exercises/batches/${batch.id}/send`, {});

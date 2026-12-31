@@ -24,6 +24,11 @@ export const SESSION_TYPE_KEYS = ['individual', 'group', 'family_ed', 'teacher_e
 
 export type SessionTypeKey = (typeof SESSION_TYPE_KEYS)[number];
 
+/* حالت برگزاری نوبت — آموزش مجازی (۱.۳۰.۲۱): حضوری پیش‌فرض؛ مجازی برای روزهای تعطیلی حضوری */
+export const DELIVERY_MODE_KEYS = ['in_person', 'virtual'] as const;
+
+export type DeliveryModeKey = (typeof DELIVERY_MODE_KEYS)[number];
+
 export const SESSION_TYPES: readonly { key: SessionTypeKey; label: string; durationMin: number; hint: string }[] = [
   { key: 'individual', label: 'مداخله فردی', durationMin: 45, hint: 'جلسه یک‌به‌یک درمانگر با دانش‌آموز' },
   { key: 'group', label: 'مداخله گروهی', durationMin: 60, hint: 'جلسه گروهی — چند دانش‌آموز با هم' },

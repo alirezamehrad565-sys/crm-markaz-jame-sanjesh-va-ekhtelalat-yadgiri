@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطه واحد کشف مسیرها (architecture-004 گزینه الف)",
   "summary": {
-    "totalEndpoints": 451,
+    "totalEndpoints": 452,
     "byMethod": {
-      "get": 188,
+      "get": 189,
       "post": 178,
       "put": 15,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
-      "domain": 342,
+      "domain": 343,
       "application": 94,
       "other": 15
     }
@@ -485,7 +485,7 @@
       "layer": "domain",
       "zone": "protected",
       "counts": {
-        "get": 2,
+        "get": 3,
         "post": 6,
         "put": 0,
         "patch": 3,
@@ -497,6 +497,7 @@
         "DELETE /api/appointments/:id/students/:studentId",
         "GET /api/appointments",
         "GET /api/appointments/my-students",
+        "GET /api/my/virtual-stats",
         "PATCH /api/appointments/:id",
         "PATCH /api/appointments/:id/move",
         "PATCH /api/appointments/:id/resize",

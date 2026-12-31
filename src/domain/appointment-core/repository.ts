@@ -7,6 +7,7 @@ export interface AppointmentRow {
   end_at: string;
   status: AppointmentStatus;
   session_type: string | null;
+  delivery_mode: string | null;
   note: string | null;
   version: number;
   batch_id: string | null;
@@ -33,6 +34,7 @@ export function rowToAppointment(row: AppointmentRow, students: AppointmentStude
     endAt: row.end_at,
     status: row.status,
     sessionType: (row.session_type ?? null) as import('@core/shared').Appointment['sessionType'],
+    deliveryMode: ((row.delivery_mode ?? 'in_person') === 'virtual' ? 'virtual' : 'in_person') as import('@core/shared').Appointment['deliveryMode'],
     note: row.note,
     version: row.version,
     batchId: row.batch_id,
@@ -54,7 +56,7 @@ export function rowToStudent(row: AppointmentStudentRow): AppointmentStudent {
   };
 }
 
-const APPOINTMENT_COLS = 'id, staff_id, start_at, end_at, status, session_type, note, version, batch_id, created_by, created_at, updated_at';
+const APPOINTMENT_COLS = 'id, staff_id, start_at, end_at, status, session_type, delivery_mode, note, version, batch_id, created_by, created_at, updated_at';
 
 export function selectAppointmentById(id: string): { sql: string; params: unknown[] } {
   return {
