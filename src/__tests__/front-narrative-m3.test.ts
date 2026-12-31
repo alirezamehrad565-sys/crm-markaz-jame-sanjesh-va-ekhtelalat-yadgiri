@@ -30,10 +30,11 @@ describe('POLISH-3 M3 — روایت بالینی', () => {
 
   test('پروفایل: روایت در تب «گزارش در یک نگاه» هم‌تراز تفسیر بالینی + دیپ‌لینک + chunk تنبل (۱.۲۷.۵۸ → ۱.۲۷.۱۲۰)', () => {
     const profile = read('public/assets/js/views/student-profile.js');
-    expect(profile).toContain("label: 'گزارش در یک نگاه'");
+    expect(profile.includes("tab('narrative', 'گزارش در یک نگاه', 'book')")).toBe(true);
     expect(profile).toContain("narrative: renderNarrativeTabContent");
-    expect(profile).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
-    expect(profile).toContain('story: buildStoryTab');
+    expect(profile).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'info');");
+    expect(profile.includes('docs: renderDocsTabContent')).toBe(true);
+    expect(profile.includes('buildStoryTab')).toBe(false);
     expect(profile).toContain("import('../student-narrative.js')");
   });
 

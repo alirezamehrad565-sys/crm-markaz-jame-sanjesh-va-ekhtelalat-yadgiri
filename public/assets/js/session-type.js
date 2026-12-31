@@ -1,4 +1,4 @@
-import { el, formModal, toast } from './ui.js';
+import { el, icon, openModal, toast, toastError } from './ui.js';
 import { api } from './api.js';
 import { session } from './api.js';
 
@@ -26,12 +26,26 @@ export function sessionTypeOptions({ withNone = true } = {}) {
 }
 
 export const STUDENT_PATHWAYS = [
-  { key: 'learning', label: 'مسیر اختلال یادگیری' },
-  { key: 'rehab', label: 'مسیر توانبخشی ذهنی-جسمی' }
+  {
+    key: 'learning', label: 'مسیر اختلال یادگیری',
+    hint: 'تفسیر بالینی، فرم‌های پیشنهادی و گام‌های مسیر مداخله بر پایهٔ مهارت‌های یادگیری (خواندن، نوشتن، ریاضی) شاخه می‌خورد. پیش‌فرض پرونده‌های بدون انتخاب همین است.'
+  },
+  {
+    key: 'rehab', label: 'مسیر توانبخشی ذهنی-جسمی',
+    hint: 'تفسیر بالینی، چک‌لیست کاردرمانی و گام‌های مسیر مداخله بر پایهٔ توانبخشی ذهنی-جسمی (کاردرمانی ذهنی، توجه و حافظه) شاخه می‌خورد.'
+  }
 ];
 
 export function pathwayOf(key) {
   return STUDENT_PATHWAYS.find((p) => p.key === key);
+}
+
+/* گزینه‌های مودال انتخاب مسیر — دو مسیر + حالت تعیین‌نشده (پیش‌فرض سامانه). خالص، برای آزمون رفتاری. */
+export function pathwayOptions() {
+  return [
+    ...STUDENT_PATHWAYS.map((p) => ({ value: p.key, label: p.label, hint: p.hint })),
+    { value: '', label: 'تعیین‌نشده', hint: 'پیش‌فرض سامانه: مسیر اختلال یادگیری — تا زمانی که انتخاب نکنید، تفسیر بالینی همین پیش‌فرض را می‌گیرد.' }
+  ];
 }
 
 export function pathwayChip(key) {
@@ -48,23 +62,52 @@ export function canEditPathway(student) {
   return u.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === u.staffId;
 }
 
+/* انتخاب مسیر با کارت‌های انتخابی بزرگ (۱.۳۰.۱۹ — درخواست کارفرما: «انتخاب مسیر دکمه بزرگ‌تری بگیرد»):
+   یک انتخاب، دو مسیر + حالت تعیین‌نشده؛ رادیوکارت با کیبورد، ذخیره با دکمهٔ اصلی. */
 export function openPathwayModal(student, onSaved) {
-  formModal({
-    title: 'مسیر پرونده',
-    submitLabel: 'ذخیره',
-    fields: [
-      {
-        name: 'pathway', label: 'مسیر', type: 'select',
-        placeholder: '— هنوز تعیین نشده (تفسیر پیش‌فرض: مسیر یادگیری)',
-        options: STUDENT_PATHWAYS.map((p) => ({ value: p.key, label: p.label })),
-        value: student.pathway ?? '',
-        hint: 'تب «تفسیر بالینی»، فرم‌های پیشنهادی و گام‌های مسیر مداخله بر اساس همین انتخاب شاخه می‌خورد.'
-      }
-    ],
-    onSubmit: async (values) => {
-      await api.patch(`/api/students/${student.id}/pathway`, { pathway: values.pathway || null });
-      toast('مسیر پرونده ذخیره شد', 'success');
-      onSaved?.();
-    }
+  const current = student.pathway ?? '';
+  const options = pathwayOptions();
+  let picked = current;
+  const group = el('div', { class: 'path-choice', role: 'radiogroup', 'aria-label': 'مسیر پرونده' });
+  const paint = () => {
+    for (const b of group.children) b.setAttribute('aria-checked', String(b.dataset.value === picked));
+  };
+  group.replaceChildren(...options.map((o) => {
+    const b = el('button', {
+      class: 'path-choice__opt', type: 'button', role: 'radio', dataset: { value: o.value },
+      onclick: () => { picked = o.value; paint(); }
+    },
+      el('span', { class: 'path-choice__radio', 'aria-hidden': 'true' }),
+      el('span', { class: 'path-choice__text' },
+        el('span', { class: 'path-choice__label' }, o.label),
+        el('span', { class: 'path-choice__hint' }, o.hint)));
+    return b;
+  }));
+  paint();
+  const { close } = openModal({
+    title: 'انتخاب مسیر پرونده',
+    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
+      el('p', { class: 'cell-sub', style: { margin: 0 } }, `مسیر پروندهٔ ${student.firstName} ${student.lastName} — بعداً هم از همین‌جا قابل تغییر است.`),
+      group),
+    actions: [
+      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
+      (c) => el('button', {
+        class: 'btn btn--primary', type: 'button',
+        onclick: async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          try {
+            await api.patch(`/api/students/${student.id}/pathway`, { pathway: picked || null });
+            toast(picked ? 'مسیر پرونده ذخیره شد' : 'مسیر پرونده به پیش‌فرض برگشت', 'success');
+            c();
+            onSaved?.();
+          } catch (err) {
+            toastError(err);
+            btn.disabled = false;
+          }
+        }
+      }, icon('check', 16), 'ذخیره مسیر')
+    ]
   });
+  void close;
 }

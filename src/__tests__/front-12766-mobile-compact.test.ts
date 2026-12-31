@@ -22,10 +22,10 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   const css = read('public/assets/css/views.css');
   const gsearch = read('public/assets/js/global-search.js');
 
-  it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱ / بازگشت ۱.۲۷.۱۲۰)', () => {
-    const items = view.slice(view.indexOf('function segItems()'), view.indexOf('let tabBar = tabs('));
-    const keys = [...items.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-    expect(keys).toEqual(['story', 'clinical', 'narrative', 'sessions', 'comms', 'info', 'timeline']);
+  it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱ / بازگشت ۱.۲۷.۱۲۰ / بازطراحی ۱.۳۰.۱۹: اطلاعات پایه اول، مدارک تب، مسیر بالینی حذف)', () => {
+    /* ترتیب تب‌ها رفتاری در front-student-profile-logic (profileTabItems) آزموده می‌شود؛ این‌جا فقط سیم‌کشی */
+    expect(view.includes("'مسیر بالینی'")).toBe(false);
+    expect(["let tabBar = tabs(segItems(), 'info');", "selectTab(requestedTab ? normalizeTab(requestedTab) : 'info');"].every((t) => view.includes(t))).toBe(true);
   });
 
   it('۳) پیگیری‌ها در قرارداد کلاسیک: صف اکشن‌محور تاریخچه + بلوک اقدام بعدی (۱.۲۷.۷۱)', () => {
@@ -34,13 +34,9 @@ describe('ساختار sdt144 — بررسی منبع', () => {
     expect(view).not.toContain('buildFollowupsCard');
   });
 
-  it('۴) ویرایشگر مسئول/وضعیت در بازشوی «اقدامات پرونده» (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
-    expect(view).toContain('function buildOwnerEditor(student, onSaved)');
-    expect(view).toContain('canManageCase\n          ? buildOwnerEditor(student, onOwnerSaved)');
-    expect(view).toContain('function buildActionsDrawer()');
-    expect(view).not.toContain('idbar__detail-btn');
-    expect(view).not.toContain('toggleInfoDetail');
-    expect(view).not.toContain('tabowner');
+  it('۴) ویرایشگر مسئول در تب اطلاعات پایه — کشوی «اقدامات پرونده» حذف شد (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰ → ۱.۳۰.۱۹)', () => {
+    expect(['function buildOwnerEditor(student, onSaved)', '? el(\'div\', { style: { marginTop: \'var(--sp-4)\' } }, buildOwnerEditor(student, onOwnerSaved))'].every((t) => view.includes(t))).toBe(true);
+    expect(['function buildActionsDrawer()', "'اقدامات پرونده'", 'function buildCardCircles()', 'idbar__detail-btn', 'toggleInfoDetail', 'tabowner'].some((t) => view.includes(t))).toBe(false);
   });
 
   it('۵) موبایل: منوی تمام‌عرض + sticky تک‌ردیفه + مسئول فقط در حالت کامل', () => {

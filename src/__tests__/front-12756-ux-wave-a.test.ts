@@ -15,27 +15,24 @@ describe('موج A — هر عمل یک خانه ثابت', () => {
     expect(view).not.toContain("'نوبت‌ها و حضور'),\n          canReport");
   });
 
-  it('گزارش به معلم یک خانه ثابت دارد — ردیف اقدام کارت وضعیت (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
-    expect((view.match(/icon\('bot', 15\), 'گزارش معلم'/g) ?? []).length).toBe(1);
-    expect(view).toContain('onclick: () => openTeacherReportModal(student)');
+  it('گزارش به معلم ۱.۳۰.۱۹ — دکمهٔ تکراری هدر حذف شد؛ خانهٔ ثابت همان «پیام آزاد به معلم و خانواده» تب ارتباطات است (با گیرنده و پیامک)', () => {
+    expect(["icon('bot', 15), 'گزارش معلم'", 'openTeacherReportModal', 'canSendReport'].some((t) => view.includes(t))).toBe(false);
+    expect(["'پیام آزاد به معلم و خانواده'", "api.post('/api/notifications/teacher-report', { student_id: student.id, text })"].every((t) => view.includes(t))).toBe(true);
   });
 
-  it('صدور گزارش قطعی خانه ثابتش ردیف اقدام کارت وضعیت است (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
-    expect((view.match(/openSnapshotBuilder\(/g) ?? []).length).toBe(3);
-    expect(view).toContain("icon('file', 15), 'گزارش قطعی'");
-    expect(view).toContain("'بازگشت به فهرست'");
+  it('صدور گزارش دوره ۱.۳۰.۱۹ — خانهٔ ثابتش کارت مسیر در تب بالینی است؛ هدر پرونده دکمهٔ جدا ندارد', () => {
+    expect((view.match(/openSnapshotBuilder\(/g) ?? []).length).toBe(1);
+    expect(["icon('file', 15), 'گزارش قطعی'"].some((t) => view.includes(t))).toBe(false);
+    expect(["openSnapshotBuilder(student, { onIssued: onSnapshotIssued })", "'بازگشت به فهرست'"].every((t) => view.includes(t))).toBe(true);
   });
 
-  it('ردیف اقدام با گیت per-item — منشی (canSendReport) هم گزارش معلم را می‌بیند (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
-    expect(view).toContain("el('div', { class: 'profile-head__actions' },");
-    expect(view).toContain("el('div', { class: 'profile-head__actions' },");
+  it('ردیف اقدام با گیت per-item — ثبت رویداد و ارسال با بله برای هرکسی که می‌تواند رویداد ثبت کند', () => {
+    expect(["el('div', { class: 'profile-head__actions' },", 'canCreateCaseEvents() ? baleSendMenu() : null'].every((t) => view.includes(t))).toBe(true);
   });
 
-  it('چیپ جلسه‌های بی‌گزارش کنار اقدام بعدی — از منبع واحد با برگه جلسه', () => {
-    expect(view).toContain('missingReportAppts()');
-    expect(view).toContain('const missingReports = missingReportAppts();');
+  it('چیپ جلسه‌های بی‌گزارش کنار اقدام بعدی — از منبع واحد با برگه هدر', () => {
+    expect(['missingReportAppts()', 'const missing = auxDone ? missingReportAppts() : [];'].every((t) => view.includes(t))).toBe(true);
     expect(existsSync(join(ROOT, 'public/assets/js/profile/station-state.js'))).toBe(false);
-    expect(view).toContain('const missingReports = missingReportAppts();');
   });
 
   it('حضور از خود پرونده ثبت‌شدنی است — PATCH موجود، گیت سرور محترم', () => {

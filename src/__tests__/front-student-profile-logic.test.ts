@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-ignore
-import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf } from '../../public/assets/js/views/student-profile.js';
+import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf, resolveProfileTab, profileTabItems } from '../../public/assets/js/views/student-profile.js';
 
 describe('منطق خالص پرونده دانش‌آموز (student-profile.js — behavioral)', () => {
   it('normalizePhoneValue — ارقام فارسی/عربی به لاتین، حذف هر جداکننده، حفظ + بین‌المللی', () => {
@@ -175,5 +175,34 @@ describe('حل عنوان بازی در پروفایل — نقشه میراث (
     expect(await titleOf('unknown-slug')).toBe('unknown-slug');
     expect(await titleOf('  ')).toBe('—');
     expect(await titleOf(null)).toBe('—');
+  });
+
+  it('resolveProfileTab ۱.۳۰.۱۹ — اطلاعات پایه پیش‌فرض؛ پیوندهای کهنهٔ story/path به اطلاعات پایه؛ mode=work به تفسیر بالینی؛ گیت بالینی', () => {
+    expect(resolveProfileTab(undefined)).toBe('info');
+    expect(resolveProfileTab('story')).toBe('info');
+    expect(resolveProfileTab('path')).toBe('info');
+    expect(resolveProfileTab('followups')).toBe('timeline');
+    expect(resolveProfileTab('games')).toBe('sessions');
+    expect(resolveProfileTab('exercises')).toBe('sessions');
+    expect(resolveProfileTab('docs')).toBe('docs');
+    expect(resolveProfileTab('nonsense')).toBe('info');
+    expect(resolveProfileTab('clinical', { canSeeClinical: false })).toBe('info');
+    expect(resolveProfileTab('narrative', { canSeeClinical: false })).toBe('info');
+    expect(resolveProfileTab('clinical', { canSeeClinical: true })).toBe('clinical');
+    expect(resolveProfileTab('story', { mode: 'work', canSeeClinical: true })).toBe('clinical');
+    expect(resolveProfileTab('story', { mode: 'work', canSeeClinical: false })).toBe('info');
+    expect(resolveProfileTab('info', { mode: 'work', canSeeClinical: true })).toBe('info');
+  });
+
+  it('profileTabItems ۱.۳۰.۱۹ — ترتیب: اطلاعات پایه، جلسات، ارتباطات، مدارک، (بالینی)، تاریخچه؛ شمارش جلسات/مدارک در برچسب', () => {
+    const base = profileTabItems({});
+    expect(base.map((t: any) => t.key)).toEqual(['info', 'sessions', 'comms', 'docs', 'timeline']);
+    expect(base.map((t: any) => t.label)).toEqual(['اطلاعات پایه', 'جلسات و تمرین‌ها', 'ارتباطات', 'مدارک', 'تاریخچه']);
+    const full = profileTabItems({ canSeeClinical: true, auxDone: true, appointmentsCount: 7, docsCount: 3, onSelect: () => {} });
+    expect(full.map((t: any) => t.key)).toEqual(['info', 'sessions', 'comms', 'docs', 'clinical', 'narrative', 'timeline']);
+    expect(full.find((t: any) => t.key === 'sessions')?.label).toBe('جلسات و تمرین‌ها (۷)');
+    expect(full.find((t: any) => t.key === 'docs')?.label).toBe('مدارک (۳)');
+    expect(full.every((t: any) => typeof t.onSelect === 'function')).toBe(true);
+    expect(full.some((t: any) => t.key === 'story')).toBe(false);
   });
 });

@@ -20,10 +20,11 @@ describe('POLISH-3 M2 — حفر نمودارها', () => {
     expect(dash).toContain("'primary', null, '#/students')");
   });
 
-  test('داشبورد: آلرت نوبت بعدی (مدیر و درمانگر) به تقویم می‌رود', () => {
+  test('داشبورد: آلرت نوبت بعدی مدیر به تقویم می‌رود؛ درمانگر با پیوند عمیق به همین نوبت (۱.۳۰.۱۹)', () => {
     const dash = read('views/dashboard.js');
     expect(dash).toMatch(/title: 'مشاهده در تقویم نوبت‌ها', onclick: \(\) => \{ location\.hash = '#\/appointments'; \}/g);
-    expect(dash.match(/title: 'مشاهده در تقویم نوبت‌ها'/g)?.length).toBe(2);
+    expect(dash.match(/title: 'مشاهده در تقویم نوبت‌ها'/g)?.length).toBe(1);
+    expect(dash).toContain("location.hash = `#/appointments?date=${tehranYmdOfIso(focus.a.startAt)}&focus=${focus.a.id}`");
   });
 
   test('داشبورد: تابلو/پیگیری‌ها/پیرشدن/اطلاع‌رسانی/روند/امتیاز کل حفر دارند', () => {

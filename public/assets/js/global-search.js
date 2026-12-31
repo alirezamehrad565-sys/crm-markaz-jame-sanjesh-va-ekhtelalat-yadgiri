@@ -50,8 +50,8 @@ function itemActions(item) {
   if (item.type === 'doc') return [{ icon: 'printer', label: 'پرینت خام', run: () => printDocRaw(item.id) }];
   if (item.type === 'student') return [
     { icon: 'bell', label: 'ثبت رویداد', hash: `#/students/${item.id}?action=event` },
-    { icon: 'bot', label: 'گزارش معلم', hash: `#/students/${item.id}?action=teacher-report` },
-    { icon: 'file', label: 'گزارش قطعی', hash: `#/students/${item.id}?action=definite` }
+    { icon: 'bot', label: 'ارتباطات', hash: `#/students/${item.id}?tab=comms` },
+    { icon: 'clip', label: 'مدارک', hash: `#/students/${item.id}?tab=docs` }
   ];
   return [];
 }
@@ -137,6 +137,7 @@ export function openPalette() {
     return [
       { type: 'profile-section', icon: 'brain', title: 'تفسیر بالینی', hash: `${base}?tab=clinical` },
       { type: 'profile-section', icon: 'user', title: 'اطلاعات پایه', hash: `${base}?tab=info` },
+      { type: 'profile-section', icon: 'clip', title: 'مدارک', hash: `${base}?tab=docs` },
       { type: 'profile-section', icon: 'bell', title: 'پیگیری‌ها', hash: `${base}?tab=timeline&filter=followups` },
       { type: 'profile-section', icon: 'clock', title: 'تاریخچه پرونده', hash: `${base}?tab=timeline` },
       { type: 'profile-section', icon: 'file', title: 'گزارش‌های خروجی', hash: `${base}?tab=timeline&filter=reports` },

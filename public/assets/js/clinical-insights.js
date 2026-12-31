@@ -8,6 +8,7 @@ import { openExerciseSendModal } from './exercise-send.js';
 import { cardListEditor } from './plan-cards.js';
 import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
+import { openSnapshotBuilder } from './report-snapshot.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
@@ -1858,6 +1859,15 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
   }
   const decisions = decisionButtons(p, { student, refresh, canDecide });
   if (decisions) footer.push(decisions);
+  /* خانهٔ صدور «گزارش دوره مداخله» = کارت همان مسیر (۱.۳۰.۱۹): گزارش جمع‌بندیِ یک مسیر است،
+     پس از همین‌جا صادر می‌شود؛ هدر پرونده دیگر دکمهٔ جدا ندارد. */
+  if ((p.status === 'active' || p.status === 'closed') && canDecide) {
+    footer.push(el('button', {
+      class: 'btn btn--soft btn--sm', type: 'button',
+      title: 'گزارش دوره مداخله همین مسیر: شماره سالانه، تاریخ قطعی و امضای صادرکننده — چاپ A4 برای متخصص، خانواده یا مدرسه',
+      onclick: () => openSnapshotBuilder(student, { path: p, onIssued: refresh })
+    }, icon('file', 14), 'صدور گزارش دوره'));
+  }
 
   const liveBasis = (insights?.basis ?? []).find((b) => b.targetKey === p.targetKey) ?? null;
   const chainBasis = p.goalBasis?.rules?.length
@@ -2548,7 +2558,7 @@ function clxToolbar(c) {
         protocolChip(protocol),
         ...profileChips,
         canEditPathway(student)
-          ? el('button', { class: 'btn btn--ghost btn--sm', style: { padding: '1px 8px' }, onclick: () => openPathwayModal(student, refresh) }, icon('edit', 12), 'تغییر مسیر')
+          ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', title: 'انتخاب مسیر پرونده — تفسیر بالینی، فرم‌های پیشنهادی و گام‌های مسیر مداخله بر همین اساس شاخه می‌خورد', onclick: () => openPathwayModal(student, refresh) }, icon('target', 13), 'انتخاب مسیر')
           : null
       ),
       el('div', { class: 'cell-sub' }, `آخرین محاسبه: ${formatJalaliDateTime(insights.generatedAt)}`)

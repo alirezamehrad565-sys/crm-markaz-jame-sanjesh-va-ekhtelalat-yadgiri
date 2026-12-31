@@ -3,20 +3,19 @@ import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatStoredJa
 import { el, icon, formModal, openModal, confirmModal, toast, toastError, statusBadge, dataTable, skeletonState, emptyState, errorState, tabs, callBadge, lockBtn, copyText, ddOpen } from '../ui.js';
 import { openStudentDelete } from '../student-delete.js';
 import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js';
-import { openTeacherManager } from '../student-teachers.js';
 import { session } from '../api.js';
 import { fetchTags, fetchStudentTags, tagChip, openTagEditor } from '../tagging.js';
 import { fetchStudentFocus, focusLabels, openFocusEditor } from '../student-focus.js';
 import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents, openChecklistSendModal, fillTargetOf } from '../case-events.js';
 import { openExerciseSendModal, renderExercisesTab } from '../exercise-send.js';
 import { renderClinicalTab } from '../clinical-insights.js';
-import { pathwayChip, canEditPathway, openPathwayModal } from '../session-type.js';
-import { PATH_STATUS_LABEL, PATH_STATUS_BADGE } from '../clinical-content.js';
+import { pathwayChip, pathwayOf, canEditPathway, openPathwayModal } from '../session-type.js';
 import { openEducationHistory } from '../archive-form.js';
 import { openStudentForm } from '../student-form.js';
 import { openBotLinkModal, resolveBotUsername, buildBotLink } from '../bot-link.js';
 import { renderDocsQuickCard } from '../document-requests.js';
 import { arcadeLineOf } from '../arcade-lines.js';
+import { openSnapshotModal, openSnapshotBuilder } from '../report-snapshot.js';
 
 const KIND_META = {
   student_created: { icon: 'user', tone: 'success' },
@@ -133,6 +132,30 @@ async function arcadeSectionOf(res) {
   return el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } }, ...lines);
 }
 
+/* قرارداد تب‌های پرونده (۱.۳۰.۱۹) — دو تابع خالص تا آزمون رفتاری بدون DOM بسنجد:
+   resolveProfileTab: نگاشت کلیدهای کهنه/تازه به تب موجود + گیت بالینی + حالت کار.
+   profileTabItems: ترتیب و برچسب تب‌ها — اطلاعات پایه اول و پیش‌فرض؛ مدارک با شمارش؛ بالینی فقط با مجوز. */
+const PROFILE_TAB_ALIASES = { info: 'info', story: 'info', path: 'info', timeline: 'timeline', followups: 'timeline', games: 'sessions', exercises: 'sessions', sessions: 'sessions', comms: 'comms', docs: 'docs', clinical: 'clinical', narrative: 'narrative' };
+
+export function resolveProfileTab(key, { mode = null, canSeeClinical = false } = {}) {
+  let t = PROFILE_TAB_ALIASES[key ?? 'info'] ?? 'info';
+  if ((t === 'clinical' || t === 'narrative') && !canSeeClinical) t = 'info';
+  if ((key === 'story' || key === 'path') && mode === 'work' && canSeeClinical) t = 'clinical';
+  return t;
+}
+
+export function profileTabItems({ canSeeClinical = false, auxDone = false, appointmentsCount = 0, docsCount = null, onSelect } = {}) {
+  const tab = (key, label, iconName) => ({ key, label, icon: iconName, onSelect });
+  return [
+    tab('info', 'اطلاعات پایه', 'user'),
+    tab('sessions', auxDone ? `جلسات و تمرین‌ها (${fa(appointmentsCount)})` : 'جلسات و تمرین‌ها', 'calendar'),
+    tab('comms', 'ارتباطات', 'bot'),
+    tab('docs', docsCount === null ? 'مدارک' : `مدارک (${fa(docsCount)})`, 'clip'),
+    ...(canSeeClinical ? [tab('clinical', 'تفسیر بالینی', 'brain'), tab('narrative', 'گزارش در یک نگاه', 'book')] : []),
+    tab('timeline', 'تاریخچه', 'clock')
+  ];
+}
+
 export async function renderStudentProfile(container, ctx) {
   container.replaceChildren(skeletonState('list', 6));
   const id = ctx.params.id;
@@ -171,7 +194,6 @@ export async function renderStudentProfile(container, ctx) {
   const schoolName = (sid) => schools.find((s) => s.id === sid)?.name ?? null;
 
   const canManageTags = session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
-  const canSendReport = session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
   const canManageCase = session.user && ['manager', 'secretary'].includes(session.user.role);
   const canSeeClinical = session.user && (
     ['manager', 'secretary'].includes(session.user.role) ||
@@ -180,7 +202,6 @@ export async function renderStudentProfile(container, ctx) {
 
   const eventsOfAppt = (apptId) => caseEvents.filter((e) => e.appointmentId === apptId && e.status !== 'cancelled');
   const noteApptIdSet = () => new Set(noteEvents.map((n) => (n.ref?.id ? String(n.ref.id).split('/')[0] : null)).filter(Boolean));
-  const isProfileOwner = () => Boolean(session.user?.staffId && student.ownerStaffId && student.ownerStaffId === session.user.staffId);
   const canCompleteFollowup = () => session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
 
   const seenKey = `cs.profile.seen.${id}`;
@@ -242,60 +263,21 @@ export async function renderStudentProfile(container, ctx) {
     void close;
   }
 
-  function buildCardCircles() {
-    const circle = (iconName, label, onclick, danger = false) =>
-      el('button', {
-        class: `icon-circle${danger ? ' icon-circle--danger' : ''}`,
-        type: 'button', title: label, 'aria-label': label,
-        onclick: (e) => lockBtn(e.currentTarget, onclick)
-      }, icon(iconName, 17));
-
-    return el('div', { class: 'card-circles', role: 'group', 'aria-label': 'اقدامات پرونده' },
-      circle('edit', 'ویرایش اطلاعات', () =>
-        openStudentForm({ student, onSaved: onStudentSaved })),
-      canManageTags
-        ? circle('tag', 'برچسب‌ها', async () => {
-            let tags = [];
-            try { tags = await fetchTags(); } catch { tags = []; }
-            openTagEditor({
-              student,
-              tags,
-              current: studentTags,
-              canCreateTag: session.user?.role === 'manager',
-              onSaved: onTagsSaved
-            });
-          })
-        : null,
-      canManageTags
-        ? circle('target', 'هدف‌های شناختی', () =>
-            openFocusEditor({ student, onSaved: onFocusSaved }))
-        : null,
-      circle('users', 'معلم‌های پرونده — افزودن و حذف', () =>
-        openTeacherManager(student, { onChanged: () => rerenderTabIf(['info']) })),
-      circle('school', 'تاریخچه تحصیلی', () =>
-        openEducationHistory(student)),
-      canManageCase
-        ? circle('trash', 'حذف کامل پرونده', () =>
-            openStudentDelete(student, { onDeleted: () => { location.hash = '#/students'; } }), true)
-        : null
-    );
-  }
-
+  /* هدر پرونده (بازطراحی ۱.۳۰.۱۹): یک ردیف اقدام کوتاه — مسیر، ثبت رویداد، ارسال با بله، ویرایش.
+     دکمه‌های «گزارش معلم» و «گزارش قطعی» و کشوی «اقدامات پرونده» حذف شدند: گزارش معلم همان
+     «پیام آزاد» تب ارتباطات است (با گیرنده و پیامک)، گزارش دوره از کارت مسیر در تب بالینی صادر می‌شود،
+     و اقدامات کشو (برچسب/هدف/معلم/تحصیل) همین‌جا در تب اطلاعات پایه خانه دارند. */
   function buildProfileHeader() {
     const nextActionBlock = auxDone ? buildNextActionBlock(timeline.nextAction) : null;
-    const identity = el('div', { class: 'profile-id', id: 'profile-identity', hidden: true });
-    let identityBuilt = false;
-    const idBtn = el('button', {
-      class: 'btn btn--soft btn--sm', type: 'button',
-      'aria-expanded': 'false', 'aria-controls': 'profile-identity', title: 'دایره‌های اقدام و ادیتور مسئول پرونده',
-      onclick: (e) => {
-        if (!identityBuilt) { identityBuilt = true; identity.replaceChildren(buildActionsDrawer()); }
-        const open = identity.hidden;
-        identity.hidden = !open;
-        e.currentTarget.setAttribute('aria-expanded', String(open));
-        if (open) identity.scrollIntoView({ block: 'nearest' });
-      }
-    }, icon('user', 15), 'اقدامات پرونده');
+    const missing = auxDone ? missingReportAppts() : [];
+    const pathway = student.pathway ? pathwayOf(student.pathway) : null;
+    const pathBtn = canEditPathway(student)
+      ? el('button', {
+          class: 'btn btn--soft profile-head__path', type: 'button',
+          title: 'انتخاب مسیر پرونده — تفسیر بالینی، فرم‌های پیشنهادی و گام‌های مسیر مداخله بر همین اساس شاخه می‌خورد',
+          onclick: (e) => lockBtn(e.currentTarget, () => openPathwayModal(student, onPathwaySaved))
+        }, icon('target', 18), pathway ? 'تغییر مسیر پرونده' : 'انتخاب مسیر پرونده')
+      : null;
     return el('div', { class: 'profile-head' },
       el('div', { class: 'profile-head__row' },
         el('div', { class: 'avatar-lg' }, student.firstName.charAt(0)),
@@ -305,15 +287,8 @@ export async function renderStudentProfile(container, ctx) {
             statusBadge(student.active ? 'active' : 'inactive'),
             student.gender ? statusBadge(student.gender) : null,
             student.grade ? el('span', { class: 'badge badge--neutral' }, gradeLabel(student.grade)) : null,
-            pathwayChip(student.pathway),
-            canEditPathway(student)
-              ? el('button', {
-                  class: 'btn btn--ghost btn--sm',
-                  style: { padding: 'var(--sp-1) var(--sp-2)' },
-                  title: 'تغییر مسیر پرونده — حالت «کار» داستان بر همین اساس شاخه می‌خورد',
-                  onclick: () => openPathwayModal(student, onPathwaySaved)
-                }, icon('edit', 13), 'مسیر')
-              : null,
+            pathwayChip(student.pathway)
+              ?? el('span', { class: 'badge badge--neutral', title: 'مسیر پرونده هنوز تعیین نشده — پیش‌فرض: مسیر اختلال یادگیری' }, 'مسیر: تعیین‌نشده'),
             auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0
               ? el('span', { class: 'badge badge--primary', title: 'مرحله جاری پرونده — از فصل‌بندی تاریخچه' },
                   `مرحله جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
@@ -330,30 +305,28 @@ export async function renderStudentProfile(container, ctx) {
         )
       ),
       el('div', { class: 'profile-head__actions' },
+        pathBtn,
         canCreateCaseEvents()
-          ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved }) }, icon('plus', 15), 'ثبت رویداد پرونده')
+          ? el('button', { class: 'btn btn--primary', type: 'button', onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved }) }, icon('plus', 16), 'ثبت رویداد پرونده')
           : null,
         canCreateCaseEvents() ? baleSendMenu() : null,
-        canSendReport
-          ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openTeacherReportModal(student) }, icon('bot', 15), 'گزارش معلم')
-          : null,
-        canSendReport
-          ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openSnapshotBuilder() }, icon('file', 15), 'گزارش قطعی')
-          : null,
-        idBtn
+        el('button', {
+          class: 'btn btn--soft', type: 'button',
+          title: 'ویرایش اطلاعات پایه، کلاس، ولیّ و مدرسه',
+          onclick: (e) => lockBtn(e.currentTarget, () => openStudentForm({ student, onSaved: onStudentSaved }))
+        }, icon('edit', 16), 'ویرایش اطلاعات')
       ),
-      auxDone && (nextActionBlock || missingReportAppts().length > 0)
+      auxDone && (nextActionBlock || missing.length > 0)
         ? el('div', { class: 'profile-head__next' },
             nextActionBlock,
-            missingReportAppts().length > 0
+            missing.length > 0
               ? el('button', {
                   class: 'chip', type: 'button',
                   title: 'ثبت گزارش برای قدیمی‌ترین جلسه بی‌گزارش',
-                  onclick: () => { const m = missingReportAppts()[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
-                }, icon('file', 13), `${fa(missingReportAppts().length)} جلسه بی‌گزارش`)
+                  onclick: () => { const m = missing[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
+                }, icon('file', 13), `${fa(missing.length)} جلسه بی‌گزارش`)
               : null)
-        : null,
-      identity
+        : null
     );
   }
 
@@ -394,7 +367,14 @@ export async function renderStudentProfile(container, ctx) {
 
     return el('div', { class: 'card' },
       el('div', { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'اطلاعات پایه')
+        el('div', { class: 'card__title' }, 'اطلاعات پایه'),
+        canManageCase
+          ? el('button', {
+              class: 'btn btn--ghost btn--sm profile-delete-btn', type: 'button',
+              title: 'حذف کامل پرونده — فقط مدیر و منشی؛ با تأیید دو مرحله‌ای',
+              onclick: (e) => lockBtn(e.currentTarget, () => openStudentDelete(student, { onDeleted: () => { location.hash = '#/students'; } }))
+            }, icon('trash', 14), 'حذف پرونده')
+          : null
       ),
       el('div', { class: 'card__body' },
         el('div', { class: 'info-list' },
@@ -417,8 +397,12 @@ export async function renderStudentProfile(container, ctx) {
                 el('span', { dir: 'ltr' }, fa(student.guardianPhone)),
                 callBadge(student.guardianPhone, `تماس با ولیّ ${student.firstName} ${student.lastName} — ${fa(student.guardianPhone)}`))
             : '—'),
-          row('تاریخ ثبت', formatJalaliNumeric((student.createdAt || '').slice(0, 10)))
+          row('تاریخ ثبت', formatJalaliNumeric((student.createdAt || '').slice(0, 10))),
+          canManageCase ? null : row('مسئول پرونده', student.ownerName ?? '—')
         ),
+        canManageCase
+          ? el('div', { style: { marginTop: 'var(--sp-4)' } }, buildOwnerEditor(student, onOwnerSaved))
+          : null,
         el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow),
         el('div', { style: { marginTop: 'var(--sp-4)' } }, tagsRow),
         buildSpecialNeedBlock(student, canManageCase, container, ctx),
@@ -440,33 +424,30 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  function buildActionsDrawer() {
-    return el('div', { class: 'card' },
-      el('div', { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'اقدامات پرونده'),
-        buildCardCircles()
-      ),
-      el('div', { class: 'card__body' },
-        canManageCase
-          ? buildOwnerEditor(student, onOwnerSaved)
-          : el('span', { class: 'cell-sub' }, 'ویرایش اطلاعات، برچسب‌ها، هدف‌ها و گزارش‌ها با دایره‌های اقدام بالا انجام می‌شود.')
-      )
-    );
-  }
-
+  /* تب‌ها (بازطراحی ۱.۳۰.۱۹): «اطلاعات پایه» اول و پیش‌فرض؛ «مسیر بالینی» حذف شد (برگهٔ جلسه‌اش
+     تکرار نوار اقدام هدر بود و ریل مراحلش به تابع تعریف‌نشده openRecords می‌رسید — کلیک = ReferenceError)؛
+     «مدارک» که بالای تب‌ها کارت جدا بود، تب شد و جای دو دکمهٔ گزارش هدر را گرفت. */
   const content = el('div', {});
-  let activeTabKey = 'story';
+  let activeTabKey = 'info';
+  let docsCount = null;
 
   function normalizeTab(key) {
-    const map = { story: 'story', path: 'story', info: 'info', timeline: 'timeline', followups: 'timeline', games: 'sessions', exercises: 'sessions', sessions: 'sessions', comms: 'comms', clinical: 'clinical', narrative: 'narrative' };
-    let t = map[key ?? 'story'] ?? 'story';
-    if ((t === 'clinical' || t === 'narrative') && !canSeeClinical) t = 'story';
-    if (t === 'story' && ctx.query?.mode === 'work' && canSeeClinical) t = 'clinical';
-    return t;
+    return resolveProfileTab(key, { mode: ctx.query?.mode ?? null, canSeeClinical });
   }
 
   function renderInfoTabContent(box) {
     box.replaceChildren(buildBasicInfoCard());
+  }
+
+  function renderDocsTabContent(box) {
+    box.replaceChildren(skeletonState('list', 3));
+    renderDocsQuickCard(box, student, {
+      onChanged: () => renderDocsTabContent(box),
+      onLoaded: ({ docs }) => {
+        docsCount = docs;
+        repaintChrome();
+      }
+    });
   }
 
   function renderTimelineTabContent(box) {
@@ -479,39 +460,15 @@ export async function renderStudentProfile(container, ctx) {
     if (!silent) content.replaceChildren(skeletonState('list', 4));
     if (!auxDone) { pendingTab = activeTabKey; return; }
     const renderer = {
-      story: buildStoryTab,
       clinical: renderClinicalTabContent,
       narrative: renderNarrativeTabContent,
       sessions: renderSessionsSegment,
       comms: renderCommsTab,
+      docs: renderDocsTabContent,
       info: renderInfoTabContent,
       timeline: renderTimelineTabContent
     }[activeTabKey];
-    (renderer ?? buildStoryTab)(content);
-  }
-
-  function buildStoryTab(box) {
-    const chapters = Array.isArray(timeline.meta?.chapters) ? timeline.meta.chapters : [];
-    const rail = chapters.length > 0
-      ? el('div', { class: 'story-rail', role: 'group', 'aria-label': 'مراحل پرونده' },
-          ...chapters.map((ch, i) => {
-            const isCurrent = i === chapters.length - 1;
-            return el('button', {
-              class: `chip story-rail__step${isCurrent ? ' is-active' : ''}`,
-              type: 'button',
-              ...(isCurrent ? { 'aria-current': 'step' } : {}),
-              title: `${chapterLabelOf(ch)} — نمایش ثبت‌های تاریخچه`,
-              onclick: () => openRecords()
-            }, icon(TIMELINE_PHASE_META[ch.phase]?.icon ?? 'clock', 13), chapterLabelOf(ch));
-          }))
-      : null;
-
-    const sheet = buildSessionSheet();
-
-    box.replaceChildren(
-      ...(sheet ? [sheet] : []),
-      ...(rail ? [rail] : [])
-    );
+    (renderer ?? renderInfoTabContent)(content);
   }
 
   function renderSessionsSegment(box) {
@@ -567,21 +524,13 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   function segItems() {
-    return [
-      { key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },
-      ...(canSeeClinical ? [{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }] : []),
-      ...(canSeeClinical ? [{ key: 'narrative', label: 'گزارش در یک نگاه', icon: 'book', onSelect: selectTab }] : []),
-      { key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },
-      { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab },
-      { key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },
-      { key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab }
-    ];
+    return profileTabItems({ canSeeClinical, auxDone, appointmentsCount: appointments.length, docsCount, onSelect: selectTab });
   }
 
   function baleSendMenu() {
     const panel = el('div', { class: 'dd__panel', style: { display: 'none' } });
-    const btn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      icon('send', 14), 'ارسال با بله', icon('chevD', 12));
+    const btn = el('button', { class: 'btn btn--soft', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
+      icon('send', 16), 'ارسال با بله', icon('chevD', 12));
     const root = el('div', { class: 'dd' }, btn, panel);
     function close() {
       panel.style.display = 'none';
@@ -605,10 +554,7 @@ export async function renderStudentProfile(container, ctx) {
     return root;
   }
 
-  let tabBar = tabs(segItems(), 'story');
-
-  const docsMount = el('div', { style: { marginTop: 'var(--sp-4)' } });
-  renderDocsQuickCard(docsMount, student);
+  let tabBar = tabs(segItems(), 'info');
 
   let profileHeader = buildProfileHeader();
 
@@ -620,7 +566,6 @@ export async function renderStudentProfile(container, ctx) {
       )
     ),
     profileHeader,
-    docsMount,
     el('div', { style: { marginTop: 'var(--sp-4)' } }, tabBar.root),
     el('div', { style: { marginTop: 'var(--sp-4)' } }, content)
   );
@@ -628,22 +573,15 @@ export async function renderStudentProfile(container, ctx) {
   const requestedTab = ctx.query?.tab;
   const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === 'followups' ? 'followups' : null);
   env.timelineDeepFilter = timelineDeepFilter;
-  selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');
+  selectTab(requestedTab ? normalizeTab(requestedTab) : 'info');
 
   const deepAction = ctx.query?.action;
-  if (deepAction === 'event' && canManageCase) openCaseEventForm({ student, onSaved: onCaseEventSaved });
-  else if (deepAction === 'teacher-report' && canSendReport) openTeacherReportModal(student);
-  else if (deepAction === 'definite' && canSendReport) openSnapshotBuilder();
+  if (deepAction === 'event' && canCreateCaseEvents()) openCaseEventForm({ student, onSaved: onCaseEventSaved });
+  else if (deepAction === 'definite') openSnapshotBuilder(student, { onIssued: onSnapshotIssued });
 
   auxPromise.then(() => {
     auxDone = true;
     repaintChrome();
-    const nowMs = Date.now();
-    if (!requestedTab && !pendingTab && isProfileOwner()
-      && appointments.some((a) => a.status === 'scheduled' && Date.parse(a.startAt) > nowMs && Date.parse(a.startAt) - nowMs <= 2 * 86_400_000)) {
-      selectTab('sessions');
-      return;
-    }
     const target = pendingTab ?? activeTabKey;
     pendingTab = null;
     selectTab(target);
@@ -716,7 +654,11 @@ export async function renderStudentProfile(container, ctx) {
   env.repaintChrome = repaintChrome;
   env.rerenderTabIf = rerenderTabIf;
   env.onCaseEventSaved = onCaseEventSaved;
-  env.openSnapshotModal = openSnapshotModal;
+  env.openSnapshotModal = (sid) => openSnapshotModal(student, sid, { onChanged: onSnapshotIssued });
+
+  async function onSnapshotIssued() {
+    if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline']); }
+  }
 
   function renderExercisesTabContent(box) {
     renderExercisesTab(box, { student, onChanged: async () => { if (await refreshEventsData()) rerenderTabIf(['timeline', 'sessions']); } });
@@ -762,171 +704,24 @@ export async function renderStudentProfile(container, ctx) {
   };
   env.kindLinks = KIND_LINKS;
 
-  function buildSessionSheet() {
-    if (!canCreateCaseEvents()) return null;
-    const nowMs = Date.now();
-    const upcoming = upcomingAppt();
-    const missingReports = missingReportAppts();
-    const openFollowup = timeline.nextAction?.type === 'followup' ? timeline.nextAction : null;
-    if (!upcoming && missingReports.length === 0 && !openFollowup) return null;
-    const lastAppt = appointments
-      .filter((a) => Date.parse(a.startAt) <= nowMs && a.myAttendance !== 'cancelled' && a.myAttendance !== 'absent')
-      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1))[0] ?? null;
-    const lastEvs = lastAppt ? eventsOfAppt(lastAppt.appointmentId) : [];
-    const strip = [];
-    if (openFollowup) {
-      const overdue = !openFollowup.at || Date.parse(openFollowup.at) < nowMs;
-      strip.push(el('button', {
-        class: 'chip', type: 'button',
-        title: 'مشاهده در خط زمانی (فیلتر پیگیری)',
-        onclick: () => { location.hash = `#/students/${id}?tab=timeline&filter=followups`; }
-      }, icon('bell', 13), overdue ? 'پیگیری عقب‌افتاده' : 'پیگیری باز', openFollowup.at ? el('span', { class: 'cell-sub' }, `— سررسید: ${formatJalaliDateTime(openFollowup.at)}`) : null));
-    }
-    if (missingReports.length > 0) {
-      strip.push(el('button', {
-        class: 'chip', type: 'button',
-        title: 'ثبت گزارش برای قدیمی‌ترین جلسه بی‌گزارش',
-        onclick: () => openCaseEventForm({ student, appointmentId: missingReports[0].appointmentId, onSaved: onCaseEventSaved })
-      }, icon('file', 13), `${fa(missingReports.length)} جلسه گذشته بی‌گزارش`));
-    }
-    const continueRow = lastAppt
-      ? el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-          el('span', { class: 'cell-sub' }, `ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}:`),
-          lastEvs.length > 0
-            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openCaseEventDetail(lastEvs[0], { onChanged: onCaseEventSaved }) }, icon('eye', 13), `رویداد جلسه قبل${lastEvs.length > 1 ? ` (${fa(lastEvs.length)})` : ''}`)
-            : el('span', { class: 'cell-sub' }, 'بدون رویداد ثبت‌شده'))
-      : null;
-    return el('div', { class: 'card', style: { border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', marginBottom: 'var(--sp-4)' } },
-      el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: '14px' } }, icon('calendar', 15), upcoming ? 'برگه جلسه پیش رو' : 'برگه جلسه'),
-      el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' } },
-        upcoming
-          ? el('div', { class: 'cell-sub' }, `جلسه بعدی: ${formatJalaliDateTime(upcoming.startAt)}${upcoming.staffName ? ` — ${upcoming.staffName}` : ''}`)
-          : null,
-        continueRow,
-        strip.length > 0
-          ? el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } }, strip)
-          : el('div', { class: 'cell-sub' }, 'معلقی نیست — گزارش جلسات و پیگیری‌های این پرونده به‌روز است.')
-      )
-    );
-  }
-
-  function printSnapshot(rec, variant, contentNode) {
-    const audienceLabel = { clinical: 'برای مخاطب: متخصص', family: 'برای مخاطب: خانواده', school: 'برای مخاطب: مدرسه' }[variant] ?? '';
-    let root = document.getElementById('print-root');
-    if (!root) { root = el('div', { id: 'print-root' }); document.body.appendChild(root); }
-    root.replaceChildren(
-      el('div', { class: 'print-doc' },
-        el('div', { class: 'print-doc__head' },
-          el('div', { class: 'print-doc__title' }, 'گزارش قطعی دوره مداخله'),
-          el('div', {}, `${student.firstName} ${student.lastName} — کد ملی: ${fa(student.nationalId ?? '—')}${student.grade ? ` — پایه ${gradeLabel(student.grade)}` : ''}`),
-          el('div', {}, `شماره گزارش: ${fa(rec.reportNo)} — تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
-          el('div', {}, audienceLabel)
-        ),
-        contentNode.cloneNode(true)
-      )
-    );
-    const cleanup = () => { root.replaceChildren(); window.removeEventListener('afterprint', cleanup); };
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-  }
-
-  async function openSnapshotModal(sid) {
-    let rec;
-    try {
-      rec = (await api.get(`/api/students/${id}/report-snapshots/${sid}`)).data;
-    } catch (err) {
-      toastError(err);
-      return;
-    }
-    let variant = 'clinical';
-    const content = el('div', {});
-    const variantRow = el('div', { class: 'tl-filters' });
-    function paintVariant() {
-      variantRow.replaceChildren(...[
-        { key: 'clinical', label: 'متخصص' },
-        { key: 'family', label: 'خانواده' },
-        { key: 'school', label: 'مدرسه' }
-      ].map((v) => el('button', { class: `chip${variant === v.key ? ' is-active' : ''}`, onclick: () => { variant = v.key; paintVariant(); } }, v.label)));
-      renderSnapshotBody(content, rec, variant);
-    }
-    paintVariant();
-    openModal({
-      title: `گزارش قطعی — شماره ${fa(rec.reportNo)}`,
-      body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-        el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
-          rec.createdAt ? el('span', { class: 'cell-sub' }, `تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}`) : null,
-          rec.signedName ? el('span', { class: 'cell-sub' }, `امضا: ${rec.signedName}${rec.signedRole ? ` — ${rec.signedRole}` : ''}`) : null,
-          rec.hashVerified === true
-            ? el('span', { class: 'badge badge--success', title: `محتوای سند مو‌به‌مو با لحظه صدور یکی است — کد کنترل: ${rec.contentHash}` }, 'اصالت سند: تأیید')
-            : el('span', { class: 'badge badge--error', title: `کد کنترل ثبت‌شده: ${rec.contentHash}` }, 'اصالت سند: هم‌خوان نیست'),
-          el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => printSnapshot(rec, variant, content) }, icon('printer', 14), 'چاپ A4')
-        ),
-        variantRow,
-        content
-      )
-    });
-  }
-
-  async function openSnapshotBuilder() {
-    let paths = [];
-    try {
-      paths = (await api.get(`/api/students/${id}/clinical-paths`)).data ?? [];
-    } catch (err) {
-      toastError(err);
-      return;
-    }
-    if (!Array.isArray(paths) || paths.length === 0) {
-      const { close } = openModal({
-        title: 'پیش‌نیاز گزارش: مسیر مداخله',
-        body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-          el('p', { style: { margin: 0, lineHeight: '1.9' } },
-            'گزارش قطعی، «گزارش دوره مداخله»ی این پرونده است: جمع‌بندی جلسات، کارت‌ها و سنجش‌های یک مسیر. این پرونده هنوز مسیری ندارد — اول در حالت «کار» داستان پرونده مسیر را بسازید و تأیید کنید؛ بعد همین دکمه گزارش را با شماره و تاریخ قطعی صادر می‌کند.'),
-          el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-            el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => { close(); location.hash = `#/students/${id}?tab=story&mode=work`; } }, icon('brain', 14), 'رفتن به حالت کار داستان'),
-            el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => close() }, 'بعداً')
-          )
-        )
-      });
-      void close;
-      return;
-    }
-    const rows = paths.map((p) => el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-2)', flexWrap: 'wrap', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-2) var(--sp-3)' } },
-      el('div', {},
-        el('div', { style: { fontWeight: 600 } }, p.targetTitle ?? p.title ?? 'مسیر مداخله'),
-        el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', alignItems: 'center' } },
-          p.templateTitle ? el('span', { class: 'cell-sub' }, p.templateTitle) : null,
-          el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
-          el('span', { class: 'cell-sub' }, `${fa(p.sessions?.length ?? 0)} جلسه ثبت‌شده در این مسیر`))),
-      el('button', {
-        class: 'btn btn--primary btn--sm', type: 'button',
-        onclick: (ev) => lockBtn(ev.currentTarget, async () => {
-          try {
-            const res = await api.post(`/api/students/${id}/report-snapshots`, { path_id: p.id });
-            const rec = res.data;
-            toast(`گزارش شماره ${fa(rec.reportNo)} صادر و قطعی شد — ردپایش در «گزارش‌های خروجی» تاریخچه است`, 'success');
-            close();
-            if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'comms']); }
-            openSnapshotModal(rec.id);
-          } catch (err) {
-            toastError(err);
-          }
-        })
-      }, icon('file', 14), 'صدور گزارش قطعی')
-    ));
-    const { close } = openModal({
-      title: 'صدور گزارش قطعی — گزارش دوره مداخله',
-      body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-        el('p', { class: 'cell-sub', style: { margin: 0 } },
-          'این گزارش همان لحظه شماره می‌گیرد (شماره سالانه مرکز)، ثبت قطعی می‌شود و نام صادرکننده کنارش می‌ماند. بعداً هرچه در پرونده عوض شود، این گزارش همان می‌ماند که روز صدور بود. ردپایش هم در تاریخچه، فیلتر «گزارش‌های خروجی» می‌ماند.'),
-        rows
-      )
-    });
-    void close;
-  }
-
   function renderSessionsTab(box) {
     const counts = { present: 0, absent: 0, pending: 0, cancelled: 0 };
     for (const a of appointments) counts[a.myAttendance] = (counts[a.myAttendance] ?? 0) + 1;
+
+    /* «ادامه از جلسه قبل» — تنها بخش مفید برگهٔ جلسهٔ تب حذف‌شدهٔ «مسیر بالینی»؛ حالا بالای همین تب */
+    const lastAppt = appointments
+      .filter((a) => Date.parse(a.startAt) <= Date.now() && a.myAttendance !== 'cancelled' && a.myAttendance !== 'absent')
+      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1))[0] ?? null;
+    const lastEvs = lastAppt ? eventsOfAppt(lastAppt.appointmentId) : [];
+    const continueRow = lastAppt
+      ? el('div', { class: 'sess-continue' },
+          el('span', { class: 'cell-sub' }, `ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}:`),
+          lastEvs.length > 0
+            ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => openCaseEventDetail(lastEvs[0], { onChanged: onCaseEventSaved }) }, icon('eye', 14), `گزارش جلسه قبل${lastEvs.length > 1 ? ` (${fa(lastEvs.length)})` : ''}`)
+            : (canCreateCaseEvents() && lastAppt.status === 'scheduled'
+                ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', title: 'ثبت گزارش برای جلسه قبل', onclick: () => openCaseEventForm({ student, appointmentId: lastAppt.appointmentId, onSaved: onCaseEventSaved }) }, icon('plus', 14), 'ثبت گزارش جلسه قبل')
+                : el('span', { class: 'cell-sub' }, 'بدون گزارش ثبت‌شده')))
+      : null;
 
     const statsBar = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', marginBottom: 'var(--sp-4)' } },
       el('span', { class: 'badge badge--success' }, `${fa(counts.present)} حاضر`),
@@ -1015,6 +810,7 @@ export async function renderStudentProfile(container, ctx) {
           el('div', { class: 'card__title' }, 'نوبت‌ها و حضور')
         ),
         el('div', { class: 'card__body' },
+          continueRow,
           sessionLine(),
           statsBar,
           appointments.length === 0
@@ -1057,7 +853,7 @@ export async function renderStudentProfile(container, ctx) {
       el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'گزارش‌های ارسالی')),
       el('div', { class: 'card__body' },
         el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
-          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در «همه ثبت‌های تاریخچه» (رویدادهای پیام) قابل مشاهده است. دکمه ارسال تازه در هدر پرونده است.')
+          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در «همه ثبت‌های تاریخچه» (رویدادهای پیام) قابل مشاهده است — ارسال تازه با کارت «پیام آزاد به معلم و خانواده» همین تب انجام می‌شود.')
       )
     );
 
@@ -1343,92 +1139,6 @@ function timelineItem(env, e) {
   );
 }
 
-function renderSnapshotBody(content, rec, variant) {
-  const sec = rec.sections ?? {};
-  const s = sec.summary ?? {};
-  const m = sec.monitoring ?? {};
-  const sessions = Array.isArray(sec.sessions) ? sec.sessions : [];
-  const kv = (k, v) => row(k, v ?? '—');
-  const fmtJal = (v) => (v ? formatJalaliNumeric(String(v).slice(0, 10)) : '—');
-  const pctOf = (v) => (v === null || v === undefined) ? '—' : `${fa(v)}٪`;
-
-  if (variant === 'family') {
-    const p = sec.parent ?? {};
-    content.replaceChildren(
-      el('div', { class: 'card' },
-        el('div', { class: 'card__body' },
-          p.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, p.headline) : null,
-          ...(p.paragraphs ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
-          Array.isArray(p.tips) && p.tips.length > 0
-            ? el('div', { style: { marginTop: 'var(--sp-2)' } },
-                el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'توصیه‌ها'),
-                ...p.tips.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
-            : null,
-          sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
-        )
-      )
-    );
-    return;
-  }
-
-  if (variant === 'school') {
-    const sc = sec.school ?? {};
-    content.replaceChildren(
-      el('div', { class: 'card' },
-        el('div', { class: 'card__body' },
-          sc.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, sc.headline) : null,
-          ...(sc.performance ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
-          Array.isArray(sc.actions) && sc.actions.length > 0
-            ? el('div', { style: { marginTop: 'var(--sp-2)' } },
-                el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'اقدام‌های پیشنهادی'),
-                ...sc.actions.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
-            : null
-        )
-      )
-    );
-    return;
-  }
-
-  content.replaceChildren(
-    el('div', { class: 'card' },
-      el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جمع‌بندی دوره')),
-      el('div', { class: 'card__body' },
-        el('div', { class: 'info-list' },
-          kv('هدف مداخله', sec.pathway?.targetTitle),
-          kv('قالب', sec.pathway?.templateTitle),
-          kv('جلسات برگزار', `${fa(s.sessionsDone ?? 0)} از ${fa(s.sessionsTotal ?? 0)}${s.sessionsSkipped ? ` — ${fa(s.sessionsSkipped)} اجرا نشده` : ''}`),
-          kv('کارت‌های انجام‌شده', `${fa(s.cardsDone ?? 0)} از ${fa(s.cardsTotal ?? 0)}${s.cardsDonePct != null ? ` (${fa(s.cardsDonePct)}٪)` : ''}`),
-          kv('بازه نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
-          kv('تسلط آخرین سنجش', m.masteryPct != null ? `${pctOf(m.masteryPct)}${m.masteryAchieved ? ' — به هدف رسیده' : ''}` : null),
-          kv('شیب به‌ازای جلسه', m.slopePerSession != null ? fa(m.slopePerSession) : null),
-          kv('پایبندی دوز', m.doseAdherencePct != null ? pctOf(m.doseAdherencePct) : null),
-          kv('وفاداری اجرا', m.fidelityPct != null ? pctOf(m.fidelityPct) : null),
-          kv('تصمیم پایش', m.decisionLabel ?? null)
-        ),
-        sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
-      )
-    ),
-    el('div', { class: 'card', style: { marginTop: 'var(--sp-3)' } },
-      el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, `جلسات (${fa(sessions.length)})`)),
-      el('div', { class: 'card__body' },
-        sessions.length === 0
-          ? el('div', { class: 'cell-sub' }, 'جلسه‌ای در این دوره ثبت نشده بود — بخش خالی صادقانه می‌گوید، جای‌نگهدار نیست.')
-          : dataTable({
-              columns: [
-                { key: 'ord', label: '#', render: (r) => fa(r.ord) },
-                { key: 'title', label: 'جلسه', render: (r) => r.title ?? '—' },
-                { key: 'status', label: 'وضعیت', render: (r) => statusBadge(r.status) },
-                { key: 'doneAt', label: 'انجام', render: (r) => fmtJal(r.doneAt) },
-                { key: 'cards', label: 'کارت‌ها', render: (r) => `${fa(r.cardsDone ?? 0)}/${fa(r.cardsTotal ?? 0)}` },
-                { key: 'outcome', label: 'نتیجه', render: (r) => r.outcome ?? '—' }
-              ],
-              rows: sessions
-            })
-      )
-    )
-  );
-}
-
 function buildNextActionBlock(nextAction) {
   if (!nextAction) return null;
   if (nextAction.type === 'appointment') {
@@ -1633,44 +1343,6 @@ function renderTeachersCard(student, container, ctx) {
     ),
     listWrap
   );
-}
-
-function openTeacherReportModal(student) {
-  const textarea = el('textarea', {
-    class: 'textarea', rows: 5,
-    placeholder: 'مثلاً: علی در جلسات اخیر تمرین تنفس را خوب پیش برد؛ لطفاً روزهای مراجعه او در کلاس یادآوری شود.'
-  });
-  const { close } = openModal({
-    title: 'ارسال گزارش به معلم مدرسه',
-    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-      el('p', { style: { margin: 0, color: 'var(--text-2)', fontSize: 'var(--fs-sm)' } },
-        student.classId
-          ? `گزارش برای معلم کلاس «${student.className}» با بات بله ارسال می‌شود.`
-          : 'این دانش‌آموز هنوز کلاسی ندارد — ابتدا در ویرایش اطلاعات، کلاس مدرسه را انتخاب کنید.'),
-      textarea
-    ),
-    actions: [
-      (c) => el('button', { class: 'btn btn--ghost', onclick: c }, 'انصراف'),
-      (c) => el('button', {
-        class: 'btn btn--primary',
-        onclick: (e) => lockBtn(e.currentTarget, async () => {
-          const text = textarea.value.trim();
-          if (text.length < 2) {
-            toast('متن گزارش را بنویسید', 'warning');
-            return;
-          }
-          try {
-            const res = await api.post('/api/notifications/teacher-report', { student_id: student.id, text });
-            toast(`گزارش برای معلم کلاس «${res.data.className}» ارسال شد`, 'success');
-            c();
-          } catch (err) {
-            toastError(err);
-          }
-        })
-      }, icon('bot', 16), 'ارسال')
-    ]
-  });
-  void close;
 }
 
 export function relationLabel(rel) {

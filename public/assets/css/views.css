@@ -2765,6 +2765,32 @@ tr.wl-row--urgent > td:first-child {
 .path-chip--learning { background: var(--info-soft, var(--accent-soft)); color: var(--on-info-soft, var(--on-accent-soft)); } /* گیت ۴۰ */
 .path-chip--rehab    { background: var(--warning-soft); color: var(--on-warning-soft); }
 
+/* کارت‌های انتخاب مسیر پرونده (۱.۳۰.۱۹) — رادیوکارت بزرگ به‌جای select: هدف لمس ≥۴۴px،
+   حلقهٔ داخلی به‌جای گرادیان/glow (گیت ضد-slop)، گذار فقط رنگ/مرز در ۱۴۰ms. */
+.path-choice { display: grid; gap: var(--sp-2); }
+.path-choice__opt {
+  appearance: none; font: inherit; color: var(--text); text-align: start; cursor: pointer;
+  display: flex; align-items: flex-start; gap: var(--sp-3); width: 100%; min-height: 44px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+  padding: var(--sp-3);
+  transition: border-color var(--fast), background-color var(--fast);
+}
+.path-choice__opt:hover { border-color: var(--primary); }
+.path-choice__opt:active:not(:disabled) { transform: var(--press); }
+.path-choice__opt[aria-checked="true"] { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.path-choice__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.path-choice__radio {
+  flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: var(--radius-full);
+  border: 2px solid var(--text-3); display: grid; place-items: center;
+}
+.path-choice__opt[aria-checked="true"] .path-choice__radio { border-color: var(--primary); }
+.path-choice__opt[aria-checked="true"] .path-choice__radio::after {
+  content: ''; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--primary);
+}
+.path-choice__text { display: flex; flex-direction: column; gap: var(--sp-05); min-width: 0; }
+.path-choice__label { font-weight: 700; }
+.path-choice__hint { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.8; }
+
 .proto-chip { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .proto-card .card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
 
@@ -4585,9 +4611,15 @@ body.cb-printing #cb-print-root { display: block; }
 .profile-head__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .profile-head__actions .btn--sm { min-height: 44px; }
 .profile-head__next { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
-.profile-id { margin-top: var(--sp-2); }
-.story-rail { display: flex; gap: var(--sp-2); flex-wrap: wrap; padding-bottom: var(--sp-2); border-bottom: 1px dashed var(--border); }
-.story-rail__step.is-active { box-shadow: inset 0 0 0 1.5px var(--primary); }
+/* دکمهٔ «انتخاب مسیر پرونده» (۱.۳۰.۱۹): درخواست کارفرما — دکمهٔ بزرگ‌تر؛ آیکون و وزن درشت، ارتفاع ۴۴px */
+.profile-head__path { min-height: 44px; font-weight: 700; padding-inline: var(--sp-4); gap: var(--sp-2); }
+.profile-delete-btn { color: var(--danger); }
+.profile-delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+.sess-continue {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
 .rx-games-sep {
   display: flex; align-items: center; gap: var(--sp-2); font-weight: 600;
   border-top: 1px dashed var(--border); margin-top: var(--sp-4); padding-top: var(--sp-4);
