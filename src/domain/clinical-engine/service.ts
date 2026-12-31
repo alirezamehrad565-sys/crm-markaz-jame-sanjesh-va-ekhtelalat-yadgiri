@@ -29,8 +29,8 @@ import type {
 import { buildPathwayReport } from './report';
 import { mintFamilySheetToken } from './family-sheet';
 import type { FamilySheetModel, FamilySheetPath } from './family-sheet';
-import { evaluateProbeSeries, goalLineOf, GOAL_LINE_WINDOW_WEEKS, masteryOf, normalizeProbeDirection } from './progress';
-import type { ProbeDirection } from './progress';
+import { evaluateProbeSeries, goalLineOf, GOAL_LINE_WINDOW_WEEKS, masteryOf, normalizeProbeDirection, probeTruncationFlagOf, PROBE_SERIES_WINDOW } from './progress';
+import type { ProbeDirection, ProbeTruncationFlag } from './progress';
 import type { ChecklistPlan } from './recommender';
 import { INTERVENTION_PATH_STATUS_LABELS, PATHWAY_ITEM_TYPES, PATHWAY_SESSION_STATUSES } from './types';
 import { BATTERY_VERSION } from './types';
@@ -1107,21 +1107,25 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return row;
   }
 
-  async function loadProbeSummariesOfPaths(pathIds: string[]): Promise<Map<string, PathProbeSummaryBadge>> {
-    const map = new Map<string, PathProbeSummaryBadge>();
+  async function loadProbeSummariesOfPaths(pathIds: string[]): Promise<Map<string, PathProbeSummaryBadge & ProbeTruncationFlag>> {
+    const map = new Map<string, PathProbeSummaryBadge & ProbeTruncationFlag>();
     if (pathIds.length === 0) return map;
     const rows: { pathway_id: string; metric: string; value: number; taken_at: string }[] = [];
+    let truncated = false;
     for (const chunk of inParamChunks(pathIds)) {
-      rows.push(...await db.query<{ pathway_id: string; metric: string; value: number; taken_at: string }>(
+      const chunkRows = await db.query<{ pathway_id: string; metric: string; value: number; taken_at: string }>(
         `SELECT pathway_id, metric, value, taken_at FROM pathway_probes
         WHERE pathway_id IN (${inPlaceholders(chunk.length)})
         ORDER BY taken_at DESC
-        LIMIT 400`,
+        LIMIT ${PROBE_SERIES_WINDOW + 1}`,
         chunk
-      ));
+      );
+      truncated = truncated || chunkRows.length > PROBE_SERIES_WINDOW;
+      rows.push(...chunkRows.slice(0, PROBE_SERIES_WINDOW));
     }
     rows.sort((a, b) => (a.taken_at < b.taken_at ? 1 : a.taken_at > b.taken_at ? -1 : 0));
-    rows.length = Math.min(rows.length, 400);
+    truncated = truncated || rows.length > PROBE_SERIES_WINDOW;
+    rows.length = Math.min(rows.length, PROBE_SERIES_WINDOW);
     type MetricSeries = { points: { value: number; takenAt: string }[]; lastAt: string };
     const byPathMetric = new Map<string, Map<string, MetricSeries>>();
     const counts = new Map<string, number>();
@@ -1147,7 +1151,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
           masteredAt = s.lastAt;
         }
       }
-      map.set(pathId, { count: counts.get(pathId) ?? 0, masteredMetric });
+      map.set(pathId, { count: counts.get(pathId) ?? 0, masteredMetric, ...probeTruncationFlagOf(truncated) });
     }
     return map;
   }
@@ -2147,7 +2151,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     };
   }
 
-  async function getClinicalNarrative(studentId: string, actor: AuthContext): Promise<ClinicalNarrative> {
+  async function getClinicalNarrative(studentId: string, actor: AuthContext): Promise<ClinicalNarrative & ProbeTruncationFlag> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
     const paths = await listPaths(studentId, actor);
@@ -2164,14 +2168,17 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
 
     const pathIds = paths.map((p) => p.id);
     const probeRows: { pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }[] = [];
+    let probesTruncated = false;
     for (const chunk of inParamChunks(pathIds)) {
-      probeRows.push(...await db.query<{ pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }>(
+      const chunkRows = await db.query<{ pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }>(
         `SELECT pathway_id, metric, unit, value, taken_at FROM pathway_probes
           WHERE pathway_id IN (${inPlaceholders(chunk.length)})
           ORDER BY taken_at DESC
-          LIMIT 400`,
+          LIMIT ${PROBE_SERIES_WINDOW + 1}`,
         chunk
-      ));
+      );
+      probesTruncated = probesTruncated || chunkRows.length > PROBE_SERIES_WINDOW;
+      probeRows.push(...chunkRows.slice(0, PROBE_SERIES_WINDOW));
     }
     const byPathMetric = new Map<string, Map<string, { unit: string | null; points: { value: number; taken_at: string }[] }>>();
     for (const r of probeRows) {
@@ -2246,11 +2253,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       committee,
       paths: pathBlocks,
       storyFrom: stamps[0] ?? null,
-      storyTo: stamps[stamps.length - 1] ?? null
+      storyTo: stamps[stamps.length - 1] ?? null,
+      ...probeTruncationFlagOf(probesTruncated)
     };
   }
 
-  async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null): Promise<FamilySheetModel> {
+  async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null): Promise<FamilySheetModel & ProbeTruncationFlag> {
     const student = await loadStudent(studentId);
     if (actor) assertCanView(student, actor);
     const rows = await db.query<PathRow>(
@@ -2270,17 +2278,21 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
 
     const probeRows: { pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }[] = [];
+    let truncated = false;
     for (const chunk of inParamChunks(pathIds)) {
-      probeRows.push(...await db.query<{ pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }>(
+      const chunkRows = await db.query<{ pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }>(
         `SELECT pathway_id, metric, unit, value, taken_at FROM pathway_probes
           WHERE pathway_id IN (${inPlaceholders(chunk.length)})
           ORDER BY taken_at DESC
-          LIMIT 400`,
+          LIMIT ${PROBE_SERIES_WINDOW + 1}`,
         chunk
-      ));
+      );
+      truncated = truncated || chunkRows.length > PROBE_SERIES_WINDOW;
+      probeRows.push(...chunkRows.slice(0, PROBE_SERIES_WINDOW));
     }
     probeRows.sort((a, b) => (a.taken_at < b.taken_at ? 1 : a.taken_at > b.taken_at ? -1 : 0));
-    probeRows.length = Math.min(probeRows.length, 400);
+    truncated = truncated || probeRows.length > PROBE_SERIES_WINDOW;
+    probeRows.length = Math.min(probeRows.length, PROBE_SERIES_WINDOW);
 
     const byPath = new Map<string, Map<string, { unit: string | null; points: { value: number; taken_at: string }[] }>>();
     for (const r of probeRows) {
@@ -2339,7 +2351,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       studentName: `${student.first_name} ${student.last_name}`.trim(),
       grade: student.grade ?? null,
       generatedAt: iso(),
-      paths
+      paths,
+      ...probeTruncationFlagOf(truncated)
     };
   }
 

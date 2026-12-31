@@ -64,7 +64,7 @@ describe('اعتبارسنجی بیرونی (KPI از داده موجود + حس
       .run('2026-01-05T00:00:00.000Z', path.id);
     const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسه بازنگری' }));
     await ali.patch(`/api/clinical-paths/${path.id}/sessions/${ses.id}`, { status: 'done' });
-    for (const [i, v] of [40, 48, 56].entries()) {
+    for (const [i, v] of [40, 44, 50, 56].entries()) {
       await ali.post(`/api/clinical-paths/${path.id}/probes`, {
         metric: 'واژه درست در دقیقه', value: v, unit: 'واژه',
         taken_at: new Date(Date.parse('2026-01-10T09:00:00.000Z') + i * 7 * 86400000).toISOString()

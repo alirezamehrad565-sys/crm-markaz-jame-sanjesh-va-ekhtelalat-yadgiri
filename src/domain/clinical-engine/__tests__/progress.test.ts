@@ -120,11 +120,11 @@ describe('شیب OLS هم‌ارز با progress-report.js', () => {
 
 describe('داوری روند نسبی به دامنه', () => {
   it('شش کلید داوری با برش‌های ±۲/±۵ درصدِ دامنه', () => {
-    expect(probeVerdictOf(6, 100, 3).key).toBe('improving');
-    expect(probeVerdictOf(3, 100, 3).key).toBe('gradual');
-    expect(probeVerdictOf(0, 100, 3).key).toBe('plateau');
-    expect(probeVerdictOf(-3, 100, 3).key).toBe('slight_decline');
-    expect(probeVerdictOf(-6, 100, 3).key).toBe('regressed');
+    expect(probeVerdictOf(6, 100, 4).key).toBe('improving');
+    expect(probeVerdictOf(3, 100, 4).key).toBe('gradual');
+    expect(probeVerdictOf(0, 100, 4).key).toBe('plateau');
+    expect(probeVerdictOf(-3, 100, 4).key).toBe('slight_decline');
+    expect(probeVerdictOf(-6, 100, 4).key).toBe('regressed');
     expect(probeVerdictOf(0, 100, 1).key).toBe('insufficient');
   });
 
@@ -136,12 +136,12 @@ describe('داوری روند نسبی به دامنه', () => {
   });
 
   it('برش‌ها نامتقارن‌اند: ۵/۲ هم‌شاملِ حد بالا، پایدار فقط بالاتر از ۲− (دقیقاً ۲− افت خفیف است)', () => {
-    expect(probeVerdictOf(5, 100, 2).key).toBe('improving');
-    expect(probeVerdictOf(2, 100, 2).key).toBe('gradual');
-    expect(probeVerdictOf(-1.9, 100, 2).key).toBe('plateau');
-    expect(probeVerdictOf(-2, 100, 2).key).toBe('slight_decline');
-    expect(probeVerdictOf(-4.9, 100, 2).key).toBe('slight_decline');
-    expect(probeVerdictOf(-5, 100, 2).key).toBe('regressed');
+    expect(probeVerdictOf(5, 100, 4).key).toBe('improving');
+    expect(probeVerdictOf(2, 100, 4).key).toBe('gradual');
+    expect(probeVerdictOf(-1.9, 100, 4).key).toBe('plateau');
+    expect(probeVerdictOf(-2, 100, 4).key).toBe('slight_decline');
+    expect(probeVerdictOf(-4.9, 100, 4).key).toBe('slight_decline');
+    expect(probeVerdictOf(-5, 100, 4).key).toBe('regressed');
   });
 });
 
@@ -159,7 +159,7 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
   });
 
   it('سری تخت → تقریباً پایدار و بدون تسلط', () => {
-    const ev = evaluateProbeSeries(seriesOf([50, 50, 50]));
+    const ev = evaluateProbeSeries(seriesOf([50, 50, 50, 50]));
     expect(ev.slope).toBe(0);
     expect(ev.verdict.key).toBe('plateau');
     expect(ev.mastery.achieved).toBe(false);

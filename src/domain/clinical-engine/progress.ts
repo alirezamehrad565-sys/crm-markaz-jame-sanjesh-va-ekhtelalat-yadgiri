@@ -1,5 +1,18 @@
 export const PATH_PROBE_DEFAULT_THRESHOLD = 80;
 export const PATH_PROBE_MASTERY_STREAK = 2;
+export const PROBE_TREND_MIN_POINTS = 4;
+
+export const PROBE_SERIES_WINDOW = 400;
+export const PROBE_TRUNCATION_NOTICE = 'بیش از ۴۰۰ ثبت وجود دارد؛ نمودار فقط ۴۰۰ ثبت آخر را نشان می‌دهد';
+
+export interface ProbeTruncationFlag {
+  truncated?: true;
+  truncatedNotice?: string;
+}
+
+export function probeTruncationFlagOf(truncated: boolean): ProbeTruncationFlag {
+  return truncated ? { truncated: true, truncatedNotice: PROBE_TRUNCATION_NOTICE } : {};
+}
 
 export type ProbeDirection = 'higher_better' | 'lower_better';
 
@@ -65,7 +78,15 @@ export function probeVerdictOf(slope: number, span: number, count: number): Prob
     return {
       key: 'insufficient',
       label: 'داده کافی نیست',
-      text: 'با حداقل دو پراپ، روند و تسلط قضاوت می‌شود.',
+      text: 'حداقل چهار پراپ برای داوری روند و دو پراپ پیاپیِ بالای ملاک برای تسلط لازم است.',
+      good: 0
+    };
+  }
+  if (count < PROBE_TREND_MIN_POINTS) {
+    return {
+      key: 'insufficient',
+      label: 'داده کافی نیست — روند از ۴ نقطه به بعد سنجیده می‌شود',
+      text: 'با دو یا سه پراپ فقط تسلط قضاوت می‌شود؛ روند هنوز سنجیده نمی‌شود.',
       good: 0
     };
   }
@@ -197,6 +218,9 @@ export function stallJudgementOf(
   const threeWay = 'گزینه‌ها: ادامه همین برنامه / افزایش دوز (تعداد و تناوب جلسه) / تغییر روش مداخله.';
   if (mastery.achieved) {
     return { key: 'none', label: 'تسلط تأییدشده', hint: `ملاک تسلط در دنباله پیاپی برقرار است — به فاز تعمیم و کاهش دوز پایش فکر کنید. ${threeWay}` };
+  }
+  if (verdict.key === 'insufficient') {
+    return { key: 'none', label: 'داده کافی نیست', hint: 'روند هنوز سنجیده نمی‌شود؛ تا حداقل ۴ پراپ ثبت شود، دوز یا روش مداخله به‌خاطر روند تغییر نمی‌کند.' };
   }
   if (verdict.good === 1 && fourPoint.key === 'rising') {
     return { key: 'continue', label: 'روند مثبت — ادامه', hint: `شیب و قاعده ۴-نقطه هر دو صعودند؛ همین برنامه با همین دوز ادامه یابد. ${threeWay}` };

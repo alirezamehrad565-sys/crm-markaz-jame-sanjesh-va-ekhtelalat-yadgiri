@@ -1,3 +1,4 @@
+import { PROBE_DANGER_RATIO } from '@domain/tools';
 import type { EvidenceEvent } from './types';
 import {
   engineFactsOf,
@@ -6,6 +7,7 @@ import {
   PROBES,
   type EngineFacts
 } from './infer';
+import { PROBE_COVERAGE_NOTE_FA, probeCoverageNoteFa } from './consensus';
 import { FSIQ_BAND_BIF } from './rules';
 import { scaredSchoolAvoidanceOf, scaredViewOf, SCARED_GAD_SUBSCALE_ID } from './scared-view';
 
@@ -46,7 +48,12 @@ function probeColor(f: EngineFacts, probeKey: string): 'ok' | 'danger' | null {
   const value = Number(String(raw).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
   const n = def.norm[grade];
   if (!Number.isFinite(value) || !n) return null;
-  return value < n * 0.8 ? 'danger' : 'ok';
+  return value < n * PROBE_DANGER_RATIO ? 'danger' : 'ok';
+}
+
+function probeGradeUncovered(f: EngineFacts, probeKey: string): boolean {
+  const event = f.latest.get(probeKey);
+  return event !== undefined && probeCoverageNoteFa(event) !== null;
 }
 
 function readCoreLevel(f: EngineFacts, itemKey: string): string | null {
@@ -275,6 +282,27 @@ export const BASIS_RULES: BasisRule[] = [
       const colors = PROBES.map((p) => probeColor(f, p.toolKey));
       return colors.filter((c) => c === 'danger').length === 1 && colors.includes('ok');
     }
+  },
+  {
+    key: 'dyslexia_probe_grade_uncovered', targetKey: 'dyslexia',
+    ifFa: PROBE_COVERAGE_NOTE_FA,
+    thenFa: 'پروب روانی‌خواندن با متنی از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    sourceFa: 'پروب روانی‌خواندن',
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-read-v1')
+  },
+  {
+    key: 'dysgraphia_probe_grade_uncovered', targetKey: 'dysgraphia',
+    ifFa: PROBE_COVERAGE_NOTE_FA,
+    thenFa: 'پروب روانی‌نوشتن با دیکته‌ای از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    sourceFa: 'پروب روانی‌نوشتن',
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-write-v1')
+  },
+  {
+    key: 'dyscalculia_probe_grade_uncovered', targetKey: 'dyscalculia',
+    ifFa: PROBE_COVERAGE_NOTE_FA,
+    thenFa: 'پروب سلیقه حساب با سطح آزمون از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    sourceFa: 'پروب سلیقه حساب',
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-calc-v1')
   }
 ];
 

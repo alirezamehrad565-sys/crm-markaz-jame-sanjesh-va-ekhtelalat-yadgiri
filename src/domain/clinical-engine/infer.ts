@@ -20,6 +20,7 @@ import { scaredSchoolAvoidanceOf, scaredViewOf } from './scared-view';
 import { hearingReferralClosedBy } from './hearing-closure';
 import { probeContextSignalsOf, PROBE_CONTEXT_TOOL_KEYS } from './probe-context';
 import { confidenceBasisFaOf } from './confidence-basis';
+import { prioritizeFa } from './output-shape';
 
 export { anamnesisSignalsOf, anamV3ValueOf };
 import { convergenceSourceOfEvent, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
@@ -582,9 +583,9 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     criteria,
     ranked,
     discrepancies: [...new Set(discrepancies)],
-    nextActions: [...nextActionsSet].slice(0, 8),
+    nextActions: prioritizeFa([...nextActionsSet], 8),
     dataCoverage: { seen, seenTitles },
-    referralFlags: [...new Set(referralFlags)].slice(0, 10),
+    referralFlags: prioritizeFa([...new Set(referralFlags)], 10),
     anamnesisSignals,
     exclusions: exclusionHits
   };

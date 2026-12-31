@@ -250,7 +250,7 @@ describe('جهت سنجه و خط هدف در API پراپ — دور ۴-ب', ()
     expect(target.targetDirection).toBe('lower_better');
     expect(target.targetValue).toBe(5);
 
-    for (const value of [25, 20]) {
+    for (const value of [30, 27, 24, 20]) {
       const res = await mgr.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'درصد خطا', value, direction: 'lower_better', unit: 'درصد' });
       expect(res.status).toBe(201);
     }
@@ -263,7 +263,7 @@ describe('جهت سنجه و خط هدف در API پراپ — دور ۴-ب', ()
     expect(series!.verdict.key).toBe('improving');
     expect(series!.goalLine).not.toBeNull();
     expect(series!.goalLine!.direction).toBe('lower_better');
-    expect(series!.goalLine!.weeklyGain).toBeCloseTo(-20 / 6, 2);
+    expect(series!.goalLine!.weeklyGain).toBeCloseTo(-25 / 6, 2);
     expect(series!.goalLine!.criterion).toBe(5);
     expect(series!.limitWarning).toBeNull();
   });

@@ -32,7 +32,9 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-probe-read-v2', subscaleId: 'main', band: 'danger', weight: EVIDENCE_WEIGHTS.probeDanger, fa: 'در پروب خواندن v2، عملکرد زیر انتظار پایه بود (تخمین داخلی).' },
       { kind: 'instrument', toolKey: 'ce-sld-class-t-v1', subscaleId: 'sld_read', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'فرم معلم کلاسی، نشانه‌های خواندن را بالا گزارش کرده است.' },
       { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'چک‌لیست ملاکی خواندن، نشانه‌های محوری را بالا گزارش کرده است.' },
-      { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری خواندن گزارش شده است.' }
+      { kind: 'instrument', toolKey: 'ce-sld-read-v1', subscaleId: 'crita', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'چند نشانه محوری خواندن گزارش شده است.' },
+      { kind: 'instrument', toolKey: 'ce-read-core-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'در چیپ هسته خواندن، ضعف آشکار در مؤلفه‌های خواندن (مشاهده درمانگر) ثبت شده است — زمینهٔ پشتیبان نارساخوانی، نه جایگزین ارزیابی جامع خواندن.' },
+      { kind: 'instrument', toolKey: 'ce-read-core-v1', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'در چیپ هسته خواندن، گیر مرزی در مؤلفه‌های خواندن (مشاهده درمانگر) ثبت شده است — زمینهٔ پشتیبان نارساخوانی، نه جایگزین ارزیابی جامع خواندن.' }
     ],
     consensus: { parent: 'ce-sld-read-v1', teacher: 'ce-sld-read-v1' },
     criteriaMap: [

@@ -95,8 +95,9 @@ describe('پراپ‌های پیشروی مسیر', () => {
     probeIds.push(probe.id);
   });
 
-  it('سه پراپ واژه در دقیقه (۶۰/۷۰/۸۲) → یک سری صعودی با آخرین ۸۲ و شیب مثبت', async () => {
+  it('چهار پراپ واژه در دقیقه (۶۰/۶۶/۷۰/۸۲) → یک سری صعودی با آخرین ۸۲ و شیب مثبت (روند از ۴ نقطه)', async () => {
     const more = [
+      { value: 66, taken_at: '2025-01-09T09:00:00.000Z' },
       { value: 70, taken_at: '2025-01-13T09:00:00.000Z' },
       { value: 82, taken_at: '2025-01-20T09:00:00.000Z' }
     ];
@@ -113,13 +114,13 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const list = dataOf<{ metrics: SeriesBody[]; total: number }>(
       await mgr.get(`/api/clinical-paths/${pathId}/probes`)
     );
-    expect(list.total).toBe(3);
+    expect(list.total).toBe(4);
     expect(list.metrics).toHaveLength(1);
     const s = list.metrics[0];
     expect(s.metric).toBe('واژه درست در دقیقه');
     expect(s.unit).toBe('واژه/دقیقه');
-    expect(s.count).toBe(3);
-    expect(s.points.map((p) => p.value)).toEqual([60, 70, 82]);
+    expect(s.count).toBe(4);
+    expect(s.points.map((p) => p.value)).toEqual([60, 66, 70, 82]);
     expect(s.latestValue).toBe(82);
     expect(s.firstAt).toBe('2025-01-06T09:00:00.000Z');
     expect(s.lastAt).toBe('2025-01-20T09:00:00.000Z');
@@ -183,7 +184,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
   });
 
   it('اصلاح پراپ: نمره تصحیح‌شده در سری می‌نشیند؛ پراپ/مسیر ناموجود ۴۰۴؛ کلید غایب دست‌نخورده', async () => {
-    const fixed = await ali.patch(`/api/clinical-paths/${pathId}/probes/${probeIds[2]}`, { value: 85 });
+    const fixed = await ali.patch(`/api/clinical-paths/${pathId}/probes/${probeIds[3]}`, { value: 85 });
     expect(fixed.status).toBe(200);
     const body = dataOf<ProbeBody>(fixed);
     expect(body.value).toBe(85);

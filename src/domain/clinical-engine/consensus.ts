@@ -1,8 +1,11 @@
 import type { CaseEventBand } from '@domain/case-events';
+import { PROBE_DANGER_RATIO } from '@domain/tools';
 import type { EvidenceEvent, EvidenceRule, ProbeDef, RuleSet } from './types';
 import { WCPM_NORM_50TH, ALPHA_15S_NORM, DIGITS_2MIN_NORM } from './instruments';
 import { BIF_IQ_RANGE } from './rules';
 import { num } from './criteria';
+
+export const PROBE_COVERAGE_NOTE_FA = 'پایهٔ ثبت‌شده خارج از بازهٔ پوشش هنجار پروب است — نتیجه با هنجار نزدیک‌ترین پایه مقایسه نشد';
 
 export const PROBES: ProbeDef[] = [
   { toolKey: 'ce-probe-read-v1', valueField: 'wcpm', gradeField: 'text_grade', norm: WCPM_NORM_50TH, fa: 'پروب روانی‌خواندن' },
@@ -12,6 +15,18 @@ export const PROBES: ProbeDef[] = [
 
 export function probeDefOf(toolKey: string): ProbeDef | undefined {
   return PROBES.find((p) => p.toolKey === toolKey);
+}
+
+function probeGradeOf(def: ProbeDef, event: EvidenceEvent): string | null {
+  return event.payload?.[def.gradeField]?.value ?? null;
+}
+
+export function probeCoverageNoteFa(event: EvidenceEvent): string | null {
+  const def = probeDefOf(event.toolKey);
+  if (!def) return null;
+  const grade = probeGradeOf(def, event);
+  if (!grade || def.norm[grade]) return null;
+  return PROBE_COVERAGE_NOTE_FA;
 }
 
 export function colorOfBandLabel(label: string | null | undefined, bands: CaseEventBand[] | null | undefined): 'ok' | 'warn' | 'danger' | null {
@@ -33,11 +48,11 @@ export function ruleColor(rule: EvidenceRule, event: EvidenceEvent | undefined):
     const def = probeDefOf(rule.toolKey);
     if (!def) return null;
     const value = num(event.payload?.[def.valueField]?.value);
-    const grade = event.payload?.[def.gradeField]?.value ?? null;
+    const grade = probeGradeOf(def, event);
     if (value === null || !grade) return null;
     const n = def.norm[grade];
     if (!n) return null;
-    return value < n * 0.8 ? 'danger' : 'ok';
+    return value < n * PROBE_DANGER_RATIO ? 'danger' : 'ok';
   }
 
   if (rule.kind === 'wechsler') {
