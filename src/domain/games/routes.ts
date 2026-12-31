@@ -385,6 +385,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   app.get('/api/games/missions', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const prescriptionId = c.req.query('prescription_id');
     if (!prescriptionId) return c.json({ error: { code: 'VALIDATION', message: 'prescription_id لازم است' } }, 400);
+    await service.assertPrescriptionAccess(getAuthContext(c), prescriptionId);
     return c.json({ data: await service.listMissions(prescriptionId) }, 200);
   });
 
@@ -453,6 +454,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   app.get('/api/games/children/:childId/report', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const format = c.req.query('format') ?? 'json';
+    await service.assertChildAccess(actor, c.req.param('childId'));
     await service.auditReportExport(c.req.param('childId'), format, actor);
     const report = await service.getChildReport(c.req.param('childId'));
     /* تمرین‌های مستقل تنها به خروجی html و csv می‌آیند؛ قالب JSON دست‌نخورده می‌ماند.
@@ -481,6 +483,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 
   app.get('/api/games/children/:childId/arcade-results', requireRole('manager', 'therapist', 'secretary'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const rows = await service.arcadeResultsOfChild(c.req.param('childId'));
     return c.json({ data: rows }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -488,6 +491,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   /* موج ۱۹ — گزارش پیشرفت و توصیه‌گر (§۴؛ نقش therapist/manager مثل مسیرهای همسایه) */
 
   app.get('/api/games/children/:childId/progress', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const rawWeeks = c.req.query('weeks');
     let weeks = 12;
     if (rawWeeks !== undefined && rawWeeks !== '') {
@@ -500,6 +504,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 
   app.get('/api/games/children/:childId/recommendations', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const data = await service.childRecommendations(c.req.param('childId'));
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -507,6 +512,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   /* موتور جلسه درمانی — پیش‌نویس ترکیب جلسه با چرخش ماژول و پیوستگی پله.
      بدنه اختیاری: last_queue_refs (حداکثر ۶ شناسه جلسه پیش از حافظه کلاینت). صفر نوشتن در DB. */
   app.post('/api/games/children/:childId/session-engine', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     let body: unknown = undefined;
     try {
       body = await c.req.json<unknown>();

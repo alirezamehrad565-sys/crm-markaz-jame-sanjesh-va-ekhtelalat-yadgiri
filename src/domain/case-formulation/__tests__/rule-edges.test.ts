@@ -36,12 +36,20 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
     expect(wechslerFromEvent(null)).toBeNull();
   });
 
-  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازه مجاز', () => {
-    expect(ageYearsFromBirthDate('2018-06-15')).toBe(8);
-    expect(ageYearsFromBirthDate('2018-05-20')).toBe(8);
-    expect(ageYearsFromBirthDate('2018-12-31')).toBe(7);
-    expect(ageYearsFromBirthDate('2025-01-01')).toBe(1);
-    expect(ageYearsFromBirthDate('2030-01-01')).toBeUndefined();
+  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازه مجاز (تاریخ‌نسبی؛ ضد بمب تاریخ)', () => {
+    const iso = (t: Date): string =>
+      `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    // تولد دقیقاً ۸ سال پیش (همین روز) → ۸ سال؛ مرز ماه/روز: روز تولد هنوز سن را کم نمی‌کند
+    expect(ageYearsFromBirthDate(iso(new Date(now.getFullYear() - 8, now.getMonth(), now.getDate())))).toBe(8);
+    // تولد ۸ سال و یک روز پیش → ۸ سال (مرز گذشته)
+    expect(ageYearsFromBirthDate(iso(new Date(now.getFullYear() - 8, now.getMonth(), now.getDate() - 1)))).toBe(8);
+    // تولد فردا ۸ سال پیش → هنوز ۷ سال (مرز ماه/روز: هنوز نرسیده)
+    expect(ageYearsFromBirthDate(iso(new Date(now.getFullYear() - 8, now.getMonth(), now.getDate() + 1)))).toBe(7);
+    // تولد ۷.۵ سال پیش → ۷ سال، دور از مرز و پایدار
+    expect(ageYearsFromBirthDate(iso(new Date(now.getFullYear() - 8, now.getMonth(), now.getDate() + 183)))).toBe(7);
+    // تولد در آینده → خارج بازهٔ مجاز
+    expect(ageYearsFromBirthDate(iso(new Date(now.getFullYear() + 3, now.getMonth(), now.getDate())))).toBeUndefined();
     expect(ageYearsFromBirthDate('نامعتبر')).toBeUndefined();
   });
 

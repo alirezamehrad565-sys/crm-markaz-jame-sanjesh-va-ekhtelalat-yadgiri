@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { createTestApp, asRole, createStudent } from '../../test/harness';
+import { createTestApp, asRole, createStudent, ALI_ID } from '../../test/harness';
 
 
 function dataOf<T>(res: { body: unknown }): T {
@@ -12,6 +12,8 @@ async function seedChecklistWithLinkedFamily(
   therapist: Awaited<ReturnType<typeof asRole>>
 ) {
   const s = await createStudent(manager, { first_name: 'علی', last_name: 'آدرس‌عمومی' });
+  /* گیت ۱.۳۰.۱۷ — ارسال فرم مالکیت‌دار است: پروندهٔ آزمون به درمانگرِ فرستنده سپرده می‌شود */
+  expect((await manager.patch(`/api/students/${s.id}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
   A.sql
     .prepare(
       `INSERT INTO bot_links (id, code, student_id, chat_id, status, created_by, created_at, updated_at)

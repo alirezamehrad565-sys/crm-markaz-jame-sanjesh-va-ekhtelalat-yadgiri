@@ -536,6 +536,8 @@ export interface GamesService {
   retirePackage(packageId: string, version: string, actor: AuthContext): Promise<PackageRecord>;
 
   createPrescription(input: PrescriptionCreateInput, actor: AuthContext): Promise<PrescriptionRecord>;
+  assertChildAccess(actor: AuthContext, childId: string): Promise<void>;
+  assertPrescriptionAccess(actor: AuthContext, prescriptionId: string): Promise<void>;
   listPrescriptions(query?: string | PrescriptionListQuery): Promise<PrescriptionListRecord[]>;
   listFollowups(): Promise<FollowupRow[]>;
   setPrescriptionStatus(id: string, action: 'pause' | 'resume' | 'stop' | 'complete', actor: AuthContext): Promise<PrescriptionRecord>;

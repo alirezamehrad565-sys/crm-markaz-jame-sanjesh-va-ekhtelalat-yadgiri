@@ -487,6 +487,27 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return prescriptionRowToRecord(row);
   }
 
+  /* گام ۱.۳۰.۱۷ — محدودسازی درمانگر به دانش‌آموزان خودش (owner_staff_id) در مسیر بازی‌های تعاملی */
+  async function assertChildScope(actor: AuthContext, childId: string): Promise<void> {
+    if (actor.role !== 'therapist') return;
+    const child = await db.queryOne<{ owner_staff_id: string | null }>(
+      `SELECT owner_staff_id FROM students WHERE id = ?`, [childId]
+    );
+    if (!child) throw new NotFoundError('کودک');
+    if (child.owner_staff_id !== actor.staffId) {
+      throw new ForbiddenError('این کودک در پروندهٔ شما نیست — ارسال بازی و مشاهدهٔ نتایج فقط برای دانش‌آموزان خودتان مجاز است');
+    }
+  }
+
+  async function assertPrescriptionScope(actor: AuthContext, prescriptionId: string): Promise<void> {
+    if (actor.role !== 'therapist') return;
+    const row = await db.queryOne<{ child_id: string }>(
+      `SELECT child_id FROM game_prescriptions WHERE id = ?`, [prescriptionId]
+    );
+    if (!row) throw new NotFoundError('ارسال');
+    await assertChildScope(actor, row.child_id);
+  }
+
   function prescriptionRowToRecord(row: PrescriptionRow): PrescriptionRecord {
     return {
       id: row.id,
@@ -654,6 +675,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function setPrescriptionStatus(id: string, action: 'pause' | 'resume' | 'stop' | 'complete', actor: AuthContext): Promise<PrescriptionRecord> {
     const row = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [id]);
     if (!row) throw new NotFoundError('ارسال');
+    await assertPrescriptionScope(actor, id);
     const to = { pause: 'paused', resume: 'active', stop: 'stopped', complete: 'completed' }[action];
     await db.execute(`UPDATE game_prescriptions SET status = ?, updated_at = datetime('now') WHERE id = ?`, [to, id]);
     await audit.log({
@@ -680,6 +702,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function scheduleMission(input: { prescriptionId: string; missionRef: string; scheduledFor: string }, actor: AuthContext): Promise<MissionRecord> {
     const rx = await loadPrescription(input.prescriptionId);
     if (!rx) throw new NotFoundError('ارسال');
+    await assertPrescriptionScope(actor, input.prescriptionId);
     if (rx.status !== 'active') throw new ConflictError('ارسال فعال نیست');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.scheduledFor)) throw new ValidationError('تاریخ مأموریت باید YYYY-MM-DD باشد');
     const pkg = await loadPackage(rx.packageId, rx.packageVersion);
@@ -743,6 +766,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (!missionRow) throw new NotFoundError('مأموریت');
     const rxRow = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
     if (!rxRow) throw new NotFoundError('ارسال');
+    await assertChildScope(actor, rxRow.child_id);
     if (rxRow.status !== 'active') throw new ConflictError('ارسال فعال نیست');
     const today = tehranTodayYmd(now());
     if (missionRow.scheduled_for < today) {
@@ -2017,6 +2041,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome> {
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
     if (!child) throw new NotFoundError('کودک');
+    await assertChildScope(actor, input.childId);
     const items = Array.isArray(input.items) ? input.items : [];
     if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
       throw new ValidationError('نشست با ۱ تا ۶ فعالیت ساخته می‌شود');
@@ -2288,6 +2313,14 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const sessions = await db.query<{ mission_id: string }>(
       `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`, [sessionId]
     );
+    if (actor.role === 'therapist' && sessions.length > 0) {
+      const firstMission = sessions[0].mission_id;
+      const rx = await db.queryOne<{ child_id: string }>(
+        `SELECT p.child_id FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id WHERE m.id = ?`,
+        [firstMission]
+      );
+      if (rx) await assertChildScope(actor, rx.child_id);
+    }
     const bridgeTokens = await db.query<{ token_hash: string }>(
       `SELECT token_hash FROM arcade_bridge_tokens WHERE group_id = ? AND revoked_at IS NULL`, [sessionId]
     );
@@ -2619,6 +2652,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     upsertMetric, listMetrics, upsertGoal, listGoals, upsertPackage, listPackages, publishPackage,
     createPrescription, listPrescriptions, listFollowups, setPrescriptionStatus, scheduleMission, listMissions,
     retirePackage, auditReportExport, maintenance,
+    assertChildAccess: assertChildScope, assertPrescriptionAccess: assertPrescriptionScope,
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,

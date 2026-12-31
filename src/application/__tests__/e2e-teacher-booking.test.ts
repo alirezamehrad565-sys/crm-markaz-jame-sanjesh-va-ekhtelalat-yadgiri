@@ -276,16 +276,16 @@ describe('فاز ۵ — گارد ساعات کاری', () => {
     sec = await asRole(A, 'secretary');
   });
 
-  it('درمانگر برای خودش — POST 201 و replaceWeek 200', async () => {
+  it('درمانگر برای خودش — POST/PUT همه ۴۰۳ (گیت ۱.۳۰.۱۷: روز و ساعات کاری فقط دفتر مرکز)', async () => {
     const add = await ali.post('/api/working-hours', {
       staff_id: ALI_ID, weekday: 6, start_minute: 8 * 60, end_minute: 10 * 60
     });
-    expect(add.status).toBe(201);
+    expect(add.status).toBe(403);
 
     const week = await ali.put(`/api/working-hours/staff/${ALI_ID}`, {
       items: [{ weekday: 6, start_minute: 8 * 60, end_minute: 12 * 60 }]
     });
-    expect(week.status).toBe(200);
+    expect(week.status).toBe(403);
   });
 
   it('درمانگر برای همکار — POST/PUT/DELETE همه 403', async () => {
