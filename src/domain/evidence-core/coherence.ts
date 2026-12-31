@@ -45,6 +45,9 @@ export function agreementOf(
   } else if (hints.length > 0) {
     level = 'medium';
     reasonFa = `نشانه‌های «${targetTitle}» فقط از سوی ${joinFa(posNames)} گزارش شده است؛ سرنخ تکمیلی از ${joinFa(hintNames)} هم ثبت شده است و جمع‌بندی به جلسه بالینی موکول می‌شود.`;
+  } else if (againstSources.length > 0 && againstSources.every((s) => posSources.includes(s))) {
+    level = 'low';
+    reasonFa = `درباره «${targetTitle}» ${joinFa(posNames)} در یک فرم نشانه گزارش کرده و در فرم دیگر نه — ناهم‌خوانی درون‌منبعی؛ پیش از هر جمع‌بندی، روشن‌کردن همین منبع و دیدگاه منبع دیگر لازم است.`;
   } else if (againstSources.length > 0) {
     level = 'low';
     reasonFa = `درباره «${targetTitle}» منابع هم‌رأی نیستند — ${joinFa(posNames)} نشانه می‌دهد ولی ${joinFa(againstNames)} با وجود پاسخ‌دادن، نشانه قابل توجهی گزارش نکرده است؛ جمع‌بندی به جلسه بالینی موکول می‌شود.`;

@@ -13,9 +13,10 @@ import { DSM_RECORDS } from './dsm-criteria';
 import { targetOf } from './targets';
 import { batteryDef } from './instruments';
 import { WECHSLER_W4_EVENT_KEY, wechslerEngineOutputOf } from './wechsler-link';
+import { guardedWechslerFactsOf } from './wechsler-guard';
 import type { ClinicalSignal, SignalDomain, WechslerFsiqBand } from './signals';
 import { makeSignal, sortSignals } from './signals';
-import { convergenceSourceOfTool, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
+import { convergenceSourceOfEvent, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
 import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions';
 import { criterionStatus, fullCriteriaCount, autismPattern, num, DCDQ_TOOL_KEY, type CriterionContext } from './criteria';
 import { markConflicts, agreementOf, conflictExplanationFa, ODD_PATTERN_GROUP } from '@domain/evidence-core';
@@ -221,7 +222,7 @@ export interface EngineFacts {
   latest: Map<string, EvidenceEvent>;
   perTool: Map<string, EvidenceEvent[]>;
   wEvent: EvidenceEvent | undefined;
-  wFacts: ReturnType<typeof wechslerProfileFactsOf>;
+  wFacts: ReturnType<typeof guardedWechslerFactsOf>;
   adapt: AdaptLevel;
   anamV3: EvidenceEvent | undefined;
   anamKey: string;
@@ -232,7 +233,7 @@ export function engineFactsOf(events: EvidenceEvent[]): EngineFacts {
   const latest = latestPerTool(done);
   const perTool = latestTwoPerTool(done);
   const wEvent = latest.get(WECHSLER_W4_EVENT_KEY);
-  const wFacts = wechslerProfileFactsOf(wEvent);
+  const wFacts = guardedWechslerFactsOf(wEvent);
   const adapt = idAdaptLevelOfEvent(latest.get(ID_ADAPT_EVENT_KEY));
   const anamV3 = latest.get(ANAMNESIS_V3_KEY);
   const anamKey = latest.has(ANAMNESIS_V3_KEY) ? ANAMNESIS_V3_KEY : ANAMNESIS_V2_KEY;
@@ -261,6 +262,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const discrepancies: string[] = [];
   const referralFlags: string[] = [];
   const nextActionsSet = new Set<string>();
+  for (const note of wFacts.notesFa) discrepancies.push(note);
 
   for (const e of facts.done) {
     if (e.toolKey !== SPEECH_CRITERIA_TOOL_KEY) continue;
@@ -314,8 +316,8 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     };
     const srcPositive: ConvergenceSource[] = [];
     const srcData: ConvergenceSource[] = [];
-    const noteSource = (toolKey: string, fired: boolean) => {
-      const s = convergenceSourceOfTool(toolKey);
+    const noteSource = (toolKey: string, fired: boolean, event: EvidenceEvent | undefined = latest.get(toolKey)) => {
+      const s = convergenceSourceOfEvent(toolKey, event);
       if (!s) return;
       if (!srcData.includes(s)) srcData.push(s);
       if (fired && !srcPositive.includes(s)) srcPositive.push(s);
@@ -361,7 +363,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       for (const event of perTool.get(rule.toolKey) ?? []) {
         const color = ruleColor(rule, event);
         if (color !== null) {
-          noteSource(rule.toolKey, color === rule.band);
+          noteSource(rule.toolKey, color === rule.band, event);
           break;
         }
       }
@@ -546,6 +548,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     for (const toolKey of new Set([...consensusTools, ...ruleSet.evidence.filter((r) => r.kind === 'instrument').map((r) => r.toolKey)])) {
       for (const e of perTool.get(toolKey) ?? []) {
         for (const flag of e.analysis?.flags ?? []) {
+          if (flag.kind === 'info') continue;
           referralFlags.push(`${e.typeTitle}: ${flag.label}`);
         }
       }

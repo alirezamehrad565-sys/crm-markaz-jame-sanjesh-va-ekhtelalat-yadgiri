@@ -81,7 +81,7 @@ interface OddOutput {
   total: number;
   maxScore: number;
   subscaleScores: { id: string; score: number; max?: number; color?: string }[];
-  flags: { label: string }[];
+  flags: { label: string; kind?: 'referral' | 'info' }[];
   interpretation: string[];
   chips: { key: string; label: string; value: string }[];
   normFa: string;
@@ -107,6 +107,7 @@ describe('شمارش نشانه‌های A از SNAP — مکانیزم ادغا
     expect(main.color).toBe('danger');
     expect(out.chips.find((c) => c.key === 'chip_count_a')?.value).toBe('۴ از ۸');
     expect(out.flags.some((f) => f.label.includes('آیتم مشترک یک‌بار شمرده می‌شود'))).toBe(true);
+    expect(out.flags.every((f) => f.kind === 'info')).toBe(true);
     expect(out.answered).toBe(3);
     expect(out.total).toBe(3);
     expect(out.maxScore).toBe(8);

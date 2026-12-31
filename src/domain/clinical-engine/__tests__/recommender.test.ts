@@ -261,10 +261,18 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
   });
 
   it('قاعده ۳ — VCI ≤۸۵ با واژگان ضعیف → چک‌لیست زبان core + پروب خواندن recommended', () => {
-    const engine = wechslerEngine({ fsiq: 88, vci: 82, pri: 96, wmi: 94, psi: 96, subs: { VO: 6 }, scatter: 14 });
+    const engine = wechslerEngine({ fsiq: 88, vci: 82, pri: 96, wmi: 94, psi: 96, subs: { VC: 6 }, scatter: 14 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.speech)?.priority).toBe('core');
     expect(plan.items.find((i) => i.toolKey === TOOL.probeRead)?.priority).toBe('recommended');
+  });
+
+  it('قاعده ۳ — کلید واژگان در واژگان موتور وکسلر «VC» است: VC ضعیفِ تنها قاعده را می‌فروزاند، کلید «VO» نه', () => {
+    const base = { fsiq: 88, vci: 82, pri: 96, wmi: 94, psi: 96, scatter: 14 };
+    const withVc = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(wechslerEngine({ ...base, subs: { VC: 6 } }))]));
+    expect(withVc.items.find((i) => i.toolKey === TOOL.speech)?.reasonFa).toContain('قاعده ۳');
+    const withWrongKey = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(wechslerEngine({ ...base, subs: { VO: 6 } }))]));
+    expect(withWrongKey.items.find((i) => i.toolKey === TOOL.speech)).toBeUndefined();
   });
 
   it('قاعده ۴ — WMI ≤۸۵ با فراخنای ارقام ضعیف → چک‌لیست زبان + یادآوری ارجاع شنوایی‌شناسی', () => {

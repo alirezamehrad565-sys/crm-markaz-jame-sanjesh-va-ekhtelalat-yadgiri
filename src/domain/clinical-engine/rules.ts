@@ -15,7 +15,7 @@ export const CONFIDENCE_THRESHOLDS = { medium: 2, high: 3.5 } as const;
 export const ODD_MIN_FULL_CRITERIA = 4;
 export const ASD_B_FULL_CRITERIA = 2;
 export const SCARED_SCHOOL_CUTOFF = 3;
-export const BIF_IQ_RANGE = { min: 70, max: 85 } as const;
+export const BIF_IQ_RANGE = { min: 70, max: 84 } as const;
 
 export { FSIQ_BAND_RANGES, fsiqBandOf, } from './signals';
 export type { WechslerFsiqBand } from './signals';
@@ -264,7 +264,7 @@ export const RULES: RuleSet[] = [
     targetKey: 'slow_learner',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدوده مرزی (۷۰ تا ۸۵) است.' },
+      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدوده مرزی (۷۰ تا ۸۴) است.' },
       { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'افت تحصیلی تدریجی همه‌درسی در شرح حال ثبت شده است.' }
     ],
     consensus: undefined,

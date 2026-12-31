@@ -151,7 +151,7 @@ function extractWechslerFacts(event: EvidenceEvent | null): WechslerFacts {
   const ss = sub('SS');
   const ds = sub('DS');
   const ln = sub('LN');
-  const vo = sub('VO');
+  const vo = sub('VC');
   const si = sub('SI');
 
   return {

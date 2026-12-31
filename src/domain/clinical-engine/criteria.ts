@@ -34,14 +34,25 @@ export function dcdCriterionStatus(perTool: Map<string, EvidenceEvent[]>, ctx: C
   };
 }
 
+function informantIdentityOf(event: EvidenceEvent): string | null {
+  const id = typeof event.informantId === 'string' ? event.informantId.trim() : '';
+  if (id) return `id:${id}`;
+  const role = typeof event.informantRole === 'string' ? event.informantRole.trim() : '';
+  if (role) return `role:${role}`;
+  return null;
+}
+
 export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>, ctx: CriterionContext): DsmCriterionStatus {
   if (ruleSet.targetKey === 'motor_coordination' && criterionId === 'dcd.a') {
     return dcdCriterionStatus(perTool, ctx);
   }
+  const anyDistinct = ruleSet.voteMode === 'any_distinct';
   const entries = ruleSet.criteriaMap.filter((m) => m.criterionId === criterionId);
   let metCount = 0;
+  let unknownEndorsers = 0;
   let answeredEvents = 0;
   let zeroOnly = true;
+  const knownEndorsers = new Set<string>();
   const sources: string[] = [];
 
   for (const entry of entries) {
@@ -54,15 +65,21 @@ export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: 
       if (endorsed) {
         metCount += 1;
         zeroOnly = false;
+        const identity = informantIdentityOf(event);
+        if (identity === null) unknownEndorsers += 1;
+        else knownEndorsers.add(identity);
       } else if (partial) {
         zeroOnly = false;
       }
-      sources.push(event.typeTitle);
+      if (!sources.includes(event.typeTitle)) sources.push(event.typeTitle);
     }
   }
 
-  if (ruleSet.voteMode === 'any_distinct' ? metCount >= 1 : metCount >= 2) return { criterionId, status: 'met', sources };
-  if (metCount === 1) return { criterionId, status: 'partial', sources };
+  const met = anyDistinct
+    ? metCount >= 1
+    : knownEndorsers.size >= 2 || (knownEndorsers.size === 0 && unknownEndorsers >= 2);
+  if (met) return { criterionId, status: 'met', sources };
+  if (metCount >= 1) return { criterionId, status: 'partial', sources };
   if (answeredEvents > 0 && zeroOnly) return { criterionId, status: 'not_met', sources };
   return { criterionId, status: 'unknown', sources };
 }

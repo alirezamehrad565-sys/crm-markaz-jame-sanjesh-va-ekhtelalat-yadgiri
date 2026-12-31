@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 // @ts-ignore
 import { wechslerFromEvent, ageYearsFromBirthDate, jalaliYearAt, __tables } from '../engine.js';
 
@@ -36,13 +36,18 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
     expect(wechslerFromEvent(null)).toBeNull();
   });
 
-  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازه مجاز', () => {
+  it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازه مجاز (زمان سیستم پین‌شده)', () => {
+    vi.useFakeTimers({ now: new Date('2026-09-01T12:00:00') });
+    try {
     expect(ageYearsFromBirthDate('2018-06-15')).toBe(8);
     expect(ageYearsFromBirthDate('2018-05-20')).toBe(8);
     expect(ageYearsFromBirthDate('2018-12-31')).toBe(7);
     expect(ageYearsFromBirthDate('2025-01-01')).toBe(1);
     expect(ageYearsFromBirthDate('2030-01-01')).toBeUndefined();
     expect(ageYearsFromBirthDate('نامعتبر')).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('ageYearsFromBirthDate — جلالی با تخمین سال', () => {

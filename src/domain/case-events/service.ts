@@ -132,7 +132,7 @@ async function probeV2WiringOf(db: DbClient, typeKey: string, payload: PayloadMa
       id: s.id, name: s.name ?? s.id, score: s.score, max: s.max ?? 0, band: null, color: s.color ?? null
     })),
     flags: out.flags.length > 0
-      ? out.flags.map((f, i) => ({ key: `tool_${i + 1}`, label: f.label, value: 1 }))
+      ? out.flags.map((f, i) => ({ key: `tool_${i + 1}`, label: f.label, value: 1, ...(f.kind ? { kind: f.kind } : {}) }))
       : undefined,
     interpretation: out.interpretation.length > 0 ? out.interpretation.join('\n') : null,
     dataStatus: out.dataStatus,

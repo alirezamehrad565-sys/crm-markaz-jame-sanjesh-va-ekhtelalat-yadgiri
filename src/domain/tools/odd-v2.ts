@@ -191,7 +191,7 @@ function incompleteOutput(
   if (counted) {
     band = bandOf(counted.aCount);
     subscaleScores = [{ id: 'main', name: 'نشانه‌های مقابله‌گری', score: counted.aCount, max: ODD_ITEM_TOTAL, color: band.color }];
-    flags = [{ label: MERGE_FLAG_FA }];
+    flags = [{ label: MERGE_FLAG_FA, kind: 'info' }];
     chips.unshift({ key: 'chip_count_a', label: COUNT_LABEL_FA, value: `${faNum(counted.aCount)} از ${faNum(ODD_ITEM_TOTAL)}` });
   }
   return {
@@ -250,7 +250,7 @@ export async function analyzeOddV2(event: ToolPayload, ctx: ToolAnalyzerContext)
   const subscaleScores: ToolSubscaleScore[] = [
     { id: 'main', name: 'نشانه‌های مقابله‌گری', score: aCount, max: ODD_ITEM_TOTAL, color: band.color }
   ];
-  const flags: ToolFlag[] = [{ label: MERGE_FLAG_FA }];
+  const flags: ToolFlag[] = [{ label: MERGE_FLAG_FA, kind: 'info' }];
   const chips: ToolChip[] = [
     { key: 'chip_count_a', label: COUNT_LABEL_FA, value: `${faNum(aCount)} از ${faNum(ODD_ITEM_TOTAL)}` }
   ];

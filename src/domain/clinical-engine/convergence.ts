@@ -59,6 +59,15 @@ export function convergenceSourceOfTool(toolKey: string): ConvergenceSource | nu
   return null;
 }
 
+export function convergenceSourceOfEvent(
+  toolKey: string,
+  event: { informantRole?: string | null } | null | undefined
+): ConvergenceSource | null {
+  if (event?.informantRole === 'parent') return 'family';
+  if (event?.informantRole === 'teacher') return 'teacher';
+  return convergenceSourceOfTool(toolKey);
+}
+
 export function convergenceItemOf(
   targetKey: string,
   targetTitle: string,

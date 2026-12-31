@@ -68,6 +68,13 @@ export function sourceOf(toolKey: string): AtomSource {
   return 'other';
 }
 
+export function effectiveSourceOf(event: EvidenceEventLike): AtomSource {
+  const role = informantRoleOf(event);
+  if (role === 'parent') return 'family';
+  if (role === 'teacher') return 'teacher';
+  return sourceOf(event.toolKey);
+}
+
 export function buildAtom(event: EvidenceEventLike, seed: AtomSeed, ctx: AtomBuildContext): EvidenceAtom {
   const polarity: AtomPolarity = seed.band ? POLARITY_BY_BAND[seed.band] : 'sparse';
   const strength: AtomStrength = seed.band ? STRENGTH_BY_BAND[seed.band] : 'low';
@@ -87,7 +94,7 @@ export function buildAtom(event: EvidenceEventLike, seed: AtomSeed, ctx: AtomBui
     strength,
     diagnosticAllowed: seed.diagnosticAllowed ?? true,
     weight: seed.weight ?? null,
-    source: sourceOf(event.toolKey),
+    source: effectiveSourceOf(event),
     occurredAt: event.occurredAt,
     itemIds: [...seed.itemIds],
     rawValuesJson: JSON.stringify(seed.rawValues ?? {}),

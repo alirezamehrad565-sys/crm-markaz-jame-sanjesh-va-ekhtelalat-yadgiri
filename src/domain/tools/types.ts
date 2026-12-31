@@ -53,6 +53,7 @@ export interface ToolSubscaleScore {
 
 export interface ToolFlag {
   label: string;
+  kind?: 'referral' | 'info';
 }
 
 export interface ToolChip {

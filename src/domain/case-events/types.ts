@@ -120,6 +120,7 @@ export interface CaseEventFlag {
   key: string;
   label: string;
   value: number;
+  kind?: 'referral' | 'info';
 }
 
 export interface CaseEventTypeRecord {

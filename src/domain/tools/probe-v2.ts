@@ -220,9 +220,9 @@ export function analyzeProbeReadV2(payload: ToolPayload): ToolAnalysisOutput {
 
   const flags: ToolFlag[] = [];
   if (condition === 'کمکی') {
-    flags.push({ label: 'روخوانی با کمک انجام شده — نمره سرعت با حمایت است.' });
+    flags.push({ label: 'روخوانی با کمک انجام شده — نمره سرعت با حمایت است.', kind: 'info' });
   } else if (condition === 'خسته/پرت') {
-    flags.push({ label: 'حالت روز آزمون: خسته/پرت — در صورت امکان پروب تکرار شود.' });
+    flags.push({ label: 'حالت روز آزمون: خسته/پرت — در صورت امکان پروب تکرار شود.', kind: 'info' });
   }
 
   const subscaleScores: ToolSubscaleScore[] = [
@@ -374,7 +374,7 @@ export function analyzeProbeWriteV2(payload: ToolPayload): ToolAnalysisOutput {
 
   const flags: ToolFlag[] = [];
   if (transPct !== null && transPct < PROBE_NORM_CONFIG.v2.bands.warnMinPct) {
-    flags.push({ label: 'رونویسی کندتر از انتظار پایه — پایش روانی‌نویسی.' });
+    flags.push({ label: 'رونویسی کندتر از انتظار پایه — پایش روانی‌نویسی.', kind: 'info' });
   }
 
   const subscaleScores: ToolSubscaleScore[] = [

@@ -121,7 +121,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
     expect(out.nextActions.some((a) => a.includes('چک‌لیست دشواری خواندن'))).toBe(true);
   });
 
-  it('وکسلر مرزی ۷۰–۸۵ → شاهد دیرآموزی؛ خارج بازه → هیچ', () => {
+  it('وکسلر مرزی ۷۰–۸۴ → شاهد دیرآموزی؛ خارج بازه → هیچ', () => {
     const wechsler = (fsiq: number): EvidenceEvent => ({
       eventId: `w${fsiq}`,
       toolKey: 'ce-wechsler-w4-v1',

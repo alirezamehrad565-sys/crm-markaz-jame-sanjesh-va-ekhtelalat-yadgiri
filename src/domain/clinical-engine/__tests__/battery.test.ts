@@ -277,8 +277,8 @@ describe('لایه DSM — ملاک‌های ۱۰ هدف بالینی', () => {
     }
   });
 
-  it('محیط IQ دیرآموزی ۷۰–۸۵ و قاعده ODD دست‌کم ۴ ملاک کامل', () => {
-    expect(BIF_IQ_RANGE).toEqual({ min: 70, max: 85 });
+  it('محیط IQ دیرآموزی ۷۰–۸۴ و قاعده ODD دست‌کم ۴ ملاک کامل', () => {
+    expect(BIF_IQ_RANGE).toEqual({ min: 70, max: 84 });
     expect(ODD_MIN_FULL_CRITERIA).toBe(4);
   });
 });

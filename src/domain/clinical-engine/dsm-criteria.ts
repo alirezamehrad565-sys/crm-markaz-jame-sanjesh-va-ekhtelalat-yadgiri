@@ -148,7 +148,7 @@ export const DSM_RECORDS: Record<string, DsmRecord> = {
     nameEn: 'Borderline Intellectual Functioning (educational status, not a DSM disorder)',
     icd: 'R41.83',
     criteria: [
-      { id: 'bif.a', group: 'A', textFa: 'هوشبهر کلی در محدوده مرزی (۷۰ تا ۸۵) — وکسلر.' },
+      { id: 'bif.a', group: 'A', textFa: 'هوشبهر کلی در محدوده مرزی (۷۰ تا ۸۴) — وکسلر.' },
       { id: 'bif.b', group: 'B', textFa: 'یادگیری کندتر از انتظار سن در همه درس‌ها با تکرار زیاد؛ دشواری تعمیم به موقعیت تازه.' },
       { id: 'bif.c', group: 'C', textFa: 'افت تحصیلی تدریجی و همه‌درسی با وجود تلاش واقعی.' },
       { id: 'bif.d', group: 'D', textFa: 'سازگاری اجتماعی روزمره نسبتاً سالم است — تفاوت اصلی با نارسایی فکری.' }

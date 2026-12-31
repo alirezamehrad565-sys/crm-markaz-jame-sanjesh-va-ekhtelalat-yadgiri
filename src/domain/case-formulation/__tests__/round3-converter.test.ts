@@ -64,7 +64,7 @@ function snapForm(
   });
 }
 
-function oddShortForm(opts: { danger?: boolean; informantId?: string } = {}): EvidenceEvent {
+function oddShortForm(opts: { danger?: boolean; informantId?: string; informantRole?: string } = {}): EvidenceEvent {
   const danger = opts.danger ?? true;
   return ev('ce-odd-criteria-v2', {
     eventId: 'odd-v2-main',
@@ -78,7 +78,7 @@ function oddShortForm(opts: { danger?: boolean; informantId?: string } = {}): Ev
       subscaleScores: [{ id: 'main', name: 'الگوی مقابله‌گری', score: danger ? 16 : 0, max: 16, band: null, color: danger ? 'danger' : 'ok' }]
     },
     informantId: opts.informantId ?? null,
-    informantRole: 'parent'
+    informantRole: opts.informantRole ?? 'parent'
   });
 }
 
@@ -162,7 +162,7 @@ describe('موج ۳ — مقایسه قدیم/جدید خروجی موتور (خ
     expect(atomCountOf(sameFiller, 'dyslexia')).toBe(2);
   });
 
-  it('سناریو ۳: SNAP والد + فرم کوتاه ODD با پرکننده واحد → score=۲ (یک‌بار max) با دو اتم هم‌گروه؛ پرکننده دیگر → score=۳', () => {
+  it('سناریو ۳: SNAP والد + فرم کوتاه ODD با پرکننده واحد → score=۲ (یک‌بار max) با دو اتم هم‌گروه و هم‌خوانی «تنها» (یک منبع واقعی)؛ پرکننده دیگر از مدرسه → score=۳ و هم‌گرا', () => {
     const same = runInference([
       snapForm('p', { odd: 'danger', informantId: 'chat-9', eventId: 'snap-p-odd' }),
       oddShortForm({ informantId: 'chat-9' })
@@ -175,14 +175,16 @@ describe('موج ۳ — مقایسه قدیم/جدید خروجی موتور (خ
     expect(oddAtoms).toHaveLength(2);
     expect(oddAtoms[0].dependencyGroupId).toBeTruthy();
     expect(oddAtoms[0].dependencyGroupId).toBe(oddAtoms[1].dependencyGroupId);
-    expect(same.agreements.find((a) => a.targetKey === 'odd')?.state).toBe('هم‌گرا');
+    expect(same.agreements.find((a) => a.targetKey === 'odd')?.state).toBe('تنها');
+    expect(same.agreements.find((a) => a.targetKey === 'odd')?.level).toBe('low');
 
     const distinct = runInference([
       snapForm('p', { odd: 'danger', informantId: 'chat-9', eventId: 'snap-p-odd' }),
-      oddShortForm({ informantId: 'chat-8' })
+      oddShortForm({ informantId: 'chat-8', informantRole: 'teacher' })
     ]);
     expect(rankedOf(distinct, 'odd')!.score).toBeCloseTo(3, 5);
     expect(atomCountOf(distinct, 'odd')).toBe(2);
+    expect(distinct.agreements.find((a) => a.targetKey === 'odd')?.state).toBe('هم‌گرا');
   });
 
   it('سناریو ۴: والد بالا/معلم پایین → ranked[0]=adhd «متوسط» score=۲ با یک موافق و یک مخالف؛ «هم‌رأی نیست» در discrepancies و conflictFa', () => {

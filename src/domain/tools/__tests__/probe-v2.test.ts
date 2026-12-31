@@ -165,6 +165,7 @@ describe('پروب حساب v۲ — تفسیرهای شرطی', () => {
     expect(out.band?.color).toBe('danger');
     expect(out.band?.label).toBe('دشواری مشخص — اولویت مداخله');
     expect(out.flags.some((f) => f.label.includes('پرخطر'))).toBe(true);
+    expect(out.flags.every((f) => f.kind === undefined)).toBe(true);
     expect(out.interpretation.join(' ')).toContain('بی‌راه‌حل');
   });
 
@@ -244,5 +245,26 @@ describe('پایه اول — ارزیابی فقط رمزگشایی', () => {
     const out = analyzeProbeReadV2({ grade: 'اول', words_total: 100, errors: 3, pseudo_correct: 5 });
     expect(out.band?.color).toBe('ok');
     expect(out.interpretation.join(' ')).toContain('حدس‌زدن از حافظه دیداری');
+  });
+});
+
+describe('نوع پرچم — یادداشت info در برابر پرچم ارجاع', () => {
+  it('شرط روز آزمون خسته/پرت → فقط پرچم info', () => {
+    const out = analyzeProbeReadV2({ ...readBase, condition: 'خسته/پرت' });
+    expect(out.flags).toEqual([{ label: 'حالت روز آزمون: خسته/پرت — در صورت امکان پروب تکرار شود.', kind: 'info' }]);
+  });
+
+  it('روخوانی با کمک → فقط پرچم info', () => {
+    const out = analyzeProbeReadV2({ ...readBase, condition: 'کمکی' });
+    expect(out.flags).toEqual([{ label: 'روخوانی با کمک انجام شده — نمره سرعت با حمایت است.', kind: 'info' }]);
+  });
+
+  it('رونویسی کندتر از انتظار پایه → پرچم info (پایش، نه ارجاع)', () => {
+    const out = analyzeProbeWriteV2({ grade: 'سوم', dict_words_total: 20, dict_words_correct: 17, transcription_15s: '۱۵' });
+    expect(out.flags.map((f) => f.kind)).toEqual(['info']);
+  });
+
+  it('بدون شرط خاص → بدون پرچم', () => {
+    expect(analyzeProbeReadV2(readBase).flags).toEqual([]);
   });
 });
