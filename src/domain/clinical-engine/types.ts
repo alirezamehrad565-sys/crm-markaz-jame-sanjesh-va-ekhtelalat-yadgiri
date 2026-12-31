@@ -124,7 +124,9 @@ export type ExclusionFactorKey =
   | 'insufficient_education'
   | 'absenteeism'
   | 'bilingualism'
-  | 'psychosocial';
+  | 'psychosocial'
+  | 'family_stress'
+  | 'sleep';
 
 export interface ExclusionHit {
   key: ExclusionFactorKey;
@@ -147,6 +149,7 @@ export interface RankedHypothesis {
   exclusionPenalty: number;
   needsExclusionRuling: boolean;
   atomIds: string[];
+  confidenceBasisFa?: string;
 }
 
 export interface InferenceOutput {

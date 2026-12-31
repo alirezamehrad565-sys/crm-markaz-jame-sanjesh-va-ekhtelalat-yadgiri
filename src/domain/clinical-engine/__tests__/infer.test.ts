@@ -236,7 +236,7 @@ function legacyView(out: ReturnType<typeof runInference>): Record<string, unknow
   const { anamnesisSignals: _signals, convergence: _conv, exclusions: _excl, atoms: _atoms, runId: _runId, agreements: _agreements, conflictFa: _conflict, ...rest } = out;
   const { disclaimer: _disc, ...legacy } = rest as Record<string, unknown>;
   const ranked = Array.isArray(legacy.ranked)
-    ? (legacy.ranked as Record<string, unknown>[]).map(({ exclusionsFa: _e, exclusionPenalty: _p, needsExclusionRuling: _n, atomIds: _a, ...h }) => h)
+    ? (legacy.ranked as Record<string, unknown>[]).map(({ exclusionsFa: _e, exclusionPenalty: _p, needsExclusionRuling: _n, atomIds: _a, confidenceBasisFa: _cb, ...h }) => h)
     : legacy.ranked;
   return { ...legacy, ranked };
 }

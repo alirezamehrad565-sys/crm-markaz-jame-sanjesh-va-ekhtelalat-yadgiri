@@ -38,12 +38,23 @@ function faDigits(n: number | string): string {
   return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
+export const HYPOTHESIS_LOG_SUMMARY_MAX = 300;
+
+function cutAtWordBoundary(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const room = max - 1;
+  const window = text.slice(0, room);
+  const boundary = Math.max(window.lastIndexOf(' '), window.lastIndexOf('·'));
+  const cut = boundary >= room / 2 ? boundary : room;
+  return `${window.slice(0, cut).replace(/[\s·]+$/, '')}…`;
+}
+
 export function hypothesisLogSummary(ranked: RankedHypothesis[]): string {
   const head = ranked
     .slice(0, 3)
     .map((h, i) => `${faDigits(i + 1)}. ${h.targetTitle} (امتیاز ${faDigits(h.score)}، اطمینان ${h.confidence})`)
     .join(' · ');
-  return `لج فرضیه: ${head}`.slice(0, 300);
+  return cutAtWordBoundary(`لج فرضیه: ${head}`, HYPOTHESIS_LOG_SUMMARY_MAX);
 }
 
 export type RankMovement = 'up' | 'down' | 'same' | 'new';

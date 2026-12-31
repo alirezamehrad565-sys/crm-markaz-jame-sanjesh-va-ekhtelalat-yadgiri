@@ -8,14 +8,20 @@ import type {
   DsmCriterionStatus
 } from './types';
 import { BATTERY_VERSION } from './types';
-import { RULES, rulesOf, CONFIDENCE_THRESHOLDS, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA, SCARED_SCHOOL_CUTOFF, FSIQ_BAND_BIF, ID_PATH_MAX_FSIQ, SCATTER_UNIFORM_MAX, fsiqBandOf } from './rules';
+import { RULES, rulesOf, CONFIDENCE_THRESHOLDS, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA, FSIQ_BAND_BIF, ID_PATH_MAX_FSIQ, SCATTER_UNIFORM_MAX, fsiqBandOf } from './rules';
 import { DSM_RECORDS } from './dsm-criteria';
 import { targetOf } from './targets';
 import { batteryDef } from './instruments';
 import { WECHSLER_W4_EVENT_KEY, wechslerEngineOutputOf } from './wechsler-link';
 import { guardedWechslerFactsOf } from './wechsler-guard';
-import type { ClinicalSignal, SignalDomain, WechslerFsiqBand } from './signals';
-import { makeSignal, sortSignals } from './signals';
+import type { WechslerFsiqBand } from './signals';
+import { anamnesisSignalsOf, anamV3ValueOf } from './anamnesis-signals';
+import { scaredSchoolAvoidanceOf, scaredViewOf } from './scared-view';
+import { hearingReferralClosedBy } from './hearing-closure';
+import { probeContextSignalsOf, PROBE_CONTEXT_TOOL_KEYS } from './probe-context';
+import { confidenceBasisFaOf } from './confidence-basis';
+
+export { anamnesisSignalsOf, anamV3ValueOf };
 import { convergenceSourceOfEvent, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
 import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions';
 import { criterionStatus, fullCriteriaCount, autismPattern, num, DCDQ_TOOL_KEY, type CriterionContext } from './criteria';
@@ -31,52 +37,6 @@ export const ANAMNESIS_V3_KEY = 'ce-anamnesis-v3';
 export const SPEECH_CRITERIA_TOOL_KEY = 'ce-speech-criteria-v1';
 export const HEARING_REFERRAL_FLAG = 'ارجاع برای ارزیابی شنوایی';
 export const DCDQ_AGE_MISSING_FA = 'تاریخ تولد دانش‌آموز ثبت نشده است — ملاک A هماهنگی حرکتی (DCDQ) با مرزِ گروه سنی مقایسه نشد؛ تاریخ تولد را در پرونده ثبت کنید.';
-
-const ANAMNESIS_V3_LEVEL4: Record<string, number> = {
-  'بدون نگرانی': 0,
-  'کم': 0.33,
-  'متوسط': 0.67,
-  'زیاد — نگران‌کننده': 1
-};
-
-const level4Of = (label: string): number | null => {
-  const v = ANAMNESIS_V3_LEVEL4[label];
-  return v === undefined ? null : v;
-};
-
-const ANAMNESIS_V3_SIGNAL_SPEC: { fieldKey: string; sigKey: string; domain: SignalDomain; faHead: string; valueOf: (label: string) => number | null }[] = [
-  { fieldKey: 'sld_read_concern', sigKey: 'anam.sld_read', domain: 'academic', faHead: 'خواندن', valueOf: level4Of },
-  { fieldKey: 'sld_write_concern', sigKey: 'anam.sld_write', domain: 'academic', faHead: 'نوشتن و املا', valueOf: level4Of },
-  { fieldKey: 'sld_calc_concern', sigKey: 'anam.sld_calc', domain: 'academic', faHead: 'ریاضی', valueOf: level4Of },
-  { fieldKey: 'attention_concern', sigKey: 'anam.attention', domain: 'attention', faHead: 'توجه و تمرکز', valueOf: level4Of },
-  { fieldKey: 'hyper_concern', sigKey: 'anam.hyper', domain: 'attention', faHead: 'بی‌قراری و تکانش', valueOf: level4Of },
-  { fieldKey: 'exam_anxiety', sigKey: 'anam.exam_anxiety', domain: 'emotional', faHead: 'اضطراب امتحان', valueOf: level4Of },
-  { fieldKey: 'morning_somatic', sigKey: 'anam.morning_somatic', domain: 'emotional', faHead: 'نشانه جسمانی صبحگاهی', valueOf: (l) => ({ 'نه': 0, 'گاهی': 0.5, 'بیشتر روزها — بدون علت پزشکی': 1 }[l] ?? null) },
-  { fieldKey: 'crisis_event', sigKey: 'anam.crisis_event', domain: 'emotional', faHead: 'رویداد بحرانی اخیر', valueOf: (l) => ({ 'نه': 0, 'بله — برای خود کودک': 1, 'بله — برای خانواده': 0.75, 'نمی‌خواهم بگویم': 0.5 }[l] ?? null) },
-  { fieldKey: 'sensory_concern', sigKey: 'anam.sensory', domain: 'motor', faHead: 'حساسیت حسی', valueOf: level4Of },
-  { fieldKey: 'home_language', sigKey: 'anam.home_language', domain: 'language', faHead: 'زبان گفت‌وگوی خانه', valueOf: (l) => ({ 'فارسی': 0, 'دوزبانه': 0.5, 'غیرفارسی': 1 }[l] ?? null) },
-  { fieldKey: 'decline_scope', sigKey: 'anam.decline_scope', domain: 'academic', faHead: 'دامنه افت تحصیلی', valueOf: (l) => ({ 'افت محسوسی ندارم': 0, 'فقط یکی دو درس مشخص': 0.33, 'بیشترِ درس‌ها افت کرده‌اند': 0.67, 'همه درس‌ها با هم افت کرده‌اند': 1 }[l] ?? null) },
-  { fieldKey: 'absence_level', sigKey: 'anam.absence', domain: 'academic', faHead: 'غیبت از مدرسه', valueOf: (l) => ({ 'ندارد': 0, 'کمتر از یک ماه': 0.33, 'یک تا سه ماه': 0.67, 'بیش از سه ماه': 1 }[l] ?? null) },
-  { fieldKey: 'school_change', sigKey: 'anam.school_change', domain: 'academic', faHead: 'تغییر مدرسه (سه سال اخیر)', valueOf: (l) => ({ 'هیچ': 0, 'یک بار': 0.33, 'دو بار': 0.67, 'سه بار یا بیشتر': 1 }[l] ?? null) }
-];
-
-export function anamV3ValueOf(fieldKey: string, label: string): number | null {
-  const spec = ANAMNESIS_V3_SIGNAL_SPEC.find((s) => s.fieldKey === fieldKey);
-  return spec ? spec.valueOf(label) : null;
-}
-
-export function anamnesisSignalsOf(event: EvidenceEvent | undefined): ClinicalSignal[] {
-  if (!event || event.toolKey !== ANAMNESIS_V3_KEY || !event.payload) return [];
-  const signals: ClinicalSignal[] = [];
-  for (const spec of ANAMNESIS_V3_SIGNAL_SPEC) {
-    const label = event.payload[spec.fieldKey]?.value;
-    if (!label) continue;
-    const value = spec.valueOf(label);
-    if (value === null) continue;
-    signals.push(makeSignal(spec.domain, spec.sigKey, value, 'anamnesis', `${spec.faHead}: ${label}`));
-  }
-  return sortSignals(signals);
-}
 
 interface SldProcessingSpec {
   related: ('vci' | 'pri' | 'wmi' | 'psi')[];
@@ -264,13 +224,15 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const nextActionsSet = new Set<string>();
   for (const note of wFacts.notesFa) discrepancies.push(note);
 
+  const hearingClosure = hearingReferralClosedBy(latest);
   for (const e of facts.done) {
     if (e.toolKey !== SPEECH_CRITERIA_TOOL_KEY) continue;
     const hearing = num(e.payload?.['spR1']?.value);
-    if (hearing !== null && hearing > 0) referralFlags.push(HEARING_REFERRAL_FLAG);
+    if (hearing !== null && hearing > 0 && !hearingClosure.closed) referralFlags.push(HEARING_REFERRAL_FLAG);
   }
+  if (hearingClosure.closed && hearingClosure.noteFa) nextActionsSet.add(hearingClosure.noteFa);
 
-  const exclusionHits = collectExclusions({ anamV3: latest.get(ANAMNESIS_V3_KEY), fsiq: wFacts.fsiq, adaptLow: adapt === 'low' });
+  const exclusionHits = collectExclusions({ anamV3: latest.get(ANAMNESIS_V3_KEY), fsiq: wFacts.fsiq, adaptLow: adapt === 'low', sensoryChip: latest.get('ce-sensory-chip-v1') });
   const idPathActive = wFacts.fsiq !== null && wFacts.fsiq <= ID_PATH_MAX_FSIQ && adapt === 'low';
   if (idPathActive) {
     referralFlags.push('خط قرمز — مسیر ناتوانی هوشی: هوش‌بهر کل ۷۰ یا کمتر همراه انطباق روزمره «پایین» است؛ پرونده برای ارجاع تخصصی (روان‌پزشک/مدیر پرونده) علامت خورد — پلن چک‌لیست رفتاری پیشنهاد نمی‌شود.');
@@ -304,7 +266,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       const e = latest.get(k);
       return Boolean(e && (e.analysis || e.payload));
     });
-    if (!hasData) continue;
+    if (!hasData && !PROBE_CONTEXT_TOOL_KEYS.some((k) => probeContextSignalsOf(latest.get(k)).some((s) => s.targetKey === ruleSet.targetKey))) continue;
 
     const evidenceFa: string[] = [];
     const seenFa = new Set<string>();
@@ -446,9 +408,27 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         }));
       }
     }
+    for (const probeKey of PROBE_CONTEXT_TOOL_KEYS) {
+      const probeEvent = latest.get(probeKey);
+      for (const sig of probeContextSignalsOf(probeEvent).filter((s) => s.targetKey === ruleSet.targetKey)) {
+        score += sig.weight;
+        addFa(sig.fa);
+        addAtom(probeEvent as EvidenceEvent, atomSeedOf(ruleSet.targetKey, {
+          ruleKey: `${ruleSet.targetKey}.${probeKey}.context.${sig.band}`,
+          canonicalKey: null,
+          dependencyGroupId: null,
+          band: sig.band,
+          weight: sig.weight,
+          summaryFa: sig.fa,
+          diagnosticAllowed: false
+        }));
+      }
+    }
     if (anamRule && latest.get(anamKey)?.payload) noteSource(anamKey, anamFired);
 
-    const consensus = consensusOf(ruleSet, perTool);
+    const consensus = consensusOf(ruleSet, ruleSet.consensus?.parent === 'ce-scared-p-v1' && (perTool.get('ce-scared-p-v1') ?? []).length === 0 && (perTool.get('ce-scared-p-v2') ?? []).length > 0
+      ? new Map([...perTool, ['ce-scared-p-v1', perTool.get('ce-scared-p-v2') as EvidenceEvent[]]])
+      : perTool);
     score += consensus.bonus;
     if (consensus.bonus > 0) {
       evidenceFa.push('گزارش خانه و مدرسه هم‌رأی است — وزن شواهد بیشتر شد.');
@@ -561,11 +541,11 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     (b.score - b.exclusionPenalty) - (a.score - a.exclusionPenalty) ||
     b.criteriaSummary.met - a.criteriaSummary.met
   );
+  for (const h of hypotheses) h.confidenceBasisFa = confidenceBasisFaOf(h.score, h.exclusionPenalty, h.evidenceFa.length, h.criteriaSummary.met);
 
   const ranked = hypotheses.slice(0, 3);
 
-  const sch = latest.get('ce-scared-p-v1')?.analysis?.subscaleScores?.find((s) => s.id === 'sch');
-  if (sch && sch.score >= SCARED_SCHOOL_CUTOFF) {
+  if (scaredSchoolAvoidanceOf(scaredViewOf(latest))) {
     nextActionsSet.add('اجتناب از مدرسه در SCARED گزارش شده — با معلم و خانواده درباره موقعیت مدرسه صحبت کنید.');
   }
 

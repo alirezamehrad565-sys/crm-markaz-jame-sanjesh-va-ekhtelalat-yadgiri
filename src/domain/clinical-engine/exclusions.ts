@@ -1,4 +1,5 @@
 import type { EvidenceEvent, ExclusionFactorKey, ExclusionHit } from './types';
+import { anamV3ValueOf } from './anamnesis-signals';
 
 export interface ExclusionFactorDef {
   key: ExclusionFactorKey;
@@ -12,7 +13,9 @@ export const EXCLUSION_FACTORS: ExclusionFactorDef[] = [
   { key: 'insufficient_education', titleFa: 'آموزش ناکافی', weight: 1.5 },
   { key: 'absenteeism', titleFa: 'غیبت', weight: 1.5 },
   { key: 'bilingualism', titleFa: 'دوزبانگی', weight: 1.5 },
-  { key: 'psychosocial', titleFa: 'عامل روانی-اجتماعی', weight: 1 }
+  { key: 'psychosocial', titleFa: 'عامل روانی-اجتماعی', weight: 1 },
+  { key: 'family_stress', titleFa: 'فشار خانوادگی', weight: 1 },
+  { key: 'sleep', titleFa: 'خواب نامناسب', weight: 1 }
 ];
 
 export const EXCLUSION_APPLIES: Record<ExclusionFactorKey, string[]> = {
@@ -21,27 +24,72 @@ export const EXCLUSION_APPLIES: Record<ExclusionFactorKey, string[]> = {
   insufficient_education: ['dyslexia', 'dysgraphia', 'dyscalculia'],
   absenteeism: ['dyslexia', 'dysgraphia', 'dyscalculia'],
   bilingualism: ['dyslexia', 'dysgraphia', 'dyscalculia', 'speech_language'],
-  psychosocial: ['adhd', 'anxiety', 'odd']
+  psychosocial: ['adhd', 'anxiety', 'odd'],
+  family_stress: ['adhd', 'anxiety', 'odd'],
+  sleep: ['adhd', 'anxiety']
 };
 
-const HOME_LANGUAGE: Record<string, number> = { 'فارسی': 0, 'دوزبانه': 0.5, 'غیرفارسی': 1 };
-const ABSENCE: Record<string, number> = { 'ندارد': 0, 'کمتر از یک ماه': 0.33, 'یک تا سه ماه': 0.67, 'بیش از سه ماه': 1 };
-const SCHOOL_CHANGE: Record<string, number> = { 'هیچ': 0, 'یک بار': 0.33, 'دو بار': 0.67, 'سه بار یا بیشتر': 1 };
-const SENSORY: Record<string, number> = { 'بدون نگرانی': 0, 'کم': 0.33, 'متوسط': 0.67, 'زیاد — نگران‌کننده': 1 };
-const CRISIS: Record<string, number> = { 'نه': 0, 'بله — برای خود کودک': 1, 'بله — برای خانواده': 0.75, 'نمی‌خواهم بگویم': 0.5 };
+const FAMILY_STRESS: Record<string, number> = {
+  'ندارد': 0,
+  'جابه‌جایی/مهاجرت': 0.33,
+  'بیماری یا بحران مالی': 0.5,
+  'طلاق یا جدایی والدین': 0.67,
+  'از دست دادن عزیز': 0.67,
+  'چند مورد': 1
+};
+
+const SLEEP: Record<string, number> = {
+  'عادی': 0,
+  'به‌سختی می‌خوابد': 0.5,
+  'کابوس یا هراس شبانه دارد': 0.75,
+  'بیدارهای شبانه زیاد است': 1
+};
+
+const SENSORY_CHIP_KEY = 'ce-sensory-chip-v1';
+const SENSORY_CHIP_CONCERN_LABELS: readonly string[] = ['بدون حساسیت', 'حساسیت جزئی', 'حساسیت آزارنده'];
+const SENSORY_CHIP_CHANNELS: readonly { key: string; fa: string }[] = [
+  { key: 'sound', fa: 'صدا' },
+  { key: 'light', fa: 'نور' },
+  { key: 'touch', fa: 'لمس و بافت' }
+];
+
+const hasOwn = (map: Record<string, number>, label: string): boolean =>
+  typeof label === 'string' && Object.prototype.hasOwnProperty.call(map, label);
 
 function anamLabelOf(event: EvidenceEvent | undefined, fieldKey: string): number | null {
   const label = event?.payload?.[fieldKey]?.value;
   if (!label) return null;
-  const map = { home_language: HOME_LANGUAGE, absence_level: ABSENCE, school_change: SCHOOL_CHANGE, sensory_concern: SENSORY, crisis_event: CRISIS }[fieldKey];
-  const v = map?.[label];
-  return v === undefined ? null : v;
+  const v = anamV3ValueOf(fieldKey, label);
+  if (v !== null) return v;
+  const extra: Record<string, Record<string, number>> = { family_stress: FAMILY_STRESS, sleep: SLEEP };
+  const map = extra[fieldKey];
+  return map && hasOwn(map, label) ? map[label] : null;
 }
+
+export function sensoryChipConcernOf(event: EvidenceEvent | undefined): { elevated: string[]; levels: number[] } | null {
+  if (!event || event.toolKey !== SENSORY_CHIP_KEY || !event.payload) return null;
+  const elevated: string[] = [];
+  const levels: number[] = [];
+  for (const channel of SENSORY_CHIP_CHANNELS) {
+    const raw = event.payload[channel.key]?.value;
+    if (raw === undefined || raw === null || raw === '') continue;
+    const idx = SENSORY_CHIP_CONCERN_LABELS.indexOf(String(raw));
+    const level = idx >= 0 ? idx : Number(raw);
+    if (!Number.isInteger(level) || level < 0 || level > 2) continue;
+    levels.push(level);
+    if (level >= 1) elevated.push(channel.fa);
+  }
+  return levels.length ? { elevated, levels } : null;
+}
+
+const strengthOf = (value: number, warnAt: number, dangerAt: number): 'warn' | 'danger' | null =>
+  value >= dangerAt ? 'danger' : value >= warnAt ? 'warn' : null;
 
 export interface ExclusionContext {
   anamV3: EvidenceEvent | undefined;
   fsiq: number | null;
   adaptLow: boolean;
+  sensoryChip?: EvidenceEvent;
 }
 
 export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
@@ -59,8 +107,22 @@ export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
   }
 
   const sensory = anamLabelOf(ctx.anamV3, 'sensory_concern');
-  if (sensory !== null && sensory >= 0.67) {
-    push('sensory', sensory >= 1 ? 'danger' : 'warn', 'حساسیت حسی در شرح‌حال بالا — شنوایی/بینایی رد نشده');
+  const anamSensory = sensory !== null ? strengthOf(sensory, 0.67, 1) : null;
+  const chip = sensoryChipConcernOf(ctx.sensoryChip);
+  const chipElevated = chip?.elevated.length ?? 0;
+  const chipSensory = chipElevated >= 2 ? 'danger' : chipElevated === 1 ? 'warn' : null;
+  const sensoryStrength = (anamSensory === 'danger' || chipSensory === 'danger')
+    ? 'danger'
+    : (anamSensory === 'warn' || chipSensory === 'warn') ? 'warn' : null;
+  if (sensoryStrength !== null) {
+    const preferAnam = anamSensory === sensoryStrength;
+    push(
+      'sensory',
+      sensoryStrength,
+      preferAnam
+        ? 'حساسیت حسی در شرح‌حال بالا — شنوایی/بینایی رد نشده'
+        : `حساسیت حسی در مشاهده درمانگر (چیپ حسی) — ${chipElevated >= 2 ? 'الگوی چندمجرا' : 'الگوی تک‌مجرا'} در ${chip?.elevated.join('، ')}؛ شنوایی/بینایی رد نشده`
+    );
   }
 
   const schoolChange = anamLabelOf(ctx.anamV3, 'school_change');
@@ -81,6 +143,16 @@ export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
   const crisis = anamLabelOf(ctx.anamV3, 'crisis_event');
   if (crisis !== null && crisis >= 0.5) {
     push('psychosocial', crisis >= 1 ? 'danger' : 'warn', 'رویداد بحرانی اخیر در شرح‌حال');
+  }
+
+  const familyStress = anamLabelOf(ctx.anamV3, 'family_stress');
+  if (familyStress !== null && familyStress >= 0.67) {
+    push('family_stress', familyStress >= 1 ? 'danger' : 'warn', 'فشار خانوادگی در یک سال اخیر در شرح‌حال — طلاق/جدایی، فقدان، بیماری یا بحران مالی');
+  }
+
+  const sleep = anamLabelOf(ctx.anamV3, 'sleep');
+  if (sleep !== null && sleep >= 0.5) {
+    push('sleep', sleep >= 1 ? 'danger' : 'warn', 'خواب شبانه نامناسب در شرح‌حال — کم‌خوابی می‌تواند بی‌توجهی یا بی‌قراری روزانه را تشدید کند');
   }
 
   return hits;

@@ -7,6 +7,7 @@ import {
   type EngineFacts
 } from './infer';
 import { FSIQ_BAND_BIF } from './rules';
+import { scaredSchoolAvoidanceOf, scaredViewOf, SCARED_GAD_SUBSCALE_ID } from './scared-view';
 
 export interface BasisRule {
   key: string;
@@ -21,8 +22,7 @@ const WECHSLER_KEY = 'ce-wechsler-w4-v1';
 const READ_CORE_KEY = 'ce-read-core-v1';
 const READ_CORE_WEAK = 'ضعف آشکار';
 
-function colorOf(f: EngineFacts, toolKey: string, subscaleId?: string): 'ok' | 'warn' | 'danger' | null {
-  const event = f.latest.get(toolKey);
+function colorOfEvent(event: EvidenceEvent | undefined, subscaleId?: string): 'ok' | 'warn' | 'danger' | null {
   if (!event) return null;
   if (subscaleId) {
     const ss = event.analysis?.subscaleScores?.find((s) => s.id === subscaleId);
@@ -30,6 +30,10 @@ function colorOf(f: EngineFacts, toolKey: string, subscaleId?: string): 'ok' | '
     if (ss.color) return ss.color;
   }
   return event.analysis?.band === null ? null : ((event.analysis?.band as 'ok' | 'warn' | 'danger' | undefined) ?? null);
+}
+
+function colorOf(f: EngineFacts, toolKey: string, subscaleId?: string): 'ok' | 'warn' | 'danger' | null {
+  return colorOfEvent(f.latest.get(toolKey), subscaleId);
 }
 
 function probeColor(f: EngineFacts, probeKey: string): 'ok' | 'danger' | null {
@@ -176,17 +180,14 @@ export const BASIS_RULES: BasisRule[] = [
     ifFa: 'نمره اضطراب فراگیر در SCARED بالای برش است',
     thenFa: 'آموزش آرام‌سازی + مواجهه پله‌پله با موقعیت اضطراب‌ساز + هماهنگی خانه و مدرسه',
     sourceFa: 'SCARED',
-    detect: (f) => colorOf(f, 'ce-scared-p-v1', 'gad') === 'danger'
+    detect: (f) => colorOfEvent(scaredViewOf(f.latest).event, SCARED_GAD_SUBSCALE_ID) === 'danger'
   },
   {
     key: 'anxiety_school', targetKey: 'anxiety',
     ifFa: 'اجتناب از مدرسه (زیرمقیاس مدرسه SCARED) بالای برش است',
     thenFa: 'بازگشت پله‌پله به مدرسه با قرارداد رفتاری و پشتیبانی معلم پایه',
     sourceFa: 'SCARED — اجتناب از مدرسه',
-    detect: (f) => {
-      const ss = f.latest.get('ce-scared-p-v1')?.analysis?.subscaleScores?.find((s) => s.id === 'sch');
-      return Boolean(ss && ss.score >= 3);
-    }
+    detect: (f) => scaredSchoolAvoidanceOf(scaredViewOf(f.latest))
   },
   {
     key: 'motor_dcdq', targetKey: 'motor_coordination',

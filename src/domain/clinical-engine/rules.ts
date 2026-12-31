@@ -6,8 +6,7 @@ export const EVIDENCE_WEIGHTS = {
   instrumentDanger: 2,
   instrumentWarn: 1,
   sdqDanger: 1,
-  anamnesisFlag: 1,
-  consensusMultiplier: 1.5
+  anamnesisFlag: 1
 } as const;
 
 export const CONFIDENCE_THRESHOLDS = { medium: 2, high: 3.5 } as const;
@@ -178,6 +177,9 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل SCARED بالای مرز ۲۵ است.' },
       { kind: 'instrument', toolKey: 'ce-scared-p-v2', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'نمره کل SCARED v2 بالای مرز ۲۵ است.' },
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-scared-p-v2', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر در SCARED v2 بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-scared-p-v2', subscaleId: 'panic', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل وحشت‌زدگی/نشانه‌های جسمانی در SCARED v2 بالای حد انتظار است.' },
+      { kind: 'instrument', toolKey: 'ce-scared-p-v2', subscaleId: 'sch', band: 'warn', weight: EVIDENCE_WEIGHTS.instrumentWarn, fa: 'اجتناب از مدرسه در SCARED v2 بالای برش است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ معلم قابل توجه است.' },
       { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانه جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
@@ -185,7 +187,7 @@ export const RULES: RuleSet[] = [
     consensus: { parent: 'ce-scared-p-v1', teacher: 'ce-sdq-t-v1' },
     criteriaMap: [
       { criterionId: 'anxiety.a1', toolKey: 'ce-scared-p-v1', itemRefs: ['sc04', 'sc14', 'sc16'], passScore: 2 },
-      { criterionId: 'anxiety.a1', toolKey: 'ce-scared-p-v2', itemRefs: ['sc04', 'sc14', 'sc16'], passScore: 2 },
+      { criterionId: 'anxiety.a1', toolKey: 'ce-scared-p-v2', itemRefs: ['sc04', 'sc14', 'sc13'], passScore: 2 },
       { criterionId: 'anxiety.a3', toolKey: 'ce-scared-p-v1', itemRefs: ['sc02', 'sc11', 'sc21'], passScore: 2 },
       { criterionId: 'anxiety.a3', toolKey: 'ce-scared-p-v2', itemRefs: ['sc02', 'sc11', 'sc21'], passScore: 2 }
     ],

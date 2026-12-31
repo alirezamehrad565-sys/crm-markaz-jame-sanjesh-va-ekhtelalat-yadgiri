@@ -188,7 +188,7 @@ describe('round-2 — SCARED v2 روی هدف اضطراب', () => {
       .toEqual(['ce-scared-p-v1', 'ce-scared-p-v2']);
     expect(anxiety.nextInstrument).toEqual(['ce-scared-p-v1', 'ce-scared-p-v2']);
     const v2a1 = anxiety.criteriaMap.find((m) => m.toolKey === 'ce-scared-p-v2' && m.criterionId === 'anxiety.a1')!;
-    expect(v2a1.itemRefs).toEqual(['sc04', 'sc14', 'sc16']);
+    expect(v2a1.itemRefs).toEqual(['sc04', 'sc14', 'sc13']);
   });
 
   it('SCARED v2 سالم → فرضیه اضطراب ساخته نمی‌شود', () => {

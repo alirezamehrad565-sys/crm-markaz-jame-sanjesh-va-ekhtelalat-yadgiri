@@ -5,6 +5,7 @@ import { evaluateProbeSeries } from './progress';
 export interface ValidationPathInput {
   id: string;
   studentId: string;
+  targetKey?: string;
   engineHypothesis: RankedHypothesis | null;
   decision: PathDecision | null;
   reassessAt: string | null;
@@ -36,6 +37,7 @@ export interface KpiShare {
 
 export interface ValidationKpis {
   hypothesisConvergence: KpiShare;
+  strictHypothesisConvergence: KpiShare;
   interventionResponse: KpiShare;
   reassessOnTime: KpiShare;
   startToIdentification: { medianDays: number | null; students: number };
@@ -59,6 +61,11 @@ export function computeValidationKpis(
   const decided = paths.filter((p) => p.decision && (p.decision.action === 'confirm' || p.decision.action === 'reject'));
   const converged = decided.filter((p) => p.decision!.action === 'confirm' && p.engineHypothesis !== null);
   const hypothesisConvergence = shareOf(decided.length, converged.length);
+  const targetKnown = decided.filter((p) => p.targetKey !== undefined);
+  const strictlyConverged = targetKnown.filter(
+    (p) => p.decision!.action === 'confirm' && p.engineHypothesis !== null && p.engineHypothesis.targetKey === p.targetKey
+  );
+  const strictHypothesisConvergence = shareOf(targetKnown.length, strictlyConverged.length);
 
   const probesByPath = new Map<string, ValidationProbeAgg[]>();
   for (const pr of probes) {
@@ -99,6 +106,7 @@ export function computeValidationKpis(
 
   return {
     hypothesisConvergence,
+    strictHypothesisConvergence,
     interventionResponse,
     reassessOnTime,
     startToIdentification: { medianDays: median === null ? null : Math.round(median * 10) / 10, students: spans.length },

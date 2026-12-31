@@ -2020,11 +2020,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       if (fp === cached.fp) return cached.kpis;
     }
     const paths = (await db.query<{
-      id: string; student_id: string; engine_hypothesis: string | null; decision: string | null; reassess_at: string | null;
-    }>(`SELECT id, student_id, engine_hypothesis, decision, reassess_at FROM intervention_paths WHERE deleted_at IS NULL`))
+      id: string; student_id: string; target_key: string; engine_hypothesis: string | null; decision: string | null; reassess_at: string | null;
+    }>(`SELECT id, student_id, target_key, engine_hypothesis, decision, reassess_at FROM intervention_paths WHERE deleted_at IS NULL`))
       .map((r): ValidationPathInput => ({
         id: r.id,
         studentId: r.student_id,
+        targetKey: r.target_key,
         engineHypothesis: parseJson<RankedHypothesis | null>(r.engine_hypothesis, null),
         decision: parseJson<PathDecision | null>(r.decision, null),
         reassessAt: r.reassess_at
