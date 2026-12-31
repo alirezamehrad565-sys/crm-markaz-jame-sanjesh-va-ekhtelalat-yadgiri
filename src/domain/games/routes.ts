@@ -10,7 +10,7 @@ import { reportToCsv, arcadeHtmlSection } from './report';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
 import { stageCatalogOf, STAGE_ID_PATTERN } from './stages';
 import { sanitizeLastQueueRefs } from './session-engine';
-import { jalaliLabel, tehranYmdOf } from '@core/shared';
+import { faDigits, jalaliLabel, tehranYmdOf } from '@core/shared';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -133,10 +133,19 @@ export { ArcadeResultReportSchema } from './arcade-schema';
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — پیوند اختیاری به هدف درمانی و نوبت؛ خالی/تهی همان بدون‌پیوند */
+  goal_id: z.string().trim().min(3).max(64).nullable().optional(),
+  appointment_id: z.string().trim().min(1).max(64).nullable().optional(),
   // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)
   // موج ۱.۲۷.۱۷۵ — سقف نرم شش حکم دور ۴: سدهای «حداقل دو فعالیت» و «بلوک اصلی اجباری» UI لغو شدند و اینجا هم با سقف شش هم‌موج
   items: z.array(SessionLinkItemSchema).min(1).max(6)
     .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order, stage_id: it.stage_id ?? null })))
+});
+
+/* موج D-4 — بدنه اختیاری ارسال: یادداشت درمانگر در پیام خانواده می‌آید (الگوی SendBatchNoteSchema بانک تمرین) */
+const SESSION_LINK_NOTE_MAX = 500;
+const SessionLinkSendSchema = z.object({
+  note: z.string().trim().max(SESSION_LINK_NOTE_MAX, `یادداشت بیش از ${faDigits(String(SESSION_LINK_NOTE_MAX))} نویسه است`).nullish()
 });
 
 type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string; maximum?: unknown; minimum?: unknown };
@@ -411,8 +420,22 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     } catch (err) {
       return sessionValidationError(c, err);
     }
-    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
+    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items, goalId: body.goal_id ?? null, appointmentId: body.appointment_id ?? null }, actor);
     return c.json({ data }, 201, { 'Cache-Control': 'no-store' });
+  });
+
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — ارسال پیام به چت‌های ولیّ؛ بدون چت متصل { sent:false, targets:0 } با کد ۲۰۰
+     (هشدار UI + لینک کپی‌شدنی)؛ گارد دسترسی عین ساخت لینک: نقش manager/therapist + محدودهٔ درمانگر */
+  app.post('/api/games/session-links/:sessionId/send', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    let body: z.infer<typeof SessionLinkSendSchema>;
+    try {
+      body = SessionLinkSendSchema.parse((await c.req.json<unknown>().catch(() => ({}))) ?? {});
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
+    const data = await service.sendSessionLink(c.req.param('sessionId'), { note: body.note ?? null }, actor);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
   app.get('/api/games/session-links/:sessionId/results', requireRole('manager', 'therapist'), async (c) => {

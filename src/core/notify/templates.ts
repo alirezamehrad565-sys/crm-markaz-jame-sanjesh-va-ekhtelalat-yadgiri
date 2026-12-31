@@ -696,6 +696,31 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         'برای تمرین‌های بعدی با همان دقت ادامه دهید.'
       ].filter((l): l is string => l !== undefined && l !== '').join('\n');
 
+    /* موج D-4 «ارسال بازی به دانش‌آموز» — خط‌های پیام (عنوان بازی‌ها، لینک‌ها، مهلت و یادداشت) از سرویس بازی‌ها در extra می‌آید */
+    case 'game_sent':
+      return [
+        'بازی تمرینی جدید',
+        '',
+        vars.studentName ? `برای ${vars.studentName}` : undefined,
+        '',
+        vars.extra?.trim() || '',
+        '',
+        'لینک‌ها موقت‌اند — همان روز بازشان کنید؛ نتیجه به‌طور خودکار برای درمانگر مرکز میاد.',
+        `${clinic} — پیام خودکار دفتر`
+      ].filter((l): l is string => l !== undefined && l !== '').join('\n');
+
+    case 'game_result_reported':
+      return [
+        'نتیجهٔ بازی تمرینی ثبت شد',
+        '',
+        line([vars.studentName, vars.gameTitle ? `«${vars.gameTitle}»` : undefined]),
+        `وضعیت: ${vars.endStateFa ?? '—'}`,
+        vars.score ? `امتیاز: ${vars.score}` : undefined,
+        '',
+        'پیشرفت در پروندهٔ دانش‌آموز ثبت می‌شود؛ درمانگر در جلسهٔ بعد پیگیری می‌کند.',
+        `— ${clinic}`
+      ].filter((l): l is string => l !== undefined && l !== '').join('\n');
+
     default: {
       const never: never = id;
       return String(never);

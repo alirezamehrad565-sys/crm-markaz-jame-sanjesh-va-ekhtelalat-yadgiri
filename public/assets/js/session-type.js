@@ -70,7 +70,11 @@ export function openPathwayModal(student, onSaved) {
   let picked = current;
   const group = el('div', { class: 'path-choice', role: 'radiogroup', 'aria-label': 'مسیر پرونده' });
   const paint = () => {
-    for (const b of group.children) b.setAttribute('aria-checked', String(b.dataset.value === picked));
+    for (const b of group.children) {
+      b.setAttribute('aria-checked', String(b.dataset.value === picked));
+      /* roving tabindex — الگوی ARIA radiogroup: فقط گزینهٔ انتخاب‌شده در Tab می‌ماند، بقیه با فلش */
+      b.tabIndex = b.dataset.value === picked ? 0 : -1;
+    }
   };
   group.replaceChildren(...options.map((o) => {
     const b = el('button', {
@@ -84,6 +88,20 @@ export function openPathwayModal(student, onSaved) {
     return b;
   }));
   paint();
+  /* ناوبری کیبورد رادیوگروه (ممیزی a11y موج ۲۰): فلش‌ها جابه‌جایی + انتخاب، Home/End — چون کارت‌ها
+     عمودی‌اند Up/Down مرجع و Left/Right هم‌مسیر؛ در RTL هم ترتیب DOM مرجع است نه جهت بصری. */
+  group.addEventListener('keydown', (e) => {
+    const opts = [...group.children];
+    const cur = opts.findIndex((b) => b.dataset.value === picked);
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    let n = step !== undefined ? (cur + step + opts.length) % opts.length
+      : e.key === 'Home' ? 0 : e.key === 'End' ? opts.length - 1 : null;
+    if (n === null || cur < 0) return;
+    e.preventDefault();
+    picked = opts[n].dataset.value;
+    paint();
+    opts[n].focus();
+  });
   const { close } = openModal({
     title: 'انتخاب مسیر پرونده',
     body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },

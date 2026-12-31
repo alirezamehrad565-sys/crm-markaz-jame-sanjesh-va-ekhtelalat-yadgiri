@@ -175,7 +175,11 @@ export const NOTIFICATION_TEMPLATES = [
   'bot_doc_received',
   'bot_doc_bad_type',
   'bot_doc_too_large',
-  'bot_doc_failed'
+  'bot_doc_failed',
+
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — پیام ارسال بازی از درمانگر و خبر ثبت نتیجه برای خانواده */
+  'game_sent',
+  'game_result_reported'
 ] as const;
 
 export const MAX_DISPATCH_ATTEMPTS = 5;

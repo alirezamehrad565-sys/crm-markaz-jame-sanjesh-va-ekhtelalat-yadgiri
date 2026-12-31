@@ -37,6 +37,8 @@ export const NOTIFICATION_TITLES_FA: Record<string, string> = {
   attendance_absent: 'پیام غیبت به خانواده ارسال شد',
   teacher_report: 'گزارش برای معلم مدرسه ارسال شد',
   announcement: 'اطلاعیه مرکز ارسال شد',
+  game_sent: 'بازی تمرینی برای خانواده ارسال شد',
+  game_result_reported: 'نتیجه بازی تمرینی ثبت شد',
   generic: 'پیام به خانواده ارسال شد'
 };
 

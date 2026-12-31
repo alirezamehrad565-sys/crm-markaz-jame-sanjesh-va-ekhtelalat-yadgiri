@@ -187,6 +187,7 @@ function todayQueueCard(container, myStats, onReportSaved) {
   const badge = el('span', { class: 'badge badge--warning' });
   const surveyItems = Array.isArray(myStats?.pendingSurveys?.items) ? myStats.pendingSurveys.items : [];
   let missingItems = [];
+  let queueError = null;
 
   const saveReport = async (item) => {
     try {
@@ -219,21 +220,39 @@ function todayQueueCard(container, myStats, onReportSaved) {
     });
     badge.replaceChildren(fa(total));
     badge.className = `badge ${total > 0 ? 'badge--warning' : 'badge--success'}`;
+    /* خطای واکشی نباید صف را بی‌صدا ناقص بگذارد (ممیزی a11y موج ۲۰): ردیف خطا با تلاش دوباره */
+    const errorRow = queueError
+      ? el('div', { class: 'fu-row tq-row' },
+          el('span', { class: 'tq-row__ico', 'aria-hidden': 'true' }, icon('alert', 16)),
+          el('div', { class: 'fu-row__main' },
+            el('div', { class: 'fu-row__title' }, 'گرفتن «کارهای امروز» ناموفق بود'),
+            el('div', { class: 'cell-sub' }, 'گزارش‌های مانده بدون این داده در فهرست نمی‌آیند — دوباره تلاش کنید.')),
+          el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => loadAttention() }, icon('refresh', 13), 'تلاش دوباره'))
+      : null;
+    const finalNodes = errorRow ? [errorRow, ...nodes] : nodes;
     listBox.replaceChildren(
-      ...(nodes.length
-        ? nodes
+      ...(finalNodes.length
+        ? finalNodes
         : [emptyState({ iconName: 'check', title: 'کاری برای امروز مانده نیست', hint: 'گزارش جلسه‌ها به‌روز است و پرسش‌نامه‌ای در انتظار پاسخ نیست.' })])
     );
   }
 
+  let attSeq = 0;
+  const loadAttention = () => {
+    const s = ++attSeq;
+    api
+      .get('/api/dashboard/attention')
+      .then((r) => {
+        if (s !== attSeq) return;
+        missingItems = Array.isArray(r.data?.missingReportItems) ? r.data.missingReportItems : [];
+        queueError = null;
+        paint();
+      })
+      .catch((err) => { if (s === attSeq) { queueError = err; paint(); } });
+  };
+
   paint();
-  api
-    .get('/api/dashboard/attention')
-    .then((r) => {
-      missingItems = Array.isArray(r.data?.missingReportItems) ? r.data.missingReportItems : [];
-      paint();
-    })
-    .catch((err) => toastError(err));
+  loadAttention();
 
   const node = card({
     title: 'کارهای امروز',

@@ -5,10 +5,12 @@ import { authMiddleware, supervisorGate } from '@core/auth';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
+import { createInternalChannel, createNotifyService } from '@core/notify';
 import { createGamesService, registerGamesRoutes, registerGamesPublicRoutes } from '@domain/games';
 import type { PathProbeInjector } from '@domain/games';
 import { registerAuthRoutes, registerLogoutRoute } from '@app/auth';
 import { errorHandler } from '@app/http';
+import { enqueueToMany } from '@app/notify/enqueue-to-many';
 import { applyGenericChain, installNotFound } from '@app/http/chain';
 
 export interface GamesAppDeps {
@@ -28,6 +30,20 @@ export function createGamesApp(deps: GamesAppDeps): AppHono {
     publicBaseUrl: deps.publicBaseUrl ?? null,
     ...(deps.injectPathProbe ? { injectPathProbe: deps.injectPathProbe } : {})
   });
+
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — ورکر مستقل بازی‌ها هسته اعلان خودش را دارد: ردیف notifications
+     می‌نویسد و با کانال داخلی می‌فرستد (کانال بله مال هسته اصلی است و اینجا ثبت نمی‌شود)؛
+     همین ردیف‌ها در تایم‌لاین دانش‌آموز و تب ارتباطات پدیدار می‌شوند. */
+  const notifyCore = createNotifyService({ db, logger });
+  notifyCore.registerChannel(createInternalChannel(logger));
+  games.setNotifyObserver(async (input) => enqueueToMany(notifyCore, {
+    channel: 'internal',
+    template: input.template,
+    chats: input.chats,
+    payloadFor: () => ({ ...input.vars }),
+    dedupKeyFor: (chat) => `${input.dedupBase}:${chat}`,
+    studentId: input.studentId
+  }));
 
   const app: AppHono = new Hono<{ Bindings: AppBindings; Variables: AppVariables }>();
 

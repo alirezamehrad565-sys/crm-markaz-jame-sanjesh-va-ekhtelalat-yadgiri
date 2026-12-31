@@ -3,7 +3,7 @@
    تاریخچهٔ پرونده هم برای رویدادهای گزارش‌های خروجی همان مودال را باز می‌کند.
    قرارداد ۱.۳۰.۱۹: هدر پرونده دیگر دکمهٔ صدور ندارد — یک ورودی، یک منبع. */
 import { api } from './api.js';
-import { fa, formatJalaliDateTime, formatJalaliNumeric, gradeLabel } from './format.js';
+import { fa, formatJalaliDateTime, formatJalaliNumeric, gradeLabel, tehranYmdOfIso, tehranTimeOfIso } from './format.js';
 import { el, icon, openModal, confirmModal, toast, toastError, statusBadge, dataTable, lockBtn } from './ui.js';
 import { PATH_STATUS_LABEL, PATH_STATUS_BADGE } from './clinical-content.js';
 
@@ -12,6 +12,22 @@ function row(key, val) {
 }
 
 const AUDIENCE_LABEL = { clinical: 'برای مخاطب: متخصص', family: 'برای مخاطب: خانواده', school: 'برای مخاطب: مدرسه' };
+/* عنوان سند به‌ازای هر مخاطب (ممیزی چاپ موج ۲۰): هر نسخه عنوان خودش را دارد نه فقط یک خط کوچک مخاطب. */
+const VARIANT_TITLE = { clinical: 'گزارش دوره مداخله', family: 'گزارش دوره مداخله — نسخهٔ خانواده', school: 'گزارش دوره مداخله — نسخهٔ مدرسه' };
+/* حریم سند چاپی: برای خانواده/مدرسه کد ملی ماسک می‌شود — نسخهٔ متخصص کامل می‌ماند. */
+function nidForPrint(variant, nid) {
+  const raw = String(nid ?? '');
+  if (!raw) return '—';
+  if (variant === 'clinical' || raw.length < 7) return fa(raw);
+  return `${fa(raw.slice(0, 3))}******${fa(raw.slice(-3))}`;
+}
+/* تاریخ قطعی سند شماره‌دار باید سال داشته باشد — formatJalaliDateTime سال را نمی‌گذارد (ممیزی چاپ موج ۲۰). */
+function definitiveDateFa(iso) {
+  if (!iso) return '—';
+  const ymd = tehranYmdOfIso(iso);
+  const time = tehranTimeOfIso(iso);
+  return `${formatJalaliNumeric(ymd)}${time ? ` — ${fa(time)}` : ''}`;
+}
 
 export function printSnapshot(student, rec, variant, contentNode) {
   let root = document.getElementById('print-root');
@@ -19,12 +35,22 @@ export function printSnapshot(student, rec, variant, contentNode) {
   root.replaceChildren(
     el('div', { class: 'print-doc' },
       el('div', { class: 'print-doc__head' },
-        el('div', { class: 'print-doc__title' }, 'گزارش دوره مداخله'),
-        el('div', {}, `${student.firstName} ${student.lastName} — کد ملی: ${fa(student.nationalId ?? '—')}${student.grade ? ` — پایه ${gradeLabel(student.grade)}` : ''}`),
-        el('div', {}, `شماره گزارش: ${fa(rec.reportNo)} — تاریخ قطعی: ${formatJalaliDateTime(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
+        el('div', { class: 'print-doc__title' }, VARIANT_TITLE[variant] ?? 'گزارش دوره مداخله'),
+        el('div', {}, `${student.firstName} ${student.lastName} — کد ملی: ${nidForPrint(variant, student.nationalId)}${student.grade ? ` — پایه ${gradeLabel(student.grade)}` : ''}`),
+        el('div', {}, `شماره گزارش: ${fa(rec.reportNo)} — تاریخ قطعی: ${definitiveDateFa(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
+        rec.contentHash ? el('div', { class: 'print-doc__hash' }, `کد کنترل اصالت: ${fa(String(rec.contentHash).slice(0, 16))}…`) : null,
         el('div', {}, AUDIENCE_LABEL[variant] ?? '')
       ),
-      contentNode.cloneNode(true)
+      contentNode.cloneNode(true),
+      /* بلوک امضا پای سند (ممیزی چاپ موج ۲۰) — کادر خالی برای امضای مکتوب و مهر مرکز */
+      el('div', { class: 'print-doc__sign' },
+        el('div', { class: 'print-doc__sign-box' },
+          el('div', {}, 'نام و امضای درمانگر:'),
+          el('div', { style: { color: 'var(--print-warm-ink)' } }, rec.signedName ? `${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : '—'),
+          el('div', { style: { height: '16mm' } })),
+        el('div', { class: 'print-doc__sign-box' },
+          el('div', {}, 'تاریخ و مهر مرکز:'),
+          el('div', { style: { height: '22mm' } })))
     )
   );
   const cleanup = () => { root.replaceChildren(); window.removeEventListener('afterprint', cleanup); };
@@ -48,7 +74,7 @@ export async function openSnapshotModal(student, sid, { onChanged } = {}) {
       { key: 'clinical', label: 'متخصص' },
       { key: 'family', label: 'خانواده' },
       { key: 'school', label: 'مدرسه' }
-    ].map((v) => el('button', { class: `chip${variant === v.key ? ' is-active' : ''}`, type: 'button', onclick: () => { variant = v.key; paintVariant(); } }, v.label)));
+    ].map((v) => el('button', { class: `chip${variant === v.key ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(variant === v.key), onclick: () => { variant = v.key; paintVariant(); } }, v.label)));
     renderSnapshotBody(content, rec, variant);
   }
   paintVariant();
@@ -59,10 +85,13 @@ export async function openSnapshotModal(student, sid, { onChanged } = {}) {
       el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
         el('div', { style: { flex: 1, minWidth: 0 } },
           el('b', {}, rec.sections?.pathway?.targetTitle ?? 'گزارش دوره مداخله'),
-          el('div', { class: 'cell-sub' }, `تاریخ قطعی: ${rec.createdAt ? formatJalaliDateTime(rec.createdAt) : '—'}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`)),
+          el('div', { class: 'cell-sub' }, `تاریخ قطعی: ${definitiveDateFa(rec.createdAt)}${rec.signedName ? ` — امضا: ${rec.signedName}${rec.signedRole ? ` (${rec.signedRole})` : ''}` : ''}`),
+          rec.contentHash
+            ? el('div', { class: 'cell-sub', dir: 'ltr', style: { userSelect: 'all', wordBreak: 'break-all' } }, rec.contentHash)
+            : null),
         rec.hashVerified === true
-          ? el('span', { class: 'badge badge--success', title: `محتوای سند مو‌به‌مو با لحظه صدور یکی است — کد کنترل: ${rec.contentHash}` }, 'اصالت سند: تأیید')
-          : el('span', { class: 'badge badge--error', title: `کد کنترل ثبت‌شده: ${rec.contentHash}` }, 'اصالت سند: هم‌خوان نیست'),
+          ? el('span', { class: 'badge badge--success', title: `محتوای سند مو‌به‌مو با لحظه صدور یکی است` }, 'اصالت سند: تأیید')
+          : el('span', { class: 'badge badge--error' }, 'اصالت سند: هم‌خوان نیست'),
         el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => printSnapshot(student, rec, variant, content) }, icon('printer', 14), 'چاپ A4')
       ),
       variantRow,
@@ -194,10 +223,12 @@ export function renderSnapshotBody(content, rec, variant) {
       el('div', { class: 'card__body' },
         el('div', { class: 'info-list' },
           kv('هدف مداخله', sec.pathway?.targetTitle),
+          kv('هدف مکتوب', sec.pathway?.goal ? sec.pathway.goal : null),
           kv('قالب', sec.pathway?.templateTitle),
           kv('جلسات برگزار', `${fa(s.sessionsDone ?? 0)} از ${fa(s.sessionsTotal ?? 0)}${s.sessionsSkipped ? ` — ${fa(s.sessionsSkipped)} اجرا نشده` : ''}`),
           kv('کارت‌های انجام‌شده', `${fa(s.cardsDone ?? 0)} از ${fa(s.cardsTotal ?? 0)}${s.cardsDonePct != null ? ` (${fa(s.cardsDonePct)}٪)` : ''}`),
           kv('بازه نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
+          kv('سنجه پایش', m.metricTitle),
           kv('تسلط آخرین سنجش', m.masteryPct != null ? `${pctOf(m.masteryPct)}${m.masteryAchieved ? ' — به هدف رسیده' : ''}` : null),
           kv('شیب به‌ازای جلسه', m.slopePerSession != null ? fa(m.slopePerSession) : null),
           kv('پایبندی دوز', m.doseAdherencePct != null ? pctOf(m.doseAdherencePct) : null),
@@ -207,7 +238,7 @@ export function renderSnapshotBody(content, rec, variant) {
         sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
       )
     ),
-    el('div', { class: 'card', style: { marginTop: 'var(--sp-3)' } },
+    el('div', { class: 'card card--break', style: { marginTop: 'var(--sp-3)' } },
       el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, `جلسات (${fa(sessions.length)})`)),
       el('div', { class: 'card__body' },
         sessions.length === 0

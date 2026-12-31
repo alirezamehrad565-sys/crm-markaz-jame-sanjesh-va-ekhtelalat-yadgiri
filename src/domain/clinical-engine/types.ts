@@ -373,6 +373,7 @@ export interface PathwayReportPathway {
   studentName: string;
   targetKey: string;
   targetTitle: string;
+  goal: string | null;
   status: InterventionPathStatus;
   templateTitle: string | null;
   createdAt: string;

@@ -186,6 +186,7 @@ export function buildPathwayReport(
       studentName: path.studentName,
       targetKey: path.targetKey,
       targetTitle: path.targetTitle,
+      goal: path.goal,
       status: path.status,
       templateTitle: path.templateTitle,
       createdAt: path.createdAt,

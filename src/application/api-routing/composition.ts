@@ -438,6 +438,21 @@ export function createServices(deps: AppDeps): Services {
     injectPathProbe: (pathId, input, actor) => clinicalEngine.addPathProbe(pathId, input, actor)
   });
 
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — خط اعلان بازی‌ها عین بانک تمرین/رویداد پرونده: ردیف notifications
+     با dedupKey «پایه:چت» و dispatchPending پس از ثبت؛ کانال بله اگر متصل است وگرنه داخلی (تایم‌لاین). */
+  games.setNotifyObserver(async (input) => {
+    const channel: 'bale' | 'internal' = notifyCore.getChannel('bale') ? 'bale' : 'internal';
+    const clinicName = await settings.getClinicName();
+    return enqueueToMany(notifyCore, {
+      channel,
+      template: input.template,
+      chats: input.chats,
+      payloadFor: (chat) => ({ ...input.vars, clinicName }),
+      dedupKeyFor: (chat) => `${input.dedupBase}:${chat}`,
+      studentId: input.studentId
+    });
+  });
+
   const reportExport = createReportExportService({
     db, audit,
     buildReport: (pathId, actor) => clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor)

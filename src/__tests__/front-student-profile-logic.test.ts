@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-ignore
-import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf, resolveProfileTab, profileTabItems } from '../../public/assets/js/views/student-profile.js';
+import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf, resolveProfileTab, profileTabItems, sessionKindOf, groupSessions, filterSessions, sessionRowModel, SESSION_GROUP_DEFS, SESSION_STATE_LABELS } from '../../public/assets/js/views/student-profile.js';
 
 describe('منطق خالص پرونده دانش‌آموز (student-profile.js — behavioral)', () => {
   it('normalizePhoneValue — ارقام فارسی/عربی به لاتین، حذف هر جداکننده، حفظ + بین‌المللی', () => {
@@ -204,5 +204,65 @@ describe('حل عنوان بازی در پروفایل — نقشه میراث (
     expect(full.find((t: any) => t.key === 'docs')?.label).toBe('مدارک (۳)');
     expect(full.every((t: any) => typeof t.onSelect === 'function')).toBe(true);
     expect(full.some((t: any) => t.key === 'story')).toBe(false);
+  });
+});
+
+describe('توابع خالص تب جلسات (گام ۷ موج ۲۰ — sessionKindOf/groupSessions/filterSessions)', () => {
+  const NOW = Date.parse('2026-12-31T08:00:00Z');
+  const notes = new Set(['n2']);
+  const appt = (id: string, startAt: string, status = 'scheduled', myAttendance: any = null) => ({
+    appointmentId: id, startAt, status, myAttendance, staffName: 'کارمند یک'
+  });
+
+  it('sessionKindOf — شش وضعیت قراردادی: لغو/پیش‌رو/غایب/برگزارشده/بدون‌گزارش/در انتظار', () => {
+    expect(sessionKindOf(appt('a1', '2026-12-25T09:00:00Z', 'cancelled'), NOW, notes)).toBe('cancelled');
+    expect(sessionKindOf(appt('a2', '2027-01-05T09:00:00Z'), NOW, notes)).toBe('upcoming');
+    expect(sessionKindOf(appt('a3', '2026-12-20T09:00:00Z', 'scheduled', 'absent'), NOW, notes)).toBe('absent');
+    expect(sessionKindOf(appt('n2', '2026-12-20T09:00:00Z', 'scheduled', 'present'), NOW, notes)).toBe('noted');
+    expect(sessionKindOf(appt('a4', '2026-12-20T09:00:00Z', 'scheduled', 'present'), NOW, notes)).toBe('noref');
+    expect(sessionKindOf(appt('a5', '2026-12-20T09:00:00Z', 'scheduled', null), NOW, notes)).toBe('pending');
+    expect(sessionKindOf(null, NOW, notes)).toBe('cancelled');
+  });
+
+  it('groupSessions — جلسهٔ بعدی اولین آیندهٔ غیرلغو است و گروه‌ها همهٔ نوبت‌ها را می‌پوشانند', () => {
+    const list = [
+      appt('n2', '2026-12-20T09:00:00Z', 'scheduled', 'present'),
+      appt('a3', '2026-12-22T09:00:00Z', 'scheduled', 'absent'),
+      appt('a2', '2027-01-05T09:00:00Z'),
+      appt('a1', '2026-12-25T09:00:00Z', 'cancelled')
+    ];
+    const g = groupSessions(list, NOW, notes);
+    expect(g.next?.appointmentId).toBe('a2');
+    expect(g.all.map((x: any) => x.appointmentId)).toEqual(['n2', 'a3', 'a1', 'a2']);
+    const countAll = g.groups.reduce((acc: number, gr: any) => acc + gr.items.length, 0);
+    expect(countAll).toBe(list.length);
+    expect(g.groups.find((x: any) => x.key === 'done')?.items.map((x: any) => x.appointmentId)).toEqual(['n2']);
+    expect(g.groups.find((x: any) => x.key === 'lost')?.items.map((x: any) => x.appointmentId)).toEqual(['a3', 'a1']);
+    expect(groupSessions([], NOW, notes).next).toBeNull();
+  });
+
+  it('filterSessions — کلیدها به همان گروه‌های SESSION_GROUP_DEFS می‌خورند و ناشناخته کل فهرست را می‌دهد', () => {
+    const list = [appt('n2', '2026-12-20T09:00:00Z', 'scheduled', 'present'), appt('a2', '2027-01-05T09:00:00Z')];
+    expect(filterSessions(list, 'done', NOW, notes).map((x: any) => x.appointmentId)).toEqual(['n2']);
+    expect(filterSessions(list, 'upcoming', NOW, notes).map((x: any) => x.appointmentId)).toEqual(['a2']);
+    expect(filterSessions(list, 'all', NOW, notes).length).toBe(2);
+    expect(filterSessions(list, 'nonsense', NOW, notes).length).toBe(2);
+  });
+
+  it('sessionRowModel — مدل ردیف با تاریخ/زمان فارسی و برچسب وضعیت خوانا', () => {
+    const m = sessionRowModel(appt('n2', '2026-12-20T09:00:00Z', 'scheduled', 'present'), NOW, notes);
+    expect(m.id).toBe('n2');
+    expect(m.kind).toBe('noted');
+    expect(m.kindLabel).toBe(SESSION_STATE_LABELS.noted);
+    expect(m.hasNote).toBe(true);
+    expect(m.staffName).toBe('کارمند یک');
+    expect(m.dateFa).toMatch(/[۰-۹]/);
+    expect(m.dateFa).not.toMatch(/[0-9]/);
+  });
+
+  it('SESSION_GROUP_DEFS — چهار گروه با برچسب فارسی و پوشش کامل وضعیت‌ها', () => {
+    expect(SESSION_GROUP_DEFS.map((g: any) => g.key)).toEqual(['upcoming', 'done', 'pending', 'lost']);
+    const covered = new Set(SESSION_GROUP_DEFS.flatMap((g: any) => g.kinds));
+    for (const k of Object.keys(SESSION_STATE_LABELS)) expect(covered.has(k as any)).toBe(true);
   });
 });

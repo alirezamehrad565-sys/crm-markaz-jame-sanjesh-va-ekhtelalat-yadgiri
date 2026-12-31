@@ -1738,7 +1738,10 @@ tr.wl-row--urgent > td:first-child {
   .wl-actions .btn--icon { width: 30px; height: 30px; }
   .exb-file-chip__btn { width: 28px; height: 28px; }
   .range-chip__x { width: 28px; height: 28px; }
-  .btn--sm { min-height: 38px; }
+  /* اهداف لمسی ≥44px روی لمسی (ممیزی a11y موج ۲۰): دکمه‌های کوچک و چیپ‌ها و گره‌های خط جلسات */
+  .btn--sm { min-height: 44px; }
+  .chip { min-height: 44px; }
+  .sline__node { padding-block: var(--sp-2); }
 }
 
 @media (max-width: 480px) {
@@ -4588,6 +4591,13 @@ body.cb-printing #cb-print-root { display: block; }
 #print-root .print-doc .card { box-shadow: none; border: 1px solid var(--print-warm-line-soft); break-inside: avoid; }
 #print-root .print-doc table { width: 100%; font-size: 10.5pt; border-collapse: collapse; }
 #print-root .print-doc th, #print-root .print-doc td { border: 1px solid var(--print-warm-line-soft); padding: var(--sp-1) var(--sp-15); text-align: start; }
+/* جدول جلساتِ طولانی (ممیزی چاپ موج ۲۰): سرستون در هر صفحه تکرار و ردیف وسط پاره نمی‌شود —
+   خود کارت با .card--break اجازهٔ شکست صفحه می‌گیرد */
+#print-root .print-doc thead { display: table-header-group; }
+#print-root .print-doc tr { break-inside: avoid; }
+#print-root .print-doc__hash { font-size: 9pt; color: var(--print-warm-ink); margin-top: var(--sp-1); letter-spacing: 0.02em; }
+#print-root .print-doc__sign { margin-top: var(--sp-6); break-inside: avoid; display: flex; gap: var(--sp-6); font-size: 10.5pt; }
+#print-root .print-doc__sign-box { flex: 1; border: 1px solid var(--print-warm-line-soft); border-radius: var(--radius-sm); padding: var(--sp-3); }
 
 .exb-results-head { display: flex; align-items: baseline; gap: var(--sp-2); padding: 0 var(--sp-1) var(--sp-2); }
 .exb-sheet { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 860px; }
@@ -4619,6 +4629,18 @@ body.cb-printing #cb-print-root { display: block; }
   display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
   padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3);
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
+/* کارت «جلسهٔ بعدی» پین‌شده (گام ۷ موج ۲۰) — رنگ جامد توکنی، بدون گرادیان؛ CTAها با .btn--sm و سقف لمسی coarse */
+.sess-next {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3);
+  background: var(--primary-soft, var(--surface-2));
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.sess-next__title { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; }
+.sess-next__cta { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .sess-next__cta .btn--sm { min-height: 44px; }
 }
 .rx-games-sep {
   display: flex; align-items: center; gap: var(--sp-2); font-weight: 600;

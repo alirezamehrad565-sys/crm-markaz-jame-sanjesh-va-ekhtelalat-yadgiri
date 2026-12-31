@@ -8,6 +8,7 @@ import { fetchTags, fetchStudentTags, tagChip, openTagEditor } from '../tagging.
 import { fetchStudentFocus, focusLabels, openFocusEditor } from '../student-focus.js';
 import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents, openChecklistSendModal, fillTargetOf } from '../case-events.js';
 import { openExerciseSendModal, renderExercisesTab } from '../exercise-send.js';
+import { openGameSendModal } from '../game-send.js';
 import { renderClinicalTab } from '../clinical-insights.js';
 import { pathwayChip, pathwayOf, canEditPathway, openPathwayModal } from '../session-type.js';
 import { openEducationHistory } from '../archive-form.js';
@@ -78,7 +79,7 @@ function chapterHeader(ch) {
   const scores = ch.trend?.scores ?? [];
   const bars = scores.length > 1
     ? el('span', { style: { display: 'inline-flex', alignItems: 'flex-end', gap: '2px', height: '14px' } },
-        scores.map((x) => el('span', { style: { width: '4px', height: `${Math.max(2, Math.round((x.pct * 14) / 100))}px`, background: 'var(--primary)', opacity: '0.75', borderRadius: '1px', display: 'inline-block' } })))
+        scores.map((x) => el('span', { style: { width: '4px', height: `${Math.max(2, Math.round((x.pct * 14) / 100))}px`, background: 'var(--primary)', opacity: '0.75', display: 'inline-block' } })))
     : null;
   const ap = ch.trend?.attendancePct;
   return el('div', { style: { margin: 'var(--sp-4) 0 var(--sp-2)', paddingBottom: 'var(--sp-2)', borderBottom: '1px dashed var(--border)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' } },
@@ -156,6 +157,64 @@ export function profileTabItems({ canSeeClinical = false, auxDone = false, appoi
   ];
 }
 
+/* گام ۷ موج ۲۰ — توابع خالص تب جلسات: طبقه‌بندی وضعیت، گروه‌بندی و پالایش، جدا از DOM تا رفتاری آزموده شوند
+   (هم‌الگوی resolveProfileTab/todayQueueRows). sessionKindOf واژگان قدیمی stateOf را حفظ می‌کند:
+   cancelled/upcoming/absent/noted/noref/pending. */
+export const SESSION_STATE_LABELS = { cancelled: 'لغوشده', upcoming: 'برنامه‌ریزی‌شده', absent: 'غایب', noted: 'برگزارشده', noref: 'برگزارشده بدون گزارش', pending: 'در انتظار حضور' };
+
+export function sessionKindOf(a, nowMs, noteApptIds) {
+  if (!a) return 'cancelled';
+  if (a.status === 'cancelled') return 'cancelled';
+  if (Date.parse(a.startAt) > nowMs) return 'upcoming';
+  if (a.myAttendance === 'absent') return 'absent';
+  if (noteApptIds?.has?.(a.appointmentId)) return 'noted';
+  if (a.myAttendance === 'present' || a.myAttendance === 'late') return 'noref';
+  return 'pending';
+}
+
+export const SESSION_GROUP_DEFS = [
+  { key: 'upcoming', label: 'پیش‌رو', kinds: ['upcoming'] },
+  { key: 'done', label: 'انجام‌شده', kinds: ['noted', 'noref'] },
+  { key: 'pending', label: 'در انتظار حضور', kinds: ['pending'] },
+  { key: 'lost', label: 'غایب و لغو', kinds: ['absent', 'cancelled'] }
+];
+
+export function groupSessions(appointments, nowMs, noteApptIds) {
+  const ordered = [...(appointments ?? [])].sort((a, b) => (a.startAt < b.startAt ? -1 : a.startAt > b.startAt ? 1 : 0));
+  return {
+    next: ordered.find((a) => a.status === 'scheduled' && Date.parse(a.startAt) > nowMs) ?? null,
+    groups: SESSION_GROUP_DEFS.map((g) => ({
+      key: g.key,
+      label: g.label,
+      items: ordered.filter((a) => g.kinds.includes(sessionKindOf(a, nowMs, noteApptIds)))
+    })),
+    all: ordered
+  };
+}
+
+export function filterSessions(ordered, filterKey, nowMs, noteApptIds) {
+  if (!filterKey || filterKey === 'all') return ordered;
+  const def = SESSION_GROUP_DEFS.find((g) => g.key === filterKey);
+  if (!def) return ordered;
+  return ordered.filter((a) => def.kinds.includes(sessionKindOf(a, nowMs, noteApptIds)));
+}
+
+export function sessionRowModel(a, nowMs, noteApptIds) {
+  const kind = sessionKindOf(a, nowMs, noteApptIds);
+  return {
+    id: a.appointmentId,
+    startAt: a.startAt,
+    timeFa: formatJalaliDateTime(a.startAt),
+    dateFa: /^\d{4}-\d{2}-\d{2}/.test(String(a.startAt)) ? formatJalaliNumeric(tehranYmdOfIso(a.startAt)) : '—',
+    kind,
+    kindLabel: SESSION_STATE_LABELS[kind],
+    hasNote: Boolean(noteApptIds?.has?.(a.appointmentId)),
+    staffName: a.staffName ?? '—',
+    status: a.status,
+    myAttendance: a.myAttendance
+  };
+}
+
 export async function renderStudentProfile(container, ctx) {
   container.replaceChildren(skeletonState('list', 6));
   const id = ctx.params.id;
@@ -178,6 +237,7 @@ export async function renderStudentProfile(container, ctx) {
   let staff = [];
   let timeline = { data: [], nextAction: null, meta: { hasMore: false } };
   let auxDone = false;
+  let auxError = null;
   let pendingTab = null;
   const env = { id, caseEvents, timeline, timelineDeepFilter: null, kindLinks: null, isNewEvent: null, canCompleteFollowup: null, openSnapshotModal: null, onCaseEventSaved: null, refreshEventsData: null, repaintChrome: null, rerenderTabIf: null };
   const auxPromise = (async () => {
@@ -187,6 +247,7 @@ export async function renderStudentProfile(container, ctx) {
     env.caseEvents = caseEvents;
     env.timeline = timeline;
   } catch (err) {
+    auxError = err;
     toastError(err);
   }
   })();
@@ -427,7 +488,8 @@ export async function renderStudentProfile(container, ctx) {
   /* تب‌ها (بازطراحی ۱.۳۰.۱۹): «اطلاعات پایه» اول و پیش‌فرض؛ «مسیر بالینی» حذف شد (برگهٔ جلسه‌اش
      تکرار نوار اقدام هدر بود و ریل مراحلش به تابع تعریف‌نشده openRecords می‌رسید — کلیک = ReferenceError)؛
      «مدارک» که بالای تب‌ها کارت جدا بود، تب شد و جای دو دکمهٔ گزارش هدر را گرفت. */
-  const content = el('div', {});
+  const content = el('div', { id: 'profile-tabpanel', role: 'tabpanel' });
+  const tabAnnounce = el('span', { class: 'sr-only', 'aria-live': 'polite' });
   let activeTabKey = 'info';
   let docsCount = null;
 
@@ -451,13 +513,18 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   function renderTimelineTabContent(box) {
+    if (auxError) {
+      box.replaceChildren(errorState(auxError, async () => { if (await refreshAuxData()) { repaintChrome(); rerenderTabIf(['timeline']); } }));
+      return;
+    }
     renderTimelineTab(env, box);
   }
 
   function selectTab(key, { silent = false } = {}) {
     activeTabKey = normalizeTab(key);
     tabBar.setActive(activeTabKey);
-    if (!silent) content.replaceChildren(skeletonState('list', 4));
+    tabAnnounce.textContent = `تب ${(segItems().find((t) => t.key === activeTabKey)?.label ?? '')}`;
+    if (!silent) { content.replaceChildren(skeletonState('list', 4)); content.setAttribute('aria-busy', 'true'); }
     if (!auxDone) { pendingTab = activeTabKey; return; }
     const renderer = {
       clinical: renderClinicalTabContent,
@@ -469,9 +536,14 @@ export async function renderStudentProfile(container, ctx) {
       timeline: renderTimelineTabContent
     }[activeTabKey];
     (renderer ?? renderInfoTabContent)(content);
+    content.setAttribute('aria-busy', 'false');
   }
 
   function renderSessionsSegment(box) {
+    if (auxError) {
+      box.replaceChildren(errorState(auxError, async () => { if (await refreshAuxData()) { repaintChrome(); rerenderTabIf(['sessions']); } }));
+      return;
+    }
     const sessBox = el('div', {});
     const exBox = el('div', {});
     const arcadeBox = el('div', {});
@@ -545,7 +617,8 @@ export async function renderStudentProfile(container, ctx) {
       if (open) { close(); return; }
       panel.replaceChildren(
         el('button', { class: 'dd__item', onclick: () => { close(); openChecklistSendModal({ student, onSent: onCaseEventSaved }); } }, icon('checklist', 14), el('span', {}, 'چک‌لیست جلسه')), 
-        el('button', { class: 'dd__item', onclick: () => { close(); openExerciseSendModal({ student, onSent: onBaleSent }); } }, icon('file', 14), el('span', {}, 'تمرین‌های دانش‌آموز'))
+        el('button', { class: 'dd__item', onclick: () => { close(); openExerciseSendModal({ student, onSent: onBaleSent }); } }, icon('file', 14), el('span', {}, 'تمرین‌های دانش‌آموز')),
+        el('button', { class: 'dd__item', onclick: () => { close(); openGameSendModal({ student, onSent: onBaleSent }); } }, icon('zap', 14), el('span', {}, 'بازی‌های دانش‌آموز'))
       );
       ddOpen(btn, panel);
       document.addEventListener('mousedown', outside, true);
@@ -555,6 +628,7 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   let tabBar = tabs(segItems(), 'info');
+  tabBar.root.querySelectorAll('[role="tab"]').forEach((b) => b.setAttribute('aria-controls', 'profile-tabpanel'));
 
   let profileHeader = buildProfileHeader();
 
@@ -567,7 +641,7 @@ export async function renderStudentProfile(container, ctx) {
     ),
     profileHeader,
     el('div', { style: { marginTop: 'var(--sp-4)' } }, tabBar.root),
-    el('div', { style: { marginTop: 'var(--sp-4)' } }, content)
+    el('div', { style: { marginTop: 'var(--sp-4)' } }, content, tabAnnounce)
   );
 
   const requestedTab = ctx.query?.tab;
@@ -591,12 +665,26 @@ export async function renderStudentProfile(container, ctx) {
   const seqGuard = () => { const s = ++refreshSeq; return () => s === refreshSeq; };
 
   function repaintChrome() {
+    /* حفظ فوکوس (ممیزی a11y موج ۲۰): replaceWith المان فوکوس‌شده را از DOM می‌برد و فوکوس به body
+       می‌افتد و Tab از بالای سند restart می‌شود — تب فعال را با data-tab و دکمهٔ هدر را با متنش برمی‌گردانیم. */
+    const prevFocus = document.activeElement;
+    const prevTab = prevFocus instanceof Element && tabBar.root.contains(prevFocus)
+      ? (prevFocus.closest('[role="tab"]')?.dataset?.tab ?? null)
+      : null;
+    const prevHeadBtn = prevFocus instanceof Element && profileHeader.contains(prevFocus)
+      ? (prevFocus.closest('button')?.textContent?.trim() ?? null)
+      : null;
     const freshHead = buildProfileHeader();
     profileHeader.replaceWith(freshHead);
     profileHeader = freshHead;
     const freshBar = tabs(segItems(), activeTabKey);
+    freshBar.root.querySelectorAll('[role="tab"]').forEach((b) => b.setAttribute('aria-controls', 'profile-tabpanel'));
     tabBar.root.replaceWith(freshBar.root);
     tabBar = freshBar;
+    if (prevTab) freshBar.root.querySelector(`[role="tab"][data-tab="${prevTab}"]`)?.focus();
+    else if (prevHeadBtn) {
+      [...freshHead.querySelectorAll('button')].find((b) => b.textContent.trim() === prevHeadBtn)?.focus();
+    }
   }
 
   function rerenderTabIf(keys) {
@@ -638,6 +726,21 @@ export async function renderStudentProfile(container, ctx) {
       env.timeline = timeline;
     } catch (err) { toastError(err); return false; }
     return isStale();
+  }
+
+  /* تلاش دوبارهٔ داده‌های جانبی پس از خطا (ممیزی a11y موج ۲۰): خطای واکشی نباید به حالت خالی دروغین
+     تبدیل شود — تب‌ها errorState با همین تلاش دوباره نشان می‌دهند. */
+  async function refreshAuxData() {
+    const isStale = seqGuard();
+    try {
+      const aux = await fetchProfileAuxData(id);
+      if (!isStale()) return false;
+      ({ schools, appointments, studentTags, allTags, studentFocus, caseEvents, noteEvents, staff, timeline } = aux);
+      env.caseEvents = caseEvents;
+      env.timeline = timeline;
+      auxError = null;
+      return true;
+    } catch (err) { toastError(err); return false; }
   }
 
   const onStudentSaved = async () => { if (await refreshCore()) { repaintChrome(); rerenderTabIf(['info', 'comms']); } };
@@ -732,6 +835,52 @@ export async function renderStudentProfile(container, ctx) {
     const canReport = canCreateCaseEvents();
     const noteApptIds = noteApptIdSet();
 
+    /* کارت «جلسهٔ بعدی» پین‌شده + پالایش وضعیت (گام ۷ موج ۲۰): مهم‌ترین کنش جلو، فهرست قابل‌پالایش پایین.
+       ارسال تمرین/بازی مستقیم از کارت جلسهٔ بعدی — خروجی‌شان در تاریخچه و تب ارتباطات می‌نشیند. */
+    const nowMs0 = Date.now();
+    const grouped = groupSessions(appointments, nowMs0, noteApptIds);
+    let sessFilter = 'all';
+    const filterBar = el('div', { class: 'tl-filters', role: 'group', 'aria-label': 'پالایش وضعیت جلسات', style: { marginBottom: 'var(--sp-2)' } });
+    const tableBox = el('div', {});
+    const paintFilterBar = () => {
+      filterBar.replaceChildren(
+        ...[{ key: 'all', label: 'همه' }, ...SESSION_GROUP_DEFS].map((g) => {
+          const on = sessFilter === g.key;
+          const n = g.key === 'all' ? appointments.length : (grouped.groups.find((x) => x.key === g.key)?.items.length ?? 0);
+          return el('button', { class: `chip${on ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(on), onclick: () => { sessFilter = g.key; paintFilterBar(); paintTable(); } }, `${g.label} (${fa(n)})`);
+        })
+      );
+    };
+    const paintTable = () => {
+      const rows = filterSessions(grouped.all, sessFilter, nowMs0, noteApptIds);
+      if (rows.length === 0) {
+        tableBox.replaceChildren(el('p', { class: 'cell-sub', style: { margin: 'var(--sp-2) 0' } }, 'جلسه‌ای در این پالایش نیست — فیلتر دیگری را انتخاب کنید.'));
+        return;
+      }
+      tableBox.replaceChildren(dataTable({
+        columns: [
+          { key: 'startAt', label: 'زمان', render: (a) => formatJalaliDateTime(a.startAt) },
+          { key: 'staffName', label: 'کارمند', render: (a) => a.staffName ?? '—' },
+          { key: 'status', label: 'وضعیت نوبت', render: (a) => statusBadge(a.status) },
+          { key: 'myAttendance', label: 'حضور', render: (a) => canReport && a.status === 'scheduled'
+            ? el('button', { class: 'chip', type: 'button', title: 'ثبت/تغییر حضور', onclick: () => openAttendanceModal(a) }, statusBadge(a.myAttendance))
+            : statusBadge(a.myAttendance) },
+          { key: 'report', label: 'گزارش', render: reportCell },
+          { key: 'go', label: '', align: 'end', render: (a) => el('button', { class: 'btn btn--ghost btn--sm', title: 'مشاهده در تقویم — پرش به همین نوبت', 'aria-label': 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = `#/appointments?date=${tehranYmdOfIso(a.startAt)}&focus=${a.appointmentId}`; } }, icon('calendar', 15)) }
+        ],
+        rows
+      }));
+    };
+    const nextCard = grouped.next
+      ? el('div', { class: 'sess-next', role: 'group', 'aria-label': 'جلسهٔ بعدی' },
+          el('div', { class: 'sess-next__info' },
+            el('div', { class: 'sess-next__title' }, icon('calendar', 16), `جلسهٔ بعدی — ${formatJalaliDateTime(grouped.next.startAt)}`),
+            el('div', { class: 'cell-sub' }, `درمانگر: ${grouped.next.staffName ?? '—'} — تمرین یا بازی بعدی را از همین‌جا به نوبت بعدی ببندید.`)),
+          el('div', { class: 'sess-next__cta' },
+            el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => openExerciseSendModal({ student, onSent: onBaleSent }) }, icon('file', 14), 'ارسال تمرین'),
+            el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => openGameSendModal({ student, onSent: onBaleSent }) }, icon('zap', 14), 'ارسال بازی')))
+      : null;
+
     const sessionLine = () => {
       if (appointments.length === 0) return null;
       const now = Date.now();
@@ -762,7 +911,7 @@ export async function renderStudentProfile(container, ctx) {
                 class: `sline__node sline__node--${st}`,
                 type: 'button',
                 title: label,
-                'aria-label': `${label} — بازکردن گزارش یا حضور همین جلسه`,
+                'aria-label': `${label}${st === 'upcoming' || st === 'cancelled' ? ' — بدون کنش' : ' — بازکردن گزارش یا حضور همین جلسه'}`,
                 onclick: () => {
                   if (st === 'upcoming' || st === 'cancelled') return;
                   if (evs.length > 0) openCaseEventDetail(evs[0], { onChanged: onCaseEventSaved });
@@ -810,27 +959,17 @@ export async function renderStudentProfile(container, ctx) {
           el('div', { class: 'card__title' }, 'نوبت‌ها و حضور')
         ),
         el('div', { class: 'card__body' },
+          nextCard,
           continueRow,
           sessionLine(),
           statsBar,
           appointments.length === 0
             ? emptyState({ iconName: 'calendar', title: 'هنوز نوبتی ثبت نشده', hint: 'دفتر از «تقویم نوبت‌ها» و درمانگر از «تقویم من» می‌تواند نوبت ثبت کند.' })
-            : dataTable({
-                columns: [
-                  { key: 'startAt', label: 'زمان', render: (a) => formatJalaliDateTime(a.startAt) },
-                  { key: 'staffName', label: 'کارمند', render: (a) => a.staffName ?? '—' },
-                  { key: 'status', label: 'وضعیت نوبت', render: (a) => statusBadge(a.status) },
-                  { key: 'myAttendance', label: 'حضور', render: (a) => canReport && a.status === 'scheduled'
-                    ? el('button', { class: 'chip', type: 'button', title: 'ثبت/تغییر حضور', onclick: () => openAttendanceModal(a) }, statusBadge(a.myAttendance))
-                    : statusBadge(a.myAttendance) },
-                  { key: 'report', label: 'گزارش', render: reportCell },
-                  { key: 'go', label: '', align: 'end', render: (a) => el('button', { class: 'btn btn--ghost btn--sm', title: 'مشاهده در تقویم — پرش به همین نوبت', onclick: () => { location.hash = `#/appointments?date=${tehranYmdOfIso(a.startAt)}&focus=${a.appointmentId}`; } }, icon('calendar', 15)) }
-                ],
-                rows: appointments
-              })
+            : el('div', {}, filterBar, tableBox)
         )
       )
     );
+    if (appointments.length > 0) { paintFilterBar(); paintTable(); }
   }
 
   async function renderCommsTab(box) {
@@ -987,7 +1126,7 @@ function renderTimelineTab(env, box) {
   const chips = el('div', { class: 'tl-filters' });
 
   for (const f of TIMELINE_FILTERS) {
-    const chip = el('button', { class: `chip${state.filter === f.key ? ' is-active' : ''}`, onclick: () => setFilter(f.key) }, f.label);
+    const chip = el('button', { class: `chip${state.filter === f.key ? ' is-active' : ''}`, 'aria-pressed': String(state.filter === f.key), onclick: () => setFilter(f.key) }, f.label);
     chip.dataset.key = f.key;
     chips.appendChild(chip);
   }
@@ -1000,9 +1139,10 @@ function renderTimelineTab(env, box) {
     const chs = state.chapters ?? [];
     if (chs.length < 2) { rail.replaceChildren(); rail.style.display = 'none'; return; }
     rail.replaceChildren(
-      el('button', { class: `chip${state.range ? '' : ' is-active'}`, onclick: () => setRange(null) }, 'همه دوره‌ها'),
+      el('button', { class: `chip${state.range ? '' : ' is-active'}`, 'aria-pressed': String(!state.range), onclick: () => setRange(null) }, 'همه دوره‌ها'),
       ...chs.map((ch) => el('button', {
         class: `chip${state.range?.from === ch.from ? ' is-active' : ''}`,
+        'aria-pressed': String(state.range?.from === ch.from),
         title: `${chapterLabel(ch)} — از ${formatJalaliNumeric(String(ch.from).slice(0, 10))}`,
         onclick: () => setRange({ from: ch.from, to: ch.to })
       }, chapterLabel(ch)))
@@ -1019,7 +1159,10 @@ function renderTimelineTab(env, box) {
   }
 
   function refreshChips() {
-    for (const c of chips.children) c.classList.toggle('is-active', c.dataset.key === state.filter);
+    for (const c of chips.children) {
+      c.classList.toggle('is-active', c.dataset.key === state.filter);
+      c.setAttribute('aria-pressed', String(c.dataset.key === state.filter));
+    }
   }
 
   function setFilter(key) {
@@ -1036,7 +1179,7 @@ function renderTimelineTab(env, box) {
   async function load(append) {
     const myGen = ++gen;
     state.loading = true;
-    if (!append) state.lastChapterId = null;
+    if (!append) { state.lastChapterId = null; state.offset = 0; list.replaceChildren(skeletonState('list', 4)); }
     const f = TIMELINE_FILTERS.find((x) => x.key === state.filter);
     const query = { limit: TIMELINE_PAGE, offset: state.offset };
     if (f?.kinds) query.kinds = f.kinds;
@@ -1053,7 +1196,7 @@ function renderTimelineTab(env, box) {
       }
       paint();
     } catch (err) {
-      if (myGen === gen) toastError(err);
+      if (myGen === gen) { toastError(err); list.replaceChildren(errorState(err, () => load(false))); }
     }
     if (myGen === gen) state.loading = false;
   }
@@ -1119,7 +1262,7 @@ function timelineItem(env, e) {
             ? el('span', { class: 'badge badge--error' }, 'عقب‌افتاده')
             : el('span', { class: 'badge badge--warning' }, 'باز'),
           canCompleteFollowup()
-            ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => lockBtn(ev2.currentTarget, () => completeFollowup(env, e)) }, icon('check', 12), 'ثبت نتیجه')
+            ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => { ev2.stopPropagation(); lockBtn(ev2.currentTarget, () => completeFollowup(env, e)); } }, icon('check', 12), 'ثبت نتیجه')
             : null)
       : null,
     isCaseEvent ? (() => {
@@ -1131,6 +1274,8 @@ function timelineItem(env, e) {
     link ? el('div', { class: 'tl-item__actor', style: { color: 'var(--primary)' } }, `↖ ${link.label}`) : null
   );
   if (openAction) card.addEventListener('keydown', (e) => {
+    /* فقط وقتی خود کارت فوکوس دارد — Space/Enter روی دکمهٔ داخلی (مثل «ثبت نتیجه») نباید به ناوبری کارت bubble کند */
+    if (e.target !== card) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAction(); }
   });
   return el('div', { class: 'tl-item' },
@@ -1400,7 +1545,8 @@ async function buildTeacherMessageCard(student) {
 
   const textarea = el('textarea', {
     class: 'textarea', rows: 5, maxlength: 2000,
-    placeholder: 'متن پیام را اینجا بنویسید… (مثلاً: لطفاً امروز تمرین تنفس را با علی مرور کنید)'
+    placeholder: 'متن پیام را اینجا بنویسید… (مثلاً: لطفاً امروز تمرین تنفس را با علی مرور کنید)',
+    'aria-label': 'متن پیام به معلم یا خانواده'
   });
 
   const smsLink = el('a', { class: 'btn btn--soft', role: 'button', tabindex: '0', style: { textDecoration: 'none' } }, icon('message', 15), 'ارسال با پیامک');
@@ -1520,6 +1666,7 @@ function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvi
   const phoneInput = el('input', {
     class: 'input', type: 'tel', dir: 'ltr', maxlength: 20,
     placeholder: phonePlaceholder ?? 'شماره همراه…',
+    'aria-label': 'شماره همراه گیرنده',
     style: { maxWidth: '220px' }
   });
 

@@ -169,6 +169,9 @@ export interface TemplateVars {
   score?: string;
   band?: string | null;
   feedback?: string;
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — عنوان بازی از کاتالوگ arcade و برچسب فارسی وضعیت پایان */
+  gameTitle?: string;
+  endStateFa?: string;
 }
 
 export interface NotificationRecord {
