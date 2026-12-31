@@ -1,11 +1,14 @@
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
-import type { AuthContext, BotLinkRecord, ClassBotLinkRecord, DispatchSummary, NotificationPrefs, NotificationRecord, NotificationStatus, ReminderEnqueueSummary, StaffBotLinkRecord, Appointment, Todo } from '@core/shared';
-import { REMINDER_HORIZON_HOURS, addMinutes, addDaysYmd, tehranRange, tehranTodayYmd } from '@core/shared';
+import type { AuthContext, BotLinkRecord, ClassBotLinkRecord, DispatchSummary, NotificationPrefs, NotificationRecord, NotificationStatus, NotificationTemplateId, ReminderEnqueueSummary, StaffBotLinkRecord, Appointment, Todo } from '@core/shared';
+import { REMINDER_HORIZON_HOURS, addMinutes, addDaysYmd, faDigits, jalaliFullLabel, tehranRange, tehranTimeLabel, tehranTodayYmd } from '@core/shared';
 import { listStaff } from '@core/auth';
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { timingSafeEqualStr } from '@core/security/timing';
 import type { AppointmentService } from '@domain/appointment-core';
+import { dayDeliveryDedupKey } from '@domain/appointment-core';
+import type { DayDeliveryNotice } from '@domain/appointment-core';
 import type { StudentProfileService } from '@domain/student-profile';
 import { createBaleChannel, rowToPrefs, selectPrefsMany, upsertPrefs } from '@core/notify';
 import type { NotifyService, NotifyListFilters, PrefsRow, SendResult, InlineButton, IdentityFormat, MediaFetcher } from '@core/notify';
@@ -124,6 +127,12 @@ export interface NotifyAppService {
   handleFollowupsCommand(chatId: string): Promise<BotReply>;
   handleFollowupDone(chatId: string, followupId: string): Promise<BotReply>;
   handleAttendanceSummary(chatId: string): Promise<BotReply>;
+  /** طرح C — آمار پایانی آموزش مجازی همکار */
+  handleVirtualStatsCommand(chatId: string): Promise<BotReply>;
+  /** فید خانواده (گام ۲) — «آخرین اخبار فرزند»؛ خروجی از سرویس فید تزریق‌شده */
+  handleFamilyFeedNow(chatId: string): Promise<BotReply>;
+  /** فید خانواده (گام ۲) — تزریق سرویس فید پس از ساخت (شکست چرخهٔ notify↔familyFeed) */
+  setFamilyFeedLookup(fn: (chatId: string) => Promise<{ text: string | null }>): void;
   handleUnlinkCommand(chatId: string, phase: 'ask' | 'do' | 'no'): Promise<BotReply>;
   handleHelpCommand(chatId: string): Promise<string>;
   handleClassActivityCommand(chatId: string): Promise<BotReply>;
@@ -148,6 +157,10 @@ export interface NotifyAppService {
   isWebhookEnabled(): boolean;
   isWebhookSecretValid(secret: string | undefined): Promise<boolean>;
   notifyAttendanceMarked(appointmentId: string, studentId: string, status: string): Promise<void>;
+  /** فید خانواده (گام ۲) — خبر فوری صدور گزارش برای ولیّ‌های متصل (تلاش‌خوب، بدون شکستن صدور) */
+  notifyReportIssued(studentId: string, reportNo: string, snapshotId: string): Promise<void>;
+  /** روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — یک پیام ادغامی به‌ازای هر گفتگوی خانواده؛ خروجی: تعداد گفتگوها */
+  notifyDayDelivery(notice: DayDeliveryNotice): Promise<number>;
   enqueuePendingAttendanceNudges(): Promise<number>;
   notifyHomeworkGraded(input: { studentId: string; studentName: string; exerciseTitle: string; feedback: string; gradedByName: string | null }): Promise<void>;
   notifyTodoAssigned(todo: Todo): Promise<void>;
@@ -256,7 +269,7 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     return base ? `${base}?start=${code}` : null;
   }
 
-  const ctx: NotifyCtx = { deps, db, audit, log, notify, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap, botDeepLink, botDeepLinkCache };
+  const ctx: NotifyCtx = { deps, db, audit, log, notify, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap, botDeepLink, botDeepLinkCache, familyFeed: { lookup: null } };
 
   return {
     ...createBotLinksSection(ctx),
@@ -264,6 +277,70 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     ...createDigestSection(ctx),
     ...createNotificationSendersSection(ctx),
     ...createAlertSection(ctx),
+
+    /* فید خانواده (گام ۲) — ترکیب سرویس فید پس از ساخت (شکست چرخهٔ notify↔familyFeed) */
+    setFamilyFeedLookup(fn: (chatId: string) => Promise<{ text: string | null }>): void {
+      ctx.familyFeed.lookup = fn;
+    },
+
+    /* روز تعطیلی حضوری (طرح C) — یک پیام به‌ازای هر گفتگو با فهرست ادغامی «فرزند — ساعت»؛
+       dedup پایدار vd:conv|rev:<ymd>:<chat> یعنی اجرای دوبارهٔ همان روز پیام تکراری نمی‌سازد */
+    async notifyDayDelivery(notice: DayDeliveryNotice): Promise<number> {
+      const channel: 'bale' | 'internal' = notify.getChannel('bale') ? 'bale' : 'internal';
+      const clinicName = await deps.settings.getClinicName();
+      const studentIds = [...new Set(notice.appointments.flatMap((a) => a.studentIds))];
+      if (studentIds.length === 0) return 0;
+      const names = await studentNamesMap(studentIds);
+      const chatRows: { chat_id: string; student_id: string }[] = [];
+      for (const chunk of inParamChunks(studentIds)) {
+        const ph = inPlaceholders(chunk.length);
+        chatRows.push(...await db.query<{ chat_id: string; student_id: string }>(
+          `SELECT chat_id, student_id FROM bot_links WHERE status = 'linked' AND chat_id IS NOT NULL AND student_id IN (${ph})
+           UNION
+           SELECT chat_id, student_id FROM notification_prefs WHERE channel = 'bale' AND chat_id IS NOT NULL AND student_id IN (${ph})`,
+          [...chunk, ...chunk]
+        ));
+      }
+      const chatsByStudent = new Map<string, Set<string>>();
+      for (const r of chatRows) {
+        const set = chatsByStudent.get(r.student_id) ?? new Set<string>();
+        set.add(r.chat_id);
+        chatsByStudent.set(r.student_id, set);
+      }
+      const linesByChat = new Map<string, string[]>();
+      for (const appt of notice.appointments) {
+        const timeLabel = faDigits(tehranTimeLabel(appt.startAt));
+        for (const sid of appt.studentIds) {
+          for (const chat of chatsByStudent.get(sid) ?? []) {
+            const list = linesByChat.get(chat) ?? [];
+            list.push(`${names.get(sid) ?? 'دانش‌آموز'} — ساعت ${timeLabel}`);
+            linesByChat.set(chat, list);
+          }
+        }
+      }
+      if (linesByChat.size === 0) return 0;
+      const template: NotificationTemplateId = notice.kind === 'converted' ? 'day_virtual' : 'day_virtual_revert';
+      const kind: 'conv' | 'rev' = notice.kind === 'converted' ? 'conv' : 'rev';
+      const outcomes = await notify.enqueueMany(
+        [...linesByChat.entries()].map(([chat, lines]) => ({
+          channel,
+          template,
+          recipient: chat,
+          studentId: null,
+          staffId: null,
+          payload: {
+            studentNames: [...new Set(lines)].sort().join('\n'),
+            dateLabel: jalaliFullLabel(notice.dateYmd),
+            clinicName
+          },
+          dedupKey: dayDeliveryDedupKey(kind, notice.dateYmd, chat)
+        }))
+      );
+      const enqueued = outcomes.filter((o: { duplicate: boolean }) => !o.duplicate).length;
+      if (enqueued > 0) await notify.dispatchPending(50);
+      log.info('day_delivery.notified', { kind: notice.kind, dateYmd: notice.dateYmd, chats: enqueued });
+      return enqueued;
+    },
 
     async listNotifications(filters: NotifyListFilters): Promise<NotificationRecord[]> {
       return notify.list(filters);

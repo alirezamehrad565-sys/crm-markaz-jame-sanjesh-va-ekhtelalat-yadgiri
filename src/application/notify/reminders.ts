@@ -104,6 +104,8 @@ export function planReminders(input: PlanRemindersInput): ReminderPlanResult {
           staffName: input.staffNames.get(appointment.staffId) ?? '',
           dateYmd: tehranYmdOf(appointment.startAt),
           timeLabel: tehranTimeLabel(appointment.startAt),
+          /* طرح C — جلسهٔ مجازی یادآوری برخط می‌گیرد، نه «حضور در مرکز» */
+          deliveryMode: appointment.deliveryMode ?? 'in_person',
           clinicName: input.clinicName
         }
       });

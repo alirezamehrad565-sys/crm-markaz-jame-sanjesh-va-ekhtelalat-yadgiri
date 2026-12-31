@@ -28,7 +28,7 @@ export type MyDashboardStats = import('@core/shared').MyPerformanceStats & {
   pendingSurveys?: MyPendingSurveys;
 };
 
-export interface MyMissingNoteItem {
+export interface MyMissingReportItem {
   appointmentId: string;
   studentId: string;
   displayName: string;
@@ -38,7 +38,7 @@ export interface MyMissingNoteItem {
 }
 
 export interface MyAttention {
-  missingNotes: number;
-  missingNoteItems: MyMissingNoteItem[];
+  missingReports: number;
+  missingReportItems: MyMissingReportItem[];
   pendingSurveys: number;
 }

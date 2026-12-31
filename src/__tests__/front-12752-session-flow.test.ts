@@ -39,19 +39,23 @@ describe('موج ۲ — کلاینت', () => {
     expect(view).toContain("'ثبت نتیجه'");
   });
 
-  it('برگه جلسه: سه‌سؤالِ قبل از جلسه با صفر fetch تازه و بدون حالت ساختگی', () => {
-    expect(view).toContain('function buildSessionSheet()');
-    expect(view).toContain('if (!canCreateCaseEvents()) return null;');
-    expect(view).toContain('if (!upcoming && missingReports.length === 0 && !openFollowup) return null;');
-    expect(view).toContain("'معلقی نیست — گزارش جلسات و پیگیری‌های این پرونده به‌روز است.'");
-    expect(view).toContain('ادامه از جلسه قبل — ');
-    expect(view).toContain('...(sheet ? [sheet] : []),');
+  it('برگه جلسه: «ادامه از جلسه قبل» با صفر fetch تازه و بدون حالت ساختگی — بالای تب جلسات (۱.۳۰.۱۹)', () => {
+    expect([
+      "const lastAppt = appointments\n      .filter((a) => Date.parse(a.startAt) <= Date.now() && a.myAttendance !== 'cancelled' && a.myAttendance !== 'absent')",
+      'ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}',
+      "'بدون گزارش ثبت‌شده'",
+      "'ثبت گزارش جلسه قبل'",
+      "class: 'sess-continue'"
+    ].every((t) => view.includes(t))).toBe(true);
+    /* تعریف‌نشدهٔ openRecords (کلیک ریل مراحل = ReferenceError) با حذف تب مسیر بالینی رفع شد */
+    expect(['function buildSessionSheet()', 'openRecords()'].some((t) => view.includes(t))).toBe(false);
   });
 
-  it('لندینگ نقش‌محور کلاسیک — دیپ‌لینک ?tab=/?filter= محترم؛ followups به فیلتر تاریخچه می‌رود (۱.۲۷.۷۱ — بازگشت به قرارداد ۱.۲۷.۵۷)', () => {
-    expect(view).toContain('const isProfileOwner = () =>');
+  it('لندینگ نقش‌محور کلاسیک — دیپ‌لینک ?tab=/?filter= محترم؛ followups به فیلتر تاریخچه می‌رود (۱.۲۷.۷۱ — بازگشت به قرارداد ۱.۲۷.۵۷؛ ۱.۳۰.۱۹ بدون پرش خودکار به جلسات)', () => {
+    expect(view).not.toContain('const isProfileOwner = () =>');
+    expect(view).not.toContain("selectTab('sessions');\n      return;");
     expect(view).toContain("const requestedTab = ctx.query?.tab;");
-    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
+    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'info');");
     expect(view).not.toContain('computeDeskState');
     expect(view).not.toContain('STATION_ORDER');
     expect(view).not.toContain('landing.drawer');

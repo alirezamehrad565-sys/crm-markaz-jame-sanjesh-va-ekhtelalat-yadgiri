@@ -1,6 +1,6 @@
-import { api, session } from '../api.js';
-import { el, icon, emptyState, errorState, progressRing, skeletonState, card, sparkChart } from '../ui.js';
-import { fa, formatJalaliNumeric, tehranTimeOfIso, tehranYmdOfIso } from '../format.js';
+import { api, qs, session } from '../api.js';
+import { el, icon, emptyState, errorState, progressRing, skeletonState, card, dataTable, sparkChart } from '../ui.js';
+import { fa, addDaysYmd, formatJalaliNumeric, tehranTimeOfIso, tehranYmdOfIso, tehranTodayYmd } from '../format.js';
 import { mySurveyFeedbackSection } from '../profile/my-survey-feedback.js';
 
 
@@ -23,10 +23,107 @@ export async function renderMyStats(container) {
     missingNotesCard(stats, retry),
     nextAppointmentCard(stats),
     scoreTilesRow(stats),
-    historyCard(stats, retry)
+    historyCard(stats, retry),
+    virtualEdCard()
   ];
   if (session.user?.role === 'therapist') nodes.push(mySurveyFeedbackSection());
   container.replaceChildren(...nodes);
+}
+
+/* کارت «آموزش مجازی شما» (۱.۳۰.۲۱ — خواست کارفرما: تعداد جلسات آموزش مجازی خودش در پایان دوره؛
+   درسنامه/تکلیف با ربات بله از شیت نوبت مجازی ارسال می‌شود و به همان جلسه چسبانده می‌شود) */
+function virtualEdCard() {
+  let from = addDaysYmd(tehranTodayYmd(), -29);
+  let to = tehranTodayYmd();
+  const wrap = el('div', { style: { marginBottom: 'var(--sp-4)' } });
+  wrap.replaceChildren(skeletonState('cards', 1));
+
+  const preset = (days, label) => el('button', {
+    class: 'btn btn--ghost btn--sm', type: 'button',
+    onclick: () => {
+      from = addDaysYmd(tehranTodayYmd(), -(days - 1));
+      to = tehranTodayYmd();
+      load();
+    }
+  }, label);
+
+  const bar = el('div', { class: 'toolbar', style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap', marginBottom: 'var(--sp-3)' } },
+    preset(7, '۷ روز'),
+    preset(30, '۳۰ روز'),
+    preset(90, '۹۰ روز'),
+    el('span', { class: 'cell-sub', dataset: { vedRange: '1' }, style: { marginInlineStart: 'auto' } }),
+    el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 16), 'دریافت گزارش')
+  );
+  const rangeBadge = bar.querySelector('[data-ved-range="1"]');
+
+  async function load() {
+    wrap.replaceChildren(skeletonState('cards', 1));
+    let r;
+    try {
+      r = (await api.get(`/api/my/virtual-stats${qs({ from, to })}`))?.data;
+    } catch {
+      wrap.replaceChildren(errorState(new Error('بارگذاری آمار آموزش مجازی ناموفق بود'), () => load()));
+      return;
+    }
+    if (!r) {
+      wrap.replaceChildren(errorState(new Error('بارگذاری آمار آموزش مجازی ناموفق بود'), () => load()));
+      return;
+    }
+    rangeBadge.textContent = `${formatJalaliNumeric(from)} تا ${formatJalaliNumeric(to)}`;
+    wrap.replaceChildren(virtualEdShell(r, bar));
+  }
+
+  load();
+  return wrap;
+}
+
+/* بدنهٔ کارت — رندر از دادهٔ آمار (تابع جدا تا تابع مادر زیر آستانهٔ کمپلکسیتی بماند) */
+function virtualEdShell(r, bar) {
+  const t = r.totals ?? {};
+  const kpis = el('div', { class: 'score-tiles', style: { marginBottom: 'var(--sp-3)' } },
+    vedTile('جلسات آموزش مجازی', t.virtualSessions),
+    vedTile('ارسال تکلیف/درسنامه', t.virtualSends),
+    vedTile('دانش‌آموزان مجازی', t.virtualStudents),
+    vedTile('جلسات حضوری همان بازه', t.inPersonSessions)
+  );
+  const rows = (r.sessions ?? []).slice(0, 20).map((s) => ({
+    date: `${formatJalaliNumeric(tehranYmdOfIso(s.startAt))} — ${fa(tehranTimeOfIso(s.startAt))} تا ${fa(tehranTimeOfIso(s.endAt))}`,
+    students: (s.students ?? []).join('، ') || 'بدون دانش‌آموز',
+    sends: fa(s.sends),
+    id: s.id
+  }));
+  const list = rows.length === 0
+    ? emptyState({
+        iconName: 'bot',
+        title: 'در این بازه جلسهٔ آموزش مجازی نداشته‌اید',
+        hint: 'روزهایی که آموزش حضوری تعطیل است (مثل کرونا)، از «نوبت جدید» با حالت برگزاری «مجازی» جلسه ثبت کنید.'
+      })
+    : dataTable({
+        columns: [
+          { key: 'date', label: 'زمان جلسه' },
+          { key: 'students', label: 'دانش‌آموزان' },
+          { key: 'sends', label: 'ارسال‌ها', align: 'end' }
+        ],
+        rows
+      });
+  return el('div', { class: 'card' },
+    el('div', { class: 'card__head' },
+      el('div', { class: 'card__title' }, icon('bot', 16), 'آموزش مجازی شما'),
+      el('span', { class: 'badge badge--neutral' }, 'پایان دوره')),
+    el('div', { class: 'card__body' },
+      el('div', { class: 'cell-sub', style: { marginBottom: 'var(--sp-3)' } }, 'جلسات حالت «مجازی» شما و تکلیف/درسنامه‌هایی که با ربات بله به همان جلسه چسبیده است.'),
+      kpis,
+      bar,
+      list
+    )
+  );
+}
+
+function vedTile(label, v) {
+  return el('div', { class: 'score-tile' },
+    el('div', { class: 'score-tile__label' }, label),
+    el('div', { class: 'score-tile__value' }, fa(Number(v ?? 0)))
+  );
 }
 
 function pageHead(onRefresh) {

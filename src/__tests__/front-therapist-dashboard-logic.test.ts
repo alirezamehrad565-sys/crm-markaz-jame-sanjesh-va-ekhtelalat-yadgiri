@@ -32,14 +32,27 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
     }
   });
 
-  it('کاشی «گزارش جلسه مانده» دیگر به بن‌بست روز کاری نمی‌رود: صف گزارش درجا روی اندپوینت سبک', () => {
+  it('کاشی «گزارش جلسه مانده» دیگر به بن‌بست روز کاری نمی‌رود: صف گزارش درجا روی اندپوینت سبک (۱.۳۰.۱۹: در «کارهای امروز»)', () => {
     const dash = read('views/dashboard.js');
-    const therapist = dash.slice(dash.indexOf('function therapistDashboard('), dash.indexOf('const CASE_KIND_CHIPS'));
+    const therapist = dash.slice(dash.indexOf('function therapistDashboard('), dash.indexOf('async function officeDashboard('));
     expect(therapist.length).toBeGreaterThan(1000);
     expect(therapist).not.toContain('#/working-day');
     expect(therapist).toContain("'/api/dashboard/attention'");
-    expect(therapist).toContain('students/${target.studentId}/note`');
-    expect(therapist).toContain('location.hash = `#/appointments?date=${ymd}`');
+    expect(therapist).toContain('openCaseEventForm');
+    expect(therapist).not.toContain('/note`');
+    /* «مشاهده در تقویم» به همین نوبت می‌رود (date+focus) — نه به صفحهٔ کلی تقویم */
+    expect(therapist).toContain('location.hash = `#/appointments?date=${tehranYmdOfIso(focus.a.startAt)}&focus=${focus.a.id}`');
+    expect(therapist).not.toContain("title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; }");
+  });
+
+  it('بازطراحی «امروز» ۱.۳۰.۱۹ — سه لایهٔ اکنون/کارهای امروز/پرونده‌های من؛ کارت‌های بی‌کاربرد حذف شدند (سیم‌کشی منبع)', () => {
+    const dash = read('views/dashboard.js');
+    const therapist = dash.slice(dash.indexOf('function therapistDashboard('), dash.indexOf('async function officeDashboard('));
+    expect(["push(todayQueueCard(container, myStats, onReportSaved), 'w6')", "push(myCasesCard(myStats, weekP), 'w6')", "el('div', { class: 'page-head__title' }, 'امروز')"].every((t) => therapist.includes(t))).toBe(true);
+    expect(['studentQuickSearch', "'هفته من'", "'شروع سریع طرح SLD'", 'tdash-quick', 'weekStripCard'].some((t) => dash.includes(t))).toBe(false);
+    expect(["title: 'کارهای امروز'", "dataset: { missingReportsTile: '1' }", 'node.repaintQueue = (data) =>'].every((t) => dash.includes(t))).toBe(true);
+    expect(["title: 'پرونده‌های من'", 'myCaseLines(rows, weekRows)'].every((t) => dash.includes(t))).toBe(true);
+    expect(dash.includes("title: 'پرونده‌های اخیر'")).toBe(false);
   });
 
   it('رفع باگ نوسازی: کاشی «همین حالا» بعد از ثبت حضور دوباره داده می‌گیرد و به حالت خطا نمی‌رود', () => {
@@ -90,15 +103,18 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
 describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گزارش و a11y چیپ‌ها و کاشی امتیاز', () => {
   it('ذخیره گزارش جلسه داشبورد را کامل دوباره نمی‌سازد — بج کاشی با اندپوینت سبک هدفمند نوسازی می‌شود', () => {
     const dash = read('views/dashboard.js');
-    expect(dash).toContain('function refreshMissingNotesBadge(container)');
-    expect(dash).toContain("dataset: { missingNotesTile: '1' }");
-    expect(dash).toMatch(/refreshMissingNotesBadge[\s\S]*?\/api\/dashboard\/attention/);
-    const onNoteSaved = dash.slice(dash.indexOf('const onNoteSaved'), dash.indexOf('const heroZone'));
-    expect(onNoteSaved).toContain('refreshMissingNotesBadge');
-    expect(onNoteSaved).not.toContain('renderDashboard');
-    const queue = dash.slice(dash.indexOf('function openMissingNotes(container)'), dash.indexOf('function noteEditor(host, target, onSaved)'));
+    expect(dash).toContain('function refreshMissingReportsBadge(container)');
+    expect(dash).toContain("dataset: { missingReportsTile: '1' }");
+    expect(dash).toMatch(/refreshMissingReportsBadge[\s\S]*?\/api\/dashboard\/attention/);
+    const onReportSaved = dash.slice(dash.indexOf('const onReportSaved'), dash.indexOf('const heroZone'));
+    expect(onReportSaved).toContain('refreshMissingReportsBadge');
+    expect(onReportSaved).not.toContain('renderDashboard');
+    const queue = dash.slice(dash.indexOf('function todayQueueCard('), dash.indexOf('function myCasesCard('));
     expect(queue).not.toContain('renderDashboard');
-    expect(queue).toContain('refreshMissingNotesBadge');
+    expect(queue).toContain('onReportSaved');
+    expect(queue).toContain('openCaseEventForm');
+    /* نوسازی صف با همان اندپوینت سبک — نه بازسازی داشبورد */
+    expect(dash).toMatch(/refreshMissingReportsBadge[\s\S]*?tile\.repaintQueue\?\.\(/);
   });
 
   it('چیپ‌های دو مودال نوبت وضعیت aria-pressed صادقانه دارند — هم‌گام با کلاس is-active', () => {
@@ -130,24 +146,15 @@ describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیره گز�
     expect(audit).not.toContain('openModal({');
   });
 
-  it('جست‌وجوی سریع دانش‌آموز روی داشبورد درمانگر — اندپوینت scope خودم، فیلتر نام/کد ملی و پرش به پرونده @۱.۳۰.۷', () => {
+  it('جست‌وجوی دانش‌آموز ۱.۳۰.۱۹ — کارت «جست‌وجوی سریع» داشبورد حذف شد؛ جست‌وجوی تاپ‌بار/Ctrl+K (پالت سراسری) همان کار را می‌کند', () => {
     const dash = read('views/dashboard.js');
-    expect(dash).toContain("push(studentQuickSearch(), 'w6')");
-    const fn = dash.slice(dash.indexOf('function studentQuickSearch('), dash.indexOf('const DAY_STATE_LABELS'));
-    expect(fn.length).toBeGreaterThan(600);
-    expect(fn).toContain("type: 'search'");
-    expect(fn).toContain("'aria-label': 'جست‌وجوی دانش‌آموزان من'");
-    expect(fn).toContain(".get('/api/appointments/my-students')");
-    // فیلتر با نام و کد ملی — همان قرارداد الگوی pick-list
-    expect(fn).toContain('`${s.firstName} ${s.lastName}`.includes(q)');
-    expect(fn).toContain('s.nationalId && String(s.nationalId).includes(q)');
-    // پرش به پرونده + سقف نتیجه + راهنمای حالت خالی
-    expect(fn).toContain('location.hash = `#/students/${s.id}`');
-    expect(fn).toContain('filtered.slice(0, 8)');
-    expect(fn).toContain('عبارت کوتاه‌تری امتحان کن');
-    // کیبورد: Enter = اولین نتیجه، Escape = پاک‌کردن
-    expect(fn).toContain("e.key === 'Enter'");
-    expect(fn).toContain("e.key === 'Escape'");
+    expect(dash).not.toContain('studentQuickSearch');
+    expect(dash).not.toContain("'جست‌وجوی دانش‌آموزان من'");
+    const app = read('app.js');
+    expect(app).toContain("document.getElementById('topbar-search-btn')?.addEventListener('click', lazySearch)");
+    const gs = read('global-search.js');
+    expect(gs).toContain("api.get(`/api/search?q=${encodeURIComponent(q)}`)");
+    expect(gs).toContain("String(e.key).toLowerCase() === 'k'");
   });
 });
 
@@ -185,5 +192,69 @@ describe('موج ۱.۳۰.۱۶ — دک درمانگر به سبک تلگرام: 
     expect(app).toContain('const wasHidden = badge.hidden');
     expect(app).toContain('if (wasHidden && motionOK(badge))');
     expect(app).toContain('badge.animate(');
+  });
+});
+
+describe('«امروز» ۱.۳۰.۱۹ — منطق خالص صف کارها و پرونده‌های من (behavioral)', () => {
+  // @ts-ignore
+  let D: typeof import('../../public/assets/js/views/dashboard.js');
+  beforeAll(async () => {
+    (globalThis as Record<string, unknown>).sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    // @ts-ignore
+    D = await import('../../public/assets/js/views/dashboard.js');
+  });
+  afterAll(() => { delete (globalThis as Record<string, unknown>).sessionStorage; });
+
+  const NOW = Date.parse('2026-12-31T08:00:00.000Z');
+
+  it('todayQueueRows — گزارش‌های مانده، سپس پرسشنامه‌های در انتظار، سپس حداکثر ۳ پاسخ‌رسیده؛ total فقط شمار منتظر کنش', () => {
+    const out: any = D.todayQueueRows({
+      missingItems: [
+        { studentId: 's1', appointmentId: 'a1', displayName: 'علی', startAt: '2026-12-29T08:00:00.000Z' },
+        { studentId: 's2', appointmentId: 'a2', displayName: 'سارا', startAt: '2026-12-28T08:00:00.000Z' }
+      ],
+      surveyItems: [
+        { studentId: 's1', displayName: 'علی', formKey: 'f1', formName: 'فرم خانواده', status: 'pending', sentAt: '2026-12-20T08:00:00.000Z', completedAt: null },
+        { studentId: 's3', displayName: 'رضا', formKey: 'f2', formName: 'فرم معلم', status: 'completed', sentAt: null, completedAt: '2026-12-30T08:00:00.000Z' },
+        { studentId: 's4', displayName: 'مریم', formKey: 'f3', formName: 'فرم A', status: 'completed', sentAt: null, completedAt: null },
+        { studentId: 's5', displayName: 'حسین', formKey: 'f4', formName: 'فرم B', status: 'completed', sentAt: null, completedAt: null },
+        { studentId: 's6', displayName: 'نازنین', formKey: 'f5', formName: 'فرم C', status: 'completed', sentAt: null, completedAt: null }
+      ]
+    });
+    expect(out.rows.map((r: any) => r.kind)).toEqual(['report', 'report', 'survey-pending', 'survey-done', 'survey-done', 'survey-done']);
+    expect(out.rows.map((r: any) => r.action)).toEqual(['report', 'report', 'follow', 'read', 'read', 'read']);
+    expect(out.total).toBe(3);
+    expect(out.doneShown).toBe(3);
+    expect(out.rows[0].name).toBe('علی');
+    expect(out.rows[2].sub).toContain('فرم خانواده');
+    expect(out.rows[2].sub).toContain('ارسال:');
+    expect(D.todayQueueRows({}).rows).toEqual([]);
+    expect(D.todayQueueRows({}).total).toBe(0);
+  });
+
+  it('nextSessionOf/myCaseLines — جلسهٔ بعدی همین هفته فقط برای همان دانش‌آموز، نوبت لغوشده/گذشته نمی‌آید؛ بدون جلسه، آخرین فعالیت', () => {
+    const week = [
+      { id: 'w1', startAt: '2026-12-30T08:00:00.000Z', status: 'scheduled', students: [{ studentId: 's1', attendance: 'pending' }] },
+      { id: 'w2', startAt: '2027-01-02T08:00:00.000Z', status: 'scheduled', students: [{ studentId: 's1', attendance: 'pending' }] },
+      { id: 'w3', startAt: '2027-01-01T08:00:00.000Z', status: 'cancelled', students: [{ studentId: 's1', attendance: 'pending' }] },
+      { id: 'w4', startAt: '2027-01-01T09:00:00.000Z', status: 'scheduled', students: [{ studentId: 's9', attendance: 'pending' }] }
+    ];
+    expect(D.nextSessionOf(week, 's1', NOW)?.id).toBe('w2');
+    expect(D.nextSessionOf(week, 's9', NOW)?.id).toBe('w4');
+    expect(D.nextSessionOf(week, 's7', NOW)).toBeNull();
+    expect(D.nextSessionOf(null, 's1', NOW)).toBeNull();
+    const lines: any = D.myCaseLines(
+      [
+        { studentId: 's1', displayName: 'علی', lastAt: '2026-12-20T08:00:00.000Z', kind: 'session', brief: 'گزارش جلسه' },
+        { studentId: 's7', displayName: 'بی‌جلسه', lastAt: '2026-12-25T08:00:00.000Z', kind: 'event', brief: 'رویداد' }
+      ],
+      week,
+      NOW
+    );
+    expect(lines.map((l: any) => l.nextAt === null)).toEqual([false, true]);
+    expect(lines[0].line.startsWith('جلسهٔ بعدی: ')).toBe(true);
+    expect(lines[1].line).toContain('آخرین فعالیت:');
+    expect(lines[1].line).toContain('رویداد');
+    expect(D.myCaseLines([], week, NOW)).toEqual([]);
   });
 });

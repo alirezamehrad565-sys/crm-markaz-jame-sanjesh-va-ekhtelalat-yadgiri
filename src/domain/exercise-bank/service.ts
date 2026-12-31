@@ -168,6 +168,7 @@ interface BatchDbRow {
   id: string;
   student_id: string;
   package_id: string | null;
+  appointment_id: string | null;
   title: string;
   note: string | null;
   assigned_by: string;
@@ -1481,6 +1482,22 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       );
       if (!student) throw new NotFoundError('دانش‌آموز');
 
+      /* پیوند نرم بسته به نوبت (۱.۳۰.۲۱ — آموزش مجازی): اعتبار + مالکیت برای درمانگر + تعلق دانش‌آموز به همان نوبت */
+      let appointmentId: string | null = null;
+      if (input.appointmentId) {
+        const appt = await db.queryOne<{ id: string; staff_id: string }>(
+          `SELECT id, staff_id FROM appointments a
+            WHERE a.id = ?
+              AND EXISTS (SELECT 1 FROM appointment_students s WHERE s.appointment_id = a.id AND s.student_id = ?)`,
+          [input.appointmentId, input.studentId]
+        );
+        if (!appt) throw new ValidationError('دانش‌آموز در نوبت انتخاب‌شده نیست — پیوند بسته به نوبت ممکن نشد');
+        if (actor.role === 'therapist' && appt.staff_id !== actor.staffId) {
+          throw new ForbiddenError('شما فقط می‌توانید تکلیف نوبت‌های خودتان را ثبت کنید');
+        }
+        appointmentId = appt.id;
+      }
+
       let exercises: { id: string; title: string }[] = [];
       let packageTitle: string | null = null;
       if (input.packageId) {
@@ -1523,9 +1540,9 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       await db.transaction(async (tx) => {
         await tx.execute(
-          `INSERT INTO exercise_batches (id, student_id, package_id, title, note, assigned_by, assigned_via)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [batchId, input.studentId, input.packageId ?? null, title, note, input.assignedBy, input.via === 'bot' ? 'bot' : 'panel']
+          `INSERT INTO exercise_batches (id, student_id, package_id, appointment_id, title, note, assigned_by, assigned_via)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [batchId, input.studentId, input.packageId ?? null, appointmentId, title, note, input.assignedBy, input.via === 'bot' ? 'bot' : 'panel']
         );
         for (const ex of exercises) {
           const assignmentId = crypto.randomUUID();
@@ -1573,7 +1590,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     async listBatches(filters: { studentId: string; limit?: number }): Promise<BatchRecord[]> {
       const limit = Math.min(Math.max(typeof filters.limit === 'number' && Number.isFinite(filters.limit) ? filters.limit : 30, 1), 100);
       const batchRows = await db.query<BatchDbRow>(
-        `SELECT b.id, b.student_id, b.package_id, b.title, b.note, b.assigned_by, b.assigned_via,
+        `SELECT b.id, b.student_id, b.package_id, b.appointment_id, b.title, b.note, b.assigned_by, b.assigned_via,
                 b.sent_at, b.sent_count, b.created_at,
                 s.first_name, s.last_name, st.full_name AS assigned_by_name
            FROM exercise_batches b
@@ -1625,6 +1642,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         studentId: r.student_id,
         studentName: `${r.first_name} ${r.last_name}`,
         packageId: r.package_id,
+        appointmentId: r.appointment_id ?? null,
         title: r.title,
         note: r.note,
         assignedBy: r.assigned_by,

@@ -21,7 +21,6 @@ export const USAGE_FORMULA = [
   ['student.create', 1, 'تشکیل پرونده دانش‌آموز', 'پرونده'],
   ['appointment.create', 1, 'ثبت نوبت', 'نوبت‌دهی'],
   ['appointment.copy_week', 1, 'کپی هفته کاری', 'نوبت‌دهی'],
-  ['session_note.created', 1, 'ثبت گزارش جلسه', 'گزارش'],
   ['case_event.created', 1, 'ثبت رویداد پرونده', 'گزارش'],
   ['case_event.finalized', 1, 'جمع‌بندی رویداد پرونده', 'گزارش'],
   ['waitlist.create', 1, 'ثبت متقاضی جدید', 'لیست انتظار'],

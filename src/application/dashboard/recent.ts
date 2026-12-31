@@ -1,6 +1,6 @@
 import type { DbClient } from '@core/db';
 import { tehranDayRange, tehranTodayYmd } from '@core/shared';
-import type { MyAttention, MyMissingNoteItem, MyPendingSurveyItem, MyPendingSurveys, MyRecentCase, MyRecentCaseKind } from './types';
+import type { MyAttention, MyMissingReportItem, MyPendingSurveyItem, MyPendingSurveys, MyRecentCase, MyRecentCaseKind } from './types';
 
 const PER_ARM_LIMIT = 50;
 const RECENT_CASES_MAX = 6;
@@ -103,15 +103,22 @@ const PENDING_SURVEYS_COUNT_SQL = `
      AND e.status = 'pending_family'
      AND ${SURVEY_SCOPE_SQL}`;
 
-const MISSING_NOTE_ITEMS_MAX = 60;
-const MISSING_NOTE_WHERE_SQL = `a.staff_id = ?
+const MISSING_REPORT_ITEMS_MAX = 60;
+/* «گزارش جلسه» = فرم رسمی روی خط زمانی (case_event با category='session')؛
+   یادداشت آزاد جلسه دیگر معیار نیست — تک‌منبع حقیقت فرم گزارش جلسه است. */
+const MISSING_REPORT_WHERE_SQL = `a.staff_id = ?
      AND a.status != 'cancelled'
      AND s.attendance IN ('present', 'late')
-     AND (s.session_note IS NULL OR s.session_note = '')
+     AND NOT EXISTS (
+       SELECT 1 FROM case_events ce
+        JOIN case_event_types cet ON cet.id = ce.event_type_id
+        WHERE ce.appointment_id = a.id AND ce.student_id = s.student_id
+          AND ce.deleted_at IS NULL AND ce.status != 'cancelled' AND cet.category = 'session'
+     )
      AND datetime(a.end_at) <= datetime(?)
      AND substr(a.start_at, 1, 10) BETWEEN ? AND ?`;
 
-interface MissingNoteRow {
+interface MissingReportRow {
   appointment_id: string;
   student_id: string;
   display_name: string;
@@ -120,20 +127,20 @@ interface MissingNoteRow {
   session_type: string | null;
 }
 
-const missingNoteParams = (actorStaffId: string, fromYmd: string, toYmd: string): string[] => [
+const missingReportParams = (actorStaffId: string, fromYmd: string, toYmd: string): string[] => [
   actorStaffId,
   new Date().toISOString(),
   fromYmd,
   toYmd
 ];
 
-export async function countMissingNotes(db: DbClient, actorStaffId: string, fromYmd: string, toYmd: string): Promise<number> {
+export async function countMissingReports(db: DbClient, actorStaffId: string, fromYmd: string, toYmd: string): Promise<number> {
   const row = await db.queryOne<{ cnt: number }>(
     `SELECT COUNT(*) AS cnt
        FROM appointment_students s
        JOIN appointments a ON a.id = s.appointment_id
-      WHERE ${MISSING_NOTE_WHERE_SQL}`,
-    missingNoteParams(actorStaffId, fromYmd, toYmd)
+      WHERE ${MISSING_REPORT_WHERE_SQL}`,
+    missingReportParams(actorStaffId, fromYmd, toYmd)
   );
   return row?.cnt ?? 0;
 }
@@ -144,31 +151,31 @@ export async function loadMyAttention(
   fromYmd: string,
   toYmd: string
 ): Promise<MyAttention> {
-  const [missingNotes, itemRows, surveyCount] = await Promise.all([
-    countMissingNotes(db, actorStaffId, fromYmd, toYmd),
-    db.query<MissingNoteRow>(
+  const [missingReports, itemRows, surveyCount] = await Promise.all([
+    countMissingReports(db, actorStaffId, fromYmd, toYmd),
+    db.query<MissingReportRow>(
       `SELECT a.id AS appointment_id, s.student_id,
               trim(st.first_name || ' ' || st.last_name) AS display_name,
               a.start_at, a.end_at, a.session_type
          FROM appointment_students s
          JOIN appointments a ON a.id = s.appointment_id
          JOIN students st ON st.id = s.student_id
-        WHERE ${MISSING_NOTE_WHERE_SQL}
+        WHERE ${MISSING_REPORT_WHERE_SQL}
         ORDER BY a.start_at
-        LIMIT ${MISSING_NOTE_ITEMS_MAX}`,
-      missingNoteParams(actorStaffId, fromYmd, toYmd)
+        LIMIT ${MISSING_REPORT_ITEMS_MAX}`,
+      missingReportParams(actorStaffId, fromYmd, toYmd)
     ),
     db.query<{ cnt: number }>(PENDING_SURVEYS_COUNT_SQL, [actorStaffId, actorStaffId, actorStaffId])
   ]);
   return {
-    missingNotes,
-    missingNoteItems: itemRows.map((r) => ({
+    missingReports,
+    missingReportItems: itemRows.map((r) => ({
       appointmentId: r.appointment_id,
       studentId: r.student_id,
       displayName: r.display_name,
       startAt: isoOf(r.start_at),
       endAt: isoOf(r.end_at),
-      sessionType: r.session_type as MyMissingNoteItem['sessionType']
+      sessionType: r.session_type as MyMissingReportItem['sessionType']
     })),
     pendingSurveys: surveyCount[0]?.cnt ?? 0
   };

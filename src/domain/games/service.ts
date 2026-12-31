@@ -25,6 +25,7 @@ import {
   toItemView
 } from './pure';
 import { protocolForAge, protocolSnapshotOf, bandForAge, applyNbackProtocol } from './protocol';
+import { createSessionSend } from './session-send';
 import type { ProtocolMode } from './protocol';
 import { WINDOW_MAX_MS, WINDOW_MIN_MS } from './adaptive';
 import {
@@ -77,7 +78,7 @@ import {
   type AgeScoredActivity,
   type SessionResult
 } from './results';
-import { jalaliLabel, tehranYmdOf } from '@core/shared';
+import { faDigits, jalaliLabel, tehranYmdOf } from '@core/shared';
 import type {
   ArcadeResultReportPayload,
   ArcadeResultRow,
@@ -102,6 +103,8 @@ import type {
   PrescriptionRecord,
   FollowupRow,
   FollowupReason,
+  GameNotifyInput,
+  GameNotifyObserver,
   PublicStateView,
   PreviewIssueOutcome,
   PreviewStateView,
@@ -117,6 +120,7 @@ import type {
   SessionMetricOutcome,
   SessionQueueItem,
   SessionSummaryOutcome,
+  SessionLinkSendOutcome,
   SessionValidity
 } from './types';
 
@@ -279,6 +283,19 @@ export function createGamesService(deps: GamesDeps): GamesService {
   const { db, audit, logger } = deps;
   const now = deps.now ?? (() => new Date());
   const linkTtlHours = deps.linkTtlHours ?? 12;
+
+  /* موج D-4 — ارسال بازی و خبر نتیجه به ماژول session-send.ts منتقل شد (گیت کمپلکسیتی: بزرگ‌ترین
+     فایل مخزن نباید بزرگ‌تر شود). مالکیت مشاهده‌گر اعلان هم همان‌جاست؛ سیم‌کشی در لایه application. */
+  const sessionSend = createSessionSend({
+    db, audit, logger,
+    publicBaseUrl: deps.publicBaseUrl ?? null,
+    linkTtlMinutes: SESSION_LINK_TTL_MINUTES,
+    now,
+    sessionArcadeOf,
+    loadPackage,
+    issueLinkForMission,
+    assertChildScope
+  });
 
 
   async function upsertMetric(input: { id: string; titleFa: string; unit: RegistryMetric['unit']; higherIsBetter: boolean; source: RegistryMetric['source']; formula: RegistryMetric['formula'] }, actor: AuthContext): Promise<RegistryMetric> {
@@ -488,6 +505,27 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return prescriptionRowToRecord(row);
   }
 
+  /* گام ۱.۳۰.۱۷ — محدودسازی درمانگر به دانش‌آموزان خودش (owner_staff_id) در مسیر بازی‌های تعاملی */
+  async function assertChildScope(actor: AuthContext, childId: string): Promise<void> {
+    if (actor.role !== 'therapist') return;
+    const child = await db.queryOne<{ owner_staff_id: string | null }>(
+      `SELECT owner_staff_id FROM students WHERE id = ?`, [childId]
+    );
+    if (!child) throw new NotFoundError('کودک');
+    if (child.owner_staff_id !== actor.staffId) {
+      throw new ForbiddenError('این کودک در پروندهٔ شما نیست — ارسال بازی و مشاهدهٔ نتایج فقط برای دانش‌آموزان خودتان مجاز است');
+    }
+  }
+
+  async function assertPrescriptionScope(actor: AuthContext, prescriptionId: string): Promise<void> {
+    if (actor.role !== 'therapist') return;
+    const row = await db.queryOne<{ child_id: string }>(
+      `SELECT child_id FROM game_prescriptions WHERE id = ?`, [prescriptionId]
+    );
+    if (!row) throw new NotFoundError('ارسال');
+    await assertChildScope(actor, row.child_id);
+  }
+
   function prescriptionRowToRecord(row: PrescriptionRow): PrescriptionRecord {
     return {
       id: row.id,
@@ -655,6 +693,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function setPrescriptionStatus(id: string, action: 'pause' | 'resume' | 'stop' | 'complete', actor: AuthContext): Promise<PrescriptionRecord> {
     const row = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [id]);
     if (!row) throw new NotFoundError('ارسال');
+    await assertPrescriptionScope(actor, id);
     const to = { pause: 'paused', resume: 'active', stop: 'stopped', complete: 'completed' }[action];
     await db.execute(`UPDATE game_prescriptions SET status = ?, updated_at = datetime('now') WHERE id = ?`, [to, id]);
     await audit.log({
@@ -681,6 +720,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function scheduleMission(input: { prescriptionId: string; missionRef: string; scheduledFor: string }, actor: AuthContext): Promise<MissionRecord> {
     const rx = await loadPrescription(input.prescriptionId);
     if (!rx) throw new NotFoundError('ارسال');
+    await assertPrescriptionScope(actor, input.prescriptionId);
     if (rx.status !== 'active') throw new ConflictError('ارسال فعال نیست');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.scheduledFor)) throw new ValidationError('تاریخ مأموریت باید YYYY-MM-DD باشد');
     const pkg = await loadPackage(rx.packageId, rx.packageVersion);
@@ -744,6 +784,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (!missionRow) throw new NotFoundError('مأموریت');
     const rxRow = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
     if (!rxRow) throw new NotFoundError('ارسال');
+    await assertChildScope(actor, rxRow.child_id);
     if (rxRow.status !== 'active') throw new ConflictError('ارسال فعال نیست');
     const today = tehranTodayYmd(now());
     if (missionRow.scheduled_for < today) {
@@ -2032,9 +2073,14 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return SESSION_ARCADE_GAMES.find((g) => g.slug === ref) ?? null;
   }
 
-  async function createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome> {
+  async function createSessionGroup(input: { childId: string; items: SessionLinkItemInput[]; goalId?: string | null; appointmentId?: string | null }, actor: AuthContext): Promise<SessionGroupIssueOutcome> {
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
     if (!child) throw new NotFoundError('کودک');
+    await assertChildScope(actor, input.childId);
+    /* موج D-4 — پیوند اختیاری هدف درمانی/نوبت؛ رشته خالی همان بدون‌پیوند است (بدون اعتبارسنجی وجود ردیف:
+       صدور لینک نباید به ترتیب‌های بیرونی گره بخورد — ستون‌های 0166 بدون REFERENCES هستند) */
+    const goalId = typeof input.goalId === 'string' && input.goalId.trim() !== '' ? input.goalId.trim() : null;
+    const appointmentId = typeof input.appointmentId === 'string' && input.appointmentId.trim() !== '' ? input.appointmentId.trim() : null;
     const items = Array.isArray(input.items) ? input.items : [];
     if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
       throw new ValidationError('نشست با ۱ تا ۶ فعالیت ساخته می‌شود');
@@ -2141,9 +2187,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
       if (!linkRow) throw new NotFoundError('لینک');
       const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId, item.stage_id ?? undefined);
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index, link_jti)
-         VALUES (?,?,'parent_pre','valid',?,?,?,?,?,?)`,
-        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i, outcome.jti]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index, link_jti, goal_id, appointment_id)
+         VALUES (?,?,'parent_pre','valid',?,?,?,?,?,?,?,?)`,
+        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i, outcome.jti, goalId, appointmentId]
       );
       addresses.push({
         index: i,
@@ -2171,7 +2217,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
       session_id: groupId,
       token: firstTokened?.token ?? '',
       seq: addresses,
-      expires_at: firstTokened?.expires_at ?? ''
+      expires_at: firstTokened?.expires_at ?? '',
+      goal_id: goalId,
+      appointment_id: appointmentId
     };
   }
 
@@ -2306,6 +2354,14 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const sessions = await db.query<{ mission_id: string }>(
       `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`, [sessionId]
     );
+    if (actor.role === 'therapist' && sessions.length > 0) {
+      const firstMission = sessions[0].mission_id;
+      const rx = await db.queryOne<{ child_id: string }>(
+        `SELECT p.child_id FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id WHERE m.id = ?`,
+        [firstMission]
+      );
+      if (rx) await assertChildScope(actor, rx.child_id);
+    }
     const bridgeTokens = await db.query<{ token_hash: string }>(
       `SELECT token_hash FROM arcade_bridge_tokens WHERE group_id = ? AND revoked_at IS NULL`, [sessionId]
     );
@@ -2395,6 +2451,16 @@ export function createGamesService(deps: GamesDeps): GamesService {
         duration_ms: { from: null, to: saved.duration_ms }
       }
     });
+    /* موج D-4 — خبر نتیجه برای خانواده (تلاش-خوب): شکست اعلان هرگز گزارش نتیجه را نمی‌شکند و فقط در
+       لاگ هشدار می‌نشیند. کلید dedup «ff:game:<id نتیجه>» پایدار است — id ردیف arcade_results در
+       upsert پخش‌دوباره تغییر نمی‌کند، پس بازگشت دوبارهٔ همان گزارش ردیف اعلان تکراری نمی‌سازد.
+       ردیف notifications با student_id می‌نشیند و در تایم‌لاین دانش‌آموز (kind notification) و تب ارتباطات دیده می‌شود. */
+    /* موج D-4 — خبر نتیجه برای خانواده: تلاش-خوب در session-send.ts؛ شکست اعلان هرگز گزارش نتیجه را نمی‌شکند */
+    try {
+      await sessionSend.notifyGameResultOf(saved);
+    } catch (err) {
+      logger.warn('games.result.notify_failed', { result_id: saved.id, error: err instanceof Error ? err.message : String(err) });
+    }
     return saved;
   }
 
@@ -2681,11 +2747,16 @@ export function createGamesService(deps: GamesDeps): GamesService {
     upsertMetric, listMetrics, upsertGoal, listGoals, upsertPackage, listPackages, publishPackage,
     createPrescription, listPrescriptions, listFollowups, setPrescriptionStatus, scheduleMission, listMissions,
     retirePackage, auditReportExport, maintenance,
+    assertChildAccess: assertChildScope, assertPrescriptionAccess: assertPrescriptionScope,
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
-    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
+    createSessionGroup, sendSessionLink: sessionSend.sendSessionLink, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
     arcadeResultsOfChild, arcadeResultsOfChildReport,
-    childProgressReport, childRecommendations, childSessionEngine, gameEvidenceOfChild
+    childProgressReport, childRecommendations, childSessionEngine, gameEvidenceOfChild,
+
+    setNotifyObserver(fn: GameNotifyObserver | null): void {
+      sessionSend.setNotifyObserver(fn);
+    }
   };
 }

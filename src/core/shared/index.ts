@@ -44,7 +44,6 @@ export {
   NewWorkingHourSchema,
   NotificationListQuerySchema,
   NewTagSchema,
-  SaveSessionNoteSchema,
   ReplaceCenterHoursSchema,
   ReplaceStudentTagsSchema,
   ReplaceStudentFocusSchema,
@@ -109,6 +108,7 @@ export {
   NewExercisePackageSchema,
   UpdateExercisePackageSchema,
   CreateExerciseBatchSchema,
+  DayDeliverySchema,
   ScoringWeightsSchema,
   ScoringConfigSchema,
   BotTokenUpdateSchema,
@@ -221,7 +221,6 @@ export type {
 export {
   APPOINTMENT_STATUS,
   NEXT_ACTION_VALUES,
-  SESSION_NOTE_MAX,
   DAY_NOTE_KINDS,
   FOLLOWUP_DEFAULT_DUE_DAYS,
   FOLLOWUP_ENTITY_TYPES,
@@ -255,6 +254,9 @@ export {
   NOTIFICATION_TEMPLATES,
   REMINDER_CRONS,
   REMINDER_HORIZON_HOURS,
+  FAMILY_FEED_AFTER_MINUTE,
+  FAMILY_FEED_SETTINGS_KEY,
+  FAMILY_FEED_WINDOW_DAYS,
   SCHOOL_KINDS,
   SCREENING_TARGETS_MAX,
   SEARCH_QUERY_MAX_LENGTH,
@@ -417,7 +419,7 @@ export {
   SESSION_TYPE_KEYS,
   STUDENT_PATHWAYS,
 } from './constants';
-export type { SessionTypeKey, StudentPathway } from './constants';
+export type { DeliveryModeKey, SessionTypeKey, StudentPathway } from './constants';
 
 export {
   STUDENT_PROTOCOLS,

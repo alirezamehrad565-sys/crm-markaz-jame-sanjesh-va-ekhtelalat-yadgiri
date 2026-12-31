@@ -33,18 +33,20 @@ describe('گیت parity نصب از صفر (data-001) — ۱.۲۷.۷۹', () => {
     for (const t of critical) expect(names.has(t), `جدول بحرانی غایب: ${t}`).toBe(true);
   });
 
-  it('③ تنها شماره‌های تکراری همان چهار مورد مستند MIGRATIONS.md است', () => {
+  it('③ تنها شماره‌های تکراری همان شش مورد مستند MIGRATIONS.md است (۰۱۶۶ و ۰۱۶۷ از مرج موج آموزش مجازی با موج موتور تشخیص)', () => {
     const counts = new Map<string, number>();
     for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql'))) {
       const num = f.slice(0, 4);
       counts.set(num, (counts.get(num) ?? 0) + 1);
     }
     const dups = new Map([...counts].filter(([, n]) => n > 1));
-    expect([...dups.keys()].sort()).toEqual(['0026', '0046', '0047', '0101']);
+    expect([...dups.keys()].sort()).toEqual(['0026', '0046', '0047', '0101', '0166', '0167']);
     expect(dups.get('0026')).toBe(2);
     expect(dups.get('0046')).toBe(2);
     expect(dups.get('0047')).toBe(3);
     expect(dups.get('0101')).toBe(2);
+    expect(dups.get('0166')).toBe(2);
+    expect(dups.get('0167')).toBe(2);
   });
 
   it('④ الگوی نام فایل NNNN_lowercase_snake_case.sql روی همه فایل‌ها رعایت است', () => {

@@ -44,12 +44,12 @@ describe('موج B — فلوی جلسه', () => {
   });
 });
 
-describe('موج C — گزارش قطعی', () => {
-  const view = read('public/assets/js/views/student-profile.js');
+describe('موج C — گزارش قطعی (۱.۳۰.۱۹: در ماژول مشترک report-snapshot.js)', () => {
+  const view = read('public/assets/js/report-snapshot.js');
   const css = read('public/assets/css/views.css');
 
   it('چاپ A4 از snapshot: snapshot-first، سربرگ سند، پاکسازی پس از چاپ', () => {
-    expect(view).toContain("function printSnapshot(rec, variant, contentNode)");
+    expect(view).toContain("export function printSnapshot(student, rec, variant, contentNode)");
     expect(view).toContain('contentNode.cloneNode(true)');
     expect(view).toContain("'چاپ A4'");
     expect(view).toContain("icon('printer', 14)");

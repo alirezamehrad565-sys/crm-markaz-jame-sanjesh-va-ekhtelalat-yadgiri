@@ -55,12 +55,19 @@ describe('موج ۳ — timeline و کلاینت', () => {
     expect(timelineSvc).toContain("type: 'report_snapshot', id: s.id");
   });
 
-  it('کلاینت: دکمه صدور در page-head + فلوی انتخاب→قطعی‌سازی→گزارش قطعی', () => {
-    expect(view).toContain("'صدور گزارش قطعی'");
-    expect(view).toContain('async function openSnapshotBuilder()');
-    expect(view).toContain("api.post(`/api/students/${id}/report-snapshots`, { path_id: p.id })");
-    expect(view).toContain('async function openSnapshotModal(sid)');
-    expect(view).toContain("'اصالت سند: تأیید'");
+  it('کلاینت ۱.۳۰.۱۹: صدور از کارت مسیر تب بالینی + فلوی انتخاب→قطعی‌سازی→گزارش دوره (ماژول مشترک report-snapshot.js؛ هدر بدون دکمه)', () => {
+    const snap = read('public/assets/js/report-snapshot.js');
+    const clinical = read('public/assets/js/clinical-insights.js');
+    expect(["icon('file', 14), 'صدور گزارش دوره'", 'openSnapshotBuilder(student, { path: p, onIssued: refresh })'].every((t) => clinical.includes(t))).toBe(true);
+    expect([
+      'export async function openSnapshotBuilder(student, { path = null, onIssued } = {})',
+      "api.post(`/api/students/${student.id}/report-snapshots`, { path_id: p.id })",
+      'export async function openSnapshotModal(student, sid, { onChanged } = {})',
+      "'اصالت سند: تأیید'"
+    ].every((t) => snap.includes(t))).toBe(true);
+    /* هدر بدون دکمهٔ صدور؛ تاریخچهٔ پرونده همان مودال مشترک را باز می‌کند — یک منبع */
+    expect(view.includes("icon('file', 15), 'گزارش قطعی'")).toBe(false);
+    expect(view).toContain('env.openSnapshotModal = (sid) => openSnapshotModal(student, sid, { onChanged: onSnapshotIssued });');
   });
 
   it('آرشیو: چیپ «گزارش‌های خروجی» و بازکردن سند از خط زمانی (سند نه پیام)', () => {
@@ -69,10 +76,11 @@ describe('موج ۳ — timeline و کلاینت', () => {
     expect(view).toContain('report_export: { icon: \'file\', tone: \'accent\' }');
   });
 
-  it('سه واریانت از یک سند قطعی — متخصص/خانواده/مدرسه', () => {
-    expect(view).toContain("variant === 'family'");
-    expect(view).toContain("variant === 'school'");
-    expect(view).toContain("kv('تصمیم پایش', m.decisionLabel ?? null)");
+  it('سه واریانت از یک سند قطعی — متخصص/خانواده/مدرسه (ماژول report-snapshot.js)', () => {
+    const snap = read('public/assets/js/report-snapshot.js');
+    expect(snap).toContain("variant === 'family'");
+    expect(snap).toContain("variant === 'school'");
+    expect(snap).toContain("kv('تصمیم پایش', m.decisionLabel ?? null)");
   });
 
   it('گراف بوت دست‌نخورده — ماژول تازه فقط در chunk پروفایل/سرور', () => {

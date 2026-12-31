@@ -24,7 +24,7 @@ import type { StudentProfileService } from '@domain/student-profile';
 import type { ScreeningService } from '@domain/screening';
 import type { SettingsService } from '@app/settings';
 import { goalsQueryWindow, summarizeScreeningGoals } from './screening-goal';
-import { countMissingNotes, loadMyActivity, loadMyAttention } from './recent';
+import { countMissingReports, loadMyActivity, loadMyAttention } from './recent';
 import type { MyAttention, MyDashboardStats } from './types';
 import {
   computeAttendanceStats,
@@ -349,7 +349,7 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
         activityCounts(monthStart, todayYmd),
         myActivityBuckets(actorStaffId, buckets),
         listStaff(db, true),
-        countMissingNotes(db, actorStaffId, monthStart, todayYmd),
+        countMissingReports(db, actorStaffId, monthStart, todayYmd),
         db.queryOne<{ id: string; start_at: string; end_at: string; names: string | null }>(
           `SELECT a.id, a.start_at, a.end_at,
                   GROUP_CONCAT(st.first_name || ' ' || st.last_name, '، ') AS names
@@ -397,7 +397,7 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
         followupsPrev: prev.followups,
         score: scoreOf(cur),
         scorePrev: scoreOf(prev),
-        missingNotes: missing,
+        missingReports: missing,
         rank: mine ? { position: mine.rank, of: entries.length } : null,
         nextAppointment: nextRow
           ? { id: nextRow.id, startAt: nextRow.start_at, endAt: nextRow.end_at, studentNames: (nextRow.names ?? '').split('، ').filter(Boolean) }

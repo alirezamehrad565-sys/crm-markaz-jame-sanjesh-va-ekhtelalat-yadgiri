@@ -45,7 +45,7 @@ describe('فرمول سراسری: استفاده از سامانه (وزن یک
       expect(weight).toBe(1);
     }
     const actions = USAGE_FORMULA.map(([a]) => a);
-    for (const must of ['appointment.create', 'student.create', 'waitlist.create', 'session_note.created', 'case_event.created']) {
+    for (const must of ['appointment.create', 'student.create', 'waitlist.create', 'case_event.created']) {
       expect(actions).toContain(must);
     }
   });
@@ -223,7 +223,6 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     log.run('a2', 'th1', 'student.create', 'student', 's2', '2026-10-11 08:00:00');
     for (let i = 0; i < 3; i += 1) log.run(`a3${i}`, 'th1', 'appointment.create', 'appointment', `ap${i}`, '2026-10-12 08:00:00');
     log.run('a4', 'th1', 'waitlist.create', 'waitlist', 'w1', '2026-10-12 09:00:00');
-    log.run('b1', 'th2', 'session_note.created', 'session_note', 'sn1', '2026-10-12 10:00:00');
     log.run('b2', 'th2', 'student.update', 'student', 's1', '2026-10-12 11:00:00');
     log.run('old1', 'th2', 'student.create', 'student', 's9', '2026-05-01 08:00:00');
     for (let i = 0; i < 30; i += 1) log.run(`c${i}`, 'sc1', 'appointment.create', 'appointment', `cap${i}`, '2026-10-12 08:00:00');
@@ -255,11 +254,11 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(sara.rank).toBe(2);
     expect(sara.usageCapped).toBe(false);
 
-    expect(reza.usagePoints).toBe(2);
+    expect(reza.usagePoints).toBe(1);
     expect(reza.contentScore.production).toBe(12);
     expect(reza.contentScore.usage).toBe(8);
     expect(reza.contentScore.reference).toBe(30);
-    expect(reza.total).toBe(52);
+    expect(reza.total).toBe(51);
     expect(reza.rank).toBe(1);
   });
 
@@ -273,11 +272,11 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(rows.find((r) => r.staffId === 'mg1')!.usageCapped).toBe(false);
   });
 
-  it('فیلتر دوره ۳۰ روزه: فعالیت قدیمی (May) حساب نمی‌شود', async () => {
+  it('فیلتر دوره ۳۰ روزه: فعالیت قدیمی (May) حساب نمی‌شود — یادداشت حذف‌شده هم دیگر امتیاز در-window نمی‌سازد', async () => {
     const since = periodSinceUtc('month', undefined, new Date('2026-10-14T12:00:00Z'));
     const rows = await computeBoard(db, since);
     const reza = rows.find((r) => r.staffId === 'th2')!;
-    expect(reza.usagePoints).toBe(1);
+    expect(reza.usagePoints).toBe(0);
   });
 
   it('computeBoard با وزن‌های تازه — سارا با تمرین ۱۰ امتیازی به ۵۰ می‌رسد (به‌جای ۳۸)', async () => {
@@ -290,7 +289,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     const sara = rows.find((r) => r.staffId === 'th1')!;
     expect(sara.total).toBe(50);
     const reza = rows.find((r) => r.staffId === 'th2')!;
-    expect(reza.total).toBe(58);
+    expect(reza.total).toBe(57);
   });
 
   it('computeBoard با baseAction=2 — امتیازهای پایه دو برابر می‌شوند', async () => {

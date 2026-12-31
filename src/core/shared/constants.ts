@@ -24,6 +24,11 @@ export const SESSION_TYPE_KEYS = ['individual', 'group', 'family_ed', 'teacher_e
 
 export type SessionTypeKey = (typeof SESSION_TYPE_KEYS)[number];
 
+/* حالت برگزاری نوبت — آموزش مجازی (۱.۳۰.۲۱): حضوری پیش‌فرض؛ مجازی برای روزهای تعطیلی حضوری */
+export const DELIVERY_MODE_KEYS = ['in_person', 'virtual'] as const;
+
+export type DeliveryModeKey = (typeof DELIVERY_MODE_KEYS)[number];
+
 export const SESSION_TYPES: readonly { key: SessionTypeKey; label: string; durationMin: number; hint: string }[] = [
   { key: 'individual', label: 'مداخله فردی', durationMin: 45, hint: 'جلسه یک‌به‌یک درمانگر با دانش‌آموز' },
   { key: 'group', label: 'مداخله گروهی', durationMin: 60, hint: 'جلسه گروهی — چند دانش‌آموز با هم' },
@@ -65,6 +70,11 @@ export const NEED_PROTOCOL_SUGGESTIONS: Record<string, { protocol: StudentProtoc
 };
 
 export const TEHRAN_OFFSET_MINUTES = 210;
+
+/* فید خانواده (گام ۲) — خلاصهٔ روزانهٔ ۲۰:۰۰ تهران روی تیک/پروب موجود؛ بدون اسلات کرون تازه */
+export const FAMILY_FEED_AFTER_MINUTE = 1200; /* ۲۰:۰۰ تهران به دقیقه */
+export const FAMILY_FEED_SETTINGS_KEY = 'family_feed.last_ymd';
+export const FAMILY_FEED_WINDOW_DAYS = 7;
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
@@ -175,7 +185,21 @@ export const NOTIFICATION_TEMPLATES = [
   'bot_doc_received',
   'bot_doc_bad_type',
   'bot_doc_too_large',
-  'bot_doc_failed'
+  'bot_doc_failed',
+
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — پیام ارسال بازی از درمانگر و خبر ثبت نتیجه برای خانواده */
+  'game_sent',
+  'game_result_reported',
+  'report_issued',
+  'family_digest',
+
+  /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — خبر تبدیل گروهی روز به مجازی و بازگشت به حضوری */
+  'day_virtual',
+  'day_virtual_revert',
+
+  /* طرح C — آمار پایانی آموزش مجازی همکار */
+  'virtual_stats_report',
+  'bot_vstats_denied'
 ] as const;
 
 export const MAX_DISPATCH_ATTEMPTS = 5;
@@ -379,7 +403,6 @@ export const DAY_NOTE_KINDS = ['human', 'system'] as const;
 
 export const NEXT_ACTION_VALUES = ['none', 'follow_up', 'next_appointment', 'contact', 'referral'] as const;
 
-export const SESSION_NOTE_MAX = 2000;
 
 export const STUDENT_GRADES = ['پیش‌دبستانی', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'] as const;
 

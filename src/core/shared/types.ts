@@ -68,6 +68,7 @@ export interface Appointment {
   endAt: string;
   status: AppointmentStatus;
   sessionType?: import('./constants').SessionTypeKey | null;
+  deliveryMode?: import('./constants').DeliveryModeKey;
   note: string | null;
   version: number;
   batchId: string | null;
@@ -84,6 +85,7 @@ export interface NewAppointmentInput {
   students: { studentId: string; facetId?: string }[];
   note?: string | null;
   sessionType?: import('./constants').SessionTypeKey | null;
+  deliveryMode?: import('./constants').DeliveryModeKey | null;
 }
 
 export interface CopyWeekInput {
@@ -169,6 +171,20 @@ export interface TemplateVars {
   score?: string;
   band?: string | null;
   feedback?: string;
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — عنوان بازی از کاتالوگ arcade و برچسب فارسی وضعیت پایان */
+  gameTitle?: string;
+  endStateFa?: string;
+  /* فید خانواده (گام ۲) — خلاصهٔ روزانه و خبر صدور گزارش */
+  dateLabel?: string;
+  digestBody?: string;
+  reportNo?: string;
+  /* طرح C — حالت برگزاری در یادآوری نوبت و اعداد آمار مجازی همکار */
+  deliveryMode?: string;
+  sessions?: string;
+  minutes?: string;
+  students?: string;
+  homeworkSent?: string;
+  rangeLabel?: string;
 }
 
 export interface NotificationRecord {
@@ -704,7 +720,7 @@ export interface MyPerformanceStats {
   followupsPrev: number;
   score: number;
   scorePrev: number;
-  missingNotes: number;
+  missingReports: number;
   rank: { position: number; of: number } | null;
   nextAppointment: { id: string; startAt: string; endAt: string; studentNames: string[] } | null;
   history?: { label: string; score: number }[];

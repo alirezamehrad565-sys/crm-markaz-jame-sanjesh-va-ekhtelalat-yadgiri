@@ -25,15 +25,16 @@ describe('سرچ هوشمند — ۱.۲۷.۷۳', () => {
     expect(gs).toContain("setTimeout(() => URL.revokeObjectURL(objUrl), 60000);");
     expect(gs).toContain("if (item.type === 'doc') return [{ icon: 'printer', label: 'پرینت خام', run: () => printDocRaw(item.id) }];");
     expect(gs).toContain('hash: `#/students/${item.id}?action=event`');
-    expect(gs).toContain('hash: `#/students/${item.id}?action=teacher-report`');
-    expect(gs).toContain('hash: `#/students/${item.id}?action=definite`');
+    /* ۱.۳۰.۱۹: گزارش معلم/گزارش قطعی از اکشن‌ها رفتند (کلاه‌بار هدر) — ارتباطات و مدارک جای آن‌ها */
+    expect(['hash: `#/students/${item.id}?tab=comms`', 'hash: `#/students/${item.id}?tab=docs`'].every((t) => gs.includes(t))).toBe(true);
+    expect(['?action=teacher-report', '?action=definite'].some((t) => gs.includes(t))).toBe(false);
     expect(gs).toContain('onmousedown: (e) => { e.preventDefault(); e.stopPropagation(); a.hash ? go({ hash: a.hash }) : a.run(); }');
   });
 
   it('③ پروفایل: ?action= همان مودال ردیف وضعیت را باز می‌کند (با گارد نقش)', () => {
-    expect(prof).toContain("if (deepAction === 'event' && canManageCase) openCaseEventForm({ student, onSaved: onCaseEventSaved });");
-    expect(prof).toContain("else if (deepAction === 'teacher-report' && canSendReport) openTeacherReportModal(student);");
-    expect(prof).toContain("else if (deepAction === 'definite' && canSendReport) openSnapshotBuilder();");
+    expect(prof).toContain("if (deepAction === 'event' && canCreateCaseEvents()) openCaseEventForm({ student, onSaved: onCaseEventSaved });");
+    expect(prof.includes("deepAction === 'teacher-report'")).toBe(false);
+    expect(prof).toContain("else if (deepAction === 'definite') openSnapshotBuilder(student, { onIssued: onSnapshotIssued });");
     expect(prof).toContain("const deepAction = ctx.query?.action;");
   });
 

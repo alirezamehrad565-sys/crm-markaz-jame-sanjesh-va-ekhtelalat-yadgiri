@@ -281,6 +281,61 @@
   border-color: color-mix(in srgb, var(--warn) 70%, transparent);
 }
 
+/* نوبت آموزش مجازی (۱.۳۰.۲۱ — طرح برندهٔ مسابقه A+B): تمایز با لبهٔ نقطه‌چین، نه رنگ پررنگ؛
+   رنگ هویت درمانگر حفظ می‌شود. ترنزیشن فقط رنگ/مرز ۱۵۰ms — مطابق گیت‌های no-slop.
+   انتخابگر دو-کلاسه: آبشار پایین‌تر (~خط ۲۳۰۰) background/border کارت‌ها را بازمی‌نویسد */
+.grid-appt.grid-appt--virtual {
+  background: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.grid-appt.grid-appt--virtual:hover {
+  border-color: var(--primary);
+}
+.grid-appt.grid-appt--virtual .grid-appt__time { color: var(--text-1); }
+.grid-appt.grid-appt--virtual .grid-appt__title,
+.grid-appt.grid-appt--virtual .grid-appt__stu { color: var(--text-1); }
+
+/* بج «مجازی» — روی کارت بلند تقویم و ردیف شیت جزئیات */
+.appt-badge--virtual {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  width: fit-content;
+}
+
+/* رادیوکارت «حالت برگزاری» در فرم نوبت — الگوی path-choice با چیدمان دوستونه */
+.deliv-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deliv-choice__opt .path-choice__label { display: inline-flex; align-items: center; gap: var(--sp-1); }
+
+/* دکمهٔ ارسال درسنامه/تکلیف کنار نام دانش‌آموز در نوبت مجازی —
+   مستقل از range-chip__x (hover قرمز مخرب ندارد)؛ هدف لمسی ≥۴۴px روی لمسی */
+.appt-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--surface-1);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.appt-send-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+.appt-send-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .appt-send-btn { width: 44px; height: 44px; }
+}
+
 .grid-appt {
   position: absolute;
   inset-inline: 4px;
@@ -305,6 +360,11 @@
 }
 .grid-appt:active { cursor: grabbing; }
 .grid-appt.is-dragging { opacity: 0.45; transform: scale(0.98); }
+/* پیوند عمیق تقویم — حلقهٔ تعاملی روی نوبت هدف (هم‌الگوی حلقهٔ فوکوس base.css؛ بدون انیمیشن) */
+.grid-appt.is-focus-ring {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  z-index: 5;
+}
 .grid-appt.is-cancelled {
   background: color-mix(in srgb, var(--surface-3) 70%, transparent);
   border-color: var(--border);
@@ -1733,7 +1793,10 @@ tr.wl-row--urgent > td:first-child {
   .wl-actions .btn--icon { width: 30px; height: 30px; }
   .exb-file-chip__btn { width: 28px; height: 28px; }
   .range-chip__x { width: 28px; height: 28px; }
-  .btn--sm { min-height: 38px; }
+  /* اهداف لمسی ≥44px روی لمسی (ممیزی a11y موج ۲۰): دکمه‌های کوچک و چیپ‌ها و گره‌های خط جلسات */
+  .btn--sm { min-height: 44px; }
+  .chip { min-height: 44px; }
+  .sline__node { padding-block: var(--sp-2); }
 }
 
 @media (max-width: 480px) {
@@ -2759,6 +2822,32 @@ tr.wl-row--urgent > td:first-child {
 }
 .path-chip--learning { background: var(--info-soft, var(--accent-soft)); color: var(--on-info-soft, var(--on-accent-soft)); } /* گیت ۴۰ */
 .path-chip--rehab    { background: var(--warning-soft); color: var(--on-warning-soft); }
+
+/* کارت‌های انتخاب مسیر پرونده (۱.۳۰.۱۹) — رادیوکارت بزرگ به‌جای select: هدف لمس ≥۴۴px،
+   حلقهٔ داخلی به‌جای گرادیان/glow (گیت ضد-slop)، گذار فقط رنگ/مرز در ۱۴۰ms. */
+.path-choice { display: grid; gap: var(--sp-2); }
+.path-choice__opt {
+  appearance: none; font: inherit; color: var(--text); text-align: start; cursor: pointer;
+  display: flex; align-items: flex-start; gap: var(--sp-3); width: 100%; min-height: 44px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+  padding: var(--sp-3);
+  transition: border-color var(--fast), background-color var(--fast);
+}
+.path-choice__opt:hover { border-color: var(--primary); }
+.path-choice__opt:active:not(:disabled) { transform: var(--press); }
+.path-choice__opt[aria-checked="true"] { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.path-choice__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.path-choice__radio {
+  flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: var(--radius-full);
+  border: 2px solid var(--text-3); display: grid; place-items: center;
+}
+.path-choice__opt[aria-checked="true"] .path-choice__radio { border-color: var(--primary); }
+.path-choice__opt[aria-checked="true"] .path-choice__radio::after {
+  content: ''; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--primary);
+}
+.path-choice__text { display: flex; flex-direction: column; gap: var(--sp-05); min-width: 0; }
+.path-choice__label { font-weight: 700; }
+.path-choice__hint { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.8; }
 
 .proto-chip { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .proto-card .card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
@@ -4557,6 +4646,13 @@ body.cb-printing #cb-print-root { display: block; }
 #print-root .print-doc .card { box-shadow: none; border: 1px solid var(--print-warm-line-soft); break-inside: avoid; }
 #print-root .print-doc table { width: 100%; font-size: 10.5pt; border-collapse: collapse; }
 #print-root .print-doc th, #print-root .print-doc td { border: 1px solid var(--print-warm-line-soft); padding: var(--sp-1) var(--sp-15); text-align: start; }
+/* جدول جلساتِ طولانی (ممیزی چاپ موج ۲۰): سرستون در هر صفحه تکرار و ردیف وسط پاره نمی‌شود —
+   خود کارت با .card--break اجازهٔ شکست صفحه می‌گیرد */
+#print-root .print-doc thead { display: table-header-group; }
+#print-root .print-doc tr { break-inside: avoid; }
+#print-root .print-doc__hash { font-size: 9pt; color: var(--print-warm-ink); margin-top: var(--sp-1); letter-spacing: 0.02em; }
+#print-root .print-doc__sign { margin-top: var(--sp-6); break-inside: avoid; display: flex; gap: var(--sp-6); font-size: 10.5pt; }
+#print-root .print-doc__sign-box { flex: 1; border: 1px solid var(--print-warm-line-soft); border-radius: var(--radius-sm); padding: var(--sp-3); }
 
 .exb-results-head { display: flex; align-items: baseline; gap: var(--sp-2); padding: 0 var(--sp-1) var(--sp-2); }
 .exb-sheet { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 860px; }
@@ -4580,9 +4676,27 @@ body.cb-printing #cb-print-root { display: block; }
 .profile-head__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .profile-head__actions .btn--sm { min-height: 44px; }
 .profile-head__next { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
-.profile-id { margin-top: var(--sp-2); }
-.story-rail { display: flex; gap: var(--sp-2); flex-wrap: wrap; padding-bottom: var(--sp-2); border-bottom: 1px dashed var(--border); }
-.story-rail__step.is-active { box-shadow: inset 0 0 0 1.5px var(--primary); }
+/* دکمهٔ «انتخاب مسیر پرونده» (۱.۳۰.۱۹): درخواست کارفرما — دکمهٔ بزرگ‌تر؛ آیکون و وزن درشت، ارتفاع ۴۴px */
+.profile-head__path { min-height: 44px; font-weight: 700; padding-inline: var(--sp-4); gap: var(--sp-2); }
+.profile-delete-btn { color: var(--danger); }
+.profile-delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+.sess-continue {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
+/* کارت «جلسهٔ بعدی» پین‌شده (گام ۷ موج ۲۰) — رنگ جامد توکنی، بدون گرادیان؛ CTAها با .btn--sm و سقف لمسی coarse */
+.sess-next {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3);
+  background: var(--primary-soft, var(--surface-2));
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.sess-next__title { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; }
+.sess-next__cta { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .sess-next__cta .btn--sm { min-height: 44px; }
+}
 .rx-games-sep {
   display: flex; align-items: center; gap: var(--sp-2); font-weight: 600;
   border-top: 1px dashed var(--border); margin-top: var(--sp-4); padding-top: var(--sp-4);

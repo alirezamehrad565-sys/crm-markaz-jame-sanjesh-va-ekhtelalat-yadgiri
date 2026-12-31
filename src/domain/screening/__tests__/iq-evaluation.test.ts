@@ -90,10 +90,12 @@ describe('نتیجه ارزیابی تخصصی «اظهارنظر و پیشنه�
     expect(badScore.status).toBe(400);
   });
 
-  it('درمانگر (آزماینده) هم می‌تواند ثبت کند', async () => {
+  it('درمانگر (آزماینده) → ۴۰۳ (گیت ۱.۳۰.۱۷) — منشی/مدیر ثبت می‌کند', async () => {
     const res = await sec.post('/api/screening', { name: 'امیرعلی قاسمی', tags: ['ارجاع هوش'] });
     const id2 = data<{ id: string }>(res).id;
-    const save = await ali.post(`/api/screening/${id2}/iq-evaluation`, { result_option: 1 });
+    const denied = await ali.post(`/api/screening/${id2}/iq-evaluation`, { result_option: 1 });
+    expect(denied.status).toBe(403);
+    const save = await sec.post(`/api/screening/${id2}/iq-evaluation`, { result_option: 1 });
     expect(save.status).toBe(200);
     expect(data<{ resultOption: number }>(save).resultOption).toBe(1);
   });

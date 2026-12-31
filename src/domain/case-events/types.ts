@@ -325,7 +325,7 @@ export interface CaseEventsService {
   teacherChats(studentId: string): Promise<string[]>;
 
   suggestTypesForStudent(studentId: string): Promise<ChecklistSuggestion[]>;
-  listPendingChecklists(): Promise<PendingChecklist[]>;
+  listPendingChecklists(ownerStaffId?: string | null): Promise<PendingChecklist[]>;
   sendChecklistLink(eventId: string, input: { audience?: CaseEventAudience | null; note?: string | null; teacherName?: string | null; teacherId?: string | null }, actor: AuthContext): Promise<{ sent: number; targets: string[]; link: string | null }>;
   issueTeacherFillLink(eventId: string, input: { teacherName?: string | null; teacherId?: string | null }, actor: AuthContext): Promise<{ link: string; teacherName: string }>;
   setSendObserver(fn: SendObserver | null): void;

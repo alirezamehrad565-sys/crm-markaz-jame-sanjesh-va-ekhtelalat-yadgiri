@@ -9,43 +9,37 @@ describe('پوسته کلاسیک پروفایل — بازگشت به ۱.۲۷.�
   const view = read('public/assets/js/views/student-profile.js');
   const viewsCss = read('public/assets/css/views.css');
 
-  it('① اسکلت کلاسیک: page-head + هدر بیمار + مدارک + کارت اطلاعات پایه — بدون نوار هویت', () => {
+  it('① اسکلت کلاسیک: page-head + هدر بیمار + تب‌ها — مدارک تب شد و کشو حذف شد (۱.۳۰.۱۹)', () => {
     expect(view).toContain('function buildProfileHeader()');
     expect(view).toContain('function buildBasicInfoCard()');
-    expect(view).toContain('function buildActionsDrawer()');
-    expect(view).toContain('profileHeader,\n    docsMount,');
-    expect(view).not.toContain('function buildIdentityBar()');
-    expect(view).not.toContain("class: 'idbar'");
-    expect(view).toContain("'بازگشت به فهرست'");
+    expect(['function buildActionsDrawer()', 'docsMount', 'function buildIdentityBar()', "class: 'idbar'"].some((t) => view.includes(t))).toBe(false);
+    expect(['docs: renderDocsTabContent', "'بازگشت به فهرست'"].every((t) => view.includes(t))).toBe(true);
   });
 
-  it('② برچسب تب‌ها کوتاه است — قرارداد مشترک ui.tabs', () => {
-    expect(view).toContain("{ key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },");
-    expect(view).toContain("{ key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab }");
-    expect(view).toContain("{ key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab }");
-    expect(view).toContain("{ key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }");
-    expect(view).toContain("{ key: 'sessions', label: auxDone ?");
-    expect(view).toContain("{ key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },");
-    expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
+  it('② برچسب تب‌ها کوتاه است — قرارداد مشترک ui.tabs (۱.۳۰.۱۹: اطلاعات پایه اول، مدارک تب، مسیر بالینی حذف)', () => {
+    expect(view).not.toContain("'مسیر بالینی'");
+    expect(["return profileTabItems({ canSeeClinical, auxDone, appointmentsCount: appointments.length, docsCount, onSelect: selectTab });", "let tabBar = tabs(segItems(), 'info');"].every((t) => view.includes(t))).toBe(true);
     expect(view).not.toContain('RAIL_SHORT_LABEL');
   });
 
   it('③ dispatch نقشه رندر — بدون رجیستری و بدون ماژول ایستگاه', () => {
-    for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab', 'info: renderInfoTabContent', 'timeline: renderTimelineTabContent'])
+    for (const k of ['info: renderInfoTabContent', 'docs: renderDocsTabContent', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab', 'timeline: renderTimelineTabContent'])
       expect(view).toContain(k);
-    expect(view).toContain('(renderer ?? buildStoryTab)(content);');
+    expect(view).toContain('(renderer ?? renderInfoTabContent)(content);');
+    expect(view.includes('buildStoryTab')).toBe(false);
     expect(view).not.toContain('createProfileRegistry');
     for (const sym of ['STATION_ORDER', 'STATION_LABEL', 'buildFlowBar', 'buildHubSticky', 'renderDesk',
       'setStation', 'computeDeskState', 'buildIdentityMenu', 'dispatchTab', 'buildFollowupsCard', 'openRef'])
       expect(view).not.toContain(sym);
   });
 
-  it('④ دیپ‌لینک کلاسیک ?tab=/?filter= — followups فیلتر تاریخچه می‌شود؛ برگه جلسه خانه خودش را دارد', () => {
+  it('④ دیپ‌لینک کلاسیک ?tab=/?filter= — followups فیلتر تاریخچه می‌شود؛ «ادامه از جلسه قبل» بالای تب جلسات', () => {
     expect(view).toContain('const requestedTab = ctx.query?.tab;');
     expect(view).toContain('const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === \'followups\' ? \'followups\' : null);');
-    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
-    expect(view).toContain('function buildSessionSheet()');
-    expect(view).toContain("...(sheet ? [sheet] : []),");
+    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'info');");
+    /* برگهٔ جلسهٔ تب حذف‌شدهٔ «مسیر بالینی»: تنها بخش مفیدش به تب جلسات و تمرین‌ها رفت */
+    expect(["class: 'sess-continue'", 'ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}', "'ثبت گزارش جلسه قبل'", "return resolveProfileTab(key, { mode: ctx.query?.mode ?? null, canSeeClinical });"].every((t) => view.includes(t))).toBe(true);
+    expect(view.includes('function buildSessionSheet()')).toBe(false);
   });
 
   it('⑤ CSS: خانواده کلاسیک هست و خانواده‌های میانی پاک‌اند + پولیش ۱.۲۷.۷۰ حفظ', () => {

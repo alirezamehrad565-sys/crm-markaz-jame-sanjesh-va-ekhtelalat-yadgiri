@@ -22,7 +22,7 @@ import {
 } from '../format.js';
 import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, card, callBadge, ddOpen } from '../ui.js';
 import { hueClass, hueDot } from '../staff-hue.js';
-import { sessionTypeOf, sessionTypeChip, sessionTypeOptions } from '../session-type.js';
+import { sessionTypeOf, sessionTypeChip, sessionTypeOptions, deliveryChip, DELIVERY_MODES } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
 import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents } from '../case-events.js';
 import { session } from '../api.js';
@@ -208,6 +208,11 @@ export async function renderAppointments(container, ctx = {}) {
     state.dayYmd = ctx.query.date;
     state.weekStart = weekStartOf(ctx.query.date);
   }
+  if (ctx.query?.focus) {
+    /* پیوند عمیق «مشاهده در تقویم» — پرش مستقیم به همان نوبت (قرارداد date+focus) */
+    state.viewMode = 'day';
+    if (ctx.query?.date && YMD_RE.test(ctx.query.date)) state.dayYmd = ctx.query.date;
+  }
   if (!state.weekStart) state.weekStart = weekStartOf(tehranTodayYmd());
   if (!state.viewMode) state.viewMode = 'week';
   if (!state.dayYmd) state.dayYmd = tehranTodayYmd();
@@ -259,6 +264,8 @@ export async function renderAppointments(container, ctx = {}) {
   let dayTitle = null;
   let weekTitle = null;
   let undoBtn = null;
+  let dayDeliveryBtn = null;
+  let dayAppts = [];
   let staffChipsRoot = null;
   let staffDropdownSync = null;
   function buildStaffDropdown() {
@@ -366,7 +373,15 @@ export async function renderAppointments(container, ctx = {}) {
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز قبل', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, -1); refreshGrid(); } }, icon('chevR', 18)),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.dayYmd = tehranTodayYmd(); refreshGrid(); } }, 'امروز'),
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز بعد', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, 1); refreshGrid(); } }, icon('chevL', 18)),
-      dayTitle = el('div', { class: 'week-bar__title' }, formatJalaliFull(state.dayYmd))
+      dayTitle = el('div', { class: 'week-bar__title' }, formatJalaliFull(state.dayYmd)),
+      /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های روز به مجازی/حضوری + اطلاع‌رسانی خانواده‌ها */
+      dayDeliveryBtn = el('button', {
+        class: 'btn btn--ghost btn--sm',
+        type: 'button',
+        dataset: { mode: 'virtual' },
+        style: { display: 'none' },
+        onclick: (e) => lockBtn(e.currentTarget, () => openDayDeliveryModal())
+      }, icon('bot', 16), el('span', {}, 'تبدیل روز به مجازی'))
     ] : [
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'هفته قبل', onclick: () => shiftWeek(-1) }, icon('chevR', 18)),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.weekStart = weekStartOf(tehranTodayYmd()); refreshGrid(); } }, 'این هفته'),
@@ -406,6 +421,7 @@ export async function renderAppointments(container, ctx = {}) {
 
   drawGrid(appointments);
   autoScrollToWorkingHours();
+  if (ctx.query?.focus) focusAppointmentCard(gridInner, ctx.query.focus);
 
   function currentRange() {
     const anchor = state.viewMode === 'day' ? state.dayYmd : state.weekStart;
@@ -434,6 +450,85 @@ export async function renderAppointments(container, ctx = {}) {
 
   function syncUndoBtn() {
     if (undoBtn) undoBtn.style.display = state.lastBatchId && !isSupervisor ? '' : 'none';
+  }
+
+  /* دکمهٔ سطح روز: روزی با نوبت حضوری → «تبدیل روز به مجازی»؛ روزِ کاملاً مجازی → «بازگشت روز به حضوری» */
+  function syncDayDeliveryBtn() {
+    if (!dayDeliveryBtn) return;
+    const items = dayAppts.filter((a) => a.status !== 'cancelled');
+    if (isSupervisor || items.length === 0) {
+      dayDeliveryBtn.style.display = 'none';
+      return;
+    }
+    const inPerson = items.filter((a) => a.deliveryMode !== 'virtual').length;
+    const toVirtual = inPerson > 0;
+    dayDeliveryBtn.dataset.mode = toVirtual ? 'virtual' : 'in_person';
+    dayDeliveryBtn.replaceChildren(
+      icon(toVirtual ? 'bot' : 'school', 16),
+      el('span', {}, toVirtual ? 'تبدیل روز به مجازی' : 'بازگشت روز به حضوری')
+    );
+    dayDeliveryBtn.style.display = '';
+  }
+
+  /* روز تعطیلی حضوری (طرح C) — پیش‌نمایش زنده با dry_run، تیک اطلاع‌رسانی خانواده، اجرا و بازآرایی تقویم */
+  async function openDayDeliveryModal() {
+    if (isSupervisor) return;
+    const ymd = state.dayYmd;
+    const mode = dayDeliveryBtn?.dataset.mode === 'in_person' ? 'in_person' : 'virtual';
+    let plan;
+    try {
+      plan = (await api.post('/api/appointments/day-delivery', { date_ymd: ymd, mode, dry_run: true, notify: true })).data;
+    } catch (err) {
+      toastError(err);
+      return;
+    }
+    if (!plan || plan.toConvert === 0) {
+      toast(mode === 'virtual' ? 'نوبت حضوری‌ای برای تبدیل در این روز نیست' : 'نوبت مجازی‌ای برای بازگشت در این روز نیست');
+      return;
+    }
+    const kv = (label, value) => el('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-2)', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-sm)' } },
+      el('span', { style: { color: 'var(--text-3)' } }, label),
+      el('span', { style: { color: 'var(--text-1)', fontWeight: '600' } }, value)
+    );
+    const notifyInput = el('input', { type: 'checkbox' });
+    notifyInput.checked = true;
+    const notifyLabel = el('label', {
+      style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', minHeight: '44px', cursor: 'pointer' }
+    }, notifyInput, el('span', {}, mode === 'virtual' ? 'اطلاع‌رسانی به خانواده‌ها با ربات بله' : 'اطلاع‌رسانی بازگشت به خانواده‌ها با ربات بله'));
+    openModal({
+      title: mode === 'virtual' ? 'تبدیل روز به مجازی' : 'بازگشت روز به حضوری',
+      body: [
+        el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-2)' } }, mode === 'virtual'
+          ? 'همهٔ نوبت‌های حضوری این روز یک‌جا مجازی می‌شوند و کارت‌هایشان در تقویم قاب نقطه‌چین و بج «مجازی» می‌گیرند.'
+          : 'نوبت‌های مجازی این روز به حالت حضوری برمی‌گردند.'),
+        el('div', { style: { border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 'var(--sp-2) var(--sp-3)', marginBottom: 'var(--sp-2)' } },
+          kv('روز', formatJalaliFull(ymd)),
+          kv(mode === 'virtual' ? 'تبدیل به مجازی' : 'بازگشت به حضوری', `${fa(plan.toConvert)} نوبت`),
+          plan.alreadyInTarget > 0 ? kv('از قبل هم‌حالت', `${fa(plan.alreadyInTarget)} نوبت`) : null,
+          plan.cancelled > 0 ? kv('لغوشده — نادیده گرفته می‌شود', `${fa(plan.cancelled)} نوبت`) : null
+        ),
+        notifyLabel,
+        el('p', { class: 'cell-sub', style: { margin: '0' } }, 'برگشت کامل این کار با همین دکمه (حالت «بازگشت روز به حضوری») یا بازگشت دقیق ledger از مسیر API انجام می‌شود.')
+      ],
+      actions: [
+        (closeRoot) => el('button', {
+          class: 'btn btn--primary',
+          onclick: async () => {
+            try {
+              const res = await api.post('/api/appointments/day-delivery', { date_ymd: ymd, mode, dry_run: false, notify: notifyInput.checked });
+              const d = res.data;
+              const bits = [`${fa(d.converted)} نوبت ${mode === 'virtual' ? 'مجازی' : 'حضوری'} شد`];
+              if (d.chatsNotified) bits.push(`اعلان برای ${fa(d.chatsNotified)} گفتگوی خانواده صف شد`);
+              toast(bits.join(' — '), 'success');
+              closeRoot();
+              VIEW?.refreshGrid?.();
+            } catch (err) {
+              toastError(err);
+            }
+          }
+        }, icon(mode === 'virtual' ? 'bot' : 'school', 16), mode === 'virtual' ? 'تبدیل کن' : 'بازگردان')
+      ]
+    });
   }
 
   function drawGrid(appts) {
@@ -474,6 +569,8 @@ export async function renderAppointments(container, ctx = {}) {
 
     if (isDayNow) {
     const dayItems = byDay.get(state.dayYmd) ?? [];
+    dayAppts = dayItems;
+    syncDayDeliveryBtn();
     const dayStaff = state.staffFilter
       ? state.therapistList.filter((s) => s.id === state.staffFilter)
       : state.therapistList;
@@ -635,6 +732,16 @@ function commCard(weekAppts) {
   });
 }
 
+/* پرش عمیق به یک نوبت مشخص — اسکرول + حلقهٔ تعاملی + بازکردن جزئیات همان نوبت */
+function focusAppointmentCard(gridInner, apptId) {
+  const card = gridInner.querySelector(`.grid-appt[data-id="${CSS.escape(String(apptId))}"]`);
+  if (!card) return;
+  card.scrollIntoView({ block: 'center', inline: 'center' });
+  card.classList.add('is-focus-ring');
+  setTimeout(() => card.classList.remove('is-focus-ring'), 1600);
+  card.click();
+}
+
 function buildDayColumn(ymd, items, isToday, opts = {}) {
   const showStaffName = opts.showStaffName !== false;
   const ds = { ymd };
@@ -741,6 +848,7 @@ function apptOnGrid(a, ymd, opts = {}) {
     `${fa(tehranTimeOfIso(a.startAt))} – ${fa(tehranTimeOfIso(a.endAt))}`,
     staffName(a.staffId),
     ...(stType ? [`نوع: ${stType.label}`] : []),
+    ...(a.deliveryMode === 'virtual' ? ['حالت: مجازی'] : []),
     ...((a.students ?? []).length > 0
       ? (a.students ?? []).map((s) => `${state.studentNames.get(s.studentId) ?? 'دانش‌آموز'} — ${STU_ATT_LABEL[s.attendance] ?? s.attendance ?? 'در انتظار'}`)
       : ['بدون دانش‌آموز'])
@@ -761,7 +869,7 @@ function apptOnGrid(a, ymd, opts = {}) {
   const card = el(
     'div',
     {
-      class: `grid-appt${apptStatusClass(a)} ${hueClass(a.staffId)}`,
+      class: `grid-appt${apptStatusClass(a)} ${hueClass(a.staffId)}${a.deliveryMode === 'virtual' ? ' grid-appt--virtual' : ''}`,
       style: { top: `${top}px`, height: `${height}px` },
       draggable: isSupervisorRole() ? null : 'true',
       dataset: { id: a.id, version: String(a.version), ymd, start: a.startAt },
@@ -776,6 +884,7 @@ function apptOnGrid(a, ymd, opts = {}) {
       `${fa(tehranTimeOfIso(a.startAt))} – ${fa(tehranTimeOfIso(a.endAt))}`
     ),
     tall ? sessionTypeChip(a.sessionType) : null,
+    tall && a.deliveryMode === 'virtual' ? deliveryChip('virtual') : null,
     tall && showStaffName ? el('span', { class: 'grid-appt__title' }, staffName(a.staffId)) : null,
     tall && stuRows.length > 0
       ? stuRows
@@ -1232,6 +1341,8 @@ function openCreateModal(container, preset = {}) {
 
   let durationValue = preset.duration ?? state.lastDuration;
   let chipBox = null;
+  /* حالت برگزاری (۱.۳۰.۲۱): حضوری پیش‌فرض؛ مجازی برای روز تعطیلی حضوری */
+  let pickedDeliv = preset.deliveryMode === 'virtual' ? 'virtual' : 'in_person';
 
   const sessionTypeField = () => document.querySelector('.modal select[name="session_type"]');
   const durationField = () => document.querySelector('.modal select[name="duration"]');
@@ -1266,10 +1377,16 @@ function openCreateModal(container, preset = {}) {
         start_at: startAt,
         end_at: endAt,
         session_type: values.session_type || null,
+        delivery_mode: pickedDeliv === 'virtual' ? 'virtual' : null,
         students: [...picked].map((id) => ({ student_id: id })),
         note: values.note || undefined
       });
-      toast(`نوبت ثبت شد${res.warnings?.length ? ' — با هشدار تداخل' : ''}`, res.warnings?.length ? 'warning' : 'success');
+      toast(
+        pickedDeliv === 'virtual'
+          ? 'نوبت آموزش مجازی ثبت شد — درسنامه و تکلیف از شیت نوبت با ربات بله می‌رود'
+          : `نوبت ثبت شد${res.warnings?.length ? ' — با هشدار تداخل' : ''}`,
+        res.warnings?.length ? 'warning' : 'success'
+      );
       if (res.warnings?.length) {
         toast(`${fa(res.warnings.length)} تداخل زمانی نرم شناسایی شد (نوبت ثبت ماند)`, 'warning', 6000);
       }
@@ -1323,6 +1440,46 @@ function openCreateModal(container, preset = {}) {
     searchInput.style.marginBottom = 'var(--sp-2)';
     searchInput.addEventListener('input', drawList);
     form.appendChild(block);
+
+    /* رادیوکارت «حالت برگزاری» — الگوی path-choice (رادیوگروه با کیبورد؛ ۱.۳۰.۲۱ آموزش مجازی) */
+    const delivGroup = el('div', { class: 'path-choice deliv-choice', role: 'radiogroup', 'aria-label': 'حالت برگزاری' });
+    const paintDeliv = () => {
+      for (const b of delivGroup.children) {
+        b.setAttribute('aria-checked', String(b.dataset.value === pickedDeliv));
+        b.tabIndex = b.dataset.value === pickedDeliv ? 0 : -1;
+      }
+    };
+    delivGroup.replaceChildren(...DELIVERY_MODES.map((d) =>
+      el('button', {
+        class: 'path-choice__opt deliv-choice__opt', type: 'button', role: 'radio', dataset: { value: d.key },
+        onclick: () => { pickedDeliv = d.key; paintDeliv(); }
+      },
+        el('span', { class: 'path-choice__radio', 'aria-hidden': 'true' }),
+        el('span', { class: 'path-choice__text' },
+          el('span', { class: 'path-choice__label' }, icon(d.icon, 14), d.label),
+          el('span', { class: 'path-choice__hint' }, d.hint))
+      )
+    ));
+    paintDeliv();
+    delivGroup.addEventListener('keydown', (e) => {
+      const opts = [...delivGroup.children];
+      const cur = opts.findIndex((b) => b.dataset.value === pickedDeliv);
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      let n = step !== undefined ? (cur + step + opts.length) % opts.length
+        : e.key === 'Home' ? 0 : e.key === 'End' ? opts.length - 1 : null;
+      if (n === null || cur < 0) return;
+      e.preventDefault();
+      pickedDeliv = opts[n].dataset.value;
+      paintDeliv();
+      opts[n].focus();
+    });
+    const delivField = el('div', { class: 'field span-2 deliv-field' },
+      el('span', { class: 'field__label' }, 'حالت برگزاری'),
+      delivGroup
+    );
+    const stAnchor = document.querySelector('.modal select[name="session_type"]')?.closest('.field');
+    if (stAnchor) stAnchor.insertAdjacentElement('afterend', delivField);
+    else form.prepend(delivField);
   }, 50);
 }
 
@@ -1503,7 +1660,17 @@ async function openDetailModal(appointmentId) {
                   toastError(err);
                 }
               }
-            }, icon('x', 14)) : null
+            }, icon('x', 14)) : null,
+            a.deliveryMode === 'virtual' && a.status !== 'cancelled' && canManage(a)
+              ? el('button', {
+                  class: 'appt-send-btn', type: 'button', title: `ارسال درسنامه/تکلیف به ${state.studentNames.get(s.studentId) ?? ''} با ربات بله`, 'aria-label': `ارسال درسنامه و تکلیف به ${state.studentNames.get(s.studentId) ?? ''} با ربات بله`,
+                  onclick: () => {
+                    import('../exercise-send.js')
+                      .then((m) => m.openExerciseSendModal({ preset: { studentId: s.studentId, studentName: state.studentNames.get(s.studentId) ?? '' }, appointmentId: a.id }))
+                      .catch((err) => toastError(err));
+                  }
+                }, icon('send', 14))
+              : null
           ),
           eventsBlock(s.studentId),
           sessionReportBlock(a, s)
@@ -1560,15 +1727,55 @@ async function openDetailModal(appointmentId) {
         row('کارمند', staffName(a.staffId)),
         row('وضعیت', statusBadge(a.status)),
         sessionTypeChip(a.sessionType) ? row('نوع جلسه', sessionTypeChip(a.sessionType)) : null,
+        row('حالت برگزاری', a.deliveryMode === 'virtual' ? deliveryChip('virtual') : 'حضوری'),
         a.note ? row('یادداشت', a.note) : null
       ),
       el('div', { class: 'field' },
         el('label', { class: 'field__label' }, 'دانش‌آموزان نوبت — نام = مشاهده پروفایل'),
+        a.deliveryMode === 'virtual' && a.status !== 'cancelled'
+          ? el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-2)' } }, 'روی آیکون ارسال کنار نام هر دانش‌آموز بزنید تا درسنامه/تکلیف با ربات بله به خانواده برود.')
+          : null,
         studentsBox,
         a.status === 'cancelled' ? null : (canManage(a) ? el('div', {}, addSearch, addList) : null)
       )
     ],
     actions: [
+      /* آموزش مجازی (۱.۳۰.۲۱): ارسال درسنامه/تکلیف با ربات — اولین دکمهٔ نوبت مجازی */
+      a.deliveryMode === 'virtual' && a.status === 'scheduled' && canManage(a)
+        ? (closeRoot) =>
+            el('button', {
+              class: 'btn btn--primary',
+              onclick: () => {
+                const stus = (a.students ?? []).filter((st) => st.attendance !== 'cancelled');
+                if (stus.length === 1) {
+                  import('../exercise-send.js')
+                    .then((m) => m.openExerciseSendModal({ preset: { studentId: stus[0].studentId, studentName: state.studentNames.get(stus[0].studentId) ?? '' }, appointmentId: a.id }))
+                    .catch((err) => toastError(err));
+                } else {
+                  toast('برای هر دانش‌آموز، روی آیکون ارسال کنار نامش در فهرست بالا بزنید');
+                }
+              }
+            }, icon('send', 16), 'ارسال درسنامه/تکلیف')
+        : null,
+      /* تبدیل حالت برگزاری — برای روز تعطیلی حضوری (مثل کرونا) بدون ساخت نوبت تازه */
+      a.status === 'scheduled' && canManage(a)
+        ? (closeRoot) =>
+            el('button', {
+              class: 'btn btn--soft',
+              onclick: async () => {
+                const nextMode = a.deliveryMode === 'virtual' ? 'in_person' : 'virtual';
+                try {
+                  const res = await api.patch(`/api/appointments/${a.id}`, { delivery_mode: nextMode, version: a.version });
+                  toast(nextMode === 'virtual' ? 'نوبت مجازی شد — درسنامه و تکلیف از همین‌جا با ربات می‌رود' : 'نوبت حضوری شد', 'success');
+                  if (!upsertApptCard(res.data)) await VIEW?.refreshGrid?.();
+                  closeRoot();
+                  setTimeout(() => openDetailModal(a.id), 100);
+                } catch (err) {
+                  toastError(err);
+                }
+              }
+            }, icon(a.deliveryMode === 'virtual' ? 'school' : 'bot', 16), a.deliveryMode === 'virtual' ? 'تبدیل به حضوری' : 'تبدیل به مجازی')
+        : null,
       a.status === 'cancelled'
         ? (canManage(a) ? (closeRoot) =>
             el('button', {

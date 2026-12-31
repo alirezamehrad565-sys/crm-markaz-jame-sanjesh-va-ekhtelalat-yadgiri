@@ -47,7 +47,7 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
   }
 
   const sourceRows = await db.query<AppointmentRow>(
-    `SELECT id, staff_id, start_at, end_at, status, session_type, note, version, batch_id, created_by, created_at, updated_at
+    `SELECT id, staff_id, start_at, end_at, status, session_type, delivery_mode, note, version, batch_id, created_by, created_at, updated_at
        FROM appointments
       WHERE ${conditions.join(' AND ')}
       ORDER BY start_at`,
@@ -120,13 +120,13 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
     for (const item of toCopy) {
       const newId = crypto.randomUUID();
       await tx.execute(
-        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, note, version, batch_id, created_by)
-         SELECT ?, ?, ?, ?, 'scheduled', ?, ?, 1, ?, ?
+        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, delivery_mode, note, version, batch_id, created_by)
+         SELECT ?, ?, ?, ?, 'scheduled', ?, ?, ?, 1, ?, ?
           WHERE NOT EXISTS (
             SELECT 1 FROM appointments
              WHERE staff_id = ? AND status != 'cancelled' AND start_at < ? AND end_at > ?
           )`,
-        [newId, item.row.staff_id, item.startAt, item.endAt, item.row.session_type, item.row.note, batchId, actor.staffId,
+        [newId, item.row.staff_id, item.startAt, item.endAt, item.row.session_type, item.row.delivery_mode ?? 'in_person', item.row.note, batchId, actor.staffId,
          item.row.staff_id, item.endAt, item.startAt]
       );
       for (const s of studentsByAppt.get(item.row.id) ?? []) {

@@ -37,6 +37,7 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
     if (owner.role === 'manager' || owner.role === 'secretary' || owner.role === 'therapist') {
       return [
         ['نوبت‌های من', 'پیگیری‌های من'],
+        ['آمار مجازی من'],
         ['کارت‌های آماده', 'فایل‌های آموزشی'],
         aboutRow,
         unlinkRow
@@ -60,6 +61,7 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
     ['معرفی دانش‌آموز'],
     ['نوبت‌های دانش‌آموز من', 'تمرین‌های انجام‌نشده'],
     ['چک‌لیست‌های من', 'حضور فرزند'],
+    ['آخرین اخبار فرزند'],
     ['فایل‌های آموزشی'],
     aboutRow,
     unlinkRow
@@ -76,7 +78,7 @@ function extractMessageText(update: unknown): string | null {
 }
 
 
-export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService, 'handleBotUpdate' | 'processLinkCode' | 'handleScheduleCommand' | 'identifyAndReply' | 'handleMyNextCommand' | 'handleBotCancel' | 'resolveOwner' | 'handleFollowupsCommand' | 'handleFollowupDone' | 'handleAttendanceSummary' | 'handleUnlinkCommand' | 'handleClassActivityCommand' | 'handleHelpCommand' | 'handleContactCommand' | 'handleServicesCommand' | 'handleAuthGuideCommand' | 'handlePendingHomeworkCommand' | 'handlePublicFilesCommand' | 'handleActivitiesCommand' | 'handleParentFileGet'> {
+export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService, 'handleBotUpdate' | 'processLinkCode' | 'handleScheduleCommand' | 'identifyAndReply' | 'handleMyNextCommand' | 'handleBotCancel' | 'resolveOwner' | 'handleFollowupsCommand' | 'handleFollowupDone' | 'handleAttendanceSummary' | 'handleVirtualStatsCommand' | 'handleFamilyFeedNow' | 'handleUnlinkCommand' | 'handleClassActivityCommand' | 'handleHelpCommand' | 'handleContactCommand' | 'handleServicesCommand' | 'handleAuthGuideCommand' | 'handlePendingHomeworkCommand' | 'handlePublicFilesCommand' | 'handleActivitiesCommand' | 'handleParentFileGet'> {
   const { deps, db, audit, log, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap } = ctx;
 
   const refWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/referral';
@@ -193,6 +195,15 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         }
         case 'attendance_summary': {
           const out = await this.handleAttendanceSummary(cmd.chatId);
+          return { handled: true, reply: out.text, buttons: out.buttons };
+        }
+        case 'virtual_stats': {
+          const out = await this.handleVirtualStatsCommand(cmd.chatId);
+          return { handled: true, reply: out.text, buttons: out.buttons };
+        }
+        /* فید خانواده (گام ۲) — «آخرین اخبار فرزند»؛ خروجی از سرویس فید تزریق‌شده */
+        case 'family_feed_now': {
+          const out = await this.handleFamilyFeedNow(cmd.chatId);
           return { handled: true, reply: out.text, buttons: out.buttons };
         }
         case 'unlink_ask':
@@ -834,6 +845,18 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       return { text: renderTemplate('bot_followup_done', { taskTitle: f.title }), buttons: null };
     },
 
+    async handleFamilyFeedNow(chatId: string): Promise<BotReply> {
+      const lookup = ctx.familyFeed.lookup;
+      if (!lookup) {
+        return { text: renderTemplate('bot_family_link_denied'), buttons: null };
+      }
+      const out = await lookup(chatId);
+      if (!out.text) {
+        return { text: renderTemplate('bot_attendance_denied'), buttons: null };
+      }
+      return { text: out.text, buttons: null };
+    },
+
     async handleAttendanceSummary(chatId: string): Promise<BotReply> {
       const owner = await this.resolveOwner(chatId);
       if (!owner) {
@@ -886,6 +909,35 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         title: `حضور فرزند — ۳۰ روز اخیر (از ${jalaliFullLabel(fromYmd)})`,
         children,
         clinicName
+      });
+      return { text, buttons: null };
+    },
+
+    /* طرح C — آمار پایانی آموزش مجازی همکار: «آمار مجازی من» / /vstats — همان منبع
+       GET /api/my/virtual-stats (سرویس virtualStats؛ ارسال‌های درسنامه/تکلیف متصل به جلسه) */
+    async handleVirtualStatsCommand(chatId: string): Promise<BotReply> {
+      const owner = await this.resolveOwner(chatId);
+      if (!owner || owner.kind !== 'staff') {
+        return { text: renderTemplate('bot_vstats_denied'), buttons: null };
+      }
+      const todayYmd = tehranTodayYmd(now());
+      const fromYmd = addDaysYmd(todayYmd, -29);
+      const stats = await appointments.virtualStats({ staffId: owner.ref_id, from: fromYmd, to: todayYmd });
+      const minutes = stats.sessions.reduce((acc, ses) => {
+        const raw = (Date.parse(ses.endAt) - Date.parse(ses.startAt)) / 60000;
+        return acc + (Number.isFinite(raw) && raw > 0 ? Math.min(Math.round(raw), 720) : 0);
+      }, 0);
+
+      const text = renderTemplate('virtual_stats_report', {
+        rangeLabel: `۳۰ روز اخیر (از ${jalaliFullLabel(fromYmd)})`,
+        sessions: faDigits(stats.totals.virtualSessions),
+        minutes: faDigits(minutes),
+        students: faDigits(stats.totals.virtualStudents),
+        homeworkSent: faDigits(stats.totals.virtualSends),
+        extra: stats.totals.inPersonSessions > 0
+          ? `${faDigits(stats.totals.inPersonSessions)} جلسهٔ حضوری هم در همین بازه برگزار شده است.`
+          : 'در این بازه جلسهٔ مجازی ثبت نشده است.',
+        clinicName: await deps.settings.getClinicName()
       });
       return { text, buttons: null };
     },

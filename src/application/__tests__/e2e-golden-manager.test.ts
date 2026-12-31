@@ -165,9 +165,9 @@ describe('جریان طلایی مدیر — هشدار مدیریتی', () => {
     const mgr = await asRole(A, 'manager');
     const res = await mgr.get('/api/dashboard/attention');
     expect(res.status).toBe(200);
-    const d = dataOf<{ missingNotes: number; missingNoteItems: unknown[]; pendingSurveys: number }>(res);
-    expect(typeof d.missingNotes).toBe('number');
-    expect(Array.isArray(d.missingNoteItems)).toBe(true);
+    const d = dataOf<{ missingReports: number; missingReportItems: unknown[]; pendingSurveys: number }>(res);
+    expect(typeof d.missingReports).toBe('number');
+    expect(Array.isArray(d.missingReportItems)).toBe(true);
     expect(typeof d.pendingSurveys).toBe('number');
     // بی‌احراز بسته است
     expect((await new Api(A).get('/api/dashboard/attention')).status).toBe(401);

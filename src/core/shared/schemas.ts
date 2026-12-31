@@ -21,6 +21,7 @@ import {
   ATTENDANCE_STATUS,
   CLASS_NAME_MAX,
   DAY_NOTE_BODY_MAX,
+  DELIVERY_MODE_KEYS,
   EXERCISE_DESCRIPTION_MAX,
   EXERCISE_AUDIENCES,
   EXERCISE_DURATION_MAX_MINUTES,
@@ -44,7 +45,6 @@ import {
   SCHOOL_KINDS,
   SCREENING_TARGETS_MAX,
   SEARCH_QUERY_MAX_LENGTH,
-  SESSION_NOTE_MAX,
   SESSION_TYPE_KEYS,
   SLOT_MINUTES,
   STUDENT_CASE_STATUSES,
@@ -133,7 +133,8 @@ export const NewAppointmentSchema = z
     end_at: IsoDateTimeSchema,
     students: z.array(AppointmentStudentRefSchema).max(20).default([]),
     note: z.string().max(2000).nullish(),
-    session_type: z.enum(SESSION_TYPE_KEYS).nullish()
+    session_type: z.enum(SESSION_TYPE_KEYS).nullish(),
+    delivery_mode: z.enum(DELIVERY_MODE_KEYS).nullish()
   })
   .refine((v) => Date.parse(v.end_at) > Date.parse(v.start_at), {
     message: 'زمان پایان باید بعد از زمان شروع باشد',
@@ -182,6 +183,7 @@ export const AssessmentBlockPatchSchema = z
 
 export const UpdateAppointmentSchema = z.object({
   note: z.string().max(2000).nullish(),
+  delivery_mode: z.enum(DELIVERY_MODE_KEYS).optional(),
   version: z.number().int().positive()
 });
 
@@ -204,6 +206,16 @@ export const CopyWeekSchema = z.object({
   target_week_start: TehranYmdSchema,
   staff_id: UuidSchema.optional(),
   dry_run: z.boolean().optional().default(false)
+});
+
+/* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C): تبدیل گروهی نوبت‌های یک روز تهران به مجازی/حضوری
+   + اطلاع‌رسانی خودکار خانواده‌ها با ربات؛ dry_run برای پیش‌نمایش زندهٔ شمارش‌ها */
+export const DayDeliverySchema = z.object({
+  date_ymd: TehranYmdSchema,
+  mode: z.enum(DELIVERY_MODE_KEYS),
+  dry_run: z.boolean().optional().default(false),
+  notify: z.boolean().optional().default(true),
+  staff_id: UuidSchema.optional()
 });
 
 export const MarkAttendanceSchema = z.object({
@@ -793,14 +805,6 @@ export const NewDayNoteSchema = z.object({
     .max(DAY_NOTE_BODY_MAX, 'متن توضیحات بیش از حد طولانی است')
 });
 
-export const SaveSessionNoteSchema = z.object({
-  session_note: z
-    .string()
-    .max(SESSION_NOTE_MAX, `متن گزارش جلسه بیش از ${SESSION_NOTE_MAX} نویسه است`)
-    .default(''),
-  next_action: z.enum(NEXT_ACTION_VALUES).default('none')
-});
-
 export const WaitlistSourceSchema = z.enum(WAITLIST_SOURCES);
 export const WaitlistPrioritySchema = z.enum(WAITLIST_PRIORITIES);
 export const WaitlistStatusSchema = z.enum(WAITLIST_STATUSES);
@@ -1144,6 +1148,8 @@ export const UpdateExercisePackageSchema = z
 export const CreateExerciseBatchSchema = z
   .object({
     package_id: UuidSchema.nullable().optional(),
+    /* پیوند نرم بستهٔ تمرین به نوبت مجازی (۱.۳۰.۲۱) — برای آمار ارسال تکلیف/درسنامهٔ هر جلسه */
+    appointment_id: UuidSchema.nullable().optional(),
     exercise_ids: z
       .array(UuidSchema)
       .max(MAX_EXERCISE_BATCH_ITEMS, `حداکثر ${MAX_EXERCISE_BATCH_ITEMS} تمرین در هر ارسال`)

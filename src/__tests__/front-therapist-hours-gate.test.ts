@@ -10,24 +10,42 @@ const workingHours = read('views/working-hours.js');
 const serverSettingsRoutes = readFileSync(join(__dirname, '../../src/application/settings/routes.ts'), 'utf8');
 const serverHoursRoutes = readFileSync(join(__dirname, '../../src/domain/working-hours/routes.ts'), 'utf8');
 const serverHoursService = readFileSync(join(__dirname, '../../src/domain/working-hours/service.ts'), 'utf8');
+const screeningRoutes = readFileSync(join(__dirname, '../../src/domain/screening/routes.ts'), 'utf8');
 
-describe('گیت ۱.۳۰.۱۲ — باز شدن ساعات/روز کاری برای therapist', () => {
-  test('مسیر #/settings شامل therapist در roleOnly است و پیام گیت به‌روز است', () => {
+describe('گیت ۱.۳۰.۱۷ — بستن روز کاری/سنجش روزانه/تنظیمات برای درمانگر', () => {
+  test('مسیر #/settings دیگر therapist ندارد و پیام گیت به‌روز است', () => {
     const gate = app.match(/register\('#\/settings'[\s\S]*?roleOnly\(\s*\[([^\]]*)\]/)?.[1] ?? '';
     expect(gate).toContain("'manager'");
     expect(gate).toContain("'secretary'");
-    expect(gate).toContain("'therapist'");
-    expect(app).toContain('تنظیمات برای درمانگر فقط ساعات کاری را نشان می‌دهد');
+    expect(gate).not.toContain("'therapist'");
+    expect(app).toContain('درمانگر به آن دسترسی ندارد');
   });
 
-  test('مسیر و آیتم ناوبری #/working-day شامل therapist است', () => {
+  test('مسیر ریدایرکت #/working-hours هم گیت دفتر دارد', () => {
+    const gate = app.match(/register\('#\/working-hours'[\s\S]*?roleOnly\(\s*\[([^\]]*)\]/)?.[1] ?? '';
+    expect(gate).toContain("'manager'");
+    expect(gate).toContain("'secretary'");
+    expect(gate).not.toContain("'therapist'");
+  });
+
+  test('مسیر و آیتم ناوبری #/working-day دیگر therapist ندارد', () => {
     const gate = app.match(/register\('#\/working-day'[\s\S]*?roleOnly\(\s*\[([^\]]*)\]/)?.[1] ?? '';
     expect(gate).toContain("'manager'");
     expect(gate).toContain("'secretary'");
-    expect(gate).toContain("'therapist'");
+    expect(gate).not.toContain("'therapist'");
     const navRow = app.match(/\{ hash: '#\/working-day', label: '[^']*', icon: '[^']*', group: '[^']*', roles: \[([^\]]*)\] \}/)?.[1] ?? '';
     expect(navRow).toContain("'manager'");
-    expect(navRow).toContain("'therapist'");
+    expect(navRow).not.toContain("'therapist'");
+  });
+
+  test('مسیر و آیتم ناوبری #/screening (سنجش روزانه) دیگر therapist ندارد', () => {
+    const gate = app.match(/register\('#\/screening'[\s\S]*?roleOnly\(\s*\[([^\]]*)\]/)?.[1] ?? '';
+    expect(gate).toContain("'manager'");
+    expect(gate).toContain("'secretary'");
+    expect(gate).not.toContain("'therapist'");
+    const navRow = app.match(/\{ hash: '#\/screening', label: '[^']*', icon: '[^']*', group: '[^']*', roles: \[([^\]]*)\] \}/)?.[1] ?? '';
+    expect(navRow).toContain("'manager'");
+    expect(navRow).not.toContain("'therapist'");
   });
 
   test('بخش‌های مدیریتی unchanged — مسیرها و منو فقط مدیر/منشی', () => {
@@ -37,37 +55,18 @@ describe('گیت ۱.۳۰.۱۲ — باز شدن ساعات/روز کاری بر�
     expect(app).toMatch(/\{ hash: '#\/staff', label: 'کارکنان', icon: 'users', group: 'مرکز', roles: \['manager'\] \}/);
     expect(app).toMatch(/\{ hash: '#\/finance', label: 'بودجه و مالی', icon: 'calculator', group: 'مرکز', roles: \['manager'\] \}/);
     expect(app).toMatch(/\{ hash: '#\/backup', label: 'پشتیبان‌گیری', icon: 'save', group: 'سند و تنظیمات', roles: \['manager'\] \}/);
-    expect(app).toMatch(/\{ hash: '#\/settings', label: 'تنظیمات', icon: 'settings', group: 'سند و تنظیمات', roles: \['manager', 'secretary', 'therapist'\] \}/);
+    expect(app).toMatch(/\{ hash: '#\/settings', label: 'تنظیمات', icon: 'settings', group: 'سند و تنظیمات', roles: \['manager', 'secretary'\] \}/);
   });
 
-  test('view تنظیمات: برای therapist همهٔ تب‌ها به «بازه کاری کارکنان» هدایت می‌شود', () => {
-    expect(settings).toMatch(/if \(isTherapist && local\.tab !== 'staff'\) local\.tab = 'staff';/);
-    expect(settings).toMatch(/\.\.\.\(isOffice \? \[\{ key: 'center', label: 'بازه کاری مرکز', icon: 'clock' \}\] : \[\]\)/);
-    expect(settings).toMatch(/\.\.\.\(isOffice \? \[\{ key: 'notify', label: 'اعلان‌ها و بات', icon: 'bell' \}\] : \[\]\)/);
-    expect(settings).toMatch(/\{ key: 'staff', label: 'بازه کاری کارکنان', icon: 'users' \}/);
-  });
-
-  test('تب‌های مدیریتی تنظیمات unchanged — سنجش/امتیاز/اعلان مدیر و دانش‌افزایی دفتر', () => {
-    expect(settings).toMatch(/\.\.\.\(isManager \? \[\{ key: 'sanj', label: 'شاخص سنجش', icon: 'dashboard' \}\] : \[\]\)/);
-    expect(settings).toMatch(/\.\.\.\(isManager \? \[\{ key: 'scoring', label: 'امتیازبندی همکاران', icon: 'trophy' \}\] : \[\]\)/);
-    expect(settings).toMatch(/\.\.\.\(isManager \? \[\{ key: 'announce', label: 'اعلان‌های مدیر', icon: 'zap' \}\] : \[\]\)/);
-    expect(settings).toMatch(/\.\.\.\(\['manager', 'secretary'\]\.includes\(session\.user\?\.role\) \? \[\{ key: 'knowledge', label: 'دانش‌افزایی', icon: 'file' \}\] : \[\]\)/);
-  });
-
-  test('خطای خواندن /api/settings برای تب ساعات، برنامه هفتگی را می‌آورد نه صفحهٔ خطا', () => {
-    expect(settings).toMatch(/if \(local\.tab === 'staff'\) renderStaffHoursInto\(body, staffParam \|\| undefined\);/);
-  });
-
-  test('ویرایشگر ساعات: انتخاب پیش‌فرض برای درمانگر، خودِ اوست', () => {
-    expect(workingHours).toMatch(/const selfId = session\.user\?\.staffId \?\? '';/);
-    expect(workingHours).toMatch(/local\.staffId = requestedStaff \|\| local\.staffId \|\| \(selfInList \? selfId : local\.staffList\[0\]\?\.id\) \|\| '';/);
-  });
-
-  test('مرز سرور unchanged — تنظیمات مرکز فقط مدیر و نوشتن ساعات درمانگر فقط برای خودش', () => {
+  test('مرز سرور — نوشتن ساعات کاری فقط دفتر مرکز؛ نوشتن سنجش روزانه بدون therapist', () => {
     expect(serverSettingsRoutes).toMatch(/app\.get\('\/api\/settings', requireRole\('manager', 'secretary'\)/);
     expect(serverSettingsRoutes).toMatch(/app\.put\('\/api\/settings\/center-hours', requireRole\('manager'\)/);
     expect(serverSettingsRoutes).toMatch(/app\.post\('\/api\/settings\/center-hours\/apply-to-all', requireRole\('manager'\)/);
     expect(serverHoursRoutes).toMatch(/app\.get\('\/api\/working-hours', async/);
-    expect(serverHoursService).toMatch(/if \(actor\.role === 'therapist' && actor\.staffId === staffId\) return;/);
+    expect(serverHoursService).toMatch(/throw new ForbiddenError\('تنظیم روز و ساعات کاری فقط برای دفتر مرکز/);
+    expect(serverHoursService).not.toContain("actor.role === 'therapist' && actor.staffId === staffId");
+    expect(screeningRoutes).toMatch(/app\.post\('\/api\/screening', requireRole\('manager', 'secretary'\)/);
+    expect(screeningRoutes).toMatch(/app\.patch\('\/api\/screening\/:id', requireRole\('manager', 'secretary'\)/);
+    expect(screeningRoutes).toMatch(/app\.post\('\/api\/screening\/:id\/iq-evaluation', requireRole\('manager', 'secretary'\)/);
   });
 });

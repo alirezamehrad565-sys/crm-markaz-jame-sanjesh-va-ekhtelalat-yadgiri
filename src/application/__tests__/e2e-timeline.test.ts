@@ -109,32 +109,31 @@ describe('فاز ۶ — تایم‌لاین دانش‌آموز', () => {
     expect(bodyAll.nextAction?.id).toBe(appt.id);
   });
 
-  it('گزارش جلسه → session_note.created؛ هوک follow_up → followup.created با عنوان', async () => {
+  it('بازنشستگی یادداشت جلسه — مسیر PUT/GET بسته است و گزارش جلسه از فرم رسمی روی تایم‌لاین می‌نشیند', async () => {
     const apptRes = await mgr.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(90), 45, [studentId]));
     const appt = (apptRes.body as { data: { id: string } }).data;
 
+    /* سیستم یادداشت موازی حذف شده — مسیر قدیمی پاسخ نمی‌دهد */
     const put = await ali.put(`/api/appointments/${appt.id}/students/${studentId}/note`, {
-      session_note: 'گزارش آزمون تایم‌لاین — پیشرفت ملموس بود.',
+      session_note: 'یادداشت آزمون — نباید ثبت شود.',
       next_action: 'follow_up'
     });
-    expect(put.status).toBe(200);
+    expect([404, 405]).toContain(put.status);
+    const get = await ali.get(`/api/appointments/${appt.id}/students/${studentId}/note`);
+    expect([404, 405]).toContain(get.status);
 
-    const body = bodyOf(await mgr.get(URL(studentId, 'kinds=session_note,followup')));
-    const noteEv = body.data.find((e) => e.kind === 'session_note');
-    expect(noteEv).toBeTruthy();
-    expect(noteEv!.title).toBe('گزارش جلسه ثبت شد');
-    expect(noteEv!.actor).toBe('دکتر علی رضایی');
-
-    const fuEv = body.data.find((e) => e.kind === 'followup' && e.title === 'پیگیری ایجاد شد');
-    expect(fuEv).toBeTruthy();
-    expect(fuEv!.subtitle).toContain('پیگیری');
-
-    await ali.put(`/api/appointments/${appt.id}/students/${studentId}/note`, {
-      session_note: 'گزارش آزمون تایم‌لاین — به‌روزرسانی.',
-      next_action: 'follow_up'
+    /* گزارش جلسه = فرم رسمی (case_event با category='session' لینک به نوبت) */
+    const ce = await ali.post(`/api/students/${studentId}/case-events`, {
+      eventTypeId: 'seed-intervention-0001',
+      appointmentId: appt.id,
+      values: { goal: 'بهبود دقت دیداری', activities: 'تمرین تطبیق شکل‌ها' }
     });
-    const body2 = bodyOf(await mgr.get(URL(studentId, 'kinds=session_note')));
-    expect(body2.data.some((e) => e.title === 'گزارش جلسه به‌روزرسانی شد')).toBe(true);
+    expect(ce.status).toBe(201);
+
+    const body = bodyOf(await mgr.get(URL(studentId, 'kinds=case_event')));
+    const ev = body.data.find((e) => e.kind === 'case_event');
+    expect(ev).toBeTruthy();
+    expect(ev!.actor).toBe('دکتر علی رضایی');
   });
 
   it('case-status — فقط منشی/مدیر؛ no-op بدون audit؛ رویداد با از/به', async () => {

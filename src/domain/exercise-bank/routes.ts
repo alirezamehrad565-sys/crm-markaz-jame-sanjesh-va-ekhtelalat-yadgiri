@@ -409,6 +409,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
         packageId: body.package_id ?? null,
         exerciseIds: body.exercise_ids ?? [],
         note: body.note ?? null,
+        appointmentId: body.appointment_id ?? null,
         assignedBy: actor.staffId,
         via: 'panel'
       },

@@ -12,7 +12,7 @@ import { reportToCsv, arcadeHtmlSection } from './report';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
 import { stageCatalogOf, STAGE_ID_PATTERN } from './stages';
 import { sanitizeLastQueueRefs } from './session-engine';
-import { jalaliLabel, tehranYmdOf } from '@core/shared';
+import { faDigits, jalaliLabel, tehranYmdOf } from '@core/shared';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -146,10 +146,19 @@ export { ArcadeResultReportSchema } from './arcade-schema';
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — پیوند اختیاری به هدف درمانی و نوبت؛ خالی/تهی همان بدون‌پیوند */
+  goal_id: z.string().trim().min(3).max(64).nullable().optional(),
+  appointment_id: z.string().trim().min(1).max(64).nullable().optional(),
   // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)
   // موج ۱.۲۷.۱۷۵ — سقف نرم شش حکم دور ۴: سدهای «حداقل دو فعالیت» و «بلوک اصلی اجباری» UI لغو شدند و اینجا هم با سقف شش هم‌موج
   items: z.array(SessionLinkItemSchema).min(1).max(6)
     .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order, stage_id: it.stage_id ?? null })))
+});
+
+/* موج D-4 — بدنه اختیاری ارسال: یادداشت درمانگر در پیام خانواده می‌آید (الگوی SendBatchNoteSchema بانک تمرین) */
+const SESSION_LINK_NOTE_MAX = 500;
+const SessionLinkSendSchema = z.object({
+  note: z.string().trim().max(SESSION_LINK_NOTE_MAX, `یادداشت بیش از ${faDigits(String(SESSION_LINK_NOTE_MAX))} نویسه است`).nullish()
 });
 
 type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string; maximum?: unknown; minimum?: unknown };
@@ -398,6 +407,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   app.get('/api/games/missions', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const prescriptionId = c.req.query('prescription_id');
     if (!prescriptionId) return c.json({ error: { code: 'VALIDATION', message: 'prescription_id لازم است' } }, 400);
+    await service.assertPrescriptionAccess(getAuthContext(c), prescriptionId);
     return c.json({ data: await service.listMissions(prescriptionId) }, 200);
   });
 
@@ -423,8 +433,22 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     } catch (err) {
       return sessionValidationError(c, err);
     }
-    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
+    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items, goalId: body.goal_id ?? null, appointmentId: body.appointment_id ?? null }, actor);
     return c.json({ data }, 201, { 'Cache-Control': 'no-store' });
+  });
+
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — ارسال پیام به چت‌های ولیّ؛ بدون چت متصل { sent:false, targets:0 } با کد ۲۰۰
+     (هشدار UI + لینک کپی‌شدنی)؛ گارد دسترسی عین ساخت لینک: نقش manager/therapist + محدودهٔ درمانگر */
+  app.post('/api/games/session-links/:sessionId/send', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    let body: z.infer<typeof SessionLinkSendSchema>;
+    try {
+      body = SessionLinkSendSchema.parse((await c.req.json<unknown>().catch(() => ({}))) ?? {});
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
+    const data = await service.sendSessionLink(c.req.param('sessionId'), { note: body.note ?? null }, actor);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
   app.get('/api/games/session-links/:sessionId/results', requireRole('manager', 'therapist'), async (c) => {
@@ -466,6 +490,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   app.get('/api/games/children/:childId/report', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const format = c.req.query('format') ?? 'json';
+    await service.assertChildAccess(actor, c.req.param('childId'));
     await service.auditReportExport(c.req.param('childId'), format, actor);
     const report = await service.getChildReport(c.req.param('childId'));
     /* تمرین‌های مستقل تنها به خروجی html و csv می‌آیند؛ قالب JSON دست‌نخورده می‌ماند.
@@ -494,6 +519,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 
   app.get('/api/games/children/:childId/arcade-results', requireRole('manager', 'therapist', 'secretary'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const rows = await service.arcadeResultsOfChild(c.req.param('childId'));
     return c.json({ data: rows }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -501,6 +527,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   /* موج ۱۹ — گزارش پیشرفت و توصیه‌گر (§۴؛ نقش therapist/manager مثل مسیرهای همسایه) */
 
   app.get('/api/games/children/:childId/progress', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const rawWeeks = c.req.query('weeks');
     let weeks = 12;
     if (rawWeeks !== undefined && rawWeeks !== '') {
@@ -513,6 +540,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 
   app.get('/api/games/children/:childId/recommendations', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     const data = await service.childRecommendations(c.req.param('childId'));
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -520,6 +548,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   /* موتور جلسه درمانی — پیش‌نویس ترکیب جلسه با چرخش ماژول و پیوستگی پله.
      بدنه اختیاری: last_queue_refs (حداکثر ۶ شناسه جلسه پیش از حافظه کلاینت). صفر نوشتن در DB. */
   app.post('/api/games/children/:childId/session-engine', requireRole('manager', 'therapist'), async (c) => {
+    await service.assertChildAccess(getAuthContext(c), c.req.param('childId'));
     let body: unknown = undefined;
     try {
       body = await c.req.json<unknown>();

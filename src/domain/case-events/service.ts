@@ -595,6 +595,19 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     );
   }
 
+  /* گام ۱.۳۰.۱۷ — گیت مالکیت ارسال: درمانگر فقط برای دانش‌آموزانِ مالکِ خودش فرم/پرسش‌نامه ارسال می‌کند
+     (ثبت گزارش جلسه همچنان برای همهٔ پرونده‌ها باز است — مالکیت فقط ارسال را محدود می‌کند) */
+  async function assertTherapistOwnsStudent(actor: AuthContext | null | undefined, studentId: string): Promise<void> {
+    if (!actor || actor.role !== 'therapist') return;
+    const row = await db.queryOne<{ owner_staff_id: string | null }>(
+      `SELECT owner_staff_id FROM students WHERE id = ?`, [studentId]
+    );
+    if (!row) throw new NotFoundError('دانش‌آموز');
+    if (row.owner_staff_id !== actor.staffId) {
+      throw new ForbiddenError('این دانش‌آموز در پروندهٔ شما نیست — ارسال فرم فقط برای دانش‌آموزان خودتان مجاز است');
+    }
+  }
+
   async function assertStudent(studentId: string): Promise<StudentContext> {
     const ctx = await studentContextOf(db, studentId);
     if (!ctx.id) throw new NotFoundError('دانش‌آموز');
@@ -1494,7 +1507,9 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return items;
     },
 
-    async listPendingChecklists() {
+    async listPendingChecklists(ownerStaffId?: string | null) {
+      const ownerFilter = ownerStaffId ? `AND st.owner_staff_id = ?` : '';
+      const params: (string | null)[] = ownerStaffId ? [...FAMILY_SURVEY_EVENT_KEYS, ownerStaffId] : [...FAMILY_SURVEY_EVENT_KEYS];
       const rows = await db.query<EventRow>(
         `SELECT e.id, e.event_type_id, e.student_id, e.staff_id, s.full_name AS staff_name,
                 e.appointment_id, e.occurred_at, e.status, e.payload, e.analysis, e.summary,
@@ -1512,8 +1527,9 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
             AND t.category = 'checklist'
             AND t.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ')})
             AND e.deleted_at IS NULL
+            ${ownerFilter}
           ORDER BY e.occurred_at DESC LIMIT 100`,
-      [...FAMILY_SURVEY_EVENT_KEYS]
+      params
       );
       const nowMs = now().getTime();
       return rows.map((r) => {
@@ -1538,6 +1554,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     async sendChecklistLink(eventId, input, actor) {
       if (!sendFn) throw new ConflictError('سرویس اعلان در دسترس نیست');
       const row = await getEventRow(eventId);
+      await assertTherapistOwnsStudent(actor, row.student_id);
       const type = typeRowToRecord(await loadTypeRow(row.event_type_id));
       if (isFamilySurveyKey(row.type_key) && actor.role !== 'manager') {
         throw new ForbiddenError('ارسال نظرسنجی خانواده فقط از دسترسی مدیر مجاز است');
@@ -1625,6 +1642,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
 
     async issueTeacherFillLink(eventId, input, actor) {
       const row = await getEventRow(eventId);
+      await assertTherapistOwnsStudent(actor, row.student_id);
       const type = typeRowToRecord(await loadTypeRow(row.event_type_id));
       if (row.type_category !== 'checklist') throw new ValidationError('این رویداد چک‌لیست نیست');
       if (row.status !== 'pending_family') throw new ConflictError('این چک‌لیست در انتظار پاسخ نیست (قبلاً پر یا لغو شده)');

@@ -52,7 +52,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخه سایدبار)', () => {
-    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.20'/);
+    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.30.25'/);
   });
 
   test('۱.۱۹.۰ — روز کاری: جریان پیوسته (هیچ اکشنی کل نما را re-render نمی‌کند)', () => {
@@ -147,13 +147,12 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
     expect(mobileCircles![0]).toMatch(/padding-inline-start:\s*0/);
   });
 
-  test('۱.۲۷.۷۱ — پروفایل کلاسیک: اقدام کلیدی برچسب روشن دارد و حذف/معلم‌ها سیم‌کشی مستقیم‌اند', () => {
+  test('۱.۲۷.۷۱ → ۱.۳۰.۱۹ — پروفایل کلاسیک: اقدام کلیدی برچسب روشن دارد؛ ویرایش/مسیر/حذف سیم‌کشی مستقیم در هدر و اطلاعات پایه (کشو حذف شد)', () => {
     const profile = readFileSync(join(__dirname, '../../public/assets/js/views/student-profile.js'), 'utf8');
-    expect(profile).toMatch(/'اقدامات پرونده/);
-    expect(profile).toMatch(/profile-head__actions/);
-    expect(profile).toMatch(/lockBtn\(e\.currentTarget, onclick\)/);
+    expect(profile.includes("'اقدامات پرونده'")).toBe(false);
+    expect(['profile-head__actions', "'انتخاب مسیر پرونده'", "'ویرایش اطلاعات'"].every((t) => profile.includes(t))).toBe(true);
+    expect(profile).toMatch(/lockBtn\(e\.currentTarget, \(\) => openPathwayModal\(student, onPathwaySaved\)\)/);
     expect(profile).toMatch(/openStudentDelete\(student/);
-    expect(profile).toMatch(/openTeacherManager\(student/);
     const sharedDelete = readFileSync(join(__dirname, '../../public/assets/js/student-delete.js'), 'utf8');
     expect(sharedDelete).toMatch(/delete-check/);
     expect(sharedDelete).toMatch(/force=true/);

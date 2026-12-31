@@ -1,5 +1,5 @@
 import type { AppointmentStudent, AuthContext, ConflictWarning } from '@core/shared';
-import { addMinutes, isOnGrid, SLOT_MINUTES } from '@core/shared';
+import { addMinutes, isOnGrid, SLOT_MINUTES, tehranDayRange, tehranRange, tehranTodayYmd, tehranYmdOf } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
@@ -8,8 +8,10 @@ import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { assertNoAssessmentBlockInRange } from '@domain/assessment-blocks';
 import { rowToAppointment, rowToStudent, selectAppointmentById, selectAppointments, selectStudentsOfAppointments, APPOINTMENT_STUDENT_QUERY_CHUNK } from './repository';
 import type { AppointmentRow, AppointmentStudentRow } from './repository';
-import type { Appointment, AppointmentDeps, AppointmentLifecycleObserver, AppointmentService, AppointmentUpdatePatch, CopyWeekInput, CopyWeekResult, ListFilters, MyStudent, NewAppointmentInput, UndoCopyWeekResult } from './types';
+import type { Appointment, AppointmentDeps, AppointmentLifecycleObserver, AppointmentService, AppointmentUpdatePatch, CopyWeekInput, CopyWeekResult, DayDeliveryInput, DayDeliveryNotice, DayDeliveryNoticeAppointment, DayDeliveryResult, ListFilters, MyStudent, NewAppointmentInput, UndoCopyWeekResult, VirtualStatsResult } from './types';
 import { copyWeek as copyWeekImpl, undoCopyWeek as undoCopyWeekImpl } from './week-copy';
+import { dayVirtualFlagKey, isPastYmd, mergeDayVirtualFlag, parseDayVirtualFlag, planDayDelivery, flagScopeAllowsUndo } from './day-virtual';
+import type { DayVirtualFlag } from './day-virtual';
 
 interface ConflictChecker {
   checkOverlap(proposed: { staffId: string; startAt: string; endAt: string; excludeId?: string }): Promise<ConflictWarning[]>;
@@ -120,10 +122,59 @@ async function loadStudents(tx: { queryOne<T>(sql: string, params?: unknown[]): 
   );
 }
 
+/* روز تعطیلی حضوری (طرح C) — ledger روز در جدول settings؛ صفر مهاجرت، هم‌الگوی نگه‌دارندهٔ فید خانواده */
+async function readDayVirtualFlag(reader: { queryOne<T>(sql: string, params?: unknown[]): Promise<T | null> }, ymd: string): Promise<DayVirtualFlag | null> {
+  const row = await reader.queryOne<{ value: string }>(
+    `SELECT value FROM settings WHERE key = ? LIMIT 1`,
+    [dayVirtualFlagKey(ymd)]
+  );
+  if (!row) return null;
+  return parseDayVirtualFlag(row.value);
+}
+
+async function writeDayVirtualFlag(db: DbClient, ymd: string, flag: DayVirtualFlag): Promise<void> {
+  await db.execute(
+    `INSERT INTO settings (key, value, updated_by, updated_at)
+     VALUES (?, ?, ?, datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = datetime('now')`,
+    [dayVirtualFlagKey(ymd), JSON.stringify(flag), flag.by || 'system']
+  );
+}
+
+async function deleteDayVirtualFlag(db: DbClient, ymd: string): Promise<void> {
+  await db.execute(`DELETE FROM settings WHERE key = ?`, [dayVirtualFlagKey(ymd)]);
+}
+
+async function loadNoticeAppointments(db: DbClient, ids: string[]): Promise<DayDeliveryNoticeAppointment[]> {
+  const out: DayDeliveryNoticeAppointment[] = [];
+  for (const chunk of inParamChunks(ids)) {
+    const rows = await db.query<{ id: string; staff_id: string; start_at: string; end_at: string }>(
+      `SELECT id, staff_id, start_at, end_at FROM appointments WHERE id IN (${inPlaceholders(chunk.length)})`,
+      chunk
+    );
+    const studentRows = await db.query<{ appointment_id: string; student_id: string }>(
+      `SELECT appointment_id, student_id FROM appointment_students
+        WHERE appointment_id IN (${inPlaceholders(chunk.length)}) AND attendance != 'cancelled'`,
+      chunk
+    );
+    const byAppt = new Map<string, string[]>();
+    for (const s of studentRows) {
+      const list = byAppt.get(s.appointment_id) ?? [];
+      list.push(s.student_id);
+      byAppt.set(s.appointment_id, list);
+    }
+    for (const r of rows) {
+      out.push({ id: r.id, staffId: r.staff_id, startAt: r.start_at, endAt: r.end_at, studentIds: byAppt.get(r.id) ?? [] });
+    }
+  }
+  return out.sort((a, b) => (a.startAt < b.startAt ? -1 : 1));
+}
+
 export function createAppointmentService(deps: AppointmentDeps): AppointmentService {
   const { db, audit, logger } = deps;
   let conflictEngine: ConflictChecker | null = null;
   let lifecycleObserver: AppointmentLifecycleObserver | null = null;
+  let dayDeliveryNotifier: ((notice: DayDeliveryNotice) => Promise<number>) | null = null;
 
   const logNotify = logger.child('appointment.notify');
 
@@ -152,6 +203,10 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
     setLifecycleObserver(observer: AppointmentLifecycleObserver): void {
       lifecycleObserver = observer;
+    },
+
+    setDayDeliveryNotifier(fn: (notice: DayDeliveryNotice) => Promise<number>): void {
+      dayDeliveryNotifier = fn;
     },
 
     async getById(id: string): Promise<Appointment | null> {
@@ -254,10 +309,16 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       await assertNoAssessmentBlockInRange(tx, { startAt: input.startAt, endAt: input.endAt }, actor, input.staffId);
 
       const id = crypto.randomUUID();
+      /* روز تعطیلی (طرح C): روزِ دارای فلگ مجازی، نوبت تازه را هم مجازی می‌کند — خانواده از قبل خبر شده است */
+      let effectiveMode: import('@core/shared').DeliveryModeKey = input.deliveryMode === 'virtual' ? 'virtual' : 'in_person';
+      if (effectiveMode === 'in_person') {
+        const dayFlag = await readDayVirtualFlag(tx, tehranYmdOf(input.startAt));
+        if (dayFlag?.mode === 'virtual') effectiveMode = 'virtual';
+      }
       await tx.execute(
-        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, note, version, created_by)
-         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, 1, ?)`,
-        [id, input.staffId, input.startAt, input.endAt, input.sessionType ?? null, input.note ?? null, actor.staffId]
+        `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, delivery_mode, note, version, created_by)
+         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, 1, ?)`,
+        [id, input.staffId, input.startAt, input.endAt, input.sessionType ?? null, effectiveMode, input.note ?? null, actor.staffId]
       );
       for (const s of input.students) {
         await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
@@ -274,7 +335,10 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         changes: {
           start_at: { from: null, to: input.startAt },
           end_at: { from: null, to: input.endAt },
-          students: { from: null, to: input.students.map((s) => s.studentId) }
+          students: { from: null, to: input.students.map((s) => s.studentId) },
+          ...(effectiveMode !== (input.deliveryMode === 'virtual' ? 'virtual' : 'in_person')
+            ? { delivery_mode: { from: null, to: effectiveMode }, reason: { from: null, to: 'day_virtual_flag' } }
+            : {})
         }
       });
 
@@ -285,6 +349,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         endAt: input.endAt,
         status: 'scheduled',
         sessionType: input.sessionType ?? null,
+        deliveryMode: effectiveMode,
         note: input.note ?? null,
         version: 1,
         batchId: null,
@@ -327,23 +392,28 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       if (row.version !== version) throw new ConflictError(STALE_VERSION_MSG, row.version);
 
       const students = await loadStudents(db, id);
-      if (patch.note === undefined || patch.note === row.note) {
+      const nextNote = patch.note === undefined ? row.note : patch.note;
+      const nextMode = patch.deliveryMode === undefined ? (row.delivery_mode ?? 'in_person') : patch.deliveryMode;
+      if (nextNote === row.note && nextMode === (row.delivery_mode ?? 'in_person')) {
         return rowToAppointment(row as AppointmentRow, students.map(rowToStudent));
       }
       await gateVersionedUpdate(
         db,
         id,
-        `UPDATE appointments SET note = ?, version = version + 1, updated_at = datetime('now') WHERE id = ? AND version = ?`,
-        [patch.note, id, version]
+        `UPDATE appointments SET note = ?, delivery_mode = ?, version = version + 1, updated_at = datetime('now') WHERE id = ? AND version = ?`,
+        [nextNote, nextMode, id, version]
       );
       await audit.log({
         actorId: actor.staffId,
         action: 'appointment.update',
         resourceType: 'appointment',
         resourceId: id,
-        changes: { note: { from: row.note, to: patch.note } }
+        changes: {
+          ...(nextNote !== row.note ? { note: { from: row.note, to: nextNote } } : {}),
+          ...(nextMode !== (row.delivery_mode ?? 'in_person') ? { delivery_mode: { from: row.delivery_mode ?? 'in_person', to: nextMode } } : {})
+        }
       });
-      const merged = { ...row, note: patch.note, version: row.version + 1 };
+      const merged = { ...row, note: nextNote, delivery_mode: nextMode, version: row.version + 1 };
       return rowToAppointment(merged as AppointmentRow, students.map(rowToStudent));
     },
 
@@ -677,6 +747,252 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
     async undoCopyWeek(batchId: string, actor: AuthContext): Promise<UndoCopyWeekResult> {
       return undoCopyWeekImpl({ db, audit, logger, actor, batchId });
+    },
+
+    /* آمار آموزش مجازی (۱.۳۰.۲۱): جلسات مجازیِ همکار در بازه + تعداد ارسال‌های تکلیف/درسنامهٔ چسبیده به هر جلسه */
+    async virtualStats(input: { staffId: string; from: string; to: string }): Promise<VirtualStatsResult> {
+      const range = tehranRange(input.from, input.to);
+      const rows = await db.query<{
+        id: string;
+        start_at: string;
+        end_at: string;
+        status: string;
+        session_type: string | null;
+        delivery_mode: string | null;
+        sends: number;
+        students: number;
+      }>(
+        `SELECT a.id, a.start_at, a.end_at, a.status, a.session_type, a.delivery_mode,
+                (SELECT COUNT(*) FROM exercise_batches eb WHERE eb.appointment_id = a.id AND eb.sent_at IS NOT NULL) AS sends,
+                (SELECT COUNT(*) FROM appointment_students s WHERE s.appointment_id = a.id AND s.attendance != 'cancelled') AS students
+           FROM appointments a
+          WHERE a.staff_id = ? AND a.start_at >= ? AND a.start_at <= ? AND a.status != 'cancelled'
+          ORDER BY a.start_at`,
+        [input.staffId, range.start, range.end]
+      );
+
+      const virtual = rows.filter((r) => (r.delivery_mode ?? 'in_person') === 'virtual');
+      const ids = virtual.map((r) => r.id);
+      const namesByAppt = new Map<string, string[]>();
+      for (const chunk of inParamChunks(ids)) {
+        const nameRows = await db.query<{ appointment_id: string; first_name: string; last_name: string }>(
+          `SELECT s.appointment_id, st.first_name, st.last_name
+             FROM appointment_students s
+             JOIN students st ON st.id = s.student_id
+            WHERE s.appointment_id IN (${inPlaceholders(chunk.length)}) AND s.attendance != 'cancelled'`,
+          chunk
+        );
+        for (const n of nameRows) {
+          const list = namesByAppt.get(n.appointment_id) ?? [];
+          list.push(`${n.first_name} ${n.last_name}`.trim());
+          namesByAppt.set(n.appointment_id, list);
+        }
+      }
+
+      return {
+        from: input.from,
+        to: input.to,
+        staffId: input.staffId,
+        totals: {
+          virtualSessions: virtual.length,
+          virtualStudents: virtual.reduce((acc, r) => acc + Number(r.students ?? 0), 0),
+          virtualSends: virtual.reduce((acc, r) => acc + Number(r.sends ?? 0), 0),
+          inPersonSessions: rows.length - virtual.length,
+          totalSessions: rows.length
+        },
+        sessions: virtual.map((r) => ({
+          id: r.id,
+          startAt: r.start_at,
+          endAt: r.end_at,
+          status: r.status,
+          sessionType: r.session_type,
+          students: namesByAppt.get(r.id) ?? [],
+          sends: Number(r.sends ?? 0)
+        }))
+      };
+    },
+
+    /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C برندهٔ مسابقه): تبدیل گروهی نوبت‌های یک روز تهران
+       به مجازی/حضوری با پیش‌نمایش dry_run، ledger بازگشت در settings و اعلان خودکار خانواده‌ها.
+       شکست اعلان هرگز تبدیل را نمی‌شکند (هم‌الگوی fireLifecycle) */
+    async convertDay(input: DayDeliveryInput, actor: AuthContext): Promise<DayDeliveryResult> {
+      const todayYmd = tehranTodayYmd();
+      if (isPastYmd(input.dateYmd, todayYmd)) {
+        throw new ValidationError('روز گذشته دیگر قابل تبدیل نیست — برای اصلاح، هر نوبت را از جزئیات خودش تغییر دهید');
+      }
+      let staffId = input.staffId;
+      if (actor.role === 'therapist') {
+        if (staffId && staffId !== actor.staffId) {
+          throw new ForbiddenError('شما فقط نوبت‌های خودتان را می‌توانید تبدیل کنید');
+        }
+        staffId = actor.staffId;
+      }
+
+      const day = tehranDayRange(input.dateYmd);
+      const q = selectAppointments({ staffId, from: day.start, to: day.end });
+      const rows = await db.query<AppointmentRow>(q.sql, q.params);
+      const plan = planDayDelivery(
+        rows.map((r) => ({ id: r.id, status: r.status, deliveryMode: r.delivery_mode })),
+        input.mode
+      );
+      const result: DayDeliveryResult = {
+        dateYmd: input.dateYmd,
+        mode: input.mode,
+        dryRun: input.dryRun,
+        total: plan.total,
+        toConvert: plan.toConvert,
+        alreadyInTarget: plan.alreadyInTarget,
+        cancelled: plan.cancelled,
+        converted: 0,
+        chatsNotified: null,
+        flag: 'none'
+      };
+      if (input.dryRun) return result;
+
+      const nextFlag: DayVirtualFlag = {
+        mode: input.mode,
+        ids: plan.convertedIds,
+        staffId: actor.role === 'therapist' ? actor.staffId : (input.staffId ?? null),
+        notify: input.notify,
+        at: new Date().toISOString(),
+        by: actor.staffId
+      };
+      const existing = await readDayVirtualFlag(db, input.dateYmd);
+      await writeDayVirtualFlag(db, input.dateYmd, mergeDayVirtualFlag(existing, nextFlag));
+      result.flag = existing && existing.mode === input.mode ? 'kept' : 'set';
+      result.converted = plan.convertedIds.length;
+      if (plan.convertedIds.length === 0) {
+        /* روزِ بدون نوبت هم فلگ می‌گیرد — نوبت تازه‌اش خودبه‌خود مجازی ثبت می‌شود */
+        result.chatsNotified = 0;
+        return result;
+      }
+
+      for (const chunk of inParamChunks(plan.convertedIds)) {
+        await db.execute(
+          `UPDATE appointments SET delivery_mode = ?, version = version + 1, updated_at = datetime('now')
+            WHERE id IN (${inPlaceholders(chunk.length)}) AND status != 'cancelled' AND COALESCE(delivery_mode, 'in_person') != ?`,
+          [input.mode, ...chunk, input.mode]
+        );
+      }
+      await audit.log({
+        actorId: actor.staffId,
+        action: 'appointment.day_delivery',
+        resourceType: 'appointment',
+        resourceId: input.dateYmd,
+        changes: {
+          mode: { from: input.mode === 'virtual' ? 'in_person' : 'virtual', to: input.mode },
+          converted: { from: null, to: plan.convertedIds.length },
+          ids: { from: null, to: plan.convertedIds }
+        }
+      });
+
+      if (dayDeliveryNotifier && input.notify) {
+        try {
+          const noticeAppointments = await loadNoticeAppointments(db, plan.convertedIds);
+          result.chatsNotified = await dayDeliveryNotifier({
+            kind: input.mode === 'virtual' ? 'converted' : 'reverted',
+            dateYmd: input.dateYmd,
+            appointments: noticeAppointments,
+            notify: true
+          });
+        } catch (err) {
+          logNotify.warn('day_delivery.notify.failed', {
+            dateYmd: input.dateYmd,
+            error: err instanceof Error ? err.message : String(err)
+          });
+        }
+      } else {
+        result.chatsNotified = 0;
+      }
+      return result;
+    },
+
+    /* بازگشت دقیق ledger یک روز — فقط شناسه‌های ثبت‌شده برمی‌گردند و فلگ پاک می‌شود */
+    async undoDayDelivery(dateYmd: string, actor: AuthContext): Promise<DayDeliveryResult> {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateYmd)) {
+        throw new ValidationError('تاریخ روز باید به قالب YYYY-MM-DD باشد');
+      }
+      const flag = await readDayVirtualFlag(db, dateYmd);
+      if (!flag) {
+        throw new ValidationError('برای این روز تبدیل ثبت‌شده‌ای وجود ندارد — بازگشتی در کار نیست');
+      }
+      if (!flagScopeAllowsUndo(flag.staffId, actor.role, actor.staffId)) {
+        throw new ForbiddenError(
+          flag.staffId === null
+            ? 'بازگشت روزِ کل مرکز با دفتر انجام می‌شود'
+            : 'شما فقط می‌توانید تبدیل روزِ خودتان را برگردانید'
+        );
+      }
+      const reverseMode: 'virtual' | 'in_person' = flag.mode === 'virtual' ? 'in_person' : 'virtual';
+      const rows: { id: string; status: string; delivery_mode: string | null }[] = [];
+      for (const chunk of inParamChunks(flag.ids)) {
+        rows.push(...await db.query<{ id: string; status: string; delivery_mode: string | null }>(
+          `SELECT id, status, delivery_mode FROM appointments WHERE id IN (${inPlaceholders(chunk.length)})`,
+          chunk
+        ));
+      }
+      const plan = planDayDelivery(
+        rows.map((r) => ({ id: r.id, status: r.status, deliveryMode: r.delivery_mode })),
+        reverseMode
+      );
+      const result: DayDeliveryResult = {
+        dateYmd,
+        mode: reverseMode,
+        dryRun: false,
+        total: flag.ids.length,
+        toConvert: plan.toConvert,
+        alreadyInTarget: plan.alreadyInTarget,
+        cancelled: plan.cancelled,
+        converted: 0,
+        chatsNotified: null,
+        flag: 'cleared'
+      };
+      if (plan.convertedIds.length === 0) {
+        await deleteDayVirtualFlag(db, dateYmd);
+        result.chatsNotified = 0;
+        return result;
+      }
+
+      for (const chunk of inParamChunks(plan.convertedIds)) {
+        await db.execute(
+          `UPDATE appointments SET delivery_mode = ?, version = version + 1, updated_at = datetime('now')
+            WHERE id IN (${inPlaceholders(chunk.length)}) AND status != 'cancelled' AND COALESCE(delivery_mode, 'in_person') != ?`,
+          [reverseMode, ...chunk, reverseMode]
+        );
+      }
+      await audit.log({
+        actorId: actor.staffId,
+        action: 'appointment.day_delivery_undo',
+        resourceType: 'appointment',
+        resourceId: dateYmd,
+        changes: {
+          mode: { from: flag.mode, to: reverseMode },
+          converted: { from: null, to: plan.convertedIds.length },
+          ids: { from: null, to: plan.convertedIds }
+        }
+      });
+      await deleteDayVirtualFlag(db, dateYmd);
+      result.converted = plan.convertedIds.length;
+
+      if (dayDeliveryNotifier && flag.notify) {
+        try {
+          const noticeAppointments = await loadNoticeAppointments(db, plan.convertedIds);
+          result.chatsNotified = await dayDeliveryNotifier({
+            kind: flag.mode === 'virtual' ? 'reverted' : 'converted',
+            dateYmd,
+            appointments: noticeAppointments,
+            notify: true
+          });
+        } catch (err) {
+          logNotify.warn('day_delivery.undo_notify.failed', {
+            dateYmd,
+            error: err instanceof Error ? err.message : String(err)
+          });
+        }
+      } else {
+        result.chatsNotified = 0;
+      }
+      return result;
     }
   };
 

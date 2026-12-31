@@ -70,9 +70,11 @@ describe('محاسبات با داده واقعی', () => {
     );
     const appt = appts.find((a) => a.students?.length > 0);
     if (!appt) throw new Error('نوبت با دانش‌آموز پیدا نشد');
-    await m.put(`/api/appointments/${appt.id}/students/${appt.students[0].studentId}/note`, {
-      session_note: 'جلسه نخست — گزارش آزمایشی',
-      next_action: 'none'
+    /* گزارش جلسه = فرم رسمی روی خط زمانی — یادداشت آزاد بازنشسته شده است */
+    await m.post(`/api/students/${appt.students[0].studentId}/case-events`, {
+      eventTypeId: 'seed-intervention-0001',
+      appointmentId: appt.id,
+      values: { goal: 'تقویت حافظه فعال', activities: 'بازگویی داستان' }
     });
 
     const adv = dataOf<{

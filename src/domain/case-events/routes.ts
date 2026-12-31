@@ -55,7 +55,8 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
   });
 
   app.get('/api/case-events/pending', requireRole('manager', 'secretary', 'therapist'), async (c) => {
-    const items = await service.listPendingChecklists();
+    const actor = getAuthContext(c);
+    const items = await service.listPendingChecklists(actor.role === 'therapist' ? actor.staffId : null);
     return c.json({ data: items }, 200);
   });
 

@@ -122,3 +122,74 @@ describe('دسترسی‌های تازه درمانگر', () => {
     expect(typeof stats.present).toBe('number');
   });
 });
+
+describe('گیت ۱.۳۰.۱۷ — مالکیت دانش‌آموز و بستن ماژول‌های دفتری برای درمانگر', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let manager: Api;
+  let ali: Api;
+  let secretary: Api;
+  let ownStudentId = '';
+  let otherStudentId = '';
+  let ownEventId = '';
+  let otherEventId = '';
+  let checklistTypeId = '';
+
+  const todayYmd = (): string => new Date().toISOString().slice(0, 10);
+
+  beforeAll(async () => {
+    A = createTestApp();
+    manager = await asRole(A, 'manager');
+    ali = await asRole(A, 'therapist');
+    secretary = await asRole(A, 'secretary');
+
+    const own = await createStudent(secretary, { first_name: 'خودِ علی', last_name: 'مالکیت ۱.۳۰.۱۷', owner_staff_id: ALI_ID });
+    const other = await createStudent(secretary, { first_name: 'پروندهٔ مریم', last_name: 'مالکیت ۱.۳۰.۱۷', owner_staff_id: MARYAM_ID });
+    ownStudentId = own.id;
+    otherStudentId = other.id;
+
+    const types = (await manager.get('/api/case-events/types?active=true')).body as { data: Array<{ id: string; key: string; category: string }> };
+    checklistTypeId = types.data.find((t) => t.key === 'ce-sld-read-v1')!.id;
+
+    const ownEv = await manager.post(`/api/students/${ownStudentId}/case-events`, { eventTypeId: checklistTypeId, values: {} });
+    expect(ownEv.status).toBe(201);
+    ownEventId = (ownEv.body as { data: { id: string } }).data.id;
+
+    const otherEv = await manager.post(`/api/students/${otherStudentId}/case-events`, { eventTypeId: checklistTypeId, values: {} });
+    expect(otherEv.status).toBe(201);
+    otherEventId = (otherEv.body as { data: { id: string } }).data.id;
+  });
+
+  it('سنجش روزانه: درمانگر ۴۰۳ — منشی ۲۰۱', async () => {
+    const denied = await ali.post('/api/screening', { name: 'سنجش از درمانگر', tags: [], day: todayYmd() });
+    expect(denied.status).toBe(403);
+    const ok = await secretary.post('/api/screening', { name: 'سنجش از دفتر', tags: [], day: todayYmd() });
+    expect(ok.status).toBe(201);
+  });
+
+  it('پرسش‌نامه در انتظار: درمانگر فقط دانش‌آموزان خودش را می‌بیند — دفتر همه را', async () => {
+    const list = await ali.get('/api/case-events/pending');
+    expect(list.status).toBe(200);
+    const rows = (list.body as { data: Array<{ id: string; studentId: string }> }).data;
+    expect(rows.some((r) => r.id === ownEventId)).toBe(true);
+    expect(rows.some((r) => r.id === otherEventId)).toBe(false);
+    for (const r of rows) expect(r.studentId).not.toBe(otherStudentId);
+
+    const all = await manager.get('/api/case-events/pending');
+    const allRows = (all.body as { data: Array<{ id: string }> }).data;
+    expect(allRows.some((r) => r.id === otherEventId)).toBe(true);
+  });
+
+  it('ارسال فرم: درمانگر برای رویداد دانش‌آموز غیرمختص ۴۰۳ — دفتر از گیت مالکیت می‌گذرد (۴۰۹ = بدون چت متصل)', async () => {
+    const denied = await ali.post(`/api/case-events/${otherEventId}/send`, { audience: 'family' });
+    expect(denied.status).toBe(403);
+    const office = await manager.post(`/api/case-events/${otherEventId}/send`, { audience: 'family' });
+    expect(office.status).toBe(409);
+  });
+
+  it('بازی: گزارش کودک غیرمختص ۴۰۳ — کودک خودش ۲۰۰', async () => {
+    const denied = await ali.get(`/api/games/children/${otherStudentId}/report`);
+    expect(denied.status).toBe(403);
+    const ok = await ali.get(`/api/games/children/${ownStudentId}/report`);
+    expect(ok.status).toBe(200);
+  });
+});

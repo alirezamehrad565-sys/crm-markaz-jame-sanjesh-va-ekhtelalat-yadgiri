@@ -245,6 +245,7 @@ export interface BatchRecord {
   studentId: string;
   studentName: string;
   packageId: string | null;
+  appointmentId: string | null;
   title: string;
   note: string | null;
   assignedBy: string;
@@ -261,6 +262,7 @@ export interface CreateBatchInput {
   packageId?: string | null;
   exerciseIds?: string[];
   note?: string | null;
+  appointmentId?: string | null;
   assignedBy: string;
   via: AssignmentVia;
 }

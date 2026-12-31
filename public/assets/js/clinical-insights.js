@@ -9,6 +9,7 @@ import { openExerciseSendModal } from './exercise-send.js';
 import { cardListEditor } from './plan-cards.js';
 import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, informantBadgeNode, toolSourceBadgeNode } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
+import { openSnapshotBuilder } from './report-snapshot.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { directionBadgeOf, limitBadgeOf, chartGoalLineOf, trendLabelOf, schoolReportHref } from './profile/probe-goal.js';
 import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard, renderFamilyGroup } from './profile/insights-cards.js';
@@ -934,10 +935,7 @@ function exclusionsStrip(insights) {
   return el('div', { class: 'clx-sub' },
     el('div', { class: 'clx-sub__title' }, icon('shield', 14), EXCLUSION_META.activeTitle),
     el('div', { class: 'clx-chips' },
-      ...hits.map((h) => el('span', {
-        class: `badge ${h.strength === 'danger' ? 'badge--warning' : 'badge--neutral'}`,
-        title: h.evidenceFa
-      }, h.titleFa))));
+      ...hits.map((h) => el('span', { class: `badge ${h.strength === 'danger' ? 'badge--warning' : 'badge--neutral'}`, title: h.evidenceFa }, h.titleFa))));
 }
 
 function differentialSection({ student, insights, events, typesById, refresh }) {
@@ -1871,14 +1869,20 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
             ? `${shown.join('، ')} و ${fa(exTitles.length - shown.length)} تمرین دیگر`
             : shown.join('، '))
         : `${fa(p.exerciseIds.length)} تمرین روی مسیر ثبت است`;
-      footer.push(el('span', {
-        class: 'cell-sub',
-        title: exTitles.length ? exTitles.join('، ') : null
-      }, label));
+      footer.push(el('span', { class: 'cell-sub', title: exTitles.length ? exTitles.join('، ') : null }, label));
     }
   }
   const decisions = decisionButtons(p, { student, refresh, canDecide });
   if (decisions) footer.push(decisions);
+  /* خانهٔ صدور «گزارش دوره مداخله» = کارت همان مسیر (۱.۳۰.۱۹): گزارش جمع‌بندیِ یک مسیر است،
+     پس از همین‌جا صادر می‌شود؛ هدر پرونده دیگر دکمهٔ جدا ندارد. */
+  if ((p.status === 'active' || p.status === 'closed') && canDecide) {
+    footer.push(el('button', {
+      class: 'btn btn--soft btn--sm', type: 'button',
+      title: 'گزارش دوره مداخله همین مسیر: شماره سالانه، تاریخ قطعی و امضای صادرکننده — چاپ A4 برای متخصص، خانواده یا مدرسه',
+      onclick: () => openSnapshotBuilder(student, { path: p, onIssued: refresh })
+    }, icon('file', 14), 'صدور گزارش دوره'));
+  }
 
   const liveBasis = (insights?.basis ?? []).find((b) => b.targetKey === p.targetKey) ?? null;
   const chainBasis = p.goalBasis?.rules?.length
@@ -2237,10 +2241,7 @@ function clxStatsOf(c) {
       }
       if (!protocol && formulation?.protocolSuggestion?.protocol) {
         const sug = formulation.protocolSuggestion.protocol;
-        stats.push(el('span', {
-          class: 'badge badge--info clxacc__stat',
-          ...(formulation.protocolSuggestion.rationaleFa ? { title: formulation.protocolSuggestion.rationaleFa } : {})
-        }, icon('compass', 12), `${ST.protocolSuggestion} ${TEMPLATE_PROTOCOL_BADGE[sug]?.label ?? sug}`));
+        stats.push(el('span', { class: 'badge badge--info clxacc__stat', ...(formulation.protocolSuggestion.rationaleFa ? { title: formulation.protocolSuggestion.rationaleFa } : {}) }, icon('compass', 12), `${ST.protocolSuggestion} ${TEMPLATE_PROTOCOL_BADGE[sug]?.label ?? sug}`));
       }
       let stepsDone = 0;
       let stepsTotal = 0;
@@ -2574,7 +2575,7 @@ function clxToolbar(c) {
         protocolChip(protocol),
         ...profileChips,
         canEditPathway(student)
-          ? el('button', { class: 'btn btn--ghost btn--sm', style: { padding: '1px 8px' }, onclick: () => openPathwayModal(student, refresh) }, icon('edit', 12), 'تغییر مسیر')
+          ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', title: 'انتخاب مسیر پرونده — تفسیر بالینی، فرم‌های پیشنهادی و گام‌های مسیر مداخله بر همین اساس شاخه می‌خورد', onclick: () => openPathwayModal(student, refresh) }, icon('target', 13), 'انتخاب مسیر')
           : null
       ),
       el('div', { class: 'cell-sub' }, `آخرین محاسبه: ${formatJalaliDateTime(insights.generatedAt)}`)

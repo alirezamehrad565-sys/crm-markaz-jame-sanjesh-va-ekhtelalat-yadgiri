@@ -17,18 +17,19 @@ describe('پوسته «میز پرونده» — ۱.۲۷.۶۹ (بررسی منب
       expect(view).not.toContain(sym);
   });
 
-  it('تب کلاسیک ui.tabs: بالینی هم تب است — setActive در selectTab صریح است (۱.۲۷.۷۱)', () => {
-    expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
-    expect(view).toContain("{ key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },");
+  it('تب کلاسیک ui.tabs: بالینی هم تب است — setActive در selectTab صریح است (۱.۲۷.۷۱ → ۱.۳۰.۱۹ پیش‌فرض اطلاعات پایه)', () => {
+    expect(["let tabBar = tabs(segItems(), 'info');", 'export function profileTabItems('].every((t) => view.includes(t))).toBe(true);
+    expect(view.includes("'مسیر بالینی'")).toBe(false);
     expect(view).not.toContain("key === 'clinical') {");
     expect(view).not.toContain('hub-flash');
     expect(view).toMatch(/selectTab\(key[^)]*\)\s*\{[\s\S]*?tabBar\.setActive\(activeTabKey\);/);
   });
 
-  it('برگه جلسه در قرارداد کلاسیک داخل کارت اطلاعات پایه است (بدون تب «امروز»)', () => {
+  it('برگه جلسه در قرارداد کلاسیک: «ادامه از جلسه قبل» بالای تب جلسات و تمرین‌ها (۱.۳۰.۱۹ — بدون تب «امروز»)', () => {
     expect(view).not.toContain('renderTodayHub');
     expect(view).not.toContain('buildStationPanel');
-    expect(view).toContain('function buildSessionSheet()');
+    expect(view.includes('function buildSessionSheet()')).toBe(false);
+    expect(["class: 'sess-continue'", 'ادامه از جلسه قبل — ${formatJalaliDateTime(lastAppt.startAt)}'].every((t) => view.includes(t))).toBe(true);
   });
 
   it('کلاسیک — بدون ریل لبه و کشو؛ دیپ‌لینک ?tab= از نشانی (۱.۲۷.۷۱)', () => {
@@ -44,7 +45,7 @@ describe('پوسته «میز پرونده» — ۱.۲۷.۶۹ (بررسی منب
   it('selectTab مقصد صریح دارد — ظرف مشترک content با نقشه رندر (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
     expect(view).toContain('clinical: renderClinicalTabContent');
     expect(view).toContain('narrative: renderNarrativeTabContent');
-    expect(view).toContain('(renderer ?? buildStoryTab)(content);');
+    expect(view).toContain('(renderer ?? renderInfoTabContent)(content);');
     expect(view).not.toContain('const refRoot =');
     expect(view).not.toContain('resolveWorkshopLanding');
   });

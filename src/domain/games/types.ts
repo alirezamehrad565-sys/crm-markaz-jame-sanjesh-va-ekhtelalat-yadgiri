@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AuthContext } from '@core/shared';
+import type { AuthContext, TemplateVars } from '@core/shared';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
@@ -446,6 +446,28 @@ export interface SessionGroupIssueOutcome {
   token: string;
   seq: SessionLinkAddress[];
   expires_at: string;
+  /* موج D-4 — پیوند اختیاری به هدف درمانی و نوبت؛ در ردیف نشست هم می‌نشیند (0166) */
+  goal_id: string | null;
+  appointment_id: string | null;
+}
+
+/* موج D-4 «ارسال بازی به دانش‌آموز» — مشاهده‌گر اعلان (الگوی setSendObserver بانک تمرین):
+   دامنه فقط خط اعلان را می‌شناسد؛ ثبت ردیف notifications و ارسال به کانال در لایه application رخ می‌دهد
+   (composition.ts با enqueueToMany) و تعداد اعلان‌های واقعاً ثبت‌شده (غیرتکراری) برمی‌گردد. */
+export interface GameNotifyInput {
+  studentId: string;
+  chats: string[];
+  template: 'game_sent' | 'game_result_reported';
+  vars: TemplateVars;
+  dedupBase: string;
+}
+export type GameNotifyObserver = (input: GameNotifyInput) => Promise<number>;
+
+/* نتیجه ارسال بازی: بدون چت متصل خطا نیست — هشدار UI و لینک کپی‌شدنی (قرارداد D-4) */
+export interface SessionLinkSendOutcome {
+  sent: boolean;
+  targets: number;
+  url: string;
 }
 
 export interface SessionGroupResultAttempt {
@@ -540,6 +562,8 @@ export interface GamesService {
   retirePackage(packageId: string, version: string, actor: AuthContext): Promise<PackageRecord>;
 
   createPrescription(input: PrescriptionCreateInput, actor: AuthContext): Promise<PrescriptionRecord>;
+  assertChildAccess(actor: AuthContext, childId: string): Promise<void>;
+  assertPrescriptionAccess(actor: AuthContext, prescriptionId: string): Promise<void>;
   listPrescriptions(query?: string | PrescriptionListQuery): Promise<PrescriptionListRecord[]>;
   listFollowups(): Promise<FollowupRow[]>;
   setPrescriptionStatus(id: string, action: 'pause' | 'resume' | 'stop' | 'complete', actor: AuthContext): Promise<PrescriptionRecord>;
@@ -566,8 +590,11 @@ export interface GamesService {
   parentGate(token: string, solve: boolean): Promise<PublicStateView>;
   confirm(token: string): Promise<PublicStateView>;
 
-  createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome>;
+  createSessionGroup(input: { childId: string; items: SessionLinkItemInput[]; goalId?: string | null; appointmentId?: string | null }, actor: AuthContext): Promise<SessionGroupIssueOutcome>;
   sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults>;
+  /* موج D-4 — ارسال بازی به چت‌های ولیّ؛ بدون چت متصل { sent:false, targets:0 } با کد ۲۰۰ می‌آید، نه خطا */
+  sendSessionLink(sessionId: string, input: { note?: string | null }, actor: AuthContext): Promise<SessionLinkSendOutcome>;
+  setNotifyObserver(fn: GameNotifyObserver | null): void;
   arcadeResultReport(token: string, payload: ArcadeResultReportPayload): Promise<ArcadeResultRow>;
   arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]>;
   /* خواندن فقط‌خواندنی برای گزارش درمانگر — افزودنی؛ برخلاف arcadeResultsOfChild، نبودِ ردیف خطا نیست */

@@ -26,6 +26,9 @@ import type { StudentProfileService } from '@domain/student-profile';
 import { createStudentTimelineService } from '@app/student-timeline';
 import type { StudentTimelineService } from '@app/student-timeline';
 import { createReportExportService } from '@app/report-export';
+import { createFamilyFeedService } from '@app/family-feed/service';
+import type { FamilyFeedService } from '@app/family-feed/service';
+import { SESSION_ARCADE_GAMES } from '@domain/games/types';
 import { createSpecialNeedsService } from '@app/special-needs';
 import type { SpecialNeedsService } from '@app/special-needs';
 import { createWaitlistService } from '@domain/waitlist';
@@ -98,8 +101,6 @@ import { createSearchService } from '@app/search';
 import type { SearchService } from '@app/search';
 import { createReportService } from '@app/reports';
 import type { ReportService } from '@app/reports';
-import { createSessionNotesService } from '@app/session-notes';
-import type { SessionNotesService } from '@app/session-notes';
 import { createRumService } from '@app/rum';
 import type { RumService } from '@app/rum';
 
@@ -153,13 +154,13 @@ export interface Services {
   reports: ReportService;
   waitlist: WaitlistService;
   followups: FollowUpsService;
-  sessionNotes: SessionNotesService;
   todos: TodosService;
   exerciseBank: ExerciseBankService;
   documentRequests: DocumentRequestService;
   caseEvents: CaseEventsService;
   clinicalEngine: ClinicalEngineService;
   reportExport: ReturnType<typeof createReportExportService>;
+  familyFeed: FamilyFeedService;
   otEngine: OtEngineService;
   games: GamesService;
   backup: BackupService;
@@ -326,6 +327,10 @@ export function createServices(deps: AppDeps): Services {
     onCancelled: (a) => notify.notifyAppointmentCancelled(a).then(() => notify.notifyWaitlistSlotFreed(a))
   });
 
+  /* روز تعطیلی حضوری (۱.۳۰.۲۳ — طرح C) — اعلان خودکار خانواده‌ها پس از تبدیل گروهی روز؛
+     تزریق پس از ساخت (شکست چرخهٔ appointment↔notify) و شکست اعلان هرگز تبدیل را نمی‌شکند */
+  appointments.setDayDeliveryNotifier((notice) => notify.notifyDayDelivery(notice));
+
   attendance.setObserver({
     onMarked: async (apptId, studentId, status) => {
       await notify.notifyAttendanceMarked(apptId, studentId, status);
@@ -405,7 +410,6 @@ export function createServices(deps: AppDeps): Services {
 
   const reports = createReportService({ db, logger });
 
-  const sessionNotes = createSessionNotesService({ db, audit, logger, followups });
 
   const announcements = createAnnouncementService({
     db,
@@ -442,9 +446,36 @@ export function createServices(deps: AppDeps): Services {
     injectPathProbe: (pathId, input, actor) => clinicalEngine.addPathProbe(pathId, input, actor)
   });
 
+  /* موج D-4 «ارسال بازی به دانش‌آموز» — خط اعلان بازی‌ها عین بانک تمرین/رویداد پرونده: ردیف notifications
+     با dedupKey «پایه:چت» و dispatchPending پس از ثبت؛ کانال بله اگر متصل است وگرنه داخلی (تایم‌لاین). */
+  games.setNotifyObserver(async (input) => {
+    const channel: 'bale' | 'internal' = notifyCore.getChannel('bale') ? 'bale' : 'internal';
+    const clinicName = await settings.getClinicName();
+    return enqueueToMany(notifyCore, {
+      channel,
+      template: input.template,
+      chats: input.chats,
+      payloadFor: (chat) => ({ ...input.vars, clinicName }),
+      dedupKeyFor: (chat) => `${input.dedupBase}:${chat}`,
+      studentId: input.studentId
+    });
+  });
+
+  /* فید خانواده (گام ۲) — سرویس خوانندهٔ قرارداد pure؛ ارسال از کانال اعلان موجود با dedup پایدار */
+  const familyFeed = createFamilyFeedService({
+    db,
+    notify: notifyCore,
+    settings,
+    logger,
+    gameTitleOf: async (slug) => SESSION_ARCADE_GAMES.find((g) => g.slug === slug)?.titleFa ?? null
+  });
+  /* فرمان «آخرین اخبار فرزند» بات از همین سرویس خوانده می‌شود — یک منبع حقیقت با خلاصهٔ روزانه */
+  notify.setFamilyFeedLookup((chatId) => familyFeed.feedNowForChat(chatId));
+
   const reportExport = createReportExportService({
     db, audit,
-    buildReport: (pathId, actor) => clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor)
+    buildReport: (pathId, actor) => clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor),
+    onSnapshotCreated: (rec) => notify.notifyReportIssued(rec.studentId, rec.reportNo, rec.id)
   });
 
   const backup = createBackupService({ db, audit, logger, baleToken: deps.baleToken ?? null, sender: deps.backupDocumentSender ?? null });
@@ -506,5 +537,5 @@ export function createServices(deps: AppDeps): Services {
     followups
   });
 
-  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, sessionNotes, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
+  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, familyFeed, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
 }

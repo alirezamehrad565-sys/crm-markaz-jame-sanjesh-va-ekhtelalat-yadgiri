@@ -302,7 +302,7 @@ function docThumb(doc) {
   return stage;
 }
 
-export function renderDocsQuickCard(mount, student, { onChanged } = {}) {
+export function renderDocsQuickCard(mount, student, { onChanged, onLoaded } = {}) {
   mount.replaceChildren(el('div', { class: 'card' }, el('div', { class: 'card__body' }, el('span', { class: 'cell-sub' }, 'در حال بارگذاری مدارک…'))));
 
   (async () => {
@@ -319,6 +319,8 @@ export function renderDocsQuickCard(mount, student, { onChanged } = {}) {
     }
     const requestOfId = new Map(requests.map((r) => [r.id, r]));
     const openRequests = requests.filter((r) => r.status !== 'closed');
+    /* شمارش برای برچسب تب «مدارک» (۱.۳۰.۱۹) — همان بارگذاری، بدون درخواست دوم */
+    onLoaded?.({ docs: docs.length, openRequests: openRequests.length });
 
     const requestRows = openRequests.map((r) => {
       const recipientBadges = (r.recipients ?? ['family']).map((rc) => {

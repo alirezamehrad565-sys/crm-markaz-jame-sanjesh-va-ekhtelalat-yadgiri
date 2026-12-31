@@ -57,5 +57,8 @@ export type {
   RegistryGoal,
   RegistryMetric,
   SessionMetricOutcome,
+  SessionLinkSendOutcome,
+  GameNotifyInput,
+  GameNotifyObserver,
   PathProbeInjector
 } from './types';

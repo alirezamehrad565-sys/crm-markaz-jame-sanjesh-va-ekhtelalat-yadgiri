@@ -337,7 +337,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
         raw.push({
           at: n.created_at,
           kind: 'session_note',
-          title: n.action === 'session_note.created' ? 'گزارش جلسه ثبت شد' : 'گزارش جلسه به‌روزرسانی شد',
+          title: n.action === 'session_note.created' ? 'یادداشت جلسه (آرشیو) ثبت شد' : 'یادداشت جلسه (آرشیو) به‌روزرسانی شد',
           subtitle: null,
           actor: actorOf(n.actor_id),
           ref: { type: 'appointment_student', id: n.resource_id }

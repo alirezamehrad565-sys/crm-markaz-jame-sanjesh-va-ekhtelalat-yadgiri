@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { createTestApp, asRole, createStudent } from '../../test/harness';
+import { createTestApp, asRole, createStudent, ALI_ID } from '../../test/harness';
 import { renderTemplate } from '@core/notify';
 
 const ADHD_TAG = 'aaaaaaaa-0000-4000-8000-000000000004';
@@ -107,6 +107,8 @@ describe('ارسال یک‌کلیکی چک‌لیست با بله', () => {
     secretary = await asRole(A, 'secretary');
     const s = await createStudent(manager, { first_name: 'سارا', last_name: 'ارسال‌آزمون' });
     studentId = s.id;
+    /* گیت ۱.۳۰.۱۷ — ارسال فرم مالکیت‌دار است: پروندهٔ آزمون به درمانگرِ فرستنده سپرده می‌شود */
+    expect((await manager.patch(`/api/students/${studentId}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
     A.sql
       .prepare(
         `INSERT INTO bot_links (id, code, student_id, chat_id, status, created_by, created_at, updated_at)

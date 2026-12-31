@@ -14,6 +14,7 @@ import { buildCpReportConfig, pushCpReport, cpReportOpportunistic } from '@app/c
 import { buildCpContentConfig, runCpContentCycle, cpContentOpportunistic } from '@app/cp-content/sync';
 import { buildBugReportConfig, runBugReportForward } from '@app/bug-report-forward';
 import { createContentScoreService } from '@domain/content-score';
+import { familyFeedDueFor } from '@app/family-feed/service';
 import { runAlertCycle } from '@app/health/alerts';
 import { cutoffIso, cutoffYmd, pruneOrphanExerciseChunks, pruneRowsOlderThan } from '@core/db/retention';
 
@@ -87,6 +88,13 @@ async function runNotificationCycle(env: Env): Promise<void> {
     ...(await buildRuntimeEnv(env, db))
   });
 
+  /* فید خانواده (گام ۲) — خلاصهٔ روزانهٔ ۲۰:۰۰ تهران؛ گارد داخلی خودش نگه‌دارندهٔ روز + dedup را می‌سنجد.
+     پیش از گارد hasPendingWork می‌آید تا روزهای بی‌کارِ اعلان هم خلاصه را از دست ندهند. */
+  const familyFeedDigest = await services.familyFeed.runDailyDigest(new Date()).catch((err: unknown) => {
+    logger.error('family_feed.digest.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  });
+
   // گارد سبک: با یک خواندن تصمیم می‌گیریم چرخهٔ کامل اجرا شود یا رد — بیشتر اسلات‌های
   // شبانه/بی‌کاری کاری برای انجام ندارند و به‌جای ۸+ خواندن فقط همین یک خواندن هزینه دارد.
   // خطای گارد = fail-open به چرخهٔ کامل (رفتار پیشین).
@@ -111,8 +119,10 @@ async function runNotificationCycle(env: Env): Promise<void> {
     logger.error('notify.dispatch.failed', { error: err instanceof Error ? err.message : String(err) });
     return null;
   });
-  logger.info('cycle.done', { ...summary, nudges, retried, dispatch });
+  logger.info('cycle.done', { ...summary, nudges, retried, dispatch, familyFeedDigest });
 }
+
+/* فید خانواده (گام ۲) — پشتیبانی صبحِ روز بعد: چرخهٔ «۳۰ ۶» (۱۰:۰۰ تهران) هم گارد فید را می‌سنجد */
 
 async function runDigestCycle(env: Env): Promise<void> {
   const db = createDb(env.DB);
@@ -337,6 +347,36 @@ function probeBugReportForward(env: Env, ctx: ExecutionContext): void {
   );
 }
 
+/* فید خانواده (گام ۲) — probe بارگیری: نخستین درخواستِ بعد از ۲۰:۰۰ تهران خلاصهٔ روز را می‌سازد.
+   گارد سبک (یک خواندن settings + محاسبهٔ خالص) با ترتل ۶۰ثانیه؛ سرویس‌ها فقط هنگام موعد ساخته می‌شوند. */
+let familyFeedProbeAt = 0;
+function probeFamilyFeed(env: Env, ctx: ExecutionContext): void {
+  const t = Date.now();
+  if (t - familyFeedProbeAt < 60_000) return;
+  familyFeedProbeAt = t;
+  ctx.waitUntil(
+    (async () => {
+      const db = createDb(env.DB);
+      const due = await familyFeedDueFor(db, new Date()).catch(() => false);
+      if (!due) return;
+      const logger = createLogger('cron.family-feed');
+      const audit = createAuditWriter(db);
+      const services = createServices({
+        db,
+        audit,
+        logger,
+        teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
+        ...(await buildRuntimeEnv(env, db))
+      });
+      const digest = await services.familyFeed.runDailyDigest(new Date()).catch((err: unknown) => {
+        logger.error('family_feed.probe.failed', { error: err instanceof Error ? err.message : String(err) });
+        return null;
+      });
+      logger.info('family_feed.probe.done', { digest });
+    })().catch(() => undefined)
+  );
+}
+
 // کش اپ در سطح isolate: createApp (۴۵ کارخانهٔ سرویس + ثبت‌روت) یک بار در هر isolate
 // ساخته می‌شود نه در هر درخواست — مصرف CPU هر فراخوانی API به‌طور معنادار پایین می‌آید.
 // کلید بازسازی فقط توکن بله است (تک پیکربندیِ پویا؛ با کش ۶۰ثانیه‌ای resolveBaleToken).
@@ -381,6 +421,7 @@ export default {
     probeCpReport(env, ctx);
     probeCpContent(env, ctx);
     probeBugReportForward(env, ctx);
+    probeFamilyFeed(env, ctx);
     const app = await getFetchApp(env);
     return app.fetch(request, env, ctx);
   },
