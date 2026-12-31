@@ -18,7 +18,7 @@ const iso = (minutesFromNow, durationMin = 45) => {
   return { start_at: start.toISOString(), end_at: new Date(start.getTime() + durationMin * 60_000).toISOString() };
 };
 
-const therapist = await call(null, 'POST', '/api/auth/login', { username: 'therapist', password: '1234' });
+const therapist = await call(null, 'POST', '/api/auth/login', { username: 'ali', password: '1234' });
 const token = therapist.token;
 const staffId = therapist.staff.id;
 

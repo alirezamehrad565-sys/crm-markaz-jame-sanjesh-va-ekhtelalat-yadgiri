@@ -124,6 +124,10 @@ export interface NotifyAppService {
   handleFollowupsCommand(chatId: string): Promise<BotReply>;
   handleFollowupDone(chatId: string, followupId: string): Promise<BotReply>;
   handleAttendanceSummary(chatId: string): Promise<BotReply>;
+  /** فید خانواده (گام ۲) — «آخرین اخبار فرزند»؛ خروجی از سرویس فید تزریق‌شده */
+  handleFamilyFeedNow(chatId: string): Promise<BotReply>;
+  /** فید خانواده (گام ۲) — تزریق سرویس فید پس از ساخت (شکست چرخهٔ notify↔familyFeed) */
+  setFamilyFeedLookup(fn: (chatId: string) => Promise<{ text: string | null }>): void;
   handleUnlinkCommand(chatId: string, phase: 'ask' | 'do' | 'no'): Promise<BotReply>;
   handleHelpCommand(chatId: string): Promise<string>;
   handleClassActivityCommand(chatId: string): Promise<BotReply>;
@@ -148,6 +152,8 @@ export interface NotifyAppService {
   isWebhookEnabled(): boolean;
   isWebhookSecretValid(secret: string | undefined): Promise<boolean>;
   notifyAttendanceMarked(appointmentId: string, studentId: string, status: string): Promise<void>;
+  /** فید خانواده (گام ۲) — خبر فوری صدور گزارش برای ولیّ‌های متصل (تلاش‌خوب، بدون شکستن صدور) */
+  notifyReportIssued(studentId: string, reportNo: string, snapshotId: string): Promise<void>;
   enqueuePendingAttendanceNudges(): Promise<number>;
   notifyHomeworkGraded(input: { studentId: string; studentName: string; exerciseTitle: string; feedback: string; gradedByName: string | null }): Promise<void>;
   notifyTodoAssigned(todo: Todo): Promise<void>;
@@ -256,7 +262,7 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     return base ? `${base}?start=${code}` : null;
   }
 
-  const ctx: NotifyCtx = { deps, db, audit, log, notify, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap, botDeepLink, botDeepLinkCache };
+  const ctx: NotifyCtx = { deps, db, audit, log, notify, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap, botDeepLink, botDeepLinkCache, familyFeed: { lookup: null } };
 
   return {
     ...createBotLinksSection(ctx),
@@ -264,6 +270,11 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     ...createDigestSection(ctx),
     ...createNotificationSendersSection(ctx),
     ...createAlertSection(ctx),
+
+    /* فید خانواده (گام ۲) — ترکیب سرویس فید پس از ساخت (شکست چرخهٔ notify↔familyFeed) */
+    setFamilyFeedLookup(fn: (chatId: string) => Promise<{ text: string | null }>): void {
+      ctx.familyFeed.lookup = fn;
+    },
 
     async listNotifications(filters: NotifyListFilters): Promise<NotificationRecord[]> {
       return notify.list(filters);

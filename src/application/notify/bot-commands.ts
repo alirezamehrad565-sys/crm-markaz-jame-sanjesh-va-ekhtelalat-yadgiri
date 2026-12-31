@@ -60,6 +60,7 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
     ['معرفی دانش‌آموز'],
     ['نوبت‌های دانش‌آموز من', 'تمرین‌های انجام‌نشده'],
     ['چک‌لیست‌های من', 'حضور فرزند'],
+    ['آخرین اخبار فرزند'],
     ['فایل‌های آموزشی'],
     aboutRow,
     unlinkRow
@@ -76,7 +77,7 @@ function extractMessageText(update: unknown): string | null {
 }
 
 
-export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService, 'handleBotUpdate' | 'processLinkCode' | 'handleScheduleCommand' | 'identifyAndReply' | 'handleMyNextCommand' | 'handleBotCancel' | 'resolveOwner' | 'handleFollowupsCommand' | 'handleFollowupDone' | 'handleAttendanceSummary' | 'handleUnlinkCommand' | 'handleClassActivityCommand' | 'handleHelpCommand' | 'handleContactCommand' | 'handleServicesCommand' | 'handleAuthGuideCommand' | 'handlePendingHomeworkCommand' | 'handlePublicFilesCommand' | 'handleActivitiesCommand' | 'handleParentFileGet'> {
+export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService, 'handleBotUpdate' | 'processLinkCode' | 'handleScheduleCommand' | 'identifyAndReply' | 'handleMyNextCommand' | 'handleBotCancel' | 'resolveOwner' | 'handleFollowupsCommand' | 'handleFollowupDone' | 'handleAttendanceSummary' | 'handleFamilyFeedNow' | 'handleUnlinkCommand' | 'handleClassActivityCommand' | 'handleHelpCommand' | 'handleContactCommand' | 'handleServicesCommand' | 'handleAuthGuideCommand' | 'handlePendingHomeworkCommand' | 'handlePublicFilesCommand' | 'handleActivitiesCommand' | 'handleParentFileGet'> {
   const { deps, db, audit, log, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap } = ctx;
 
   const refWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/referral';
@@ -193,6 +194,11 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         }
         case 'attendance_summary': {
           const out = await this.handleAttendanceSummary(cmd.chatId);
+          return { handled: true, reply: out.text, buttons: out.buttons };
+        }
+        /* فید خانواده (گام ۲) — «آخرین اخبار فرزند»؛ خروجی از سرویس فید تزریق‌شده */
+        case 'family_feed_now': {
+          const out = await this.handleFamilyFeedNow(cmd.chatId);
           return { handled: true, reply: out.text, buttons: out.buttons };
         }
         case 'unlink_ask':
@@ -832,6 +838,18 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       }
       log.info('bot.followup.done', { followupId, chatId });
       return { text: renderTemplate('bot_followup_done', { taskTitle: f.title }), buttons: null };
+    },
+
+    async handleFamilyFeedNow(chatId: string): Promise<BotReply> {
+      const lookup = ctx.familyFeed.lookup;
+      if (!lookup) {
+        return { text: renderTemplate('bot_family_link_denied'), buttons: null };
+      }
+      const out = await lookup(chatId);
+      if (!out.text) {
+        return { text: renderTemplate('bot_attendance_denied'), buttons: null };
+      }
+      return { text: out.text, buttons: null };
     },
 
     async handleAttendanceSummary(chatId: string): Promise<BotReply> {

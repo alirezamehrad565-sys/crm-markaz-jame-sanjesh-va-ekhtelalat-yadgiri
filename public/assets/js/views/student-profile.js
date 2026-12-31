@@ -988,6 +988,40 @@ export async function renderStudentProfile(container, ctx) {
       return;
     }
 
+    /* فید خانواده (گام ۲) — آینهٔ کارمند: همان رویدادهایی که خانواده در بله می‌بیند
+       (اعلان‌ها، تمرین و بازی و تحویل‌ها، گزارش صادره) از اندپوینت تایم‌لاین موجود با فیلتر kinds — صفر اندپوینت تازه. */
+    let feedCard = null;
+    try {
+      const feedRes = await api.get(`/api/students/${student.id}/timeline${qs({ kinds: 'notification,exercise,report_export', limit: 14 })}`);
+      const feedEvents = Array.isArray(feedRes.data) ? feedRes.data : [];
+      feedCard = el('div', { class: 'card' },
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'فید خانواده')),
+        el('div', { class: 'card__body' },
+          el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
+            'همان رویدادهایی که خانواده در بله دریافت می‌کند: پیام‌های خودکار، تکلیف و بازی و تحویل‌ها، گزارش صادرشده — خلاصهٔ روزانه ساعت ۲۰:۰۰ برای ولیّ‌های متصل می‌رود و فرمان «آخرین اخبار فرزند» در بات هم در دسترس است.'),
+          feedEvents.length === 0
+            ? el('p', { class: 'cell-sub', style: { margin: '0' } }, 'هنوز رویدادی برای خانواده ثبت نشده است.')
+            : el('div', { style: { display: 'flex', flexDirection: 'column' } },
+                feedEvents.map((e, i) => el('div', {
+                  style: {
+                    display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-3)',
+                    padding: 'var(--sp-2) 0',
+                    ...(i > 0 ? { borderTop: '1px solid var(--border-1)' } : {})
+                  }
+                },
+                  el('div', { style: { minWidth: '0' } },
+                    el('div', { style: { fontWeight: '600', fontSize: '13px' } }, String(e.title ?? '')),
+                    e.subtitle ? el('div', { class: 'cell-sub', style: { marginTop: '2px' } }, String(e.subtitle)) : null
+                  ),
+                  el('div', { class: 'cell-sub', style: { whiteSpace: 'nowrap', flexShrink: '0' } }, formatJalaliDateTime(e.at))
+                ))
+              )
+        )
+      );
+    } catch {
+      feedCard = null; /* آینهٔ فید حیاتی نیست — خطای واکشی کل تب را نمی‌شکند */
+    }
+
     const reportsCard = el('div', { class: 'card' },
       el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'گزارش‌های ارسالی')),
       el('div', { class: 'card__body' },
@@ -1002,6 +1036,7 @@ export async function renderStudentProfile(container, ctx) {
         familyCard,
         teacherCard,
         teacherMessageCard,
+        feedCard,
         reportsCard
       )
     );

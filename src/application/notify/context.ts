@@ -45,4 +45,6 @@ export interface NotifyCtx {
   staffNamesMap(): Promise<Map<string, string>>;
   botDeepLink(code: string): Promise<string | null>;
   botDeepLinkCache(): Promise<string | null>;
+  /* فید خانواده (گام ۲) — تزریق دیرهنگام سرویس فید (شکست چرخهٔ notify↔familyFeed؛ الگوی observer بازی‌ها) */
+  familyFeed: { lookup: ((chatId: string) => Promise<{ text: string | null }>) | null };
 }

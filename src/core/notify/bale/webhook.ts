@@ -60,6 +60,7 @@ export type BotCommand =
   | { kind: 'followups_me'; chatId: string }
   | { kind: 'followup_done'; chatId: string; followupId: string }
   | { kind: 'attendance_summary'; chatId: string }
+  | { kind: 'family_feed_now'; chatId: string }
   | { kind: 'unlink_ask'; chatId: string }
   | { kind: 'unlink_do'; chatId: string }
   | { kind: 'unlink_no'; chatId: string }
@@ -153,6 +154,8 @@ const HELP_LABELS = new Set(['راهنما', 'کمک']);
 const ABOUT_LABELS = new Set(['درباره مرکز', 'درباره مرکز', 'درباره ما', 'دربارهی مرکز', 'درباره ی مرکز', 'معرفی مرکز', 'معرفی مرکز', 'معرفی ما']);
 const FOLLOWUPS_LABELS = new Set(['پیگیریهای من', 'پیگیری های من']);
 const ATTENDANCE_LABELS = new Set(['حضور فرزند', 'حضور']);
+/* فید خانواده (گام ۲) — فرمان «آخرین اخبار فرزند» برای ولیّ (خلاصهٔ ۷ روز اخیر) */
+const FAMILY_FEED_LABELS = new Set(['آخرین اخبار فرزند', 'آخرین اخبار فرزند', 'اخبار فرزند', 'چه گذشت', 'فید فرزند']);
 const UNLINK_LABELS = new Set(['قطع اتصال', 'خروج از نقش', 'قطع ارتباط', 'جدا کردن گفتگو']);
 const EXB_LABELS = new Set(['بانک تمرین', 'بانک تمرینها', 'بانک تمرین ها', 'بانکتمرین', 'بانکتمرینها', 'کارت‌های آماده', 'کارت های آماده', 'کارتهای آماده', 'کارت‌های آمادهها', 'کارت‌های آماده ها', 'کارتهایآماده']);
 const CONTACT_LABELS = new Set(['شماره تماس', 'شماره تماس', 'تماس با ما', 'راه‌های ارتباطی', 'راه های ارتباطی', 'راههای ارتباطی', 'ارتباط با ما']);
@@ -382,6 +385,7 @@ export function parseBotUpdate(update: unknown): BotCommand | null {
   if (ABOUT_LABELS.has(menuText)) return { kind: 'about', chatId: chatIdStr };
   if (FOLLOWUPS_LABELS.has(menuText)) return { kind: 'followups_me', chatId: chatIdStr };
   if (ATTENDANCE_LABELS.has(menuText)) return { kind: 'attendance_summary', chatId: chatIdStr };
+  if (FAMILY_FEED_LABELS.has(menuText)) return { kind: 'family_feed_now', chatId: chatIdStr };
   if (UNLINK_LABELS.has(menuText)) return { kind: 'unlink_ask', chatId: chatIdStr };
   if (EXB_LABELS.has(menuText)) return { kind: 'exb_root', chatId: chatIdStr };
   if (CONTACT_LABELS.has(menuText)) return { kind: 'contact', chatId: chatIdStr };
@@ -430,6 +434,8 @@ export function parseBotUpdate(update: unknown): BotCommand | null {
       return { kind: 'followups_me', chatId: chatIdStr };
     case '/attendance':
       return { kind: 'attendance_summary', chatId: chatIdStr };
+    case '/feed':
+      return { kind: 'family_feed_now', chatId: chatIdStr };
     case '/unlink':
       return { kind: 'unlink_ask', chatId: chatIdStr };
     case '/bank':

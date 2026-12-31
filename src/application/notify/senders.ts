@@ -11,7 +11,7 @@ import type { NotifyAppService } from './service';
 import { spreadStmt } from './context';
 import type { NotifyCtx } from './context';
 
-export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyAppService, 'sendReportToStudentTeacher' | 'sendReportToStudentFamily' | 'notifyWaitlistSlotFreed' | 'notifyAppointmentCreated' | 'notifyAppointmentMoved' | 'notifyAppointmentCancelled' | 'notifyLifecycle' | 'sendTest' | 'notifyAttendanceMarked' | 'notifyHomeworkGraded' | 'notifyTodoAssigned' | 'enqueuePendingAttendanceNudges'> {
+export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyAppService, 'sendReportToStudentTeacher' | 'sendReportToStudentFamily' | 'notifyWaitlistSlotFreed' | 'notifyAppointmentCreated' | 'notifyAppointmentMoved' | 'notifyAppointmentCancelled' | 'notifyLifecycle' | 'sendTest' | 'notifyAttendanceMarked' | 'notifyReportIssued' | 'notifyHomeworkGraded' | 'notifyTodoAssigned' | 'enqueuePendingAttendanceNudges'> {
   const { deps, db, audit, log, notify, now, appointments, students, studentNamesMap, staffNamesMap } = ctx;
 
   return {
@@ -372,6 +372,51 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
         changes: { enqueued: { from: null, to: enqueued }, targets: { from: null, to: targets.length } }
       });
       log.info('attendance.absent.notified', { appointmentId, targets: targets.length, enqueued });
+    },
+
+    /* فید خانواده (گام ۲) — خبر فوری صدور گزارش دورهٔ مداخله برای ولیّ‌های متصل؛
+       dedup «rep-issued:<snapshotId>:<chat>» پایدار است (id ردیف report_snapshots تغییر نمی‌کند). */
+    async notifyReportIssued(studentId, reportNo, snapshotId) {
+      const linkRows = await db.query<{ chat_id: string }>(
+        `SELECT DISTINCT chat_id FROM bot_links
+          WHERE student_id = ? AND status = 'linked' AND chat_id IS NOT NULL`,
+        [studentId]
+      );
+      const prefRows = await db.query<{ chat_id: string }>(
+        `SELECT chat_id FROM notification_prefs
+          WHERE student_id = ? AND chat_id IS NOT NULL AND channel = 'bale'`,
+        [studentId]
+      );
+      const targets = [...new Set([...linkRows.map((r) => r.chat_id), ...prefRows.map((r) => r.chat_id)])];
+      if (targets.length === 0) return;
+
+      const [names, clinicName] = await Promise.all([
+        studentNamesMap([studentId]),
+        deps.settings.getClinicName()
+      ]);
+
+      let enqueued = 0;
+      for (const chatId of targets) {
+        const outcome = await notify.enqueue({
+          channel: notify.getChannel('bale') ? 'bale' : 'internal',
+          template: 'report_issued',
+          recipient: chatId,
+          studentId,
+          payload: { studentName: names.get(studentId) ?? '', reportNo, clinicName },
+          dedupKey: `rep-issued:${snapshotId}:${chatId}`
+        });
+        if (!outcome.duplicate) enqueued++;
+      }
+      if (enqueued > 0) await notify.dispatchPending(50);
+
+      await audit.log({
+        actorId: 'system',
+        action: 'notification.report_issued',
+        resourceType: 'report_snapshot',
+        resourceId: snapshotId,
+        changes: { enqueued: { from: null, to: enqueued }, targets: { from: null, to: targets.length } }
+      });
+      log.info('report.issued.notified', { snapshotId, targets: targets.length, enqueued });
     },
 
     async notifyHomeworkGraded(input) {

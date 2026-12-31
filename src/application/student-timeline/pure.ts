@@ -39,6 +39,8 @@ export const NOTIFICATION_TITLES_FA: Record<string, string> = {
   announcement: 'اطلاعیه مرکز ارسال شد',
   game_sent: 'بازی تمرینی برای خانواده ارسال شد',
   game_result_reported: 'نتیجه بازی تمرینی ثبت شد',
+  report_issued: 'گزارش دورهٔ مداخله برای خانواده ارسال شد',
+  family_digest: 'خلاصهٔ روزانهٔ فید خانواده ارسال شد',
   generic: 'پیام به خانواده ارسال شد'
 };
 

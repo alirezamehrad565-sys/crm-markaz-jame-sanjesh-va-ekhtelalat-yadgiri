@@ -71,6 +71,11 @@ export const NEED_PROTOCOL_SUGGESTIONS: Record<string, { protocol: StudentProtoc
 
 export const TEHRAN_OFFSET_MINUTES = 210;
 
+/* فید خانواده (گام ۲) — خلاصهٔ روزانهٔ ۲۰:۰۰ تهران روی تیک/پروب موجود؛ بدون اسلات کرون تازه */
+export const FAMILY_FEED_AFTER_MINUTE = 1200; /* ۲۰:۰۰ تهران به دقیقه */
+export const FAMILY_FEED_SETTINGS_KEY = 'family_feed.last_ymd';
+export const FAMILY_FEED_WINDOW_DAYS = 7;
+
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 
@@ -184,7 +189,9 @@ export const NOTIFICATION_TEMPLATES = [
 
   /* موج D-4 «ارسال بازی به دانش‌آموز» — پیام ارسال بازی از درمانگر و خبر ثبت نتیجه برای خانواده */
   'game_sent',
-  'game_result_reported'
+  'game_result_reported',
+  'report_issued',
+  'family_digest'
 ] as const;
 
 export const MAX_DISPATCH_ATTEMPTS = 5;

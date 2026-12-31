@@ -174,6 +174,10 @@ export interface TemplateVars {
   /* موج D-4 «ارسال بازی به دانش‌آموز» — عنوان بازی از کاتالوگ arcade و برچسب فارسی وضعیت پایان */
   gameTitle?: string;
   endStateFa?: string;
+  /* فید خانواده (گام ۲) — خلاصهٔ روزانه و خبر صدور گزارش */
+  dateLabel?: string;
+  digestBody?: string;
+  reportNo?: string;
 }
 
 export interface NotificationRecord {

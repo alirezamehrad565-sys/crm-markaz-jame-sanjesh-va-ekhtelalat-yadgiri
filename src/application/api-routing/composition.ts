@@ -26,6 +26,9 @@ import type { StudentProfileService } from '@domain/student-profile';
 import { createStudentTimelineService } from '@app/student-timeline';
 import type { StudentTimelineService } from '@app/student-timeline';
 import { createReportExportService } from '@app/report-export';
+import { createFamilyFeedService } from '@app/family-feed/service';
+import type { FamilyFeedService } from '@app/family-feed/service';
+import { SESSION_ARCADE_GAMES } from '@domain/games/types';
 import { createSpecialNeedsService } from '@app/special-needs';
 import type { SpecialNeedsService } from '@app/special-needs';
 import { createWaitlistService } from '@domain/waitlist';
@@ -157,6 +160,7 @@ export interface Services {
   caseEvents: CaseEventsService;
   clinicalEngine: ClinicalEngineService;
   reportExport: ReturnType<typeof createReportExportService>;
+  familyFeed: FamilyFeedService;
   otEngine: OtEngineService;
   games: GamesService;
   backup: BackupService;
@@ -453,9 +457,21 @@ export function createServices(deps: AppDeps): Services {
     });
   });
 
+  /* فید خانواده (گام ۲) — سرویس خوانندهٔ قرارداد pure؛ ارسال از کانال اعلان موجود با dedup پایدار */
+  const familyFeed = createFamilyFeedService({
+    db,
+    notify: notifyCore,
+    settings,
+    logger,
+    gameTitleOf: async (slug) => SESSION_ARCADE_GAMES.find((g) => g.slug === slug)?.titleFa ?? null
+  });
+  /* فرمان «آخرین اخبار فرزند» بات از همین سرویس خوانده می‌شود — یک منبع حقیقت با خلاصهٔ روزانه */
+  notify.setFamilyFeedLookup((chatId) => familyFeed.feedNowForChat(chatId));
+
   const reportExport = createReportExportService({
     db, audit,
-    buildReport: (pathId, actor) => clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor)
+    buildReport: (pathId, actor) => clinicalEngine.getPathwayReport(pathId, { from: null, to: null }, actor),
+    onSnapshotCreated: (rec) => notify.notifyReportIssued(rec.studentId, rec.reportNo, rec.id)
   });
 
   const backup = createBackupService({ db, audit, logger, baleToken: deps.baleToken ?? null, sender: deps.backupDocumentSender ?? null });
@@ -517,5 +533,5 @@ export function createServices(deps: AppDeps): Services {
     followups
   });
 
-  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
+  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, familyFeed, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
 }

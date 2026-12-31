@@ -7,6 +7,8 @@ export interface ReportSnapshotDeps {
   audit: AuditWriter;
   buildReport: (pathId: string, actor: AuthContext) => Promise<unknown>;
   now?: () => Date;
+  /* فید خانواده (گام ۲) — خبر فوری صدور گزارش برای ولیّ‌ها؛ تلاش‌خوب: شکستش صدور را نمی‌شکند */
+  onSnapshotCreated?: (rec: ReportSnapshotRecord) => Promise<void>;
 }
 
 export interface ReportSnapshotRecord {

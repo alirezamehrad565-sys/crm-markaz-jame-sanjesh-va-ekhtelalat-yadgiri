@@ -97,7 +97,7 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
             resourceId: id,
             changes: { report_no: { from: null, to: reportNo } }
           });
-          return {
+          const record: ReportSnapshotRecord = {
             id,
             studentId,
             templateKey: TEMPLATE_PATHWAY,
@@ -113,6 +113,15 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
             createdAt: nowIso,
             sections: report
           };
+          /* فید خانواده (گام ۲) — هوک اعلان ولیّ‌ها؛ تلاش‌خوب: شکست اعلان هرگز صدور گزارش را نمی‌شکند */
+          if (deps.onSnapshotCreated) {
+            try {
+              await deps.onSnapshotCreated(record);
+            } catch {
+              /* اعلان از دست می‌رود ولی گزارش صادرشده معتبر می‌ماند */
+            }
+          }
+          return record;
         } catch (err) {
           lastErr = err;
           if (!String((err as Error)?.message ?? '').includes('UNIQUE')) throw err;
