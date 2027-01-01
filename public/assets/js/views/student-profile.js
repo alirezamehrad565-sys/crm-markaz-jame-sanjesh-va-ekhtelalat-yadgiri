@@ -805,8 +805,25 @@ export async function renderStudentProfile(container, ctx) {
       .catch((err) => box.replaceChildren(errorState(err, () => renderNarrativeTabContent(box))));
   }
 
-  function renderClinicalTabContent(box) {
+  function renderClinicalTabContent(panel) {
+    const box = el('div', {});
+    const dxTreeBox = el('div', {});
+    panel.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
+      box,
+      canSeeClinical
+        ? el('div', { class: 'card' },
+          el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('brain', 16), 'درخت تشخیص — نمای فرضیه‌ها و ارجاع‌ها')),
+          el('div', { class: 'card__body' }, dxTreeBox))
+        : null));
     renderClinicalTab(box, { student });
+    if (canSeeClinical) renderDxTreeSegment(dxTreeBox);
+  }
+
+  function renderDxTreeSegment(box) {
+    box.replaceChildren(skeletonState('list', 2));
+    import('../profile/dx-tree-card.js')
+      .then((m) => m.renderDxTreeCard(box, student))
+      .catch((err) => box.replaceChildren(errorState(err, () => renderDxTreeSegment(box))));
   }
 
   const KIND_LINKS = {
