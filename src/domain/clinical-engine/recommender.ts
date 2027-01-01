@@ -3,40 +3,9 @@ import type { ClinicalSignal, WechslerFsiqBand } from './signals';
 import { fsiqBandOf } from './signals';
 import { WECHSLER_W4_EVENT_KEY, wechslerEngineOutputOf } from './wechsler-link';
 import { anamnesisSignalsOf, ANAMNESIS_V3_KEY } from './infer';
+import { applyNextGenerationRules, numOf, PLAN_TOOL_KEYS, RECOMMENDER_THRESHOLDS } from './recommender-nextgen';
 
-export const RECOMMENDER_THRESHOLDS = {
-  INDEX_GAP_HIGH: 10,
-  INDEX_GAP_SECONDARY: 5,
-  LOW_INDEX: 85,
-  SCATTER_SEVERE: 23,
-  SCATTER_TWO_E: 20,
-  STRONG_INDEX: 120,
-  EXEC_WEAK: 90,
-  SUBTEST_WEAK: 7,
-  SIGNAL_ENDORSED: 0.5,
-  SIGNAL_STRONG: 0.67,
-  NORMAL_INDEX_MAX: 110
-} as const;
-
-export const PLAN_TOOL_KEYS = {
-  snapP: 'ce-snap-iv-p-v1',
-  snapT: 'ce-snap-iv-t-v1',
-  sdqP: 'ce-sdq-p-v1',
-  sdqT: 'ce-sdq-t-v1',
-  scared: 'ce-scared-p-v1',
-  dcdq: 'ce-dcdq-v1',
-  sldRead: 'ce-sld-read-v1',
-  sldWri: 'ce-sld-wri-v1',
-  sldCalc: 'ce-sld-calc-v1',
-  asd: 'ce-asd-criteria-v1',
-  speech: 'ce-speech-criteria-v1',
-  odd: 'ce-odd-criteria-v1',
-  probeRead: 'ce-probe-read-v1',
-  probeWrite: 'ce-probe-write-v1',
-  probeCalc: 'ce-probe-calc-v1',
-  idAdapt: 'ce-id-adapt-v1',
-  anamnesisV3: 'ce-anamnesis-v3'
-} as const;
+export { PLAN_TOOL_KEYS, RECOMMENDER_THRESHOLDS };
 
 export type PlanPriority = 'core' | 'recommended' | 'optional';
 export type PlanType = 'جامع' | 'تکی';
@@ -60,12 +29,6 @@ export interface ChecklistPlanContext {
   anamnesisSignals: ClinicalSignal[];
   anamnesisEvent: EvidenceEvent | null;
   events: EvidenceEvent[];
-}
-
-function numOf(value: string | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const n = Number(String(value).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-  return Number.isFinite(n) ? n : null;
 }
 
 function faNum(n: number): string {
@@ -206,7 +169,7 @@ function textHas(text: string, words: string[]): boolean {
   return text ? words.some((w) => text.includes(w)) : false;
 }
 
-interface AnamFacts {
+export interface AnamFacts {
   signals: Map<string, ClinicalSignal>;
   text: string;
   sld: boolean;
@@ -257,7 +220,7 @@ function existingToolsOf(events: EvidenceEvent[]): Set<string> {
 
 const PRIORITY_ORDER: Record<PlanPriority, number> = { core: 0, recommended: 1, optional: 2 };
 
-class PlanBuilder {
+export class PlanBuilder {
   items = new Map<string, PlanItem>();
   domains = new Set<string>();
   notes: string[] = [];
@@ -386,6 +349,8 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
   if (!parentSdqPresent || !teacherSdqPresent) {
     builder.domains.add('behavior');
   }
+
+  applyNextGenerationRules({ builder, existing, events: ctx.events, anam });
 
   const items = [...builder.items.values()].filter((it) => {
     if (existing.has(it.toolKey) && it.toolKey !== PLAN_TOOL_KEYS.anamnesisV3) return false;

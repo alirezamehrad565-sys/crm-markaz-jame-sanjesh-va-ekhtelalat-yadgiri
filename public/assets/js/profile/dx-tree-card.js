@@ -56,9 +56,21 @@ const CRITERION_TONE = {
 export const SECTION_TITLES_FA = {
   warnings: 'الف) هشدارها',
   hypotheses: 'ب) فرضیه‌های سطح اول',
+  nextSteps: 'ب-۲) گام بعدی ارزیابی',
   screens: 'ج) غربال‌های سطح دوم',
   referrals: 'د) ارجاع‌ها',
   coverage: 'ه) پوشش و شکاف‌ها'
+};
+
+export const DX_TREE_NO_STEP_FA = 'گام ارزیابی مشخصی در این وضعیت نیست';
+
+const DX_STEP_CAP = 4;
+const DX_STEP_GUIDES_FA = {
+  onsetDuration: 'شرح‌حال نسخهٔ ۴ (شروع و مدت)',
+  impairment: 'بررسی اختلال کارکردی',
+  exclusion: 'گزارش بیرونی و استثناهای هشت‌گانه',
+  multiSetting: 'چک‌لیست دوم از پرکنندهٔ دیگر (مدرسه)',
+  symptom: 'چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم'
 };
 
 const SUPPORT_PREFIX_FA = 'شاهد موافق';
@@ -115,12 +127,39 @@ export function dxTreeModelOf(payload) {
     knowledgeVersion: text(src.knowledgeVersion),
     warnings,
     hypotheses,
+    nextSteps: nextStepsOf(src),
     screens,
     referrals,
     coverageFa: lines(src.coverageFa),
     noteFa: lines(src.noteFa),
     empty: hypotheses.length === 0 && screens.length === 0
   };
+}
+
+function stepGuideOf(group) {
+  const g = typeof group === 'string' ? group : '';
+  if (g.includes('شروع') || g.includes('مدت')) return DX_STEP_GUIDES_FA.onsetDuration;
+  if (g.includes('تبیین')) return DX_STEP_GUIDES_FA.exclusion;
+  if (g.includes('چندمحیطی')) return DX_STEP_GUIDES_FA.multiSetting;
+  if (g.includes('اختلال') || g.includes('تداخل')) return DX_STEP_GUIDES_FA.impairment;
+  return DX_STEP_GUIDES_FA.symptom;
+}
+
+export function nextStepsOf(payload) {
+  const src = payload && typeof payload === 'object' ? payload : {};
+  const rows = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
+  const text = (v) => (typeof v === 'string' ? v : '');
+  const blocks = [];
+  for (const h of rows(src.hypotheses)) {
+    const linesFa = [];
+    for (const c of rows(h.criteria)) {
+      if (linesFa.length >= DX_STEP_CAP) break;
+      if (c.value !== 'not_assessed' && c.value !== 'uncertain') continue;
+      linesFa.push(`ملاک «${text(c.textFa)}» هنوز ارزیابی نشده — ${stepGuideOf(c.group)}`);
+    }
+    if (linesFa.length) blocks.push({ titleFa: text(h.titleFa), linesFa });
+  }
+  return blocks;
 }
 
 function sectionOf(titleFa, iconName, ...rows) {
@@ -172,6 +211,21 @@ function screenRowOf(s) {
     subLineOf(REFER_PREFIX_FA, s.referToFa));
 }
 
+function nextStepRowOf(block) {
+  return el('div', { class: 'clx-plan__item' },
+    el('div', { class: 'clx-hyp__head' },
+      el('strong', { class: 'clx-hyp__title' }, block.titleFa),
+      toneBadgeOf(`${fa(block.linesFa.length)} گام`, 'info')),
+    ...block.linesFa.map((t) => el('div', { class: 'cell-sub' }, t)));
+}
+
+function nextStepsSectionOf(model) {
+  const rows = model.nextSteps.length
+    ? model.nextSteps.map(nextStepRowOf)
+    : [el('div', { class: 'cell-sub' }, DX_TREE_NO_STEP_FA)];
+  return sectionOf(SECTION_TITLES_FA.nextSteps, 'checklist', ...rows);
+}
+
 function referralRowOf(r) {
   return el('div', { class: 'clx-plan__item' },
     el('div', {}, r.reasonFa),
@@ -193,7 +247,10 @@ function footerOf(model) {
 export function dxTreeCardOf(model) {
   const sections = [];
   if (model.warnings.length) sections.push(sectionOf(SECTION_TITLES_FA.warnings, 'alert', ...model.warnings.map(warningRowOf)));
-  if (model.hypotheses.length) sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map(hypothesisRowOf)));
+  if (model.hypotheses.length) {
+    sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map(hypothesisRowOf)));
+    sections.push(nextStepsSectionOf(model));
+  }
   if (model.screens.length) sections.push(sectionOf(SECTION_TITLES_FA.screens, 'search', ...model.screens.map(screenRowOf)));
   if (model.referrals.length) sections.push(sectionOf(SECTION_TITLES_FA.referrals, 'send', ...model.referrals.map(referralRowOf)));
   if (model.coverageFa.length) sections.push(sectionOf(SECTION_TITLES_FA.coverage, 'compass', ...model.coverageFa.map(coverageLineOf)));

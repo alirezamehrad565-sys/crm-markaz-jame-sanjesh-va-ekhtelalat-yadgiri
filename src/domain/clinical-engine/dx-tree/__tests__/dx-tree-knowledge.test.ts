@@ -23,7 +23,17 @@ const ADHD_ITEM_REFS = RULES
 const ADHD_UNIQUE_ITEM_REFS = [...new Set(ADHD_ITEM_REFS)].sort();
 const ADHD_PINNED_ITEM_COUNT = 18;
 
-const TALLY_MODES = ['criteria_status', 'symptom_count', 'manual_unavailable', 'exclusion'] as const;
+const TALLY_MODES = ['criteria_status', 'symptom_count', 'manual_unavailable', 'exclusion', 'anamnesis_v4'] as const;
+
+const ANAMNESIS_V4_GAP_FA = 'اکنون از شرح‌حال نسخهٔ ۴ خوانده می‌شود؛ تا آن زمان ارزیابی‌نشده می‌ماند';
+
+const TALLY_MODE_SPLIT_PINNED: Readonly<Record<string, number>> = {
+  criteria_status: 5,
+  symptom_count: 1,
+  exclusion: 6,
+  anamnesis_v4: 6,
+  manual_unavailable: 8
+};
 
 const ALWAYS_REFER_PINNED = [
   'dx-a1-id',
@@ -110,11 +120,37 @@ describe('یکپارچگی دانش درخت مادر تشخیص', () => {
     expect(DSM_CRITERION_IDS.has('dcd.a')).toBe(true);
   });
 
-  it('ملاک‌های manual_unavailable و exclusion هیچ شناسهٔ ملاک موتور ندارند', () => {
-    const manualCriteria = L1_NODES.flatMap((n) => n.criteria).filter((c) => c.tallyMode === 'manual_unavailable' || c.tallyMode === 'exclusion');
+  it('تقسیم tallyMode پین‌شده است — پس از موج شرح‌حال نسخهٔ ۴: شش ملاک a3.cB و a3.cC و a3.cE و a5-*/cC از دستی به ماشینی رفتند', () => {
+    const all = L1_NODES.flatMap((n) => n.criteria);
+    expect(all).toHaveLength(26);
+    const actual: Record<string, number> = {};
+    for (const mode of TALLY_MODES) actual[mode] = all.filter((c) => c.tallyMode === mode).length;
+    expect(actual).toEqual(TALLY_MODE_SPLIT_PINNED);
+  });
+
+  it('ملاک‌های manual_unavailable و exclusion و anamnesis_v4 هیچ شناسهٔ ملاک موتور ندارند', () => {
+    const manualCriteria = L1_NODES.flatMap((n) => n.criteria).filter((c) => c.tallyMode === 'manual_unavailable' || c.tallyMode === 'exclusion' || c.tallyMode === 'anamnesis_v4');
     expect(manualCriteria.length).toBeGreaterThan(0);
     for (const criterion of manualCriteria) {
       expect(criterion.engineCriterionIds).toHaveLength(0);
+    }
+  });
+
+  it('شش ملاک anamnesis_v4 دقیقاً به کلیدهای شرح‌حال نسخهٔ ۴ نگاشت شده‌اند و شکاف و ابزار شاهد پین‌شده است', () => {
+    const v4 = L1_NODES.flatMap((n) => n.criteria).filter((c) => c.tallyMode === 'anamnesis_v4');
+    const byId = new Map(v4.map((c) => [c.id, c]));
+    expect([...byId.keys()].sort()).toEqual(['dx-a3-adhd.cB', 'dx-a3-adhd.cC', 'dx-a3-adhd.cE', 'dx-a5-math.cC', 'dx-a5-read.cC', 'dx-a5-write.cC']);
+    expect(byId.get('dx-a3-adhd.cB')?.witnessItemRefs).toEqual(['onset_before_12']);
+    expect(byId.get('dx-a3-adhd.cC')?.witnessItemRefs).toEqual(['duration_months']);
+    expect(byId.get('dx-a3-adhd.cE')?.witnessItemRefs).toEqual(['impairment_visible']);
+    expect(byId.get('dx-a5-read.cC')?.witnessItemRefs).toEqual(['school_onset']);
+    expect(byId.get('dx-a5-write.cC')?.witnessItemRefs).toEqual(['school_onset']);
+    expect(byId.get('dx-a5-math.cC')?.witnessItemRefs).toEqual(['school_onset']);
+    for (const c of v4) {
+      expect(c.witnessToolKeys, c.id).toEqual(['ce-anamnesis-v4']);
+      expect(c.gapFa, c.id).toBe(ANAMNESIS_V4_GAP_FA);
+      expect(c.required, c.id).toBe(true);
+      expect(c.engineCriterionIds).toHaveLength(0);
     }
   });
 

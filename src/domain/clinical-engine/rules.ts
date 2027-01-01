@@ -271,7 +271,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'adhd', fa: 'اگر بدرفتاری از تکانه است (نه مقابله‌گری هدفمند) → SNAP-IV هر دو مرجع.' },
       { targetKey: 'family_stress', fa: 'اگر شروع هم‌زمان با بحران خانوادگی است → استرس محیطی را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-odd-criteria-v1']
+    nextInstrument: ['ce-odd-criteria-v1', 'ce-odd-criteria-v2']
   },
   {
     targetKey: 'slow_learner',

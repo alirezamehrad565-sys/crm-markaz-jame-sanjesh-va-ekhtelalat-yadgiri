@@ -107,7 +107,7 @@ export interface DxCriterionRecord {
   witnessItemRefs: readonly string[];
   passScore: number | null;
   minSymptoms: number | null;
-  tallyMode: 'criteria_status' | 'symptom_count' | 'manual_unavailable' | 'exclusion';
+  tallyMode: 'criteria_status' | 'symptom_count' | 'manual_unavailable' | 'exclusion' | 'anamnesis_v4';
   aggregation: 'all' | 'any';
   gapFa: string | null;
 }

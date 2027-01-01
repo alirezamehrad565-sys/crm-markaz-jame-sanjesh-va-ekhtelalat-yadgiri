@@ -25,10 +25,7 @@ import { toDxCriterionValue } from './criterion-values';
 import { statusOfCriteria } from './states';
 import { DX_L1_NODES } from './criteria-records';
 import { DX_SCREEN_NODES } from './screen-nodes';
-
-const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-
-const faNum = (s: string | number): string => String(s).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+import { anamnesisV4ValueOf, faNum } from './anamnesis-v4-eval';
 
 const HALT_NOTE_FA = 'مسیر استنتاج به‌سبب کد هشدار متوقف شده است — پس از رسیدگی به هشدار، نما را دوباره اجرا کنید.';
 
@@ -88,7 +85,7 @@ function aggregateValues(values: DxCriterionValue[], aggregation: 'all' | 'any')
   return 'uncertain';
 }
 
-interface CriterionEval {
+export interface CriterionEval {
   value: DxCriterionValue;
   sourcesFa: string[];
   basisFa: string;
@@ -233,6 +230,7 @@ function criterionEvalOf(
   if (rec.tallyMode === 'criteria_status') return criteriaStatusValueOf(node, rec, engineMap);
   if (rec.tallyMode === 'symptom_count') return symptomCountValueOf(node, rec, events);
   if (rec.tallyMode === 'exclusion') return exclusionValueOf(rec, exclusionActive, exclusionComplete);
+  if (rec.tallyMode === 'anamnesis_v4') return anamnesisV4ValueOf(rec, events);
   return {
     value: 'not_assessed',
     sourcesFa: [],

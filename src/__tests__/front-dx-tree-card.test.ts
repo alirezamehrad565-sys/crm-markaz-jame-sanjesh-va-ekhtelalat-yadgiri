@@ -195,6 +195,63 @@ describe('dxTreeModelOf — مدل خالص بدون DOM', () => {
   });
 });
 
+describe('nextStepsOf — گام بعدی ارزیابی از پیلود خالص', () => {
+  it('ملاک‌های شروع و مدت و اختلال عملکرد ارزیابی‌نشده → سه گام با راهنمای ابزار درست', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const payload = {
+      hypotheses: [{
+        titleFa: 'اختلال نقص توجه و بیش‌فعالی',
+        status: 'under_evaluation',
+        criteria: [
+          { group: 'شروع', textFa: 'چند نشانه پیش از ۱۲ سالگی', value: 'not_assessed' },
+          { group: 'مدت', textFa: 'نشانه‌ها حداقل شش ماه', value: 'not_assessed' },
+          { group: 'اختلال عملکرد', textFa: 'تداخل با عملکرد تحصیلی یا اجتماعی', value: 'not_assessed' }
+        ]
+      }]
+    };
+    const blocks = nextStepsOf(payload);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].titleFa).toBe('اختلال نقص توجه و بیش‌فعالی');
+    expect(blocks[0].linesFa).toHaveLength(3);
+    expect(blocks[0].linesFa[0]).toContain('ملاک «چند نشانه پیش از ۱۲ سالگی» هنوز ارزیابی نشده');
+    expect(blocks[0].linesFa[0]).toContain('شرح‌حال نسخهٔ ۴ (شروع و مدت)');
+    expect(blocks[0].linesFa[1]).toContain('شرح‌حال نسخهٔ ۴ (شروع و مدت)');
+    expect(blocks[0].linesFa[2]).toContain('بررسی اختلال کارکردی');
+  });
+
+  it('پنج ملاک نامشخص → سقف چهار گام برای یک فرضیه', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const criteria = ['یک', 'دو', 'سه', 'چهار', 'پنج'].map((n) => ({ group: 'نشانه', textFa: `نشانهٔ ${n}`, value: 'uncertain' }));
+    const blocks = nextStepsOf({ hypotheses: [{ titleFa: 'ناتوانی خواندن', criteria }] });
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].linesFa).toHaveLength(4);
+    expect(blocks[0].linesFa[3]).toContain('چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
+  });
+
+  it('همهٔ ملاک‌ها برآورده و تبیین بهتر بسته → بدون گام برای آن فرضیه؛ پیلود خالی → بدون بلوک', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const payload = {
+      hypotheses: [{
+        titleFa: 'ناتوانی خواندن',
+        status: 'criteria_met_pending_review',
+        criteria: [
+          { group: 'نشانه', textFa: 'نشانهٔ خواندن', value: 'present' },
+          { group: 'عملکرد', textFa: 'مهارت خواندن زیر انتظار', value: 'present' },
+          { group: 'شروع', textFa: 'شروع در سال‌های مدرسه', value: 'present' },
+          { group: 'تبیین بهتر', textFa: 'تبیین بهتر ندارد', value: 'present' }
+        ]
+      }]
+    };
+    expect(nextStepsOf(payload)).toEqual([]);
+    for (const input of [null, undefined, {}, { hypotheses: [{ titleFa: 'x' }] }]) {
+      expect(nextStepsOf(input)).toEqual([]);
+    }
+  });
+});
+
 describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
   it('پنل پر: مسیر API خوانده می‌شود و همهٔ بخش‌ها با برچسب فارسی می‌آیند', async () => {
     const fetchMock = vi.fn(async (_input: unknown) => ({ ok: true, json: async () => ({ data: PAYLOAD }) }));
@@ -242,6 +299,28 @@ describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
     const text = textOf(box);
     expect(text).toContain('هیچ شاخهٔ فعالی در این پرونده ثبت نشده است');
     expect(text).not.toContain('هشدارها');
+  });
+
+  it('بخش «ب-۲) گام بعدی ارزیابی» بین فرضیه‌ها و غربال‌ها می‌نشیند — حالت خالی صادقانه و بدون ایموجی', async () => {
+    (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => ({ data: PAYLOAD }) }));
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-5' });
+    const text = textOf(box);
+    expect(text).toContain('ب-۲) گام بعدی ارزیابی');
+    expect(text).toContain('ملاک «سرعت خواندن» هنوز ارزیابی نشده — چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
+    expect(text.indexOf('فرضیه‌های سطح اول')).toBeLessThan(text.indexOf('ب-۲) گام بعدی ارزیابی'));
+    expect(text.indexOf('ب-۲) گام بعدی ارزیابی')).toBeLessThan(text.indexOf('غربال‌های سطح دوم'));
+    expect(text.indexOf('ب-۲) گام بعدی ارزیابی')).toBeLessThan(text.indexOf('کاردرمانی'));
+    const allPresent = JSON.parse(JSON.stringify(PAYLOAD));
+    allPresent.hypotheses[0].criteria.forEach((c: any) => { c.value = 'present'; });
+    (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => ({ data: allPresent }) }));
+    const box2 = new FakeNode('div');
+    await renderDxTreeCard(box2, { id: 'kid-dx-6' });
+    expect(textOf(box2)).toContain('گام ارزیابی مشخصی در این وضعیت نیست');
+    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+    expect(emoji.test(read('public/assets/js/profile/dx-tree-card.js'))).toBe(false);
   });
 
   it('شکست واکشی: حالت خطا با دکمهٔ تلاش مجدد و بازیابی', async () => {

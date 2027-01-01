@@ -36,6 +36,7 @@ export { PROBES, ruleColor, consensusOf } from './consensus';
 
 export const ANAMNESIS_V2_KEY = 'ce-anamnesis-v2';
 export const ANAMNESIS_V3_KEY = 'ce-anamnesis-v3';
+export const ANAMNESIS_V4_KEY = 'ce-anamnesis-v4';
 export const SPEECH_CRITERIA_TOOL_KEY = 'ce-speech-criteria-v1';
 export const HEARING_REFERRAL_FLAG = 'ارجاع برای ارزیابی شنوایی';
 export const DCDQ_AGE_MISSING_FA = 'تاریخ تولد دانش‌آموز ثبت نشده است — ملاک A هماهنگی حرکتی (DCDQ) با مرزِ گروه سنی مقایسه نشد؛ تاریخ تولد را در پرونده ثبت کنید.';
