@@ -241,14 +241,15 @@ describe('round-9 — قراردادهای صیانت', () => {
     expect(plan.referralFa).toContain('خط قرمز');
   });
 
-  it('nextInstrument قواعد: SLD برابر v1+چک‌لیست+پروب v2 می‌ماند؛ odd مکمل v2 را می‌گیرد؛ anxiety و slow_learner دست‌نخورده', () => {
-    expect(rulesOf('dyslexia')!.nextInstrument).toEqual([TOOL.probeRead, TOOL.sldRead, TOOL.probeReadV2]);
-    expect(rulesOf('dysgraphia')!.nextInstrument).toEqual([TOOL.probeWrite, TOOL.sldWri, TOOL.probeWriteV2]);
-    expect(rulesOf('dyscalculia')!.nextInstrument).toEqual([TOOL.probeCalc, TOOL.sldCalc, TOOL.probeCalcV2]);
+  it('nextInstrument قواعد: SLD پروب v2 + چک‌لیست می‌ماند؛ odd مکمل v2 را می‌گیرد؛ anxiety نسخهٔ دوم؛ slow_learner دست‌نخورده', () => {
+    expect(rulesOf('dyslexia')!.nextInstrument).toEqual([TOOL.probeReadV2, TOOL.sldRead]);
+    expect(rulesOf('dysgraphia')!.nextInstrument).toEqual([TOOL.probeWriteV2, TOOL.sldWri]);
+    expect(rulesOf('dyscalculia')!.nextInstrument).toEqual([TOOL.probeCalcV2, TOOL.sldCalc]);
+    expect(rulesOf('dyslexia')!.nextInstrument).not.toContain(TOOL.probeRead);
     expect(rulesOf('dyslexia')!.nextInstrument).not.toContain(TOOL.externalNote);
     expect(rulesOf('dyslexia')!.nextInstrument).not.toContain(TOOL.sensoryChip);
-    expect(rulesOf('odd')!.nextInstrument).toEqual([TOOL.odd, TOOL.oddV2]);
-    expect(rulesOf('anxiety')!.nextInstrument).toEqual([TOOL.scared, TOOL.scaredV2]);
+    expect(rulesOf('odd')!.nextInstrument).toEqual([TOOL.oddV2]);
+    expect(rulesOf('anxiety')!.nextInstrument).toEqual([TOOL.scaredV2]);
     expect(rulesOf('slow_learner')!.nextInstrument).toEqual(['ce-anamnesis-v3']);
   });
 });

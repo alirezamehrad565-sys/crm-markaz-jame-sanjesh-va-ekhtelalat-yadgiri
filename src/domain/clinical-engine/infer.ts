@@ -29,7 +29,8 @@ import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclus
 import { criterionStatus, fullCriteriaCount, autismPattern, num, DCDQ_TOOL_KEY, type CriterionContext } from './criteria';
 import { markConflicts, agreementOf, conflictExplanationFa, ODD_PATTERN_GROUP } from '@domain/evidence-core';
 import type { TargetAgreement } from '@domain/evidence-core';
-import { PROBES, probeDefOf, payloadText, ruleColor, consensusOf } from './consensus';
+import { PROBES, probeDefOf, payloadText, ruleColor, consensusOf, consensusInputsOf } from './consensus';
+import { probeV2KeyOfV1 } from './probe-keys';
 import { oddPatternTagOf, ODD_PATTERN_RULE_KEYS, ruleKeyOf, canonicalKeyOfRule, dependencyGroupOfRule, diagnosticAllowedOf, informantKeyOf, eventLikeOf, atomSeedOf, createAtomCollector } from './atom-wiring';
 
 export { PROBES, ruleColor, consensusOf } from './consensus';
@@ -462,9 +463,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     }
     if (anamRules.length > 0 && anamEvent?.payload) noteSource(anamKey, anamFired);
 
-    const consensus = consensusOf(ruleSet, ruleSet.consensus?.parent === 'ce-scared-p-v1' && (perTool.get('ce-scared-p-v1') ?? []).length === 0 && (perTool.get('ce-scared-p-v2') ?? []).length > 0
-      ? new Map([...perTool, ['ce-scared-p-v1', perTool.get('ce-scared-p-v2') as EvidenceEvent[]]])
-      : perTool);
+    const consensus = consensusOf(ruleSet, consensusInputsOf(ruleSet, perTool));
     score += consensus.bonus;
     if (consensus.bonus > 0) {
       evidenceFa.push('گزارش خانه و مدرسه هم‌رأی است — وزن شواهد بیشتر شد.');
@@ -524,7 +523,10 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       missingFa.push(DCDQ_AGE_MISSING_FA);
     }
     for (const toolKey of ruleSet.nextInstrument) {
-      const satisfied = latest.has(toolKey) || (toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY));
+      const probeV2Sibling = probeV2KeyOfV1(toolKey);
+      const satisfied = latest.has(toolKey)
+        || (toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY))
+        || (probeV2Sibling !== null && latest.has(probeV2Sibling));
       if (!satisfied) {
         const probe = probeDefOf(toolKey);
         missingFa.push(probe ? `${probe.fa} هنوز گرفته نشده است.` : `${batteryDef(toolKey)?.title ?? `ابزار «${toolKey}»`} هنوز ارسال/ثبت نشده است.`);

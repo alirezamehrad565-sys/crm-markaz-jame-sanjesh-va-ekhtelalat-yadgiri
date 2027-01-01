@@ -71,7 +71,7 @@ describe('ساختار ۱.۲۷.۶۴/۶۹ — پوسته میز پرونده (ب�
 
   it('۶) گام‌ها تک‌منبع از therapyLineOf در clinical-insights؛ پروفایل دیگر callback بی‌مصرف نمی‌گذرد', () => {
     expect(clx).toContain("import { therapyLineOf } from './profile/therapy-line.js';");
-    expect(clx).toMatch(/onTherapyLine\(therapyLineOf\(\{[\s\S]*?probeTypeKeys: PROBE_AREAS\.map/);
+    expect(clx).toMatch(/onTherapyLine\(therapyLineOf\(\{[\s\S]*?probeTypeKeys: PROBE_V2_AREAS\.map/);
     expect(view).toContain('renderClinicalTab(box, { student });');
     expect(view).not.toContain('onTherapyLine');
     for (const sym of ['hub__stitle', 'chip--', 'buildHubSticky'])

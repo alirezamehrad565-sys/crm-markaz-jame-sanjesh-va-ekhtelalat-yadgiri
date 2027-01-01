@@ -167,7 +167,7 @@ describe('ce-read-core-v1 — قاعدهٔ شاهد روی هدف نارساخو
     const out = runInference([readCoreEvent(INTACT)]);
     expect(out.ranked).toHaveLength(0);
     expect(out.atoms.filter((a) => a.targetKey === 'dyslexia')).toHaveLength(0);
-    expect(out.nextActions.some((a) => a.includes('پروب روانی‌خواندن'))).toBe(true);
+    expect(out.nextActions.some((a) => a.includes('آزمون کوتاه خواندن نسخه ۲'))).toBe(true);
     expect(out.nextActions.some((a) => a.includes('چک‌لیست دشواری خواندن'))).toBe(true);
     expect(out.nextActions.some((a) => a.includes('داده کافی'))).toBe(true);
   });

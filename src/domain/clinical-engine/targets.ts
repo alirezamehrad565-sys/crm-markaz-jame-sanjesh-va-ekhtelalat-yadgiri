@@ -52,7 +52,7 @@ export const CLINICAL_TARGETS: FamilyTarget[] = [
     ],
     differentials: ['نارسانویسی (اختلال نوشتن)', 'نارساریاضی (اختلال حساب)', 'شکاف فرصت آموزشی — عامل زمینه‌ای (استدلال سالم + شکاف پایه)', 'دشواری تک‌درس — بررسی اختصاصی'],
     instruments: ['ce-sld-read-v1'],
-    probes: ['ce-probe-read-v1'],
+    probes: ['ce-probe-read-v1', 'ce-probe-read-v2'],
     exercises: [
       { title: 'کارت‌واژه‌های پرتکرار', description: 'واژه‌های پرتکرار روی کارت؛ روزی چند واژه را تند و درست بخواند و با موفقیتش جلوی چشمش جمع شود.', minutes: 5 },
       { title: 'شکار صدا', description: 'در یک واژه، صدای اول/وسط/آخر را شکار کند؛ بازی با واج‌ها پایه پیوند صدا-حرف است.', minutes: 5 },
@@ -81,7 +81,7 @@ export const CLINICAL_TARGETS: FamilyTarget[] = [
     ],
     differentials: ['نارساخوانی (اختلال خواندن)', 'نارساریاضی (اختلال حساب)', 'اختلال هماهنگی رشدی (DCD) — حرکت ظریف هم‌زمان با بازی/دکمه/قیچی بررسی شود', 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای (کیفیت در تکالیف موردعلاقه خوب است)'],
     instruments: ['ce-sld-wri-v1'],
-    probes: ['ce-probe-write-v1'],
+    probes: ['ce-probe-write-v1', 'ce-probe-write-v2'],
     exercises: [
       { title: 'نوشتن در هوا و ماسه', description: 'حرف را اول بزرگ در هوا و بعد در ماسه بنویسد؛ الگوی حرکتی قبل از کاغذ تمرین می‌شود.', minutes: 5 },
       { title: 'سه سطرِ خوب', description: 'به‌جای یک صفحه، فقط سه سطر تمیز و روی خط؛ کیفیت، نه حجم.', minutes: 7 },
@@ -110,7 +110,7 @@ export const CLINICAL_TARGETS: FamilyTarget[] = [
     ],
     differentials: ['نارساخوانی (اختلال خواندن)', 'نارسانویسی (اختلال نوشتن)', 'شکاف فرصت آموزشی — عامل زمینه‌ای (فقط جدول ضرب نخوانده، استدلال سالم)', 'اضطراب امتحان — وضعیت غیراختلالی (دانسته موجود، خطا فقط زیر فشار ارزشیابی)'],
     instruments: ['ce-sld-calc-v1'],
-    probes: ['ce-probe-calc-v1'],
+    probes: ['ce-probe-calc-v1', 'ce-probe-calc-v2'],
     exercises: [
       { title: 'شمارش با مهره‌های واقعی', description: 'جمع و کمتر/بیشتر را با مهره ببیند و لمس کند؛ از ملموس به نماد.', minutes: 5 },
       { title: 'بازی فروشگاه', description: 'خرید و باقی‌پول با سکه اسباب‌بازی؛ حس عدد در موقعیت واقعی ساخته می‌شود.', minutes: 10 },
@@ -225,7 +225,7 @@ export const CLINICAL_TARGETS: FamilyTarget[] = [
       'در امتحان، دانسته‌اش را نمی‌نویسد؛ برگه خالی یا نیمه‌کاره می‌ماند.'
     ],
     differentials: ['اضطراب امتحان — وضعیت غیراختلالی (محدود به موقعیت ارزشیابی)', 'کم‌توجهی/بیش‌فعالی (ADHD) — بی‌قراری بدون الگوی نگرانی/اجتناب', 'استرس خانوادگی/محیطی — عامل زمینه‌ای (شروع هم‌زمان با بحران)'],
-    instruments: ['ce-scared-p-v1'],
+    instruments: ['ce-scared-p-v1', 'ce-scared-p-v2'],
     probes: [],
     exercises: [
       { title: 'تنفس «بوی گل، فوت شمع»', description: 'بو کشیدن آرام و فوت کردن طولانی؛ خودآرام‌سازی ساده روزانه.', minutes: 3 },
@@ -283,7 +283,7 @@ export const CLINICAL_TARGETS: FamilyTarget[] = [
       'با تذکر معلم، بحث و جدل راه می‌اندازد یا دیگران را به مسخره می‌گیرد.'
     ],
     differentials: ['کم‌توجهی/بیش‌فعالی (ADHD) — بدرفتاری از تکانه، نه از مقابله‌گری', 'افت انگیزشی و خودکارآمدی — عامل زمینه‌ای (مقاومت فقط در درس)', 'استرس خانوادگی/محیطی — عامل زمینه‌ای (شروع هم‌زمان با بحران)'],
-    instruments: ['ce-odd-criteria-v1'],
+    instruments: ['ce-odd-criteria-v1', 'ce-odd-criteria-v2'],
     probes: [],
     exercises: [
       { title: 'قرارداد رفتاری ۳ ماده‌ای', description: 'سه قاعده مشخص با پیامد روشن، امضای مشترک خانه-کودک-مدرسه.', minutes: 10 },
@@ -431,7 +431,7 @@ export const SUPPORT_TARGETS: FamilyTarget[] = [
       'سؤال‌های آسانی که در کلاس حل می‌کرد، در جلسه رها می‌کند؛ برگه نیمه‌کاره می‌ماند.'
     ],
     differentials: ['اضطراب کودک (غربال SCARED) — اگر نگرانی خارج از امتحان هم هست', 'عادت‌های مطالعهٔ ناکارآمد — عامل زمینه‌ای (مرور فشردهٔ شب امتحان)'],
-    instruments: ['ce-scared-p-v1'],
+    instruments: ['ce-scared-p-v1', 'ce-scared-p-v2'],
     probes: [],
     exercises: [
       { title: 'نفس ۴-۴', description: 'چهار شماره دم، چهار شماره بازدم؛ قبل و وسط امتحان استفاده شود.', minutes: 2 },

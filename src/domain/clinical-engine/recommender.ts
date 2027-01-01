@@ -268,7 +268,7 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     const bandFa = band === 'BIF' ? 'بازه مرزی/دیرآموزی (۷۰–۸۴)' : 'پایین‌تر از مرز ۷۰ با انطباق حفظ‌شده';
     const probeReason =
       `پلن دیرآموز (FSIQ ${faNum(fsiq ?? 0)} — ${bandFa}): سنجش عملکرد واقعی در سه حوزه پایه برای هدف‌گذاری آموزشی واقع‌بینانه (قاعده ۵).`;
-    for (const key of [PLAN_TOOL_KEYS.probeRead, PLAN_TOOL_KEYS.probeWrite, PLAN_TOOL_KEYS.probeCalc]) {
+    for (const key of [PLAN_TOOL_KEYS.probeReadV2, PLAN_TOOL_KEYS.probeWriteV2, PLAN_TOOL_KEYS.probeCalcV2]) {
       builder.add(key, 'core', probeReason, 'r5');
     }
     builder.add(
@@ -389,9 +389,9 @@ function applyProfileRules(args: {
   const sldGap = (wmiGap !== null && wmiGap >= T.INDEX_GAP_HIGH) || (psiGap !== null && psiGap >= T.INDEX_GAP_HIGH);
   if (sldGap && (facts.tirageLow || facts.acid || facts.cad)) {
     const domainOf: [boolean, string, string, string][] = [
-      [anam.sldDomains.read, PLAN_TOOL_KEYS.sldRead, 'خواندن', PLAN_TOOL_KEYS.probeRead],
-      [anam.sldDomains.write, PLAN_TOOL_KEYS.sldWri, 'نوشتن', PLAN_TOOL_KEYS.probeWrite],
-      [anam.sldDomains.calc, PLAN_TOOL_KEYS.sldCalc, 'حساب', PLAN_TOOL_KEYS.probeCalc]
+      [anam.sldDomains.read, PLAN_TOOL_KEYS.sldRead, 'خواندن', PLAN_TOOL_KEYS.probeReadV2],
+      [anam.sldDomains.write, PLAN_TOOL_KEYS.sldWri, 'نوشتن', PLAN_TOOL_KEYS.probeWriteV2],
+      [anam.sldDomains.calc, PLAN_TOOL_KEYS.sldCalc, 'حساب', PLAN_TOOL_KEYS.probeCalcV2]
     ];
     const declared = domainOf.filter(([on]) => on);
     const chosen = declared.length ? declared : [domainOf[0]];
@@ -420,7 +420,7 @@ function applyProfileRules(args: {
 
   if (facts.vci !== null && facts.vci <= T.LOW_INDEX && facts.vocabLow) {
     builder.add(PLAN_TOOL_KEYS.speech, 'core', `شاخص کلامی ${faNum(facts.vci)} با واژگان/تشابهات ضعیف — چک‌لیست زبان و گفتار (قاعده ۳).`, 'r3');
-    builder.add(PLAN_TOOL_KEYS.probeRead, 'recommended', 'پروب روانی‌خواندن در سن مدرسه — تفکیک زبان از خواندن (قاعده ۳).', 'r3');
+    builder.add(PLAN_TOOL_KEYS.probeReadV2, 'recommended', 'پروب روانی‌خواندن در سن مدرسه — تفکیک زبان از خواندن (قاعده ۳).', 'r3');
     builder.domains.add('language');
   }
 
@@ -451,11 +451,11 @@ function applyProfileRules(args: {
   }
 
   if (((facts.psi !== null && facts.psi <= T.LOW_INDEX) || (facts.wmi !== null && facts.wmi <= T.LOW_INDEX)) && anam.crisis) {
-    builder.add(PLAN_TOOL_KEYS.scared, 'core', 'شاخص ضعیف همراه رخداد مهم زندگی در شرح‌حال — پرسش‌نامه اضطراب کودک (قاعده ۹).', 'r9');
+    builder.add(PLAN_TOOL_KEYS.scaredV2, 'core', 'شاخص ضعیف همراه رخداد مهم زندگی در شرح‌حال — پرسش‌نامه اضطراب کودک (قاعده ۹).', 'r9');
     builder.add(PLAN_TOOL_KEYS.sdqT, 'recommended', 'زیرمقیاس هیجانی SDQ معلم — مکمل عامل خلقی (قاعده ۹).', 'r9');
     builder.domains.add('emotional');
   } else if (anam.crisis) {
-    builder.add(PLAN_TOOL_KEYS.scared, 'recommended', 'رخداد مهم زندگی در شرح‌حال — غربال اضطراب حتی با نیم‌رخ سالم (قاعده ۹).', 'r9');
+    builder.add(PLAN_TOOL_KEYS.scaredV2, 'recommended', 'رخداد مهم زندگی در شرح‌حال — غربال اضطراب حتی با نیم‌رخ سالم (قاعده ۹).', 'r9');
     builder.domains.add('emotional');
   }
 

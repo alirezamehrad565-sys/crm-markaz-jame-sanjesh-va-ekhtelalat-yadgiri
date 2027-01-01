@@ -36,7 +36,7 @@ export const NEEDS_TEXT_MAX = 4000;
 export const NEEDS_PLAN_MAX = 300;
 
 const ANAMNESIS_KEYS = ['ce-anamnesis-v3', 'ce-anamnesis-v2', 'anamnesis'];
-const BEHAVIORAL_KEYS = ['sdq-parent', 'ce-sdq-p-v1', 'ce-sdq-t-v1', 'ce-snap-iv-p-v1', 'ce-snap-iv-t-v1', 'ce-scared-p-v1', 'ce-dcdq-v1'];
+const BEHAVIORAL_KEYS = ['sdq-parent', 'ce-sdq-p-v1', 'ce-sdq-t-v1', 'ce-snap-iv-p-v1', 'ce-snap-iv-t-v1', 'ce-scared-p-v1', 'ce-scared-p-v2', 'ce-dcdq-v1'];
 const WECHSLER_KEYS = ['ce-wechsler-w4-v1', 'wechsler'];
 
 const NEEDS_EVENT_KEY = 'ce-needs-v1';
@@ -243,7 +243,7 @@ export function computeSuspicion(behavioralEvents: StageEventRow[], decisionEven
       }
       continue;
     }
-    if (toolKey === 'ce-scared-p-v1') {
+    if (toolKey === 'ce-scared-p-v1' || toolKey === 'ce-scared-p-v2') {
       const total = event.analysis?.score ?? numOf(event.payload?.['total']?.value);
       if (total !== null) {
         if (total >= SCARED_STRONG) {

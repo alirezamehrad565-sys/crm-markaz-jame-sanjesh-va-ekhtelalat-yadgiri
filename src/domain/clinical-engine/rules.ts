@@ -50,7 +50,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم است، شکاف در پایه‌های مشخص و سابقه جابه‌جایی/غیبت دارد → فقر فرصت آموزشی را بررسی کنید.' },
       { targetKey: 'dysgraphia', fa: 'اگر خطای املای آوایی با WCPM پایین همراه است، خواندن و نوشتن با هم ارزیابی شوند.' }
     ],
-    nextInstrument: ['ce-probe-read-v1', 'ce-sld-read-v1', 'ce-probe-read-v2']
+    nextInstrument: ['ce-probe-read-v2', 'ce-sld-read-v1']
   },
   {
     targetKey: 'dysgraphia',
@@ -77,7 +77,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'motor_coordination', fa: 'اگر دکمه/قیچی/توپ هم مشکل دارند → DCDQ بگیرید؛ مشکل ممکن است حرکتی باشد نه صرفاً نوشتاری.' },
       { targetKey: 'dyslexia', fa: 'خطای دیکته آوایی + WCPM پایین → نارساخوانی همراه را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-probe-write-v1', 'ce-sld-wri-v1', 'ce-probe-write-v2']
+    nextInstrument: ['ce-probe-write-v2', 'ce-sld-wri-v1']
   },
   {
     targetKey: 'dyscalculia',
@@ -103,7 +103,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'opportunity_gap', fa: 'اگر فقط جدول ضرب نخوانده و استدلال سالم است → فقر فرصت آموزشی.' },
       { targetKey: 'test_anxiety', fa: 'اگر خطا فقط زیر فشار ارزشیابی است → اضطراب امتحان را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-probe-calc-v1', 'ce-sld-calc-v1', 'ce-probe-calc-v2']
+    nextInstrument: ['ce-probe-calc-v2', 'ce-sld-calc-v1']
   },
   {
     targetKey: 'adhd',
@@ -150,7 +150,9 @@ export const RULES: RuleSet[] = [
       { criterionId: 'autism.b1', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aB1', 'aB2'], passScore: 2 },
       { criterionId: 'autism.b2', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aB3', 'aB4'], passScore: 2 },
       { criterionId: 'autism.b3', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aB5'], passScore: 2 },
-      { criterionId: 'autism.b4', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aB6', 'aB7'], passScore: 2 }
+      { criterionId: 'autism.b4', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aB6', 'aB7'], passScore: 2 },
+      { criterionId: 'autism.c', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aC1'], passScore: 2 },
+      { criterionId: 'autism.d', toolKey: 'ce-asd-criteria-v1', itemRefs: ['aD1'], passScore: 2 }
     ],
     differentials: [
       { targetKey: 'speech_language', fa: 'اگر فقط فهم/بیان زبان دشوار است و الگوی تکراری/حسی ندارد → چک‌لیست زبان بگیرید.' },
@@ -204,7 +206,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'family_stress', fa: 'اگر شروع ناگهانی هم‌زمان با بحران خانوادگی است → استرس محیطی را بررسی کنید.' },
       { targetKey: 'autism', fa: 'اگر اجتناب اجتماعی همه‌جانبه و با الگوی حسی همراه است → چک‌لیست اتیسم.' }
     ],
-    nextInstrument: ['ce-scared-p-v1', 'ce-scared-p-v2']
+    nextInstrument: ['ce-scared-p-v2']
   },
   {
     targetKey: 'motor_coordination',
@@ -271,7 +273,7 @@ export const RULES: RuleSet[] = [
       { targetKey: 'adhd', fa: 'اگر بدرفتاری از تکانه است (نه مقابله‌گری هدفمند) → SNAP-IV هر دو مرجع.' },
       { targetKey: 'family_stress', fa: 'اگر شروع هم‌زمان با بحران خانوادگی است → استرس محیطی را بررسی کنید.' }
     ],
-    nextInstrument: ['ce-odd-criteria-v1', 'ce-odd-criteria-v2']
+    nextInstrument: ['ce-odd-criteria-v2']
   },
   {
     targetKey: 'slow_learner',

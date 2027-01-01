@@ -556,10 +556,10 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
       typeIds[k] = t!.id;
     }
     expect(types.find((x) => x.key === 'ce-snap-iv-p-v1')).toBeTruthy();
-    expect(types.find((x) => x.key === 'ce-scared-p-v1')).toBeTruthy();
+    expect(types.find((x) => x.key === 'ce-scared-p-v1')).toBeUndefined(); // 0175 — بایگانی نسل قدیم؛ SCARED v2 در گردش است و v1 از فهرست فعال می‌افتد
     const all = (await manager.get('/api/case-events/types')).body as { data: { key: string; active: boolean }[] };
     expect(all.data.find((x) => x.key === 'ce-snap-iv-p-v1')!.active).toBe(true);
-    expect(all.data.find((x) => x.key === 'ce-scared-p-v1')!.active).toBe(true);
+    expect(all.data.find((x) => x.key === 'ce-scared-p-v1')!.active).toBe(false); // در فهرست کامل می‌ماند — فقط غیرفعال (تاریخچه محفوظ)
     expect(types.find((x) => x.key === 'ce-comp-family-v2')).toBeUndefined();
     expect(types.find((x) => x.key === 'ce-comp-teacher-v2')).toBeUndefined();
   });

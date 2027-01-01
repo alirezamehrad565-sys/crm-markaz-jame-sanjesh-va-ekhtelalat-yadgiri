@@ -4,9 +4,9 @@ export const ANAMNESIS_LEGACY_KEY = 'ce-anamnesis-v2';
 export const SCREEN_KEYS = ['sdq-parent', 'ce-sdq-t-v1'];
 
 export const SPECIFIC_KEYS = [
-  'ce-snap-iv-p-v1', 'ce-snap-iv-t-v1', 'ce-scared-p-v1', 'ce-dcdq-v1',
+  'ce-snap-iv-p-v1', 'ce-snap-iv-t-v1', 'ce-scared-p-v1', 'ce-scared-p-v2', 'ce-dcdq-v1',
   'ce-sld-read-v1', 'ce-sld-wri-v1', 'ce-sld-calc-v1',
-  'ce-asd-criteria-v1', 'ce-speech-criteria-v1', 'ce-odd-criteria-v1'
+  'ce-asd-criteria-v1', 'ce-speech-criteria-v1', 'ce-odd-criteria-v1', 'ce-odd-criteria-v2'
 ];
 
 export const PROBE_KEYS = ['ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-calc-v1'];
@@ -91,7 +91,8 @@ export const EVENT_KEY_ITEM_LABELS = {
   'ce-sld-calc-v1': 'چک‌لیست ریاضی',
   'ce-probe-read-v1': 'آزمون کوتاه روان‌خوانی',
   'ce-probe-write-v1': 'آزمون کوتاه نوشتن',
-  'ce-probe-calc-v1': 'آزمون کوتاه حساب'
+  'ce-probe-calc-v1': 'آزمون کوتاه حساب',
+  'ce-probe-read-v2': 'آزمون کوتاه روان‌خوانی (نسخهٔ ۲)', 'ce-probe-write-v2': 'آزمون کوتاه نوشتن (نسخهٔ ۲)', 'ce-probe-calc-v2': 'آزمون کوتاه حساب (نسخهٔ ۲)'
 };
 
 export function sessionItemLabel(it) {
@@ -307,7 +308,7 @@ export const DIFF_META = {
       key: 'anxiety',
       title: 'اضطراب (SCARED)',
       why: 'اضطراب عملکرد و اجتناب از مدرسه افت تحصیلی می‌سازد.',
-      formKeys: ['ce-scared-p-v1']
+      formKeys: ['ce-scared-p-v1', 'ce-scared-p-v2']
     },
     {
       key: 'speech_language',
@@ -396,6 +397,24 @@ const SNAP_PARENT_ITEMS = [
   'این پرسش‌نامه چی نیست؟ نمره بالا یعنی ADHD نیست. تشخیص کار گفت‌وگوی بالینی و تاریخچه و بررسی دلایل دیگه‌ست.'
 ];
 
+const SCARED_PARENT_ITEMS = [
+  'این پرسش‌نامه چیه؟ غربالگری اضطراب کودک — ۴۱ جمله درباره ترس‌ها و نگرانی‌ها که والد علامت می‌زنه.',
+  'چه چیزی رو می‌سنجه؟ پنج نوع اضطراب رو جدا می‌کنه: نگرانی همه‌وقت، ترس از دوری از والد، ترس توی جمع، وحشت‌زدگی، و نشانه‌های بدنی (دل‌درد، تپش قلب).',
+  'چطور استفاده کنید: برای شک به اضطراب بفرستید. اگه نمره یک زیرگروه بالا رفت، گفت‌وگوی تخصصی و مشاهده بیشتر لازمه.',
+  'این پرسش‌نامه چی نیست؟ نمره بالا یعنی «اضطراب قطعی» نیست؛ قدم اول بررسیه.'
+];
+
+const PROBE_V2_GUIDE = {
+  title: GUIDE_TITLE,
+  items: [
+    'این آزمون چیه؟ نسخهٔ دوم آزمون کوتاه مرکزی — همون کار کوتاه و حساب‌شده از جنس کار کلاس (متن خواندن، دیکته یا ورقه حساب) که درمانگر همین‌جا در مرکز از کودک می‌گیره.',
+    'چرا خوبه؟ یک عدد خام و قابل تکرار می‌ده؛ پیشرفت کودک جلسه‌به‌جلسه با همین عدد معلوم می‌شه و اجرای دوباره آزاد است.',
+    'با چی مقایسه کنیم؟ اول با خود کودک (کار قبلی‌ش)؛ نتیجه با باند تخمین داخلی سامانه می‌شینه و برچسب «تخمین داخلی» می‌گیره.',
+    'چطور استفاده کنید: شرایط رو همیشه یکسان نگه دارید — همون زمان، همون نوع متن یا ورقه، بدون کمک. شرایط که عوض بشه، مقایسه بی‌معنا می‌شه.',
+    'این آزمون چی نیست؟ رتبه رسمی کشوری نمی‌ده و جای پروب نرمال‌دار رو نمی‌گیره؛ ابزار پایش پیشرفته.'
+  ]
+};
+
 export const TOOL_GUIDES = {
   [ANAMNESIS_KEY]: {
     title: GUIDE_TITLE,
@@ -427,15 +446,8 @@ export const TOOL_GUIDES = {
       'این پرسش‌نامه چی نیست؟ تشخیص نمی‌ده — یکی از تکه‌های پازل شواهده.'
     ]
   },
-  'ce-scared-p-v1': {
-    title: GUIDE_TITLE,
-    items: [
-      'این پرسش‌نامه چیه؟ غربالگری اضطراب کودک — ۴۱ جمله درباره ترس‌ها و نگرانی‌ها که والد علامت می‌زنه.',
-      'چه چیزی رو می‌سنجه؟ پنج نوع اضطراب رو جدا می‌کنه: نگرانی همه‌وقت، ترس از دوری از والد، ترس توی جمع، وحشت‌زدگی، و نشانه‌های بدنی (دل‌درد، تپش قلب).',
-      'چطور استفاده کنید: برای شک به اضطراب بفرستید. اگه نمره یک زیرگروه بالا رفت، گفت‌وگوی تخصصی و مشاهده بیشتر لازمه.',
-      'این پرسش‌نامه چی نیست؟ نمره بالا یعنی «اضطراب قطعی» نیست؛ قدم اول بررسیه.'
-    ]
-  },
+  'ce-scared-p-v1': { title: GUIDE_TITLE, items: SCARED_PARENT_ITEMS },
+  'ce-scared-p-v2': { title: GUIDE_TITLE, items: SCARED_PARENT_ITEMS },
   'ce-dcdq-v1': {
     title: GUIDE_TITLE,
     items: [
@@ -502,6 +514,9 @@ export const TOOL_GUIDES = {
   [PROBE_KEYS[0]]: PROBE_GUIDE,
   [PROBE_KEYS[1]]: PROBE_GUIDE,
   [PROBE_KEYS[2]]: PROBE_GUIDE,
+  'ce-probe-read-v2': PROBE_V2_GUIDE,
+  'ce-probe-write-v2': PROBE_V2_GUIDE,
+  'ce-probe-calc-v2': PROBE_V2_GUIDE,
   [REHAB_COG_KEY]: {
     title: GUIDE_TITLE,
     items: [

@@ -123,7 +123,7 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
     expect(plan.planType).toBe('جامع');
     const keys = plan.items.map((i) => i.toolKey);
     expect(keys).toEqual(expect.arrayContaining([
-      'ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-calc-v1', 'ce-id-adapt-v1', 'ce-sdq-p-v1', 'ce-sdq-t-v1'
+      'ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2', 'ce-id-adapt-v1', 'ce-sdq-p-v1', 'ce-sdq-t-v1'
     ]));
     expect(keys).not.toContain('ce-comp-family-v2');
     expect(keys.some((k) => k.startsWith('ce-sld-'))).toBe(false);

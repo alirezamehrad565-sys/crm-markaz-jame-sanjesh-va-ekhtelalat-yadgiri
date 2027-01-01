@@ -8,6 +8,7 @@ import {
   type EngineFacts
 } from './infer';
 import { PROBE_COVERAGE_NOTE_FA, probeCoverageNoteFa } from './consensus';
+import { PROBE_AREA_V1_V2_KEYS } from './probe-keys';
 import { FSIQ_BAND_BIF } from './rules';
 import { scaredSchoolAvoidanceOf, scaredViewOf, SCARED_GAD_SUBSCALE_ID } from './scared-view';
 
@@ -286,23 +287,23 @@ export const BASIS_RULES: BasisRule[] = [
   {
     key: 'dyslexia_probe_grade_uncovered', targetKey: 'dyslexia',
     ifFa: PROBE_COVERAGE_NOTE_FA,
-    thenFa: 'پروب روانی‌خواندن با متنی از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    thenFa: 'پروب خواندن نسخهٔ دوم به‌عنوان سنجش بعدی همان حوزه ثبت شود — پایهٔ ثبت‌شدهٔ نسخهٔ اول خارج از بازهٔ پوشش هنجار است',
     sourceFa: 'پروب روانی‌خواندن',
-    detect: (f) => probeGradeUncovered(f, 'ce-probe-read-v1')
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-read-v1') && f.latest.get(PROBE_AREA_V1_V2_KEYS.read.v2Key) === undefined
   },
   {
     key: 'dysgraphia_probe_grade_uncovered', targetKey: 'dysgraphia',
     ifFa: PROBE_COVERAGE_NOTE_FA,
-    thenFa: 'پروب روانی‌نوشتن با دیکته‌ای از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    thenFa: 'پروب نوشتن نسخهٔ دوم به‌عنوان سنجش بعدی همان حوزه ثبت شود — پایهٔ ثبت‌شدهٔ نسخهٔ اول خارج از بازهٔ پوشش هنجار است',
     sourceFa: 'پروب روانی‌نوشتن',
-    detect: (f) => probeGradeUncovered(f, 'ce-probe-write-v1')
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-write-v1') && f.latest.get(PROBE_AREA_V1_V2_KEYS.write.v2Key) === undefined
   },
   {
     key: 'dyscalculia_probe_grade_uncovered', targetKey: 'dyscalculia',
     ifFa: PROBE_COVERAGE_NOTE_FA,
-    thenFa: 'پروب سلیقه حساب با سطح آزمون از پایه‌های دارای هنجار دوباره ثبت شود تا مقایسه با انتظار پایه ممکن گردد',
+    thenFa: 'پروب حساب نسخهٔ دوم به‌عنوان سنجش بعدی همان حوزه ثبت شود — پایهٔ ثبت‌شدهٔ نسخهٔ اول خارج از بازهٔ پوشش هنجار است',
     sourceFa: 'پروب سلیقه حساب',
-    detect: (f) => probeGradeUncovered(f, 'ce-probe-calc-v1')
+    detect: (f) => probeGradeUncovered(f, 'ce-probe-calc-v1') && f.latest.get(PROBE_AREA_V1_V2_KEYS.calc.v2Key) === undefined
   }
 ];
 

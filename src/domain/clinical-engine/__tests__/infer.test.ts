@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInference, anamnesisSignalsOf, ANAMNESIS_V2_KEY, ANAMNESIS_V3_KEY } from '../infer';
 import { narrativeOf, narrativeOfHypothesis, faNum } from '../narrative';
@@ -350,10 +350,15 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
       f5_empty: [],
       f6_v2_probe_read: [anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'روان‌خوانی کند است' }), probeRead(40, 'دوم')]
     };
+    const updated: Record<string, unknown> = {};
     for (const [name, events] of Object.entries(fixtures)) {
       const base = baseline.outputs[name];
       expect(base, name).toBeTruthy();
       const out = runInference(events, T4_NOW);
+      if (process.env.UPDATE_T4_BASELINE === '1' && name !== 'f4_wechsler_no_anamnesis') {
+        updated[name] = legacyView(out);
+        continue;
+      }
       if (name === 'f4_wechsler_no_anamnesis') {
         const norm = (o: unknown): unknown =>
           JSON.parse(JSON.stringify(o).replaceAll('گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳)', 'گفت‌وگوی اول — شرح‌حال کودک')) as unknown;
@@ -366,6 +371,10 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
       }
       expect(legacyView(out)).toEqual(legacyView(base as ReturnType<typeof runInference>));
       expect(out.anamnesisSignals).toEqual([]);
+    }
+    if (process.env.UPDATE_T4_BASELINE === '1') {
+      for (const [name, view] of Object.entries(updated)) baseline.outputs[name] = view as ReturnType<typeof runInference>;
+      writeFileSync(new URL('../../../../scripts/t4-baseline.json', import.meta.url), `${JSON.stringify(baseline, null, 2)}\n`);
     }
   });
 });

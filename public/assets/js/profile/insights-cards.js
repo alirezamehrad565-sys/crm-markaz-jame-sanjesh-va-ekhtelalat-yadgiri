@@ -80,7 +80,7 @@ export const PROBE_TREND_KEYS = [
   'ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-calc-v1',
   'ce-probe-read-v2', 'ce-probe-write-v2', 'ce-probe-calc-v2'
 ];
-function openProbeV2RunModal({ area, student, onDone }) {
+export function openProbeV2RunModal({ area, student, onDone }) {
   const dateCtl = jalaliDateInput({});
   const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
     el('div', { class: 'cell-sub' }, 'فیلدهای اجرا در گام بعد باز می‌شود؛ اگر اجرا در روز دیگری انجام شده است، تاریخش را وارد کنید.'),

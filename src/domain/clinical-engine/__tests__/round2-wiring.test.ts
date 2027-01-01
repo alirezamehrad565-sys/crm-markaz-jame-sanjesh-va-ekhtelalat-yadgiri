@@ -118,8 +118,8 @@ describe('round-2 — قواعد v2 پروب روی اهداف SLD', () => {
     expect(v1.band).toBe('danger');
     expect(v1.weight).toBe(EVIDENCE_WEIGHTS.probeDanger);
     expect(v1.fa).toContain('پروب خواندن');
-    expect(dys.nextInstrument).toContain('ce-probe-read-v1');
     expect(dys.nextInstrument).toContain('ce-probe-read-v2');
+    expect(dys.nextInstrument).not.toContain('ce-probe-read-v1');
     expect(rulesOf('dysgraphia')!.nextInstrument).toContain('ce-probe-write-v2');
     expect(rulesOf('dyscalculia')!.nextInstrument).toContain('ce-probe-calc-v2');
     expect(RULES.filter((r) => r.targetKey === 'odd').every((r) => r.voteMode === 'any_distinct')).toBe(true);
@@ -186,7 +186,7 @@ describe('round-2 — SCARED v2 روی هدف اضطراب', () => {
       .toEqual(['ce-scared-p-v1', 'ce-scared-p-v2']);
     expect(anxiety.criteriaMap.filter((m) => m.criterionId === 'anxiety.a3').map((m) => m.toolKey).sort())
       .toEqual(['ce-scared-p-v1', 'ce-scared-p-v2']);
-    expect(anxiety.nextInstrument).toEqual(['ce-scared-p-v1', 'ce-scared-p-v2']);
+    expect(anxiety.nextInstrument).toEqual(['ce-scared-p-v2']);
     const v2a1 = anxiety.criteriaMap.find((m) => m.toolKey === 'ce-scared-p-v2' && m.criterionId === 'anxiety.a1')!;
     expect(v2a1.itemRefs).toEqual(['sc04', 'sc14', 'sc13']);
   });

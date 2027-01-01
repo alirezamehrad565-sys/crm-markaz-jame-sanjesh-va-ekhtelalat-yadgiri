@@ -138,7 +138,7 @@ describe('قاعده ۵ — پلن دیرآموز (BIF) + تفکیک انطبا�
   it('FSIQ ۷۸ یکنواخت بدون انطباق → سه پروب + سنجه انطباق + باتری رفتاری (SDQ والد/معلم) + شرح‌حال v3؛ بدون چک‌لیست ملاکی (بدون فرم جامع)', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(78))]));
     const keys = plan.items.map((i) => i.toolKey);
-    expect(keys).toEqual(expect.arrayContaining([TOOL.probeRead, TOOL.probeWrite, TOOL.probeCalc, TOOL.idAdapt, TOOL.anamnesisV3, TOOL.sdqP, TOOL.sdqT]));
+    expect(keys).toEqual(expect.arrayContaining([TOOL.probeReadV2, TOOL.probeWriteV2, TOOL.probeCalcV2, TOOL.idAdapt, TOOL.anamnesisV3, TOOL.sdqP, TOOL.sdqT]));
     expect(keys.filter((k) => k.startsWith('ce-sld-'))).toEqual([]);
     expect(plan.items.every((i) => i.priority === 'core')).toBe(true);
     expect(plan.planType).toBe('جامع');
@@ -174,7 +174,7 @@ describe('قاعده ۵ — پلن دیرآموز (BIF) + تفکیک انطبا�
   it('FSIQ ۷۰–۸۴ با انطباق پایین → همچنان پلن دیرآموز (نه خط قرمز) با هشدار انطباقی', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(78)), idAdaptEvent(10)]));
     expect(plan.referralFa).toBeNull();
-    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeRead);
+    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeReadV2);
     expect(plan.basis).toContain('پایین');
   });
 
@@ -196,13 +196,13 @@ describe('قاعده ۵ — پلن دیرآموز (BIF) + تفکیک انطبا�
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(uniformEngine(65)), idAdaptEvent(20)]));
     expect(plan.referralFa).toBeNull();
     const keys = plan.items.map((i) => i.toolKey);
-    expect(keys).toEqual(expect.arrayContaining([TOOL.probeRead]));
+    expect(keys).toEqual(expect.arrayContaining([TOOL.probeReadV2]));
     expect(keys).not.toContain(TOOL.idAdapt);
   });
 
   it('رویداد وکسلرِ پیش از T1 (فقط فیلد دستی) → فال‌بک fsiqBandOf و همان پلن دیرآموز', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(null, { fsiq: 78 })]));
-    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeRead);
+    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeReadV2);
     expect(plan.planType).toBe('جامع');
     expect(plan.basis).toContain('۷۸');
   });
@@ -238,13 +238,15 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.snapP);
   });
 
-  it('قاعده ۲ — گپ + الگوی ACID بدون شکایت مشخص → چک‌لیست خواندن (حوزه کلاسیک) + پروب خواندن core', () => {
+  it('قاعده ۲ — گپ + الگوی ACID بدون شکایت مشخص → چک‌لیست خواندن (حوزه کلاسیک) + پروب خواندن نسخهٔ دوم core', () => {
     const engine = wechslerEngine({ fsiq: 90, vci: 100, pri: 100, wmi: 88, psi: 88, subs: { AR: 6, CD: 6, IN: 6, DS: 6 }, scatter: 12 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     const read = plan.items.find((i) => i.toolKey === TOOL.sldRead);
-    const probeRead = plan.items.find((i) => i.toolKey === TOOL.probeRead);
+    const probeReadV2 = plan.items.find((i) => i.toolKey === TOOL.probeReadV2);
     expect(read?.priority).toBe('core');
-    expect(probeRead?.priority).toBe('core');
+    expect(probeReadV2?.priority).toBe('core');
+    expect(probeReadV2?.hypothesisKeys).toContain('r2');
+    expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.probeRead);
     expect(plan.items.find((i) => i.toolKey === TOOL.sldWri)?.priority).toBe('optional');
     expect(plan.items.find((i) => i.toolKey === TOOL.sldCalc)?.priority).toBe('optional');
   });
@@ -256,15 +258,16 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
       anamV3({ sld_write_concern: 'متوسط' })
     ]));
     expect(plan.items.find((i) => i.toolKey === TOOL.sldWri)?.priority).toBe('core');
-    expect(plan.items.find((i) => i.toolKey === TOOL.probeWrite)?.priority).toBe('core');
+    expect(plan.items.find((i) => i.toolKey === TOOL.probeWriteV2)?.priority).toBe('core');
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.probeRead);
+    expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.probeReadV2);
   });
 
   it('قاعده ۳ — VCI ≤۸۵ با واژگان ضعیف → چک‌لیست زبان core + پروب خواندن recommended', () => {
     const engine = wechslerEngine({ fsiq: 88, vci: 82, pri: 96, wmi: 94, psi: 96, subs: { VC: 6 }, scatter: 14 });
     const plan = recommendChecklistPlan(checklistPlanContextOf([wechslerEvent(engine)]));
     expect(plan.items.find((i) => i.toolKey === TOOL.speech)?.priority).toBe('core');
-    expect(plan.items.find((i) => i.toolKey === TOOL.probeRead)?.priority).toBe('recommended');
+    expect(plan.items.find((i) => i.toolKey === TOOL.probeReadV2)?.priority).toBe('recommended');
   });
 
   it('قاعده ۳ — کلید واژگان در واژگان موتور وکسلر «VC» است: VC ضعیفِ تنها قاعده را می‌فروزاند، کلید «VO» نه', () => {
@@ -307,7 +310,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
       wechslerEvent(engine),
       anamV3({ crisis_event: 'بله — برای خود کودک' })
     ]));
-    expect(plan.items.find((i) => i.toolKey === TOOL.scared)?.priority).toBe('core');
+    expect(plan.items.find((i) => i.toolKey === TOOL.scaredV2)?.priority).toBe('core');
     expect(plan.referralFa).toBeNull();
   });
 
@@ -316,7 +319,7 @@ describe('قاعده‌های پروفایلی ۱ تا ۱۴ (بیرون از م�
       wechslerEvent(uniformEngine(100, 6)),
       anamV3({ crisis_event: 'بله — برای خانواده' })
     ]));
-    expect(plan.items.find((i) => i.toolKey === TOOL.scared)?.priority).toBe('recommended');
+    expect(plan.items.find((i) => i.toolKey === TOOL.scaredV2)?.priority).toBe('recommended');
   });
 
   it('قاعده ۱۰ — PSI منفردِ پایین‌ترین + سابقه آسیب در شرح‌حال → خط قرمز ارجاع پزشکی + SDQ', () => {
@@ -388,20 +391,22 @@ describe('قرارداد خروجی — پایداری و پاکیزگی', () =>
     expect([...ranks]).toEqual([...ranks].sort((a, b) => a - b));
   });
 
-  it('ابزار موجود پرونده (حتی غیر danger) → از پلن حذف می‌شود', () => {
+  it('ابزار v1 بازنشسته موجود پرونده → از پلن حذف و ارتقا به نسخهٔ دوم پیشنهاد می‌شود', () => {
     const plan = recommendChecklistPlan(checklistPlanContextOf([
       wechslerEvent(uniformEngine(78)),
       toolEvent(TOOL.probeRead)
     ]));
     expect(plan.items.map((i) => i.toolKey)).not.toContain(TOOL.probeRead);
-    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeWrite);
+    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeReadV2);
+    expect(plan.items.map((i) => i.toolKey)).toContain(TOOL.probeWriteV2);
   });
 
   it('قلمرو ابزار — همه آیتم‌ها از باتری رسمی‌اند (بدون کلید خیالی)', () => {
     const known = new Set<string>([
-      TOOL.snapP, TOOL.snapT, TOOL.sdqP, TOOL.sdqT, TOOL.scared, TOOL.dcdq,
+      TOOL.snapP, TOOL.snapT, TOOL.sdqP, TOOL.sdqT, TOOL.scared, TOOL.scaredV2, TOOL.dcdq,
       TOOL.sldRead, TOOL.sldWri, TOOL.sldCalc, TOOL.asd, TOOL.speech, TOOL.odd,
-      TOOL.probeRead, TOOL.probeWrite, TOOL.probeCalc, TOOL.idAdapt, TOOL.anamnesisV3
+      TOOL.probeRead, TOOL.probeWrite, TOOL.probeCalc, TOOL.probeReadV2, TOOL.probeWriteV2, TOOL.probeCalcV2,
+      TOOL.idAdapt, TOOL.anamnesisV3
     ]);
     const samples = [
       checklistPlanContextOf([wechslerEvent(uniformEngine(78))]),

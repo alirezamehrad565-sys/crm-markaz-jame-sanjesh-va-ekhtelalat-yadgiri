@@ -67,7 +67,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
       .prepare(`SELECT key, active, is_system FROM case_event_types WHERE key = 'ce-probe-read-v1'`)
       .get() as { key: string; active: number; is_system: number };
     expect(trow.is_system).toBe(1);
-    expect(trow.active).toBe(1);
+    expect(trow.active).toBe(0); // 0175 — نوع v1 بایگانی شد؛ نقطهٔ اتصال پروب v2 فعال است و اندازه‌گیری خرد از همین نقطهٔ کهن ادامه می‌دهد
     const tcount = A.sql
       .prepare(`SELECT COUNT(*) AS c FROM case_event_types WHERE key = 'ce-probe-read-v1'`)
       .get() as { c: number };

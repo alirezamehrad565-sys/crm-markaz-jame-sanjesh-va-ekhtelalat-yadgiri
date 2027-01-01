@@ -107,7 +107,7 @@ describe('پرچم پوشش پایه — جدا کردن «خارج از پوش�
       expect(caveat, ruleKey).toBeDefined();
       expect(caveat?.ifFa).toBe(PROBE_COVERAGE_NOTE_FA);
       expect(caveat?.sourceFa).toBe(sourceFa);
-      expect(caveat?.thenFa).toContain('دوباره ثبت شود');
+      expect(caveat?.thenFa).toContain('نسخهٔ دوم');
       expect(rules.some((r) => r.key.endsWith('_probe') || r.key.endsWith('_probe_v2'))).toBe(false);
     }
     expect(rulesOf(out, 'single_subject')).toHaveLength(0);

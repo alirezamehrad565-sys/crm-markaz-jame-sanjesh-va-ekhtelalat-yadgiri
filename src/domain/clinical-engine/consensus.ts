@@ -129,6 +129,24 @@ export function sameToolPairOf(events: EvidenceEvent[]): ConsensusPair {
   return { parentEvent, teacherEvent, sameInformant: sameInformantOf(parentEvent, teacherEvent) };
 }
 
+const CONSENSUS_V1_V2_ALIASES: [string, string][] = [
+  ['ce-scared-p-v1', 'ce-scared-p-v2'],
+  ['ce-odd-criteria-v1', 'ce-odd-criteria-v2']
+];
+
+export function consensusInputsOf(ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>): Map<string, EvidenceEvent[]> {
+  let out: Map<string, EvidenceEvent[]> | null = null;
+  for (const [v1Key, v2Key] of CONSENSUS_V1_V2_ALIASES) {
+    if (ruleSet.consensus?.parent !== v1Key && ruleSet.consensus?.teacher !== v1Key) continue;
+    if ((perTool.get(v1Key) ?? []).length > 0) continue;
+    const v2Events = perTool.get(v2Key) ?? [];
+    if (v2Events.length === 0) continue;
+    if (!out) out = new Map(perTool);
+    out.set(v1Key, v2Events);
+  }
+  return out ?? perTool;
+}
+
 export function consensusOf(ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>): ConsensusResult {
   if (!ruleSet.consensus) return { bonus: 0, oneSided: false, against: null };
   const { parent, teacher } = ruleSet.consensus;

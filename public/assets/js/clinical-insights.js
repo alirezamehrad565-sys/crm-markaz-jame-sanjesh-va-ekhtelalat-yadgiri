@@ -12,7 +12,7 @@ import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js
 import { openSnapshotBuilder } from './report-snapshot.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { directionBadgeOf, limitBadgeOf, chartGoalLineOf, trendLabelOf, schoolReportHref } from './profile/probe-goal.js';
-import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, anamnesisSignalsCard, iqScreeningCard, renderFamilyGroup } from './profile/insights-cards.js';
+import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, openProbeV2RunModal, anamnesisSignalsCard, iqScreeningCard, renderFamilyGroup } from './profile/insights-cards.js';
 import { agreementBadgeOf, wireEvidenceDrawer } from './profile/evidence-drawer.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
@@ -23,7 +23,6 @@ import {
   ANAMNESIS_LEGACY_KEY,
   SCREEN_KEYS,
   SPECIFIC_KEYS,
-  PROBE_KEYS,
   RESULTS_KEY,
   REHAB_FX_KEY,
   REHAB_FX_GUIDE,
@@ -494,125 +493,18 @@ function readCoreChipCard({ student, events, typesById, canDecide, refresh }) {
         el('button', { class: 'btn btn--primary btn--sm', onclick: openChipModal }, icon('zap', 14), 'ثبت مشاهده خواندن'))));
 }
 
-const PROBE_GRADE_OPTS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم'].map((g) => ({ value: g, label: g }));
-const PROBE_SUPPORT_OPTS = ['کم', 'متوسط', 'زیاد', 'بی‌راه‌حل'].map((s) => ({ value: s, label: s }));
-const PROBE_AREAS = [
-  {
-    key: 'read', typeKey: 'ce-probe-read-v1', icon: 'book',
-    title: 'آزمون کوتاه خواندن', desc: 'یک دقیقه خواندن بلند از متن هم‌پایه + بیست واژه بی‌معنی؛ نتیجه با انتظار پایه مقایسه می‌شود (صدک ۵۰ مرجع).',
-    fields: [
-      { name: 'text_grade', type: 'select', label: 'متن استفاده‌شده (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
-      { name: 'wcpm', type: 'number', label: 'واژه‌های درست در یک دقیقه', required: true, span: 1 },
-      { name: 'errors', type: 'number', label: 'خطا در همان یک دقیقه', span: 1 },
-      { name: 'pseudo_correct', type: 'number', label: 'واژه بی‌معنی درست‌خوانده (از ۲۰)', required: true, span: 1 },
-      { name: 'comprehension', type: 'number', label: 'فهم متن (از ۳ پرسش)', span: 1 },
-      { name: 'notes', type: 'textarea', label: 'مشاهده درمانگر (تعقیب با انگشت، خستگی، حدس‌زدن…)', span: 2 }
-    ]
-  },
-  {
-    key: 'write', typeKey: 'ce-probe-write-v1', icon: 'edit',
-    title: 'آزمون کوتاه نوشتن', desc: 'یک دیکته هم‌پایه با شمارش خطا به تفکیک نوع + نوشتن حروف در ۱۵ ثانیه برای روانی دست.',
-    fields: [
-      { name: 'dict_grade', type: 'select', label: 'دیکته استفاده‌شده (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
-      { name: 'dict_words', type: 'number', label: 'تعداد واژه دیکته', required: true, span: 1 },
-      { name: 'alpha15s', type: 'number', label: 'حروف درست در ۱۵ ثانیه', required: true, span: 1 },
-      { name: 'err_phonetic', type: 'number', label: 'خطای صدا و حرف', required: true, span: 1 },
-      { name: 'err_visual', type: 'number', label: 'خطای شباهت حروف (ب/پ/ت…)', span: 1 },
-      { name: 'err_rule', type: 'number', label: 'خطای نگارشی (فاصله، «ان/آن»…)', span: 1 },
-      { name: 'handwriting_note', type: 'text', label: 'کیفیت دست‌خط (اندازه، خط، فشار قلم)', span: 2 }
-    ]
-  },
-  {
-    key: 'calc', typeKey: 'ce-probe-calc-v1', icon: 'grid',
-    title: 'آزمون کوتاه حساب', desc: 'دو دقیقه محاسبه سریع + ده جفت مقایسه عدد + جای‌گذاری روی خط عددی؛ نتیجه با انتظار پایه مقایسه می‌شود.',
-    fields: [
-      { name: 'calc_grade', type: 'select', label: 'سطح آزمون (پایه)', options: PROBE_GRADE_OPTS, required: true, span: 2 },
-      { name: 'digits2min', type: 'number', label: 'ارقام درست در دو دقیقه', required: true, span: 1 },
-      { name: 'compare_errors', type: 'number', label: 'خطای مقایسه مقدار (از ۱۰ جفت)', required: true, span: 1 },
-      { name: 'number_line_pct', type: 'number', label: 'خطای خط عددی (درصد)', span: 1 },
-      { name: 'word_problem_support', type: 'select', label: 'راهنمایی مسئله کلامی', options: PROBE_SUPPORT_OPTS, span: 1 },
-      { name: 'notes', type: 'textarea', label: 'مشاهده درمانگر (شمارش انگشتی، اضطراب حساب…)', span: 2 }
-    ]
-  }
+const PROBE_AREA_KEY_PAIRS = [
+  ['ce-probe-read-v1', 'ce-probe-read-v2'],
+  ['ce-probe-write-v1', 'ce-probe-write-v2'],
+  ['ce-probe-calc-v1', 'ce-probe-calc-v2']
 ];
 
-
-
-function openProbeModal(area, student, onDone) {
-  formModal({
-    title: `${area.title} — ثبت درمانگر در مرکز`,
-    submitLabel: 'ثبت آزمون',
-    fields: area.fields,
-    onSubmit: async (vals) => {
-      try {
-        await api.post(`/api/students/${student.id}/case-events/probe`, { area: area.key, values: vals });
-        toast('آزمون عملکرد ثبت شد — باند و مقایسه با انتظار پایه همین‌جا می‌نشیند', 'success');
-        onDone();
-        return true;
-      } catch (err) { toastError(err); return false; }
-    }
-  });
-  try {
-    const grids = document.querySelectorAll('.modal .form-grid');
-    const form = grids[grids.length - 1];
-    const guideNode = scienceNote(TOOL_GUIDES[area.typeKey]);
-    if (form && guideNode) {
-      guideNode.style.gridColumn = '1 / -1';
-      form.prepend(guideNode);
-    }
-  } catch {}
-}
-
-
 function probeAssessSection({ student, events, typesById, canDecide, refresh }) {
-  const cards = PROBE_AREAS.map((area) => {
-    const existing = probeEventOf(area, events, typesById);
-    if (existing) {
-      const bandLabel = existing.analysis?.band ?? existing.payload?.chip_band?.value ?? null;
-      const color = ((existing.typeBands ?? []).find((b) => b.label === bandLabel) ?? {}).color ?? null;
-      const metricRows = [];
-      for (let i = 1; i <= 6; i++) {
-        const m = existing.payload?.[`chip_metric_${i}`];
-        if (m?.value) metricRows.push(el('div', { class: 'clx-probe__metric' }, el('span', {}, m.label), el('b', {}, m.value)));
-      }
-      return el('div', { class: 'card clx-probe is-done' },
-        el('div', { class: 'card__body' },
-          el('div', { class: 'clx-plan__head' },
-            el('strong', { class: 'clx-plan__title' }, icon(area.icon, 15), area.title),
-            sensoryBandBadge(`ثبت شد — ${bandLabel ?? '—'}`, color)),
-          existing.payload?.fa_summary?.value
-            ? el('div', { class: 'cell-sub clx-probe__summary' }, existing.payload.fa_summary.value)
-            : null,
-          metricRows.length
-            ? el('div', { class: 'clx-probe__metrics' }, ...metricRows)
-            : null,
-          existing.payload?.norm_fa?.value
-            ? el('div', { class: 'cell-sub clx-probe__norm' }, icon('compass', 12), ' ', existing.payload.norm_fa.value)
-            : null,
-          existing.occurredAt ? el('div', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(existing.occurredAt)}`) : null));
-    }
-    const act = canDecide
-      ? el('div', { class: 'clx-actions' },
-          el('button', { class: 'btn btn--primary btn--sm', onclick: () => openProbeModal(area, student, refresh) },
-            icon('zap', 14), 'ثبت آزمون'))
-      : null;
-    return el('div', { class: 'card clx-probe' },
-      el('div', { class: 'card__body' },
-        el('div', { class: 'clx-plan__head' },
-          el('strong', { class: 'clx-plan__title' }, icon(area.icon, 15), area.title),
-          el('span', { class: 'badge badge--neutral' }, 'ثبت نشده')),
-        el('div', { class: 'cell-sub' }, area.desc),
-        act));
-  });
   const v2Cards = PROBE_V2_AREAS.map((area) => probeV2CardOf(area, { student, events, typesById, canDecide, refresh }));
   return el('div', { class: 'clx-probe-wrap' },
     el('div', { class: 'clx-probe-wrap__head' },
-      el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی — ثبت درمانگر'),
-      el('span', { class: 'cell-sub' }, 'در مرکز، حضوری، از خود کودک — چک‌لیست خانواده و معلم جای خود در مرحله ۲ است.')),
-    el('div', { class: 'clx-probe__grid' }, ...cards),
-    el('div', { class: 'clx-probe-wrap__head', style: { marginTop: 'var(--sp-4)' } },
-      el('strong', {}, icon('zap', 15), 'نسخهٔ دوم آزمون‌های عملکرد'),
-      el('span', { class: 'cell-sub' }, 'اجرای دوباره آزاد است — نتیجه تخمین داخلی است و جای پروب نرمال‌دار را نمی‌گیرد.')),
+      el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی — نسخهٔ دوم'),
+      el('span', { class: 'cell-sub' }, 'در مرکز، حضوری، از خود کودک — اجرای دوباره آزاد است و نتیجه تخمین داخلی می‌گیرد.')),
     el('div', { class: 'clx-probe__grid' }, ...v2Cards),
     probeTrendNode());
 }
@@ -806,9 +698,9 @@ function gateActionOf(g, { student, gates, typesById, anamnesisTypeId, canDecide
     case 'skills':
       if (skillsMode === SKILL_MODE_SLD) {
         if (!canDecide) return null;
-        const nextProbe = PROBE_AREAS.find((a) => !probeEventOf(a, events, typesById));
+        const nextProbe = PROBE_V2_AREAS.find((a) => !probeEventOf(a, events, typesById));
         return nextProbe
-          ? act(GATE_GLOSS.skills.learningActionLabel, 'btn--soft', () => openProbeModal(nextProbe, student, refresh))
+          ? act(GATE_GLOSS.skills.learningActionLabel, 'btn--soft', () => openProbeV2RunModal({ area: nextProbe, student, onDone: refresh }))
           : null;
       }
       if (isRehabCase) {
@@ -2102,6 +1994,11 @@ function clxCountCompleted(c, keys) {
   return (c.events ?? []).filter((e) => ids.has(e.eventTypeId) && e.status === 'completed').length;
 }
 
+function clxProbeAreasDoneOf(c) {
+  const doneIds = new Set((c.events ?? []).filter((e) => e.status === 'completed').map((e) => e.eventTypeId));
+  return PROBE_AREA_KEY_PAIRS.filter((keys) => keys.some((k) => doneIds.has(c.typesById.get(k)?.id))).length;
+}
+
 function clxGlanceOf(c) {
   const { gateByKey, typesById, events, checklistAllKeys, gates, wSummary, skillsMode, isRehabCase, otProfile, student, paths, protocol, insights, formulation, SM } = c;
   const glanceOf = {
@@ -2139,7 +2036,7 @@ function clxGlanceOf(c) {
         if (cov?.total) return SM.skills.glanceOt.replace('{n}', fa(cov.scored)).replace('{m}', fa(cov.total));
         return gateByKey('skills')?.detail || SM.skills.glanceFallback;
       }
-      const k = clxCountCompleted(c, PROBE_KEYS);
+      const k = clxProbeAreasDoneOf(c);
       return k > 0 ? SM.skills.glanceSld.replace('{n}', fa(k)) : SM.skills.glanceSldZero;
     },
     needs: () => {
@@ -2216,7 +2113,7 @@ function clxStatsOf(c) {
         return stats;
       }
       return [
-        countStat(ST.skillsSld, clxCountCompleted(c, PROBE_KEYS)),
+        countStat(ST.skillsSld, clxProbeAreasDoneOf(c)),
         countStat(ST.skillsProbe, clxCountCompleted(c, SLD_CHECKLIST_KEYS))
       ];
     },
@@ -2613,7 +2510,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         onTherapyLine(therapyLineOf({
           events: c.events, typesById: c.typesById, anamnesisTypeId: c.anamnesisTypeId, paths: c.paths,
           checklistKeys: checklistAllKeys,
-          probeTypeKeys: PROBE_AREAS.map((a) => a.typeKey)
+          probeTypeKeys: PROBE_V2_AREAS.map((a) => a.typeKey)
         }));
       } catch {}
     }
