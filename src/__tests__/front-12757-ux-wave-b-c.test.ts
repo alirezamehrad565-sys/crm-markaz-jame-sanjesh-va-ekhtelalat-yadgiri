@@ -54,7 +54,11 @@ describe('موج C — گزارش قطعی (۱.۳۰.۱۹: در ماژول مشت
     expect(view).toContain("'چاپ A4'");
     expect(view).toContain("icon('printer', 14)");
     expect(css).toContain('#print-root');
-    expect(css).toContain('body > *:not(#print-root) { display: none !important; }');
+    /* پنهان‌سازی چاپ سند گیت‌دار است (body.printing-doc) — قاعدهٔ بی‌شرط قبلی چاپ
+       نمای صفحه (آمار دوره و بقیه) را صفحهٔ سفید می‌کرد */
+    expect(css).toContain('body.printing-doc > *:not(#print-root) { display: none !important; }');
+    expect(view).toContain("document.body.classList.add('printing-doc')");
+    expect(view).toContain("document.body.classList.remove('printing-doc')");
   });
 
   it('پیش‌نمایش پیش از صدور: بج وضعیت با برچسب فارسی هم‌منبع + شمار جلسات مسیر', () => {

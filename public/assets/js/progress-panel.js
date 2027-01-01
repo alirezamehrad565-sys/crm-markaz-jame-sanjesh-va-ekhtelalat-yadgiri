@@ -514,8 +514,8 @@ export function printProgressPanel(sourceBody, meta) {
         el('div', { class: 'print-doc__title' }, 'گزارش پیشرفت'),
         el('div', {}, `${meta.childName ? meta.childName + ' — ' : ''}بازه ${fa(meta.weeks)} هفته اخیر — تا ${meta.generatedAt ? formatJalaliNumeric(tehranYmdOfIso(meta.generatedAt)) : '—'}`)),
       clone));
-  document.body.classList.add('gmk-pr-print');
-  const cleanup = () => { root.replaceChildren(); document.body.classList.remove('gmk-pr-print'); window.removeEventListener('afterprint', cleanup); };
+  document.body.classList.add('gmk-pr-print', 'printing-doc');
+  const cleanup = () => { root.replaceChildren(); document.body.classList.remove('gmk-pr-print', 'printing-doc'); window.removeEventListener('afterprint', cleanup); };
   window.addEventListener('afterprint', cleanup);
   window.print();
 }

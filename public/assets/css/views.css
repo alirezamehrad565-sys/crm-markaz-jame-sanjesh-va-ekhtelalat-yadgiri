@@ -827,7 +827,7 @@
 .grid-head--staff { display: flex; flex-direction: column; gap: var(--sp-05); align-items: center; }
 
 @media print {
-  .sidebar, .topbar, .toast-stack, .sidebar-backdrop, .menu-btn,
+  .sidebar, .topbar, .toast-stack, .sidebar-backdrop, .menu-btn, .dock,
   .print-hide, .ann-banner-root, .week-bar { display: none !important; }
   .shell { display: block; }
   .main { margin: 0 !important; }
@@ -4636,9 +4636,12 @@ body.cb-printing #cb-print-root { display: block; }
 @media (max-width: 480px) { .gmk-card__title { font-size: var(--fs-md); } .gmk-fact, .gmk-chip { max-width: 100%; } }
 
 #print-root { display: none; }
+/* پنهان‌سازی چاپ سند فقط با پرچم body.printing-doc — قاعدهٔ بی‌شرط قبلی
+   همهٔ چاپ‌های نمای صفحه (آمار دوره، آمار من، KPI مرکز، مالی، فرم رسمی جلسه، کلر بوک)
+   را صفحهٔ کاملاً سفید می‌کرد؛ سازنده‌های #print-root پرچم را می‌گذارند و پس از چاپ برمی‌دارند */
 @media print {
-  body > *:not(#print-root) { display: none !important; }
-  #print-root { display: block; }
+  body.printing-doc > *:not(#print-root) { display: none !important; }
+  body.printing-doc #print-root { display: block; }
 }
 #print-root .print-doc { color: var(--print-warm-ink); font-size: 11pt; line-height: 1.8; }
 #print-root .print-doc__head { text-align: center; border-bottom: 1.5px solid var(--print-warm-line); padding-bottom: var(--sp-2); margin-bottom: var(--sp-35); }

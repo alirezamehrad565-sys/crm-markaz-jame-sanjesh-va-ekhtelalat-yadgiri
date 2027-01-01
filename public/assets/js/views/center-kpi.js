@@ -26,7 +26,7 @@ function rateKpi(label, value, sub) {
 function sectionTitle(iconName, text, linkTo = null) {
   return el('div', { class: 'card__head', style: { marginTop: 'var(--sp-5)', alignItems: 'center' } },
     el('div', { class: 'card__title' }, icon(iconName, 16), text),
-    linkTo ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهده جزئیات', icon('chevL', 13)) : null);
+    linkTo ? el('button', { class: 'btn btn--ghost btn--sm print-hide', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهده جزئیات', icon('chevL', 13)) : null);
 }
 
 function kindBadge(label, agg) {
@@ -44,7 +44,7 @@ export async function renderCenterKpi(container, opts = {}) {
   let data = null;
 
   const windowSel = el('select', {
-    class: 'select',
+    class: 'select print-hide',
     'aria-label': 'بازه شاخص‌ها',
     onchange: () => { days = Number(windowSel.value) || 30; load(); }
   }, WINDOWS.map((w) => el('option', { value: String(w.days) }, w.label)));
@@ -55,7 +55,7 @@ export async function renderCenterKpi(container, opts = {}) {
         windowSel,
         el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, 'بازه تهران‌محور'),
         el('div', { class: 'spacer' }),
-        showPrint ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
+        showPrint ? el('button', { class: 'btn btn--soft btn--sm print-hide', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
       ),
       loadingState('در حال محاسبه شاخص‌ها…')
     );
@@ -85,7 +85,7 @@ export async function renderCenterKpi(container, opts = {}) {
         windowSel,
         el('span', { class: 'muted', style: { fontSize: 'var(--fs-sm)' } }, range || 'بازه تهران‌محور'),
         el('div', { class: 'spacer' }),
-        showPrint ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
+        showPrint ? el('button', { class: 'btn btn--soft btn--sm print-hide', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
       ),
 
       sectionTitle('calendar', 'نوبت‌ها و حضور', '#/working-day'),
