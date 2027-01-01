@@ -205,3 +205,42 @@ describe('اتیسم — الگوی A/B با منبع متمایز', () => {
     expect(legacy).toEqual({ allA: true, bMet: 4 });
   });
 });
+
+describe('فرم کوتاه نافرمانی نسخه ۲ — اتصال ملاک‌های B/C/D', () => {
+  const odd = rulesOf('odd')!;
+
+  function oddV2Event(eventId: string, informantId: string | null, informantRole: string | null): EvidenceEvent {
+    return {
+      eventId,
+      toolKey: 'ce-odd-criteria-v2',
+      typeTitle: 'چکلیست کوتاه نافرمانی — مکمل SNAP',
+      status: 'completed',
+      occurredAt: '2026-10-06T08:00:00.000Z',
+      payload: { oB1: { value: '2', label: 'oB1' }, oC1: { value: '2', label: 'oC1' }, oD1: { value: '2', label: 'oD1' } },
+      analysis: null,
+      bands: null,
+      subscales: null,
+      informantId,
+      informantRole
+    };
+  }
+
+  it('دو فرم کوتاه از دو پرکنندهٔ متمایز ملاک‌های B/C/D را برآورده می‌کند', () => {
+    const events = [
+      oddV2Event('odd-v2-1', 'chat:madar', 'parent'),
+      oddV2Event('odd-v2-2', 'chat:pedar', 'parent')
+    ];
+    expect(statusOf(odd, 'odd.b', events).status).toBe('met');
+    expect(statusOf(odd, 'odd.c', events).status).toBe('met');
+    expect(statusOf(odd, 'odd.d', events).status).toBe('met');
+  });
+
+  it('یک فرم کوتاه ملاک B را برآورده می‌کند — هم‌ساخت قاعدهٔ any_distinct هدف ODD', () => {
+    expect(statusOf(odd, 'odd.b', [oddV2Event('odd-v2-3', 'chat:madar', 'parent')]).status).toBe('met');
+  });
+
+  it('نگاشت فرم کوتاه در criteriaMap هدف ODD ثبت شده است', () => {
+    const keys = odd.criteriaMap.filter((m) => m.toolKey === 'ce-odd-criteria-v2').map((m) => m.criterionId);
+    expect(keys).toEqual(['odd.b', 'odd.c', 'odd.d']);
+  });
+});

@@ -41,6 +41,7 @@ function engineCriteriaCheck(
   if (bFa !== null) parts.push(bFa);
   if (metA.length > 0 || metB.length > 0) parts.push(`ملاک‌های محقق‌شده: ${joinedFa([...metA, ...metB])}`);
   if (sourcesFa.length > 0) parts.push(`منابع: ${joinedFa(sourcesFa)}`);
+  if (crossed && sourcesFa.length < 2) parts.push('تک‌منبع — عبور غربال است، نه اثبات دو-منبعی');
   return { crossed, basisFa: parts.join(' — ') };
 }
 

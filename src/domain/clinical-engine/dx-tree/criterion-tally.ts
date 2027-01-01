@@ -22,11 +22,11 @@ function scoreOf(value: string | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function identityOf(event: EvidenceEvent): string | null {
+function identityOf(event: EvidenceEvent): { kind: 'id' | 'role'; key: string } | null {
   const id = typeof event.informantId === 'string' ? event.informantId.trim() : '';
-  if (id) return `id:${id}`;
+  if (id) return { kind: 'id', key: `id:${id}` };
   const role = typeof event.informantRole === 'string' ? event.informantRole.trim() : '';
-  if (role) return `role:${role}`;
+  if (role) return { kind: 'role', key: `role:${role}` };
   return null;
 }
 
@@ -34,6 +34,7 @@ export function symptomTally(input: DxTallyInput): DxTallyResult {
   const events = input.events.filter((e) => e.toolKey === input.toolKey);
   const endorsed = new Set<string>();
   const identities = new Set<string>();
+  const roleOnly = new Set<string>();
   const sources: string[] = [];
   let answeredEvents = 0;
   let anonymousAnswered = 0;
@@ -53,12 +54,15 @@ export function symptomTally(input: DxTallyInput): DxTallyResult {
     });
     const identity = identityOf(event);
     if (identity === null) anonymousAnswered += 1;
-    else identities.add(identity);
+    else if (identity.kind === 'id') identities.add(identity.key);
+    else roleOnly.add(identity.key);
     if (!sources.includes(event.typeTitle)) sources.push(event.typeTitle);
   }
 
   const endorsedItems = input.itemRefs.filter((ref) => endorsed.has(ref));
-  const distinctInformants = identities.size;
+  const identified = identities.size > 0;
+  const distinctInformants = identified ? identities.size : roleOnly.size;
+  const anonymousTotal = anonymousAnswered + (identified ? roleOnly.size : 0);
   let basisFa: string;
   if (endorsedItems.length === 0 && answeredEvents === 0) {
     basisFa = 'هیچ پاسخ ثبت‌شده‌ای برای آیتم‌های این ملاک نیست';
@@ -68,14 +72,15 @@ export function symptomTally(input: DxTallyInput): DxTallyResult {
       `پرکننده‌های متمایز: ${faNum(distinctInformants)}`
     ];
     if (normalizedSeen) parts.push('نرمال‌سازی ارقام فارسی انجام شد');
-    if (distinctInformants === 0 && anonymousAnswered >= 2) {
-      const countFa = anonymousAnswered === 2 ? 'دو رویداد بی‌هویت' : `${faNum(anonymousAnswered)} رویداد بی‌هویت`;
+    if (identified && roleOnly.size > 0) parts.push('ترکیب رویداد هویت‌دار و نقش‌محور — شمارش مستقل ممکن نیست');
+    if (distinctInformants === 0 && anonymousTotal >= 2) {
+      const countFa = anonymousTotal === 2 ? 'دو رویداد بی‌هویت' : `${faNum(anonymousTotal)} رویداد بی‌هویت`;
       parts.push(`${countFa} — مطابق قاعدهٔ دو-منبع قدیمی`);
-    } else if (distinctInformants === 0 && anonymousAnswered === 1) {
+    } else if (distinctInformants === 0 && anonymousTotal === 1) {
       parts.push('یک رویداد بی‌هویت ثبت شده است');
     }
     basisFa = parts.join(' — ');
   }
 
-  return { endorsedItems, distinctInformants, sourcesFa: sources, basisFa };
+  return { endorsedItems, distinctInformants, anonymousAnswered: anonymousTotal, sourcesFa: sources, basisFa };
 }

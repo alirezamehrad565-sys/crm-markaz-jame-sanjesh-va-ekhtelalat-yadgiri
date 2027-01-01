@@ -1,4 +1,4 @@
-import { ANAMNESIS_V2_KEY, ANAMNESIS_V3_KEY, engineFactsOf, runInference } from '../infer';
+import { ANAMNESIS_V2_KEY, ANAMNESIS_V3_KEY, DCDQ_AGE_MISSING_FA, engineFactsOf, runInference } from '../infer';
 import { ID_PATH_MAX_FSIQ, rulesOf } from '../rules';
 import { hearingReferralClosedBy } from '../hearing-closure';
 import type { EvidenceEvent, InferenceOutput, RankedHypothesis } from '../types';
@@ -127,19 +127,22 @@ function symptomCountValueOf(
     }
     const endorsed = [...new Set(tallies.flatMap((t) => t.endorsedItems))];
     const informants = tallies.reduce((sum, t) => sum + t.distinctInformants, 0);
+    const anonymous = tallies.reduce((sum, t) => sum + t.anonymousAnswered, 0);
     const sourcesFa = [...new Set(tallies.flatMap((t) => t.sourcesFa))];
     const min = rec.minSymptoms;
-    if (endorsed.length >= min && informants >= 2) {
-      clusterEvals.push({
-        value: 'present',
-        sourcesFa,
-        basisFa: `${engineId}: ${faNum(endorsed.length)} نشانه از ${faNum(clusterRefCount)} آیتم با ${faNum(informants)} پرکنندهٔ متمایز`
-      });
+    if (endorsed.length >= min && (informants >= 2 || (informants === 0 && anonymous >= 2))) {
+      const basis = informants >= 2
+        ? `${engineId}: ${faNum(endorsed.length)} نشانه از ${faNum(clusterRefCount)} آیتم با ${faNum(informants)} پرکنندهٔ متمایز`
+        : `${engineId}: ${faNum(endorsed.length)} نشانه از ${faNum(clusterRefCount)} آیتم با دو رویداد بی‌هویت — مطابق قاعدهٔ دو-منبع قدیمی`;
+      clusterEvals.push({ value: 'present', sourcesFa, basisFa: basis });
     } else if (endorsed.length >= min) {
+      const mixed = informants >= 1 && anonymous >= 1;
       clusterEvals.push({
         value: 'uncertain',
         sourcesFa,
-        basisFa: `${engineId}: شمار نشانهٔ کافی است اما معیار دو-منبع مستقل کامل نشده (${faNum(informants)} پرکنندهٔ متمایز)`
+        basisFa: mixed
+          ? `${engineId}: ترکیب رویداد هویت‌دار و بی‌هویت — شمارش دو-منبع مستقل ناقص است`
+          : `${engineId}: شمار نشانهٔ کافی است اما معیار دو-منبع مستقل کامل نشده (${faNum(informants)} پرکنندهٔ متمایز)`
       });
     } else {
       clusterEvals.push({
@@ -418,6 +421,7 @@ function contextOf(events: EvidenceEvent[], options: DxTreeOptions): TreeContext
   if (fsiq !== null && fsiq >= 71 && fsiq <= 75 && adapt === 'low') {
     coverageFa.push('هوش‌بهر کل ۷۱ تا ۷۵ با انطباق پایین — «نیازمند ارزیابی تکمیلی» ثبت می‌شود، نه تشخیص.');
   }
+  for (const note of facts.wFacts.notesFa) coverageFa.push(note);
   return {
     now,
     facts,
@@ -478,9 +482,14 @@ function inferredOutputOf(events: EvidenceEvent[], ctx: TreeContext, options: Dx
   const inf = runInference(events, { now: ctx.now, studentAgeMonths: options.studentAgeMonths ?? null });
   const engineMap = engineCriterionMapOf(inf);
   const dangerExclusions = inf.exclusions.filter((h) => h.strength === 'danger');
-  const exclusionActive = ctx.fsiq70Edge
-    ? dangerExclusions.some((h) => h.key !== 'id_deficit')
-    : dangerExclusions.length > 0;
+  const idDeficitDecisive = ctx.adapt === 'low' && !ctx.fsiq70Edge;
+  const exclusionActive = dangerExclusions.some((h) => h.key !== 'id_deficit' || idDeficitDecisive);
+  if (!idDeficitDecisive && dangerExclusions.some((h) => h.key === 'id_deficit')) {
+    ctx.coverageFa.push('هوش‌بهر ۷۰ یا کمتر بدون شواهد انطباق پایین — «نقص ذهنی» به‌عنوان استثنای تعیین‌کننده اعمال نشد؛ ارزیابی تکمیلی انطباق روزمره لازم است.');
+  }
+  if ((options.studentAgeMonths === null || options.studentAgeMonths === undefined) && events.some((e) => e.toolKey === 'ce-dcdq-v1')) {
+    ctx.coverageFa.push(DCDQ_AGE_MISSING_FA);
+  }
   const hypotheses: DxHypothesisView[] = [];
   for (const node of DX_L1_NODES) {
     const activated = ctx.activation.nodeIds.includes(node.id) || rankedOf(inf, node.targetKey) !== undefined;

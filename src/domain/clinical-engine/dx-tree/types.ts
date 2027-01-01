@@ -261,6 +261,7 @@ export interface DxTallyInput {
 export interface DxTallyResult {
   endorsedItems: string[];
   distinctInformants: number;
+  anonymousAnswered: number;
   sourcesFa: string[];
   basisFa: string;
 }

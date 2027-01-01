@@ -261,7 +261,10 @@ export const RULES: RuleSet[] = [
       { criterionId: 'odd.a8', toolKey: 'ce-snap-iv-t-v1', itemRefs: ['s26'], passScore: 2 },
       { criterionId: 'odd.b', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oB1'], passScore: 2 },
       { criterionId: 'odd.c', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oC1'], passScore: 2 },
-      { criterionId: 'odd.d', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oD1'], passScore: 2 }
+      { criterionId: 'odd.d', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oD1'], passScore: 2 },
+      { criterionId: 'odd.b', toolKey: 'ce-odd-criteria-v2', itemRefs: ['oB1'], passScore: 2 },
+      { criterionId: 'odd.c', toolKey: 'ce-odd-criteria-v2', itemRefs: ['oC1'], passScore: 2 },
+      { criterionId: 'odd.d', toolKey: 'ce-odd-criteria-v2', itemRefs: ['oD1'], passScore: 2 }
     ],
     differentials: [
       { targetKey: 'adhd', fa: 'اگر بدرفتاری از تکانه است (نه مقابله‌گری هدفمند) → SNAP-IV هر دو مرجع.' },

@@ -34,12 +34,14 @@ export function dcdCriterionStatus(perTool: Map<string, EvidenceEvent[]>, ctx: C
   };
 }
 
-function informantIdentityOf(event: EvidenceEvent): string | null {
+function informantIdOf(event: EvidenceEvent): string | null {
   const id = typeof event.informantId === 'string' ? event.informantId.trim() : '';
-  if (id) return `id:${id}`;
+  return id ? `id:${id}` : null;
+}
+
+function informantRoleOf(event: EvidenceEvent): string | null {
   const role = typeof event.informantRole === 'string' ? event.informantRole.trim() : '';
-  if (role) return `role:${role}`;
-  return null;
+  return role ? `role:${role}` : null;
 }
 
 export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: Map<string, EvidenceEvent[]>, ctx: CriterionContext): DsmCriterionStatus {
@@ -53,6 +55,7 @@ export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: 
   let answeredEvents = 0;
   let zeroOnly = true;
   const knownEndorsers = new Set<string>();
+  const roleEndorsers = new Set<string>();
   const sources: string[] = [];
 
   for (const entry of entries) {
@@ -65,9 +68,13 @@ export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: 
       if (endorsed) {
         metCount += 1;
         zeroOnly = false;
-        const identity = informantIdentityOf(event);
-        if (identity === null) unknownEndorsers += 1;
-        else knownEndorsers.add(identity);
+        const identity = informantIdOf(event);
+        if (identity !== null) knownEndorsers.add(identity);
+        else {
+          const role = informantRoleOf(event);
+          if (role !== null) roleEndorsers.add(role);
+          else unknownEndorsers += 1;
+        }
       } else if (partial) {
         zeroOnly = false;
       }
@@ -75,9 +82,12 @@ export function criterionStatus(criterionId: string, ruleSet: RuleSet, perTool: 
     }
   }
 
+  const identified = knownEndorsers.size > 0;
+  const distinct = identified ? knownEndorsers.size : roleEndorsers.size;
+  const anonymous = unknownEndorsers + (identified ? roleEndorsers.size : 0);
   const met = anyDistinct
     ? metCount >= 1
-    : knownEndorsers.size >= 2 || (knownEndorsers.size === 0 && unknownEndorsers >= 2);
+    : distinct >= 2 || (distinct === 0 && anonymous >= 2);
   if (met) return { criterionId, status: 'met', sources };
   if (metCount >= 1) return { criterionId, status: 'partial', sources };
   if (answeredEvents > 0 && zeroOnly) return { criterionId, status: 'not_met', sources };
