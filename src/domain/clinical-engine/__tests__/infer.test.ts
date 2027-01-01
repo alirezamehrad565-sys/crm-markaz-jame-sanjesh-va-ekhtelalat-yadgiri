@@ -167,7 +167,7 @@ describe('موتور شناسایی (پلن §۵)', () => {
     };
     const out = runInference([w, anam]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
-    expect(slow.score).toBeCloseTo(3, 5);
+    expect(slow.score).toBeCloseTo(4, 5);
     expect(slow.evidenceFa.some((e) => e.includes('شرح حال'))).toBe(true);
   });
 
@@ -241,6 +241,16 @@ function legacyView(out: ReturnType<typeof runInference>): Record<string, unknow
   return { ...legacy, ranked };
 }
 
+function round8WechslerWeightOf(view: ReturnType<typeof legacyView>): ReturnType<typeof legacyView> {
+  const ranked = (view.ranked as Record<string, unknown>[]).map((h) => {
+    if (h.targetKey !== 'slow_learner') return h;
+    const score = (h.score as number) + 1;
+    const confidence = score >= CONFIDENCE_THRESHOLDS.high ? 'زیاد' : score >= CONFIDENCE_THRESHOLDS.medium ? 'متوسط' : 'کم';
+    return { ...h, score, confidence };
+  });
+  return { ...view, ranked };
+}
+
 describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4 )', () => {
   it('v3 کامل → ۱۳ سیگنال مرتب با قرارداد ClinicalSignal (domain/source/۰..۱/fa)', () => {
     const v3 = anamEvent(ANAMNESIS_V3_KEY, {
@@ -295,14 +305,14 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
     expect(out.anamnesisSignals.length).toBeGreaterThan(0);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner');
     expect(slow).toBeDefined();
-    expect(slow!.score).toBeCloseTo(2, 5);
+    expect(slow!.score).toBeCloseTo(3, 5);
   });
 
   it('پرچم v3: decline_scope «بیشترِ درس‌ها/همه درس‌ها» → شاهد دیرآموزی w۱', () => {
     for (const scope of ['بیشترِ درس‌ها افت کرده‌اند', 'همه درس‌ها با هم افت کرده‌اند']) {
       const out = runInference([w4Event(80), anamEvent(ANAMNESIS_V3_KEY, { chief_complaint: 'افت دارد', decline_scope: scope })], T4_NOW);
       const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
-      expect(slow.score, scope).toBeCloseTo(3, 5);
+      expect(slow.score, scope).toBeCloseTo(4, 5);
       expect(slow.evidenceFa.some((e) => e.includes('افت تحصیلی تدریجی'))).toBe(true);
     }
   });
@@ -363,13 +373,14 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
         const norm = (o: unknown): unknown =>
           JSON.parse(JSON.stringify(o).replaceAll('گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳)', 'گفت‌وگوی اول — شرح‌حال کودک')) as unknown;
         const outNorm = norm(legacyView(out));
-        const baseNorm = norm(legacyView(base as ReturnType<typeof runInference>));
+        const baseNorm = round8WechslerWeightOf(norm(legacyView(base as ReturnType<typeof runInference>)) as ReturnType<typeof legacyView>);
         expect(JSON.stringify(legacyView(out))).toContain('گفت‌وگوی اول — شرح‌حال کودک (نسخه ۳) هنوز ارسال/ثبت نشده');
         expect(JSON.stringify(base as unknown)).toContain('گفت‌وگوی اول — شرح‌حال کودک هنوز ارسال/ثبت نشده');
         expect(outNorm).toEqual(baseNorm);
         continue;
       }
-      expect(legacyView(out)).toEqual(legacyView(base as ReturnType<typeof runInference>));
+      const baseView = legacyView(base as ReturnType<typeof runInference>);
+      expect(legacyView(out)).toEqual(name === 'f1_v2_slow_learner_flag' ? round8WechslerWeightOf(baseView) : baseView);
       expect(out.anamnesisSignals).toEqual([]);
     }
     if (process.env.UPDATE_T4_BASELINE === '1') {

@@ -109,13 +109,13 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
     expect(out.ranked.find((h) => h.targetKey === 'slow_learner')).toBeUndefined();
   });
 
-  it('FSIQ ۷۰–۸۴ + انطباق عادی → تقویت دیرآموزی؛ «قوی‌ترین تک‌تقویت» — قاعده خام ۲ بر تقویت پروفایل ۱ می‌چربد', () => {
+  it('FSIQ ۷۰–۸۴ + انطباق عادی → تقویت دیرآموزی؛ «قوی‌ترین تک‌تقویت» — قاعده خام ۳ بر تقویت پروفایل ۱ می‌چربد', () => {
     const out = runInference([
       w4({ fsiq: '78', engine: engineWithProfile({ fsiq: 78, fsiqBand: 'BIF', indexScatter: 5 }) }),
       idAdapt(20, 'ok')
     ]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
-    expect(slow.score).toBeCloseTo(2, 5);
+    expect(slow.score).toBeCloseTo(3, 5);
     expect(slow.evidenceFa.filter((e) => e.includes('دیرآموزی')).length).toBeLessThanOrEqual(1);
     expect(out.referralFlags.some((f) => f.includes('مسیر ناتوانی هوشی'))).toBe(false);
   });

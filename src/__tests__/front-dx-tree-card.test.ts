@@ -128,22 +128,23 @@ const PAYLOAD = {
 describe('کارت درخت تشخیص — گیت سطح منبع', () => {
   const card = read('public/assets/js/profile/dx-tree-card.js');
   const profile = read('public/assets/js/views/student-profile.js');
+  const clx = read('public/assets/js/clinical-insights.js');
 
   it('مسیر دقیق فقط‌خواندنی dx-tree واکشی می‌شود', () => {
     expect(card.includes('api.get(`/api/students/${studentId}/dx-tree`)')).toBe(true);
   });
 
   it('عنوان‌های پنج بخش و برچسب‌های وضعیت فارسی در کارت هستند', () => {
-    for (const t of ['هشدارها', 'فرضیه‌های سطح اول', 'غربال‌های سطح دوم', 'ارجاع‌ها', 'پوشش و شکاف‌ها']) {
+    for (const t of ['هشدارهای مهم', 'فرضیه‌های اصلی', 'بررسی‌های تکمیلی', 'ارجاع‌ها', 'وضعیت داده‌ها']) {
       expect(card.includes(t)).toBe(true);
     }
-    for (const t of ['مطرح‌شده', 'در حال ارزیابی', 'پشتیبانی‌شده', 'ملاک‌ها کامل — منتظر تأیید متخصص', 'پشتیبانی نمی‌شود', 'اطلاعات ناکافی']) {
+    for (const t of ['مطرح نشده', 'نامزد بررسی', 'در حال بررسی', 'شواهد مثبت', 'ملاک‌ها کامل — منتظر نظر شما', 'تأیید شما', 'شواهد کافی نیست']) {
       expect(card.includes(t)).toBe(true);
     }
-    for (const t of ['توقف کامل', 'تعلیق', 'شرطی', 'برآورده', 'برآورده‌نشده', 'نامشخص', 'ارزیابی‌نشده']) {
+    for (const t of ['متوقف', 'نیمه‌کاره', 'مشروط', 'دارد', 'ندارد', 'نامشخص', 'هنوز بررسی نشده']) {
       expect(card.includes(t)).toBe(true);
     }
-    expect(card.includes('هیچ شاخهٔ فعالی در این پرونده ثبت نشده است')).toBe(true);
+    expect(card.includes('هنوز چیزی برای مرور نیست — با ثبت شکایت و ابزارها فعال می‌شود')).toBe(true);
   });
 
   it('بدون ایموجی — الگوی مشترک آزمون‌های front', () => {
@@ -152,13 +153,26 @@ describe('کارت درخت تشخیص — گیت سطح منبع', () => {
     expect(emoji.test(profile)).toBe(false);
   });
 
-  it('تب بالینی کارت درخت تشخیص را با ایمپورت پویا ثبت می‌کند — بدون تب تازه', () => {
-    expect(profile.includes("import('../profile/dx-tree-card.js')")).toBe(true);
-    expect(profile.includes('درخت تشخیص — نمای فرضیه‌ها و ارجاع‌ها')).toBe(true);
-    expect(profile.includes('m.renderDxTreeCard(box, student, { canDecide })')).toBe(true);
-    expect(profile.includes("session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId")).toBe(true);
-    expect(profile.includes('if (canSeeClinical) renderDxTreeSegment(dxTreeBox);')).toBe(true);
+  it('تب بالینی کارت درخت تشخیص را با ایمپورت پویا در جایگاه گام ۵ ثبت می‌کند — بدون کارت مستقل و بدون تب تازه', () => {
+    expect([
+      "import('../profile/dx-tree-card.js')",
+      'm.renderDxTreeCard(slot, student, { canDecide })',
+      "session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId",
+      'if (canSeeClinical) renderDxTreeSegment(box);',
+      "host.querySelector('[data-dx-tree-slot]')"
+    ].every((t) => profile.includes(t))).toBe(true);
+    expect(profile.includes('درخت تشخیص — نمای فرضیه‌ها و ارجاع‌ها')).toBe(false);
     expect(profile.includes("tab('dx-tree'")).toBe(false);
+  });
+
+  it('بدنهٔ گام ۵ (جمع‌بندی تشخیصی) جایگاه درخت دانش را با عنوان فرعی می‌سازد — پس از کارت جمع‌بندی', () => {
+    expect(["dataset: { dxTreeSlot: '1' }", "class: 'clx-sub__title' }, icon('brain', 14), 'جمع‌بندی بر پایهٔ درخت دانش'"].every((t) => clx.includes(t))).toBe(true);
+    const start = clx.lastIndexOf('needs: () => {');
+    const needsBody = clx.slice(start, clx.indexOf('intervention: () => {', start));
+    const slotAt = needsBody.indexOf('dxTreeSlot');
+    expect(slotAt).toBeGreaterThan(-1);
+    expect(needsBody.indexOf('synthesis) body.push(synthesis)')).toBeGreaterThan(-1);
+    expect(needsBody.indexOf('diffSection) body.push(diffSection)')).toBeGreaterThan(slotAt);
   });
 
   it('مسیر POST تصمیم متخصص و شکل پیلود در کارت ثبت شده است — بدون فراخوانی api از رندرر خالص', () => {
@@ -192,14 +206,14 @@ describe('dxTreeModelOf — مدل خالص بدون DOM', () => {
     expect(m.empty).toBe(false);
     expect(m.warnings).toHaveLength(2);
     expect(m.warnings[0].stop).toBe('halt');
-    expect(m.warnings[0].stopFa).toBe('توقف کامل');
+    expect(m.warnings[0].stopFa).toBe('متوقف');
     expect(m.warnings[0].tone).toBe('danger');
     expect(m.warnings[1].stop).toBe('suspend');
-    expect(m.warnings[1].stopFa).toBe('تعلیق');
-    expect(m.hypotheses[0].statusFa).toBe('مطرح‌شده');
-    expect(m.hypotheses[0].criteria[0].valueFa).toBe('برآورده');
-    expect(m.hypotheses[0].criteria[1].valueFa).toBe('ارزیابی‌نشده');
-    expect(m.screens[0].statusFa).toBe('در حال ارزیابی');
+    expect(m.warnings[1].stopFa).toBe('نیمه‌کاره');
+    expect(m.hypotheses[0].statusFa).toBe('نامزد بررسی');
+    expect(m.hypotheses[0].criteria[0].valueFa).toBe('دارد');
+    expect(m.hypotheses[0].criteria[1].valueFa).toBe('هنوز بررسی نشده');
+    expect(m.screens[0].statusFa).toBe('در حال بررسی');
     expect(m.referrals[0].targetFa).toBe('کاردرمانی');
   });
 
@@ -233,9 +247,9 @@ describe('nextStepsOf — گام بعدی ارزیابی از پیلود خال�
     expect(blocks[0].titleFa).toBe('اختلال نقص توجه و بیش‌فعالی');
     expect(blocks[0].linesFa).toHaveLength(3);
     expect(blocks[0].linesFa[0]).toContain('ملاک «چند نشانه پیش از ۱۲ سالگی» هنوز ارزیابی نشده');
-    expect(blocks[0].linesFa[0]).toContain('شرح‌حال نسخهٔ ۴ (شروع و مدت)');
-    expect(blocks[0].linesFa[1]).toContain('شرح‌حال نسخهٔ ۴ (شروع و مدت)');
-    expect(blocks[0].linesFa[2]).toContain('بررسی اختلال کارکردی');
+    expect(blocks[0].linesFa[0]).toContain('شرح‌حال (شروع و مدت علائم)');
+    expect(blocks[0].linesFa[1]).toContain('شرح‌حال (شروع و مدت علائم)');
+    expect(blocks[0].linesFa[2]).toContain('بررسی سازگاری و کارکرد روزمره');
   });
 
   it('پنج ملاک نامشخص → سقف چهار گام برای یک فرضیه', async () => {
@@ -245,7 +259,7 @@ describe('nextStepsOf — گام بعدی ارزیابی از پیلود خال�
     const blocks = nextStepsOf({ hypotheses: [{ titleFa: 'ناتوانی خواندن', criteria }] });
     expect(blocks).toHaveLength(1);
     expect(blocks[0].linesFa).toHaveLength(4);
-    expect(blocks[0].linesFa[3]).toContain('چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
+    expect(blocks[0].linesFa[3]).toContain('چک‌لیست ملاک‌ها از پرکنندهٔ دوم');
   });
 
   it('همهٔ ملاک‌ها برآورده و تبیین بهتر بسته → بدون گام برای آن فرضیه؛ پیلود خالی → بدون بلوک', async () => {
@@ -281,18 +295,23 @@ describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
     expect(fetchMock).toHaveBeenCalled();
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/students/kid-dx-1/dx-tree');
     const text = textOf(box);
-    for (const t of ['هشدارها', 'فرضیه‌های سطح اول', 'غربال‌های سطح دوم', 'ارجاع‌ها', 'پوشش و شکاف‌ها', 'توقف کامل', 'تعلیق', 'مطرح‌شده']) {
+    for (const t of ['هشدارهای مهم', 'فرضیه‌های اصلی', 'بررسی‌های تکمیلی', 'ارجاع‌ها', 'وضعیت داده‌ها', 'متوقف', 'نیمه‌کاره', 'نامزد بررسی']) {
       expect(text).toContain(t);
     }
-    expect(text).toContain('دقت خواندن — برآورده');
-    expect(text).toContain('سرعت خواندن — ارزیابی‌نشده');
+    expect(text).toContain('دقت خواندن — دارد');
+    expect(text).toContain('سرعت خواندن — هنوز بررسی نشده');
     expect(text).toContain('ناتوانی خواندن');
-    expect(text).toContain('شاهد موافق');
-    expect(text).toContain('شاهد مخالف');
+    expect(text).toContain('به نفع');
+    expect(text).toContain('به ضرر');
     expect(text).toContain('کاردرمانی');
-    expect(text.indexOf('هشدارها')).toBeLessThan(text.indexOf('فرضیه‌های سطح اول'));
-    expect(text.indexOf('فرضیه‌های سطح اول')).toBeLessThan(text.indexOf('غربال‌های سطح دوم'));
-    expect(text.indexOf('غربال‌های سطح دوم')).toBeLessThan(text.indexOf('ارجاع‌ها'));
+    expect(text).toContain('شکایت یا غربال، شاخه‌های مرتبط را مطرح کرد');
+    expect(text).not.toContain('dx-knowledge-v1');
+    expect(text).not.toContain('rule-');
+    expect(text).not.toContain('in-read');
+    expect(text).not.toContain('wrn-');
+    expect(text.indexOf('هشدارهای مهم')).toBeLessThan(text.indexOf('فرضیه‌های اصلی'));
+    expect(text.indexOf('فرضیه‌های اصلی')).toBeLessThan(text.indexOf('بررسی‌های تکمیلی'));
+    expect(text.indexOf('بررسی‌های تکمیلی')).toBeLessThan(text.indexOf('ارجاع‌ها'));
     expect(box.children).toHaveLength(1);
   });
 
@@ -303,9 +322,9 @@ describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
     const box = new FakeNode('div');
     await renderDxTreeCard(box, { id: 'kid-dx-2' });
     const text = textOf(box);
-    expect(text).not.toContain('هیچ شاخهٔ فعالی');
-    expect(text).toContain('توقف کامل');
-    expect(text).toContain('تعلیق');
+    expect(text).not.toContain('هنوز چیزی برای مرور نیست');
+    expect(text).toContain('متوقف');
+    expect(text).toContain('نیمه‌کاره');
   });
 
   it('پیلود کاملاً خالی: حالت خالی صادقانه', async () => {
@@ -315,28 +334,28 @@ describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
     const box = new FakeNode('div');
     await renderDxTreeCard(box, { id: 'kid-dx-3' });
     const text = textOf(box);
-    expect(text).toContain('هیچ شاخهٔ فعالی در این پرونده ثبت نشده است');
-    expect(text).not.toContain('هشدارها');
+    expect(text).toContain('هنوز چیزی برای مرور نیست');
+    expect(text).not.toContain('هشدارهای مهم');
   });
 
-  it('بخش «ب-۲) گام بعدی ارزیابی» بین فرضیه‌ها و غربال‌ها می‌نشیند — حالت خالی صادقانه و بدون ایموجی', async () => {
+  it('بخش «گام بعدی ارزیابی» بین فرضیه‌ها و بررسی‌های تکمیلی می‌نشیند — حالت خالی صادقانه و بدون ایموجی', async () => {
     (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => ({ data: PAYLOAD }) }));
     // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
     const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
     const box = new FakeNode('div');
     await renderDxTreeCard(box, { id: 'kid-dx-5' });
     const text = textOf(box);
-    expect(text).toContain('ب-۲) گام بعدی ارزیابی');
-    expect(text).toContain('ملاک «سرعت خواندن» هنوز ارزیابی نشده — چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
-    expect(text.indexOf('فرضیه‌های سطح اول')).toBeLessThan(text.indexOf('ب-۲) گام بعدی ارزیابی'));
-    expect(text.indexOf('ب-۲) گام بعدی ارزیابی')).toBeLessThan(text.indexOf('غربال‌های سطح دوم'));
-    expect(text.indexOf('ب-۲) گام بعدی ارزیابی')).toBeLessThan(text.indexOf('کاردرمانی'));
+    expect(text).toContain('گام بعدی ارزیابی');
+    expect(text).toContain('ملاک «سرعت خواندن» هنوز ارزیابی نشده — چک‌لیست ملاک‌ها از پرکنندهٔ دوم');
+    expect(text.indexOf('فرضیه‌های اصلی')).toBeLessThan(text.indexOf('گام بعدی ارزیابی'));
+    expect(text.indexOf('گام بعدی ارزیابی')).toBeLessThan(text.indexOf('بررسی‌های تکمیلی'));
+    expect(text.indexOf('گام بعدی ارزیابی')).toBeLessThan(text.indexOf('کاردرمانی'));
     const allPresent = JSON.parse(JSON.stringify(PAYLOAD));
     allPresent.hypotheses[0].criteria.forEach((c: any) => { c.value = 'present'; });
     (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => ({ data: allPresent }) }));
     const box2 = new FakeNode('div');
     await renderDxTreeCard(box2, { id: 'kid-dx-6' });
-    expect(textOf(box2)).toContain('گام ارزیابی مشخصی در این وضعیت نیست');
+    expect(textOf(box2)).toContain('در این وضعیت، گام ارزیابی خاصی لازم نیست');
     const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
     expect(emoji.test(read('public/assets/js/profile/dx-tree-card.js'))).toBe(false);
   });
@@ -423,7 +442,7 @@ describe('تصمیم متخصص روی کارت درخت تشخیص — مدل،
     const input = card.descendants().find((n) => n.tagName === 'input');
     if (!input) throw new Error('ورودی یادداشت یافت نشد');
     expect(input.getAttribute('maxlength')).toBe('500');
-    expect(input.getAttribute('placeholder')).toBe('یادداشت اختیاری — حداکثر ۵۰۰ نویسه');
+    expect(input.getAttribute('placeholder')).toBe('یادداشت اختیاری (حداکثر ۵۰۰ نویسه)');
     expect(input.className).toBe('input');
   });
 
@@ -537,7 +556,7 @@ describe('تصمیم متخصص روی کارت درخت تشخیص — مدل،
   });
 });
 
-describe('شکایت‌های فعال‌ساز — نگاشت مدل و بخش الف-۲', () => {
+describe('شکایت‌های فعلی — نگاشت مدل و بخش شکایت‌ها', () => {
   it('dxTreeModelOf شکایت‌ها را با COMPLAINT_LABELS_FA برچسب می‌زند و کد ناشناخته خام می‌ماند', async () => {
     // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
     const { dxTreeModelOf, COMPLAINT_LABELS_FA } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
@@ -556,23 +575,23 @@ describe('شکایت‌های فعال‌ساز — نگاشت مدل و بخش 
     }
   });
 
-  it('بخش «الف-۲) شکایت‌های فعال‌ساز» با head و بج بی‌طرف کد و خط basisFa بین هشدارها و فرضیه‌ها می‌نشیند', async () => {
+  it('بخش «شکایت‌های فعلی» با head و بج بی‌طرف برچسب فارسی و خط basisFa بین هشدارها و فرضیه‌ها می‌نشیند', async () => {
     // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
     const { dxTreeModelOf, dxTreeCardOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
     const card: FakeNode = dxTreeCardOf(dxTreeModelOf(PAYLOAD));
     const text = textOf(card);
-    expect(text).toContain('الف-۲) شکایت‌های فعال‌ساز');
+    expect(text).toContain('شکایت‌های فعلی');
     expect(text).toContain('مشکل خواندن، کندخوانی، غلط‌خوانی، درک مطلب');
-    expect(text).toContain('in-read');
+    expect(text).not.toContain('in-read');
     expect(text).toContain('b');
-    expect(text.indexOf('هشدارها')).toBeLessThan(text.indexOf('الف-۲) شکایت‌های فعال‌ساز'));
-    expect(text.indexOf('الف-۲) شکایت‌های فعال‌ساز')).toBeLessThan(text.indexOf('فرضیه‌های سطح اول'));
+    expect(text.indexOf('هشدارهای مهم')).toBeLessThan(text.indexOf('شکایت‌های فعلی'));
+    expect(text.indexOf('شکایت‌های فعلی')).toBeLessThan(text.indexOf('فرضیه‌های اصلی'));
     const items = card.descendants().filter((n) => String(n.className).includes('clx-plan__item'));
     const complaintItem = items.find((n) => n.textContent.includes('مشکل خواندن'));
     if (!complaintItem) throw new Error('ردیف شکایت یافت نشد');
-    expect(complaintItem.descendants().some((n) => String(n.className).includes('badge--neutral') && n.textContent === 'in-read')).toBe(true);
+    expect(complaintItem.descendants().some((n) => String(n.className).includes('badge--neutral') && n.textContent === 'مشکل خواندن، کندخوانی، غلط‌خوانی، درک مطلب')).toBe(true);
     const noComplaints = dxTreeCardOf(dxTreeModelOf({ ...PAYLOAD, complaints: [] }));
-    expect(textOf(noComplaints)).not.toContain('شکایت‌های فعال‌ساز');
+    expect(textOf(noComplaints)).not.toContain('شکایت‌های فعلی');
   });
 });
 
@@ -600,8 +619,8 @@ describe('nextStepsOf از opportunities — گام‌های ابزارمحور'
     expect(blocks).toHaveLength(1);
     expect(blocks[0].titleFa).toBe('ناتوانی خواندن');
     expect(blocks[0].linesFa[0]).toBe('ملاک «دقت خواندن» — ابزار پیشنهادی: پرسشنامهٔ خواندن v2');
-    expect(blocks[0].linesFa[1]).toBe('ملاک «سرعت خواندن» — ابزار در گردش ثبت شده، در انتظار نتیجه: پرسشنامهٔ مدرسه SCARED v2');
-    expect(blocks[0].linesFa[2]).toBe('ملاک «درک مطلب» هنوز ارزیابی نشده — چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
+    expect(blocks[0].linesFa[1]).toBe('ملاک «سرعت خواندن» — ثبت شده و منتظر نتیجه: پرسشنامهٔ مدرسه SCARED v2');
+    expect(blocks[0].linesFa[2]).toBe('ملاک «درک مطلب» هنوز ارزیابی نشده — چک‌لیست ملاک‌ها از پرکنندهٔ دوم');
   });
 
   it('غربال: خط ابزار پیشنهادی و حالت بدون ابزار و بدون ثبت → پیام نیاز به شواهد', async () => {
@@ -626,7 +645,7 @@ describe('nextStepsOf از opportunities — گام‌های ابزارمحور'
     };
     const blocks = nextStepsOf({ opportunities: [serverShape] });
     expect(blocks).toHaveLength(1);
-    expect(blocks[0].linesFa).toEqual(['برای عبور از غربال «غربال اضطراب» ابزار در گردش ثبت شده، در انتظار نتیجه: فرم خانواده']);
+    expect(blocks[0].linesFa).toEqual(['برای عبور از غربال «غربال اضطراب» ثبت شده و منتظر نتیجه: فرم خانواده']);
     const noTools = nextStepsOf({ opportunities: [{ ...serverShape, items: [{ criterionId: '', criterionTextFa: 'عبور از آستانهٔ پرسشنامه', value: 'uncertain', toolsFa: [], recordedFa: [] }] }] });
     expect(noTools[0].linesFa).toEqual(['غربال «غربال اضطراب» نیاز به شواهد ابزار دارد']);
   });
@@ -654,7 +673,7 @@ describe('nextStepsOf از opportunities — گام‌های ابزارمحور'
     expect(blocks[0].linesFa).toHaveLength(4);
     expect(blocks[0].linesFa[0]).toContain('ابزار پیشنهادی: ابزار یک');
     const allText = blocks[0].linesFa.join(' ');
-    expect(allText).not.toContain('شرح‌حال نسخهٔ ۴');
+    expect(allText).not.toContain('شرح‌حال (شروع');
   });
 
   it('opportunities غایب یا خالی → دقیقاً رفتار عمومی قبلی', async () => {
@@ -670,7 +689,7 @@ describe('nextStepsOf از opportunities — گام‌های ابزارمحور'
       const blocks = nextStepsOf(src);
       expect(blocks).toHaveLength(1);
       expect(blocks[0].titleFa).toBe('ناتوانی خواندن');
-      expect(blocks[0].linesFa).toEqual(['ملاک «شروع در سال‌های مدرسه» هنوز ارزیابی نشده — شرح‌حال نسخهٔ ۴ (شروع و مدت)']);
+      expect(blocks[0].linesFa).toEqual(['ملاک «شروع در سال‌های مدرسه» هنوز ارزیابی نشده — شرح‌حال (شروع و مدت علائم)']);
     }
   });
 
@@ -681,14 +700,14 @@ describe('nextStepsOf از opportunities — گام‌های ابزارمحور'
     const box = new FakeNode('div');
     await renderDxTreeCard(box, { id: 'kid-dx-11' });
     const text = textOf(box);
-    expect(text).toContain('الف-۲) شکایت‌های فعال‌ساز');
+    expect(text).toContain('شکایت‌های فعلی');
     expect(text).toContain('ملاک «دقت خواندن» — ابزار پیشنهادی: پرسشنامهٔ خواندن v2');
-    expect(text).toContain('ملاک «سرعت خواندن» — ابزار در گردش ثبت شده، در انتظار نتیجه: پرسشنامهٔ مدرسه SCARED v2');
+    expect(text).toContain('ملاک «سرعت خواندن» — ثبت شده و منتظر نتیجه: پرسشنامهٔ مدرسه SCARED v2');
     expect(text).toContain('برای عبور از غربال «غربال اضطراب» ابزار پیشنهادی: پرسشنامهٔ اضطراب کودک');
     expect(text).toContain('غربال «غربال خواب» نیاز به شواهد ابزار دارد');
     const badge = box.descendants().find((n) => String(n.className).includes('badge--info') && n.textContent.includes('۳ گام'));
     expect(badge).toBeDefined();
-    expect(text.indexOf('الف-۲) شکایت‌های فعال‌ساز')).toBeLessThan(text.indexOf('ب) فرضیه‌های سطح اول'));
+    expect(text.indexOf('شکایت‌های فعلی')).toBeLessThan(text.indexOf('فرضیه‌های اصلی'));
   });
 });
 
@@ -696,11 +715,11 @@ describe('اکسپورت‌های تازهٔ کارت درخت — قراردا�
   it('STATUS_LABELS_FA و STATUS_TONE اکسپورت شده‌اند', async () => {
     // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
     const mod = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
-    expect(mod.STATUS_LABELS_FA.criteria_met_pending_review).toBe('ملاک‌ها کامل — منتظر تأیید متخصص');
+    expect(mod.STATUS_LABELS_FA.criteria_met_pending_review).toBe('ملاک‌ها کامل — منتظر نظر شما');
     expect(mod.STATUS_LABELS_FA.insufficient_information).toBe('اطلاعات ناکافی');
     expect(mod.STATUS_TONE.criteria_met_pending_review).toBe('warn');
     expect(mod.STATUS_TONE.insufficient_information).toBe('warn');
     expect(mod.COMPLAINT_LABELS_FA['in-read']).toContain('خواندن');
-    expect(mod.SECTION_TITLES_FA.complaints).toBe('الف-۲) شکایت‌های فعال‌ساز');
+    expect(mod.SECTION_TITLES_FA.complaints).toBe('شکایت‌های فعلی');
   });
 });

@@ -79,7 +79,7 @@ export const SESSION_ITEM_TYPES = [
   { key: 'game', label: 'بازی', placeholder: 'مثلاً: بازی کارت‌های هم‌خانواده (۱۰ دقیقه)' },
   { key: 'event', label: 'رویداد (فرم/پرسش‌نامه)', placeholder: 'فرم یا پرسش‌نامه این جلسه — با «افزودن رویداد» از رویدادساز انتخاب کنید' },
   { key: 'instruction', label: 'دستورالعمل', placeholder: 'مثلاً: برای جلسه بعد متن جلسه را آماده کنید — نوار پیشرفت پر شود' },
-  { key: 'probe', label: 'پراپ جلسه‌ای', placeholder: 'مثلاً: پراپ خواندن — واژه در دقیقه (خط پایه / پیشروی)' },
+  { key: 'probe', label: 'سنجش جلسه‌ای', placeholder: 'مثلاً: خواندن — واژه در دقیقه (خط پایه / پیشروی)' },
   { key: 'family', label: 'آموزش خانواده', placeholder: 'مثلاً: آموزش والدین — اجرای تمرین خواندن در خانه (۱۰ دقیقه/روز)' }
 ];
 
@@ -128,14 +128,14 @@ export const GATE_GLOSS = {
     actionLabel: 'ثبت شرح‌حال'
   },
   behavioral: {
-    actionLabel: 'ارسال چک‌لیست خانواده و معلم'
+    actionLabel: 'ارسال چک‌لیست به خانواده یا معلم'
   },
   wechsler: {
     actionLabel: 'ثبت نمره خام وکسلر ۴',
     manualNote: 'ثبت دستی — نمره خام ۱۵ خرده‌آزمون رو در فرم وکسلر ۴ بذارید تا تحلیل خودکار انجام بشه'
   },
   skills: {
-    learningActionLabel: 'ثبت آزمون عملکرد مرکزی',
+    learningActionLabel: 'اجرای آزمون عملکرد',
     rehabActionLabel: 'ثبت ارزیابی عملکردی توانبخشی'
   }
 };
@@ -264,7 +264,7 @@ export const STAGE2_META = {
     pathSessions: 'جلسه برنامه‌ریزی‌شده',
     pathActive: 'مسیر فعال',
     pathNext: 'جلسه بعد',
-    pathMastered: 'تسلط پراپ',
+    pathMastered: 'تسلط در سنجش',
     protocolSuggestion: 'پیشنهاد:'
   }
 };
@@ -272,8 +272,7 @@ export const STAGE2_META = {
 export const SYNTHESIS_META = {
   title: 'جمع‌بندی تشخیصی',
   primaryTitle: 'توضیح اصلی',
-  primaryHint: 'روایت خود شما + نزدیک‌ترین فرضیه سامانه — دو نگاه به یک ماجرا',
-  topHypothesis: 'نزدیک‌ترین فرضیه سامانه',
+  primaryHint: 'روایت خود شما از وضعیت دانش‌آموز',
   constructsTitle: 'سازه‌های برجسته',
   patternsTitle: 'الگوهای تلفیقی',
   candidatesLabel: 'الگوهای نامزد',
@@ -295,7 +294,7 @@ export const EXCLUSION_META = {
 };
 
 export const DIFF_META = {
-  title: 'جدول افتراق سه‌سطری — رقیب‌های نارسایی‌های یادگیری',
+  title: 'افتراق نارسایی‌های یادگیری — سه رقیب اصلی',
   hint: 'برای جمع‌بندی منصفانه SLD، این سه رقیب باید پوشش داده شوند؛ دکمه هر ردیف فرم مرتبط را برای همان پرونده می‌سازد.',
   rows: [
     {
@@ -322,14 +321,6 @@ export const DIFF_META = {
   noneLabel: 'ثبت نشده'
 };
 
-export const HYP_LOG_META = {
-  title: 'لج فرضیه — تغییر رتبه‌ها در زمان',
-  emptyHint: 'هنوز اسنپ‌شاتی ثبت نشده — با اولین تغییر در شواهد، وضعیت رتبه‌ها این‌جا آرشیو می‌شود.',
-  movement: { up: '▲ بالا', down: '▼ پایین', same: '— ثابت', new: '● تازه' },
-  movementCls: { up: 'badge--success', down: 'badge--warning', same: 'badge--neutral', new: 'badge--info' },
-  rulingTag: 'نیاز به رد استثنا'
-};
-
 export const BASIS_META = {
   suggestTitle: 'مبنای پیشنهاد (اگر — آنگاه)',
   chainTitle: 'زنجیره تصمیم',
@@ -344,7 +335,7 @@ export const BASIS_META = {
   goalModalHint: 'چهار پرسش کوتاه، یک هدف SMART می‌سازد؛ متن نهایی در فیلد هدف مسیر و معیارش در معیار تسلط جلسه‌ها استفاده می‌شود.',
   goalFields: [
     { name: 'behavior', label: 'رفتار قابل‌مشاهده — چه چیزی دانش‌آموز انجام دهد؟', type: 'textarea', maxlength: 90 },
-    { name: 'metric', label: 'سنجه/ابزار — پروب، چک‌لیست، شمارش خطا…', type: 'text', maxlength: 80 },
+    { name: 'metric', label: 'سنجه/ابزار — چک‌لیست، شمارش خطا…', type: 'text', maxlength: 80 },
     { name: 'criterion', label: 'معیار تسلط — مثلاً ۸۰٪ در دو جلسه پیاپی', type: 'text', maxlength: 80 },
     { name: 'deadline', label: 'مهلت — مثلاً چهار هفته', type: 'text', maxlength: 40 }
   ],
@@ -411,7 +402,7 @@ const PROBE_V2_GUIDE = {
     'چرا خوبه؟ یک عدد خام و قابل تکرار می‌ده؛ پیشرفت کودک جلسه‌به‌جلسه با همین عدد معلوم می‌شه و اجرای دوباره آزاد است.',
     'با چی مقایسه کنیم؟ اول با خود کودک (کار قبلی‌ش)؛ نتیجه با باند تخمین داخلی سامانه می‌شینه و برچسب «تخمین داخلی» می‌گیره.',
     'چطور استفاده کنید: شرایط رو همیشه یکسان نگه دارید — همون زمان، همون نوع متن یا ورقه، بدون کمک. شرایط که عوض بشه، مقایسه بی‌معنا می‌شه.',
-    'این آزمون چی نیست؟ رتبه رسمی کشوری نمی‌ده و جای پروب نرمال‌دار رو نمی‌گیره؛ ابزار پایش پیشرفته.'
+    'این آزمون چی نیست؟ رتبه رسمی کشوری نمی‌ده و جای سنجش نرمال‌دار رو نمی‌گیره؛ ابزار پایش پیشرفت است.'
   ]
 };
 

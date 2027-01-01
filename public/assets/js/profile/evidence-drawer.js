@@ -86,15 +86,7 @@ function rawEvidenceContentOf(atom) {
   ];
 }
 
-function transparencyLinesOf(atom) {
-  return [
-    atom?.canonicalKey ? el('div', { class: 'cell-sub' }, `نشانه استاندارد: ${atom.canonicalKey}`) : null,
-    atom?.dependencyGroupId ? el('div', { class: 'cell-sub' }, `گروه وابستگی: ${atom.dependencyGroupId}`) : null
-  ];
-}
-
 function atomRowOf(atom) {
-  const extra = transparencyLinesOf(atom).filter(Boolean);
   return el('div', {
     style: {
       border: '1px solid var(--border)', borderRadius: 'var(--radius-md)',
@@ -106,11 +98,7 @@ function atomRowOf(atom) {
     ringOf(2, 'پرکننده', informantLineOf(atom)),
     ringOf(3, 'شواهد خام', rawEvidenceContentOf(atom)),
     ringOf(4, 'دلیل قاعده',
-      el('div', {}, atom?.summaryFa ?? '—'),
-      atom?.ruleKey ? el('span', { class: 'cell-sub' }, `قاعده: ${atom.ruleKey}`) : null),
-    extra.length
-      ? el('div', { style: { borderTop: '1px dashed var(--border)', paddingTop: 'var(--sp-1)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-05)' } }, ...extra)
-      : null);
+      el('div', {}, atom?.summaryFa ?? '—')));
 }
 
 export function openEvidenceDrawer({ studentId, hypothesis, atoms, container, runId, rank } = {}) {
@@ -123,12 +111,11 @@ export function openEvidenceDrawer({ studentId, hypothesis, atoms, container, ru
     el('summary', { class: 'clx-sub__title', style: { cursor: 'pointer', listStyle: 'revert' } },
       icon('layers', 14),
       'منشأ شواهد',
-      el('span', { class: 'badge badge--neutral' }, `${fa(rows.length)} اتم`)),
+      el('span', { class: 'badge badge--neutral' }, `${fa(rows.length)} نشانه`)),
     el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
       el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
         el('strong', { style: { fontSize: 'var(--fs-sm)' } }, hypothesis.targetTitle ?? ''),
-        rank ? el('span', { class: 'cell-sub' }, `فرضیه ${fa(rank)}`) : null,
-        runId ? el('span', { class: 'cell-sub' }, `اجرا: ${runId}`) : null),
+        rank ? el('span', { class: 'cell-sub' }, `فرضیه ${fa(rank)}`) : null),
       ...rows.map(atomRowOf)));
   if (container) container.appendChild(drawer);
   return drawer;

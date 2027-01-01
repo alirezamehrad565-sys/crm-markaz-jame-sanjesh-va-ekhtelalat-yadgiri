@@ -840,7 +840,6 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
   } catch { teachers = []; }
 
   const preselected = checklists.find((s) => s.type.id === typeId) ?? null;
-  const matchedCount = checklists.filter((s) => s.score > 0).length;
   const typeOptions = checklists.map((s) => ({
     value: s.type.id,
     label:
@@ -856,7 +855,7 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
 
   const teacherOptions = [
     ...teachers.map((t) => ({ value: t.id, label: `${t.name}${t.classLabel ? ` — ${t.classLabel}` : ''}` })),
-    { value: '__new__', label: '＋ معلم تازه…' }
+    { value: '__new__', label: 'افزودن معلم تازه' }
   ];
 
   formModal({
@@ -866,11 +865,12 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
     fields: [
       {
         name: 'type_id',
-        label: matchedCount > 0 ? 'قالب چک‌لیست (گزینه‌های «مناسب» مطابق برچسب‌های او پیشنهاد شده‌اند)' : 'قالب چک‌لیست',
+        label: 'قالب چک‌لیست',
         type: 'select',
         required: true,
         options: typeOptions,
         value: preselected?.type.id ?? checklists[0]?.type.id,
+        hint: 'گزینه‌های مناسب بر اساس برچسب‌های دانش‌آموز پیشنهاد شده است.',
         span: 2,
         onChange: (val, inputs) => {
           const show = isTeacherFlow(val, inputs.audience?.value) ? '' : 'none';
@@ -905,12 +905,12 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
       },
       {
         name: 'teacher_pick',
-        label: 'انتخاب معلم — هر معلم لینک مستقل خودش را می‌گیرد',
+        label: 'انتخاب معلم',
         type: 'select',
         options: teacherOptions,
         placeholder: '— معلم را انتخاب کنید —',
         value: teachers.length === 1 ? teachers[0].id : '',
-        hint: 'پاسخ فرم با نام همین معلم روی پرونده ثبت می‌شود («پاسخ معلم: نام معلم»).',
+        hint: 'هر معلم لینک مستقل خودش را می‌گیرد — پاسخ فرم با نام همین معلم روی پرونده ثبت می‌شود.',
         span: 2,
         onChange: (val, inputs) => {
           const isNew = val === '__new__';
@@ -922,8 +922,8 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
         }
       },
       { name: 'teacher_new_name', label: 'نام و نام خانوادگی معلم تازه', type: 'text', span: 2, maxlength: 120 },
-      { name: 'teacher_new_class', label: 'کلاس/درس (اختیاری — مثل «چهارم ب — ریاضی»)', type: 'text', span: 2, maxlength: 120 },
-      { name: 'teacher_new_contact', label: 'راه ارتباطی معلم (اختیاری — تلفن/بله)', type: 'text', span: 2, maxlength: 60, ltr: true },
+      { name: 'teacher_new_class', label: 'کلاس/درس — اختیاری (مثل «چهارم ب، ریاضی»)', type: 'text', span: 2, maxlength: 120 },
+      { name: 'teacher_new_contact', label: 'راه ارتباطی معلم — اختیاری', type: 'text', span: 2, maxlength: 60, ltr: true },
       {
         name: 'note',
         label: 'یادداشت برای گیرنده (اختیاری)',
@@ -1089,7 +1089,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
 
   const teacherOptions = [
     ...teachers.map((t) => ({ value: t.id, label: `${t.name}${t.classLabel ? ` — ${t.classLabel}` : ''}` })),
-    { value: '__new__', label: '＋ معلم تازه…' }
+    { value: '__new__', label: 'افزودن معلم تازه' }
   ];
   const teacherSel = el('select', { class: 'input' },
     el('option', { value: '' }, '— معلم را انتخاب کنید —'),

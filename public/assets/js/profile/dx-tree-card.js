@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { fa } from '../format.js';
 import { toneBadgeOf } from './evidence-drawer.js';
 
-export const DX_TREE_EMPTY_FA = 'هیچ شاخهٔ فعالی در این پرونده ثبت نشده است';
+export const DX_TREE_EMPTY_FA = 'هنوز چیزی برای مرور نیست — با ثبت شکایت و ابزارها فعال می‌شود';
 
 const DECISION_ACTION_LABELS_FA = { confirm: 'تأیید متخصص', reject: 'رد متخصص', note: 'یادداشت متخصص' };
 const DECISION_ACTION_TONE = { confirm: 'ok', reject: 'danger', note: 'info' };
@@ -12,12 +12,12 @@ const DECISION_BUTTONS_FA = { confirm: 'تأیید فرضیه', reject: 'رد ف
 const DECISION_STALE_FA = 'نیازمند بازبینی تصمیم';
 const DECISION_REASON_PREFIX_FA = 'شرح تصمیم';
 const DECISION_NOTE_PREFIX_FA = 'یادداشت';
-const DECISION_NOTE_PLACEHOLDER_FA = 'یادداشت اختیاری — حداکثر ۵۰۰ نویسه';
+const DECISION_NOTE_PLACEHOLDER_FA = 'یادداشت اختیاری (حداکثر ۵۰۰ نویسه)';
 const DECISION_NOTE_MAX = 500;
 const DECISION_SUCCESS_FA = 'تصمیم متخصص ثبت شد';
 const DECISION_FAIL_FA = 'ثبت تصمیم ناموفق بود';
 
-const STOP_LABELS_FA = { halt: 'توقف کامل', suspend: 'تعلیق', conditional: 'شرطی' };
+const STOP_LABELS_FA = { halt: 'متوقف', suspend: 'نیمه‌کاره', conditional: 'مشروط' };
 const STOP_TONE = { halt: 'danger', suspend: 'warn', conditional: 'info' };
 const STOP_RANK = { halt: 0, suspend: 1, conditional: 2 };
 
@@ -39,18 +39,42 @@ export const COMPLAINT_LABELS_FA = {
   'in-tic': 'حرکت یا صدای ناگهانی تکرارشونده'
 };
 
+const WARN_TITLES_FA = {
+  'wrn-01': 'پسرفت و از دست‌دادن مهارت‌های قبلی',
+  'wrn-02': 'تغییر ناگهانی شناختی، رفتاری یا حرکتی',
+  'wrn-03': 'تشنج، اختلال هوشیاری یا علائم عصبی جدید',
+  'wrn-04': 'مشکل جدی و ارزیابی‌نشدهٔ بینایی یا شنوایی',
+  'wrn-05': 'نگرانی جدی دربارهٔ ایمنی کودک یا دیگران',
+  'wrn-06': 'نشانهٔ جسمی نیازمند بررسی پزشک',
+  'wrn-07': 'گزارش آزار، غفلت یا وضعیت حفاظتی نگران‌کننده'
+};
+
+const RULE_LABELS_FA = {
+  'rule-01': 'شکایت یا غربال، شاخه‌های مرتبط را مطرح کرد',
+  'rule-02': 'اولین مقدار ملاک ثبت شد',
+  'rule-03': 'نیمی یا بیشتر از ملاک‌های ضروری از منابع مستقل محقق است و استثنای تعیین‌کننده فعال نیست',
+  'rule-04': 'همهٔ ملاک‌های ضروری محقق و شروع و مدت و بافت و اختلال عملکرد بررسی شده است — منتظر تأیید متخصص',
+  'rule-05': 'تصمیم متخصص ثبت شده است',
+  'rule-06': 'ملاک‌های هسته محقق‌نشده‌اند یا استثنای تعیین‌کننده فعال است',
+  'rule-07': 'رد صریح با شاهد مثبت ثبت شده است',
+  'rule-08': 'ملاک‌های ضروری عمدتاً نامشخص یا ارزیابی‌نشده‌اند و ابزار پاسخ‌گو نیست',
+  'rule-09': 'قاعدهٔ ارجاع گره فعال شد',
+  'rule-10': 'ملاک نامشخص یا ارزیابی‌نشده مانع احراز کامل است',
+  'rule-11': 'شاهد جدید وضعیت را عقب برد — با ثبت قاعده و شواهد'
+};
+
 export const STATUS_LABELS_FA = {
-  not_considered: 'بررسی‌نشده',
-  candidate: 'مطرح‌شده',
-  under_evaluation: 'در حال ارزیابی',
-  supported: 'پشتیبانی‌شده',
-  criteria_met_pending_review: 'ملاک‌ها کامل — منتظر تأیید متخصص',
-  confirmed_by_clinician: 'تأیید متخصص',
-  not_supported: 'پشتیبانی نمی‌شود',
-  ruled_out: 'کنار گذاشته‌شده',
+  not_considered: 'مطرح نشده',
+  candidate: 'نامزد بررسی',
+  under_evaluation: 'در حال بررسی',
+  supported: 'شواهد مثبت',
+  criteria_met_pending_review: 'ملاک‌ها کامل — منتظر نظر شما',
+  confirmed_by_clinician: 'تأیید شما',
+  not_supported: 'شواهد کافی نیست',
+  ruled_out: 'کنار گذاشته شد',
   insufficient_information: 'اطلاعات ناکافی',
-  deferred: 'معلق',
-  referred_out: 'ارجاع‌شده به بیرون'
+  deferred: 'به بعد موکول شد',
+  referred_out: 'ارجاع به بیرون'
 };
 
 export const STATUS_TONE = {
@@ -68,10 +92,10 @@ export const STATUS_TONE = {
 };
 
 const CRITERION_VALUE_FA = {
-  present: 'برآورده',
-  absent: 'برآورده‌نشده',
+  present: 'دارد',
+  absent: 'ندارد',
   uncertain: 'نامشخص',
-  not_assessed: 'ارزیابی‌نشده',
+  not_assessed: 'هنوز بررسی نشده',
   not_applicable: 'بی‌ربط'
 };
 
@@ -84,37 +108,36 @@ const CRITERION_TONE = {
 };
 
 export const SECTION_TITLES_FA = {
-  warnings: 'الف) هشدارها',
-  complaints: 'الف-۲) شکایت‌های فعال‌ساز',
-  hypotheses: 'ب) فرضیه‌های سطح اول',
-  nextSteps: 'ب-۲) گام بعدی ارزیابی',
-  screens: 'ج) غربال‌های سطح دوم',
-  referrals: 'د) ارجاع‌ها',
-  coverage: 'ه) پوشش و شکاف‌ها'
+  warnings: 'هشدارهای مهم',
+  complaints: 'شکایت‌های فعلی',
+  hypotheses: 'فرضیه‌های اصلی',
+  nextSteps: 'گام بعدی ارزیابی',
+  screens: 'بررسی‌های تکمیلی',
+  referrals: 'ارجاع‌ها',
+  coverage: 'وضعیت داده‌ها'
 };
 
-export const DX_TREE_NO_STEP_FA = 'گام ارزیابی مشخصی در این وضعیت نیست';
+export const DX_TREE_NO_STEP_FA = 'در این وضعیت، گام ارزیابی خاصی لازم نیست';
 
 const DX_STEP_CAP = 4;
 const DX_STEP_GUIDES_FA = {
-  onsetDuration: 'شرح‌حال نسخهٔ ۴ (شروع و مدت)',
-  impairment: 'بررسی اختلال کارکردی',
-  exclusion: 'گزارش بیرونی و استثناهای هشت‌گانه',
-  multiSetting: 'چک‌لیست دوم از پرکنندهٔ دیگر (مدرسه)',
-  symptom: 'چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم'
+  onsetDuration: 'شرح‌حال (شروع و مدت علائم)',
+  impairment: 'بررسی سازگاری و کارکرد روزمره',
+  exclusion: 'گزارش بیرونی (آزمون‌گاه یا مدرسه)',
+  multiSetting: 'همان چک‌لیست از پرکنندهٔ دوم (مدرسه)',
+  symptom: 'چک‌لیست ملاک‌ها از پرکنندهٔ دوم'
 };
 
-const COMPLAINT_TOOLS_PENDING_FA = 'ابزار در گردش ثبت شده، در انتظار نتیجه: ';
+const COMPLAINT_TOOLS_PENDING_FA = 'ثبت شده و منتظر نتیجه: ';
 const COMPLAINT_TOOLS_SUGGESTED_FA = 'ابزار پیشنهادی: ';
 const COMPLAINT_UNASSESSED_FA = 'هنوز ارزیابی نشده — ';
 
-const SUPPORT_PREFIX_FA = 'شاهد موافق';
-const AGAINST_PREFIX_FA = 'شاهد مخالف';
+const SUPPORT_PREFIX_FA = 'به نفع';
+const AGAINST_PREFIX_FA = 'به ضرر';
 const RULE_PREFIX_FA = 'قاعدهٔ فعال';
 const REFER_PREFIX_FA = 'ارجاع';
-const RAISE_PREFIX_FA = 'شرط مطرح‌شدن';
-const TARGET_PREFIX_FA = 'مقصد ارجاع';
-const KNOWLEDGE_PREFIX_FA = 'نسخهٔ دانش';
+const RAISE_PREFIX_FA = 'چه زمانی مطرح می‌شود';
+const TARGET_PREFIX_FA = 'ارجاع به';
 
 export function dxTreeModelOf(payload) {
   const src = payload && typeof payload === 'object' ? payload : {};
@@ -262,7 +285,7 @@ function warningRowOf(w) {
     el('div', { class: 'clx-hyp__head' },
       el('strong', { class: 'clx-hyp__title' }, w.titleFa),
       toneBadgeOf(w.stopFa, w.tone),
-      w.code ? el('span', { class: 'badge badge--neutral' }, w.code) : null),
+      WARN_TITLES_FA[w.code] ? el('span', { class: 'badge badge--neutral' }, WARN_TITLES_FA[w.code]) : null),
     subLineOf(REFER_PREFIX_FA, w.referToFa));
 }
 
@@ -310,7 +333,7 @@ function hypothesisRowOf(h, i, ctx) {
       el('strong', { class: 'clx-hyp__title' }, h.titleFa),
       toneBadgeOf(h.statusFa, h.statusTone),
       ...(d ? decisionBadgesOf(d) : [])),
-    subLineOf(RULE_PREFIX_FA, h.activeRule),
+    h.activeRule && RULE_LABELS_FA[h.activeRule] ? subLineOf(RULE_PREFIX_FA, RULE_LABELS_FA[h.activeRule]) : null,
     h.criteria.length ? el('div', { class: 'clx-chips' }, ...h.criteria.map(criterionChipOf)) : null,
     ...h.supportsFa.map((t) => pointOf(SUPPORT_PREFIX_FA, t)),
     ...h.againstFa.map((t) => pointOf(AGAINST_PREFIX_FA, t)),
@@ -324,7 +347,7 @@ function complaintRowOf(c) {
   return el('div', { class: 'clx-plan__item' },
     el('div', { class: 'clx-hyp__head' },
       el('strong', { class: 'clx-hyp__title' }, c.titleFa),
-      c.code ? el('span', { class: 'badge badge--neutral' }, c.code) : null),
+      COMPLAINT_LABELS_FA[c.code] ? el('span', { class: 'badge badge--neutral' }, COMPLAINT_LABELS_FA[c.code]) : null),
     c.basisFa ? el('div', { class: 'cell-sub' }, c.basisFa) : null);
 }
 
@@ -363,8 +386,7 @@ function coverageLineOf(text) {
 }
 
 function footerOf(model) {
-  const lines = [model.knowledgeVersion ? `${KNOWLEDGE_PREFIX_FA}: ${model.knowledgeVersion}` : null, ...model.noteFa]
-    .filter(Boolean);
+  const lines = [...model.noteFa].filter(Boolean);
   if (!lines.length) return null;
   return el('div', { class: 'cell-sub', style: { borderTop: '1px dashed var(--border)', paddingTop: 'var(--sp-2)' } },
     ...lines.map((t) => el('div', {}, t)));
@@ -385,7 +407,7 @@ export function dxTreeCardOf(model, ctx = null) {
     return emptyState({
       iconName: 'target',
       title: DX_TREE_EMPTY_FA,
-      hint: 'با ثبت شکایت و تکمیل ابزارهای ارزیابی، فرضیه‌ها، غربال‌ها و ارجاع‌های فعال اینجا دیده می‌شوند.'
+      hint: 'با ثبت شکایت و نتیجهٔ ابزارها، فرضیه‌ها و ارجاع‌های فعال اینجا می‌آید.'
     });
   }
   return el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },

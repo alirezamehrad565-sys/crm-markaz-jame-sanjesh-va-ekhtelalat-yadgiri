@@ -254,12 +254,12 @@ describe('شرح‌حال — دامنه افت: هر چهار گزینه', () =
 
   it('v3 ساخت‌یافته: «افت محسوسی ندارم» و «فقط یکی دو درس مشخص» بدون شاهد؛ «بیشترِ درس‌ها» و «همه درس‌ها» با شاهد w۱', () => {
     const none = flagsOf([w4(80), anamEvent(ANAMNESIS_V3_KEY, { decline_scope: 'افت محسوسی ندارم' })])!;
-    expect(none.score).toBeCloseTo(2, 5);
+    expect(none.score).toBeCloseTo(3, 5);
     const oneOrTwo = flagsOf([w4(80), anamEvent(ANAMNESIS_V3_KEY, { decline_scope: 'فقط یکی دو درس مشخص' })])!;
-    expect(oneOrTwo.score).toBeCloseTo(2, 5);
+    expect(oneOrTwo.score).toBeCloseTo(3, 5);
     for (const scope of ['بیشترِ درس‌ها افت کرده‌اند', 'همه درس‌ها با هم افت کرده‌اند']) {
       const hit = flagsOf([w4(80), anamEvent(ANAMNESIS_V3_KEY, { decline_scope: scope })])!;
-      expect(hit.score, scope).toBeCloseTo(3, 5);
+      expect(hit.score, scope).toBeCloseTo(4, 5);
     }
   });
 
@@ -272,7 +272,7 @@ describe('شرح‌حال — دامنه افت: هر چهار گزینه', () =
     expect(most.score).toBeCloseTo(1, 5);
     const all = flagsOf([anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'همه درس‌ها با هم افت کرده‌اند' })])!;
     expect(all.score).toBeCloseTo(1, 5);
-    expect(flagsOf([w4(80), anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت در بیشتر درس‌ها' })])!.score).toBeCloseTo(3, 5);
+    expect(flagsOf([w4(80), anamEvent(ANAMNESIS_V2_KEY, { chief_complaint: 'افت در بیشتر درس‌ها' })])!.score).toBeCloseTo(4, 5);
   });
 
   it('بدون واژهٔ «افت» هیچ شاهدی نمی‌آید حتی با «بیشتر»', () => {

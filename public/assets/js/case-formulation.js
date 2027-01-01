@@ -3,7 +3,7 @@ import { el, icon } from './ui.js';
 import { fa, formatJalaliFull, tehranTodayYmd } from './format.js';
 import { openNeedsModal } from './ot-checklist.js';
 import { openFeedbackSheetModal, constructLevelOf } from './feedback-sheet.js';
-import { CONFIDENCE_BADGE, SYNTHESIS_META } from './clinical-content.js';
+import { SYNTHESIS_META } from './clinical-content.js';
 
 const COHERENCE_BADGE = {
   'هم‌گرا': 'badge--success',
@@ -110,32 +110,23 @@ function evidenceDigestBlock(f) {
       el('span', { class: 'cell-sub' }, t.coverageFa)));
   if (!rows.length) return null;
   return el('details', { class: 'clx-syn__candidates' },
-    el('summary', {}, icon('layers', 14), ' پوشش شواهد (نمای اتم‌ها)'),
+    el('summary', {}, icon('layers', 14), ' جزئیات شواهد'),
     el('div', { style: { marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' } },
       d.summaryFa ? el('div', { class: 'cell-sub' }, d.summaryFa) : null,
       ...rows));
 }
 
-function primaryBlock({ f, insights }) {
+function primaryBlock({ f }) {
   const primary = f?.primaryProfile ?? null;
-  const top = (insights?.ranked ?? [])[0] ?? null;
-  if (!primary && !top) return null;
+  if (!primary) return null;
 
   return el('div', {},
     el('div', { class: 'clx-syn__blocktitle' }, icon('target', 14), ' ', SYNTHESIS_META.primaryTitle),
     el('div', { class: 'cell-sub' }, SYNTHESIS_META.primaryHint),
     el('div', { class: 'clx-syn__primary' },
-      primary
-        ? el('div', {},
-            el('div', { class: 'clx-syn__primarytitle' }, primary.titleFa),
-            el('div', { class: 'clx-syn__rationale' }, primary.rationaleFa))
-        : null,
-      top
-        ? el('div', { class: 'clx-syn__tophypo' },
-            el('span', { class: 'cell-sub' }, `${SYNTHESIS_META.topHypothesis}:`),
-            el('strong', {}, top.targetTitle),
-            el('span', { class: `badge ${CONFIDENCE_BADGE[top.confidence] ?? 'badge--neutral'}` }, `اطمینان ${top.confidence}`))
-        : null
+      el('div', {},
+        el('div', { class: 'clx-syn__primarytitle' }, primary.titleFa),
+        el('div', { class: 'clx-syn__rationale' }, primary.rationaleFa))
     )
   );
 }
@@ -219,8 +210,6 @@ export async function fetchFormulation({ student }) {
 export async function synthesisSection({ student, formulation = null, insights = {}, gates = null, canDecide = false, refresh, engineDetails = null, plan = null }) {
   const f = formulation ?? await fetchFormulation({ student });
 
-  const top = (insights?.ranked ?? [])[0] ?? null;
-
   const needsDone = Boolean((gates?.gates ?? []).find((g) => g.key === 'needs')?.done);
   const needsBtn = canDecide && !needsDone
     ? el('button', {
@@ -229,13 +218,13 @@ export async function synthesisSection({ student, formulation = null, insights =
       }, icon('check', 15), 'ثبت نتیجه نیاز ویژه')
     : null;
 
-  if (!f && !top && !(insights?.referralFlags ?? []).length) {
+  if (!f && !(insights?.referralFlags ?? []).length) {
     if (!needsBtn) return null;
     return el('div', { class: 'card clx-synthesis' },
       el('div', { class: 'card__head' },
         el('div', { class: 'card__title' }, icon('layers', 16), SYNTHESIS_META.title)),
       el('div', { class: 'card__body' },
-        el('div', { class: 'cell-sub' }, 'موتور بالینی هنوز شواهدی برای کنار هم گذاشتن ندارد — با ثبت شرح‌حال، چک‌لیست‌ها و نتایج، همین‌جا فعال می‌شود و در تصمیم کمک می‌کند.'),
+        el('div', { class: 'cell-sub' }, 'هنوز شواهدی برای جمع‌بندی نیست — با ثبت شرح‌حال، چک‌لیست‌ها و نتیجهٔ آزمون‌ها اینجا فعال می‌شود.'),
         el('div', { class: 'clx-syn__primaryact' }, needsBtn)));
   }
 
@@ -290,7 +279,7 @@ export async function synthesisSection({ student, formulation = null, insights =
       el('div', { class: 'clx-syn__badges' }, ...headBadges)),
     el('div', { class: 'card__body' },
       narrativeLead(insights),
-      primaryBlock({ f, insights }),
+      primaryBlock({ f }),
       constructsBlock,
       patternsBlock,
       evidenceDigestBlock(f),

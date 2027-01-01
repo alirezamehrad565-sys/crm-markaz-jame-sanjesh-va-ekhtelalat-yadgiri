@@ -23,8 +23,14 @@ describe('کشوی منشأ شواهد — ماژول evidence-drawer', () => {
   });
 
   it('رشته‌های کلیدی فارسی در ماژول ثبت است', () => {
-    for (const s of ['منشأ شواهد', 'تصمیم ثبت‌شده', 'هم‌خوانی', 'غیرتشخیصی — سرنخ', 'گروه وابستگی']) {
+    for (const s of ['منشأ شواهد', 'تصمیم ثبت‌شده', 'هم‌خوانی', 'غیرتشخیصی — سرنخ', 'نشانه']) {
       expect(drawer).toContain(s);
+    }
+  });
+
+  it('ردیف‌های ماشینی حذف شده‌اند — اجرا، نشانه استاندارد، گروه وابستگی و قاعده خام رندر نمی‌شوند', () => {
+    for (const s of ['اجرا: ', 'نشانه استاندارد', 'گروه وابستگی', 'قاعده: ', 'اتم']) {
+      expect(drawer.includes(s)).toBe(false);
     }
   });
 
@@ -53,21 +59,14 @@ describe('کشوی منشأ شواهد — ماژول evidence-drawer', () => {
   });
 });
 
-describe('سیم‌کشی کشوی منشأ در insights بالینی', () => {
-  it('clinical-insights.js توابع ماژول را import و در رندر فرضیه‌ها فراخوانی می‌کند', () => {
-    expect(insights).toMatch(/import \{[^}]*\} from '\.\/profile\/evidence-drawer\.js'/);
-    expect(insights).toMatch(/agreementBadgeOf\(/);
-    expect(insights).toMatch(/wireEvidenceDrawer\(node, \{ student, hypothesis: h, insights, canDecide, refresh, rank \}\)/);
-    expect(insights).toMatch(/renderFamilyGroup\(insights\.ranked/);
+describe('چیپ مشترک و سقف خط — هم‌نشینی با کارت‌های بینش', () => {
+  it('insights-cards.js چیپ مشترک را از evidence-drawer می‌گیرد — بدون کد تکراری', () => {
+    expect(cards).toMatch(/import \{ toneBadgeOf \} from '\.\/evidence-drawer\.js'/);
+    expect(cards).toMatch(/return toneBadgeOf\(text, color\);/);
   });
 
   it('سقف خط اجرایی clinical-insights.js — همان منطق گیت complexity-bench، زیر ۲۴۷۷', () => {
     expect(execLoc(insights)).toBeLessThan(2477);
     expect(execLoc(insights)).toBeLessThanOrEqual(2452 + 25);
-  });
-
-  it('insights-cards.js چیپ مشترک را از evidence-drawer می‌گیرد — بدون کد تکراری', () => {
-    expect(cards).toMatch(/import \{ toneBadgeOf \} from '\.\/evidence-drawer\.js'/);
-    expect(cards).toMatch(/return toneBadgeOf\(text, color\);/);
   });
 });

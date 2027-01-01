@@ -7,13 +7,12 @@ import { jalaliDateInput } from './jalali-picker.js';
 import { session } from './api.js';
 import { openExerciseSendModal } from './exercise-send.js';
 import { cardListEditor } from './plan-cards.js';
-import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, informantBadgeNode, toolSourceBadgeNode } from './case-events.js';
+import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal, openChecklistSendModal, informantBadgeNode, toolSourceBadgeNode } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { openSnapshotBuilder } from './report-snapshot.js';
 import { therapyLineOf } from './profile/therapy-line.js';
 import { directionBadgeOf, limitBadgeOf, chartGoalLineOf, trendLabelOf, schoolReportHref } from './profile/probe-goal.js';
-import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, openProbeV2RunModal, anamnesisSignalsCard, iqScreeningCard, renderFamilyGroup } from './profile/insights-cards.js';
-import { agreementBadgeOf, wireEvidenceDrawer } from './profile/evidence-drawer.js';
+import { sensoryBandBadge, sensoryModalitiesOf, SENSORY_CHIP_LEVELS, probeEventOf, PROBE_V2_AREAS, probeV2CardOf, probeTrendNode, wireProbeTrend, openProbeV2RunModal, anamnesisSignalsCard, iqScreeningCard } from './profile/insights-cards.js';
 import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
 import { synthesisSection, fetchFormulation } from './case-formulation.js';
@@ -45,7 +44,6 @@ import {
   SYNTHESIS_META,
   EXCLUSION_META,
   DIFF_META,
-  HYP_LOG_META,
   BASIS_META,
   PLAN_META,
   TOOL_GUIDES
@@ -56,13 +54,6 @@ function canDecideFor(student) {
   if (!u) return false;
   if (u.role === 'manager') return true;
   return u.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === u.staffId;
-}
-
-const CONV_BADGE = { 'هم‌گرا': 'badge--success', 'تنها': 'badge--info', 'واگرا': 'badge--warning' };
-const CONV_ICON = { 'هم‌گرا': 'check', 'تنها': 'eye', 'واگرا': 'alert' };
-
-function convergenceOf(insights, targetKey) {
-  return (insights?.convergence ?? []).find((c) => c.targetKey === targetKey) ?? null;
 }
 
 const SKILL_MODE_OT = 'ot';
@@ -86,11 +77,6 @@ function dedupeTexts(items) {
     out.push(s);
   }
   return out;
-}
-
-function countChip(label, n, cls) {
-  if (!n) return null;
-  return el('span', { class: `badge ${cls}`, title: `${label}: ${fa(n)}` }, `${label} ${fa(n)}`);
 }
 
 function statItem(label, value, { warn = false, hint = null } = {}) {
@@ -125,12 +111,6 @@ function ageLineFromBirthDate(birthDate) {
   if (months < 0) { years -= 1; months += 12; }
   if (years < 0 || years > 25) return null;
   return `${fa(years)} سال و ${fa(months)} ماه`;
-}
-
-function iconList(items, iconKey, toneClass) {
-  return el('ul', { class: 'clx-list' },
-    items.map((t) => el('li', {}, icon(iconKey, 14), el('span', {}, t)))
-  );
 }
 
 function stateClassOf(state) {
@@ -503,8 +483,8 @@ function probeAssessSection({ student, events, typesById, canDecide, refresh }) 
   const v2Cards = PROBE_V2_AREAS.map((area) => probeV2CardOf(area, { student, events, typesById, canDecide, refresh }));
   return el('div', { class: 'clx-probe-wrap' },
     el('div', { class: 'clx-probe-wrap__head' },
-      el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی — نسخهٔ دوم'),
-      el('span', { class: 'cell-sub' }, 'در مرکز، حضوری، از خود کودک — اجرای دوباره آزاد است و نتیجه تخمین داخلی می‌گیرد.')),
+      el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی'),
+      el('span', { class: 'cell-sub' }, 'حضوری و از خود کودک؛ اجرای دوباره آزاد است.')),
     el('div', { class: 'clx-probe__grid' }, ...v2Cards),
     probeTrendNode());
 }
@@ -685,12 +665,7 @@ function gateActionOf(g, { student, gates, typesById, anamnesisTypeId, canDecide
         ? act(GATE_GLOSS.anamnesis.actionLabel, 'btn--soft', () => openCaseEventForm({ student, defaultTypeId: anamnesisTypeId, onSaved: refresh }))
         : null;
     case 'behavioral':
-      return act(GATE_GLOSS.behavioral.actionLabel, 'btn--soft', () => openCaseEventForm({
-        student,
-        onlyKeys: [...SCREEN_KEYS, ...SPECIFIC_KEYS],
-        pickerTitle: 'چک‌لیست‌های خانواده و معلم‌محور',
-        onSaved: refresh
-      }));
+      return act(GATE_GLOSS.behavioral.actionLabel, 'btn--soft', () => openChecklistSendModal({ student, onSent: refresh }));
     case 'wechsler':
       return typeIdOf(WISC4_KEY)
         ? act(GATE_GLOSS.wechsler.actionLabel, 'btn--soft', () => openCaseEventForm({ student, defaultTypeId: typeIdOf(WISC4_KEY), onSaved: refresh }))
@@ -811,16 +786,6 @@ function seenChipsBlock(insights) {
       : el('div', { class: 'cell-sub' }, 'هنوز ابزاری ثبت نشده است.'));
 }
 
-function logMovementOf(current, previous) {
-  const map = {};
-  const prevIdx = new Map((previous ?? []).map((h, i) => [h.targetKey, i]));
-  (current ?? []).forEach((h, i) => {
-    const p = prevIdx.get(h.targetKey);
-    map[h.targetKey] = p === undefined ? 'new' : i < p ? 'up' : i > p ? 'down' : 'same';
-  });
-  return map;
-}
-
 function exclusionsStrip(insights) {
   const hits = insights.exclusions ?? [];
   if (!hits.length) return null;
@@ -843,7 +808,7 @@ function differentialSection({ student, insights, events, typesById, refresh }) 
         el('div', { class: 'cell-sub' }, row.why)),
       el('td', {},
         rival
-          ? el('span', { class: `badge ${CONFIDENCE_BADGE[rival.confidence] ?? 'badge--neutral'}` }, `فرضیه رقیب — امتیاز ${fa(rival.score)}`)
+          ? el('span', { class: `badge ${CONFIDENCE_BADGE[rival.confidence] ?? 'badge--neutral'}` }, 'رقیب نزدیک')
           : covered
             ? el('span', { class: 'badge badge--success' }, DIFF_META.coveredLabel)
             : el('span', { class: 'badge badge--neutral' }, DIFF_META.noneLabel)),
@@ -863,32 +828,6 @@ function differentialSection({ student, insights, events, typesById, refresh }) 
         el('tbody', {}, rows))));
 }
 
-function hypothesisLogSection(events) {
-  const logs = (events ?? [])
-    .filter((e) => e.status === 'completed' && e.payload?.fingerprint)
-    .sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt)))
-    .slice(0, 5);
-  if (!logs.length) return null;
-  const rows = logs.map((log, idx) => {
-    const cur = log.payload.ranked ?? [];
-    const prev = idx + 1 < logs.length ? (logs[idx + 1].payload?.ranked ?? null) : null;
-    const mv = logMovementOf(cur, prev);
-    return el('div', { class: 'clx-hyplog__row' },
-      el('span', { class: 'cell-sub clx-hyplog__date' }, formatJalaliDateTime(log.occurredAt)),
-      el('div', { class: 'clx-chips' },
-        ...cur.map((h, i) => {
-          const m = mv[h.targetKey] ?? 'same';
-          const marker = m === 'same' ? '' : ` ${HYP_LOG_META.movement[m] ?? ''}`;
-          const ruling = h.needsExclusionRuling ? `؛ ${HYP_LOG_META.rulingTag}` : '';
-          return el('span', { class: `badge ${HYP_LOG_META.movementCls[m] ?? 'badge--neutral'}`, title: h.targetTitle },
-            `${fa(i + 1)}. ${h.targetTitle} — امتیاز ${fa(h.score)}${marker}${ruling}`);
-        })));
-  });
-  return el('div', { class: 'clx-section' },
-    el('div', { class: 'clx-section__title' }, icon('clock', 16), HYP_LOG_META.title),
-    el('div', { class: 'clx-hyplog' }, ...rows));
-}
-
 function composeSmartGoal(v) {
   const behavior = String(v?.behavior ?? '').trim();
   if (!behavior) return null;
@@ -900,123 +839,6 @@ function composeSmartGoal(v) {
   if (criterion) text += ` تا ${criterion}`;
   if (deadline) text += ` (مهلت: ${deadline})`;
   return text;
-}
-
-function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refresh }) {
-  const proceed = async (goal) => {
-    try {
-      const created = (await api.post(`/api/students/${student.id}/clinical-paths`, { target_key: targetKey, goal })).data;
-      if (action === 'confirm') {
-        await api.post(`/api/clinical-paths/${created.id}/decision`, { action: 'confirm' });
-        toast('مسیر مداخله فعال شد — چک‌لیست مراحل پایین آماده است', 'success');
-      } else {
-        toast('پیشنهاد ثبت شد — در «مسیرهای مداخله» پایین برای بازبینی', 'success');
-      }
-      refresh();
-      return true;
-    } catch (err) { toastError(err); return false; }
-  };
-  const { form } = formModal({
-    title: `${BASIS_META.goalModalTitle} — «${targetTitle}»`,
-    submitLabel: 'ثبت هدف و ادامه',
-    secondary: { label: BASIS_META.goalSkip, onClick: async () => proceed(null) },
-    fields: BASIS_META.goalFields.map((f) => ({ ...f, span: 2 })),
-    onSubmit: async (vals) => {
-      const goal = composeSmartGoal(vals);
-      if (!goal) {
-        toast('حداقل «رفتار قابل‌مشاهده» را بنویسید — یا «ثبت بدون هدف» را بزنید', 'warning');
-        return false;
-      }
-      return proceed(goal);
-    }
-  });
-
-}
-
-function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, basis, insights }) {
-  const livePath = (paths ?? []).find(
-    (p) => p.targetKey === h.targetKey && ['suggested', 'reviewed', 'active'].includes(p.status)
-  );
-  const cs = h.criteriaSummary ?? { met: 0, partial: 0, unknown: 0, notMet: 0 };
-
-  const actions = canDecide && !livePath
-    ? el('div', { class: 'clx-actions' },
-        el('button', {
-          class: 'btn btn--primary btn--sm',
-          onclick: async () => {
-            const ok = await confirmModal({
-              title: `تأیید هدف «${h.targetTitle}»`,
-              message: 'با تأیید، این هدف به‌عنوان هدف درمانی نهایی ثبت و مسیر مداخله فعال می‌شود.',
-              confirmLabel: 'تأیید و فعال‌سازی'
-            });
-            if (!ok) return;
-            openPathCreateWithGoal({ student, targetKey: h.targetKey, targetTitle: h.targetTitle, action: 'confirm', refresh });
-          }
-        }, icon('check', 15), 'تأیید و فعال‌سازی مسیر'),
-        el('button', {
-          class: 'btn btn--soft btn--sm',
-          onclick: () => {
-            openPathCreateWithGoal({ student, targetKey: h.targetKey, targetTitle: h.targetTitle, action: 'suggest', refresh });
-          }
-        }, icon('clock', 15), 'ثبت پیشنهاد — بازبینی بعداً')
-      )
-    : null;
-
-  const node = el('div', { class: 'card clx-hyp' },
-    el('div', { class: 'card__body' },
-      el('div', { class: 'clx-hyp__head' },
-        el('span', { class: 'clx-hyp__rank' }, fa(rank)),
-        el('strong', { class: 'clx-hyp__title' }, h.targetTitle),
-        el('span', { class: `badge ${CONFIDENCE_BADGE[h.confidence] ?? 'badge--neutral'}` }, `اطمینان ${h.confidence}`),
-        h.needsExclusionRuling
-          ? el('span', { class: 'badge badge--accent clx-excl-badge', title: EXCLUSION_META.rulingHint }, icon('shield', 13), EXCLUSION_META.rulingBadge)
-          : null,
-        el('span', { class: 'cell-sub', title: 'جمع وزن شواهد — عدد راهنما' }, `امتیاز شواهد: ${fa(h.score)}`)
-      ),
-      el('div', { class: 'clx-chips' },
-        countChip('برآورده', cs.met, 'badge--success'),
-        countChip('ناقص', cs.partial, 'badge--warning'),
-        countChip('بررسی', cs.unknown, 'badge--info'),
-        countChip('رد', cs.notMet, 'badge--neutral'),
-        h.exclusionPenalty
-          ? el('span', { class: 'badge badge--warning', title: EXCLUSION_META.penaltyHint }, `${EXCLUSION_META.penaltyLabel}: ${fa(h.exclusionPenalty)}`)
-          : null
-      ),
-      conv ? el('div', { class: 'clx-sub' },
-        el('div', { class: 'clx-sub__title' }, 'هم‌گرایی منابع:'),
-        el('div', { class: 'clx-conv' },
-          el('span', { class: `badge ${CONV_BADGE[conv.state] ?? 'badge--neutral'}` }, icon(CONV_ICON[conv.state] ?? 'eye', 13), conv.state),
-          agreementBadgeOf((insights?.agreements ?? []).find((a) => a.targetKey === conv.targetKey) ?? null),
-          el('div', { class: 'cell-sub' }, conv.implicationFa))) : null,
-      h.evidenceFa?.length ? el('div', { class: 'clx-sub' },
-        el('div', { class: 'clx-sub__title' }, 'شواهد:'),
-        iconList(h.evidenceFa, 'check', 'ok')) : null,
-      h.exclusionsFa?.length ? el('div', { class: 'clx-sub' },
-        el('div', { class: 'clx-sub__title' }, icon('shield', 14), 'مالک‌های استثنایی این فرضیه:'),
-        iconList(h.exclusionsFa, 'alert', 'diff')) : null,
-      basis?.rules?.length ? el('div', { class: 'clx-sub' },
-        el('div', { class: 'clx-sub__title' }, icon('zap', 14), BASIS_META.suggestTitle),
-        iconList(basis.rules.map((r) => `اگر ${r.ifFa} ← آنگاه ${r.thenFa} (منبع: ${r.sourceFa})`), 'zap', 'diff')) : null,
-      h.missingFa?.length ? el('div', { class: 'clx-sub' },
-        el('div', { class: 'clx-sub__title' }, 'ناقص برای این فرضیه (کلیک = ارسال فرم):'),
-        el('div', { class: 'clx-chips' },
-          ...h.missingFa.map((m) => el('button', {
-            class: 'badge badge--warning clx-missing-btn',
-            onclick: () => openCaseEventForm({ student, onSaved: refresh })
-          }, icon('send', 13), m)))
-        ) : null,
-      h.differentialsFa?.length ? el('details', { class: 'clx-sub' },
-        el('summary', { class: 'clx-sub__title', style: { cursor: 'pointer', listStyle: 'revert' } }, 'تفریق تشخیصی'),
-        iconList(h.differentialsFa, 'compass', 'diff')) : null,
-      livePath
-        ? el('div', { class: 'clx-livenote' }, icon('eye', 14),
-            `برای این هدف مسیر «${PATH_STATUS_LABEL[livePath.status]}» ثبت است — تصمیم در بخش «مداخله» همین تب، فهرست مسیرهای طرح درمان.`)
-        : null,
-      actions
-    )
-  );
-  wireEvidenceDrawer(node, { student, hypothesis: h, insights, canDecide, refresh, rank });
-  return node;
 }
 
 function criteriaGroups(criteria, ranked) {
@@ -1253,7 +1075,7 @@ async function openLinkedExercisePreview(exerciseId) {
       ...(files.length ? files.map((f) => el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         el('span', { class: 'cell-sub' }, f.filename),
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => downloadFile(f) }, icon('download', 12), 'دانلود'))) : []),
-      el('div', { class: 'cell-sub' }, 'متن کارت در جلسه، اسنپ‌شاتِ عنوان در لحظه درج است — تغییر نام کارت در بانک تمرین‌ها، کارت‌های قبلی را نمی‌شکند.'))
+      el('div', { class: 'cell-sub' }, 'متن کارت در لحظهٔ درج روی جلسه می‌نشیند — تغییر نام کارت در بانک تمرین‌ها، کارت‌های قبلی را نمی‌شکند.'))
   });
 }
 
@@ -1276,7 +1098,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
   let selectedMetric = null;
   let loaded = false;
 
-  const countBadge = el('span', { class: 'badge badge--neutral' }, `${fa(p.probeSummary?.count ?? 0)} پراپ`);
+  const countBadge = el('span', { class: 'badge badge--neutral' }, `${fa(p.probeSummary?.count ?? 0)} سنجش`);
   const verdictBadge = el('span', { class: 'badge badge--neutral', style: { display: 'none' } });
   const masteryBadge = el('span', { class: 'badge badge--success', style: { display: 'none' } });
 
@@ -1301,7 +1123,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
 
   function updateHeader() {
     const s = currentSeries();
-    countBadge.textContent = `${fa(state ? state.total : (p.probeSummary?.count ?? 0))} پراپ`;
+    countBadge.textContent = `${fa(state ? state.total : (p.probeSummary?.count ?? 0))} سنجش`;
     if (!s) {
       verdictBadge.style.display = 'none';
       masteryBadge.style.display = 'none';
@@ -1350,7 +1172,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
         limitB ? el('span', { class: `badge ${limitB.cls}`, title: limitB.title }, limitB.label) : null,
         s.unit ? el('span', { class: 'badge badge--neutral' }, `واحد: ${s.unit}`) : null,
         el('span', { class: 'cell-sub' },
-          `آخرین: ${s.latestValue != null ? fa(Math.round(s.latestValue * 100) / 100) : '—'}؛ ${fa(s.count)} پراپ`)),
+          `آخرین: ${s.latestValue != null ? fa(Math.round(s.latestValue * 100) / 100) : '—'}؛ ${fa(s.count)} سنجش`)),
       lineChart({ points: pts, yMin: 0, yMax: yHi, threshold: { value: th, label: `خط ملاک ${fa(th)}٪` }, goalLine }),
       monitorRow,
       limitB ? el('p', { class: 'cell-sub path-probes__verdicttext' }, limitB.title) : null,
@@ -1360,7 +1182,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
   function renderBody() {
     const s = currentSeries();
     if (!s) {
-      bodyBox.replaceChildren(el('p', { class: 'cell-sub' }, 'هنوز پراپی ثبت نشده — با فرم زیر اولین اندازه‌گیری را ثبت کنید.'));
+      bodyBox.replaceChildren(el('p', { class: 'cell-sub' }, 'هنوز سنجشی ثبت نشده — با فرم زیر اولین اندازه‌گیری را ثبت کنید.'));
       return;
     }
     const metricPick = state.metrics.length > 1
@@ -1398,13 +1220,13 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     } catch (err) { toastError(err); }
   }
 
-  const submitBtn = el('button', { class: 'btn btn--primary btn--sm', type: 'button' }, icon('plus', 13), 'ثبت پراپ');
+  const submitBtn = el('button', { class: 'btn btn--primary btn--sm', type: 'button' }, icon('plus', 13), 'ثبت سنجش');
   submitBtn.addEventListener('click', async () => {
     const metric = metricInput.value.trim();
     if (metric.length < 2) { toast('نام سنجه را بنویسید (حداقل ۲ نویسه)'); metricInput.focus(); return; }
     const raw = enDigits(valueInput.value).replace('٫', '.').trim();
     const value = Number(raw);
-    if (!raw || !Number.isFinite(value) || value < 0) { toast('اندازه پراپ را به‌صورت عدد وارد کنید'); valueInput.focus(); return; }
+    if (!raw || !Number.isFinite(value) || value < 0) { toast('اندازهٔ سنجش را به‌صورت عدد وارد کنید'); valueInput.focus(); return; }
     const payload = { metric, value };
     if (unitInput.value.trim()) payload.unit = unitInput.value.trim();
     if (dateInput.value.trim()) {
@@ -1416,7 +1238,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     submitBtn.disabled = true;
     try {
       await api.post(`/api/clinical-paths/${p.id}/probes`, payload);
-      toast('پراپ ثبت شد', 'success');
+      toast('سنجش ثبت شد', 'success');
       valueInput.value = '';
       await load();
       refresh();
@@ -1439,7 +1261,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
   }
 
   const details = el('details', { class: 'path-probes' },
-    el('summary', {}, icon('activity', 14), el('span', { class: 'path-probes__title' }, 'پیشروی پراپ'), countBadge, verdictBadge, masteryBadge),
+    el('summary', {}, icon('activity', 14), el('span', { class: 'path-probes__title' }, 'سنجش پیشروی'), countBadge, verdictBadge, masteryBadge),
     bodyBox,
     formBox,
     datalist);
@@ -1478,9 +1300,9 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
     titleInput.value = s?.title ?? '';
     const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه)' });
     planTa.value = s?.plan ?? '';
-    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ)' });
+    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ آیتم‌های سنجش)' });
     critTa.value = s?.criterion ?? '';
-    const outcomeTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'نتیجه جلسه پس از اجرا — پراپ/مشاهده درمانگر' });
+    const outcomeTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'نتیجه جلسه پس از اجرا — سنجش/مشاهده درمانگر' });
     outcomeTa.value = s?.outcome ?? '';
     const FIDELITY_ITEMS = [
       { key: 'protocol', label: 'پروتکل کامل اجرا شد' },
@@ -1581,7 +1403,7 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
           : null,
         it.type === 'probe' && canManage
           ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
-              title: 'ثبت اندازه‌گیری این پراپ در پایش پیشروی',
+              title: 'ثبت اندازه‌گیری این سنجش در پایش پیشروی',
               onclick: () => probesPanel.openWith(probeMetricFromCard(it.text)) }, icon('activity', 11), 'ثبت نتیجه')
           : null);
     });
@@ -1841,7 +1663,7 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
         el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
         p.templateTitle ? el('span', { class: 'badge badge--info', title: 'این مسیر از قالب سیستمی ساخته شده است' }, `قالب: ${p.templateTitle}`) : null,
         p.probeSummary?.masteredMetric
-          ? el('span', { class: 'badge badge--success', title: `ملاک ۸۰٪ در دو جلسه پیاپی — سنجه «${p.probeSummary.masteredMetric}»` }, icon('medal', 12), 'تسلط پراپ')
+          ? el('span', { class: 'badge badge--success', title: `ملاک ۸۰٪ در دو جلسه پیاپی — سنجه «${p.probeSummary.masteredMetric}»` }, icon('medal', 12), 'تسلط در سنجش')
           : null,
         el('span', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(p.createdAt)}`)
       ),
@@ -2165,19 +1987,7 @@ function clxStatsOf(c) {
 }
 
 async function clxEngineSections(c) {
-  const { hasData, insights, student, paths, canDecide, refresh, events, typesById, plan, formulation, gates } = c;
-  const hypotheses = hasData
-    ? el('div', { class: 'clx-section' },
-        el('div', { class: 'clx-section__title' }, icon('sparkles', 16), 'فرضیه‌ها — به ترتیب شواهد'),
-        insights.ranked.length
-          ? renderFamilyGroup(insights.ranked, el('div', { class: 'clx-hyps' }), (h, i) => hypothesisCard(h, i + 1, { ...c, conv: convergenceOf(insights, h.targetKey), basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null }))
-          : emptyState({
-              iconName: 'compass',
-              title: 'هنوز فرضیه‌ای ساخته نشده است',
-              hint: (insights.nextActions ?? [])[0] ?? 'با ارسال چک‌لیست به خانواده و معلم شروع کنید.'
-            })
-      )
-    : null;
+  const { hasData, insights, student, events, typesById, refresh, formulation, gates } = c;
   const crits = hasData ? criteriaGroups(insights.criteria, insights.ranked) : null;
   const critsSection = crits
     ? el('div', { class: 'clx-section' },
@@ -2187,12 +1997,11 @@ async function clxEngineSections(c) {
   const seenBlock = seenChipsBlock(insights);
   const exclStrip = hasData ? exclusionsStrip(insights) : null;
   const synthesis = await synthesisSection({
-    student, formulation, insights, gates, canDecide, refresh, plan,
-    engineDetails: [critsSection, hypotheses, exclStrip, seenBlock].filter(Boolean)
+    student, formulation, insights, gates, canDecide, refresh, plan: c.plan,
+    engineDetails: [critsSection, exclStrip, seenBlock].filter(Boolean)
   });
   const diffSection = hasData ? differentialSection({ student, insights, events, typesById, refresh }) : null;
-  const logSection = hypothesisLogSection(events);
-  return { synthesis, diffSection, logSection };
+  return { synthesis, diffSection };
 }
 
 function clxInterventionNodes(c) {
@@ -2245,7 +2054,7 @@ function clxInterventionNodes(c) {
 
 
 function clxBodyOf(c) {
-  const { gateByKey, SM, anamRows, checklistRows, resultsRows, gates, wSummary, plan, skillsMode, isRehabCase, phase, insights, synthesis, diffSection, logSection, connections, stageCtx, otStage6Home, otCard, otProgressNode, pathsSection, protocol, protoCardNode, tplChangeRow, events, typesById, refresh, canDecide, student } = c;
+  const { gateByKey, SM, anamRows, checklistRows, resultsRows, gates, wSummary, plan, skillsMode, isRehabCase, phase, insights, synthesis, diffSection, connections, stageCtx, otStage6Home, otCard, otProgressNode, pathsSection, protocol, protoCardNode, tplChangeRow, events, typesById, refresh, canDecide, student } = c;
   const bodyOf = {
     anamnesis: () => {
       const g = gateByKey('anamnesis');
@@ -2336,8 +2145,10 @@ function clxBodyOf(c) {
     needs: () => {
       const body = [];
       if (synthesis) body.push(synthesis);
+      body.push(el('div', { class: 'clx-sub' },
+        el('div', { class: 'clx-sub__title' }, icon('brain', 14), 'جمع‌بندی بر پایهٔ درخت دانش'),
+        el('div', { dataset: { dxTreeSlot: '1' } })));
       if (diffSection) body.push(diffSection);
-      if (logSection) body.push(logSection);
       if (connections.length) body.push(connectionsSection(connections));
       if (!body.length) body.push(el('div', { class: 'cell-sub' }, SM.needs.emptyHint));
       return body;
@@ -2480,8 +2291,8 @@ function clxToolbar(c) {
     el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
       el('button', {
         class: 'btn btn--primary btn--sm',
-        onclick: () => openCaseEventForm({ student, onSaved: refresh })
-      }, icon('send', 15), 'ارسال فرم به خانواده یا معلم'),
+        onclick: () => openChecklistSendModal({ student, onSent: refresh })
+      }, icon('send', 15), 'ارسال چک‌لیست'),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: refresh }, icon('refresh', 15), 'به‌روزرسانی'),
       insights.narrative
         ? el('button', {

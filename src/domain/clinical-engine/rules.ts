@@ -9,6 +9,8 @@ export const EVIDENCE_WEIGHTS = {
   anamnesisFlag: 1
 } as const;
 
+export const WECHSLER_DANGER = 3;
+
 export const CONFIDENCE_THRESHOLDS = { medium: 2, high: 3.5 } as const;
 
 export const ODD_MIN_FULL_CRITERIA = 4;
@@ -279,7 +281,7 @@ export const RULES: RuleSet[] = [
     targetKey: 'slow_learner',
     batteryVersion: 'battery-v1',
     evidence: [
-      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدوده مرزی (۷۰ تا ۸۴) است.' },
+      { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: WECHSLER_DANGER, fa: 'هوشبهر کلی وکسلر در محدوده مرزی (۷۰ تا ۸۴) است.' },
       { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'افت تحصیلی تدریجی همه‌درسی در شرح حال ثبت شده است.' }
     ],
     consensus: undefined,

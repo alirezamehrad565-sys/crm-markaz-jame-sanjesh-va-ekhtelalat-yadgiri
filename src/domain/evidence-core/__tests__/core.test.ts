@@ -255,9 +255,9 @@ describe('agreementOf — سطح‌ها، state و reasonFa', () => {
     expect(out).not.toBeNull();
     expect(out!.level).toBe('high');
     expect(out!.state).toBe('هم‌گرا');
-    expect(out!.sourceNamesFa).toEqual(['خانواده', 'مدرسه', 'پروب عملکردی']);
+    expect(out!.sourceNamesFa).toEqual(['خانواده', 'مدرسه', 'آزمون کوتاه عملکردی']);
     expect(out!.reasonFa).toContain('«رفتار مقابله‌گری»');
-    expect(out!.reasonFa).toContain('خانواده، مدرسه و پروب عملکردی');
+    expect(out!.reasonFa).toContain('خانواده، مدرسه و آزمون کوتاه عملکردی');
   });
 
   it('دو منبع موافق بدون مخالف‌داده → زیاد', () => {
@@ -277,7 +277,7 @@ describe('agreementOf — سطح‌ها، state و reasonFa', () => {
     ]);
     expect(out!.level).toBe('medium');
     expect(out!.state).toBe('هم‌گرا');
-    expect(out!.reasonFa).toContain('با وجود داده مخالف از پروب عملکردی');
+    expect(out!.reasonFa).toContain('با وجود داده مخالف از آزمون کوتاه عملکردی');
     expect(out!.reasonFa).toContain('جمع‌بندی به جلسه بالینی موکول می‌شود');
   });
 

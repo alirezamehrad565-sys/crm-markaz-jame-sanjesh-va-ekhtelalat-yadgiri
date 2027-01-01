@@ -69,7 +69,7 @@ describe('پیوند وکسلر ۴ با موتور شناسایی (بدون تغ
     const out = runInference([wechslerEvent({ eventId: 'w1', fsiq: '75' })]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner');
     expect(slow).toBeDefined();
-    expect(slow!.score).toBeCloseTo(2, 5);
+    expect(slow!.score).toBeCloseTo(3, 5);
     expect(slow!.evidenceFa.some((e) => e.includes('هوشبهر کلی وکسلر در محدوده مرزی'))).toBe(true);
     expect(out.dataCoverage.seen).toContain('ce-wechsler-w4-v1');
   });
@@ -99,13 +99,13 @@ describe('پیوند وکسلر ۴ با موتور شناسایی (بدون تغ
     expect(anx.score).toBeCloseTo(1, 5);
     expect(anx.evidenceFa.some((e) => e.includes('زیرمقیاس هیجانی SDQ والد'))).toBe(true);
     expect(anx.evidenceFa.some((e) => e.includes('وکسلر'))).toBe(false);
-    expect(out.ranked.find((h) => h.targetKey === 'slow_learner')!.score).toBeCloseTo(2, 5);
+    expect(out.ranked.find((h) => h.targetKey === 'slow_learner')!.score).toBeCloseTo(3, 5);
   });
 
-  it('شبیه‌سازی آریا () — امتیاز نهایی: دیرآموزی ۲؛ زبان/گفتار و اضطراب ساخته نمی‌شوند', () => {
+  it('شبیه‌سازی آریا () — امتیاز نهایی: دیرآموزی ۳؛ زبان/گفتار و اضطراب ساخته نمی‌شوند', () => {
     const out = runInference([wechslerEvent({ eventId: 'w1', fsiq: '75', engine: ARIA_ENGINE_OUTPUT })]);
     const scores = Object.fromEntries(out.ranked.map((h) => [h.targetKey, h.score]));
-    expect(scores['slow_learner']).toBeCloseTo(2, 5);
+    expect(scores['slow_learner']).toBeCloseTo(3, 5);
     expect(scores['speech_language']).toBeUndefined();
     expect(scores['anxiety']).toBeUndefined();
   });

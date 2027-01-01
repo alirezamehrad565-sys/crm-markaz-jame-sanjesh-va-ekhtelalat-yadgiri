@@ -1115,8 +1115,8 @@ function validationCard(kpis, audits) {
         : null,
       kpis
         ? el('div', { class: 'pr-kpis' },
-            validationKpi(share(kpis.hypothesisConvergence), 'هم‌گرایی فرضیه با تصمیم', 'از مسیرهای تصمیم‌گرفته، سهمی که با اسنپ‌شات فرضیه موتور تأیید شدند', '#/students'),
-            validationKpi(share(kpis.interventionResponse), 'پاسخ به مداخله', 'از مسیرهای دارای پراپ، سهمی که روند بهبود یا تسلط دارند', '#/reports'),
+            validationKpi(share(kpis.hypothesisConvergence), 'هم‌گرایی فرضیه با تصمیم', 'از مسیرهای تصمیم‌گرفته، سهمی که با فرضیه‌های همان روز تأیید شدند', '#/students'),
+            validationKpi(share(kpis.interventionResponse), 'پاسخ به مداخله', 'از مسیرهای دارای سنجش، سهمی که روند بهبود یا تسلط دارند', '#/reports'),
             validationKpi(share(kpis.reassessOnTime), 'بازنگری به‌موعود', 'از مسیرهای با موعد بازنگری سرآمده، سهمی که جلسه بازنگری‌شان ثبت شده', '#/appointments'),
             validationKpi(kpis.startToIdentification.medianDays == null ? '—' : `${fa(Math.round(kpis.startToIdentification.medianDays))} روز`, 'شروع تا جمع‌بندی شناسایی', `میانه فاصله ساخت پرونده تا اولین گزارش نتایج (${fa(kpis.startToIdentification.students)} پرونده)`, '#/students'))
         : null,
@@ -1155,10 +1155,10 @@ export function dxOverviewCard(data, statusLabelsFa = {}, statusTone = {}) {
   const insufficientTotal = insufficientAll.reduce((s, r) => s + (Number(r.count) || 0), 0);
   const studentCount = Number(d.studentCount) || 0;
   const head = el('div', { class: 'card__head' },
-    el('div', { class: 'card__title' }, icon('clipboard', 16), 'مرور درخت تشخیص کلینیک'));
+    el('div', { class: 'card__title' }, icon('clipboard', 16), 'مرور تشخیص کلینیک'));
   if (studentCount === 0) {
     return el('div', { class: 'card', dataset: { dxOverviewCard: '1' } }, head,
-      el('div', { class: 'card__body' }, emptyState({ iconName: 'target', title: 'درختی برای مرور نیست', hint: 'با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود' })));
+      el('div', { class: 'card__body' }, emptyState({ iconName: 'target', title: 'هنوز موردی برای مرور نیست', hint: 'با ثبت شکایت و نتیجهٔ ابزارها اینجا ساخته می‌شود' })));
   }
   const pendingRows = pending.slice(0, 8).map((r) => {
     const tone = statusTone[r.status] ?? 'neutral';
@@ -1196,7 +1196,6 @@ export function dxOverviewCard(data, statusLabelsFa = {}, statusTone = {}) {
             ...insufficientAll.slice(0, 3).map((r) => el('div', { class: 'cell-sub' }, `${r.titleFa ?? '—'} — ${fa(Number(r.count) || 0)} پرونده`)))
         : null,
       el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)' } },
-        el('div', {}, `نسخهٔ دانش: ${d.knowledgeVersion || '—'}`),
         d.generatedAt ? el('div', {}, `مرور: ${formatJalaliDateTime(d.generatedAt)}`) : null)));
 }
 

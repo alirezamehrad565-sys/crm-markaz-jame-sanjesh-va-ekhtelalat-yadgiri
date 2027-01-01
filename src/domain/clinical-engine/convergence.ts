@@ -8,7 +8,7 @@ export const CONVERGENCE_SOURCE_FA: Record<ConvergenceSource, string> = {
   family: 'خانواده',
   teacher: 'مدرسه',
   test: 'آزمون شناختی',
-  probe: 'پروب عملکردی',
+  probe: 'آزمون کوتاه عملکردی',
   clinician: 'چک‌لیست ملاکی'
 };
 

@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 describe('برچسب فارسی کارت‌های جلسه در گزارش دوره و بینش بالینی — بدون کلید فنی (اورالی جلسه)', () => {
   it('رفتار برچسب‌ساز: کلید رویداد → عنوان فارسی ابزار؛ کلید ناشناخته → برچسب عمومی؛ انواع عادی دست‌نخورده', () => {
     expect(sessionItemLabel({ type: 'instruction' })).toBe('دستورالعمل');
-    expect(sessionItemLabel({ type: 'probe' })).toBe('پراپ جلسه‌ای');
+    expect(sessionItemLabel({ type: 'probe' })).toBe('سنجش جلسه‌ای');
     expect(sessionItemLabel({ type: 'ce-probe-read-v1' })).toBe('آزمون کوتاه روان‌خوانی');
     expect(sessionItemLabel({ type: 'ce-unknown-key-v9' })).toBe('رویداد (فرم/پرسش‌نامه)');
   });

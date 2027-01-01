@@ -413,7 +413,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         addFa(intact.length
           ? `در نیم‌رخ وکسلر، ${weakFa} پایین‌تر از حد انتظار است و ${contrastFa} حفظ شده است — الگوی هم‌گرا با دشواری ${sldSpec.faHead} (رویکرد پردازش اطلاعات: ${sldSpec.mechanism})؛ شاهد پشتیبان ملاک‌های تحصیلی.${bifNote}`
           : `در نیم‌رخ وکسلر ${weakFa} پایین است — همسو با دشواری ${sldSpec.faHead} (${sldSpec.mechanism})؛ چون نیم‌رخ کلی ضعیف است، تعبیر اختصاصی محدودتر می‌ماند.${bifNote}`);
-        score += 1;
+        score += 2;
         noteSource(WECHSLER_W4_EVENT_KEY, true);
       } else if (wEvent?.payload || wEvent?.analysis) {
         noteSource(WECHSLER_W4_EVENT_KEY, false);

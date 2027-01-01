@@ -4,13 +4,13 @@ export const DX_STATUS_FA: Record<DxHypothesisStatus, string> = {
   not_considered: 'بررسی نشده',
   candidate: 'مطرح‌شده',
   under_evaluation: 'در حال ارزیابی',
-  supported: 'شواهد حمایتی دارد',
-  criteria_met_pending_review: 'ملاک‌ها احراز شده — منتظر تأیید متخصص',
-  confirmed_by_clinician: 'تأییدشده توسط متخصص',
-  not_supported: 'شواهد حمایت نمی‌کنند',
+  supported: 'شواهد مثبت',
+  criteria_met_pending_review: 'ملاک‌ها کامل — منتظر نظر شما',
+  confirmed_by_clinician: 'تأییدشده توسط شما',
+  not_supported: 'شواهد کافی نیست',
   ruled_out: 'با دلیل مشخص کنار گذاشته شده',
   insufficient_information: 'اطلاعات ناکافی',
-  deferred: 'تصمیم به تعویق افتاده',
+  deferred: 'به بعد موکول شد',
   referred_out: 'ارجاع خارج از دامنهٔ مرکز'
 };
 
@@ -75,7 +75,7 @@ export const DX_WARNING_TITLES_FA: Record<string, string> = {
 export const DX_INSTRUMENT_CLASS_FA: Record<string, string> = {
   questionnaire: 'پرسش‌نامه',
   test: 'آزمون فردی',
-  probe: 'پروب عملکردی',
+  probe: 'آزمون کوتاه عملکردی',
   observation: 'مشاهدهٔ بالینی',
   interview: 'مصاحبه/شرح‌حال',
   record: 'پرونده و گزارش بیرونی'

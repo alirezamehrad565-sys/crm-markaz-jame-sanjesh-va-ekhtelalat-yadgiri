@@ -129,7 +129,7 @@ const OVERVIEW = {
   referralCount: 2
 };
 
-describe('کارت مرور درخت تشخیص کلینیک — گیت سطح منبع داشبورد', () => {
+describe('کارت مرور تشخیص کلینیک — گیت سطح منبع داشبورد', () => {
   it('مسیر /api/dx-overview و زون تنبل مدیر و اکسپورت‌های کارت در داشبورد سیم‌کشی شده', () => {
     const dash = read('public/assets/js/views/dashboard.js');
     expect(dash.includes("api.get('/api/dx-overview')")).toBe(true);
@@ -139,9 +139,10 @@ describe('کارت مرور درخت تشخیص کلینیک — گیت سطح �
     expect(dash.includes("import { STATUS_LABELS_FA, STATUS_TONE } from '../profile/dx-tree-card.js';")).toBe(false);
     expect(dash.includes('export function dxOverviewCard')).toBe(true);
     expect(dash.includes('export async function loadDxOverviewZone')).toBe(true);
-    expect(dash.includes("'مرور درخت تشخیص کلینیک'")).toBe(true);
-    expect(dash.includes("'درختی برای مرور نیست'")).toBe(true);
-    expect(dash.includes("'با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود'")).toBe(true);
+    expect(dash.includes("'مرور تشخیص کلینیک'")).toBe(true);
+    expect(dash.includes("'هنوز موردی برای مرور نیست'")).toBe(true);
+    expect(dash.includes("'با ثبت شکایت و نتیجهٔ ابزارها اینجا ساخته می‌شود'")).toBe(true);
+    expect(dash.includes('نسخهٔ دانش')).toBe(false);
     const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
     expect(emoji.test(dash)).toBe(false);
     expect(emoji.test(read('public/assets/js/profile/dx-tree-card.js'))).toBe(false);
@@ -178,7 +179,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
     const warnNum = kpis[0].descendants().find((n) => String(n.className).includes('badge--warning'));
     expect(warnNum).toBeDefined();
     expect(warnNum?.textContent).toBe('۲');
-    expect(cardNode.descendants().some((n) => String(n.className) === 'card__title' && n.textContent.includes('مرور درخت تشخیص کلینیک'))).toBe(true);
+    expect(cardNode.descendants().some((n) => String(n.className) === 'card__title' && n.textContent.includes('مرور تشخیص کلینیک'))).toBe(true);
   });
 
   it('کارتابل منتظر تصمیم: بج برچسب فارسی وضعیت، بج stale و ناوبری به تب بالینی پرونده', () => {
@@ -186,9 +187,9 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
     const text = textOf(cardNode);
     expect(text).toContain('در انتظار تصمیم متخصص');
     expect(text).toContain('آرمان رضایی — ناتوانی خواندن');
-    expect(text).toContain('ملاک‌ها کامل — منتظر تأیید متخصص');
+    expect(text).toContain('ملاک‌ها کامل — منتظر نظر شما');
     expect(text).toContain('نیازمند بازبینی تصمیم');
-    expect(text).toContain('مطرح‌شده');
+    expect(text).toContain('نامزد بررسی');
     const staleBadge = cardNode.descendants().find((n) => String(n.className).includes('badge--warning') && n.textContent === 'نیازمند بازبینی تصمیم');
     expect(staleBadge).toBeDefined();
     const row = cardNode.descendants().find((n) => String(n.className).includes('clx-plan__item') && n.textContent.includes('آرمان رضایی'));
@@ -198,7 +199,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
     expect((globalThis as any).location.hash).toBe('#/students/st-1?tab=clinical');
   });
 
-  it('اطلاعات ناکافی: فقط سه خط اول بدون بازترتیب؛ پانوشت نسخهٔ دانش و تاریخ فارسی', () => {
+  it('اطلاعات ناکافی: فقط سه خط اول بدون بازترتیب؛ پانوشت تاریخ فارسی و بدون نسخهٔ دانش', () => {
     const cardNode: FakeNode = cardOf(OVERVIEW);
     const text = textOf(cardNode);
     expect(text).toContain('بیشترین اطلاعات ناکافی');
@@ -206,15 +207,16 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
     expect(text).toContain('اختلال کارکردی — ۲ پرونده');
     expect(text).toContain('گزارش بیرونی — ۱ پرونده');
     expect(text).not.toContain('حوزهٔ چهارم');
-    expect(text).toContain('نسخهٔ دانش: dx-knowledge-v2');
+    expect(text).not.toContain('نسخهٔ دانش');
+    expect(text).not.toContain('dx-knowledge-v2');
     expect(text).toContain('مرور:');
   });
 
   it('studentCount صفر → کارت با حالت خالی صادقانه', () => {
     const cardNode: FakeNode = cardOf({ ...OVERVIEW, studentCount: 0, pendingReview: [], insufficientTopFa: [] });
     const text = textOf(cardNode);
-    expect(text).toContain('درختی برای مرور نیست');
-    expect(text).toContain('با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود');
+    expect(text).toContain('هنوز موردی برای مرور نیست');
+    expect(text).toContain('با ثبت شکایت و نتیجهٔ ابزارها اینجا ساخته می‌شود');
     expect(text).not.toContain('منتظر تأیید متخصص');
   });
 
@@ -251,7 +253,7 @@ describe('loadDxOverviewZone — جایگزینی تنبل زون', () => {
     container.appendChild(zone);
     await mod.loadDxOverviewZone(zone);
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/dx-overview');
-    const cards = container.descendants().filter((n) => String(n.className) === 'card' && n.textContent.includes('مرور درخت تشخیص کلینیک'));
+    const cards = container.descendants().filter((n) => String(n.className) === 'card' && n.textContent.includes('مرور تشخیص کلینیک'));
     expect(cards).toHaveLength(1);
     expect(container.children.some((c) => c === zone)).toBe(false);
   });

@@ -211,7 +211,7 @@ describe('round-2 — نقش هم‌گرایی منابع جدید', () => {
     const out = runInference([probeV2Event(), classTEvent('danger')]);
     const conv = out.convergence.find((c) => c.targetKey === 'dyslexia')!;
     expect(conv.state).toBe('هم‌گرا');
-    expect(conv.implicationFa).toContain('پروب عملکردی');
+    expect(conv.implicationFa).toContain('آزمون کوتاه عملکردی');
     expect(conv.implicationFa).toContain('مدرسه');
   });
 });

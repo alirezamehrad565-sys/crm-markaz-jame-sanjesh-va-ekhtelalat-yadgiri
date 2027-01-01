@@ -65,7 +65,7 @@ describe('موج ۲ / D4 — گیت وب پنل سلامت بن‌بست نیس�
 
 describe('موج ۲ / D4 — برچسب فارسی آیتم‌های جلسه طرح درمان (P3 — رفتاری)', () => {
   it('نوع شناخته‌شده → برچسب خودش؛ کلید رویداد → عنوان فارسی ابزار؛ کلید ناشناخته → برچسب عمومی', () => {
-    expect(sessionItemLabel({ type: 'probe' })).toBe('پراپ جلسه‌ای');
+    expect(sessionItemLabel({ type: 'probe' })).toBe('سنجش جلسه‌ای');
     expect(sessionItemLabel({ type: 'ce-probe-read-v1' })).toBe('آزمون کوتاه روان‌خوانی');
     expect(sessionItemLabel({ type: 'ce-sld-read-v1' })).toBe('چک‌لیست مهارت خواندن');
     expect(sessionItemLabel({ type: 'ce-unknown-key-v9' })).toBe('رویداد (فرم/پرسش‌نامه)');

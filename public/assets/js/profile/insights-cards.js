@@ -34,21 +34,21 @@ export function probeEventOf(area, events, typesById) {
 export const PROBE_V2_AREAS = [
   {
     key: 'read', typeKey: 'ce-probe-read-v2', icon: 'book',
-    title: 'آزمون کوتاه خواندن — نسخهٔ دوم',
-    desc: 'اجرای دوباره بدون محدودیت — فیلدها از فرم نسخهٔ دوم کتابخانه می‌آید و نتیجه به‌صورت تخمین داخلی باند می‌گیرد.'
+    title: 'آزمون کوتاه خواندن',
+    desc: 'اجرای دوباره آزاد است — فیلدها از کتابخانه فرم‌ها می‌آید و نتیجه تخمین داخلی می‌گیرد.'
   },
   {
     key: 'write', typeKey: 'ce-probe-write-v2', icon: 'edit',
-    title: 'آزمون کوتاه نوشتن — نسخهٔ دوم',
-    desc: 'اجرای دوباره بدون محدودیت — فیلدها از فرم نسخهٔ دوم کتابخانه می‌آید و نتیجه به‌صورت تخمین داخلی باند می‌گیرد.'
+    title: 'آزمون کوتاه نوشتن',
+    desc: 'اجرای دوباره آزاد است — فیلدها از کتابخانه فرم‌ها می‌آید و نتیجه تخمین داخلی می‌گیرد.'
   },
   {
     key: 'calc', typeKey: 'ce-probe-calc-v2', icon: 'grid',
-    title: 'آزمون کوتاه حساب — نسخهٔ دوم',
-    desc: 'اجرای دوباره بدون محدودیت — فیلدها از فرم نسخهٔ دوم کتابخانه می‌آید و نتیجه به‌صورت تخمین داخلی باند می‌گیرد.'
+    title: 'آزمون کوتاه حساب',
+    desc: 'اجرای دوباره آزاد است — فیلدها از کتابخانه فرم‌ها می‌آید و نتیجه تخمین داخلی می‌گیرد.'
   }
 ];
-export const PROBE_LIMITATION_FA = 'تخمین داخلی — رتبه رسمی نیست';
+export const PROBE_LIMITATION_FA = 'نتیجه، تخمین داخلی است — رتبهٔ رسمی نیست';
 export const PROBE_TREND_EMPTY_FA = 'دو اجرا برای روند لازم است';
 export const PROBE_BRIDGE_CONFIRM_FA = 'پیشنهاد کمکی — نیاز به تأیید متخصص';
 export const PROBE_BRIDGE_BADGE_FA = 'پیشنهاد کمکی';
@@ -83,12 +83,12 @@ export const PROBE_TREND_KEYS = [
 export function openProbeV2RunModal({ area, student, onDone }) {
   const dateCtl = jalaliDateInput({});
   const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-    el('div', { class: 'cell-sub' }, 'فیلدهای اجرا در گام بعد باز می‌شود؛ اگر اجرا در روز دیگری انجام شده است، تاریخش را وارد کنید.'),
+    el('div', { class: 'cell-sub' }, 'اگر اجرا در روز دیگری بوده، تاریخش را وارد کنید.'),
     el('div', { class: 'field', style: { maxWidth: '280px' } },
       el('label', { class: 'field__label' }, 'تاریخ اجرا — اختیاری'),
       dateCtl.root));
   openModal({
-    title: `${area.title} — اجرای دوباره`,
+    title: `${area.title}`,
     body,
     actions: [
       (close) => el('button', { class: 'btn btn--ghost', onclick: close }, 'انصراف'),
@@ -115,7 +115,7 @@ export function probeV2CardOf(area, { student, events, typesById, canDecide, ref
   const title = typeDef?.title ?? area.title;
   const runBtn = canDecide
     ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => openProbeV2RunModal({ area, student, onDone: refresh }) },
-      icon('zap', 14), existing ? 'اجرای دوباره' : 'ثبت آزمون')
+      icon('zap', 14), existing ? 'اجرای دوباره' : 'اجرای آزمون')
     : null;
   if (existing) {
     const bandLabel = existing.analysis?.band ?? existing.payload?.chip_band?.value ?? null;
@@ -286,7 +286,7 @@ export function iqScreeningCard(iq) {
 }
 
 export const FAMILY_SUMMARY_FA = {
-  'اختلالات یادگیری اختصاصی': 'خواندن، نوشتن و حساب با پروب عملکردی و چک‌لیست معلم ملاک‌به‌ملاک بررسی می‌شود؛ هوش سالم است و شکاف مختص همان مهارت.',
+  'اختلالات یادگیری اختصاصی': 'خواندن، نوشتن و حساب با آزمون کوتاه عملکردی و چک‌لیست معلم ملاک‌به‌ملاک بررسی می‌شود؛ هوش سالم است و شکاف مختص همان مهارت.',
   'اختلالات عصبی-رشدی': 'توجه و تکانه، مقابله‌گری، ارتباط و اتیسم، زبان و هماهنگی حرکتی هم‌زمان در دو محیط خانه و مدرسه سنجیده می‌شوند.',
   'سرنخ‌های شناختی': 'دیرآموزی با بازهٔ بهرهٔ مرزی وکسلر و ظرفیت حافظهٔ کاری و سرعت پردازش از نیم‌رخ شاخص‌ها خوانده می‌شود؛ سرنخ، نه برچسب.',
   'احساسی-رفتاری': 'الگوی نگرانی و اجتناب با غربال SCARED، فشار موقعیت ارزشیابی و تجربهٔ شکست مکرر در سه لایه از هم تفکیک می‌شوند.',

@@ -173,5 +173,6 @@
   "0172_dx_structured_checklist.sql": "e50b36f7a75f582ccd77ca8f8552695d791742ae512b8c26618cce09f090411d",
   "0173_anamnesis_v4_structured.sql": "690aa794de89035f7894c23e20bcc50060e5b91e6bec080b6540c20029bf0172",
   "0174_dx_decision_snapshot.sql": "1aa2f2ae2138c9ffaaf73546b5421a2b95a0ada4a7e4f37a72f4d531ea51ccfe",
-  "0175_dx_wave2_retire.sql": "6f5cf4b68922fc0dd791c5604cb9c4e168519d160c59cd00924855961ea6e6d3"
+  "0175_dx_wave2_retire.sql": "6f5cf4b68922fc0dd791c5604cb9c4e168519d160c59cd00924855961ea6e6d3",
+  "0176_dx_probe_relabel.sql": "a2538be03fd4b2b34713e882fdba8a69950695fb727e58d3ef30381c799e1509"
 }

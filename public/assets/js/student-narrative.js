@@ -54,7 +54,7 @@ function pathEvents(p) {
     badgeClass: PATH_STATUS_BADGE[p.status] ?? 'badge--neutral',
     body: p.engineHypothesis
       ? hypothesisBody(p.engineHypothesis)
-      : el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, 'هدف دستی درمانگر — بدون فرضیه موتور (مسیر بدون اسنپ‌شات علمی ساخته شده است).')
+      : el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, 'هدف دستی درمانگر — از گفت‌وگوی جلسه، نه از فرضیه‌های سامانه.')
   });
   if (p.decision) {
     events.push({
@@ -82,7 +82,7 @@ function pathEvents(p) {
       at: t.lastAt,
       tone: mastered ? 'success' : t.improved === true ? 'success' : t.improved === false ? 'warning' : 'neutral',
       icon: 'zap',
-      title: `نتیجه پراپ — ${t.metric}: ${fa(round1(t.last))}${t.unit ? ' ' + t.unit : ''}`,
+      title: `نتیجه سنجش پیشروی — ${t.metric}: ${fa(round1(t.last))}${t.unit ? ' ' + t.unit : ''}`,
       badgeText: mastered ? 'ملاک تسلط' : null,
       badgeClass: 'badge--success',
       body: el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } },
@@ -122,7 +122,7 @@ export async function renderNarrativeTab(box, { student }) {
         emptyState({
           iconName: 'book',
           title: 'هنوز روایتی برای این پرونده ثبت نشده است',
-          hint: 'روایت بالینی از سه قطعه ساخته می‌شود: فرضیه موتور و مسیر مداخله (از تب «تفسیر بالینی»)، مصوبه‌های کمیته، و نتیجه پراپ‌ها. با ساختن اولین مسیر مداخله، همین‌جا خط زمانِ «از فرضیه تا نتیجه» شکل می‌گیرد.'
+          hint: 'روایت بالینی از سه قطعه ساخته می‌شود: مسیر مداخله و فرضیه‌ها از تب «تفسیر بالینی»، مصوبه‌های کمیته، و نتیجه سنجش‌های پیشروی. با ساختن اولین مسیر مداخله، همین‌جا خط زمانِ «از فرضیه تا نتیجه» شکل می‌گیرد.'
         }))));
     return;
   }

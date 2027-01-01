@@ -368,7 +368,7 @@ export async function renderStudentProfile(container, ctx) {
       el('div', { class: 'profile-head__actions' },
         pathBtn,
         canCreateCaseEvents()
-          ? el('button', { class: 'btn btn--primary', type: 'button', onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved }) }, icon('plus', 16), 'ثبت رویداد پرونده')
+          ? el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved }) }, icon('plus', 14), 'ثبت رویداد تازه')
           : null,
         canCreateCaseEvents() ? baleSendMenu() : null,
         el('button', {
@@ -805,26 +805,29 @@ export async function renderStudentProfile(container, ctx) {
       .catch((err) => box.replaceChildren(errorState(err, () => renderNarrativeTabContent(box))));
   }
 
-  function renderClinicalTabContent(panel) {
+  async function renderClinicalTabContent(panel) {
     const box = el('div', {});
-    const dxTreeBox = el('div', {});
-    panel.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
-      box,
-      canSeeClinical
-        ? el('div', { class: 'card' },
-          el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('brain', 16), 'درخت تشخیص — نمای فرضیه‌ها و ارجاع‌ها')),
-          el('div', { class: 'card__body' }, dxTreeBox))
-        : null));
-    renderClinicalTab(box, { student });
-    if (canSeeClinical) renderDxTreeSegment(dxTreeBox);
+    panel.replaceChildren(box);
+    await renderClinicalTab(box, { student });
+    if (canSeeClinical) renderDxTreeSegment(box);
   }
 
-  function renderDxTreeSegment(box) {
-    box.replaceChildren(skeletonState('list', 2));
+  function renderDxTreeSegment(host) {
     const canDecide = session.user && (session.user.role === 'manager' || (session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId));
-    import('../profile/dx-tree-card.js')
-      .then((m) => m.renderDxTreeCard(box, student, { canDecide }))
-      .catch((err) => box.replaceChildren(errorState(err, () => renderDxTreeSegment(box))));
+    let mounted = null;
+    const paint = (slot) => {
+      mounted = slot;
+      slot.replaceChildren(skeletonState('list', 2));
+      import('../profile/dx-tree-card.js')
+        .then((m) => m.renderDxTreeCard(slot, student, { canDecide }))
+        .catch((err) => slot.replaceChildren(errorState(err, () => paint(slot))));
+    };
+    const scan = () => {
+      const slot = host.querySelector('[data-dx-tree-slot]');
+      if (slot && slot !== mounted) paint(slot);
+    };
+    scan();
+    new MutationObserver(scan).observe(host, { childList: true, subtree: true });
   }
 
   const KIND_LINKS = {
@@ -1896,7 +1899,7 @@ async function buildFamilyInviteCard(student, { canManage }) {
       el('div', { class: 'field' },
         el('label', { class: 'field__label' }, 'برگه پیشرفت خانواده'),
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-          el('span', { class: 'cell-sub', style: { flex: '1', minWidth: '200px', margin: 0 } }, 'صفحه «از فرضیه تا نتیجه»: مسیرهای مداخله، جلسات و روند پراپ — با پیوند امضاشده بدون لاگین باز می‌شود و فقط همین دانش‌آموز را نشان می‌دهد.'),
+          el('span', { class: 'cell-sub', style: { flex: '1', minWidth: '200px', margin: 0 } }, 'صفحه «از فرضیه تا نتیجه»: مسیرهای مداخله، جلسات و روند سنجش — با پیوند امضاشده بدون لاگین باز می‌شود و فقط همین دانش‌آموز را نشان می‌دهد.'),
           canManage ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openProgressSheetModal(student, { familyCode: pickActiveLinkCode(links), botUsername }) }, icon('file', 14), 'ساخت پیوند برگه') : null)),
       smsSection.root
     )

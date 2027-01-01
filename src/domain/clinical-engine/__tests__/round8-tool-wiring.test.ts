@@ -133,10 +133,10 @@ describe('round-8 — سیم‌کشی سیگنال‌های شرح‌حال v3 �
 
   it('دو سناریوی قدیمی دست‌نخورده‌اند: دیرآموزی (v3 و v2) و اضطراب صبحگاهی (v2 و آستانهٔ ۰٫۵)', () => {
     const slow = hypOf(runInference([w4(80), anamV3({ decline_scope: 'بیشترِ درس‌ها افت کرده‌اند' })]), 'slow_learner')!;
-    expect(slow.score).toBeCloseTo(3, 5);
+    expect(slow.score).toBeCloseTo(4, 5);
     expect(slow.evidenceFa.some((e) => e.includes('افت تحصیلی تدریجی'))).toBe(true);
     const slowV2 = hypOf(runInference([w4(80), anamV2('از سال گذشته در بیشترِ درس‌ها افت کرده‌اند')]), 'slow_learner')!;
-    expect(slowV2.score).toBeCloseTo(3, 5);
+    expect(slowV2.score).toBeCloseTo(4, 5);
     expect(slowV2.evidenceFa.some((e) => e.includes('شرح حال'))).toBe(true);
     const anxV2 = hypOf(runInference([anamV2('صبح‌ها دل‌درد دارد و گاهی تهوع پیش از مدرسه')]), 'anxiety')!;
     expect(anxV2.score).toBeCloseTo(1, 5);

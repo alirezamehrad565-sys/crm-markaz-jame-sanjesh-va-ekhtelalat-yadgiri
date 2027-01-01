@@ -56,7 +56,7 @@ function criterionOf(output: ReturnType<typeof treeViewOf>, nodeId: string, crit
 }
 
 describe('dx-tree anamnesis v4 — ماشینی‌شدن شروع و مدت و اختلال ADHD', () => {
-  it('onset=۲ و duration=۸ و impairment=۲ — cB و cC و cE محقق می‌شوند و فرضیه با پنج ملاک محقق و استثنای باز به «شواهد حمایتی دارد» می‌رسد نه تأیید', () => {
+  it('onset=۲ و duration=۸ و impairment=۲ — cB و cC و cE محقق می‌شوند و فرضیه با پنج ملاک محقق و استثنای باز به «شواهد مثبت» می‌رسد نه تأیید', () => {
     const output = treeViewOf([
       anamnesisEvent('حواس‌پرتی شدید در کلاس'),
       snapEvent('parent-1', 7),
@@ -87,7 +87,7 @@ describe('dx-tree anamnesis v4 — ماشینی‌شدن شروع و مدت و �
     expect(cF?.value).toBe('uncertain');
   });
 
-  it('onset=۰ — ملاک شروع محقق‌نشده می‌شود و مسیر rule-06 برای پروندهٔ کامل به «شواهد حمایت نمی‌کنند» می‌رود', () => {
+  it('onset=۰ — ملاک شروع محقق‌نشده می‌شود و مسیر rule-06 برای پروندهٔ کامل به «شواهد کافی نیست» می‌رود', () => {
     const output = treeViewOf([
       anamnesisEvent('حواس‌پرتی شدید در کلاس'),
       snapEvent('parent-1', 7),
@@ -103,7 +103,7 @@ describe('dx-tree anamnesis v4 — ماشینی‌شدن شروع و مدت و �
     expect(adhd?.status).toBe('not_supported');
     expect(adhd?.activeRule).toBe('rule-06');
     expect(adhd?.activeRule ?? null).not.toBeNull();
-    expect(adhd?.noteFa).toContain('شواهد حمایت نمی‌کنند');
+    expect(adhd?.noteFa).toContain('شواهد کافی نیست');
   });
 
   it('duration=۳ ماه — ملاک مدت محقق‌نشده می‌شود و پایهٔ آن ماهِ ثبت‌شده و آستانهٔ شش‌ماهه را می‌گوید', () => {

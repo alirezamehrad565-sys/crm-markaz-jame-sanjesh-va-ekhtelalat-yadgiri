@@ -414,7 +414,7 @@ describe('نمای دوم در فرانت — case-formulation.js بی‌صدا 
   it('فیلد evidenceDigest فقط وقتی هست رندر می‌شود و با el() ساخته می‌شود', () => {
     expect(front).toMatch(/function evidenceDigestBlock/);
     expect(front).toContain('evidenceDigest');
-    expect(front).toContain('پوشش شواهد');
+    expect(front).toContain('جزئیات شواهد');
     expect(front).toMatch(/if \(!d \|\| !Array\.isArray\(d\.targets\) \|\| !d\.targets\.length\) return null;/);
     expect(front).not.toMatch(/innerHTML/);
     expect(front).not.toMatch(/insertAdjacentHTML/);

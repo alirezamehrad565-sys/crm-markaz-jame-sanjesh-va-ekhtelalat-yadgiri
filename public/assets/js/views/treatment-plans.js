@@ -45,7 +45,7 @@ function openEditor(tpl, targets, { onSaved }) {
     titleInput.value = data.title ?? '';
     const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه با ۸۰٪ درستی)', 'aria-label': 'هدف جلسه' });
     planTa.value = data.plan ?? '';
-    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ، دو جلسه پیاپی)', 'aria-label': 'معیار تسلط جلسه' });
+    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ آیتم‌های سنجش، دو جلسه پیاپی)', 'aria-label': 'معیار تسلط جلسه' });
     critTa.value = data.criterion ?? '';
     const cards = cardListEditor({ items: data.items ?? [], showDone: false, canEdit: true });
 

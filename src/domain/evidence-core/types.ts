@@ -7,7 +7,7 @@ export const ATOM_STRENGTH_FA: Record<AtomStrength, string> = { low: 'کم', med
 export type AtomInformantRole = 'parent' | 'teacher' | 'clinician' | 'self' | 'unknown';
 
 export type AtomSource = 'family' | 'teacher' | 'test' | 'probe' | 'clinician' | 'other';
-export const ATOM_SOURCE_FA: Record<AtomSource, string> = { family: 'خانواده', teacher: 'مدرسه', test: 'آزمون شناختی', probe: 'پروب عملکردی', clinician: 'چک‌لیست ملاکی', other: 'سایر' };
+export const ATOM_SOURCE_FA: Record<AtomSource, string> = { family: 'خانواده', teacher: 'مدرسه', test: 'آزمون شناختی', probe: 'آزمون کوتاه عملکردی', clinician: 'چک‌لیست ملاکی', other: 'سایر' };
 
 export interface EvidenceEventLike {
   eventId: string;

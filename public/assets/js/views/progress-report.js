@@ -673,7 +673,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     kpi(fa(summary.sessionsSkipped), 'جلسه رد‌شده'),
     kpi(summary.outcomeCoverage != null ? `${fa(Math.round(summary.outcomeCoverage * 100))}٪` : '—', 'پوشش نتیجه‌نویسی جلسات'),
     kpi(summary.cardsTotal ? `${fa(summary.cardsDone)}/${fa(summary.cardsTotal)}` : '—', 'کارت انجام‌شده از برنامه'),
-    kpi(summary.probeCardsPlanned ? `${fa(summary.probeCardsDone)}/${fa(summary.probeCardsPlanned)}` : '—', 'سنجش پیشروی (پراپ)')
+    kpi(summary.probeCardsPlanned ? `${fa(summary.probeCardsDone)}/${fa(summary.probeCardsPlanned)}` : '—', 'سنجش پیشروی')
   ));
 
   if (report.monitoring) {
@@ -691,13 +691,13 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     parts.push(el('div', { class: 'monitor-answers' },
       answer('تسلط؟',
         m.masteryAchieved === null
-          ? '— پراپی ثبت نشده'
+          ? '— سنجشی ثبت نشده'
           : m.masteryAchieved
             ? `بله — ملاک برقرار است (${m.masteryPct != null ? `${fa(m.masteryPct)}٪ ملاک` : ''})`
             : m.masteryPct != null ? `هنوز نه — ${fa(m.masteryPct)}٪ ملاک` : '—',
         m.metric ? `سنجه «${m.metricTitle ?? m.metric}» با ${m.points != null ? fa(m.points) : fa(0)} داده` : null),
       answer('روند؟',
-        m.trendKey ? (TREND_FA[m.trendKey] ?? m.trendKey) + (m.slopePerSession != null ? ` — شیب ${fa(m.slopePerSession)} در هر پراپ` : '') : '—',
+        m.trendKey ? (TREND_FA[m.trendKey] ?? m.trendKey) + (m.slopePerSession != null ? ` — شیب ${fa(m.slopePerSession)} در هر جلسه` : '') : '—',
         m.fourPointKey ? `قاعده ۴-نقطه: ${FOUR_FA[m.fourPointKey] ?? m.fourPointKey}` : null),
       answer('تصمیم پیشنهادی؟',
         m.decisionLabel ? (DEC_FA[m.decision] ?? m.decisionLabel) : '—',

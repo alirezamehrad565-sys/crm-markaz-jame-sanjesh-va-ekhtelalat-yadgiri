@@ -26,7 +26,7 @@ export function therapyLineOf({
 
   return [
     { key: 'anamnesis', label: 'شرح‌حال', done: anamnesisDone, doneCount: anamnesisDone ? 1 : 0, total: 1 },
-    { key: 'probes', label: 'سنجش‌های پروب', done: pKeys.length > 0 && probeDone >= pKeys.length, doneCount: probeDone, total: pKeys.length },
+    { key: 'probes', label: 'سنجش‌های پیشروی', done: pKeys.length > 0 && probeDone >= pKeys.length, doneCount: probeDone, total: pKeys.length },
     { key: 'checklists', label: 'چک‌لیست خانواده/معلم', done: ck.length > 0 && checklistDone >= ck.length, doneCount: checklistDone, total: ck.length },
     { key: 'paths', label: 'طرح درمان', done: sessions.length > 0 && sessionsDone >= sessions.length, doneCount: sessionsDone, total: sessions.length }
   ];
