@@ -204,6 +204,12 @@ export const ClinicalDecisionCreateSchema = z.object({
   note_fa: z.string().max(500).nullish()
 });
 
+export const DxTreeDecisionCreateSchema = z.object({
+  hypothesis_id: z.string().regex(/^dx-[a-z0-9-]{1,80}$/, 'شناسهٔ فرضیه نامعتبر است'),
+  action: z.enum(['confirm', 'reject', 'note']),
+  note_fa: z.string().max(500).nullish()
+});
+
 export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngineService): void {
   app.get('/api/students/:id/clinical-insights', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
@@ -215,6 +221,17 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     const actor = getAuthContext(c);
     const data = await service.getDxTree(c.req.param('id'), actor);
     return c.json({ data }, 200);
+  });
+
+  app.post('/api/students/:id/dx-tree/decision', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = DxTreeDecisionCreateSchema.parse(await c.req.json<unknown>());
+    const data = await service.addDxTreeDecision(
+      c.req.param('id'),
+      { hypothesisId: body.hypothesis_id, action: body.action, noteFa: body.note_fa ?? null },
+      actor
+    );
+    return c.json({ data }, 201);
   });
 
   app.get('/api/students/:id/analysis-runs', requireRole('manager', 'secretary', 'therapist'), async (c) => {

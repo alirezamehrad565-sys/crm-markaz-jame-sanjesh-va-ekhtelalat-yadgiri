@@ -1,9 +1,21 @@
-import { el, icon, emptyState, skeletonState, errorState } from '../ui.js';
+import { el, icon, emptyState, skeletonState, errorState, toast } from '../ui.js';
 import { api } from '../api.js';
 import { fa } from '../format.js';
 import { toneBadgeOf } from './evidence-drawer.js';
 
 export const DX_TREE_EMPTY_FA = 'هیچ شاخهٔ فعالی در این پرونده ثبت نشده است';
+
+const DECISION_ACTION_LABELS_FA = { confirm: 'تأیید متخصص', reject: 'رد متخصص', note: 'یادداشت متخصص' };
+const DECISION_ACTION_TONE = { confirm: 'ok', reject: 'danger', note: 'info' };
+const DECISION_ACTIONS = ['confirm', 'reject', 'note'];
+const DECISION_BUTTONS_FA = { confirm: 'تأیید فرضیه', reject: 'رد فرضیه', note: 'ثبت یادداشت' };
+const DECISION_STALE_FA = 'نیازمند بازبینی تصمیم';
+const DECISION_REASON_PREFIX_FA = 'شرح تصمیم';
+const DECISION_NOTE_PREFIX_FA = 'یادداشت';
+const DECISION_NOTE_PLACEHOLDER_FA = 'یادداشت اختیاری — حداکثر ۵۰۰ نویسه';
+const DECISION_NOTE_MAX = 500;
+const DECISION_SUCCESS_FA = 'تصمیم متخصص ثبت شد';
+const DECISION_FAIL_FA = 'ثبت تصمیم ناموفق بود';
 
 const STOP_LABELS_FA = { halt: 'توقف کامل', suspend: 'تعلیق', conditional: 'شرطی' };
 const STOP_TONE = { halt: 'danger', suspend: 'warn', conditional: 'info' };
@@ -97,6 +109,16 @@ export function dxTreeModelOf(payload) {
     }))
     .sort((a, b) => (STOP_RANK[a.stop] ?? 9) - (STOP_RANK[b.stop] ?? 9));
   const hypotheses = rows(src.hypotheses).map((h) => ({
+    nodeId: text(h.nodeId),
+    decision: (h.decision && typeof h.decision === 'object') ? {
+      action: DECISION_ACTIONS.includes(h.decision.action) ? h.decision.action : null,
+      actionFa: DECISION_ACTION_LABELS_FA[h.decision.action] ?? null,
+      stale: h.decision.stale === true,
+      reasonFa: text(h.decision.reasonFa),
+      actorName: text(h.decision.actorName) || null,
+      createdAt: text(h.decision.createdAt),
+      noteFa: text(h.decision.noteFa) || null
+    } : null,
     titleFa: text(h.titleFa),
     status: text(h.status),
     statusFa: STATUS_LABELS_FA[h.status] ?? text(h.status),
@@ -189,17 +211,50 @@ function pointOf(prefixFa, text) {
   return el('div', { class: 'cell-sub' }, `${prefixFa} — ${text}`);
 }
 
-function hypothesisRowOf(h, i) {
+function decisionBadgesOf(d) {
+  const badges = [];
+  if (d.actionFa) badges.push(toneBadgeOf(d.actionFa, DECISION_ACTION_TONE[d.action] ?? 'neutral'));
+  if (d.stale) badges.push(toneBadgeOf(DECISION_STALE_FA, 'warn'));
+  return badges;
+}
+
+export function decisionControlsOf(h, ctx) {
+  const noteInput = el('input', {
+    class: 'input',
+    type: 'text',
+    placeholder: DECISION_NOTE_PLACEHOLDER_FA,
+    maxlength: DECISION_NOTE_MAX,
+    style: { flex: '1', minWidth: '12rem' }
+  });
+  const buttons = DECISION_ACTIONS.map((action) => el('button', {
+    class: 'btn btn--soft btn--sm',
+    type: 'button',
+    onclick: () => {
+      for (const b of buttons) b.disabled = true;
+      ctx.onDecide(action, h.nodeId, noteInput.value, () => {
+        for (const b of buttons) b.disabled = false;
+      });
+    }
+  }, DECISION_BUTTONS_FA[action]));
+  return el('div', { class: 'clx-chips' }, ...buttons, noteInput);
+}
+
+function hypothesisRowOf(h, i, ctx) {
+  const d = h.decision;
   return el('div', { class: 'clx-plan__item' },
     el('div', { class: 'clx-hyp__head' },
       el('span', { class: 'clx-hyp__rank' }, fa(i + 1)),
       el('strong', { class: 'clx-hyp__title' }, h.titleFa),
-      toneBadgeOf(h.statusFa, h.statusTone)),
+      toneBadgeOf(h.statusFa, h.statusTone),
+      ...(d ? decisionBadgesOf(d) : [])),
     subLineOf(RULE_PREFIX_FA, h.activeRule),
     h.criteria.length ? el('div', { class: 'clx-chips' }, ...h.criteria.map(criterionChipOf)) : null,
     ...h.supportsFa.map((t) => pointOf(SUPPORT_PREFIX_FA, t)),
     ...h.againstFa.map((t) => pointOf(AGAINST_PREFIX_FA, t)),
-    h.noteFa ? el('div', { class: 'cell-sub' }, h.noteFa) : null);
+    h.noteFa ? el('div', { class: 'cell-sub' }, h.noteFa) : null,
+    d && d.reasonFa ? subLineOf(DECISION_REASON_PREFIX_FA, d.reasonFa) : null,
+    d && d.noteFa ? subLineOf(DECISION_NOTE_PREFIX_FA, d.noteFa) : null,
+    ctx?.canDecide ? decisionControlsOf(h, ctx) : null);
 }
 
 function screenRowOf(s) {
@@ -244,11 +299,11 @@ function footerOf(model) {
     ...lines.map((t) => el('div', {}, t)));
 }
 
-export function dxTreeCardOf(model) {
+export function dxTreeCardOf(model, ctx = null) {
   const sections = [];
   if (model.warnings.length) sections.push(sectionOf(SECTION_TITLES_FA.warnings, 'alert', ...model.warnings.map(warningRowOf)));
   if (model.hypotheses.length) {
-    sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map(hypothesisRowOf)));
+    sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map((h, i) => hypothesisRowOf(h, i, ctx))));
     sections.push(nextStepsSectionOf(model));
   }
   if (model.screens.length) sections.push(sectionOf(SECTION_TITLES_FA.screens, 'search', ...model.screens.map(screenRowOf)));
@@ -266,16 +321,29 @@ export function dxTreeCardOf(model) {
     footerOf(model));
 }
 
-export async function renderDxTreeCard(box, student) {
+export async function renderDxTreeCard(box, student, options = {}) {
   const studentId = student?.id;
   if (!box || !studentId) return;
+  const canDecide = options?.canDecide === true;
   box.replaceChildren(skeletonState('list', 2));
   let payload = null;
   try {
     payload = (await api.get(`/api/students/${studentId}/dx-tree`)).data ?? null;
   } catch (err) {
-    box.replaceChildren(errorState(err, () => { renderDxTreeCard(box, student); }));
+    box.replaceChildren(errorState(err, () => { renderDxTreeCard(box, student, options); }));
     return;
   }
-  box.replaceChildren(dxTreeCardOf(dxTreeModelOf(payload)));
+  box.replaceChildren(dxTreeCardOf(dxTreeModelOf(payload), {
+    canDecide,
+    onDecide: async (action, nodeId, noteText, done) => {
+      try {
+        await api.post(`/api/students/${studentId}/dx-tree/decision`, { hypothesis_id: nodeId, action, note_fa: noteText || null });
+        toast(DECISION_SUCCESS_FA, 'success');
+        renderDxTreeCard(box, student, options);
+      } catch (err) {
+        toast(err?.message || DECISION_FAIL_FA, 'error');
+        if (typeof done === 'function') done();
+      }
+    }
+  }));
 }

@@ -821,8 +821,9 @@ export async function renderStudentProfile(container, ctx) {
 
   function renderDxTreeSegment(box) {
     box.replaceChildren(skeletonState('list', 2));
+    const canDecide = session.user && (session.user.role === 'manager' || (session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId));
     import('../profile/dx-tree-card.js')
-      .then((m) => m.renderDxTreeCard(box, student))
+      .then((m) => m.renderDxTreeCard(box, student, { canDecide }))
       .catch((err) => box.replaceChildren(errorState(err, () => renderDxTreeSegment(box))));
   }
 

@@ -46,8 +46,10 @@ import type {
   SessionFidelity
 } from './types';
 import { runInference, anamnesisSignalsOf } from './infer';
-import { treeViewOf } from './dx-tree/index';
+import { treeViewOf, DX_KNOWLEDGE_VERSION } from './dx-tree/index';
 import type { DxTreeOutput } from './dx-tree/index';
+import { applySpecialistDecisions, dxDecisionKeyOf, DX_HYPOTHESIS_ID_RE } from './dx-tree/decisions';
+import type { DxDecisionAction, DxDecisionRecordInput } from './dx-tree/decisions';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
 import { linksOf } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
@@ -82,6 +84,8 @@ export interface ClinicalDecisionRecord {
   actorId: string;
   actorName: string | null;
   createdAt: string;
+  engineStatus?: string | null;
+  knowledgeVersion?: string | null;
 }
 
 interface DecisionRow {
@@ -92,6 +96,8 @@ interface DecisionRow {
   created_by: string;
   created_at: string;
   actor_name: string | null;
+  engine_status: string | null;
+  knowledge_version: string | null;
 }
 
 interface AnalysisRunRow {
@@ -706,6 +712,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   async function listClinicalDecisionsOf(studentId: string): Promise<ClinicalDecisionRecord[]> {
     const rows = await db.query<DecisionRow>(
       `SELECT d.id, d.decision_key, d.action, d.note_fa, d.created_by, d.created_at,
+              d.engine_status, d.knowledge_version,
               s.full_name AS actor_name
          FROM clinician_decisions d
          LEFT JOIN staff s ON s.id = d.created_by
@@ -726,7 +733,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         noteFa: r.note_fa,
         actorId: r.created_by,
         actorName: r.actor_name && r.actor_name.length > 0 ? r.actor_name : null,
-        createdAt: r.created_at
+        createdAt: r.created_at,
+        engineStatus: r.engine_status,
+        knowledgeVersion: r.knowledge_version
       });
     }
     return out;
@@ -763,6 +772,45 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       [actor.staffId]
     );
     return { id, decisionKey, action: input.action, noteFa, actorId: actor.staffId, actorName: nameRow?.actor_name || null, createdAt: at };
+  }
+
+  async function addDxTreeDecision(studentId: string, input: { hypothesisId: string; action: DxDecisionAction; noteFa: string | null }, actor: AuthContext): Promise<ClinicalDecisionRecord> {
+    const student = await loadStudent(studentId);
+    assertCanDecide(student, actor);
+    const hypothesisId = input.hypothesisId.trim();
+    if (!DX_HYPOTHESIS_ID_RE.test(hypothesisId)) {
+      throw new ValidationError('شناسهٔ فرضیه نامعتبر است');
+    }
+    if (!CLINICAL_DECISION_ACTIONS.includes(input.action)) {
+      throw new ValidationError('اقدام تصمیم باید یکی از confirm/reject/note باشد');
+    }
+    const noteFa = input.noteFa && input.noteFa.trim() ? input.noteFa.trim().slice(0, DECISION_NOTE_MAX) : null;
+    const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
+    const tree = treeViewOf(events, { now, studentAgeMonths });
+    const hypothesis = tree.hypotheses.find((h) => h.nodeId === hypothesisId);
+    if (!hypothesis) throw new ValidationError('این فرضیه در درخت فعلی پرونده یافت نشد');
+    const decisionKey = dxDecisionKeyOf(hypothesisId);
+    const engineStatus = hypothesis.status;
+    const at = iso();
+    const id = `dec_${djb2Hash(`${studentId}|${decisionKey}|${input.action}|${noteFa ?? ''}`)}${fnv1aHash(at)}`;
+    await db.execute(
+      `INSERT INTO clinician_decisions (id, student_id, decision_key, action, note_fa, created_by, created_at, engine_status, knowledge_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, studentId, decisionKey, input.action, noteFa, actor.staffId, at, engineStatus, DX_KNOWLEDGE_VERSION]
+    );
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'clinical.decision_logged',
+      resourceType: 'student',
+      resourceId: studentId,
+      changes: { decisionKey: { from: null, to: decisionKey }, action: { from: null, to: input.action } }
+    });
+    log.debug('dx-tree decision logged', { studentId, decisionKey, action: input.action, engineStatus });
+    const nameRow = await db.queryOne<{ actor_name: string | null }>(
+      `SELECT full_name AS actor_name FROM staff WHERE id = ?`,
+      [actor.staffId]
+    );
+    return { id, decisionKey, action: input.action, noteFa, actorId: actor.staffId, actorName: nameRow?.actor_name || null, createdAt: at, engineStatus };
   }
 
   async function listClinicalDecisions(studentId: string, actor: AuthContext): Promise<ClinicalDecisionRecord[]> {
@@ -921,8 +969,16 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     assertCanView(student, actor);
     const [events, studentAgeMonths] = await Promise.all([loadEvidenceEvents(studentId), studentAgeMonthsOf(studentId)]);
     const view = treeViewOf(events, { now, studentAgeMonths });
-    log.debug('dx-tree view computed', { studentId, hypotheses: view.hypotheses.length, screens: view.screens.length, warnings: view.warnings.length });
-    return view;
+    let decisions: ClinicalDecisionRecord[] = [];
+    try {
+      decisions = await listClinicalDecisionsOf(studentId);
+    } catch {
+      decisions = [];
+    }
+    const records: DxDecisionRecordInput[] = decisions.map((d) => ({ decisionKey: d.decisionKey, action: d.action, noteFa: d.noteFa, actorName: d.actorName, createdAt: d.createdAt, engineStatus: d.engineStatus ?? null }));
+    const enriched = applySpecialistDecisions(view, records);
+    log.debug('dx-tree view computed', { studentId, hypotheses: enriched.hypotheses.length, screens: enriched.screens.length, warnings: enriched.warnings.length, decisions: records.length });
+    return enriched;
   }
 
   async function getCaseFormulation(studentId: string, actor: AuthContext): Promise<FormulationResult> {
@@ -2376,7 +2432,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, getDxTree, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, getDxTree, addDxTreeDecision, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;

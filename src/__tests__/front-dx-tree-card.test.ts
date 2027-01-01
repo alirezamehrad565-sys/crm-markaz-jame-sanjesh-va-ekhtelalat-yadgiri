@@ -42,6 +42,15 @@ class FakeNode {
     return out;
   }
   get classListText(): string { return this.className; }
+  get classList() {
+    const self = this;
+    const parts = () => self.className.split(/\s+/).filter(Boolean);
+    return {
+      add: (...names: string[]) => { const set = new Set(parts()); for (const n of names) set.add(n); self.className = [...set].join(' '); },
+      remove: (...names: string[]) => { self.className = parts().filter((n) => !names.includes(n)).join(' '); },
+      contains: (name: string) => parts().includes(name)
+    };
+  }
 }
 
 const documentStub = {
@@ -146,9 +155,18 @@ describe('کارت درخت تشخیص — گیت سطح منبع', () => {
   it('تب بالینی کارت درخت تشخیص را با ایمپورت پویا ثبت می‌کند — بدون تب تازه', () => {
     expect(profile.includes("import('../profile/dx-tree-card.js')")).toBe(true);
     expect(profile.includes('درخت تشخیص — نمای فرضیه‌ها و ارجاع‌ها')).toBe(true);
-    expect(profile.includes('m.renderDxTreeCard(box, student)')).toBe(true);
+    expect(profile.includes('m.renderDxTreeCard(box, student, { canDecide })')).toBe(true);
+    expect(profile.includes("session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId")).toBe(true);
     expect(profile.includes('if (canSeeClinical) renderDxTreeSegment(dxTreeBox);')).toBe(true);
     expect(profile.includes("tab('dx-tree'")).toBe(false);
+  });
+
+  it('مسیر POST تصمیم متخصص و شکل پیلود در کارت ثبت شده است — بدون فراخوانی api از رندرر خالص', () => {
+    expect(card.includes('api.post(`/api/students/${studentId}/dx-tree/decision`')).toBe(true);
+    expect(card.includes('hypothesis_id: nodeId, action, note_fa: noteText || null')).toBe(true);
+    expect(card.includes("toast(DECISION_SUCCESS_FA, 'success')")).toBe(true);
+    expect(card.includes('export function decisionControlsOf')).toBe(true);
+    expect(card.includes("{ hypothesis_id: nodeId, action, note_fa: noteText || null }")).toBe(true);
   });
 });
 
@@ -338,5 +356,183 @@ describe('renderDxTreeCard — رفتار رندر با مینی‌DOM', () => {
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
     expect(textOf(box)).toContain('ناتوانی خواندن');
+  });
+});
+
+describe('تصمیم متخصص روی کارت درخت تشخیص — مدل، بج‌ها، کنترل‌ها و POST', () => {
+  const DECISION_PAYLOAD = {
+    ...PAYLOAD,
+    hypotheses: [{
+      ...PAYLOAD.hypotheses[0],
+      decision: { action: 'confirm', rule: 'rule-05', stale: true, reasonFa: 'مطابق قاعدهٔ ۰۵ تأیید شد', actorName: 'دکتر رضایی', createdAt: '2026-12-30T09:00:00Z', noteFa: 'نیاز به پیگیری خانواده' }
+    }]
+  };
+
+  it('dxTreeModelOf فیلدهای تصمیم را با برچسب فارسی نگاشت می‌کند؛ stale غایب → false و تصمیم غایب → null', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const m = dxTreeModelOf(DECISION_PAYLOAD);
+    expect(m.hypotheses[0].nodeId).toBe('dx-c-dyslexia');
+    expect(m.hypotheses[0].decision).toEqual({
+      action: 'confirm',
+      actionFa: 'تأیید متخصص',
+      stale: true,
+      reasonFa: 'مطابق قاعدهٔ ۰۵ تأیید شد',
+      actorName: 'دکتر رضایی',
+      createdAt: '2026-12-30T09:00:00Z',
+      noteFa: 'نیاز به پیگیری خانواده'
+    });
+    const noDecision = dxTreeModelOf({ hypotheses: [{ titleFa: 'x' }] });
+    expect(noDecision.hypotheses[0].nodeId).toBe('');
+    expect(noDecision.hypotheses[0].decision).toBeNull();
+    const weird = dxTreeModelOf({ hypotheses: [{ titleFa: 'x', decision: { action: 'nope', reasonFa: 42 } }] });
+    expect(weird.hypotheses[0].decision.action).toBeNull();
+    expect(weird.hypotheses[0].decision.actionFa).toBeNull();
+    expect(weird.hypotheses[0].decision.stale).toBe(false);
+    expect(weird.hypotheses[0].decision.reasonFa).toBe('');
+  });
+
+  it('بدون canDecide: بج تصمیم «تأیید متخصص» و بج هشدار stale و شرح تصمیم برای همه دیده می‌شود ولی هیچ دکمه‌ای رندر نمی‌شود', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf, dxTreeCardOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const card: FakeNode = dxTreeCardOf(dxTreeModelOf(DECISION_PAYLOAD));
+    const text = textOf(card);
+    expect(text).toContain('تأیید متخصص');
+    expect(text).toContain('نیازمند بازبینی تصمیم');
+    expect(text).toContain('شرح تصمیم: مطابق قاعدهٔ ۰۵ تأیید شد');
+    expect(text).toContain('یادداشت: نیاز به پیگیری خانواده');
+    expect(text).not.toContain('تأیید فرضیه');
+    expect(text).not.toContain('رد فرضیه');
+    expect(text).not.toContain('ثبت یادداشت');
+    const badges = card.descendants().filter((n) => n.tagName === 'span' && String(n.className).includes('badge--'));
+    expect(badges.some((n) => String(n.className).includes('badge--success') && n.textContent.includes('تأیید متخصص'))).toBe(true);
+    expect(badges.some((n) => String(n.className).includes('badge--warning') && n.textContent.includes('نیازمند بازبینی تصمیم'))).toBe(true);
+  });
+
+  it('با canDecide: سه دکمهٔ تصمیم و ورودی یادداشت با maxlength ۵۰۰ و کلاس input برای هر فرضیه', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf, dxTreeCardOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const card: FakeNode = dxTreeCardOf(dxTreeModelOf(DECISION_PAYLOAD), { canDecide: true, onDecide: () => {} });
+    const buttons = card.descendants().filter((n) => n.tagName === 'button');
+    const labels = buttons.map((b) => b.textContent);
+    for (const t of ['تأیید فرضیه', 'رد فرضیه', 'ثبت یادداشت']) expect(labels).toContain(t);
+    for (const b of buttons) {
+      expect(String(b.className)).toContain('btn btn--soft btn--sm');
+      expect(b.getAttribute('type')).toBe('button');
+    }
+    const input = card.descendants().find((n) => n.tagName === 'input');
+    if (!input) throw new Error('ورودی یادداشت یافت نشد');
+    expect(input.getAttribute('maxlength')).toBe('500');
+    expect(input.getAttribute('placeholder')).toBe('یادداشت اختیاری — حداکثر ۵۰۰ نویسه');
+    expect(input.className).toBe('input');
+  });
+
+  it('کلیک «تأیید فرضیه» → onDecide با اکشن confirm و nodeId درست؛ دکمه‌ها حین انتظار غیرفعال و با done فعال می‌شوند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf, dxTreeCardOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const calls: any[] = [];
+    const card: FakeNode = dxTreeCardOf(dxTreeModelOf(DECISION_PAYLOAD), { canDecide: true, onDecide: (...a: any[]) => calls.push(a) });
+    const confirmBtn = card.descendants().find((n) => n.tagName === 'button' && n.textContent === 'تأیید فرضیه');
+    if (!confirmBtn) throw new Error('دکمهٔ تأیید فرضیه یافت نشد');
+    confirmBtn.click();
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0]).toBe('confirm');
+    expect(calls[0][1]).toBe('dx-c-dyslexia');
+    expect(calls[0][2]).toBe('');
+    expect(typeof calls[0][3]).toBe('function');
+    for (const b of card.descendants().filter((n) => n.tagName === 'button')) expect(b.disabled).toBe(true);
+    calls[0][3]();
+    for (const b of card.descendants().filter((n) => n.tagName === 'button')) expect(b.disabled).toBe(false);
+  });
+
+  it('کلیک «رد فرضیه» در renderDxTreeCard → POST با شکل دقیق { hypothesis_id, action, note_fa }', async () => {
+    const calls: any[] = [];
+    (globalThis as any).fetch = vi.fn(async (input: unknown, init?: any) => {
+      calls.push([String(input), init]);
+      if (init?.method === 'POST') return { ok: true, json: async () => ({ data: {} }) };
+      return { ok: true, json: async () => ({ data: DECISION_PAYLOAD }) };
+    });
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-7' }, { canDecide: true });
+    const input = box.descendants().find((n) => n.tagName === 'input');
+    if (!input) throw new Error('ورودی یادداشت یافت نشد');
+    input.value = 'یادداشت آزمایشی';
+    const rejectBtn = box.descendants().find((n) => n.tagName === 'button' && n.textContent === 'رد فرضیه');
+    if (!rejectBtn) throw new Error('دکمهٔ رد فرضیه یافت نشد');
+    rejectBtn.click();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    const postCall = calls.find(([p, init]) => init?.method === 'POST');
+    expect(postCall).toBeDefined();
+    expect(postCall[0]).toBe('/api/students/kid-dx-7/dx-tree/decision');
+    expect(JSON.parse(postCall[1].body)).toEqual({ hypothesis_id: 'dx-c-dyslexia', action: 'reject', note_fa: 'یادداشت آزمایشی' });
+  });
+
+  it('یادداشت خالی → note_fa به‌صورت null در پیلود POST می‌رود', async () => {
+    const calls: any[] = [];
+    (globalThis as any).fetch = vi.fn(async (input: unknown, init?: any) => {
+      calls.push([String(input), init]);
+      if (init?.method === 'POST') return { ok: true, json: async () => ({ data: {} }) };
+      return { ok: true, json: async () => ({ data: DECISION_PAYLOAD }) };
+    });
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-10' }, { canDecide: true });
+    const noteBtn = box.descendants().find((n) => n.tagName === 'button' && n.textContent === 'ثبت یادداشت');
+    if (!noteBtn) throw new Error('دکمهٔ ثبت یادداشت یافت نشد');
+    noteBtn.click();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    const postCall = calls.find(([p, init]) => init?.method === 'POST');
+    expect(JSON.parse(postCall[1].body)).toEqual({ hypothesis_id: 'dx-c-dyslexia', action: 'note', note_fa: null });
+  });
+
+  it('شکست POST: toast خطا با پیام سرور و نوع error و فعال‌شدن دوبارهٔ دکمه‌ها', async () => {
+    (globalThis as any).fetch = vi.fn(async (input: unknown, init?: any) => {
+      if (init?.method === 'POST') return { ok: false, status: 403, json: async () => ({ message: 'دسترسی مجاز نیست' }) };
+      return { ok: true, json: async () => ({ data: DECISION_PAYLOAD }) };
+    });
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-8' }, { canDecide: true });
+    const confirmBtn = box.descendants().find((n) => n.tagName === 'button' && n.textContent === 'تأیید فرضیه');
+    if (!confirmBtn) throw new Error('دکمهٔ تأیید فرضیه یافت نشد');
+    confirmBtn.click();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    const toasts = ((globalThis as any).document.body.descendants() as FakeNode[]).filter((n: FakeNode) => String(n.className).includes('toast--error'));
+    expect(toasts.length).toBeGreaterThan(0);
+    expect(toasts.some((n) => n.textContent.includes('دسترسی مجاز نیست'))).toBe(true);
+    expect(confirmBtn.disabled).toBe(false);
+    expect(textOf(box)).toContain('ناتوانی خواندن');
+  });
+
+  it('موفقیت POST: toast موفقیت فارسی و واکشی دوبارهٔ کارت (رندر مجدد با حفظ canDecide)', async () => {
+    let gets = 0;
+    (globalThis as any).fetch = vi.fn(async (input: unknown, init?: any) => {
+      if (init?.method === 'POST') return { ok: true, json: async () => ({ data: {} }) };
+      gets += 1;
+      return { ok: true, json: async () => ({ data: DECISION_PAYLOAD }) };
+    });
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-9' }, { canDecide: true });
+    expect(gets).toBe(1);
+    const confirmBtn = box.descendants().find((n) => n.tagName === 'button' && n.textContent === 'تأیید فرضیه');
+    if (!confirmBtn) throw new Error('دکمهٔ تأیید فرضیه یافت نشد');
+    confirmBtn.click();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(gets).toBe(2);
+    const toasts = ((globalThis as any).document.body.descendants() as FakeNode[]).filter((n: FakeNode) => String(n.className).includes('toast--success'));
+    expect(toasts.some((n) => n.textContent.includes('تصمیم متخصص ثبت شد'))).toBe(true);
+    expect(textOf(box)).toContain('ناتوانی خواندن');
+    expect(box.descendants().some((n) => n.tagName === 'button' && n.textContent === 'تأیید فرضیه')).toBe(true);
   });
 });

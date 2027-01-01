@@ -202,7 +202,8 @@ describe('مایگریشن ۰۱۶۹ — هسته شواهد', () => {
       'created_by', 'created_at'
     ]);
     expect(columnNames('clinician_decisions')).toEqual([
-      'id', 'student_id', 'run_id', 'decision_key', 'action', 'note_fa', 'created_by', 'created_by_name', 'created_at'
+      'id', 'student_id', 'run_id', 'decision_key', 'action', 'note_fa', 'created_by', 'created_by_name', 'created_at',
+      'engine_status', 'knowledge_version'
     ]);
   });
 });

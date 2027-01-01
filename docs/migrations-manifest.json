@@ -171,5 +171,6 @@
   "0170_odd_criteria_v2.sql": "cedc01f1d173278a1116c1dfbffd7fda57fc77825190d08daa31cab8bd22bdfb",
   "0171_probe_direction_target.sql": "34f09a9a07193b797ea40561f7734db62110107abf109cfbf930456cc6e951b6",
   "0172_dx_structured_checklist.sql": "e50b36f7a75f582ccd77ca8f8552695d791742ae512b8c26618cce09f090411d",
-  "0173_anamnesis_v4_structured.sql": "690aa794de89035f7894c23e20bcc50060e5b91e6bec080b6540c20029bf0172"
+  "0173_anamnesis_v4_structured.sql": "690aa794de89035f7894c23e20bcc50060e5b91e6bec080b6540c20029bf0172",
+  "0174_dx_decision_snapshot.sql": "1aa2f2ae2138c9ffaaf73546b5421a2b95a0ada4a7e4f37a72f4d531ea51ccfe"
 }

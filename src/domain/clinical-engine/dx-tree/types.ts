@@ -180,6 +180,18 @@ export interface DxCriterionView {
   basisFa: string;
 }
 
+export type DxHypothesisDecisionAction = 'confirm' | 'reject' | 'note';
+
+export interface DxHypothesisDecisionView {
+  action: DxHypothesisDecisionAction;
+  rule: string | null;
+  stale: boolean;
+  reasonFa: string;
+  actorName: string | null;
+  createdAt: string;
+  noteFa: string | null;
+}
+
 export interface DxHypothesisView {
   nodeId: string;
   titleFa: string;
@@ -192,6 +204,7 @@ export interface DxHypothesisView {
   againstFa: string[];
   insufficientFa: string[];
   noteFa: string;
+  decision?: DxHypothesisDecisionView;
 }
 
 export interface DxScreenView {

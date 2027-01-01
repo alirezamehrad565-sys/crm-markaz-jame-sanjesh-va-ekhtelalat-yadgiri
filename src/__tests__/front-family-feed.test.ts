@@ -24,8 +24,8 @@ const ffService = read('src/application/family-feed/service.ts');
 const registry = JSON.parse(read('docs/route-registry.json')) as { summary: { totalEndpoints: number } };
 
 describe('گام ۲ — قرارداد فید خانواده: صفر جدول، صفر مهاجرت، صفر اندپوینت', () => {
-  test('رجیستری مسیرها پس از مرج درخت تشخیص روی ۴۶۲ است — کارت کارمند از تایم‌لاین موجود تغذیه می‌شود', () => {
-    expect(registry.summary.totalEndpoints).toBe(462);
+  test('رجیستری مسیرها پس از مرج درخت تشخیص و مسیر تصمیم درختی روی ۴۶۳ است — کارت کارمند از تایم‌لاین موجود تغذیه می‌شود', () => {
+    expect(registry.summary.totalEndpoints).toBe(463);
     expect(profile).toContain("kinds: 'notification,exercise,report_export'");
     expect(profile).toContain("api.get(`/api/students/${student.id}/timeline${qs(");
   });
