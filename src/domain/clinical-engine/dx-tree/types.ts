@@ -227,6 +227,22 @@ export interface DxReferralView {
 export const DX_REFERRAL_RULE_ID = 'rule-09' as const;
 export type DxReferralRuleId = typeof DX_REFERRAL_RULE_ID;
 
+export interface DxCriterionOpportunity {
+  criterionId: string;
+  criterionTextFa: string;
+  value: DxCriterionValue;
+  toolsFa: string[];
+  recordedFa: string[];
+}
+
+export interface DxOpportunityView {
+  nodeId: string;
+  titleFa: string;
+  kind: 'hypothesis' | 'screen';
+  status: DxHypothesisStatus;
+  items: DxCriterionOpportunity[];
+}
+
 export interface DxTreeOutput {
   knowledgeVersion: DxKnowledgeVersion;
   generatedAt: string;
@@ -237,6 +253,7 @@ export interface DxTreeOutput {
   referrals: DxReferralView[];
   coverageFa: string[];
   noteFa: string[];
+  opportunities?: DxOpportunityView[];
 }
 
 export interface DxEngineCriterionEntry {

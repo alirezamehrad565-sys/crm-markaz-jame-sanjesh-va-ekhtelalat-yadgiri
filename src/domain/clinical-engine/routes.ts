@@ -350,6 +350,12 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
+  app.get('/api/dx-overview', requireRole('manager'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.getDxOverview(actor);
+    return c.json({ data }, 200);
+  });
+
   app.get('/api/case-audits', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const studentId = c.req.query('student_id')?.trim() || null;

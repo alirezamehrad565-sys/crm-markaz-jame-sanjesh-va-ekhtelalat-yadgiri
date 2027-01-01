@@ -536,3 +536,171 @@ describe('تصمیم متخصص روی کارت درخت تشخیص — مدل،
     expect(box.descendants().some((n) => n.tagName === 'button' && n.textContent === 'تأیید فرضیه')).toBe(true);
   });
 });
+
+describe('شکایت‌های فعال‌ساز — نگاشت مدل و بخش الف-۲', () => {
+  it('dxTreeModelOf شکایت‌ها را با COMPLAINT_LABELS_FA برچسب می‌زند و کد ناشناخته خام می‌ماند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf, COMPLAINT_LABELS_FA } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const m = dxTreeModelOf(PAYLOAD);
+    expect(m.complaints).toHaveLength(1);
+    expect(m.complaints[0].code).toBe('in-read');
+    expect(m.complaints[0].titleFa).toBe('مشکل خواندن، کندخوانی، غلط‌خوانی، درک مطلب');
+    expect(m.complaints[0].basisFa).toBe('b');
+    expect(COMPLAINT_LABELS_FA['in-tic']).toBe('حرکت یا صدای ناگهانی تکرارشونده');
+    const weird = dxTreeModelOf({ complaints: [{ code: 'in-unknown', basisFa: 'x' }, 'nope', null, 42] });
+    expect(weird.complaints).toHaveLength(1);
+    expect(weird.complaints[0].titleFa).toBe('in-unknown');
+    expect(weird.complaints[0].basisFa).toBe('x');
+    for (const input of [null, undefined, {}, { complaints: 'nope' }]) {
+      expect(dxTreeModelOf(input).complaints).toEqual([]);
+    }
+  });
+
+  it('بخش «الف-۲) شکایت‌های فعال‌ساز» با head و بج بی‌طرف کد و خط basisFa بین هشدارها و فرضیه‌ها می‌نشیند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { dxTreeModelOf, dxTreeCardOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const card: FakeNode = dxTreeCardOf(dxTreeModelOf(PAYLOAD));
+    const text = textOf(card);
+    expect(text).toContain('الف-۲) شکایت‌های فعال‌ساز');
+    expect(text).toContain('مشکل خواندن، کندخوانی، غلط‌خوانی، درک مطلب');
+    expect(text).toContain('in-read');
+    expect(text).toContain('b');
+    expect(text.indexOf('هشدارها')).toBeLessThan(text.indexOf('الف-۲) شکایت‌های فعال‌ساز'));
+    expect(text.indexOf('الف-۲) شکایت‌های فعال‌ساز')).toBeLessThan(text.indexOf('فرضیه‌های سطح اول'));
+    const items = card.descendants().filter((n) => String(n.className).includes('clx-plan__item'));
+    const complaintItem = items.find((n) => n.textContent.includes('مشکل خواندن'));
+    if (!complaintItem) throw new Error('ردیف شکایت یافت نشد');
+    expect(complaintItem.descendants().some((n) => String(n.className).includes('badge--neutral') && n.textContent === 'in-read')).toBe(true);
+    const noComplaints = dxTreeCardOf(dxTreeModelOf({ ...PAYLOAD, complaints: [] }));
+    expect(textOf(noComplaints)).not.toContain('شکایت‌های فعال‌ساز');
+  });
+});
+
+describe('nextStepsOf از opportunities — گام‌های ابزارمحور', () => {
+  const OPPORTUNITIES = [
+    {
+      nodeId: 'dx-c-dyslexia',
+      titleFa: 'ناتوانی خواندن',
+      kind: 'hypothesis',
+      status: 'under_evaluation',
+      items: [
+        { criterionId: 'c1', criterionTextFa: 'دقت خواندن', value: 'uncertain', toolsFa: ['پرسشنامهٔ خواندن v2'], recordedFa: [] },
+        { criterionId: 'c2', criterionTextFa: 'سرعت خواندن', value: 'not_assessed', toolsFa: [], recordedFa: ['پرسشنامهٔ مدرسه SCARED v2'] },
+        { criterionId: 'c3', criterionTextFa: 'درک مطلب', value: 'not_assessed', toolsFa: [], recordedFa: [] }
+      ]
+    },
+    { nodeId: 'dx-s-anxiety', titleFa: 'غربال اضطراب', kind: 'screen', status: 'under_evaluation', items: [], toolsFa: ['پرسشنامهٔ اضطراب کودک'], recordedFa: [] },
+    { nodeId: 'dx-s-sleep', titleFa: 'غربال خواب', kind: 'screen', status: 'under_evaluation', items: [], toolsFa: [], recordedFa: [] }
+  ];
+
+  it('فرضیه: خط ابزار ثبت‌شده، خط ابزار پیشنهادی و خط راهنمای عمومی برای بدون‌ابزار', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const blocks = nextStepsOf({ opportunities: [OPPORTUNITIES[0]] });
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].titleFa).toBe('ناتوانی خواندن');
+    expect(blocks[0].linesFa[0]).toBe('ملاک «دقت خواندن» — ابزار پیشنهادی: پرسشنامهٔ خواندن v2');
+    expect(blocks[0].linesFa[1]).toBe('ملاک «سرعت خواندن» — ابزار در گردش ثبت شده، در انتظار نتیجه: پرسشنامهٔ مدرسه SCARED v2');
+    expect(blocks[0].linesFa[2]).toBe('ملاک «درک مطلب» هنوز ارزیابی نشده — چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم');
+  });
+
+  it('غربال: خط ابزار پیشنهادی و حالت بدون ابزار و بدون ثبت → پیام نیاز به شواهد', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const blocks = nextStepsOf({ opportunities: [OPPORTUNITIES[1], OPPORTUNITIES[2]] });
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0].titleFa).toBe('غربال اضطراب');
+    expect(blocks[0].linesFa).toEqual(['برای عبور از غربال «غربال اضطراب» ابزار پیشنهادی: پرسشنامهٔ اضطراب کودک']);
+    expect(blocks[1].linesFa).toEqual(['غربال «غربال خواب» نیاز به شواهد ابزار دارد']);
+  });
+
+  it('غربال با شکل واقعی سرور — ابزار در items و آستانه به‌عنوان متن ملاک', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const serverShape = {
+      nodeId: 'dx-s-anxiety',
+      titleFa: 'غربال اضطراب',
+      kind: 'screen',
+      status: 'under_evaluation',
+      items: [{ criterionId: '', criterionTextFa: 'عبور از آستانهٔ پرسشنامه', value: 'uncertain', toolsFa: ['پرسشنامهٔ اضطراب کودک v2'], recordedFa: ['فرم خانواده'] }]
+    };
+    const blocks = nextStepsOf({ opportunities: [serverShape] });
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].linesFa).toEqual(['برای عبور از غربال «غربال اضطراب» ابزار در گردش ثبت شده، در انتظار نتیجه: فرم خانواده']);
+    const noTools = nextStepsOf({ opportunities: [{ ...serverShape, items: [{ criterionId: '', criterionTextFa: 'عبور از آستانهٔ پرسشنامه', value: 'uncertain', toolsFa: [], recordedFa: [] }] }] });
+    expect(noTools[0].linesFa).toEqual(['غربال «غربال اضطراب» نیاز به شواهد ابزار دارد']);
+  });
+
+  it('با وجود opportunities، رفتار عمومی مولد گام کنار گذاشته می‌شود و سقف چهار خط می‌ماند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const fiveItems = ['یک', 'دو', 'سه', 'چهار', 'پنج'].map((n, i) => ({
+      criterionId: `c${i}`,
+      criterionTextFa: `نشانهٔ ${n}`,
+      value: 'not_assessed',
+      toolsFa: [`ابزار ${n}`],
+      recordedFa: []
+    }));
+    const payload = {
+      hypotheses: [{
+        titleFa: 'فرضیهٔ عمومی',
+        criteria: [{ group: 'شروع', textFa: 'شروع پیش از ۱۲ سالگی', value: 'not_assessed' }]
+      }],
+      opportunities: [{ titleFa: 'فرضیهٔ ابزارمحور', kind: 'hypothesis', items: fiveItems }]
+    };
+    const blocks = nextStepsOf(payload);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].titleFa).toBe('فرضیهٔ ابزارمحور');
+    expect(blocks[0].linesFa).toHaveLength(4);
+    expect(blocks[0].linesFa[0]).toContain('ابزار پیشنهادی: ابزار یک');
+    const allText = blocks[0].linesFa.join(' ');
+    expect(allText).not.toContain('شرح‌حال نسخهٔ ۴');
+  });
+
+  it('opportunities غایب یا خالی → دقیقاً رفتار عمومی قبلی', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { nextStepsOf } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const genericPayload = {
+      hypotheses: [{
+        titleFa: 'ناتوانی خواندن',
+        criteria: [{ group: 'شروع', textFa: 'شروع در سال‌های مدرسه', value: 'not_assessed' }]
+      }]
+    };
+    for (const src of [genericPayload, { ...genericPayload, opportunities: [] }, { ...genericPayload, opportunities: 'nope' }]) {
+      const blocks = nextStepsOf(src);
+      expect(blocks).toHaveLength(1);
+      expect(blocks[0].titleFa).toBe('ناتوانی خواندن');
+      expect(blocks[0].linesFa).toEqual(['ملاک «شروع در سال‌های مدرسه» هنوز ارزیابی نشده — شرح‌حال نسخهٔ ۴ (شروع و مدت)']);
+    }
+  });
+
+  it('renderDxTreeCard با opportunities و شکایت: هر دو بخش تازه در کارت می‌آیند', async () => {
+    (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => ({ data: { ...PAYLOAD, opportunities: OPPORTUNITIES } }) }));
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const { renderDxTreeCard } = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const box = new FakeNode('div');
+    await renderDxTreeCard(box, { id: 'kid-dx-11' });
+    const text = textOf(box);
+    expect(text).toContain('الف-۲) شکایت‌های فعال‌ساز');
+    expect(text).toContain('ملاک «دقت خواندن» — ابزار پیشنهادی: پرسشنامهٔ خواندن v2');
+    expect(text).toContain('ملاک «سرعت خواندن» — ابزار در گردش ثبت شده، در انتظار نتیجه: پرسشنامهٔ مدرسه SCARED v2');
+    expect(text).toContain('برای عبور از غربال «غربال اضطراب» ابزار پیشنهادی: پرسشنامهٔ اضطراب کودک');
+    expect(text).toContain('غربال «غربال خواب» نیاز به شواهد ابزار دارد');
+    const badge = box.descendants().find((n) => String(n.className).includes('badge--info') && n.textContent.includes('۳ گام'));
+    expect(badge).toBeDefined();
+    expect(text.indexOf('الف-۲) شکایت‌های فعال‌ساز')).toBeLessThan(text.indexOf('ب) فرضیه‌های سطح اول'));
+  });
+});
+
+describe('اکسپورت‌های تازهٔ کارت درخت — قرارداد مشترک با داشبورد', () => {
+  it('STATUS_LABELS_FA و STATUS_TONE اکسپورت شده‌اند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const mod = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    expect(mod.STATUS_LABELS_FA.criteria_met_pending_review).toBe('ملاک‌ها کامل — منتظر تأیید متخصص');
+    expect(mod.STATUS_LABELS_FA.insufficient_information).toBe('اطلاعات ناکافی');
+    expect(mod.STATUS_TONE.criteria_met_pending_review).toBe('warn');
+    expect(mod.STATUS_TONE.insufficient_information).toBe('warn');
+    expect(mod.COMPLAINT_LABELS_FA['in-read']).toContain('خواندن');
+    expect(mod.SECTION_TITLES_FA.complaints).toBe('الف-۲) شکایت‌های فعال‌ساز');
+  });
+});

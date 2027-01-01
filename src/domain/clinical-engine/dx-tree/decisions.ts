@@ -48,6 +48,15 @@ function rankOf(status: string): number | null {
   return rank === undefined ? null : rank;
 }
 
+export function dxDecisionStatusRankOf(status: string): number | null {
+  return rankOf(status);
+}
+
+export function dxDecisionStaleOf(action: string, currentStatus: DxHypothesisStatus, engineStatus: string | null): boolean {
+  if (action !== 'confirm' && action !== 'reject') return false;
+  return staleOf(action, currentStatus, engineStatus);
+}
+
 function staleOf(action: DxDecisionAction, currentStatus: DxHypothesisStatus, engineStatus: string | null): boolean {
   if (action === 'note' || engineStatus === null) return false;
   const snapshotRank = rankOf(engineStatus);

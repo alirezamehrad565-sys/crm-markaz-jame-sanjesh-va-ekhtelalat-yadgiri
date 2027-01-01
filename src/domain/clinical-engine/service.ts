@@ -50,6 +50,9 @@ import { treeViewOf, DX_KNOWLEDGE_VERSION } from './dx-tree/index';
 import type { DxTreeOutput } from './dx-tree/index';
 import { applySpecialistDecisions, dxDecisionKeyOf, DX_HYPOTHESIS_ID_RE } from './dx-tree/decisions';
 import type { DxDecisionAction, DxDecisionRecordInput } from './dx-tree/decisions';
+import { attachEvidenceOpportunities } from './dx-tree/evidence-map';
+import { buildDxOverview, type DxOverviewOutput } from './dx-tree/overview';
+import { collectDxOverviewInputs } from './dx-tree/overview-service';
 import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
 import { linksOf } from '@domain/evidence-core';
 import type { ClinicalSignal } from './signals';
@@ -978,7 +981,17 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const records: DxDecisionRecordInput[] = decisions.map((d) => ({ decisionKey: d.decisionKey, action: d.action, noteFa: d.noteFa, actorName: d.actorName, createdAt: d.createdAt, engineStatus: d.engineStatus ?? null }));
     const enriched = applySpecialistDecisions(view, records);
     log.debug('dx-tree view computed', { studentId, hypotheses: enriched.hypotheses.length, screens: enriched.screens.length, warnings: enriched.warnings.length, decisions: records.length });
-    return enriched;
+    return attachEvidenceOpportunities(enriched, events);
+  }
+
+  async function getDxOverview(actor: AuthContext): Promise<DxOverviewOutput> {
+    if (actor.role !== 'manager') {
+      throw new ForbiddenError('نمای تشخیص کلینیک فقط برای مدیر قابل مشاهده است');
+    }
+    const inputs = await collectDxOverviewInputs({ db, log, now, loadEvidenceEvents, studentNameOf });
+    const overview = buildDxOverview(inputs, now);
+    log.info('dx overview computed', { studentCount: overview.studentCount, pendingReview: overview.pendingReview.length });
+    return overview;
   }
 
   async function getCaseFormulation(studentId: string, actor: AuthContext): Promise<FormulationResult> {
@@ -2432,7 +2445,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, getDxTree, addDxTreeDecision, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, getDxTree, getDxOverview, addDxTreeDecision, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, updatePathTarget, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink, listAnalysisRuns, getAnalysisRun, addClinicalDecision, listClinicalDecisions };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;

@@ -17,6 +17,7 @@ import { el, icon, skeletonState, errorState, errorStateMessage, emptyState, ope
 import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
 import { sessionTypeChip } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
+import { STATUS_LABELS_FA, STATUS_TONE } from '../profile/dx-tree-card.js';
 import { session } from '../api.js';
 
 const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکته آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
@@ -69,6 +70,8 @@ export async function renderDashboard(container) {
   if (role === 'manager') {
     const zone = container.querySelector('[data-validation-zone]');
     if (zone) loadValidationZone(zone);
+    const dxZone = container.querySelector('[data-dx-overview-zone]');
+    if (dxZone) loadDxOverviewZone(dxZone);
   }
 }
 
@@ -80,6 +83,16 @@ async function loadValidationZone(zoneEl) {
     ]);
     if (!zoneEl.isConnected || !kRes?.data) return;
     zoneEl.replaceWith(validationCard(kRes.data, aRes.data ?? []));
+  } catch {
+    zoneEl.remove();
+  }
+}
+
+export async function loadDxOverviewZone(zoneEl) {
+  try {
+    const res = await api.get('/api/dx-overview');
+    if (!zoneEl.isConnected || !res?.data) return;
+    zoneEl.replaceWith(dxOverviewCard(res.data));
   } catch {
     zoneEl.remove();
   }
@@ -671,6 +684,9 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   if (session.user?.role === 'manager') {
     parts.push(el('div', { class: 'dz-reserve', dataset: { validationZone: '1' } }));
   }
+  if (session.user?.role === 'manager') {
+    parts.push(el('div', { class: 'dz-reserve', dataset: { dxOverviewZone: '1' } }));
+  }
 
   if (summaryData) {
     const weekHasAny = summaryData.byDay.some((d) => d.total > 0);
@@ -1124,6 +1140,63 @@ function validationCard(kpis, audits) {
     )
   );
   return card;
+}
+
+const DX_OVERVIEW_STATUS_BADGE_CLS = { ok: 'badge--success', warn: 'badge--warning', info: 'badge--info', accent: 'badge--accent', neutral: 'badge--neutral' };
+const DX_OVERVIEW_STALE_FA = 'نیازمند بازبینی تصمیم';
+const DX_OVERVIEW_ROUTE_OF = (studentId) => `#/students/${studentId}?tab=clinical`;
+
+export function dxOverviewCard(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
+  const pending = rowsOf(d.pendingReview);
+  const insufficientAll = rowsOf(d.insufficientTopFa);
+  const insufficientTotal = insufficientAll.reduce((s, r) => s + (Number(r.count) || 0), 0);
+  const studentCount = Number(d.studentCount) || 0;
+  const head = el('div', { class: 'card__head' },
+    el('div', { class: 'card__title' }, icon('clipboard', 16), 'مرور درخت تشخیص کلینیک'));
+  if (studentCount === 0) {
+    return el('div', { class: 'card', dataset: { dxOverviewCard: '1' } }, head,
+      el('div', { class: 'card__body' }, emptyState({ iconName: 'target', title: 'درختی برای مرور نیست', hint: 'با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود' })));
+  }
+  const pendingRows = pending.slice(0, 8).map((r) => {
+    const tone = STATUS_TONE[r.status] ?? 'neutral';
+    const badges = [
+      el('span', { class: `badge ${DX_OVERVIEW_STATUS_BADGE_CLS[tone] ?? 'badge--neutral'}` }, STATUS_LABELS_FA[r.status] ?? String(r.status ?? ''))
+    ];
+    if (r.decisionStale === true) badges.push(el('span', { class: 'badge badge--warning' }, DX_OVERVIEW_STALE_FA));
+    return linkable(el('div', { class: 'clx-plan__item' },
+      el('div', { class: 'clx-hyp__head' },
+        el('strong', { class: 'clx-hyp__title' }, `${r.studentNameFa ?? '—'} — ${r.titleFa ?? '—'}`),
+        ...badges)), DX_OVERVIEW_ROUTE_OF(r.studentId));
+  });
+  return el('div', { class: 'card', dataset: { dxOverviewCard: '1' } },
+    head,
+    el('div', { class: 'card__body' },
+      el('div', { class: 'pr-kpis' },
+        el('div', { class: 'pr-kpi' },
+          el('div', { class: 'pr-kpi__num' }, pending.length > 0 ? el('span', { class: 'badge badge--warning' }, fa(pending.length)) : fa(pending.length)),
+          el('div', { class: 'pr-kpi__label' }, 'منتظر تأیید متخصص')),
+        el('div', { class: 'pr-kpi' },
+          el('div', { class: 'pr-kpi__num' }, fa(insufficientTotal)),
+          el('div', { class: 'pr-kpi__label' }, 'اطلاعات ناکافی')),
+        el('div', { class: 'pr-kpi' },
+          el('div', { class: 'pr-kpi__num' }, fa(studentCount)),
+          el('div', { class: 'pr-kpi__label' }, 'پرونده‌های بررسی‌شده'),
+          el('div', { class: 'cell-sub' }, `${fa(Number(d.hypothesisCount) || 0)} فرضیهٔ فعال`))),
+      pendingRows.length
+        ? el('div', { class: 'clx-sub', style: { marginTop: 'var(--sp-3)' } },
+            el('div', { class: 'clx-sub__title' }, icon('check', 14), 'در انتظار تصمیم متخصص'),
+            ...pendingRows)
+        : null,
+      insufficientAll.length
+        ? el('div', { class: 'clx-sub', style: { marginTop: 'var(--sp-3)' } },
+            el('div', { class: 'clx-sub__title' }, icon('alert', 14), 'بیشترین اطلاعات ناکافی'),
+            ...insufficientAll.slice(0, 3).map((r) => el('div', { class: 'cell-sub' }, `${r.titleFa ?? '—'} — ${fa(Number(r.count) || 0)} پرونده`)))
+        : null,
+      el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)' } },
+        el('div', {}, `نسخهٔ دانش: ${d.knowledgeVersion || '—'}`),
+        d.generatedAt ? el('div', {}, `مرور: ${formatJalaliDateTime(d.generatedAt)}`) : null)));
 }
 
 function openFollowupSendModal() {

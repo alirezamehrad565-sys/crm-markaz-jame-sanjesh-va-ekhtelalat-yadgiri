@@ -21,7 +21,25 @@ const STOP_LABELS_FA = { halt: 'توقف کامل', suspend: 'تعلیق', condi
 const STOP_TONE = { halt: 'danger', suspend: 'warn', conditional: 'info' };
 const STOP_RANK = { halt: 0, suspend: 1, conditional: 2 };
 
-const STATUS_LABELS_FA = {
+export const COMPLAINT_LABELS_FA = {
+  'in-read': 'مشکل خواندن، کندخوانی، غلط‌خوانی، درک مطلب',
+  'in-write': 'مشکل املا، دست‌خط، جمله‌سازی، نوشتن',
+  'in-math': 'مشکل عدد، محاسبه، حل مسئله',
+  'in-academic': 'افت چنددرسی یا افت ناگهانی',
+  'in-attn': 'حواس‌پرتی، بی‌قراری، تکانشگری',
+  'in-lang': 'تأخیر گفتار، ضعف فهم یا بیان',
+  'in-social': 'دشواری تعامل اجتماعی یا رفتار تکراری',
+  'in-dev': 'تأخیر چندحوزه‌ای یا نگرانی رشد کلی',
+  'in-motor': 'ناهماهنگی، دست‌خط دشوار',
+  'in-emotion': 'نگرانی، ترس، اجتناب، خلق پایین',
+  'in-behavior': 'مخالفت، پرخاشگری، قانون‌شکنی',
+  'in-sleep': 'خواب ناکافی یا خواب‌آلودگی روزانه',
+  'in-regression': 'از دست‌دادن مهارت‌های قبلی',
+  'in-multi': 'چند شکایت هم‌زمان یا تصویر نامشخص',
+  'in-tic': 'حرکت یا صدای ناگهانی تکرارشونده'
+};
+
+export const STATUS_LABELS_FA = {
   not_considered: 'بررسی‌نشده',
   candidate: 'مطرح‌شده',
   under_evaluation: 'در حال ارزیابی',
@@ -35,7 +53,7 @@ const STATUS_LABELS_FA = {
   referred_out: 'ارجاع‌شده به بیرون'
 };
 
-const STATUS_TONE = {
+export const STATUS_TONE = {
   not_considered: 'neutral',
   candidate: 'info',
   under_evaluation: 'info',
@@ -67,6 +85,7 @@ const CRITERION_TONE = {
 
 export const SECTION_TITLES_FA = {
   warnings: 'الف) هشدارها',
+  complaints: 'الف-۲) شکایت‌های فعال‌ساز',
   hypotheses: 'ب) فرضیه‌های سطح اول',
   nextSteps: 'ب-۲) گام بعدی ارزیابی',
   screens: 'ج) غربال‌های سطح دوم',
@@ -84,6 +103,10 @@ const DX_STEP_GUIDES_FA = {
   multiSetting: 'چک‌لیست دوم از پرکنندهٔ دیگر (مدرسه)',
   symptom: 'چک‌لیست ملاک‌محور همان حوزه از پرکنندهٔ دوم'
 };
+
+const COMPLAINT_TOOLS_PENDING_FA = 'ابزار در گردش ثبت شده، در انتظار نتیجه: ';
+const COMPLAINT_TOOLS_SUGGESTED_FA = 'ابزار پیشنهادی: ';
+const COMPLAINT_UNASSESSED_FA = 'هنوز ارزیابی نشده — ';
 
 const SUPPORT_PREFIX_FA = 'شاهد موافق';
 const AGAINST_PREFIX_FA = 'شاهد مخالف';
@@ -141,6 +164,11 @@ export function dxTreeModelOf(payload) {
     raiseFa: text(s.raiseFa),
     referToFa: text(s.referToFa)
   }));
+  const complaints = rows(src.complaints).map((c) => ({
+    code: text(c.code),
+    titleFa: COMPLAINT_LABELS_FA[c.code] ?? text(c.code),
+    basisFa: text(c.basisFa)
+  }));
   const referrals = rows(src.referrals).map((r) => ({
     reasonFa: text(r.reasonFa),
     targetFa: text(r.targetFa)
@@ -148,6 +176,7 @@ export function dxTreeModelOf(payload) {
   return {
     knowledgeVersion: text(src.knowledgeVersion),
     warnings,
+    complaints,
     hypotheses,
     nextSteps: nextStepsOf(src),
     screens,
@@ -167,10 +196,44 @@ function stepGuideOf(group) {
   return DX_STEP_GUIDES_FA.symptom;
 }
 
+function faList(v) {
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : [];
+}
+
+function opportunityBlockOf(op) {
+  const text = (v) => (typeof v === 'string' ? v : '');
+  const titleFa = text(op.titleFa);
+  const items = Array.isArray(op.items) ? op.items.filter((x) => x && typeof x === 'object') : [];
+  const recordedFa = [...faList(op.recordedFa), ...items.flatMap((it) => faList(it.recordedFa))];
+  const toolsFa = [...faList(op.toolsFa), ...items.flatMap((it) => faList(it.toolsFa))];
+  if (op.kind === 'screen') {
+    let lineFa;
+    if (recordedFa.length) lineFa = `برای عبور از غربال «${titleFa}» ${COMPLAINT_TOOLS_PENDING_FA}${recordedFa.join('، ')}`;
+    else if (toolsFa.length) lineFa = `برای عبور از غربال «${titleFa}» ${COMPLAINT_TOOLS_SUGGESTED_FA}${toolsFa.join('، ')}`;
+    else lineFa = `غربال «${titleFa}» نیاز به شواهد ابزار دارد`;
+    return { titleFa, linesFa: [lineFa] };
+  }
+  const linesFa = [];
+  for (const item of items) {
+    if (linesFa.length >= DX_STEP_CAP) break;
+    const criterionTextFa = text(item.criterionTextFa);
+    const itemRecorded = faList(item.recordedFa);
+    const itemTools = faList(item.toolsFa);
+    if (itemRecorded.length) linesFa.push(`ملاک «${criterionTextFa}» — ${COMPLAINT_TOOLS_PENDING_FA}${itemRecorded.join('، ')}`);
+    else if (itemTools.length) linesFa.push(`ملاک «${criterionTextFa}» — ${COMPLAINT_TOOLS_SUGGESTED_FA}${itemTools.join('، ')}`);
+    else linesFa.push(`ملاک «${criterionTextFa}» ${COMPLAINT_UNASSESSED_FA}${DX_STEP_GUIDES_FA.symptom}`);
+  }
+  return { titleFa, linesFa };
+}
+
 export function nextStepsOf(payload) {
   const src = payload && typeof payload === 'object' ? payload : {};
   const rows = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
   const text = (v) => (typeof v === 'string' ? v : '');
+  const opportunities = rows(src.opportunities);
+  if (opportunities.length) {
+    return opportunities.map(opportunityBlockOf).filter((b) => b.linesFa.length > 0);
+  }
   const blocks = [];
   for (const h of rows(src.hypotheses)) {
     const linesFa = [];
@@ -257,6 +320,14 @@ function hypothesisRowOf(h, i, ctx) {
     ctx?.canDecide ? decisionControlsOf(h, ctx) : null);
 }
 
+function complaintRowOf(c) {
+  return el('div', { class: 'clx-plan__item' },
+    el('div', { class: 'clx-hyp__head' },
+      el('strong', { class: 'clx-hyp__title' }, c.titleFa),
+      c.code ? el('span', { class: 'badge badge--neutral' }, c.code) : null),
+    c.basisFa ? el('div', { class: 'cell-sub' }, c.basisFa) : null);
+}
+
 function screenRowOf(s) {
   return el('div', { class: 'clx-plan__item' },
     el('div', { class: 'clx-hyp__head' },
@@ -302,6 +373,7 @@ function footerOf(model) {
 export function dxTreeCardOf(model, ctx = null) {
   const sections = [];
   if (model.warnings.length) sections.push(sectionOf(SECTION_TITLES_FA.warnings, 'alert', ...model.warnings.map(warningRowOf)));
+  if (model.complaints.length) sections.push(sectionOf(SECTION_TITLES_FA.complaints, 'clipboard', ...model.complaints.map(complaintRowOf)));
   if (model.hypotheses.length) {
     sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map((h, i) => hypothesisRowOf(h, i, ctx))));
     sections.push(nextStepsSectionOf(model));

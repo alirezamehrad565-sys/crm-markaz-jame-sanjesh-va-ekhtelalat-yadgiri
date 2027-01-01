@@ -23,8 +23,8 @@ const composition = read('src/application/api-routing/composition.ts');
 const registry = JSON.parse(read('docs/route-registry.json')) as { summary: { totalEndpoints: number } };
 
 describe('گام ۳ «روز تعطیلی حضوری» — قرارداد تبدیل گروهی روز به مجازی', () => {
-  test('دو اندپوینت تازه در رجیستری (۴۵۴؛ پس از مرج با درخت تشخیص و تصمیم درختی ۴۶۳ در ۵۵ ماژول)', () => {
-    expect(registry.summary.totalEndpoints).toBe(463);
+  test('دو اندپوینت تازه در رجیستری (۴۵۴؛ پس از مرج با درخت تشخیص و تصمیم درختی ۴۶۳ و مرور کلینیک ۴۶۴ در ۵۵ ماژول)', () => {
+    expect(registry.summary.totalEndpoints).toBe(464);
     expect(apptRoutes).toContain("app.post('/api/appointments/day-delivery'");
     expect(apptRoutes).toContain("app.post('/api/appointments/day-delivery/:ymd/undo'");
     expect(apptRoutes).toContain("requireRole('manager', 'secretary', 'therapist')");
