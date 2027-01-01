@@ -17,7 +17,7 @@ import { el, icon, skeletonState, errorState, errorStateMessage, emptyState, ope
 import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
 import { sessionTypeChip } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
-import { STATUS_LABELS_FA, STATUS_TONE } from '../profile/dx-tree-card.js';
+
 import { session } from '../api.js';
 
 const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکته آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
@@ -92,7 +92,8 @@ export async function loadDxOverviewZone(zoneEl) {
   try {
     const res = await api.get('/api/dx-overview');
     if (!zoneEl.isConnected || !res?.data) return;
-    zoneEl.replaceWith(dxOverviewCard(res.data));
+    const labels = await import('../profile/dx-tree-card.js');
+    zoneEl.replaceWith(dxOverviewCard(res.data, labels.STATUS_LABELS_FA, labels.STATUS_TONE));
   } catch {
     zoneEl.remove();
   }
@@ -1146,7 +1147,7 @@ const DX_OVERVIEW_STATUS_BADGE_CLS = { ok: 'badge--success', warn: 'badge--warni
 const DX_OVERVIEW_STALE_FA = 'نیازمند بازبینی تصمیم';
 const DX_OVERVIEW_ROUTE_OF = (studentId) => `#/students/${studentId}?tab=clinical`;
 
-export function dxOverviewCard(data) {
+export function dxOverviewCard(data, statusLabelsFa = {}, statusTone = {}) {
   const d = data && typeof data === 'object' ? data : {};
   const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
   const pending = rowsOf(d.pendingReview);
@@ -1160,9 +1161,9 @@ export function dxOverviewCard(data) {
       el('div', { class: 'card__body' }, emptyState({ iconName: 'target', title: 'درختی برای مرور نیست', hint: 'با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود' })));
   }
   const pendingRows = pending.slice(0, 8).map((r) => {
-    const tone = STATUS_TONE[r.status] ?? 'neutral';
+    const tone = statusTone[r.status] ?? 'neutral';
     const badges = [
-      el('span', { class: `badge ${DX_OVERVIEW_STATUS_BADGE_CLS[tone] ?? 'badge--neutral'}` }, STATUS_LABELS_FA[r.status] ?? String(r.status ?? ''))
+      el('span', { class: `badge ${DX_OVERVIEW_STATUS_BADGE_CLS[tone] ?? 'badge--neutral'}` }, statusLabelsFa[r.status] ?? String(r.status ?? ''))
     ];
     if (r.decisionStale === true) badges.push(el('span', { class: 'badge badge--warning' }, DX_OVERVIEW_STALE_FA));
     return linkable(el('div', { class: 'clx-plan__item' },

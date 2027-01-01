@@ -135,7 +135,8 @@ describe('کارت مرور درخت تشخیص کلینیک — گیت سطح �
     expect(dash.includes("api.get('/api/dx-overview')")).toBe(true);
     expect(dash.includes("parts.push(el('div', { class: 'dz-reserve', dataset: { dxOverviewZone: '1' } }));")).toBe(true);
     expect(dash.includes("container.querySelector('[data-dx-overview-zone]')")).toBe(true);
-    expect(dash.includes("import { STATUS_LABELS_FA, STATUS_TONE } from '../profile/dx-tree-card.js';")).toBe(true);
+    expect(dash.includes("await import('../profile/dx-tree-card.js')")).toBe(true);
+    expect(dash.includes("import { STATUS_LABELS_FA, STATUS_TONE } from '../profile/dx-tree-card.js';")).toBe(false);
     expect(dash.includes('export function dxOverviewCard')).toBe(true);
     expect(dash.includes('export async function loadDxOverviewZone')).toBe(true);
     expect(dash.includes("'مرور درخت تشخیص کلینیک'")).toBe(true);
@@ -150,13 +151,20 @@ describe('کارت مرور درخت تشخیص کلینیک — گیت سطح �
 describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
   // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
   let mod: any;
+  let STATUS_LABELS_FA: Record<string, string>;
+  let STATUS_TONE: Record<string, string>;
   beforeAll(async () => {
     // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
     mod = await import('../../public/assets/js/views/dashboard.js') as any;
+    // @ts-ignore — همان الگو برای ماژول برچسب‌های وضعیت
+    const statusMod = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    STATUS_LABELS_FA = statusMod.STATUS_LABELS_FA;
+    STATUS_TONE = statusMod.STATUS_TONE;
   });
+  const cardOf = (data: unknown) => mod.dxOverviewCard(data, STATUS_LABELS_FA, STATUS_TONE);
 
   it('سه KPI: بج هشدار منتظر تأیید، جمع اطلاعات ناکافی، پرونده‌ها با زیرنویس فرضیهٔ فعال', () => {
-    const cardNode: FakeNode = mod.dxOverviewCard(OVERVIEW);
+    const cardNode: FakeNode = cardOf(OVERVIEW);
     expect(String(cardNode.className)).toBe('card');
     const kpis = cardNode.descendants().filter((n) => String(n.className) === 'pr-kpi');
     expect(kpis).toHaveLength(3);
@@ -174,7 +182,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
   });
 
   it('کارتابل منتظر تصمیم: بج برچسب فارسی وضعیت، بج stale و ناوبری به تب بالینی پرونده', () => {
-    const cardNode: FakeNode = mod.dxOverviewCard(OVERVIEW);
+    const cardNode: FakeNode = cardOf(OVERVIEW);
     const text = textOf(cardNode);
     expect(text).toContain('در انتظار تصمیم متخصص');
     expect(text).toContain('آرمان رضایی — ناتوانی خواندن');
@@ -191,7 +199,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
   });
 
   it('اطلاعات ناکافی: فقط سه خط اول بدون بازترتیب؛ پانوشت نسخهٔ دانش و تاریخ فارسی', () => {
-    const cardNode: FakeNode = mod.dxOverviewCard(OVERVIEW);
+    const cardNode: FakeNode = cardOf(OVERVIEW);
     const text = textOf(cardNode);
     expect(text).toContain('بیشترین اطلاعات ناکافی');
     expect(text).toContain('شروع و مدت — ۴ پرونده');
@@ -203,7 +211,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
   });
 
   it('studentCount صفر → کارت با حالت خالی صادقانه', () => {
-    const cardNode: FakeNode = mod.dxOverviewCard({ ...OVERVIEW, studentCount: 0, pendingReview: [], insufficientTopFa: [] });
+    const cardNode: FakeNode = cardOf({ ...OVERVIEW, studentCount: 0, pendingReview: [], insufficientTopFa: [] });
     const text = textOf(cardNode);
     expect(text).toContain('درختی برای مرور نیست');
     expect(text).toContain('با ثبت شکایت و ابزارهای ارزیابی، مرور کلینیک اینجا ساخته می‌شود');
@@ -211,7 +219,7 @@ describe('dxOverviewCard — ساخت کارت با مینی‌DOM', () => {
   });
 
   it('بدون کارتابل و بدون ناکافی: فقط KPIها و پانوشت می‌آیند و عدد صفر بج هشدار نمی‌گیرد', () => {
-    const cardNode: FakeNode = mod.dxOverviewCard({
+    const cardNode: FakeNode = cardOf({
       generatedAt: '2026-12-30T09:00:00Z',
       knowledgeVersion: 'dx-knowledge-v2',
       studentCount: 5,
