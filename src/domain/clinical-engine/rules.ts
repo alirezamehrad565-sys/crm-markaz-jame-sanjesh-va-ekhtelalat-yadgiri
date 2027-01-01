@@ -66,6 +66,7 @@ export const RULES: RuleSet[] = [
     consensus: { parent: 'ce-sld-wri-v1', teacher: 'ce-sld-wri-v1' },
     criteriaMap: [
       { criterionId: 'dysgraphia.a1', toolKey: 'ce-sld-wri-v1', itemRefs: ['wA1', 'wA3', 'wA4'], passScore: 2 },
+      { criterionId: 'dysgraphia.a1', toolKey: 'ce-sld-wri-v1', itemRefs: ['wA6'], passScore: 2 },
       { criterionId: 'dysgraphia.a2', toolKey: 'ce-sld-wri-v1', itemRefs: ['wA2'], passScore: 2 },
       { criterionId: 'dysgraphia.a3', toolKey: 'ce-sld-wri-v1', itemRefs: ['wA5'], passScore: 2 },
       { criterionId: 'sld.b', toolKey: 'ce-sld-wri-v1', itemRefs: ['wB1', 'wB2'], passScore: 2 },

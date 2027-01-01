@@ -208,7 +208,11 @@ export interface DxReferralView {
   nodeId: string | null;
   reasonFa: string;
   targetFa: string;
+  ruleId?: DxReferralRuleId;
 }
+
+export const DX_REFERRAL_RULE_ID = 'rule-09' as const;
+export type DxReferralRuleId = typeof DX_REFERRAL_RULE_ID;
 
 export interface DxTreeOutput {
   knowledgeVersion: DxKnowledgeVersion;

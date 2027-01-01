@@ -52,6 +52,35 @@ function hypOf(out: InferenceOutput, targetKey: string) {
   return out.ranked.find((h) => h.targetKey === targetKey);
 }
 
+const WRI_TITLE = 'چک‌لیست دشواری نوشتن — فرم خانواده و معلم (ملاک‌های DSM)';
+
+function wri(
+  eventId: string,
+  informant: { informantId: string | null; informantRole: string | null },
+  values: Record<string, string>,
+  occurredAt = '2026-10-04T08:00:00.000Z'
+): EvidenceEvent {
+  const payload: EvidenceEvent['payload'] = {};
+  for (const [k, v] of Object.entries(values)) payload[k] = { value: v, label: k };
+  return {
+    eventId,
+    toolKey: 'ce-sld-wri-v1',
+    typeTitle: WRI_TITLE,
+    status: 'completed',
+    occurredAt,
+    payload,
+    analysis: null,
+    bands: null,
+    subscales: null,
+    informantId: informant.informantId,
+    informantRole: informant.informantRole
+  };
+}
+
+function wriStatus(out: InferenceOutput, criterionId: string) {
+  return out.criteria.find((c) => c.targetKey === 'dysgraphia' && c.criterionId === criterionId)!;
+}
+
 function atomsOf(out: InferenceOutput, targetKey: string) {
   return out.atoms.filter((a) => a.targetKey === targetKey);
 }
@@ -151,5 +180,53 @@ describe('round-8 — سیم‌کشی سیگنال‌های شرح‌حال v3 �
     expect(rulesOf('adhd')!.evidence.filter((r) => r.kind === 'anamnesis')).toHaveLength(2);
     expect(rulesOf('test_anxiety')!.evidence.filter((r) => r.kind === 'anamnesis')).toHaveLength(1);
     expect(rulesOf('family_stress')!.evidence.filter((r) => r.kind === 'anamnesis')).toHaveLength(1);
+  });
+});
+
+describe('round-8 — اتصال wA6 (فرار از نوشتن) به ملاک A نارسانویسایی', () => {
+  const parent = { informantId: 'chat:madar', informantRole: 'parent' };
+  const teacher = { informantId: 'chat:moallem', informantRole: 'teacher' };
+
+  it('wA6 از دو پرکنندهٔ متمایز، ملاک a1 را بی‌آنکه wA1/wA3/wA4 پاسخ داده شده باشند برآورده می‌کند', () => {
+    const out = runInference([
+      wri('wri-p', parent, { wA6: '2' }),
+      wri('wri-t', teacher, { wA6: '2' }, '2026-10-05T08:00:00.000Z')
+    ]);
+    const a1 = wriStatus(out, 'dysgraphia.a1');
+    expect(a1.status).toBe('met');
+    expect(a1.sources).toEqual([WRI_TITLE]);
+    expect(wriStatus(out, 'dysgraphia.a2').status).toBe('unknown');
+    expect(wriStatus(out, 'dysgraphia.a3').status).toBe('unknown');
+  });
+
+  it('wA6 فقط از یک پرکننده → «ناقص»؛ دو بار پرکردن توسط همان پرکننده هم «ناقص» می‌ماند', () => {
+    const one = runInference([wri('wri-one', parent, { wA6: '2' })]);
+    expect(wriStatus(one, 'dysgraphia.a1').status).toBe('partial');
+    const twice = runInference([
+      wri('wri-same-1', parent, { wA6: '2' }),
+      wri('wri-same-2', parent, { wA6: '2' }, '2026-10-05T08:00:00.000Z')
+    ]);
+    expect(wriStatus(twice, 'dysgraphia.a1').status).toBe('partial');
+  });
+
+  it('wA6 = ۱ (زیر آستانه) حتی از دو پرکننده ملاک را برآورده نمی‌کند؛ wA6 = ۰ → «برآورده‌نشده»', () => {
+    const below = runInference([
+      wri('wri-low-p', parent, { wA6: '1' }),
+      wri('wri-low-t', teacher, { wA6: '1' }, '2026-10-05T08:00:00.000Z')
+    ]);
+    expect(wriStatus(below, 'dysgraphia.a1').status).toBe('unknown');
+    const zero = runInference([
+      wri('wri-zero-p', parent, { wA6: '0' }),
+      wri('wri-zero-t', teacher, { wA6: '0' }, '2026-10-05T08:00:00.000Z')
+    ]);
+    expect(wriStatus(zero, 'dysgraphia.a1').status).toBe('not_met');
+  });
+
+  it('wA6 در کنار wA1 از یک پرکننده و wA6 از پرکنندهٔ دیگر → دو منبع متمایز → «برآورده»', () => {
+    const mixed = runInference([
+      wri('wri-mix-p', parent, { wA1: '2', wA6: '0' }),
+      wri('wri-mix-t', teacher, { wA6: '2' }, '2026-10-05T08:00:00.000Z')
+    ]);
+    expect(wriStatus(mixed, 'dysgraphia.a1').status).toBe('met');
   });
 });

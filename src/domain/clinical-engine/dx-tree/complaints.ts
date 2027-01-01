@@ -13,6 +13,8 @@ const SAFETY_NOTE_FA = 'نگرانی ایمنی یا رویداد بحرانی �
 const APNEA_NOTE_FA = 'خروپف یا وقفهٔ تنفس محتمل ثبت شده است — پیش از تفسیر خواب‌محور، ارزیابی گوش‌حلق‌بینی انجام شود.';
 const BULLY_NOTE_FA = 'گزارش قلدری ثبت شده است — بررسی شاخهٔ هیجانی با حساسیت بالا انجام شود؛ در صورت آسیب جسمی، هشدار wrn-07 ملاک است.';
 const MULTI_NOTE_FA = 'غربالگری جامع چندحوزه‌ای — همهٔ گره‌های دارای دادهٔ غربال بررسی می‌شوند.';
+const TRAUMA_RECENT_NOTE_FA = 'رویداد تروماتیک تازه با کلیدواژهٔ زمانی در شکایت ثبت شده است — تاریخ رویداد دادهٔ الزامی است؛ پس از یک ماه فرضیهٔ استرس پس از سانحه بررسی می‌شود.';
+const ADJUSTMENT_ONSET_NOTE_FA = 'شکایت پس از رویداد مشخص و قابل شناسایی آغاز شده است — فاصلهٔ شروع نشانه‌ها تا عامل تنش‌زا باید ظرف سه ماه بررسی شود.';
 
 const FA_CHAR_MAP: Readonly<Record<string, string>> = { 'ي': 'ی', 'ى': 'ی', 'ك': 'ک', 'أ': 'ا', 'إ': 'ا', 'ٱ': 'ا', 'ؤ': 'و', 'ئ': 'ی', 'ة': 'ه' };
 const FA_DIACRITIC_PATTERN = /[\u064B-\u065F\u0670\u0640]/g;
@@ -69,6 +71,33 @@ const DX_COMPLAINT_KEYWORD_RULES = [
   { code: 'in-sleep', extraNodeIds: [], labelGroups: [['خروپف'], ['وقفه تنفس'], ['تنفس دهانی'], ['با دهان باز می‌خوابد']] }
 ] as const;
 
+const DX_TRAUMA_EVENT_TERMS: readonly string[] = ['تصادف', 'مرگ', 'فوت', 'خشونت خانگی', 'سوء استفاده', 'تنبیه شدید'];
+const DX_RECENT_EVENT_TERMS: readonly string[] = ['اخیر', 'اخیراً', 'تازه', 'دیروز', 'همین هفته', 'همین ماه', 'هفتهٔ گذشته', 'هفتهٔ پیش', 'ماه گذشته'];
+const DX_EVENT_ONSET_TERMS: readonly string[] = ['پس از', 'بعد از', 'از وقتی که'];
+const DX_ADJUSTMENT_EVENT_TERMS: readonly string[] = ['منتقل', 'انتقال', 'طلاق', 'جدایی', 'فوت', 'مرگ', 'تغییر شهر', 'تغییر مدرسه', 'مهاجرت'];
+
+interface DxEventTimeRuleSpec {
+  code: DxComplaintCode;
+  extraNodeIds: readonly string[];
+  eventTerms: readonly string[];
+  timeTerms: readonly string[];
+}
+
+const DX_EVENT_TIME_KEYWORD_RULES: readonly DxEventTimeRuleSpec[] = [
+  { code: 'in-emotion', extraNodeIds: ['dx-f-asd-trauma'], eventTerms: DX_TRAUMA_EVENT_TERMS, timeTerms: DX_RECENT_EVENT_TERMS },
+  { code: 'in-emotion', extraNodeIds: ['dx-f-adjustment'], eventTerms: DX_ADJUSTMENT_EVENT_TERMS, timeTerms: DX_EVENT_ONSET_TERMS }
+];
+
+const FA_LETTER_PATTERN = '[\\u0620-\\u064A\\u066E-\\u06D3]';
+
+function termPatternOf(term: string): RegExp {
+  const parts = normalizeFaText(term)
+    .split(' ')
+    .filter((part) => part.length > 0)
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`${parts.join(' ?')}(?!${FA_LETTER_PATTERN})`, 'u');
+}
+
 const DX_SEIZURE_TEXT_GROUPS = [['تشنج'], ['منجمد'], ['از دست دادن هوشیاری'], ['غش کرد']] as const;
 const DX_REGRESSION_TEXT_GROUPS = [['پسرفت'], ['از دست دادن مهارت'], ['مهارت‌هایش را از دست'], ['قبلاً حرف می‌زد'], ['قبلا حرف می‌زد'], ['قبلاً راه می‌رفت'], ['قبلا راه می‌رفت'], ['دیگر حرف نمی‌زند']] as const;
 const DX_SUDDEN_ONSET_TEXT_GROUPS = [['شروع', 'ناگهان'], ['ناگهان', 'شده'], ['یک شبه'], ['بعد از ضربه'], ['ضربه به سر'], ['بعد از بیماری'], ['بعد از تصادف'], ['بعد از تب']] as const;
@@ -104,7 +133,7 @@ function includesPhrase(normText: string, phrase: string): boolean {
   const p = normalizeFaText(phrase);
   if (!p || !normText) return false;
   if (normText.includes(p)) return true;
-  return normText.replace(/ /g, '').includes(p.replace(/ /g, ''));
+  return termPatternOf(phrase).test(normText);
 }
 
 function matchesGroups(normText: string, groups: readonly (readonly string[])[]): boolean {
@@ -114,6 +143,17 @@ function matchesGroups(normText: string, groups: readonly (readonly string[])[])
 function firstMatchedPhrase(normText: string, groups: readonly (readonly string[])[]): string | null {
   for (const group of groups) {
     if (group.every((phrase) => includesPhrase(normText, phrase))) return group[0];
+  }
+  return null;
+}
+
+function firstMatchedTermPair(normText: string, eventTerms: readonly string[], timeTerms: readonly string[]): string | null {
+  if (!normText) return null;
+  for (const eventTerm of eventTerms) {
+    if (!termPatternOf(eventTerm).test(normText)) continue;
+    for (const timeTerm of timeTerms) {
+      if (termPatternOf(timeTerm).test(normText)) return `${eventTerm} + ${timeTerm}`;
+    }
   }
   return null;
 }
@@ -191,6 +231,16 @@ export function activateComplaints(input: DxActivationInput): DxActivationResult
     for (const id of rule.extraNodeIds) extraNodeIds.add(id);
   }
 
+  const eventNotes: string[] = [];
+  for (const rule of DX_EVENT_TIME_KEYWORD_RULES) {
+    const pairFa = firstMatchedTermPair(norm, rule.eventTerms, rule.timeTerms);
+    if (pairFa === null) continue;
+    addBasis(rule.code, `از کلیدواژهٔ شکایت: ${pairFa}`);
+    for (const id of rule.extraNodeIds) extraNodeIds.add(id);
+    if (rule.extraNodeIds.includes('dx-f-asd-trauma')) eventNotes.push(TRAUMA_RECENT_NOTE_FA);
+    if (rule.extraNodeIds.includes('dx-f-adjustment')) eventNotes.push(ADJUSTMENT_ONSET_NOTE_FA);
+  }
+
   if (basisByCode.size >= 3) addBasis('in-multi', DX_COMPLAINT_FA['in-multi']);
 
   const complaints: DxComplaintHit[] = [];
@@ -211,6 +261,7 @@ export function activateComplaints(input: DxActivationInput): DxActivationResult
   if (facts.safetySignal || facts.crisisSignal) noteFa.push(SAFETY_NOTE_FA);
   if (facts.sleepApneaSignal) noteFa.push(APNEA_NOTE_FA);
   if (facts.bullySignal) noteFa.push(BULLY_NOTE_FA);
+  noteFa.push(...eventNotes);
   if (basisByCode.size >= 3) noteFa.push(MULTI_NOTE_FA);
 
   return { complaints, nodeIds: [...nodeIds].sort(), noteFa };

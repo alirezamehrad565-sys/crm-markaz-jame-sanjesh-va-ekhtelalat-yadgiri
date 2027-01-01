@@ -15,7 +15,7 @@ import type {
   DxTreeOutput,
   DxWarning
 } from './types';
-import { DX_KNOWLEDGE_VERSION } from './types';
+import { DX_KNOWLEDGE_VERSION, DX_REFERRAL_RULE_ID } from './types';
 import { DX_CRITERION_VALUE_FA, DX_FSIQ70_NOTE_FA, DX_KNOWLEDGE_NOTE_FA, DX_STATUS_FA } from './knowledge';
 import { activateComplaints, dxAnamnesisFactsOf } from './complaints';
 import { evaluateWarnings } from './warnings';
@@ -31,6 +31,38 @@ const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (s: string | number): string => String(s).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 
 const HALT_NOTE_FA = 'مسیر استنتاج به‌سبب کد هشدار متوقف شده است — پس از رسیدگی به هشدار، نما را دوباره اجرا کنید.';
+
+const DX_B8_OTHER_BLOCKER_IDS: readonly string[] = ['dx-b1-separation', 'dx-b2-mutism', 'dx-b3-phobia', 'dx-b4-social', 'dx-b5-gad', 'dx-b6-panic', 'dx-b7-agoraphobia'];
+const DX_E_OTHER_BLOCKER_IDS: readonly string[] = ['dx-e-ocd', 'dx-e-bdd', 'dx-e-trich', 'dx-e-skinpick'];
+const DX_SPECIFIC_ENTRY_NODE_IDS: readonly string[] = ['dx-f-asd-trauma', 'dx-f-adjustment'];
+const DX_A2_GDD_AGE_GATE_MONTHS = 60;
+const DX_A2_GDD_AGE_GATE_FA = 'سن ثبت‌شده {months} ماه (پنج سال یا بیشتر) — تبدیل خودکار به ناتوانی هوشی (A1) ممنوع است و بازارزیابی لازم است';
+const DX_ENTRY_MET_FA: Readonly<Record<string, string>> = {
+  'dx-b8-other': 'در این اجرا هیچ‌یک از گره‌های B1 تا B7 عبور نکرد',
+  'dx-e-other': 'در این اجرا هیچ‌یک از گره‌های شاخهٔ E (وسواس فکری-عملی، بدشکلی بدن، کندن مو، کندن پوست) عبور نکرد',
+  'dx-f-asd-trauma': 'ورود با رویداد تروماتیک تازه و کلیدواژهٔ زمانی — تاریخ رویداد دادهٔ الزامی است و پس از یک ماه فرضیهٔ استرس پس از سانحه بررسی می‌شود',
+  'dx-f-adjustment': 'ورود با شکایت آغازشده پس از رویداد مشخص — فاصلهٔ شروع نشانه‌ها تا عامل تنش‌زا باید ظرف سه ماه باشد'
+};
+
+function blockerIdsOf(nodeId: string): readonly string[] {
+  if (nodeId === 'dx-b8-other') return DX_B8_OTHER_BLOCKER_IDS;
+  if (nodeId === 'dx-e-other') return DX_E_OTHER_BLOCKER_IDS;
+  return [];
+}
+
+function entryOpenOf(node: DxScreenNode, activatedNodeIds: readonly string[], crossedIds: ReadonlySet<string>): boolean {
+  if (DX_SPECIFIC_ENTRY_NODE_IDS.includes(node.id) && !activatedNodeIds.includes(node.id)) return false;
+  return !blockerIdsOf(node.id).some((id) => crossedIds.has(id));
+}
+
+function entryViewOf(node: DxScreenNode, view: DxScreenView, studentAgeMonths: number | null): DxScreenView {
+  const entryFa = DX_ENTRY_MET_FA[node.id];
+  if (entryFa !== undefined) return { ...view, basisFa: `${view.basisFa} — ${entryFa}` };
+  if (node.id === 'dx-a2-gdd' && studentAgeMonths !== null && studentAgeMonths >= DX_A2_GDD_AGE_GATE_MONTHS) {
+    return { ...view, raiseFa: `${view.raiseFa} — ${DX_A2_GDD_AGE_GATE_FA.replace('{months}', faNum(studentAgeMonths))}` };
+  }
+  return view;
+}
 
 function engineCriterionMapOf(inf: InferenceOutput): Map<string, DxEngineCriterionEntry> {
   const map = new Map<string, DxEngineCriterionEntry>();
@@ -285,7 +317,7 @@ function screenViewOf(
   adapt: 'low' | 'border' | 'normal' | 'unknown',
   engineMap: ReadonlyMap<string, DxEngineCriterionEntry>,
   events: EvidenceEvent[]
-): { view: DxScreenView | null; referral: DxReferralView | null } {
+): { view: DxScreenView | null; referral: DxReferralView | null; crossed: boolean } {
   const complaintActivated = node.complaints.some((code) => complaintCodes.includes(code));
   let crossed = false;
   let crossedBasisFa: string | null = null;
@@ -308,7 +340,7 @@ function screenViewOf(
       }
     }
   }
-  if (!complaintActivated && !crossed) return { view: null, referral: null };
+  if (!complaintActivated && !crossed) return { view: null, referral: null, crossed: false };
   const basisParts: string[] = [];
   if (complaintActivated) {
     const bases = node.complaints
@@ -341,9 +373,9 @@ function screenViewOf(
   };
   const referral =
     status === 'referred_out'
-      ? { nodeId: node.id, reasonFa: node.referFa, targetFa: node.referToFa }
+      ? { nodeId: node.id, reasonFa: node.referFa, targetFa: node.referToFa, ruleId: DX_REFERRAL_RULE_ID }
       : null;
-  return { view, referral };
+  return { view, referral, crossed };
 }
 
 function haltedViewOf(activatedNodeIds: string[]): { hypotheses: DxHypothesisView[]; screens: DxScreenView[] } {
@@ -433,7 +465,8 @@ function contextOf(events: EvidenceEvent[], options: DxTreeOptions): TreeContext
     referrals: warnings.map((w) => ({
       nodeId: null,
       reasonFa: `${w.code} — ${w.triggerFa}`,
-      targetFa: w.referToFa
+      targetFa: w.referToFa,
+      ruleId: DX_REFERRAL_RULE_ID
     })),
     noteFa,
     coverageFa,
@@ -497,17 +530,23 @@ function inferredOutputOf(events: EvidenceEvent[], ctx: TreeContext, options: Dx
     hypotheses.push(hypothesisViewOf(node, inf, engineMap, events, exclusionActive));
   }
   const screens: DxScreenView[] = [];
-  for (const node of DX_SCREEN_NODES) {
-    const result = screenViewOf(node, ctx.complaintCodes, ctx.complaintBasis, ctx.facts.latest, ctx.fsiq, ctx.adapt, engineMap, events);
-    if (result.view === null) continue;
-    screens.push(result.view);
+  const evaluations = DX_SCREEN_NODES.map((node) => ({
+    node,
+    result: screenViewOf(node, ctx.complaintCodes, ctx.complaintBasis, ctx.facts.latest, ctx.fsiq, ctx.adapt, engineMap, events)
+  }));
+  const crossedIds = new Set(evaluations.filter((e) => e.result.crossed).map((e) => e.node.id));
+  const studentAgeMonths = options.studentAgeMonths ?? null;
+  for (const { node, result } of evaluations) {
+    if (result.view === null || !entryOpenOf(node, ctx.activation.nodeIds, crossedIds)) continue;
+    screens.push(entryViewOf(node, result.view, studentAgeMonths));
     if (result.referral !== null) ctx.referrals.push(result.referral);
   }
   if (hypotheses.some((h) => h.nodeId === 'dx-a6-lang')) {
     ctx.referrals.push({
       nodeId: 'dx-a6-lang',
       reasonFa: 'مسیر اختلال زبان پس از غربال شنوایی نیازمند ارزیابی تخصصی گفتاردرمانگر است',
-      targetFa: 'گفتاردرمانگر'
+      targetFa: 'گفتاردرمانگر',
+      ruleId: DX_REFERRAL_RULE_ID
     });
   }
   coverageOf(ctx, hypotheses);
