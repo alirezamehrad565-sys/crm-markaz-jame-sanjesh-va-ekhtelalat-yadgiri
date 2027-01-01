@@ -661,9 +661,11 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(root.querySelectorAll('.gmk-pr__print').length).toBe(0);
     expect(root.querySelectorAll('.gmk-pr-rec__add').length).toBe(0);
     expect((documentStub.body as FakeNode).classList.contains('gmk-pr-print')).toBe(true);
+    expect((documentStub.body as FakeNode).classList.contains('printing-doc')).toBe(true);
     for (const fn of windowListeners.afterprint ?? []) fn();
     expect(root.children.length).toBe(0);
     expect((documentStub.body as FakeNode).classList.contains('gmk-pr-print')).toBe(false);
+    expect((documentStub.body as FakeNode).classList.contains('printing-doc')).toBe(false);
   });
 });
 

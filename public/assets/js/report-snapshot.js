@@ -53,8 +53,9 @@ export function printSnapshot(student, rec, variant, contentNode) {
           el('div', { style: { height: '22mm' } })))
     )
   );
-  const cleanup = () => { root.replaceChildren(); window.removeEventListener('afterprint', cleanup); };
+  const cleanup = () => { root.replaceChildren(); document.body.classList.remove('printing-doc'); window.removeEventListener('afterprint', cleanup); };
   window.addEventListener('afterprint', cleanup);
+  document.body.classList.add('printing-doc');
   window.print();
 }
 

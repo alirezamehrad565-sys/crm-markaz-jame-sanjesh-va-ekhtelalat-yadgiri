@@ -12,16 +12,35 @@ function svg(tag, attrs = {}) {
   return node;
 }
 
+/* چاپ: نمودارهای deferred که هنوز به دید کاربر نرسیده‌اند در لحظهٔ چاپ اسکلتِ خالی می‌ماندند —
+   رجیستریِ pending با شنود beforeprint همه را پیش از چاپ رندر می‌کند؛ دکمه‌های چاپ نماها
+   هم flushDeferredCharts را صریح صدا می‌زنند (پوشش محیط‌های بدون beforeprint) */
+const pendingPrintFlush = new Set();
+let printFlushHooked = false;
+
+export function flushDeferredCharts() {
+  for (const fn of [...pendingPrintFlush]) fn();
+}
+
+function hookPrintFlush() {
+  if (printFlushHooked || typeof window === 'undefined') return;
+  printFlushHooked = true;
+  window.addEventListener('beforeprint', flushDeferredCharts);
+}
+
 export function deferredChart(build, { reserveH = 190 } = {}) {
   const wrap = el('div', { class: 'chart chart--deferred', style: { minHeight: `${reserveH}px` }, 'aria-busy': 'true' });
   let io = null;
   const flush = () => {
+    pendingPrintFlush.delete(flush);
     if (io) io.disconnect();
     wrap.classList.remove('chart--deferred');
     wrap.removeAttribute('aria-busy');
     wrap.style.minHeight = '';
     wrap.appendChild(build());
   };
+  pendingPrintFlush.add(flush);
+  hookPrintFlush();
   if (typeof IntersectionObserver === 'undefined') { flush(); return wrap; }
   io = new IntersectionObserver(
     (entries) => { if (entries.some((e) => e.isIntersecting)) flush(); },

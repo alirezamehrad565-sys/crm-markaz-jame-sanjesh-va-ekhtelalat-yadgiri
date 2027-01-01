@@ -3,7 +3,7 @@ import { csvRow, csvTable, downloadCsv } from '../csv-rtl.js';
 import { fa, addDaysYmd, formatJalaliNumeric, iranianWeekdayOfYmd, tehranTodayYmd, toJalali, WEEKDAY_NAMES } from '../format.js';
 import { el, icon, skeletonState, errorState, dataTable, emptyState, toast, kpi, KPI_ALERT_RATE, statusBadge, markScrollable, card } from '../ui.js';
 import { jalaliDateInput } from '../jalali-picker.js';
-import { barChart, donut, hbars, deferredChart } from '../charts.js';
+import { barChart, donut, hbars, deferredChart, flushDeferredCharts } from '../charts.js';
 
 const local = {
   from: null,
@@ -26,7 +26,7 @@ export async function renderReports(container) {
     local.to = d.to;
   }
 
-  const modeSeg = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'نوع گزارش', style: { marginBottom: 'var(--sp-4)' } },
+  const modeSeg = el('div', { class: 'tabs print-hide', role: 'tablist', 'aria-label': 'نوع گزارش', style: { marginBottom: 'var(--sp-4)' } },
     el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'periodic', onclick: () => switchMode('periodic') }, 'گزارش دوره'),
     el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'advanced', onclick: () => switchMode('advanced') }, 'تحلیل پیشرفته'),
     el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'attendance', onclick: () => switchMode('attendance') }, 'حضور و غیاب همکاران')
@@ -115,7 +115,7 @@ function buildView(zone) {
     el('div', { class: 'spacer' }),
     el('div', { class: 'rpt-actions' },
       el('button', { class: 'btn btn--soft btn--sm', onclick: () => load() }, icon('refresh', 16), 'به‌روزرسانی'),
-      el('button', { class: 'btn btn--primary btn--sm', onclick: () => window.print() }, icon('printer', 16), 'چاپ گزارش'))
+      el('button', { class: 'btn btn--primary btn--sm', onclick: () => { flushDeferredCharts(); window.print(); } }, icon('printer', 16), 'چاپ گزارش'))
   );
 
   const root = el('div', {},
@@ -179,7 +179,7 @@ function buildPeriodicBody(r) {
   drawTrend();
   let trendToggle = null;
   if (points.length > CHART_WINDOW) {
-    trendToggle = el('div', { class: 'tl-filters', style: { marginBottom: 'var(--sp-3)' } },
+    trendToggle = el('div', { class: 'tl-filters print-hide', style: { marginBottom: 'var(--sp-3)' } },
       el('button', { class: 'chip is-active', type: 'button', 'data-mode': 'recent', onclick: () => { chartMode = 'recent'; syncTrendToggle(); drawTrend(); } }, '۱۴ روز اخیر'),
       el('button', { class: 'chip', type: 'button', 'data-mode': 'all', onclick: () => { chartMode = 'all'; syncTrendToggle(); drawTrend(); } }, `کل بازه (${fa(points.length)} روز)`));
     function syncTrendToggle() {
@@ -209,7 +209,7 @@ function buildPeriodicBody(r) {
     title: 'وضعیت حضور دانش‌آموزان',
     hint: el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور دوره: چه کسانی غیبت تکراری دارند تا تصمیم گفت‌وگو با خانواده گرفته شود.'),
     body: attDonut,
-    foot: el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
+    foot: el('div', { class: 'print-hide', style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/working-day'; } }, 'بورد جلسات روز', icon('chevL', 13))
     )
   });
@@ -229,7 +229,7 @@ function buildPeriodicBody(r) {
           })),
           valueFormatter: (v) => fa(v)
         }), { reserveH: Math.max(1, r.perStaff.length) * 56 + 16 }),
-    foot: el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
+    foot: el('div', { class: 'print-hide', style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/staff'; } }, 'مدیریت کارکنان', icon('chevL', 13))
     )
   });
@@ -432,7 +432,7 @@ function buildAdvancedBody(adv, pct, days) {
     body: adv.waitlist.total === 0
       ? emptyState({ iconName: 'clock', title: 'متقاضی‌ای ثبت نشده', hint: 'متقاضی‌های لیست انتظار از ماژول «لیست انتظار» ثبت می‌شوند.' })
       : funnelDonut,
-    foot: el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
+    foot: el('div', { class: 'print-hide', style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/waitlist'; } }, 'لیست انتظار', icon('chevL', 13))
     )
   });

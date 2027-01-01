@@ -39,7 +39,7 @@ function virtualEdCard() {
   wrap.replaceChildren(skeletonState('cards', 1));
 
   const preset = (days, label) => el('button', {
-    class: 'btn btn--ghost btn--sm', type: 'button',
+    class: 'btn btn--ghost btn--sm print-hide', type: 'button',
     onclick: () => {
       from = addDaysYmd(tehranTodayYmd(), -(days - 1));
       to = tehranTodayYmd();
@@ -52,7 +52,7 @@ function virtualEdCard() {
     preset(30, '۳۰ روز'),
     preset(90, '۹۰ روز'),
     el('span', { class: 'cell-sub', dataset: { vedRange: '1' }, style: { marginInlineStart: 'auto' } }),
-    el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 16), 'دریافت گزارش')
+    el('button', { class: 'btn btn--primary btn--sm print-hide', type: 'button', onclick: () => window.print() }, icon('printer', 16), 'دریافت گزارش')
   );
   const rangeBadge = bar.querySelector('[data-ved-range="1"]');
 
@@ -131,7 +131,7 @@ function pageHead(onRefresh) {
     'div',
     { class: 'page-head' },
     el('div', { class: 'page-head__title' }, 'آمار من'),
-    el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: onRefresh }, icon('refresh', 16), 'به‌روزرسانی')
+    el('button', { class: 'btn btn--ghost btn--sm print-hide', type: 'button', onclick: onRefresh }, icon('refresh', 16), 'به‌روزرسانی')
   );
 }
 
