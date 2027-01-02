@@ -1,6 +1,6 @@
 import { card } from './ui.js';
 import { api, qs } from './api.js';
-import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote, copyText } from './ui.js';
+import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, errorState, loadingState, scienceNote, copyText } from './ui.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js';
 import { lineChart } from './charts.js';
 import { jalaliDateInput } from './jalali-picker.js';
@@ -1987,7 +1987,7 @@ function clxStatsOf(c) {
 }
 
 async function clxEngineSections(c) {
-  const { hasData, insights, student, events, typesById, refresh, formulation, gates } = c;
+  const { hasData, insights, student, events, typesById, refresh, formulation, gates, canDecide } = c;
   const crits = hasData ? criteriaGroups(insights.criteria, insights.ranked) : null;
   const critsSection = crits
     ? el('div', { class: 'clx-section' },
@@ -2311,37 +2311,41 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
   async function load() {
     const data = await clxLoadData(box, student);
     if (!data) return;
-    const c = { student, box, canDecide, onTherapyLine, ...data };
-    const refresh = () => { load(); };
-    c.refresh = refresh;
-    const checklistAllKeys = clxChecklistKeys(c.typesById);
-    c.checklistAllKeys = checklistAllKeys;
-    if (typeof onTherapyLine === 'function') {
-      try {
-        onTherapyLine(therapyLineOf({
-          events: c.events, typesById: c.typesById, anamnesisTypeId: c.anamnesisTypeId, paths: c.paths,
-          checklistKeys: checklistAllKeys,
-          probeTypeKeys: PROBE_V2_AREAS.map((a) => a.typeKey)
-        }));
-      } catch {}
+    try {
+      const c = { student, box, canDecide, onTherapyLine, ...data };
+      const refresh = () => { load(); };
+      c.refresh = refresh;
+      const checklistAllKeys = clxChecklistKeys(c.typesById);
+      c.checklistAllKeys = checklistAllKeys;
+      if (typeof onTherapyLine === 'function') {
+        try {
+          onTherapyLine(therapyLineOf({
+            events: c.events, typesById: c.typesById, anamnesisTypeId: c.anamnesisTypeId, paths: c.paths,
+            checklistKeys: checklistAllKeys,
+            probeTypeKeys: PROBE_V2_AREAS.map((a) => a.typeKey)
+          }));
+        } catch {}
+      }
+      const openEventDetailOf = clxOpener(refresh, c.typesById);
+      await clxDerive(c);
+      c.glanceOf = clxGlanceOf(c);
+      c.statsOf = clxStatsOf(c);
+      c.anamRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf });
+      c.checklistRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: checklistAllKeys, cap: 6, expandable: true, onOpen: openEventDetailOf });
+      c.resultsRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [RESULTS_KEY], cap: 6, expandable: true, onOpen: openEventDetailOf });
+      Object.assign(c, await clxEngineSections(c));
+      clxInterventionNodes(c);
+      c.bodyOf = clxBodyOf(c);
+      const sections = clxSections(c);
+      clxOpenSections(c, sections);
+      const flow = el('div', { class: 'clxacc-flow' }, ...sections);
+      clxWireFlow(flow, c);
+      const toolbar = clxToolbar(c);
+      box.replaceChildren(el('div', { class: 'clx' }, toolbar, flow));
+      wireProbeTrend(box, c);
+    } catch (err) {
+      box.replaceChildren(errorState(err, () => { load(); }));
     }
-    const openEventDetailOf = clxOpener(refresh, c.typesById);
-    await clxDerive(c);
-    c.glanceOf = clxGlanceOf(c);
-    c.statsOf = clxStatsOf(c);
-    c.anamRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf });
-    c.checklistRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: checklistAllKeys, cap: 6, expandable: true, onOpen: openEventDetailOf });
-    c.resultsRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [RESULTS_KEY], cap: 6, expandable: true, onOpen: openEventDetailOf });
-    Object.assign(c, await clxEngineSections(c));
-    clxInterventionNodes(c);
-    c.bodyOf = clxBodyOf(c);
-    const sections = clxSections(c);
-    clxOpenSections(c, sections);
-    const flow = el('div', { class: 'clxacc-flow' }, ...sections);
-    clxWireFlow(flow, c);
-    const toolbar = clxToolbar(c);
-    box.replaceChildren(el('div', { class: 'clx' }, toolbar, flow));
-    wireProbeTrend(box, c);
   }
 
   await load();

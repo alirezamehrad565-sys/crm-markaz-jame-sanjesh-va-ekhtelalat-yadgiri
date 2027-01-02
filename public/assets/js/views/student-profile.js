@@ -466,7 +466,7 @@ export async function renderStudentProfile(container, ctx) {
           : null,
         el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow),
         el('div', { style: { marginTop: 'var(--sp-4)' } }, tagsRow),
-        buildSpecialNeedBlock(student, canManageCase, container, ctx),
+        buildSpecialNeedBlock(student, canManageCase || canSeeClinical, container, ctx),
         el('div', {
           class: 'card',
           style: { marginTop: 'var(--sp-4)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap' }
@@ -808,8 +808,12 @@ export async function renderStudentProfile(container, ctx) {
   async function renderClinicalTabContent(panel) {
     const box = el('div', {});
     panel.replaceChildren(box);
-    await renderClinicalTab(box, { student });
-    if (canSeeClinical) renderDxTreeSegment(box);
+    try {
+      await renderClinicalTab(box, { student });
+      if (canSeeClinical) renderDxTreeSegment(box);
+    } catch (err) {
+      box.replaceChildren(errorState(err, () => renderClinicalTabContent(panel)));
+    }
   }
 
   function renderDxTreeSegment(host) {
@@ -1464,7 +1468,7 @@ function buildSpecialNeedBlock(student, canManage, container, ctx) {
               : null
           )
         ]
-      : [el('span', { class: 'cell-sub' }, 'نیاز ویژه‌ای ثبت نشده است. ثبت نیاز ویژه داده بالینی است و فقط منشی/مدیر انجام می‌دهد؛ در گرید «نیازهای ویژه» و وضعیت همکاری مدرسه شمارش می‌شود.')]
+      : [el('span', { class: 'cell-sub' }, 'نیاز ویژه‌ای ثبت نشده است. ثبت نیاز ویژه داده بالینی است؛ درمانگرِ مسئول، منشی و مدیر انجام می‌دهند؛ در گرید «نیازهای ویژه» و وضعیت همکاری مدرسه شمارش می‌شود.')]
   );
 
   const editBtn = canManage

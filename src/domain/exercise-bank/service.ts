@@ -1668,7 +1668,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       const chats = await guardianChatsOf(batch.student_id);
       if (chats.length === 0) {
-        throw new ConflictError('هیچ چت متصلی برای این دانش‌آموز پیدا نشد — اول ولیّ را با کد اتصال به بات وصل کنید');
+        throw new ConflictError('هنوز گفت‌وگویی به بله وصل نیست — ولیّ باید با «کد اتصال» یک‌بار به بات پیام بدهد تا تمرین برسد');
       }
 
       const items = await db.query<{ id: string; exercise_id: string; status: string; title: string }>(

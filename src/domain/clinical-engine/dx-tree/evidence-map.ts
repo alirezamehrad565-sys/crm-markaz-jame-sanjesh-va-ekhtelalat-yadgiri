@@ -3,6 +3,7 @@ import { hasProbeEventOfAnyVersion, PROBE_AREA_V1_V2_KEYS, probeAreaOfToolKey } 
 import { rulesOf } from '../rules';
 import type { EvidenceEvent } from '../types';
 import { DX_L1_NODES } from './criteria-records';
+import { attachInformantCoverage } from './informants';
 import { DX_SCREEN_NODES } from './screen-nodes';
 import type { DxCriterionOpportunity, DxCriterionRecord, DxCriterionValue, DxOpportunityView, DxTreeOutput } from './types';
 
@@ -123,5 +124,5 @@ export function attachEvidenceOpportunities(output: DxTreeOutput, events: Eviden
       items: [opportunityOf('', node?.thresholdFa ?? '', 'uncertain', keys, recordedKeysOf(keys, events), eventTitles)]
     });
   }
-  return { ...output, opportunities };
+  return attachInformantCoverage({ ...output, opportunities }, events);
 }

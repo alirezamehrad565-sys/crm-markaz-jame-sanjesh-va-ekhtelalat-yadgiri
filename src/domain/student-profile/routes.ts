@@ -287,8 +287,9 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     return c.json({ data: student }, 200);
   });
 
-  app.patch('/api/students/:id/special-need', requireRole('manager', 'secretary'), async (c) => {
+  app.patch('/api/students/:id/special-need', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const body = ChangeSpecialNeedSchema.parse(await c.req.json<unknown>());
     const student = await service.changeSpecialNeed(
       c.req.param('id'),

@@ -723,3 +723,42 @@ describe('اکسپورت‌های تازهٔ کارت درخت — قراردا�
     expect(mod.SECTION_TITLES_FA.complaints).toBe('شکایت‌های فعلی');
   });
 });
+
+describe('پوشش پاسخ‌گوها — بخش تازهٔ دور ۹ موتور تحلیل', () => {
+  const INFORMANTS = {
+    rows: [
+      { nodeId: 'dx-a3-adhd', titleFa: 'اختلال نقص توجه و بیش‌فعالی', answeredFa: ['خانواده'], missingFa: ['معلم'], basisFa: 'پاسخ خانواده ثبت شده — پاسخ معلم این فرضیه را کامل می‌کند.' },
+      { nodeId: 'dx-a5-read', titleFa: 'ناتوانی خواندن', answeredFa: [], missingFa: ['خانواده'], basisFa: 'برای این فرضیه هنوز پاسخی از خانواده ثبت نشده است.' }
+    ]
+  };
+
+  it('بخش «پاسخ‌گوها» پس از گام بعدی ارزیابی می‌آید و بج‌های پاسخ‌داده/نداده دارد', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const mod = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    expect(mod.SECTION_TITLES_FA.informants).toBe('پاسخ‌گوها');
+    const card = mod.dxTreeCardOf(mod.dxTreeModelOf({ ...PAYLOAD, informants: INFORMANTS }));
+    const text = textOf(card);
+    expect(text).toContain('پاسخ‌گوها');
+    expect(text).toContain('اختلال نقص توجه و بیش‌فعالی');
+    expect(text).toContain('پاسخ خانواده ثبت شده — پاسخ معلم این فرضیه را کامل می‌کند.');
+    expect(text).toContain('برای این فرضیه هنوز پاسخی از خانواده ثبت نشده است.');
+    const okBadges = card.descendants().filter((n: any) => String(n.className).includes('badge--ok') || String(n.className).includes('badge--success'));
+    const warnBadges = card.descendants().filter((n: any) => String(n.className).includes('badge--warn') || String(n.className).includes('badge--warning'));
+    expect(okBadges.some((n: any) => n.textContent.includes('خانواده — پاسخ داده'))).toBe(true);
+    expect(warnBadges.some((n: any) => n.textContent.includes('معلم — هنوز پاسخ نداده'))).toBe(true);
+    const idxSteps = text.indexOf('گام بعدی ارزیابی');
+    const idxInformants = text.indexOf('پاسخ‌گوها');
+    const idxScreens = text.indexOf('بررسی‌های تکمیلی');
+    expect(idxInformants).toBeGreaterThan(idxSteps);
+    expect(idxInformants).toBeLessThan(idxScreens);
+  });
+
+  it('پیلود بدون informants — بخشی رندر نمی‌شود و رفتار قدیمی می‌ماند', async () => {
+    // @ts-ignore — ماژول کلاینت JS بدون تعریف تایپ (همان الگوی آزمون‌های front)
+    const mod = await import('../../public/assets/js/profile/dx-tree-card.js') as any;
+    const card = mod.dxTreeCardOf(mod.dxTreeModelOf(PAYLOAD));
+    expect(textOf(card)).not.toContain('پاسخ‌گوها');
+    const cardEmptyRows = mod.dxTreeCardOf(mod.dxTreeModelOf({ ...PAYLOAD, informants: { rows: [] } }));
+    expect(textOf(cardEmptyRows)).not.toContain('پاسخ‌گوها');
+  });
+});

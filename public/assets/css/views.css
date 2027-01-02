@@ -2630,6 +2630,8 @@ tr.wl-row--urgent > td:first-child {
 .typegrid__group { display: flex; flex-direction: column; gap: var(--sp-2); }
 .typegrid__group-title { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .typegrid__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--sp-2); }
+/* داخل مودال (انتخاب فرم رویداد) کارت‌ها باید خوانا بمانند — دو ستون پهن به‌جای سه ستون فشرده دسکتاپ */
+.modal .typegrid__grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .path-head .page-head__desc { max-width: 72ch; }
 .typegrid__badge { flex-shrink: 0; align-self: center; white-space: nowrap; }
 @media (max-width: 480px) {

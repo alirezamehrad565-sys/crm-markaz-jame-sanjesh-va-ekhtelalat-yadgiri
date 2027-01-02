@@ -112,6 +112,7 @@ export const SECTION_TITLES_FA = {
   complaints: 'شکایت‌های فعلی',
   hypotheses: 'فرضیه‌های اصلی',
   nextSteps: 'گام بعدی ارزیابی',
+  informants: 'پاسخ‌گوها',
   screens: 'بررسی‌های تکمیلی',
   referrals: 'ارجاع‌ها',
   coverage: 'وضعیت داده‌ها'
@@ -131,6 +132,9 @@ const DX_STEP_GUIDES_FA = {
 const COMPLAINT_TOOLS_PENDING_FA = 'ثبت شده و منتظر نتیجه: ';
 const COMPLAINT_TOOLS_SUGGESTED_FA = 'ابزار پیشنهادی: ';
 const COMPLAINT_UNASSESSED_FA = 'هنوز ارزیابی نشده — ';
+
+const INFORMANT_ANSWERED_PREFIX_FA = 'پاسخ داده';
+const INFORMANT_MISSING_PREFIX_FA = 'هنوز پاسخ نداده';
 
 const SUPPORT_PREFIX_FA = 'به نفع';
 const AGAINST_PREFIX_FA = 'به ضرر';
@@ -192,6 +196,13 @@ export function dxTreeModelOf(payload) {
     titleFa: COMPLAINT_LABELS_FA[c.code] ?? text(c.code),
     basisFa: text(c.basisFa)
   }));
+  const informants = rows(src.informants?.rows).map((r) => ({
+    nodeId: text(r.nodeId),
+    titleFa: text(r.titleFa),
+    answeredFa: lines(r.answeredFa),
+    missingFa: lines(r.missingFa),
+    basisFa: text(r.basisFa)
+  }));
   const referrals = rows(src.referrals).map((r) => ({
     reasonFa: text(r.reasonFa),
     targetFa: text(r.targetFa)
@@ -202,6 +213,7 @@ export function dxTreeModelOf(payload) {
     complaints,
     hypotheses,
     nextSteps: nextStepsOf(src),
+    informants,
     screens,
     referrals,
     coverageFa: lines(src.coverageFa),
@@ -375,6 +387,18 @@ function nextStepsSectionOf(model) {
   return sectionOf(SECTION_TITLES_FA.nextSteps, 'checklist', ...rows);
 }
 
+function informantRowOf(r) {
+  const chips = [
+    ...r.answeredFa.map((t) => toneBadgeOf(`${t} — ${INFORMANT_ANSWERED_PREFIX_FA}`, 'ok')),
+    ...r.missingFa.map((t) => toneBadgeOf(`${t} — ${INFORMANT_MISSING_PREFIX_FA}`, 'warn'))
+  ];
+  return el('div', { class: 'clx-plan__item' },
+    el('div', { class: 'clx-hyp__head' },
+      el('strong', { class: 'clx-hyp__title' }, r.titleFa)),
+    chips.length ? el('div', { class: 'clx-chips' }, ...chips) : null,
+    r.basisFa ? el('div', { class: 'cell-sub' }, r.basisFa) : null);
+}
+
 function referralRowOf(r) {
   return el('div', { class: 'clx-plan__item' },
     el('div', {}, r.reasonFa),
@@ -399,6 +423,7 @@ export function dxTreeCardOf(model, ctx = null) {
   if (model.hypotheses.length) {
     sections.push(sectionOf(SECTION_TITLES_FA.hypotheses, 'target', ...model.hypotheses.map((h, i) => hypothesisRowOf(h, i, ctx))));
     sections.push(nextStepsSectionOf(model));
+    if (model.informants.length) sections.push(sectionOf(SECTION_TITLES_FA.informants, 'user', ...model.informants.map(informantRowOf)));
   }
   if (model.screens.length) sections.push(sectionOf(SECTION_TITLES_FA.screens, 'search', ...model.screens.map(screenRowOf)));
   if (model.referrals.length) sections.push(sectionOf(SECTION_TITLES_FA.referrals, 'send', ...model.referrals.map(referralRowOf)));

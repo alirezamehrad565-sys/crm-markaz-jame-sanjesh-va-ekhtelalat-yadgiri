@@ -12,7 +12,7 @@
 | وضعیت پذیرش (`wait_status`) | پروجکشن inline از `waitlist` (M21) | همان الگوی بقیه ماژول‌های فقط-خواندنی |
 | `schools / classes / class_bot_links` | `student-profile` / notify | فقط خواندن |
 
-Write نیاز ویژه: `PATCH /api/students/:id/special-need` در `student-profile` (مالک students) — فقط منشی/مدیر، با audit هم‌تراکنش `student.special_need.changed` (فقط id فیلدها — §12.10؛ ستون متن آزاد تشخیص عمداً وجود ندارد).
+Write نیاز ویژه: `PATCH /api/students/:id/special-need` در `student-profile` (مالک students) — مدیر/منشی/درمانگر (درمانگر با گیت `assertAccess`: فقط مسئول پرونده یا داشتن نوبت روی همان دانش‌آموز؛ سایر درمانگرها ۴۰۴)، با audit هم‌تراکنش `student.special_need.changed` (فقط id فیلدها — §12.10؛ ستون متن آزاد تشخیص عمداً وجود ندارد).
 
 ## قواعد «نیاز به توجه دارد» (derivation قطعی در pure.ts)
 

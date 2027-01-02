@@ -78,10 +78,10 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     expect((await sec.get(`/api/schools/${SCHOOL1_ID}/overview`)).status).toBe(200);
   });
 
-  it('RBAC write — درمانگر ۴۰۳؛ مقدار نامعتبر ۴۰۰؛ شدت بدون نوع ۴۰۰', async () => {
+  it('RBAC write — درمانگر بی‌پیوند به پرونده ۴۰۴ می‌گیرد (assertAccess)؛ مقدار نامعتبر ۴۰۰؛ شدت بدون نوع ۴۰۰', async () => {
     expect(
       (await ali.patch(`/api/students/${s1}/special-need`, { special_need_type: 'dyslexia', special_need_severity: 'mild' })).status
-    ).toBe(403);
+    ).toBe(404);
     expect(
       (await sec.patch(`/api/students/${s1}/special-need`, { special_need_type: 'unknown_type', special_need_severity: 'mild' })).status
     ).toBe(400);
@@ -228,5 +228,17 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
 
   it('overview — ۴۰۴ برای مدرسه ناشناخته', async () => {
     expect((await mgr.get('/api/schools/99999999-9999-9999-9999-999999999999/overview')).status).toBe(404);
+  });
+
+  it('دور ۹ — درمانگرِ مسئول پرونده می‌تواند نیاز ویژه ثبت کند و audit با بازیگر او ثبت می‌شود', async () => {
+    const owned = (await createStudent(ali, { first_name: 'پرونده', last_name: 'درمانگر', grade: 'ششم', school_id: SCHOOL3_ID })).id;
+    const res = await ali.patch(`/api/students/${owned}/special-need`, { special_need_type: 'dyslexia', special_need_severity: 'severe' });
+    expect(res.status).toBe(200);
+    const st = (res.body as { data: StudentResponse }).data;
+    expect(st.specialNeedType).toBe('dyslexia');
+    expect(st.specialNeedSeverity).toBe('severe');
+    const owner = A.sql.prepare(`SELECT owner_staff_id FROM students WHERE id = ?`).get(owned) as { owner_staff_id: string };
+    const row = A.sql.prepare(`SELECT actor_id FROM audit_log WHERE action = 'student.special_need.changed' AND resource_id = ? ORDER BY created_at DESC LIMIT 1`).get(owned) as { actor_id: string };
+    expect(row.actor_id).toBe(owner.owner_staff_id);
   });
 });

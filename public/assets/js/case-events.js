@@ -892,7 +892,7 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
           { value: 'both', label: 'خانواده و معلم' }
         ],
         value: preselected?.type.audience ?? checklists[0]?.type.audience ?? 'family',
-        hint: 'پیام بله شامل لینک امن فرم است — پاسخ‌دهنده بدون ورود به پنل، فرم را وب پر می‌کند.',
+        hint: 'گیرنده فرم را با لینک امن و بدون ورود به سامانه پر می‌کند.',
         span: 2,
         onChange: (val, inputs) => {
           const show = isTeacherFlow(inputs.type_id?.value, val) ? '' : 'none';

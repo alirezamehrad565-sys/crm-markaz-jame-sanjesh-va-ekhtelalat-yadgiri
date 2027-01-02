@@ -243,6 +243,18 @@ export interface DxOpportunityView {
   items: DxCriterionOpportunity[];
 }
 
+export interface DxInformantRow {
+  nodeId: string;
+  titleFa: string;
+  answeredFa: string[];
+  missingFa: string[];
+  basisFa: string;
+}
+
+export interface DxInformantCoverageView {
+  rows: DxInformantRow[];
+}
+
 export interface DxTreeOutput {
   knowledgeVersion: DxKnowledgeVersion;
   generatedAt: string;
@@ -254,6 +266,7 @@ export interface DxTreeOutput {
   coverageFa: string[];
   noteFa: string[];
   opportunities?: DxOpportunityView[];
+  informants?: DxInformantCoverageView;
 }
 
 export interface DxEngineCriterionEntry {
